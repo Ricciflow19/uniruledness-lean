@@ -22,14 +22,25 @@ relations and the normalization deg(D₂D₃D₅) = 1. Appendix A.4 includes the
 nonface (0, 5), the numerical inequalities on the rational chamber, the
 negative D₁ coefficient of 3L, and the two wall-curve congruences in (S3).
 
+## The toric scheme in Appendix A
+
+[`ToricScheme.lean`](Uniruledness/AppendixA/ToricScheme.lean) constructs the
+scheme by gluing the spectra of the character monoid algebras. Each of the eight
+maximal-cone charts is the spectrum of a polynomial ring in three variables.
+Passing to a face localizes at a monomial. The maximal charts cover the glued
+scheme, and two chart points are identified exactly when they come from the
+chart of the common face. The construction works over any commutative ring.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following
 from the repository root. The toolchain is pinned in `lean-toolchain`.
 
+    lake exe cache get
     lake build
 
-The numerical proofs use the Lean core library.
+The numerical proofs use the Lean core library. The toric scheme construction
+uses the pinned version of Mathlib.
 
 ## Collaboration
 
@@ -47,8 +58,8 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Construct the toric variety of the explicit fan. Identify its divisors,
-   curve and divisor cones, and Chow ring with the numerical presentations.
+1. Identify the toric scheme's invariant divisors and curves, curve and divisor
+   cones, and Chow ring with the numerical presentations.
    Use those identifications to prove admissibility.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and
