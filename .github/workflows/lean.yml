@@ -12,3 +12,9 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
+      - name: Report axioms of the Appendix A determinant theorem
+        run: |
+          lake env lean --stdin <<'LEAN'
+          import Uniruledness.AppendixA
+          #print axioms Uniruledness.AppendixA.maximalConeDeterminants
+          LEAN

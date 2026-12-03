@@ -1,4 +1,4 @@
-name = "uniruledness-lean"
+name = "uniruledness"
 defaultTargets = ["Uniruledness"]
 
 [[lean_lib]]
