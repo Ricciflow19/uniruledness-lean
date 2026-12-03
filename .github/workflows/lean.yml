@@ -12,9 +12,22 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-      - name: Report axioms of the Appendix A determinant theorem
+      - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AppendixA
+          import Uniruledness
           #print axioms Uniruledness.AppendixA.maximalConeDeterminants
+          #print axioms Uniruledness.AppendixA.feasibleFacetTriples_eq
+          #print axioms Uniruledness.AppendixA.minimalNonfaceTriples
+          #print axioms Uniruledness.AppendixA.classCoordinates_eq_zero_iff
+          #print axioms Uniruledness.AppendixA.hSquaredBoundaryDegrees
+          #print axioms Uniruledness.AppendixA.threeLSquareDegree
+          #print axioms Uniruledness.AppendixA.threeLBoundaryZeroSquared
+          #print axioms Uniruledness.AppendixA.wallRelations_normalized
+          #print axioms Uniruledness.AppendixA.invariantCurveClasses_eq
+          #print axioms Uniruledness.AppendixA.positiveOnWallClasses_iff
+          #print axioms Uniruledness.AppendixA.namedCurves_satisfyCongruences
+          #print axioms Uniruledness.AppendixA.hNumericalConditions
+          #print axioms Uniruledness.AppendixA.threeL_notMemEffectiveBoundaryCone
+          #print axioms Uniruledness.AppendixA.threeLSquareOnRationalClasses_pos
           LEAN
