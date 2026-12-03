@@ -66,4 +66,16 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallBoundaryDegree_eq_coefficient
           #print axioms Uniruledness.AppendixA.wallNumericalClasses_eq
           #print axioms Uniruledness.AppendixA.positiveOnWallBoundaryDegrees_iff
+          #print axioms Uniruledness.AppendixA.maximalChartInclusion_comp_structureMap
+          #print axioms Uniruledness.AppendixA.boundaryIntersection_lift
+          #print axioms Uniruledness.AppendixA.boundaryIntersection_pullback_chart
+          #print axioms Uniruledness.AppendixA.boundaryIntersectionIdeal_radical
+          #print axioms Uniruledness.AppendixA.boundaryIntersection_not_face_initial
+          #print axioms Uniruledness.AppendixA.wallCurve_eq_boundaryIntersection
+          #print axioms Uniruledness.AppendixA.maximalBoundaryIntersection_spec
+          #print axioms Uniruledness.AppendixA.normalizationBoundaryIntersection_length_one
+          #print axioms Uniruledness.AppendixA.wallCombinationDegree_kernel
+          #print axioms Uniruledness.AppendixA.mem_wallCurveCone_iff
+          #print axioms Uniruledness.AppendixA.boundaryCubic_eq_wallDegree
+          #print axioms Uniruledness.AppendixA.distinctBoundaryCubic_geometry
           LEAN

@@ -72,6 +72,44 @@ theorem maximalCharts_jointlySurjective (x : toricScheme R) :
   change colimit.ι (fanDiagram R) (maximalFace i) ((fanDiagram R).map f y) = x
   simpa only [← Scheme.Hom.comp_apply, colimit.w] using hy
 
+/-- The open cover of the toric scheme by the maximal cones. -/
+noncomputable def maximalChartCover : (toricScheme R).OpenCover where
+  I₀ := MaximalChart
+  X i := faceScheme R (chartFacets i)
+  f := maximalChartInclusion R
+  mem₀ := by
+    rw [Scheme.presieve₀_mem_precoverage_iff]
+    exact ⟨maximalCharts_jointlySurjective R, maximalChartInclusion_isOpenImmersion R⟩
+
+/-- The structure morphism of an affine chart is induced by its constant coefficients. -/
+noncomputable def faceStructureMap (s : Finset (Fin 6)) :
+    faceScheme R s ⟶ Spec (CommRingCat.of R) :=
+  Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R s)))
+
+theorem faceMap_comp_structureMap {s t : Finset (Fin 6)} (h : t ⊆ s) :
+    faceMap R h ≫ faceStructureMap R s = faceStructureMap R t := by
+  have hR : (restrictChartRing R h).toRingHom.comp (algebraMap R (ChartRing R s)) =
+      algebraMap R (ChartRing R t) := RingHom.ext ((restrictChartRing R h).commutes)
+  change Spec.map (CommRingCat.ofHom (restrictChartRing R h).toRingHom) ≫
+    Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R s))) = _
+  exact (Spec.map_comp _ _).symm.trans ((congrArg Spec.map (CommRingCat.ofHom_comp _ _)).symm.trans
+    (congrArg (fun k : R →+* ChartRing R t => Spec.map (CommRingCat.ofHom k)) hR))
+
+private noncomputable def fanStructureCocone : Cocone (fanDiagram R) where
+  pt := Spec (CommRingCat.of R)
+  ι := ⟨fun s => faceStructureMap R s.val, fun s _ f => by
+    change faceMap R (leOfHom f) ≫ faceStructureMap R _ = faceStructureMap R _ ≫ 𝟙 _
+    rw [Category.comp_id]
+    exact faceMap_comp_structureMap R (leOfHom f)⟩
+
+/-- The structure map to the spectrum of the coefficient ring. -/
+noncomputable def toricStructureMap : toricScheme R ⟶ Spec (CommRingCat.of R) :=
+  colimit.desc (fanDiagram R) (fanStructureCocone R)
+
+theorem maximalChartInclusion_comp_structureMap (i : MaximalChart) :
+    maximalChartInclusion R i ≫ toricStructureMap R = faceStructureMap R (chartFacets i) :=
+  colimit.ι_desc (fanStructureCocone R) (maximalFace i)
+
 /-- Two points in maximal charts are identified exactly when they come from the chart
 of the common face. -/
 theorem maximalChartInclusion_eq_iff {i j : MaximalChart}

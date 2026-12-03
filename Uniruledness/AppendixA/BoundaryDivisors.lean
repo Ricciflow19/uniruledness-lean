@@ -191,7 +191,7 @@ theorem rayBoundaryInclusion_range (a : Fin 6) :
     Set.range (rayBoundaryInclusion R a : rayBoundary R a → toricScheme R) = rayBoundarySet R a := by
   exact Scheme.IdealSheafData.range_subschemeι (rayBoundaryIdeal R a)
 
-private theorem quotient_isReduced_iff {S : Type*} [CommRing S] (I : Ideal S) :
+theorem quotient_isReduced_iff {S : Type*} [CommRing S] (I : Ideal S) :
     _root_.IsReduced (S ⧸ I) ↔ I.IsRadical := by
   simpa only [Ideal.mk_ker] using
     (RingHom.ker_isRadical_iff_reduced_of_surjective (Ideal.Quotient.mk_surjective (I := I))).symm
@@ -283,7 +283,7 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
   rw [rayBoundaryInclusion_range R a]
   exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
 
-private theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
+theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
     (hx : ∀ a ∈ A, x ∈ rayBoundarySet R a) : ∃ i : MaximalChart, A ⊆ chartFacets i := by
   obtain ⟨i, y, rfl⟩ := maximalCharts_jointlySurjective R x
   refine ⟨i, fun a ha => ?_⟩
