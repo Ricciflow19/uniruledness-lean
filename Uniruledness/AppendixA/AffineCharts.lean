@@ -76,6 +76,7 @@ theorem faceMap_comp (h : t ⊆ s) (hq : q ⊆ t) :
   change Spec.map (CommRingCat.ofHom ((restrictChartRing R hq).toRingHom.comp
     (restrictChartRing R h).toRingHom)) = _
   simp only [CommRingCat.ofHom_comp, Spec.map_comp, faceMap]
+  rfl
 
 variable {i : MaximalChart}
 
@@ -204,5 +205,6 @@ theorem faceMap_range_inter (hs : s ⊆ chartFacets i) (ht : t ⊆ s) (hq : q �
       Set.range (faceMap R ht : faceScheme R t → faceScheme R s) ∩
       Set.range (faceMap R hq : faceScheme R q → faceScheme R s) := by
   simp only [faceMap_range R hs, faceBasicOpen_inter R hs]
+  rfl
 
 end Uniruledness.AppendixA
