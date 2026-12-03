@@ -23,4 +23,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.hSquaredBoundaryDegrees
           #print axioms Uniruledness.AppendixA.threeLSquareDegree
           #print axioms Uniruledness.AppendixA.threeLBoundaryZeroSquared
+          #print axioms Uniruledness.AppendixA.wallRelations_normalized
+          #print axioms Uniruledness.AppendixA.invariantCurveClasses_eq
+          #print axioms Uniruledness.AppendixA.positiveOnWallClasses_iff
+          #print axioms Uniruledness.AppendixA.namedCurves_satisfyCongruences
           LEAN

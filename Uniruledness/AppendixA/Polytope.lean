@@ -65,7 +65,7 @@ theorem feasibleFacetTriples_eq :
 def isFace (indices : List (Fin 6)) : Bool :=
   maximalConeIndices.any fun (i, j, k) => indices.all fun a => [i, j, k].contains a
 
-private def increasingFacetPairs : List (Fin 6 × Fin 6) :=
+def increasingFacetPairs : List (Fin 6 × Fin 6) :=
   let facets := List.finRange 6
   facets.flatMap fun i => (facets.filter fun j => decide (i < j)).map fun j => (i, j)
 
