@@ -27,4 +27,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.invariantCurveClasses_eq
           #print axioms Uniruledness.AppendixA.positiveOnWallClasses_iff
           #print axioms Uniruledness.AppendixA.namedCurves_satisfyCongruences
+          #print axioms Uniruledness.AppendixA.hNumericalConditions
+          #print axioms Uniruledness.AppendixA.threeL_notMemEffectiveBoundaryCone
+          #print axioms Uniruledness.AppendixA.threeLSquareOnRationalClasses_pos
           LEAN

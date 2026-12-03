@@ -91,9 +91,9 @@ theorem positiveOnWallClasses_iff (x y z : Rat) :
   rw [invariantCurveClasses_eq]
   constructor
   · intro h
-    exact ⟨by simpa [curveDegree] using h ⟨1, 0, 0⟩ (by decide),
-      by simpa [curveDegree] using h ⟨0, 1, 0⟩ (by decide),
-      by simpa [curveDegree] using h ⟨0, 0, 1⟩ (by decide)⟩
+    exact ⟨by simpa [curveDegree, Rat.add_zero, Rat.zero_add] using h ⟨1, 0, 0⟩ (by decide),
+      by simpa [curveDegree, Rat.add_zero, Rat.zero_add] using h ⟨0, 1, 0⟩ (by decide),
+      by simpa [curveDegree, Rat.add_zero, Rat.zero_add] using h ⟨0, 0, 1⟩ (by decide)⟩
   · rintro ⟨hx, hy, hz⟩ c hc
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
     rcases hc with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [curveDegree] <;> grind
