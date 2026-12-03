@@ -16,7 +16,7 @@ variable (R : Type u) [CommRing R]
 /-- The monoid algebra of characters nonnegative on the rays in `s`. -/
 abbrev ChartRing (s : Finset (Fin 6)) := AddMonoidAlgebra R (characterMonoid s)
 
-private def natFinsuppAddEquiv : (Fin 3 →₀ ℕ) ≃+ (Fin 3 → ℕ) where
+private noncomputable def natFinsuppAddEquiv : (Fin 3 →₀ ℕ) ≃+ (Fin 3 → ℕ) where
   toEquiv := Finsupp.equivFunOnFinite
   map_add' _ _ := rfl
 
@@ -25,7 +25,7 @@ noncomputable def maximalChartRingEquiv (i : MaximalChart) :
     ChartRing R (chartFacets i) ≃ₐ[R] MvPolynomial (Fin 3) R :=
   AddMonoidAlgebra.domCongr R R ((chartNatCoordinates i).trans natFinsuppAddEquiv.symm)
 
-def faceScheme (s : Finset (Fin 6)) : Scheme := Spec (CommRingCat.of (ChartRing R s))
+noncomputable def faceScheme (s : Finset (Fin 6)) : Scheme := Spec (CommRingCat.of (ChartRing R s))
 
 noncomputable def maximalChartIso (i : MaximalChart) :
     faceScheme R (chartFacets i) ≅ Spec (CommRingCat.of (MvPolynomial (Fin 3) R)) :=
@@ -44,7 +44,9 @@ noncomputable def restrictChartRing (h : t ⊆ s) : ChartRing R s →ₐ[R] Char
 
 theorem restrictChartRing_injective (h : t ⊆ s) : Function.Injective (restrictChartRing R h) := by
   change Function.Injective (AddMonoidAlgebra.mapDomain (R := R) (restrictCharacter h))
-  exact AddMonoidAlgebra.mapDomain_injective (fun _ _ eq => Subtype.ext (congrArg Subtype.val eq))
+  apply AddMonoidAlgebra.mapDomain_injective
+  intro a b eq
+  exact Subtype.ext (congrArg (fun x : characterMonoid t => (x : Character)) eq)
 
 @[simp] theorem restrictChartRing_id :
     restrictChartRing R (Finset.Subset.rfl : s ⊆ s) = AlgHom.id R (ChartRing R s) := by
@@ -73,7 +75,7 @@ theorem faceMap_comp (h : t ⊆ s) (hq : q ⊆ t) :
   rw [faceMap, restrictChartRing_comp]
   change Spec.map (CommRingCat.ofHom ((restrictChartRing R hq).toRingHom.comp
     (restrictChartRing R h).toRingHom)) = _
-  rw [CommRingCat.ofHom_comp, Spec.map_comp] <;> rfl
+  simp only [CommRingCat.ofHom_comp, Spec.map_comp, faceMap]
 
 variable {i : MaximalChart}
 
@@ -89,7 +91,7 @@ theorem faceIsLocalization (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
     letI := (restrictChartRing R h).toRingHom.toAlgebra
     IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := by
   let f := restrictChartRing R h
-  letI := f.toRingHom.toAlgebra
+  let _ := f.toRingHom.toAlgebra
   let x := faceMonomial R hs t
   refine IsLocalization.Away.mk x ?_ ?_ ?_
   · change IsUnit (f x)
@@ -125,7 +127,8 @@ theorem faceIsLocalization (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
           rfl
         refine ⟨n, AddMonoidAlgebra.single a c, ?_⟩
         change AddMonoidAlgebra.single m c *
-          restrictChartRing R h (AddMonoidAlgebra.single (denominatorCharacter hs t) 1) ^ n = _
+          restrictChartRing R h (AddMonoidAlgebra.single (denominatorCharacter hs t) 1) ^ n =
+          restrictChartRing R h (AddMonoidAlgebra.single a c)
         simp [hm]
   · intro a b eq
     change f a = f b at eq
@@ -134,15 +137,15 @@ theorem faceIsLocalization (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
 
 theorem faceMap_isOpenImmersion (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
     IsOpenImmersion (faceMap R h) := by
-  letI := (restrictChartRing R h).toRingHom.toAlgebra
-  letI : IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := faceIsLocalization R hs h
+  let _ := (restrictChartRing R h).toRingHom.toAlgebra
+  let _ : IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := faceIsLocalization R hs h
   exact IsOpenImmersion.of_isLocalization (faceMonomial R hs t)
 
 theorem faceMap_range (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
     Set.range (faceMap R h : faceScheme R t → faceScheme R s) =
       (PrimeSpectrum.basicOpen (faceMonomial R hs t) : Set (PrimeSpectrum (ChartRing R s))) := by
-  letI := (restrictChartRing R h).toRingHom.toAlgebra
-  letI : IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := faceIsLocalization R hs h
+  let _ := (restrictChartRing R h).toRingHom.toAlgebra
+  let _ : IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := faceIsLocalization R hs h
   exact PrimeSpectrum.localization_away_comap_range (ChartRing R t) (faceMonomial R hs t)
 
 private theorem intersectionDegrees (hs : s ⊆ chartFacets i) :
@@ -200,6 +203,6 @@ theorem faceMap_range_inter (hs : s ⊆ chartFacets i) (ht : t ⊆ s) (hq : q �
     Set.range (faceMap R (Finset.inter_subset_left.trans ht) : faceScheme R (t ∩ q) → faceScheme R s) =
       Set.range (faceMap R ht : faceScheme R t → faceScheme R s) ∩
       Set.range (faceMap R hq : faceScheme R q → faceScheme R s) := by
-  rw [faceMap_range R hs, faceMap_range R hs, faceMap_range R hs, faceBasicOpen_inter R hs] <;> rfl
+  simp only [faceMap_range R hs, faceBasicOpen_inter R hs]
 
 end Uniruledness.AppendixA
