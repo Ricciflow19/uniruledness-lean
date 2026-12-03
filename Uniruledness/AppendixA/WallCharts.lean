@@ -74,13 +74,19 @@ theorem wallAxisCharacters_add (w : WallIndex) :
   funext k
   fin_cases w <;> fin_cases k <;> decide
 
-/-- The exponent relating the two ray equations is the corresponding wall-relation coefficient. -/
-theorem wallRayEquation_transition_character (w : WallIndex) (a : Fin 6) (ha : a ∈ wallRays w) :
+/-- The transition identity holds for wall rays, the two outside rays, and rays absent from both charts. -/
+theorem wallRayEquation_transition_character_all (w : WallIndex) (a : Fin 6) :
     faceDenominator (wallChart w 0) ((chartFacets (wallChart w 0)).erase a) =
       faceDenominator (wallChart w 1) ((chartFacets (wallChart w 1)).erase a) +
       (indexedWallRelation w).coefficient a • faceDenominator (wallChart w 0) (wallRays w) := by
   funext k
-  revert ha
   fin_cases w <;> fin_cases a <;> fin_cases k <;> decide
+
+/-- The exponent relating the two wall-ray equations is its wall-relation coefficient. -/
+theorem wallRayEquation_transition_character (w : WallIndex) (a : Fin 6) (_ha : a ∈ wallRays w) :
+    faceDenominator (wallChart w 0) ((chartFacets (wallChart w 0)).erase a) =
+      faceDenominator (wallChart w 1) ((chartFacets (wallChart w 1)).erase a) +
+      (indexedWallRelation w).coefficient a • faceDenominator (wallChart w 0) (wallRays w) :=
+  wallRayEquation_transition_character_all w a
 
 end Uniruledness.AppendixA
