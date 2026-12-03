@@ -10,12 +10,17 @@ The long-term target is Theorem 1.2.
 and determinant calculation in (35)–(36). The library also checks the feasible
 facet triples and minimal nonfaces in degrees two and three. It computes the
 divisor coordinates in (37) and proves that the divisor lattice modulo
-characters has the stated integral basis. The paper's
+characters has the stated integral basis. The twelve normalized wall
+relations give the six numerical curve classes in (40). Lean checks the
+strict dual inequalities of (41) over rational classes.
+
+The paper's
 [Python verifier](https://github.com/Ricciflow19/toric-3fold) provides independent
 arithmetic checks. The [Appendix A.3 calculations](objectives/appendix-a-intersections.md)
 derive the cubic intersection table and (43)–(44) from the numerical
-relations and the normalization deg(D₂D₃D₅) = 1. The identification with the
-Chow ring of the toric variety is a separate proof dependency.
+relations and the normalization deg(D₂D₃D₅) = 1. Appendix A.4 includes the
+nonface (0, 5), the numerical inequalities on the rational chamber, the
+negative D₁ coefficient of 3L, and the two wall-curve congruences in (S3).
 
 ## Build
 
@@ -24,8 +29,7 @@ from the repository root. The toolchain is pinned in `lean-toolchain`.
 
     lake build
 
-The Lean library starts with the core library. Add a pinned Mathlib dependency
-when the intersection computations need it.
+The numerical proofs use the Lean core library.
 
 ## Collaboration
 
@@ -43,9 +47,9 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Derive the wall relations and cones in Appendix A.2, connect the numerical
-   presentations to the toric variety, and check the admissibility conditions
-   in Appendix A.4.
+1. Construct the toric variety of the explicit fan. Identify its divisors,
+   curve and divisor cones, and Chow ring with the numerical presentations.
+   Use those identifications to prove admissibility.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and
    non-pseudoeffectivity to the cover.
