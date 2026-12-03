@@ -30,4 +30,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.hNumericalConditions
           #print axioms Uniruledness.AppendixA.threeL_notMemEffectiveBoundaryCone
           #print axioms Uniruledness.AppendixA.threeLSquareOnRationalClasses_pos
+          #print axioms Uniruledness.AppendixA.chartNatCoordinates
+          #print axioms Uniruledness.AppendixA.maximalChartIso
+          #print axioms Uniruledness.AppendixA.faceIsLocalization
+          #print axioms Uniruledness.AppendixA.faceMap_range
+          #print axioms Uniruledness.AppendixA.faceMap_comp
           LEAN
