@@ -6,11 +6,15 @@ The long-term target is Theorem 1.2.
 
 ## First milestone
 
-[The Appendix A objective](objectives/appendix-a.md) is the brief for the first
-Archon Horizon run. The starting Lean file encodes the rays, the listed maximal
-cones, and the determinant calculation in (35)–(36). The paper's
+[The initial objective](objectives/appendix-a.md) covers the rays, maximal cones,
+and determinant calculation in (35)–(36). The library also checks the feasible
+facet triples and minimal nonfaces in degrees two and three. It computes the
+divisor coordinates in (37) and proves that the divisor lattice modulo
+characters has the stated integral basis. The paper's
 [Python verifier](https://github.com/Ricciflow19/toric-3fold) provides independent
-arithmetic checks and a reference for the next steps.
+arithmetic checks. The [next objective](objectives/appendix-a-intersections.md)
+starts from the numerical relations to derive the intersection values in
+(43)–(44).
 
 ## Build
 
@@ -38,9 +42,9 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Derive the numerical divisor classes and cones in Appendix A.2 and verify
-   (43)–(44) from the Chow ring presentation in Appendix A.3. Check the
-   admissibility conditions in Appendix A.4.
+1. Derive the wall relations and cones in Appendix A.2. Verify the intersection
+   identities (43)–(44), connect the numerical presentations to the toric
+   variety, and check the admissibility conditions in Appendix A.4.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and
    non-pseudoeffectivity to the cover.

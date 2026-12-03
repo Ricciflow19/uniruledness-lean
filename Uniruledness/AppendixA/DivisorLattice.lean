@@ -45,7 +45,7 @@ private theorem divisor_decomposition (d : InvariantDivisor) (i : Fin 6) :
   have h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 ∨ i.val = 4 ∨ i.val = 5 := by
     omega
   have indices : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by
-    simpa [Fin.ext_iff] using h
+    simpa only [Fin.ext_iff] using h
   rcases indices with rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [characterDivisor, ray, Ray.dot, v0, v1, v2, v3, v4, v5,
       liftCoordinates, residualCharacter, classCoordinates] <;> omega
