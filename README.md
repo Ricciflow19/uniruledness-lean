@@ -31,6 +31,13 @@ Passing to a face localizes at a monomial. The maximal charts cover the glued
 scheme, and two chart points are identified exactly when they come from the
 chart of the common face. The construction works over any commutative ring.
 
+[`BoundaryDivisors.lean`](Uniruledness/AppendixA/BoundaryDivisors.lean) constructs
+the six ray boundaries as reduced closed subschemes. Over a domain, each meets
+a maximal chart in a coordinate hyperplane if the chart contains its ray and
+is empty there otherwise. The local equations are nonzerodivisors. A set of
+boundary components has a common point precisely when their rays lie in a
+common cone, so the five minimal nonfaces give empty intersections.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following

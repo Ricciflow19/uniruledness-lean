@@ -41,7 +41,7 @@ theorem maximalChartRingEquiv_rayEquation (i : MaximalChart) (k : Fin 3) :
   by_cases h : l = k
   · simp [h]
   · have h' : chartFacet i l ≠ chartFacet i k := fun e => h (chartFacet_injective i e)
-    simp [h', Finsupp.single_apply, Ne.symm h]
+    simp [h', Ne.symm h]
 
 private theorem monomial_mem_of_pairings_le (I : Ideal (ChartRing R s))
     {m n : characterMonoid s} (hle : ∀ b ∈ s, rayPairing b m ≤ rayPairing b n)
@@ -87,6 +87,25 @@ theorem rayEquation_isUnit_of_notMem (hs : s ⊆ chartFacets i) {a : Fin 6} (ha 
     change AddMonoidAlgebra.single m (1 : R) * AddMonoidAlgebra.single n 1 = 1
     simp [hn, AddMonoidAlgebra.one_def]
   exact ⟨⟨rayEquation R hs a, AddMonoidAlgebra.single n 1, hm, by simpa [mul_comm] using hm⟩, rfl⟩
+
+/-- A boundary equation on a maximal chart is a nonzerodivisor over a domain. -/
+theorem maximalChart_rayEquation_mul_injective [IsDomain R] (i : MaximalChart) (a : Fin 6) :
+    Function.Injective (fun f : ChartRing R (chartFacets i) =>
+      rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a * f) := by
+  let e := maximalChartRingEquiv R i
+  let x := rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a
+  have hx : e x ≠ 0 := by
+    by_cases ha : a ∈ chartFacets i
+    · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
+      change maximalChartRingEquiv R i (rayEquation R Finset.Subset.rfl (chartFacet i k)) ≠ 0
+      rw [maximalChartRingEquiv_rayEquation]
+      exact MvPolynomial.X_ne_zero k
+    · exact ((rayEquation_isUnit_of_notMem R Finset.Subset.rfl ha).map e.toRingHom).ne_zero
+  intro f g h
+  apply e.injective
+  apply mul_left_cancel₀ hx
+  change x * f = x * g at h
+  simpa only [map_mul] using congrArg e h
 
 /-- The zero set of the ray equation in a face chart. -/
 noncomputable def chartRayZero (hs : s ⊆ chartFacets i) (a : Fin 6) : Set (faceScheme R s) :=
@@ -169,8 +188,7 @@ theorem rayBoundaryInclusion_isClosedImmersion (a : Fin 6) : IsClosedImmersion (
 
 theorem rayBoundaryInclusion_range (a : Fin 6) :
     Set.range (rayBoundaryInclusion R a : rayBoundary R a → toricScheme R) = rayBoundarySet R a := by
-  exact (Scheme.IdealSheafData.range_subschemeι (rayBoundaryIdeal R a)).trans
-    (Scheme.IdealSheafData.vanishingIdeal_coe_support _)
+  exact Scheme.IdealSheafData.range_subschemeι (rayBoundaryIdeal R a)
 
 private theorem quotient_isReduced_iff {S : Type*} [CommRing S] (I : Ideal S) :
     _root_.IsReduced (S ⧸ I) ↔ I.IsRadical := by
@@ -182,13 +200,14 @@ theorem rayBoundary_isReduced (a : Fin 6) : AlgebraicGeometry.IsReduced (rayBoun
   let C := I.subschemeCover.openCover
   have _ : ∀ U : C.I₀, AlgebraicGeometry.IsReduced (C.X U) := by
     intro U
-    change AlgebraicGeometry.IsReduced (Spec (CommRingCat.of (Γ(toricScheme R, U) ⧸ I.ideal U)))
+    let V : (toricScheme R).affineOpens := U
+    change AlgebraicGeometry.IsReduced (Spec (CommRingCat.of (Γ(toricScheme R, V.1) ⧸ I.ideal V)))
     apply (affine_isReduced_iff _).mpr
     apply (quotient_isReduced_iff _).mpr
-    change ((rayBoundaryIdeal R a).ideal U).IsRadical
+    change ((rayBoundaryIdeal R a).ideal V).IsRadical
     rw [rayBoundaryIdeal, Scheme.IdealSheafData.vanishingIdeal_ideal]
     exact PrimeSpectrum.isRadical_vanishingIdeal _
-  exact AlgebraicGeometry.IsReduced.of_openCover C
+  exact AlgebraicGeometry.IsReduced.of_openCover (rayBoundary R a) C
 
 private theorem rayEquation_span_isRadical [IsDomain R] (i : MaximalChart) (a : Fin 6) :
     (Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}).IsRadical := by
@@ -204,7 +223,7 @@ private theorem rayEquation_span_isRadical [IsDomain R] (i : MaximalChart) (a : 
       rw [hmap]
       exact (MvPolynomial.span_X_image_isPrime _).isRadical
     have hc := hrad.comap (f := e.toRingHom)
-    rwa [Ideal.comap_map_of_bijective _ e.bijective] at hc
+    rwa [Ideal.comap_map_of_bijective e.toRingHom (show Function.Bijective e.toRingHom from e.bijective)] at hc
   · rw [Ideal.span_singleton_eq_top.mpr (rayEquation_isUnit_of_notMem R Finset.Subset.rfl ha)]
     exact le_top
 
@@ -224,14 +243,18 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
   let _ : IsClosedImmersion g := rayBoundaryInclusion_isClosedImmersion R a
   let _ : AlgebraicGeometry.IsReduced (rayBoundary R a) := rayBoundary_isReduced R a
   let _ : AlgebraicGeometry.IsReduced (pullback f g) := isReduced_of_isOpenImmersion (pullback.snd f g)
-  obtain ⟨J, e, he⟩ := (IsClosedImmersion.Spec_iff (f := pullback.fst f g)).mp inferInstance
+  have hclosed : IsClosedImmersion (pullback.fst f g) :=
+    MorphismProperty.pullback_fst f g (rayBoundaryInclusion_isClosedImmersion R a)
+  obtain ⟨J, e, he⟩ := (IsClosedImmersion.Spec_iff (f := pullback.fst f g)).mp hclosed
   have hJ : J.IsRadical := (quotient_isReduced_iff _).mp <|
     (affine_isReduced_iff _).mp (isReduced_of_isOpenImmersion e.inv)
-  have hset : Set.range (pullback.fst f g : pullback f g → faceScheme R (chartFacets i)) =
+  have hset : Set.range (⇑(pullback.fst f g)) =
       chartRayZero R Finset.Subset.rfl a := by
-    rw [Scheme.Pullback.range_fst, rayBoundaryInclusion_range R a]
+    rw [Scheme.Pullback.range_fst]
+    change maximalChartInclusion R i ⁻¹' Set.range (rayBoundaryInclusion R a) = _
+    rw [rayBoundaryInclusion_range R a]
     exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
-  have hquot : Set.range (pullback.fst f g : pullback f g → faceScheme R (chartFacets i)) =
+  have hquot : Set.range (⇑(pullback.fst f g)) =
       PrimeSpectrum.zeroLocus (J : Set (ChartRing R (chartFacets i))) := by
     have hsurj : Function.Surjective e.hom := fun y => ⟨e.inv y, by
       rw [← Scheme.Hom.comp_apply, e.inv_hom_id, Scheme.Hom.id_apply]⟩
