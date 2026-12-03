@@ -265,7 +265,7 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
         congrArg (fun k : pullback f g ⟶ faceScheme R (chartFacets i) => Set.range k) he
       _ = _ := by
         rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ,
-          PrimeSpectrum.range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
+          range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
   have hIJ : I = J := by
     have hzero : PrimeSpectrum.zeroLocus (I : Set (ChartRing R (chartFacets i))) =
         PrimeSpectrum.zeroLocus (J : Set (ChartRing R (chartFacets i))) := by
