@@ -5,6 +5,12 @@ namespace Uniruledness.AppendixA
 
 abbrev InvariantDivisor := Fin 6 → Int
 
+private theorem valThree : (3 : Fin 6).val = 3 := rfl
+private theorem valFour : (4 : Fin 6).val = 4 := rfl
+private theorem valFive : (5 : Fin 6).val = 5 := rfl
+
+attribute [local simp] valThree valFour valFive
+
 /-- The lattice map in the toric divisor sequence for the rays in (35). -/
 def characterDivisor (m : Ray) : InvariantDivisor := fun i => (ray i).dot m
 
@@ -38,9 +44,11 @@ private theorem divisor_decomposition (d : InvariantDivisor) (i : Fin 6) :
   have hi : i.val < 6 := i.isLt
   have h : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 ∨ i.val = 3 ∨ i.val = 4 ∨ i.val = 5 := by
     omega
-  rcases h with h | h | h | h | h | h <;>
+  have indices : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by
+    simpa [Fin.ext_iff] using h
+  rcases indices with rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [characterDivisor, ray, Ray.dot, v0, v1, v2, v3, v4, v5,
-      liftCoordinates, residualCharacter, classCoordinates, h] <;> omega
+      liftCoordinates, residualCharacter, classCoordinates] <;> omega
 
 /-- A divisor has zero coordinates precisely when it comes from a character. -/
 theorem classCoordinates_eq_zero_iff (d : InvariantDivisor) :
