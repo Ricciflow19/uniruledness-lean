@@ -15,7 +15,8 @@ noncomputable def wallSectionOnRight (w : WallIndex) (a : Fin 6) : LaurentPolyno
 
 theorem wallSectionOnRight_clutch (w : WallIndex) (a : Fin 6) :
     (1 : LaurentPolynomial R) =
-      wallRestrictedTransition R w a * LaurentPolynomial.invert (wallSectionOnRight R w a) := by
+      wallRestrictedFrameChange R w a (LaurentPolynomial.invert (wallSectionOnRight R w a)) := by
+  rw [wallRestrictedFrameChange_apply]
   unfold wallSectionOnRight
   rw [LaurentPolynomial.involutive_invert]
   exact (wallRestrictedTransition R w a).val_inv.symm

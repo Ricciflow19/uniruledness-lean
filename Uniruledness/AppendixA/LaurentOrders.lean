@@ -12,7 +12,7 @@ variable (R : Type u) [CommRing R] [IsDomain R]
 
 /-- The least exponent of a nonzero Laurent polynomial, i.e. its order at the coordinate origin. -/
 noncomputable def orderAtChartOrigin (p : LaurentPolynomial R) : ℤ :=
-  -((LaurentPolynomial.invert p).degree.untopD 0)
+  -((LaurentPolynomial.invert p).degree.unbotD 0)
 
 @[simp] theorem orderAtChartOrigin_C_mul_T (c : R) (hc : c ≠ 0) (n : ℤ) :
     orderAtChartOrigin R (C c * T n) = n := by

@@ -114,28 +114,31 @@ private theorem leftLaurentMap_axis_isUnit (w : WallIndex) : IsUnit (leftLaurent
   rw [leftLaurentMap_axis]
   exact LaurentPolynomial.isUnit_T 1
 
-/-- Restriction to the wall overlap by localizing the left affine-line chart at its coordinate. -/
-noncomputable def wallOverlapEvaluation (w : WallIndex) : ChartRing R (wallRays w) →ₐ[R] LaurentPolynomial R := by
+private noncomputable def wallOverlapMapWithRestriction (w : WallIndex) :
+    {g : ChartRing R (wallRays w) →ₐ[R] LaurentPolynomial R //
+      g.comp (restrictChartRing R (wallRays_subset_chart w 0)) = leftLaurentMap R w} := by
   let f := restrictChartRing R (wallRays_subset_chart w 0)
   let _ := f.toRingHom.toAlgebra
   let _ : IsLocalization.Away (wallAxisEquation R w 0) (ChartRing R (wallRays w)) :=
     faceIsLocalization R Finset.Subset.rfl (wallRays_subset_chart w 0)
-  refine ⟨IsLocalization.Away.lift (g := (leftLaurentMap R w).toRingHom) (wallAxisEquation R w 0)
-    (leftLaurentMap_axis_isUnit R w), ?_⟩
-  intro r
-  rw [← f.commutes r]
-  exact (IsLocalization.Away.lift_eq _ (leftLaurentMap_axis_isUnit R w) _).trans ((leftLaurentMap R w).commutes r)
+  let φ : ChartRing R (wallRays w) →+* LaurentPolynomial R :=
+    IsLocalization.Away.lift (g := (leftLaurentMap R w).toRingHom) (wallAxisEquation R w 0)
+      (leftLaurentMap_axis_isUnit R w)
+  have hφ (p : ChartRing R (chartFacets (wallChart w 0))) : φ (f p) = leftLaurentMap R w p :=
+    IsLocalization.Away.lift_eq _ (leftLaurentMap_axis_isUnit R w) p
+  let g : ChartRing R (wallRays w) →ₐ[R] LaurentPolynomial R := ⟨φ, fun r => by
+    rw [← f.commutes r]
+    exact (hφ _).trans ((leftLaurentMap R w).commutes r)⟩
+  exact ⟨g, AlgHom.ext hφ⟩
+
+/-- Restriction to the wall overlap by localizing the left affine-line chart at its coordinate. -/
+noncomputable def wallOverlapEvaluation (w : WallIndex) : ChartRing R (wallRays w) →ₐ[R] LaurentPolynomial R :=
+  (wallOverlapMapWithRestriction R w).1
 
 theorem wallOverlapEvaluation_left (w : WallIndex) :
     (wallOverlapEvaluation R w).comp (restrictChartRing R (wallRays_subset_chart w 0)) =
-      Polynomial.toLaurentAlg.comp (wallChartEvaluation R w 0) := by
-  apply AlgHom.ext
-  intro p
-  let f := restrictChartRing R (wallRays_subset_chart w 0)
-  let _ := f.toRingHom.toAlgebra
-  let _ : IsLocalization.Away (wallAxisEquation R w 0) (ChartRing R (wallRays w)) :=
-    faceIsLocalization R Finset.Subset.rfl (wallRays_subset_chart w 0)
-  exact IsLocalization.Away.lift_eq _ (leftLaurentMap_axis_isUnit R w) p
+      Polynomial.toLaurentAlg.comp (wallChartEvaluation R w 0) :=
+  (wallOverlapMapWithRestriction R w).2
 
 private theorem wallOverlapEvaluation_axis_left (w : WallIndex) :
     wallOverlapEvaluation R w (restrictChartRing R (wallRays_subset_chart w 0) (wallAxisEquation R w 0)) = T 1 :=
@@ -193,17 +196,19 @@ theorem wallOverlapEvaluation_right (w : WallIndex) :
         rfl
       change wallOverlapEvaluation R w (restrictChartRing R (wallRays_subset_chart w 1) (rayEquation R _ _)) =
         LaurentPolynomial.invert (Polynomial.toLaurent (wallChartEvaluation R w 1 (rayEquation R _ _)))
-      rw [wallChartEvaluation_rayEquation, if_pos rfl, he, wallOverlapEvaluation_axis_right]
+      rw [wallChartEvaluation_rayEquation, ite_eq_left rfl, he, wallOverlapEvaluation_axis_right]
       simp
     · have ha := (wallAxis_iff w 1 k).mpr hk
       change wallOverlapEvaluation R w (restrictChartRing R (wallRays_subset_chart w 1) (rayEquation R _ _)) =
         LaurentPolynomial.invert (Polynomial.toLaurent (wallChartEvaluation R w 1 (rayEquation R _ _)))
       rw [restrictChartRing_rayEquation, wallOverlapEvaluation_rayEquation_right R w _ ha,
-        wallChartEvaluation_rayEquation, if_neg hk, map_zero, map_zero]
+        wallChartEvaluation_rayEquation, ite_eq_right hk, map_zero, map_zero]
   apply AlgHom.ext
   intro p
-  simpa only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply] using
-    DFunLike.congr_fun h (e p)
+  change f p = g p
+  have hp : f (e.symm (e p)) = g (e.symm (e p)) := DFunLike.congr_fun h (e p)
+  rw [e.symm_apply_apply] at hp
+  exact hp
 
 private noncomputable def laurentAxisUnits : Multiplicative ℤ →* (LaurentPolynomial R)ˣ where
   toFun n := ⟨T n.toAdd, T (-n.toAdd), by rw [← T_add, add_neg_cancel, T_zero],
@@ -234,5 +239,14 @@ theorem wallRestrictedTransition_eq_T (w : WallIndex) (a : Fin 6) :
     (wallRestrictedTransition R w a : LaurentPolynomial R) = T ((indexedWallRelation w).coefficient a) := by
   rw [wallRestrictedTransition, wallRayTransitionUnit_eq_axisUnits]
   exact congrArg Units.val (wallOverlapEvaluation_axisUnits R w _)
+
+/-- Identification of the rank-one modules of the restricted dual frames, after inverting
+the right coordinate on the overlap. -/
+noncomputable def wallRestrictedFrameChange (w : WallIndex) (a : Fin 6) :
+    LaurentPolynomial R ≃ₗ[LaurentPolynomial R] LaurentPolynomial R :=
+  LinearEquiv.smulOfUnit (wallRestrictedTransition R w a)
+
+@[simp] theorem wallRestrictedFrameChange_apply (w : WallIndex) (a : Fin 6) (p : LaurentPolynomial R) :
+    wallRestrictedFrameChange R w a p = (wallRestrictedTransition R w a : LaurentPolynomial R) * p := rfl
 
 end Uniruledness.AppendixA
