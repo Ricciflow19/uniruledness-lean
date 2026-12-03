@@ -2,6 +2,7 @@ import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.AlgebraicGeometry.OpenImmersion
 import Mathlib.RingTheory.Localization.Away.Basic
+import Mathlib.Tactic.Abel
 import Uniruledness.AppendixA.CharacterMonoids
 
 namespace Uniruledness.AppendixA
@@ -72,8 +73,7 @@ theorem faceMap_comp (h : t ⊆ s) (hq : q ⊆ t) :
   rw [faceMap, restrictChartRing_comp]
   change Spec.map (CommRingCat.ofHom ((restrictChartRing R hq).toRingHom.comp
     (restrictChartRing R h).toRingHom)) = _
-  rw [CommRingCat.ofHom_comp, Spec.map_comp]
-  rfl
+  rw [CommRingCat.ofHom_comp, Spec.map_comp] <;> rfl
 
 variable {i : MaximalChart}
 
@@ -144,5 +144,62 @@ theorem faceMap_range (hs : s ⊆ chartFacets i) (h : t ⊆ s) :
   letI := (restrictChartRing R h).toRingHom.toAlgebra
   letI : IsLocalization.Away (faceMonomial R hs t) (ChartRing R t) := faceIsLocalization R hs h
   exact PrimeSpectrum.localization_away_comap_range (ChartRing R t) (faceMonomial R hs t)
+
+private theorem intersectionDegrees (hs : s ⊆ chartFacets i) :
+    faceDenominator i t + faceDenominator i q - faceDenominator i (t ∩ q) ∈ characterMonoid s ∧
+    (2 : ℕ) • faceDenominator i (t ∩ q) - (faceDenominator i t + faceDenominator i q) ∈ characterMonoid s := by
+  constructor <;> intro a ha <;>
+    simp only [map_sub, map_add, map_nsmul, faceDenominator_pairing (hs ha), Finset.mem_inter] <;>
+    by_cases ht : a ∈ t <;> by_cases hq : a ∈ q <;> norm_num [ht, hq]
+
+/-- The face common to two subcharts gives the intersection of their principal opens. -/
+theorem faceBasicOpen_inter (hs : s ⊆ chartFacets i) :
+    PrimeSpectrum.basicOpen (faceMonomial R hs (t ∩ q)) =
+      PrimeSpectrum.basicOpen (faceMonomial R hs t) ⊓ PrimeSpectrum.basicOpen (faceMonomial R hs q) := by
+  let a := denominatorCharacter hs t
+  let b := denominatorCharacter hs q
+  let c := denominatorCharacter hs (t ∩ q)
+  obtain ⟨hd, he⟩ := intersectionDegrees (t := t) (q := q) hs
+  let d : characterMonoid s := ⟨faceDenominator i t + faceDenominator i q - faceDenominator i (t ∩ q), hd⟩
+  let e : characterMonoid s := ⟨(2 : ℕ) • faceDenominator i (t ∩ q) - (faceDenominator i t + faceDenominator i q), he⟩
+  have hcd : c + d = a + b := by
+    apply Subtype.ext
+    change faceDenominator i (t ∩ q) + (faceDenominator i t + faceDenominator i q -
+      faceDenominator i (t ∩ q)) = faceDenominator i t + faceDenominator i q
+    abel
+  have habe : (a + b) + e = (2 : ℕ) • c := by
+    apply Subtype.ext
+    change (faceDenominator i t + faceDenominator i q) + ((2 : ℕ) • faceDenominator i (t ∩ q) -
+      (faceDenominator i t + faceDenominator i q)) = (2 : ℕ) • faceDenominator i (t ∩ q)
+    abel
+  let x := faceMonomial R hs t
+  let y := faceMonomial R hs q
+  let z := faceMonomial R hs (t ∩ q)
+  let D : ChartRing R s := AddMonoidAlgebra.single d 1
+  let E : ChartRing R s := AddMonoidAlgebra.single e 1
+  have hxy : z * D = x * y := by
+    change AddMonoidAlgebra.single c (1 : R) * AddMonoidAlgebra.single d 1 =
+      AddMonoidAlgebra.single a 1 * AddMonoidAlgebra.single b 1
+    simp [hcd]
+  have hz : (x * y) * E = z ^ 2 := by
+    change (AddMonoidAlgebra.single a (1 : R) * AddMonoidAlgebra.single b 1) *
+      AddMonoidAlgebra.single e 1 = AddMonoidAlgebra.single c 1 ^ 2
+    simp only [AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.single_pow, mul_one, one_pow, habe]
+  change PrimeSpectrum.basicOpen z = PrimeSpectrum.basicOpen x ⊓ PrimeSpectrum.basicOpen y
+  rw [← PrimeSpectrum.basicOpen_mul x y]
+  apply le_antisymm
+  · calc
+      PrimeSpectrum.basicOpen z = PrimeSpectrum.basicOpen (z ^ 2) :=
+        (PrimeSpectrum.basicOpen_pow z 2 (by decide)).symm
+      _ = PrimeSpectrum.basicOpen ((x * y) * E) := congrArg _ hz.symm
+      _ ≤ PrimeSpectrum.basicOpen (x * y) := PrimeSpectrum.basicOpen_mul_le_left _ _
+  · rw [← hxy]
+    exact PrimeSpectrum.basicOpen_mul_le_left _ _
+
+theorem faceMap_range_inter (hs : s ⊆ chartFacets i) (ht : t ⊆ s) (hq : q ⊆ s) :
+    Set.range (faceMap R (Finset.inter_subset_left.trans ht) : faceScheme R (t ∩ q) → faceScheme R s) =
+      Set.range (faceMap R ht : faceScheme R t → faceScheme R s) ∩
+      Set.range (faceMap R hq : faceScheme R q → faceScheme R s) := by
+  rw [faceMap_range R hs, faceMap_range R hs, faceMap_range R hs, faceBasicOpen_inter R hs] <;> rfl
 
 end Uniruledness.AppendixA

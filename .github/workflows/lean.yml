@@ -35,4 +35,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.faceIsLocalization
           #print axioms Uniruledness.AppendixA.faceMap_range
           #print axioms Uniruledness.AppendixA.faceMap_comp
+          #print axioms Uniruledness.AppendixA.faceMap_range_inter
+          #print axioms Uniruledness.AppendixA.toricScheme
+          #print axioms Uniruledness.AppendixA.maximalChartInclusion_isOpenImmersion
+          #print axioms Uniruledness.AppendixA.maximalCharts_jointlySurjective
+          #print axioms Uniruledness.AppendixA.maximalChartInclusion_eq_iff
           LEAN

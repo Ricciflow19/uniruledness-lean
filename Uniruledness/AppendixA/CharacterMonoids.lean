@@ -61,7 +61,7 @@ def fromChartCoordinates (i : MaximalChart) (v : Fin 3 → ℤ) : Character :=
     chartCoordinates i (fromChartCoordinates i v) = v := by
   funext k
   simp [chartCoordinates, fromChartCoordinates, map_sum, map_zsmul,
-    dualCharacter_pairing, zsmul_eq_mul, mul_ite]
+    dualCharacter_pairing, mul_ite]
 
 @[simp] theorem fromChartCoordinates_chart (i : MaximalChart) (m : Character) :
     fromChartCoordinates i (chartCoordinates i m) = m := by
@@ -69,7 +69,7 @@ def fromChartCoordinates (i : MaximalChart) (v : Fin 3 → ℤ) : Character :=
   fin_cases i <;> fin_cases k <;>
     simp [fromChartCoordinates, Fin.sum_univ_three, chartCoordinates, rayPairing, dualCharacter,
       chartFacet, chartTriple, maximalConeIndices, ray, v0, v1, v2, v3, v4, v5,
-      cross, ConeGenerators.determinant, Pi.add_apply, Pi.smul_apply, zsmul_eq_mul] <;> ring
+      cross, ConeGenerators.determinant, Pi.add_apply, Pi.smul_apply] <;> ring
 
 /-- Integral characters nonnegative on the indicated rays. -/
 def characterMonoid (s : Finset (Fin 6)) : AddSubmonoid Character where
@@ -144,14 +144,16 @@ a sufficiently large multiple of the denominator. -/
 theorem exists_add_faceDenominator_mem {i : MaximalChart} {s t : Finset (Fin 6)}
     (hs : s ⊆ chartFacets i) {m : Character} (hm : m ∈ characterMonoid t) :
     ∃ n : ℕ, m + n • faceDenominator i t ∈ characterMonoid s := by
-  let n := s.sup fun a => (-rayPairing a m).toNat
+  let bound := fun a => (-(rayPairing a m)).toNat
+  let n := s.sup bound
   refine ⟨n, ?_⟩
   intro a ha
   rw [map_add, map_nsmul, faceDenominator_pairing (hs ha), nsmul_eq_mul]
   by_cases hat : a ∈ t
   · simp [hat, hm a hat]
-  · have hn : (-rayPairing a m).toNat ≤ n := Finset.le_sup ha
+  · have hn : bound a ≤ n := Finset.le_sup (f := bound) ha
     simp [hat]
+    dsimp only [bound] at hn
     omega
 
 end Uniruledness.AppendixA
