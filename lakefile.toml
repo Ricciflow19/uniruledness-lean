@@ -1,0 +1,5 @@
+name = "uniruledness-lean"
+defaultTargets = ["Uniruledness"]
+
+[[lean_lib]]
+name = "Uniruledness"
