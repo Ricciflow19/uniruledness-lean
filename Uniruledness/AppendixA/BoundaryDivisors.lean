@@ -110,9 +110,10 @@ theorem chartRayZero_eq_empty_of_notMem (hs : s ⊆ chartFacets i) {a : Fin 6} (
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro x hx
   let p : PrimeSpectrum (ChartRing R s) := x
+  let _ : p.asIdeal.IsPrime := p.isPrime
   change p ∈ PrimeSpectrum.zeroLocus {rayEquation R hs a} at hx
-  have he := (PrimeSpectrum.mem_zeroLocus.mp hx) (Set.mem_singleton (rayEquation R hs a))
-  exact p.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ he (rayEquation_isUnit_of_notMem R hs ha))
+  have he := ((PrimeSpectrum.mem_zeroLocus _ _).mp hx) (Set.mem_singleton (rayEquation R hs a))
+  exact p.asIdeal.notMem_of_isUnit (rayEquation_isUnit_of_notMem R hs ha) he
 
 /-- The union of the ray zero sets embedded in the toric scheme. -/
 def rayBoundarySet (a : Fin 6) : Set (toricScheme R) :=
@@ -169,5 +170,56 @@ theorem rayBoundaryInclusion_range (a : Fin 6) :
     Set.range (rayBoundaryInclusion R a : rayBoundary R a → toricScheme R) = rayBoundarySet R a := by
   rw [rayBoundaryInclusion, Scheme.IdealSheafData.range_subschemeι, rayBoundaryIdeal]
   exact Scheme.IdealSheafData.vanishingIdeal_coe_support _
+
+private theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
+    (hx : ∀ a ∈ A, x ∈ rayBoundarySet R a) : ∃ i : MaximalChart, A ⊆ chartFacets i := by
+  obtain ⟨i, y, rfl⟩ := maximalCharts_jointlySurjective R x
+  refine ⟨i, fun a ha => ?_⟩
+  by_contra h
+  have hy := (maximalChartInclusion_mem_rayBoundarySet_iff R a i y).mp (hx a ha)
+  rw [chartRayZero_eq_empty_of_notMem R (Finset.Subset.rfl : chartFacets i ⊆ _) h] at hy
+  exact hy
+
+section Incidence
+
+variable [IsDomain R]
+
+private noncomputable def chartOrigin (i : MaximalChart) : faceScheme R (chartFacets i) :=
+  PrimeSpectrum.comap (MvPolynomial.constantCoeff.comp (maximalChartRingEquiv R i).toRingHom)
+    ⟨⊥, Ideal.isPrime_bot⟩
+
+private theorem chartOrigin_mem_chartRayZero (i : MaximalChart) {a : Fin 6} (ha : a ∈ chartFacets i) :
+    chartOrigin R i ∈ chartRayZero R Finset.Subset.rfl a := by
+  obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
+  rw [chartRayZero, PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
+  change MvPolynomial.constantCoeff (maximalChartRingEquiv R i
+    (rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k))) ∈ (⊥ : Ideal R)
+  simp [maximalChartRingEquiv_rayEquation, MvPolynomial.constantCoeff_X]
+
+/-- The ray boundaries meet precisely when their rays belong to a common cone. -/
+theorem rayBoundary_intersection_nonempty_iff (A : Finset (Fin 6)) :
+    {x : toricScheme R | ∀ a ∈ A, x ∈ rayBoundarySet R a}.Nonempty ↔
+      ∃ i : MaximalChart, A ⊆ chartFacets i := by
+  constructor
+  · rintro ⟨x, hx⟩
+    exact commonChart_of_boundaryPoint R x hx
+  · rintro ⟨i, hi⟩
+    exact ⟨maximalChartInclusion R i (chartOrigin R i), fun a ha =>
+      (maximalChartInclusion_mem_rayBoundarySet_iff R a i _).mpr (chartOrigin_mem_chartRayZero R i (hi ha))⟩
+
+end Incidence
+
+/-- The five minimal nonfaces used in Appendix A give empty boundary intersections. -/
+theorem rayBoundary_nonfaces (A : Finset (Fin 6))
+    (hA : A ∈ ([{0, 1}, {0, 5}, {1, 2}, {2, 3, 4}, {3, 4, 5}] : List (Finset (Fin 6)))) :
+    {x : toricScheme R | ∀ a ∈ A, x ∈ rayBoundarySet R a} = ∅ := by
+  have h : ∀ i : MaximalChart, ¬ A ⊆ chartFacets i := by
+    have hcheck : ∀ B ∈ ([{0, 1}, {0, 5}, {1, 2}, {2, 3, 4}, {3, 4, 5}] : List (Finset (Fin 6))),
+        ∀ i : MaximalChart, ¬ B ⊆ chartFacets i := by decide
+    exact hcheck A hA
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  intro x hx
+  obtain ⟨i, hi⟩ := commonChart_of_boundaryPoint R x hx
+  exact h i hi
 
 end Uniruledness.AppendixA
