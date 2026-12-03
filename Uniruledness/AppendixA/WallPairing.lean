@@ -44,8 +44,10 @@ theorem wallCombinationDegree_kernel (d : InvariantDivisor) :
     have hx : (classCoordinates d).x = 0 := by simpa [hp, Ray.dot] using h p
     have hy : (classCoordinates d).y = 0 := by simpa [hq, Ray.dot] using h q
     have hz : (classCoordinates d).z = 0 := by simpa [hr, Ray.dot] using h r
-    cases classCoordinates d
-    simp_all
+    cases hc : classCoordinates d with
+    | mk x y z =>
+        simp only [hc, Ray.x, Ray.y, Ray.z] at hx hy hz
+        simp [hx, hy, hz]
   · intro h w
     simp [wallCombinationDegree_eq_pairing, h, Ray.dot]
 
