@@ -199,13 +199,14 @@ theorem wallCurveChart_affineLine [IsDomain R] (w : WallIndex) (e : Fin 2) :
     exact (congrArg (fun k : S →+* Polynomial R => Spec.map (CommRingCat.ofHom k)) hcomp.symm).trans
       ((congrArg Spec.map (CommRingCat.ofHom_comp _ _)).trans (Spec.map_comp _ _))
   refine ⟨c ≪≫ dS.symm, ?_⟩
-  change pullback.fst f g = (c.hom ≫ dS.inv) ≫ wallChartMap R w e
   let q : Spec (CommRingCat.of (S ⧸ I)) ⟶ Spec S := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-  calc
-    _ = c.hom ≫ q := hc
-    _ = (c.hom ≫ dS.inv) ≫ (dS.hom ≫ q) := by rw [Category.assoc, dS.inv_hom_id_assoc]
-    _ = _ := congrArg (fun k : Spec (CommRingCat.of (Polynomial R)) ⟶ faceScheme R (chartFacets i) =>
-      (c.hom ≫ dS.inv) ≫ k) hd.symm
+  let l : Spec (CommRingCat.of (Polynomial R)) ⟶ Spec S := wallChartMap R w e
+  have hd' : l = dS.hom ≫ q := hd
+  change pullback.fst f g = (c.hom ≫ dS.inv) ≫ l
+  have hcomp : (c.hom ≫ dS.inv) ≫ (dS.hom ≫ q) = c.hom ≫ q := by
+    rw [Category.assoc, dS.inv_hom_id_assoc]
+  exact hc.trans (hcomp.symm.trans
+    (congrArg (fun k : Spec (CommRingCat.of (Polynomial R)) ⟶ Spec S => (c.hom ≫ dS.inv) ≫ k) hd'.symm))
 
 /-- The equation defining the principal open where the wall charts overlap. -/
 noncomputable def wallAxisEquation (w : WallIndex) (e : Fin 2) : ChartRing R (chartFacets (wallChart w e)) :=
@@ -271,6 +272,7 @@ theorem wallRayEquation_transition (w : WallIndex) (a : Fin 6) (ha : a ∈ wallR
     simp only [Pi.add_apply, Pi.smul_apply]
     simp only [nsmul_eq_mul, zsmul_eq_mul]
     rw [← hn, add_mul]
+    simp only [Int.cast_id]
     ring
   change AddMonoidAlgebra.single (m 0) (1 : R) * (restrictChartRing R h₀ (wallAxisEquation R w 0)) ^ (-n).toNat =
     AddMonoidAlgebra.single (m 1) 1 * (restrictChartRing R h₀ (wallAxisEquation R w 0)) ^ n.toNat
@@ -329,7 +331,8 @@ theorem wallCurveChart_affineLine_overlap (w : WallIndex) {e e' : Fin 2} (h : e 
   change (pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) z :
     PrimeSpectrum (ChartRing R (chartFacets (wallChart w e)))) ∈ _ ↔ x ∈ _
   rw [hz]
-  simp only [PrimeSpectrum.mem_basicOpen, PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
+  change wallChartEvaluation R w e (wallAxisEquation R w e) ∉ x.asIdeal ↔
+    (Polynomial.X : Polynomial R) ∉ x.asIdeal
   rw [wallChartEvaluation_axisEquation]
 
 end Uniruledness.AppendixA
