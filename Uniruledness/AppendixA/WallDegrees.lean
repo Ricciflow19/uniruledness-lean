@@ -64,9 +64,19 @@ theorem wallNumericalClass_eq_curveClass (w : WallIndex) :
 /-- The geometric restriction degrees recover the six numerical classes of (40). -/
 theorem wallNumericalClasses_eq :
     ((List.finRange 12).map (wallNumericalClass R)).eraseDups = invariantCurveClasses := by
-  have h : (List.finRange 12).map indexedWallRelation = wallRelations := by decide
-  simp_rw [wallNumericalClass_eq_curveClass R]
-  rw [← List.map_map, h]
-  rfl
+  have h : (List.finRange 12).map indexedWallRelation = wallRelations := by rfl
+  have he : wallNumericalClass R = WallRelation.curveClass ∘ indexedWallRelation :=
+    funext (wallNumericalClass_eq_curveClass R)
+  simp only [he, ← List.map_map, h, invariantCurveClasses]
+
+theorem positiveOnWallBoundaryDegrees_iff (x y z : Rat) :
+    (∀ w : WallIndex, 0 < curveDegree x y z (wallNumericalClass R w)) ↔ 0 < x ∧ 0 < y ∧ 0 < z := by
+  rw [← positiveOnWallClasses_iff x y z, ← wallNumericalClasses_eq R]
+  constructor
+  · intro h c hc
+    obtain ⟨w, _, rfl⟩ := List.mem_map.mp (List.mem_eraseDups.mp hc)
+    exact h w
+  · intro h w
+    exact h _ (List.mem_eraseDups.mpr (List.mem_map.mpr ⟨w, by simp, rfl⟩))
 
 end Uniruledness.AppendixA

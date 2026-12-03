@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Polynomial.Laurent
+import Mathlib.RingTheory.Localization.Ideal
 import Uniruledness.AppendixA.WallCurves
 
 namespace Uniruledness.AppendixA
@@ -151,6 +152,42 @@ private theorem wallOverlapEvaluation_axis_right (w : WallIndex) :
   apply (LaurentPolynomial.isUnit_T (R := R) 1).mul_left_cancel
   rw [h, ← T_add]
   rfl
+
+/-- The Laurent ring is the quotient of the common face ring by the two wall equations. -/
+theorem wallOverlapEvaluation_ker (w : WallIndex) :
+    RingHom.ker (wallOverlapEvaluation R w).toRingHom =
+      Ideal.span (rayEquation R (wallRays_subset_chart w 0) '' (wallRays w : Set (Fin 6))) := by
+  let f := restrictChartRing R (wallRays_subset_chart w 0)
+  let _ := f.toRingHom.toAlgebra
+  let _ : IsLocalization.Away (wallAxisEquation R w 0) (ChartRing R (wallRays w)) :=
+    faceIsLocalization R Finset.Subset.rfl (wallRays_subset_chart w 0)
+  let I := RingHom.ker (wallOverlapEvaluation R w).toRingHom
+  have h : I.comap f.toRingHom = RingHom.ker (wallChartEvaluation R w 0).toRingHom := by
+    ext p
+    change ((wallOverlapEvaluation R w).comp f) p = 0 ↔ wallChartEvaluation R w 0 p = 0
+    rw [wallOverlapEvaluation_left]
+    exact Polynomial.toLaurent_eq_zero
+  have hm : (I.comap f.toRingHom).map f.toRingHom = I :=
+    IsLocalization.map_under (Submonoid.powers (wallAxisEquation R w 0)) I
+  change I = _
+  rw [← hm, h, wallChartEvaluation_ker, Ideal.map_span, Set.image_image]
+  apply congrArg Ideal.span
+  apply congrArg (fun g : Fin 6 → ChartRing R (wallRays w) => g '' (wallRays w : Set (Fin 6)))
+  funext a
+  exact restrictChartRing_rayEquation R (wallRays_subset_chart w 0) Finset.Subset.rfl a
+
+theorem wallOverlapEvaluation_surjective (w : WallIndex) : Function.Surjective (wallOverlapEvaluation R w) := by
+  intro q
+  obtain ⟨m, p, hp⟩ := LaurentPolynomial.exists_T_pow q
+  obtain ⟨a, ha⟩ := wallChartEvaluation_surjective R w 0 p
+  refine ⟨restrictChartRing R (wallRays_subset_chart w 0) a *
+    (restrictChartRing R (wallRays_subset_chart w 1) (wallAxisEquation R w 1)) ^ m, ?_⟩
+  have hleft := DFunLike.congr_fun (wallOverlapEvaluation_left R w) a
+  change wallOverlapEvaluation R w (restrictChartRing R (wallRays_subset_chart w 0) a) =
+    Polynomial.toLaurent (wallChartEvaluation R w 0 a) at hleft
+  rw [map_mul, hleft, map_pow, wallOverlapEvaluation_axis_right, ha, hp, T_pow, mul_T_assoc]
+  have hm : (m : ℤ) + (m : ℤ) * -1 = 0 := by ring
+  rw [hm, T_zero, mul_one]
 
 private theorem wallOverlapEvaluation_rayEquation_left (w : WallIndex) (a : Fin 6) (ha : a ∈ wallRays w) :
     wallOverlapEvaluation R w (rayEquation R (wallRays_subset_chart w 0) a) = 0 := by
