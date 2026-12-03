@@ -34,6 +34,15 @@ theorem wallCharts_inter (w : WallIndex) :
     chartFacets (wallChart w 0) ∩ chartFacets (wallChart w 1) = wallRays w := by
   fin_cases w <;> decide
 
+theorem wallCharts_inter_of_ne (w : WallIndex) {e e' : Fin 2} (h : e ≠ e') :
+    chartFacets (wallChart w e) ∩ chartFacets (wallChart w e') = wallRays w := by
+  fin_cases e <;> fin_cases e'
+  · exact (h rfl).elim
+  · exact wallCharts_inter w
+  · rw [Finset.inter_comm]
+    exact wallCharts_inter w
+  · exact (h rfl).elim
+
 /-- The coordinate position of the ray outside the wall in an adjacent chart. -/
 def wallAxis (w : WallIndex) (e : Fin 2) : Fin 3 :=
   ((List.finRange 3).find? fun k => decide (chartFacet (wallChart w e) k ∉ wallRays w)).getD 0

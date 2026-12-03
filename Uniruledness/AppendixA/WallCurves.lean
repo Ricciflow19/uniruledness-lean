@@ -172,29 +172,155 @@ theorem wallCurveChart_affineLine [IsDomain R] (w : WallIndex) (e : Fin 2) :
     change maximalChartInclusion R i ⁻¹' Set.range (wallCurveInclusion R w) = _
     rw [wallCurveInclusion_range R w]
     ext x
-    change (∀ a ∈ wallRays w, maximalChartInclusion R i x ∈ rayBoundarySet R a) ↔ _
+    let x' : PrimeSpectrum S := x
+    change (∀ a ∈ wallRays w, maximalChartInclusion R i x ∈ rayBoundarySet R a) ↔
+      x' ∈ PrimeSpectrum.zeroLocus (rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) ''
+        (wallRays w : Set (Fin 6)))
     rw [PrimeSpectrum.mem_zeroLocus]
     constructor
     · intro hx _ hz
       obtain ⟨a, ha, rfl⟩ := hz
       have hm := (maximalChartInclusion_mem_rayBoundarySet_iff R a i x).mp (hx a ha)
-      exact (PrimeSpectrum.mem_zeroLocus x _).mp hm (Set.mem_singleton _)
+      exact (PrimeSpectrum.mem_zeroLocus x' _).mp hm (Set.mem_singleton _)
     · intro hx a ha
       apply (maximalChartInclusion_mem_rayBoundarySet_iff R a i x).mpr
-      exact (PrimeSpectrum.mem_zeroLocus x _).mpr
+      exact (PrimeSpectrum.mem_zeroLocus x' _).mpr
         (Set.singleton_subset_iff.mpr (hx ⟨a, ha, rfl⟩))
   obtain ⟨c, hc⟩ := reducedClosedPullback_specQuotient f g (wallCurveInclusion_isClosedImmersion R w) I hI hs
-  let d := Ideal.quotientKerAlgEquivOfSurjective (wallChartEvaluation_surjective R w e)
-  let dS := Scheme.Spec.mapIso d.toRingEquiv.toCommRingCatIso.op
+  let d : (ChartRing R (chartFacets i) ⧸ I) ≃ₐ[R] Polynomial R :=
+    Ideal.quotientKerAlgEquivOfSurjective (wallChartEvaluation_surjective R w e)
+  let dS : Spec (CommRingCat.of (Polynomial R)) ≅ Spec (CommRingCat.of (S ⧸ I)) :=
+    Scheme.Spec.mapIso d.toRingEquiv.toCommRingCatIso.op
   have hd : wallChartMap R w e = dS.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) := by
     have hcomp : d.toRingHom.comp (Ideal.Quotient.mk I) = p.toRingHom := by
-      ext x
+      apply RingHom.ext
+      intro x
       exact Ideal.quotientKerAlgEquivOfSurjective_mk (wallChartEvaluation_surjective R w e) x
-    change Spec.map (CommRingCat.ofHom p.toRingHom) =
-      Spec.map (CommRingCat.ofHom d.toRingHom) ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-    rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, hcomp]
+    exact (congrArg (fun k : S →+* Polynomial R => Spec.map (CommRingCat.ofHom k)) hcomp.symm).trans
+      ((congrArg Spec.map (CommRingCat.ofHom_comp _ _)).trans (Spec.map_comp _ _))
   refine ⟨c ≪≫ dS.symm, ?_⟩
   change pullback.fst f g = (c.hom ≫ dS.inv) ≫ wallChartMap R w e
   rw [hc, hd, Category.assoc, dS.inv_hom_id_assoc]
+
+/-- The equation defining the principal open where the wall charts overlap. -/
+noncomputable def wallAxisEquation (w : WallIndex) (e : Fin 2) : ChartRing R (chartFacets (wallChart w e)) :=
+  faceMonomial R Finset.Subset.rfl (wallRays w)
+
+theorem wallChartEvaluation_axisEquation (w : WallIndex) (e : Fin 2) :
+    wallChartEvaluation R w e (wallAxisEquation R w e) = Polynomial.X := by
+  let i := wallChart w e
+  have h : wallAxisEquation R w e = rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _)
+      (chartFacet i (wallAxis w e)) := by
+    change faceMonomial R (Finset.Subset.rfl : chartFacets i ⊆ _) (wallRays w) = _
+    rw [← wallRays_erase w e]
+    rfl
+  rw [h]
+  change axisEvaluation R (wallAxis w e) (maximalChartRingEquiv R i
+      (rayEquation R Finset.Subset.rfl (chartFacet i (wallAxis w e)))) = Polynomial.X
+  rw [maximalChartRingEquiv_rayEquation]
+  simp [axisEvaluation]
+
+/-- The two surviving coordinates restrict to reciprocal monomials on the common face. -/
+theorem wallAxisEquation_overlap_mul (w : WallIndex) :
+    restrictChartRing R (wallRays_subset_chart w 0) (wallAxisEquation R w 0) *
+      restrictChartRing R (wallRays_subset_chart w 1) (wallAxisEquation R w 1) = 1 := by
+  let m (e : Fin 2) : characterMonoid (chartFacets (wallChart w e)) :=
+    ⟨faceDenominator (wallChart w e) (wallRays w), faceDenominator_mem Finset.Subset.rfl _⟩
+  have hadd : restrictCharacter (wallRays_subset_chart w 0) (m 0) +
+      restrictCharacter (wallRays_subset_chart w 1) (m 1) = 0 :=
+    Subtype.ext (wallAxisCharacters_add w)
+  change restrictChartRing R (wallRays_subset_chart w 0) (AddMonoidAlgebra.single (m 0) 1) *
+    restrictChartRing R (wallRays_subset_chart w 1) (AddMonoidAlgebra.single (m 1) 1) = 1
+  simp [hadd, AddMonoidAlgebra.one_def]
+
+/-- The wall-relation coefficient is the transition exponent of a wall ray equation.
+The exponent is written with natural powers on both sides of the equality. -/
+theorem wallRayEquation_transition (w : WallIndex) (a : Fin 6) (ha : a ∈ wallRays w) :
+    let h₀ := wallRays_subset_chart w 0
+    let h₁ := wallRays_subset_chart w 1
+    let z := restrictChartRing R h₀ (wallAxisEquation R w 0)
+    let n := (indexedWallRelation w).coefficient a
+    rayEquation R h₀ a * z ^ (-n).toNat = rayEquation R h₁ a * z ^ n.toNat := by
+  let h₀ := wallRays_subset_chart w 0
+  let h₁ := wallRays_subset_chart w 1
+  let n := (indexedWallRelation w).coefficient a
+  let m (e : Fin 2) : characterMonoid (wallRays w) :=
+    ⟨faceDenominator (wallChart w e) ((chartFacets (wallChart w e)).erase a),
+      faceDenominator_mem (wallRays_subset_chart w e) _⟩
+  let d : characterMonoid (wallRays w) :=
+    ⟨faceDenominator (wallChart w 0) (wallRays w), faceDenominator_mem h₀ _⟩
+  have hzd : restrictChartRing R h₀ (wallAxisEquation R w 0) = AddMonoidAlgebra.single d 1 := by
+    change restrictChartRing R h₀ (AddMonoidAlgebra.single
+      (⟨faceDenominator (wallChart w 0) (wallRays w), faceDenominator_mem Finset.Subset.rfl _⟩ :
+        characterMonoid (chartFacets (wallChart w 0))) 1) = _
+    rw [restrictChartRing_single]
+    rfl
+  have hchar : m 0 + (-n).toNat • d = m 1 + n.toNat • d := by
+    apply Subtype.ext
+    change (m 0 : Character) + (-n).toNat • (d : Character) = (m 1 : Character) + n.toNat • (d : Character)
+    have hm : (m 0 : Character) = (m 1 : Character) + n • (d : Character) :=
+      wallRayEquation_transition_character w a ha
+    rw [hm]
+    have hn : n + ((-n).toNat : ℤ) = (n.toNat : ℤ) := by omega
+    funext k
+    simp only [Pi.add_apply, Pi.smul_apply, nsmul_eq_mul, zsmul_eq_mul]
+    rw [← hn, add_mul]
+    ring
+  change AddMonoidAlgebra.single (m 0) (1 : R) * (restrictChartRing R h₀ (wallAxisEquation R w 0)) ^ (-n).toNat =
+    AddMonoidAlgebra.single (m 1) 1 * (restrictChartRing R h₀ (wallAxisEquation R w 0)) ^ n.toNat
+  rw [hzd]
+  simp [hchar]
+
+private theorem maximalChart_preimage_range (i j : MaximalChart) :
+    (⇑(maximalChartInclusion R i)) ⁻¹' Set.range (maximalChartInclusion R j) =
+      (PrimeSpectrum.basicOpen (faceMonomial R (Finset.Subset.rfl : chartFacets i ⊆ _)
+        (chartFacets i ∩ chartFacets j)) : Set (PrimeSpectrum (ChartRing R (chartFacets i)))) := by
+  have h := faceMap_range R (Finset.Subset.rfl : chartFacets i ⊆ _)
+    (Finset.inter_subset_left : chartFacets i ∩ chartFacets j ⊆ chartFacets i)
+  rw [← h]
+  ext x
+  constructor
+  · rintro ⟨y, hy⟩
+    obtain ⟨z, hx, _⟩ := (maximalChartInclusion_eq_iff R x y).mp hy.symm
+    exact ⟨z, hx⟩
+  · rintro ⟨z, hx⟩
+    refine ⟨faceMap R Finset.inter_subset_right z, ?_⟩
+    exact ((maximalChartInclusion_eq_iff R x _).mpr ⟨z, hx, rfl⟩).symm
+
+theorem wallCurveChart_mem_overlap_iff (w : WallIndex) {e e' : Fin 2} (h : e ≠ e')
+    (z : wallCurveChart R w e) :
+    wallCurveChartInclusion R w e z ∈ Set.range (wallCurveChartInclusion R w e') ↔
+      (pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) z :
+        PrimeSpectrum (ChartRing R (chartFacets (wallChart w e)))) ∈
+        PrimeSpectrum.basicOpen (wallAxisEquation R w e) := by
+  let f := maximalChartInclusion R (wallChart w e)
+  let f' := maximalChartInclusion R (wallChart w e')
+  let g := wallCurveInclusion R w
+  have hc : f (pullback.fst f g z) = g (pullback.snd f g z) :=
+    congrArg (fun k : wallCurveChart R w e ⟶ toricScheme R => k z) pullback.condition
+  change pullback.snd f g z ∈ Set.range (pullback.snd f' g) ↔ _
+  rw [Scheme.Pullback.range_snd]
+  change g (pullback.snd f g z) ∈ Set.range f' ↔ _
+  rw [← hc]
+  change pullback.fst f g z ∈ (⇑f) ⁻¹' Set.range f' ↔ _
+  rw [maximalChart_preimage_range, wallCharts_inter_of_ne w h]
+  rfl
+
+/-- Under the affine-line presentation, the overlap is the principal open of the variable. -/
+theorem wallCurveChart_affineLine_overlap (w : WallIndex) {e e' : Fin 2} (h : e ≠ e')
+    (c : wallCurveChart R w e ≅ Spec (CommRingCat.of (Polynomial R)))
+    (hc : pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) =
+      c.hom ≫ wallChartMap R w e) (z : wallCurveChart R w e) :
+    wallCurveChartInclusion R w e z ∈ Set.range (wallCurveChartInclusion R w e') ↔
+      (c.hom z : PrimeSpectrum (Polynomial R)) ∈ PrimeSpectrum.basicOpen Polynomial.X := by
+  rw [wallCurveChart_mem_overlap_iff R w h]
+  have hz := congrArg (fun k : wallCurveChart R w e ⟶ faceScheme R (chartFacets (wallChart w e)) => k z) hc
+  let x : PrimeSpectrum (Polynomial R) := c.hom z
+  change (pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) z :
+    PrimeSpectrum (ChartRing R (chartFacets (wallChart w e)))) ∈ _ ↔ x ∈ _
+  rw [hz]
+  change PrimeSpectrum.comap (wallChartEvaluation R w e).toRingHom x ∈ _ ↔ x ∈ _
+  simp only [PrimeSpectrum.mem_basicOpen, PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
+  rw [wallChartEvaluation_axisEquation]
 
 end Uniruledness.AppendixA
