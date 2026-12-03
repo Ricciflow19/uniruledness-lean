@@ -8,7 +8,7 @@ open LaurentPolynomial
 
 universe u
 
-variable (R : Type u) [CommRing R] [IsDomain R]
+variable (R : Type u) [CommRing R]
 
 /-- The least exponent of a nonzero Laurent polynomial, i.e. its order at the coordinate origin. -/
 noncomputable def orderAtChartOrigin (p : LaurentPolynomial R) : ℤ :=
@@ -17,6 +17,8 @@ noncomputable def orderAtChartOrigin (p : LaurentPolynomial R) : ℤ :=
 @[simp] theorem orderAtChartOrigin_C_mul_T (c : R) (hc : c ≠ 0) (n : ℤ) :
     orderAtChartOrigin R (C c * T n) = n := by
   simp [orderAtChartOrigin, LaurentPolynomial.degree_C_mul_T _ _ hc]
+
+variable [IsDomain R]
 
 @[simp] theorem orderAtChartOrigin_T (n : ℤ) : orderAtChartOrigin R (T n) = n := by
   simp [orderAtChartOrigin]

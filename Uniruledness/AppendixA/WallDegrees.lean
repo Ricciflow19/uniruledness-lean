@@ -7,7 +7,7 @@ open LaurentPolynomial
 
 universe u
 
-variable (R : Type u) [CommRing R] [IsDomain R]
+variable (R : Type u) [CommRing R]
 
 /-- The left frame as a rational section, expressed in the right frame and its coordinate. -/
 noncomputable def wallSectionOnRight (w : WallIndex) (a : Fin 6) : LaurentPolynomial R :=
@@ -38,6 +38,8 @@ theorem wallSectionOnRight_eq_T (w : WallIndex) (a : Fin 6) :
 The chosen rational section is the left dual frame and is invertible on the overlap. -/
 noncomputable def wallBoundaryDegree (w : WallIndex) (a : Fin 6) : ℤ :=
   orderAtChartOrigin R 1 + orderAtChartOrigin R (wallSectionOnRight R w a)
+
+variable [IsDomain R]
 
 theorem wallBoundaryDegree_eq_coefficient (w : WallIndex) (a : Fin 6) :
     wallBoundaryDegree R w a = (indexedWallRelation w).coefficient a := by
