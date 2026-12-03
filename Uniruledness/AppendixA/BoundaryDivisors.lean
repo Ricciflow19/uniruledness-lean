@@ -240,11 +240,12 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
   change ∃ e : pullback f g ≅ Spec (CommRingCat.of (ChartRing R (chartFacets i) ⧸ I)),
     pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
   let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion R i
-  let _ : IsClosedImmersion g := rayBoundaryInclusion_isClosedImmersion R a
   let _ : AlgebraicGeometry.IsReduced (rayBoundary R a) := rayBoundary_isReduced R a
   let _ : AlgebraicGeometry.IsReduced (pullback f g) := isReduced_of_isOpenImmersion (pullback.snd f g)
-  have hclosed : IsClosedImmersion (pullback.fst f g) :=
-    MorphismProperty.pullback_fst f g (rayBoundaryInclusion_isClosedImmersion R a)
+  have hclosed : IsClosedImmersion (pullback.fst f g) := by
+    let P : MorphismProperty Scheme.{u} := @IsClosedImmersion
+    let hP : P.IsStableUnderBaseChange := IsClosedImmersion.isStableUnderBaseChange
+    exact hP.of_isPullback (IsPullback.of_hasPullback f g).flip (rayBoundaryInclusion_isClosedImmersion R a)
   obtain ⟨J, e, he⟩ := (IsClosedImmersion.Spec_iff (f := pullback.fst f g)).mp hclosed
   have hJ : J.IsRadical := (quotient_isReduced_iff _).mp <|
     (affine_isReduced_iff _).mp (isReduced_of_isOpenImmersion e.inv)
@@ -256,10 +257,11 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
     exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
   have hquot : Set.range (⇑(pullback.fst f g)) =
       PrimeSpectrum.zeroLocus (J : Set (ChartRing R (chartFacets i))) := by
-    have hsurj : Function.Surjective e.hom := fun y => ⟨e.inv y, by
-      rw [← Scheme.Hom.comp_apply, e.inv_hom_id, Scheme.Hom.id_apply]⟩
+    let q : ↑(pullback f g) → PrimeSpectrum (ChartRing R (chartFacets i) ⧸ J) := fun y => e.hom y
+    have hsurj : Function.Surjective q := fun y => ⟨e.inv y,
+      congrArg (fun k : Spec (CommRingCat.of (ChartRing R (chartFacets i) ⧸ J)) ⟶ _ => k y) e.inv_hom_id⟩
     calc
-      _ = Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J) ∘ e.hom) :=
+      _ = Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J) ∘ q) :=
         congrArg (fun k : pullback f g ⟶ faceScheme R (chartFacets i) => Set.range k) he
       _ = _ := by
         rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ,
