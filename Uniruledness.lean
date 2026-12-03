@@ -4,3 +4,4 @@ import Uniruledness.AppendixA.DivisorLattice
 import Uniruledness.AppendixA.IntersectionArithmetic
 import Uniruledness.AppendixA.WallRelations
 import Uniruledness.AppendixA.AdmissibilityArithmetic
+import Uniruledness.AppendixA.CharacterMonoids
