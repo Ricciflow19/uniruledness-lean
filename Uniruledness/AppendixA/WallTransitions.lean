@@ -168,7 +168,7 @@ theorem wallOverlapEvaluation_ker (w : WallIndex) :
     rw [wallOverlapEvaluation_left]
     exact Polynomial.toLaurent_eq_zero
   have hm : (I.comap f.toRingHom).map f.toRingHom = I :=
-    IsLocalization.map_under (Submonoid.powers (wallAxisEquation R w 0)) I
+    IsLocalization.map_under (Submonoid.powers (wallAxisEquation R w 0)) (ChartRing R (wallRays w)) I
   change I = _
   rw [← hm, h, wallChartEvaluation_ker, Ideal.map_span, Set.image_image]
   apply congrArg Ideal.span
