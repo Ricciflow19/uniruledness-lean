@@ -11,7 +11,7 @@ universe u
 /-- The face poset of the eight maximal cones, ordered by ray-set inclusion. -/
 abbrev FanFace := {s : Finset (Fin 6) // ∃ i : MaximalChart, s ⊆ chartFacets i}
 
-def maximalFace (i : MaximalChart) : FanFace := ⟨chartFacets i, i, Finset.Subset.rfl⟩
+abbrev maximalFace (i : MaximalChart) : FanFace := ⟨chartFacets i, i, Finset.Subset.rfl⟩
 
 variable (R : Type u) [CommRing R]
 
@@ -26,7 +26,7 @@ instance fanDiagram_open {s t : FanFace} (f : s ⟶ t) : IsOpenImmersion ((fanDi
   obtain ⟨i, ht⟩ := t.property
   exact faceMap_isOpenImmersion R ht (leOfHom f)
 
-private def commonFace (s t : FanFace) : FanFace :=
+private abbrev commonFace (s t : FanFace) : FanFace :=
   ⟨s.val ∩ t.val, by
     obtain ⟨i, hs⟩ := s.property
     exact ⟨i, Finset.inter_subset_left.trans hs⟩⟩
@@ -45,16 +45,12 @@ instance fanDiagram_locallyDirected : ((fanDiagram R) ⋙ Scheme.forget).IsLocal
     rw [← faceMap_range_inter R hq (leOfHom f) (leOfHom g)] at hx
     obtain ⟨z, hz⟩ := hx
     refine ⟨commonFace s t, homOfLE (commonFace_le_left s t), homOfLE (commonFace_le_right s t), z, ?_, ?_⟩
-    · letI := faceMap_isOpenImmersion R hq (leOfHom f)
+    · let _ := faceMap_isOpenImmersion R hq (leOfHom f)
       apply (faceMap R (leOfHom f)).isOpenEmbedding.injective
-      change faceMap R (leOfHom f) (faceMap R (commonFace_le_left s t) z) = _
-      rw [← Scheme.Hom.comp_apply, ← faceMap_comp]
-      exact hz
-    · letI := faceMap_isOpenImmersion R hq (leOfHom g)
+      exact (faceMap_comp_apply R (leOfHom f) (commonFace_le_left s t) z).trans hz
+    · let _ := faceMap_isOpenImmersion R hq (leOfHom g)
       apply (faceMap R (leOfHom g)).isOpenEmbedding.injective
-      change faceMap R (leOfHom g) (faceMap R (commonFace_le_right s t) z) = _
-      rw [← Scheme.Hom.comp_apply, ← faceMap_comp]
-      exact hz.trans h
+      exact (faceMap_comp_apply R (leOfHom g) (commonFace_le_right s t) z).trans (hz.trans h)
 
 /-- The toric scheme obtained by gluing the affine charts of the Appendix A fan. -/
 noncomputable def toricScheme : Scheme.{u} := colimit (fanDiagram R)
@@ -83,18 +79,17 @@ theorem maximalChartInclusion_eq_iff {i j : MaximalChart}
     maximalChartInclusion R i x = maximalChartInclusion R j y ↔
       ∃ z : faceScheme R (chartFacets i ∩ chartFacets j),
         faceMap R Finset.inter_subset_left z = x ∧ faceMap R Finset.inter_subset_right z = y := by
-  change colimit.ι (fanDiagram R) (maximalFace i) x = colimit.ι (fanDiagram R) (maximalFace j) y ↔ _
-  rw [Scheme.IsLocallyDirected.ι_eq_ι_iff]
+  have hiff := Scheme.IsLocallyDirected.ι_eq_ι_iff (fanDiagram R)
+    (i := maximalFace i) (j := maximalFace j) (xi := x) (xj := y)
   constructor
-  · rintro ⟨s, f, g, z, hf, hg⟩
+  · intro heq
+    obtain ⟨s, f, g, z, hf, hg⟩ := hiff.mp heq
     have hs : s.val ⊆ chartFacets i ∩ chartFacets j := fun _ ha =>
       Finset.mem_inter.mpr ⟨leOfHom f ha, leOfHom g ha⟩
-    refine ⟨faceMap R hs z, ?_, ?_⟩
-    · rw [← Scheme.Hom.comp_apply, ← faceMap_comp]
-      exact hf
-    · rw [← Scheme.Hom.comp_apply, ← faceMap_comp]
-      exact hg
+    exact ⟨faceMap R hs z, (faceMap_comp_apply R Finset.inter_subset_left hs z).trans hf,
+      (faceMap_comp_apply R Finset.inter_subset_right hs z).trans hg⟩
   · rintro ⟨z, hf, hg⟩
+    apply hiff.mpr
     exact ⟨commonFace (maximalFace i) (maximalFace j), homOfLE Finset.inter_subset_left,
       homOfLE Finset.inter_subset_right, z, hf, hg⟩
 

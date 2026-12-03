@@ -78,6 +78,10 @@ theorem faceMap_comp (h : t ⊆ s) (hq : q ⊆ t) :
   simp only [CommRingCat.ofHom_comp, Spec.map_comp, faceMap]
   rfl
 
+theorem faceMap_comp_apply (h : t ⊆ s) (hq : q ⊆ t) (z : faceScheme R q) :
+    faceMap R h (faceMap R hq z) = faceMap R (hq.trans h) z :=
+  (congrArg (fun f : faceScheme R q ⟶ faceScheme R s => f z) (faceMap_comp R h hq)).symm
+
 variable {i : MaximalChart}
 
 private def denominatorCharacter (hs : s ⊆ chartFacets i) (t : Finset (Fin 6)) :
