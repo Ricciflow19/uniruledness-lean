@@ -40,4 +40,11 @@ jobs:
           #print axioms Uniruledness.AppendixA.maximalChartInclusion_isOpenImmersion
           #print axioms Uniruledness.AppendixA.maximalCharts_jointlySurjective
           #print axioms Uniruledness.AppendixA.maximalChartInclusion_eq_iff
+          #print axioms Uniruledness.AppendixA.maximalChartRingEquiv_rayEquation
+          #print axioms Uniruledness.AppendixA.maximalChart_rayEquation_mul_injective
+          #print axioms Uniruledness.AppendixA.rayBoundaryInclusion_isClosedImmersion
+          #print axioms Uniruledness.AppendixA.rayBoundary_isReduced
+          #print axioms Uniruledness.AppendixA.rayBoundary_pullback_chart
+          #print axioms Uniruledness.AppendixA.rayBoundary_intersection_nonempty_iff
+          #print axioms Uniruledness.AppendixA.rayBoundary_nonfaces
           LEAN
