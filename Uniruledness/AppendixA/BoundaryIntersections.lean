@@ -1,3 +1,4 @@
+import Mathlib.AlgebraicGeometry.Limits
 import Uniruledness.AppendixA.WallCurves
 
 namespace Uniruledness.AppendixA
@@ -15,7 +16,7 @@ private theorem specIdeal_eq_map {S : CommRingCat.{u}} (I : (Spec S).IdealSheafD
 
 private theorem specIdeal_iSup {S : CommRingCat.{u}} {ι : Type*} (I : ι → (Spec S).IdealSheafData) :
     specIdeal (⨆ i, I i) = ⨆ i, specIdeal (I i) := by
-  simp only [specIdeal_eq_map, Scheme.IdealSheafData.ideal_iSup, Pi.iSup_apply, Ideal.map_iSup]
+  simp only [specIdeal_eq_map, Scheme.IdealSheafData.ideal_iSup, iSup_apply, Ideal.map_iSup]
 
 private theorem specIdeal_ker_SpecMap {S T : CommRingCat.{u}} (f : S ⟶ T) :
     specIdeal (Spec.map f).ker = RingHom.ker f.hom := by
@@ -26,13 +27,19 @@ private theorem specIdeal_ker_SpecMap {S T : CommRingCat.{u}} (f : S ⟶ T) :
     CommRingCat.hom_comp]
   exact RingHom.ker_equiv_comp f.hom (Scheme.ΓSpecIso T).commRingCatIsoToRingEquiv.symm
 
+private theorem specIdeal_ker_quotient {S : CommRingCat.{u}} (I : Ideal S) :
+    specIdeal (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))).ker = I := by
+  rw [specIdeal_ker_SpecMap]
+  change RingHom.ker (Ideal.Quotient.mk I) = I
+  rw [Ideal.mk_ker]
+
 private theorem specClosedQuotient {S : CommRingCat.{u}} {Y : Scheme.{u}} (g : Y ⟶ Spec S)
     (hg : IsClosedImmersion g) :
     ∃ e : Y ≅ Spec (CommRingCat.of (S ⧸ specIdeal g.ker)),
       g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (specIdeal g.ker))) := by
   obtain ⟨J, e, he⟩ := IsClosedImmersion.Spec_iff.mp hg
   have h : specIdeal g.ker = J := by
-    rw [he, Scheme.Hom.ker_comp_of_isIso, specIdeal_ker_SpecMap, Ideal.mk_ker]
+    rw [he, Scheme.Hom.ker_comp_of_isIso, specIdeal_ker_quotient]
   subst J
   exact ⟨e, he⟩
 
@@ -104,8 +111,13 @@ private theorem rayBoundary_localSpecIdeal [IsDomain R] (i : MaximalChart) (a : 
         (maximalChartInclusion R i : Spec (CommRingCat.of (ChartRing R (chartFacets i))) ⟶ toricScheme R)) =
       Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a} := by
   obtain ⟨e, he⟩ := rayBoundary_pullback_chart R a i
-  change specIdeal (pullback.fst (maximalChartInclusion R i) (rayBoundaryInclusion R a)).ker = _
-  rw [he, Scheme.Hom.ker_comp_of_isIso, specIdeal_ker_SpecMap, Ideal.mk_ker]
+  let S := CommRingCat.of (ChartRing R (chartFacets i))
+  let f : Spec S ⟶ toricScheme R := maximalChartInclusion R i
+  let g := rayBoundaryInclusion R a
+  let J : Ideal S := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}
+  have he' : pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) := he
+  change specIdeal (pullback.fst f g).ker = J
+  rw [he', Scheme.Hom.ker_comp_of_isIso, specIdeal_ker_quotient]
 
 private theorem boundaryIntersection_localSpecIdeal [IsDomain R] (A : Finset (Fin 6)) (i : MaximalChart) :
     specIdeal ((boundaryIntersectionIdeal R A).comap
@@ -114,7 +126,10 @@ private theorem boundaryIntersection_localSpecIdeal [IsDomain R] (A : Finset (Fi
   let f : Spec (CommRingCat.of (ChartRing R (chartFacets i))) ⟶ toricScheme R := maximalChartInclusion R i
   change specIdeal ((⨆ a : ↥A, rayBoundaryIdeal R a.val).comap f) = _
   rw [(Scheme.IdealSheafData.map_gc (f := f)).l_iSup, specIdeal_iSup]
-  simp_rw [rayBoundary_localSpecIdeal R i]
+  have hfun : (fun a : ↥A => specIdeal ((rayBoundaryIdeal R a.val).comap f)) =
+      (fun a : ↥A => Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a.val}) :=
+    funext fun a => rayBoundary_localSpecIdeal R i a.val
+  rw [hfun]
   refine le_antisymm (iSup_le fun a => Ideal.span_mono ?_) (Ideal.span_le.mpr ?_)
   · exact Set.singleton_subset_iff.mpr ⟨a.val, a.property, rfl⟩
   · rintro _ ⟨a, ha, rfl⟩
@@ -169,6 +184,8 @@ theorem boundaryIntersection_isReduced [IsDomain R] (A : Finset (Fin 6)) :
     obtain ⟨e, _⟩ := boundaryIntersection_pullback_chart R A i
     let _ : _root_.IsReduced (ChartRing R (chartFacets i) ⧸ boundaryChartIdeal R A i) :=
       (quotient_isReduced_iff _).mpr (boundaryChartIdeal_isRadical R A i)
+    let _ : IsIso e.hom := e.isIso_hom
+    let _ : IsOpenImmersion e.hom := IsOpenImmersion.of_isIso (g := e.hom)
     exact isReduced_of_isOpenImmersion e.hom
   exact AlgebraicGeometry.IsReduced.of_openCover (boundaryIntersection R A) C
 
@@ -191,7 +208,7 @@ theorem boundaryIntersection_nonfaces_initial (A : Finset (Fin 6))
   have hr := (boundaryIntersectionInclusion_range R A).trans (rayBoundary_nonfaces R A hA)
   let _ : IsEmpty (boundaryIntersection R A) := ⟨fun x => (Set.eq_empty_iff_forall_notMem.mp hr)
     (boundaryIntersectionInclusion R A x) ⟨x, rfl⟩⟩
-  exact ⟨Scheme.isInitialOfIsEmpty⟩
+  exact ⟨isInitialOfIsEmpty⟩
 
 /-- The wall curve is the scheme-theoretic intersection of its two boundary divisors. -/
 theorem wallCurve_eq_boundaryIntersection [IsDomain R] (w : WallIndex) :

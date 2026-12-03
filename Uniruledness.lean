@@ -14,3 +14,4 @@ import Uniruledness.AppendixA.WallTransitions
 import Uniruledness.AppendixA.WallDegrees
 import Uniruledness.AppendixA.WallPairing
 import Uniruledness.AppendixA.BoundaryIntersections
+import Uniruledness.AppendixA.FixedIntersections
