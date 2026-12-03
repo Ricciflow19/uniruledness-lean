@@ -23,7 +23,7 @@ private theorem originEvaluation_ker (i : MaximalChart) :
   let φ : MvPolynomial (Fin 3) R →ₐ[R] R := MvPolynomial.aeval fun _ => 0
   have hΦ : (RingHom.ker φ.toRingHom) = Ideal.span (MvPolynomial.X '' (Set.univ : Set (Fin 3))) := by
     rw [MvPolynomial.span_X_image_eq_ker_aeval_ite_mem]
-    simp only [Set.compl_univ, Set.mem_empty_iff_false, if_false]
+    simp only [Set.compl_univ, Set.mem_empty_iff_false, ite_false]
     ext p
     simp [φ, MvPolynomial.algebraMap_eq]
   have hU : chartFacet i ⁻¹' (chartFacets i : Set (Fin 6)) = Set.univ := by
