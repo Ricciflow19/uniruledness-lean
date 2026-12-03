@@ -195,19 +195,24 @@ private theorem quotient_isReduced_iff {S : Type*} [CommRing S] (I : Ideal S) :
   simpa only [Ideal.mk_ker] using
     (RingHom.ker_isRadical_iff_reduced_of_surjective (Ideal.Quotient.mk_surjective (I := I))).symm
 
-theorem rayBoundary_isReduced (a : Fin 6) : AlgebraicGeometry.IsReduced (rayBoundary R a) := by
-  let I := rayBoundaryIdeal R a
+/-- The subscheme of the vanishing ideal of a closed set is reduced. -/
+theorem vanishingSubscheme_isReduced {X : Scheme.{u}} (Z : Closeds X) :
+    AlgebraicGeometry.IsReduced (Scheme.IdealSheafData.vanishingIdeal Z).subscheme := by
+  let I := Scheme.IdealSheafData.vanishingIdeal Z
   let C := I.subschemeCover.openCover
   have _ : ∀ U : C.I₀, AlgebraicGeometry.IsReduced (C.X U) := by
     intro U
-    let V : (toricScheme R).affineOpens := U
-    change AlgebraicGeometry.IsReduced (Spec (CommRingCat.of (Γ(toricScheme R, V.1) ⧸ I.ideal V)))
+    let V : X.affineOpens := U
+    change AlgebraicGeometry.IsReduced (Spec (CommRingCat.of (Γ(X, V.1) ⧸ I.ideal V)))
     apply (affine_isReduced_iff _).mpr
     apply (quotient_isReduced_iff _).mpr
-    change ((rayBoundaryIdeal R a).ideal V).IsRadical
-    rw [rayBoundaryIdeal, Scheme.IdealSheafData.vanishingIdeal_ideal]
+    change ((Scheme.IdealSheafData.vanishingIdeal Z).ideal V).IsRadical
+    rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
     exact PrimeSpectrum.isRadical_vanishingIdeal _
-  exact AlgebraicGeometry.IsReduced.of_openCover (rayBoundary R a) C
+  exact AlgebraicGeometry.IsReduced.of_openCover I.subscheme C
+
+theorem rayBoundary_isReduced (a : Fin 6) : AlgebraicGeometry.IsReduced (rayBoundary R a) :=
+  vanishingSubscheme_isReduced _
 
 private theorem rayEquation_span_isRadical [IsDomain R] (i : MaximalChart) (a : Fin 6) :
     (Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}).IsRadical := by
@@ -227,6 +232,39 @@ private theorem rayEquation_span_isRadical [IsDomain R] (i : MaximalChart) (a : 
   · rw [Ideal.span_singleton_eq_top.mpr (rayEquation_isUnit_of_notMem R Finset.Subset.rfl ha)]
     exact le_top
 
+/-- A reduced closed subscheme on an affine open is determined by its zero set. -/
+theorem reducedClosedPullback_specQuotient {S : CommRingCat.{u}} {X Y : Scheme.{u}}
+    (f : Spec S ⟶ X) [IsOpenImmersion f] (g : Y ⟶ X) [AlgebraicGeometry.IsReduced Y]
+    (hg : IsClosedImmersion g) (I : Ideal S) (hI : I.IsRadical)
+    (hset : (⇑f) ⁻¹' Set.range (⇑g) = PrimeSpectrum.zeroLocus (I : Set S)) :
+    ∃ e : pullback f g ≅ Spec (CommRingCat.of (S ⧸ I)),
+      pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) := by
+  let _ : AlgebraicGeometry.IsReduced (pullback f g) := isReduced_of_isOpenImmersion (pullback.snd f g)
+  have hclosed : IsClosedImmersion (pullback.fst f g) := by
+    let P : MorphismProperty Scheme.{u} := @IsClosedImmersion
+    let hP : P.IsStableUnderBaseChange := IsClosedImmersion.isStableUnderBaseChange
+    exact hP.of_isPullback (IsPullback.of_hasPullback f g).flip hg
+  obtain ⟨J, e, he⟩ := (IsClosedImmersion.Spec_iff (f := pullback.fst f g)).mp hclosed
+  have hJ : J.IsRadical := (quotient_isReduced_iff _).mp <|
+    (affine_isReduced_iff _).mp (isReduced_of_isOpenImmersion e.inv)
+  have hquot : Set.range (⇑(pullback.fst f g)) =
+      PrimeSpectrum.zeroLocus (J : Set S) := by
+    let q : ↑(pullback f g) → PrimeSpectrum (S ⧸ J) := fun y => e.hom y
+    have hsurj : Function.Surjective q := fun y => ⟨e.inv y,
+      congrArg (fun k : Spec (CommRingCat.of (S ⧸ J)) ⟶ _ => k y) e.inv_hom_id⟩
+    calc
+      _ = Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J) ∘ q) :=
+        congrArg (fun k : pullback f g ⟶ Spec S => Set.range k) he
+      _ = _ := by
+        rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ,
+          range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
+  have hIJ : I = J := by
+    have hzero := hset.symm.trans ((Scheme.Pullback.range_fst f g).symm.trans hquot)
+    have hrad := PrimeSpectrum.zeroLocus_eq_iff.mp hzero
+    rwa [hI.radical, hJ.radical] at hrad
+  subst J
+  exact ⟨e, he⟩
+
 /-- On a maximal chart the boundary inclusion is the quotient by the ray equation. -/
 theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
     let f := maximalChartInclusion R i
@@ -234,48 +272,15 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
     let I := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}
     ∃ e : pullback f g ≅ Spec (CommRingCat.of (ChartRing R (chartFacets i) ⧸ I)),
       pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) := by
-  let f := maximalChartInclusion R i
-  let g := rayBoundaryInclusion R a
-  let I := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}
-  change ∃ e : pullback f g ≅ Spec (CommRingCat.of (ChartRing R (chartFacets i) ⧸ I)),
-    pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
+  let f : Spec (CommRingCat.of (ChartRing R (chartFacets i))) ⟶ toricScheme R := maximalChartInclusion R i
   let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion R i
   let _ : AlgebraicGeometry.IsReduced (rayBoundary R a) := rayBoundary_isReduced R a
-  let _ : AlgebraicGeometry.IsReduced (pullback f g) := isReduced_of_isOpenImmersion (pullback.snd f g)
-  have hclosed : IsClosedImmersion (pullback.fst f g) := by
-    let P : MorphismProperty Scheme.{u} := @IsClosedImmersion
-    let hP : P.IsStableUnderBaseChange := IsClosedImmersion.isStableUnderBaseChange
-    exact hP.of_isPullback (IsPullback.of_hasPullback f g).flip (rayBoundaryInclusion_isClosedImmersion R a)
-  obtain ⟨J, e, he⟩ := (IsClosedImmersion.Spec_iff (f := pullback.fst f g)).mp hclosed
-  have hJ : J.IsRadical := (quotient_isReduced_iff _).mp <|
-    (affine_isReduced_iff _).mp (isReduced_of_isOpenImmersion e.inv)
-  have hset : Set.range (⇑(pullback.fst f g)) =
-      chartRayZero R Finset.Subset.rfl a := by
-    rw [Scheme.Pullback.range_fst]
-    change maximalChartInclusion R i ⁻¹' Set.range (rayBoundaryInclusion R a) = _
-    rw [rayBoundaryInclusion_range R a]
-    exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
-  have hquot : Set.range (⇑(pullback.fst f g)) =
-      PrimeSpectrum.zeroLocus (J : Set (ChartRing R (chartFacets i))) := by
-    let q : ↑(pullback f g) → PrimeSpectrum (ChartRing R (chartFacets i) ⧸ J) := fun y => e.hom y
-    have hsurj : Function.Surjective q := fun y => ⟨e.inv y,
-      congrArg (fun k : Spec (CommRingCat.of (ChartRing R (chartFacets i) ⧸ J)) ⟶ _ => k y) e.inv_hom_id⟩
-    calc
-      _ = Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J) ∘ q) :=
-        congrArg (fun k : pullback f g ⟶ faceScheme R (chartFacets i) => Set.range k) he
-      _ = _ := by
-        rw [Set.range_comp, Set.range_eq_univ.mpr hsurj, Set.image_univ,
-          range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
-  have hIJ : I = J := by
-    have hzero : PrimeSpectrum.zeroLocus (I : Set (ChartRing R (chartFacets i))) =
-        PrimeSpectrum.zeroLocus (J : Set (ChartRing R (chartFacets i))) := by
-      rw [PrimeSpectrum.zeroLocus_span]
-      exact hset.symm.trans hquot
-    have hrad := PrimeSpectrum.zeroLocus_eq_iff.mp hzero
-    have hI : I.IsRadical := rayEquation_span_isRadical R i a
-    rwa [hI.radical, hJ.radical] at hrad
-  subst J
-  exact ⟨e, he⟩
+  refine reducedClosedPullback_specQuotient f (rayBoundaryInclusion R a)
+    (rayBoundaryInclusion_isClosedImmersion R a) _ (rayEquation_span_isRadical R i a) ?_
+  rw [PrimeSpectrum.zeroLocus_span]
+  change maximalChartInclusion R i ⁻¹' Set.range (rayBoundaryInclusion R a) = _
+  rw [rayBoundaryInclusion_range R a]
+  exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
 
 private theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
     (hx : ∀ a ∈ A, x ∈ rayBoundarySet R a) : ∃ i : MaximalChart, A ⊆ chartFacets i := by
