@@ -117,6 +117,11 @@ noncomputable def wallChartEvaluation (w : WallIndex) (e : Fin 2) :
     ChartRing R (chartFacets (wallChart w e)) →ₐ[R] Polynomial R :=
   (axisEvaluation R (wallAxis w e)).comp (maximalChartRingEquiv R (wallChart w e)).toAlgHom
 
+theorem wallChartEvaluation_rayEquation (w : WallIndex) (e : Fin 2) (k : Fin 3) :
+    wallChartEvaluation R w e (rayEquation R (Finset.Subset.rfl : chartFacets (wallChart w e) ⊆ _)
+      (chartFacet (wallChart w e) k)) = if k = wallAxis w e then Polynomial.X else 0 := by
+  simp [wallChartEvaluation, maximalChartRingEquiv_rayEquation, axisEvaluation]
+
 theorem wallChartEvaluation_surjective (w : WallIndex) (e : Fin 2) :
     Function.Surjective (wallChartEvaluation R w e) :=
   (axisEvaluation_surjective R (wallAxis w e)).comp (maximalChartRingEquiv R (wallChart w e)).surjective
