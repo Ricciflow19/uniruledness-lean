@@ -12,3 +12,4 @@ import Uniruledness.AppendixA.WallCharts
 import Uniruledness.AppendixA.WallCurves
 import Uniruledness.AppendixA.WallTransitions
 import Uniruledness.AppendixA.WallDegrees
+import Uniruledness.AppendixA.WallPairing
