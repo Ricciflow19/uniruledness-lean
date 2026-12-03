@@ -37,6 +37,9 @@ private theorem originEvaluation_ker (i : MaximalChart) :
 private theorem maximalChart_subset_iff (i j : MaximalChart) : chartFacets i ⊆ chartFacets j ↔ i = j := by
   fin_cases i <;> fin_cases j <;> decide
 
+theorem chartFacets_card (i : MaximalChart) : (chartFacets i).card = 3 := by
+  fin_cases i <;> decide
+
 private theorem maximalIntersection_snd_isIso (i : MaximalChart) :
     IsIso (pullback.snd (maximalChartInclusion R i) (boundaryIntersectionInclusion R (chartFacets i))) := by
   let f := maximalChartInclusion R i
@@ -117,5 +120,10 @@ theorem normalizationBoundaryIntersection_spec :
       boundaryIntersectionInclusion K {2, 3, 5} ≫ toricStructureMap K = e.hom := by
   have h : chartFacets 0 = ({2, 3, 5} : Finset (Fin 6)) := by decide
   simpa only [h] using maximalBoundaryIntersection_spec K 0
+
+theorem normalizationBoundaryIntersection_length_one :
+    Module.finrank K (ChartRing K (chartFacets 0) ⧸ boundaryChartIdeal K {2, 3, 5} 0) = 1 := by
+  have h : chartFacets 0 = ({2, 3, 5} : Finset (Fin 6)) := by decide
+  exact h ▸ maximalBoundaryIntersection_length_one (K := K) 0
 
 end Uniruledness.AppendixA

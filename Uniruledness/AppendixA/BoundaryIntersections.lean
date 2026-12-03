@@ -59,6 +59,20 @@ theorem boundaryIntersectionInclusion_isClosedImmersion (A : Finset (Fin 6)) :
     IsClosedImmersion (boundaryIntersectionInclusion R A) :=
   inferInstanceAs (IsClosedImmersion (boundaryIntersectionIdeal R A).subschemeι)
 
+/-- A morphism whose kernel contains each boundary ideal has a unique lift to the intersection. -/
+theorem boundaryIntersection_lift {Y : Scheme.{u}} (A : Finset (Fin 6)) (g : Y ⟶ toricScheme R)
+    (h : ∀ a ∈ A, rayBoundaryIdeal R a ≤ g.ker) :
+    ∃! f : Y ⟶ boundaryIntersection R A, f ≫ boundaryIntersectionInclusion R A = g := by
+  let j := boundaryIntersectionInclusion R A
+  let _ : IsClosedImmersion j := boundaryIntersectionInclusion_isClosedImmersion R A
+  have hj : j.ker ≤ g.ker := by
+    change (boundaryIntersectionIdeal R A).subschemeι.ker ≤ g.ker
+    rw [Scheme.IdealSheafData.ker_subschemeι, boundaryIntersectionIdeal]
+    exact iSup_le fun a => h a.val a.property
+  refine ⟨IsClosedImmersion.lift j g hj, IsClosedImmersion.lift_fac j g hj, ?_⟩
+  intro f hf
+  exact (cancel_mono j).mp (hf.trans (IsClosedImmersion.lift_fac j g hj).symm)
+
 theorem boundaryIntersectionInclusion_range (A : Finset (Fin 6)) :
     Set.range (boundaryIntersectionInclusion R A) = {x | ∀ a ∈ A, x ∈ rayBoundarySet R a} := by
   change Set.range (boundaryIntersectionIdeal R A).subschemeι = _
@@ -115,9 +129,12 @@ private theorem rayBoundary_localSpecIdeal [IsDomain R] (i : MaximalChart) (a : 
   let f : Spec S ⟶ toricScheme R := maximalChartInclusion R i
   let g := rayBoundaryInclusion R a
   let J : Ideal S := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}
-  have he' : pullback.fst f g = e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) := he
+  let q : Spec (CommRingCat.of (S ⧸ J)) ⟶ Spec S := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))
+  have he' : pullback.fst f g = e.hom ≫ q := he
+  have hker : (e.hom ≫ q).ker = q.ker := Scheme.Hom.ker_comp_of_isIso e.hom q
   change specIdeal (pullback.fst f g).ker = J
-  rw [he', Scheme.Hom.ker_comp_of_isIso, specIdeal_ker_quotient]
+  exact (congrArg (fun p : pullback f g ⟶ Spec S => specIdeal p.ker) he').trans
+    ((congrArg specIdeal hker).trans (specIdeal_ker_quotient J))
 
 private theorem boundaryIntersection_localSpecIdeal [IsDomain R] (A : Finset (Fin 6)) (i : MaximalChart) :
     specIdeal ((boundaryIntersectionIdeal R A).comap
@@ -182,11 +199,10 @@ theorem boundaryIntersection_isReduced [IsDomain R] (A : Finset (Fin 6)) :
   have _ : ∀ i : C.I₀, AlgebraicGeometry.IsReduced (C.X i) := by
     intro i
     obtain ⟨e, _⟩ := boundaryIntersection_pullback_chart R A i
-    let _ : _root_.IsReduced (ChartRing R (chartFacets i) ⧸ boundaryChartIdeal R A i) :=
+    have hred : _root_.IsReduced (ChartRing R (chartFacets i) ⧸ boundaryChartIdeal R A i) :=
       (quotient_isReduced_iff _).mpr (boundaryChartIdeal_isRadical R A i)
-    let _ : IsIso e.hom := e.isIso_hom
-    let _ : IsOpenImmersion e.hom := IsOpenImmersion.of_isIso (g := e.hom)
-    exact isReduced_of_isOpenImmersion e.hom
+    exact @isReduced_of_isOpenImmersion _ _ e.hom (IsOpenImmersion.of_isIso (g := e.hom))
+      ((affine_isReduced_iff _).mpr hred)
   exact AlgebraicGeometry.IsReduced.of_openCover (boundaryIntersection R A) C
 
 theorem boundaryIntersectionIdeal_radical [IsDomain R] (A : Finset (Fin 6)) :
@@ -200,6 +216,16 @@ theorem boundaryIntersectionIdeal_radical [IsDomain R] (A : Finset (Fin 6)) :
   apply (quotient_isReduced_iff _).mp
   let e := I.subschemeObjIso U
   exact isReduced_of_injective e.inv.hom e.commRingCatIsoToRingEquiv.symm.injective
+
+/-- Any set of rays contained in no cone gives the empty scheme-theoretic intersection. -/
+theorem boundaryIntersection_not_face_initial (A : Finset (Fin 6))
+    (hA : ¬ ∃ i : MaximalChart, A ⊆ chartFacets i) : Nonempty (IsInitial (boundaryIntersection R A)) := by
+  let _ : IsEmpty (boundaryIntersection R A) := ⟨fun x => by
+    let y := boundaryIntersectionInclusion R A x
+    have hy : y ∈ Set.range (boundaryIntersectionInclusion R A) := ⟨x, rfl⟩
+    rw [boundaryIntersectionInclusion_range] at hy
+    exact hA (commonChart_of_boundaryPoint R y hy)⟩
+  exact ⟨isInitialOfIsEmpty⟩
 
 /-- The known minimal nonfaces have empty scheme-theoretic intersection. -/
 theorem boundaryIntersection_nonfaces_initial (A : Finset (Fin 6))

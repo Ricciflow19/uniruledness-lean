@@ -283,7 +283,7 @@ theorem rayBoundary_pullback_chart [IsDomain R] (a : Fin 6) (i : MaximalChart) :
   rw [rayBoundaryInclusion_range R a]
   exact Set.ext (maximalChartInclusion_mem_rayBoundarySet_iff R a i)
 
-private theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
+theorem commonChart_of_boundaryPoint {A : Finset (Fin 6)} (x : toricScheme R)
     (hx : ∀ a ∈ A, x ∈ rayBoundarySet R a) : ∃ i : MaximalChart, A ⊆ chartFacets i := by
   obtain ⟨i, y, rfl⟩ := maximalCharts_jointlySurjective R x
   refine ⟨i, fun a ha => ?_⟩
