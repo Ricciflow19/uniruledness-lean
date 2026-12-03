@@ -25,6 +25,11 @@ noncomputable def maximalChartRingEquiv (i : MaximalChart) :
     ChartRing R (chartFacets i) ≃ₐ[R] MvPolynomial (Fin 3) R :=
   AddMonoidAlgebra.domCongr R R ((chartNatCoordinates i).trans natFinsuppAddEquiv.symm)
 
+theorem maximalChartRingEquiv_single (i : MaximalChart) (m : characterMonoid (chartFacets i)) (c : R) :
+    maximalChartRingEquiv R i (AddMonoidAlgebra.single m c) =
+      MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm (chartNatCoordinates i m)) c :=
+  AddMonoidAlgebra.domCongr_single R R ((chartNatCoordinates i).trans natFinsuppAddEquiv.symm) m c
+
 noncomputable def faceScheme (s : Finset (Fin 6)) : Scheme := Spec (CommRingCat.of (ChartRing R s))
 
 noncomputable def maximalChartIso (i : MaximalChart) :
