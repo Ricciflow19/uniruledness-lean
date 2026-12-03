@@ -12,9 +12,10 @@ facet triples and minimal nonfaces in degrees two and three. It computes the
 divisor coordinates in (37) and proves that the divisor lattice modulo
 characters has the stated integral basis. The paper's
 [Python verifier](https://github.com/Ricciflow19/toric-3fold) provides independent
-arithmetic checks. The [next objective](objectives/appendix-a-intersections.md)
-starts from the numerical relations to derive the intersection values in
-(43)–(44).
+arithmetic checks. The [Appendix A.3 calculations](objectives/appendix-a-intersections.md)
+derive the cubic intersection table and (43)–(44) from the numerical
+relations and the normalization deg(D₂D₃D₅) = 1. The identification with the
+Chow ring of the toric variety is a separate proof dependency.
 
 ## Build
 
@@ -42,9 +43,9 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Derive the wall relations and cones in Appendix A.2. Verify the intersection
-   identities (43)–(44), connect the numerical presentations to the toric
-   variety, and check the admissibility conditions in Appendix A.4.
+1. Derive the wall relations and cones in Appendix A.2, connect the numerical
+   presentations to the toric variety, and check the admissibility conditions
+   in Appendix A.4.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and
    non-pseudoeffectivity to the cover.

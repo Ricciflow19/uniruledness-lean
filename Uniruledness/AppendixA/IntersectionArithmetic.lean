@@ -51,8 +51,15 @@ structure AppendixAChowRelations (t : CubicIntersections) : Prop where
   d345 : t.degree (boundaryClass 3) (boundaryClass 4) (boundaryClass 5) = 0
   d235 : t.degree (boundaryClass 2) (boundaryClass 3) (boundaryClass 5) = 1
 
+/-- The intersection table determined by the relations and normalization. -/
+def appendixACubicIntersections : CubicIntersections := ⟨0, 1, 1, 2, 2, 2, 4, 4, 4, 3⟩
+
+theorem appendixACubicIntersections_satisfyRelations :
+    AppendixAChowRelations appendixACubicIntersections := by
+  constructor <;> decide
+
 theorem cubicIntersectionTable (t : CubicIntersections) (h : AppendixAChowRelations t) :
-    t = ⟨0, 1, 1, 2, 2, 2, 4, 4, 4, 3⟩ := by
+    t = appendixACubicIntersections := by
   rcases t with ⟨ppp, ppq, pph, pqq, pqh, phh, qqq, qqh, qhh, hhh⟩
   have d01q := congrArg Ray.y h.d01
   have d05p := congrArg Ray.x h.d05
@@ -64,8 +71,9 @@ theorem cubicIntersectionTable (t : CubicIntersections) (h : AppendixAChowRelati
   have d234 := h.d234
   have d345 := h.d345
   have d235 := h.d235
-  simp [CubicIntersections.degree, CubicIntersections.pair, Ray.dot] at
-    d01q d05p d05q d05h d12p d12q d12h d234 d345 d235
+  simp [CubicIntersections.pair] at d01q d05p d05q d05h d12p d12q d12h
+  simp [CubicIntersections.degree, CubicIntersections.pair, Ray.dot] at d234 d345 d235
+  unfold appendixACubicIntersections
   congr 1 <;> omega
 
 private def basisP : Ray := ⟨1, 0, 0⟩
@@ -100,7 +108,8 @@ theorem threeLSquareDegree (t : CubicIntersections) (h : AppendixAChowRelations 
     t.degree threeL ⟨x, y, z⟩ ⟨x, y, z⟩ =
       2 * (x * x + x * y + x * z + y * y + 2 * y * z) := by
   rw [cubicIntersectionTable t h, threeL_coordinates]
-  simp [CubicIntersections.degree, CubicIntersections.pair, Ray.dot] <;> grind
+  simp [appendixACubicIntersections, CubicIntersections.degree, CubicIntersections.pair,
+    Ray.dot] <;> grind
 
 theorem threeLBoundaryZeroSquared (t : CubicIntersections) (h : AppendixAChowRelations t) :
     t.degree threeL (boundaryClass 0) (boundaryClass 0) = 6 := by
