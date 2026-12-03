@@ -38,6 +38,13 @@ is empty there otherwise. The local equations are nonzerodivisors. A set of
 boundary components has a common point precisely when their rays lie in a
 common cone, so the five minimal nonfaces give empty intersections.
 
+[`WallCurves.lean`](Uniruledness/AppendixA/WallCurves.lean) constructs the twelve
+wall curves as reduced intersections of boundary divisors. Over a domain, each
+curve is covered by the two adjacent affine-line charts. Their overlap is the
+principal open of the affine-line coordinate. On the common face, the two
+coordinates restrict to reciprocal monomials, and each wall-ray equation has
+the transition exponent computed by the normalized wall relation.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following

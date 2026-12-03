@@ -8,3 +8,5 @@ import Uniruledness.AppendixA.CharacterMonoids
 import Uniruledness.AppendixA.AffineCharts
 import Uniruledness.AppendixA.ToricScheme
 import Uniruledness.AppendixA.BoundaryDivisors
+import Uniruledness.AppendixA.WallCharts
+import Uniruledness.AppendixA.WallCurves
