@@ -47,4 +47,12 @@ jobs:
           #print axioms Uniruledness.AppendixA.rayBoundary_pullback_chart
           #print axioms Uniruledness.AppendixA.rayBoundary_intersection_nonempty_iff
           #print axioms Uniruledness.AppendixA.rayBoundary_nonfaces
+          #print axioms Uniruledness.AppendixA.wallChart_iff
+          #print axioms Uniruledness.AppendixA.indexedWallRelation_outside
+          #print axioms Uniruledness.AppendixA.wallCurveInclusion_isClosedImmersion
+          #print axioms Uniruledness.AppendixA.wallCurveCharts_jointlySurjective
+          #print axioms Uniruledness.AppendixA.wallCurveChart_affineLine
+          #print axioms Uniruledness.AppendixA.wallCurveChart_affineLine_overlap
+          #print axioms Uniruledness.AppendixA.wallAxisEquation_overlap_mul
+          #print axioms Uniruledness.AppendixA.wallRayEquation_transition
           LEAN

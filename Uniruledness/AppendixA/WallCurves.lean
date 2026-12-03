@@ -16,7 +16,7 @@ noncomputable def wallCurveSupport (w : WallIndex) : Closeds (toricScheme R) :=
     have h : {x : toricScheme R | ∀ a ∈ wallRays w, x ∈ rayBoundarySet R a} =
         ⋂ a : ↥(wallRays w), rayBoundarySet R a.val := by
       ext x
-      simp only [Set.mem_setOf_eq, Set.mem_iInter, Subtype.forall]
+      simp only [Set.mem_ofPred_eq, Set.mem_iInter, Subtype.forall]
     rw [h]
     exact isClosed_iInter (fun a => rayBoundarySet_isClosed R a.val)⟩
 
@@ -200,7 +200,12 @@ theorem wallCurveChart_affineLine [IsDomain R] (w : WallIndex) (e : Fin 2) :
       ((congrArg Spec.map (CommRingCat.ofHom_comp _ _)).trans (Spec.map_comp _ _))
   refine ⟨c ≪≫ dS.symm, ?_⟩
   change pullback.fst f g = (c.hom ≫ dS.inv) ≫ wallChartMap R w e
-  rw [hc, hd, Category.assoc, dS.inv_hom_id_assoc]
+  let q : Spec (CommRingCat.of (S ⧸ I)) ⟶ Spec S := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
+  calc
+    _ = c.hom ≫ q := hc
+    _ = (c.hom ≫ dS.inv) ≫ (dS.hom ≫ q) := by rw [Category.assoc, dS.inv_hom_id_assoc]
+    _ = _ := congrArg (fun k : Spec (CommRingCat.of (Polynomial R)) ⟶ faceScheme R (chartFacets i) =>
+      (c.hom ≫ dS.inv) ≫ k) hd.symm
 
 /-- The equation defining the principal open where the wall charts overlap. -/
 noncomputable def wallAxisEquation (w : WallIndex) (e : Fin 2) : ChartRing R (chartFacets (wallChart w e)) :=
@@ -263,7 +268,8 @@ theorem wallRayEquation_transition (w : WallIndex) (a : Fin 6) (ha : a ∈ wallR
     rw [hm]
     have hn : n + ((-n).toNat : ℤ) = (n.toNat : ℤ) := by omega
     funext k
-    simp only [Pi.add_apply, Pi.smul_apply, nsmul_eq_mul, zsmul_eq_mul]
+    simp only [Pi.add_apply, Pi.smul_apply]
+    simp only [nsmul_eq_mul, zsmul_eq_mul]
     rw [← hn, add_mul]
     ring
   change AddMonoidAlgebra.single (m 0) (1 : R) * (restrictChartRing R h₀ (wallAxisEquation R w 0)) ^ (-n).toNat =
@@ -314,12 +320,15 @@ theorem wallCurveChart_affineLine_overlap (w : WallIndex) {e e' : Fin 2} (h : e 
     wallCurveChartInclusion R w e z ∈ Set.range (wallCurveChartInclusion R w e') ↔
       (c.hom z : PrimeSpectrum (Polynomial R)) ∈ PrimeSpectrum.basicOpen Polynomial.X := by
   rw [wallCurveChart_mem_overlap_iff R w h]
-  have hz := congrArg (fun k : wallCurveChart R w e ⟶ faceScheme R (chartFacets (wallChart w e)) => k z) hc
   let x : PrimeSpectrum (Polynomial R) := c.hom z
+  have hz : (pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) z :
+        PrimeSpectrum (ChartRing R (chartFacets (wallChart w e)))) =
+      PrimeSpectrum.comap (wallChartEvaluation R w e).toRingHom x :=
+    congrArg (fun k : wallCurveChart R w e ⟶ faceScheme R (chartFacets (wallChart w e)) =>
+      (k z : PrimeSpectrum (ChartRing R (chartFacets (wallChart w e))))) hc
   change (pullback.fst (maximalChartInclusion R (wallChart w e)) (wallCurveInclusion R w) z :
     PrimeSpectrum (ChartRing R (chartFacets (wallChart w e)))) ∈ _ ↔ x ∈ _
   rw [hz]
-  change PrimeSpectrum.comap (wallChartEvaluation R w e).toRingHom x ∈ _ ↔ x ∈ _
   simp only [PrimeSpectrum.mem_basicOpen, PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
   rw [wallChartEvaluation_axisEquation]
 
