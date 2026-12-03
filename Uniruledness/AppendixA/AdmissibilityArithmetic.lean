@@ -54,6 +54,6 @@ theorem threeLSquareOnRationalClasses_pos (t : CubicIntersections) (h : Appendix
   have hxz := Rat.mul_pos hx hz
   have hyy := Rat.mul_pos hy hy
   have hyz := Rat.mul_pos hy hz
-  simp [Rat.add_zero, Rat.zero_add] <;> grind
+  simp [Rat.add_zero] <;> grind
 
 end Uniruledness.AppendixA
