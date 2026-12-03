@@ -10,3 +10,5 @@ import Uniruledness.AppendixA.ToricScheme
 import Uniruledness.AppendixA.BoundaryDivisors
 import Uniruledness.AppendixA.WallCharts
 import Uniruledness.AppendixA.WallCurves
+import Uniruledness.AppendixA.WallTransitions
+import Uniruledness.AppendixA.WallDegrees

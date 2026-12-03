@@ -45,6 +45,13 @@ principal open of the affine-line coordinate. On the common face, the two
 coordinates restrict to reciprocal monomials, and each wall-ray equation has
 the transition exponent computed by the normalized wall relation.
 
+[`WallDegrees.lean`](Uniruledness/AppendixA/WallDegrees.lean) computes the degree
+of each restricted boundary in its two-chart Cartier presentation. The dual
+frames have Laurent monomial transition on the common open. The sum of the
+orders in the two coordinates is independent of the section invertible on that
+open and equals the wall coefficient. Applying this to `P`, `Q`, and `H`
+recovers the six numerical classes in (40).
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following
@@ -72,8 +79,8 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Identify the toric scheme's invariant divisors and curves, curve and divisor
-   cones, and Chow ring with the numerical presentations.
+1. Identify the toric scheme's divisor and curve cones and Chow ring with the
+   numerical presentations.
    Use those identifications to prove admissibility.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and

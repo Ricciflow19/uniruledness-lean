@@ -55,4 +55,15 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallCurveChart_affineLine_overlap
           #print axioms Uniruledness.AppendixA.wallAxisEquation_overlap_mul
           #print axioms Uniruledness.AppendixA.wallRayEquation_transition
+          #print axioms Uniruledness.AppendixA.wallRayTransitionUnit_mul_equation
+          #print axioms Uniruledness.AppendixA.wallOverlapEvaluation_left
+          #print axioms Uniruledness.AppendixA.wallOverlapEvaluation_right
+          #print axioms Uniruledness.AppendixA.wallOverlapEvaluation_ker
+          #print axioms Uniruledness.AppendixA.wallOverlapEvaluation_surjective
+          #print axioms Uniruledness.AppendixA.wallRestrictedTransition_eq_T
+          #print axioms Uniruledness.AppendixA.wallSectionOnRight_clutch
+          #print axioms Uniruledness.AppendixA.wallBoundaryDegree_eq_sectionOrders
+          #print axioms Uniruledness.AppendixA.wallBoundaryDegree_eq_coefficient
+          #print axioms Uniruledness.AppendixA.wallNumericalClasses_eq
+          #print axioms Uniruledness.AppendixA.positiveOnWallBoundaryDegrees_iff
           LEAN

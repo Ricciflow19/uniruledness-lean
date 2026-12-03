@@ -11,10 +11,11 @@ universe u
 variable (R : Type u) [CommRing R]
 variable {s t : Finset (Fin 6)} {i j : MaximalChart}
 
-private def rayExponent (hs : s ⊆ chartFacets i) (a : Fin 6) : characterMonoid s :=
+/-- The character of the boundary equation supplied by a containing maximal chart. -/
+def rayExponent (hs : s ⊆ chartFacets i) (a : Fin 6) : characterMonoid s :=
   ⟨faceDenominator i ((chartFacets i).erase a), faceDenominator_mem hs _⟩
 
-private theorem rayExponent_pairing (hs : s ⊆ chartFacets i) (a : Fin 6) {b : Fin 6} (hb : b ∈ s) :
+theorem rayExponent_pairing (hs : s ⊆ chartFacets i) (a : Fin 6) {b : Fin 6} (hb : b ∈ s) :
     rayPairing b (rayExponent hs a) = if b = a then 1 else 0 := by
   change rayPairing b (faceDenominator i ((chartFacets i).erase a)) = _
   rw [faceDenominator_pairing (hs hb)]
