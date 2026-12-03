@@ -24,7 +24,7 @@ theorem distinctBoundaryCubic_geometry (R : Type*) [CommRing R] [IsDomain R]
   · left
     refine ⟨by simpa [h] using hd, ?_⟩
     obtain ⟨i, hi⟩ := h
-    simpa only [hi] using maximalBoundaryIntersection_spec R i
+    exact boundaryIntersection_spec_of_chartFacets_eq R i hi
   · right
     refine ⟨by simpa [h] using hd, boundaryIntersection_not_face_initial R _ ?_⟩
     intro hsub

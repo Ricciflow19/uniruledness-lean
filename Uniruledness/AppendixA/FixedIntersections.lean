@@ -102,8 +102,20 @@ theorem maximalBoundaryIntersection_spec [IsDomain R] (i : MaximalChart) :
       _ = p ≫ f ≫ toricStructureMap R := by
         rw [← Category.assoc, ← Category.assoc]
         exact congrArg (fun k => k ≫ toricStructureMap R) pullback.condition.symm
-      _ = _ := by rw [maximalChartInclusion_comp_structureMap, hb, Category.assoc]; exact congrArg _ hm
+      _ = _ := by
+        rw [maximalChartInclusion_comp_structureMap]
+        have hb' : p = b.hom ≫ m := hb
+        exact (congrArg (fun k : pullback f g ⟶ faceScheme R (chartFacets i) =>
+          k ≫ faceStructureMap R (chartFacets i)) hb').trans
+          ((Category.assoc b.hom m _).trans (congrArg (fun k => b.hom ≫ k) hm))
   rw [← hq, IsIso.inv_hom_id_assoc]
+
+theorem boundaryIntersection_spec_of_chartFacets_eq [IsDomain R] {A : Finset (Fin 6)} (i : MaximalChart)
+    (h : chartFacets i = A) :
+    ∃ e : boundaryIntersection R A ≅ Spec (CommRingCat.of R),
+      boundaryIntersectionInclusion R A ≫ toricStructureMap R = e.hom := by
+  subst A
+  exact maximalBoundaryIntersection_spec R i
 
 variable {K : Type u} [Field K]
 
@@ -119,7 +131,7 @@ theorem normalizationBoundaryIntersection_spec :
     ∃ e : boundaryIntersection K ({2, 3, 5} : Finset (Fin 6)) ≅ Spec (CommRingCat.of K),
       boundaryIntersectionInclusion K {2, 3, 5} ≫ toricStructureMap K = e.hom := by
   have h : chartFacets 0 = ({2, 3, 5} : Finset (Fin 6)) := by decide
-  simpa only [h] using maximalBoundaryIntersection_spec K 0
+  exact boundaryIntersection_spec_of_chartFacets_eq K 0 h
 
 theorem normalizationBoundaryIntersection_length_one :
     Module.finrank K (ChartRing K (chartFacets 0) ⧸ boundaryChartIdeal K {2, 3, 5} 0) = 1 := by
