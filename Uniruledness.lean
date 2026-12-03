@@ -1,3 +1,4 @@
 import Uniruledness.AppendixA
 import Uniruledness.AppendixA.Polytope
 import Uniruledness.AppendixA.DivisorLattice
+import Uniruledness.AppendixA.IntersectionArithmetic

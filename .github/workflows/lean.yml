@@ -20,4 +20,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.feasibleFacetTriples_eq
           #print axioms Uniruledness.AppendixA.minimalNonfaceTriples
           #print axioms Uniruledness.AppendixA.classCoordinates_eq_zero_iff
+          #print axioms Uniruledness.AppendixA.hSquaredBoundaryDegrees
+          #print axioms Uniruledness.AppendixA.threeLSquareDegree
+          #print axioms Uniruledness.AppendixA.threeLBoundaryZeroSquared
           LEAN
