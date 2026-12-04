@@ -194,6 +194,10 @@ Laurent expansion trivializes it on every maximal chart that meets `D₀`.
 [`ToricBoundaryLineBundleRestriction.lean`](Uniruledness/AppendixA/ToricBoundaryLineBundleRestriction.lean)
 pulls back this section and trivializes `H` on the reduced boundary scheme `D₀`.
 
+[`WallGeometricOverlap.lean`](Uniruledness/AppendixA/WallGeometricOverlap.lean)
+identifies the geometric overlap of the two affine-line charts of each wall
+curve with the Laurent-polynomial spectrum, using reciprocal coordinates.
+
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
 sum of characters from the two charts. The overlap tensor map is therefore
