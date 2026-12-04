@@ -21,7 +21,7 @@ abbrev TorusRing := AddMonoidAlgebra R Character
 def sectionWeight (d : InvariantDivisor) (i : MaximalChart) (s : Finset (Fin 6)) :
     characterMonoid s ↪ Character where
   toFun m := (m : Character) - divisorLocalCharacter d i
-  inj' a b h := Subtype.ext (sub_left_inj.mp h)
+  inj' _ _ h := Subtype.ext (sub_left_inj.mp h)
 
 theorem mem_range_sectionWeight_iff (d : InvariantDivisor) (hi : s ⊆ chartFacets i) (m : Character) :
     m ∈ Set.range (sectionWeight d i s) ↔ ∀ a ∈ s, 0 ≤ rayPairing a m + d a := by
@@ -61,8 +61,6 @@ theorem sectionOnTorus_restrict (d : InvariantDivisor) (i : MaximalChart) (h : t
       (Finsupp.mapDomain (restrictCharacter h) f.coeff) = Finsupp.mapDomain (sectionWeight d i s) f.coeff
   rw [← Finsupp.mapDomain_comp]
   congr 1
-  funext m
-  rfl
 
 theorem sectionOnTorus_transition (d : InvariantDivisor) (hi : s ⊆ chartFacets i)
     (hj : s ⊆ chartFacets j) (f : ChartRing R s) :
