@@ -158,6 +158,7 @@ theorem divisorTransition_eq_wallRayTransition (w : WallIndex) (a : Fin 6) :
   change divisorLocalCharacter (boundaryDivisor a) (wallChart w 0) -
       divisorLocalCharacter (boundaryDivisor a) (wallChart w 1) = _
   rw [divisorLocalCharacter_boundary (wallRays_subset_chart w 0),
-    divisorLocalCharacter_boundary (wallRays_subset_chart w 1)] <;> rfl
+    divisorLocalCharacter_boundary (wallRays_subset_chart w 1)]
+  rfl
 
 end Uniruledness.AppendixA

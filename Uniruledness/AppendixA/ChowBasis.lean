@@ -36,7 +36,13 @@ set_option maxRecDepth 8192 in
 private theorem chowMatrixGenerator_relations :
     FanChowRelations (chowMatrixGenerator 0) (chowMatrixGenerator 1) (chowMatrixGenerator 2) := by
   apply ReducedChowRelations.fan
-  constructor <;> apply Subtype.ext <;> apply Subtype.ext <;> apply Matrix.ext <;> decide
+  constructor <;> apply Subtype.ext <;> apply Subtype.ext <;> apply Matrix.ext
+  all_goals
+    first
+    | decide
+    | intro i j
+      change (chowMultiplication 0 * chowMultiplication 0 * chowMultiplication 0) i j = (0 : ℤ)
+      fin_cases i <;> fin_cases j <;> decide
 
 private def chowMatrixInclusion : ↥ChowCommutativeMatrices →+* ChowMatrix :=
   ChowCentralizer.subtype.comp ChowCommutativeMatrices.subtype
@@ -60,7 +66,7 @@ theorem chowMatrix_combination_firstColumn (c : Fin 8 → ℤ) (i : Fin 8) :
   classical
   change chowMatrix (∑ j, c j • chowBasisElement j) i 0 = _
   simp only [map_sum, map_zsmul, Matrix.sum_apply, Matrix.smul_apply]
-  simp [chowMatrix_basis_firstColumn, coordinateVector, smul_eq_mul, mul_ite]
+  simp [chowMatrix_basis_firstColumn, coordinateVector, mul_ite]
 
 theorem chowCombination_injective : Function.Injective chowCombination := by
   intro c d h

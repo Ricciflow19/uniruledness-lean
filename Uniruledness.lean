@@ -22,3 +22,4 @@ import Uniruledness.AppendixA.ChowBasis
 import Uniruledness.AppendixA.CartierTransitions
 import Uniruledness.AppendixA.ToricSections
 import Uniruledness.AppendixA.EffectiveDivisors
+import Uniruledness.AppendixA.ChartGeneration
