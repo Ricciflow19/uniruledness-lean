@@ -49,11 +49,11 @@ noncomputable def affineInvertibleSheafIso (A : CommRingCat.{u}) [IsDomain A]
 
 /-- The affine sheaf trivialization on a maximal chart of the toric scheme. -/
 noncomputable def maximalChartInvertibleSheafIso (K : Type u) [Field K] (i : MaximalChart)
-    (M : (faceScheme K (chartFacets i)).Modules) [M.IsQuasicoherent]
-    [Module.Invertible (ChartRing K (chartFacets i)) ((moduleSpecΓFunctor
+    (M : (faceScheme K (chartFacets i)).Modules) [hM : M.IsQuasicoherent]
+    [hI : Module.Invertible (ChartRing K (chartFacets i)) ((moduleSpecΓFunctor
       (R := CommRingCat.of (ChartRing K (chartFacets i)))).obj M)] :
-    M ≅ SheafOfModules.unit (faceScheme K (chartFacets i)).ringCatSheaf := by
-  let _ := maximalChartRing_uniqueFactorization K i
-  exact affineInvertibleSheafIso _ M
+    M ≅ SheafOfModules.unit (faceScheme K (chartFacets i)).ringCatSheaf :=
+  @affineInvertibleSheafIso (CommRingCat.of (ChartRing K (chartFacets i))) inferInstance
+    (maximalChartRing_uniqueFactorization K i) M hM hI
 
 end Uniruledness.AppendixA

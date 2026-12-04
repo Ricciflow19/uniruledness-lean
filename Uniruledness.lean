@@ -32,3 +32,4 @@ import Uniruledness.AppendixA.ToricOpens
 import Uniruledness.AppendixA.CocycleSections
 import Uniruledness.AppendixA.ToricCocycleCones
 import Uniruledness.AppendixA.AffinePicard
+import Uniruledness.AppendixA.ToricSmooth
