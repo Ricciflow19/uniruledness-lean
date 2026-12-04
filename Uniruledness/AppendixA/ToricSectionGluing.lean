@@ -20,16 +20,19 @@ local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion R i) 
 local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion R s) :=
   toricFaceInclusion_isOpenImmersion R s
 
-private abbrev chartOpen (i : MaximalChart) : (toricScheme R).Opens :=
+private noncomputable abbrev chartOpen (i : MaximalChart) : (toricScheme R).Opens :=
   (maximalChartInclusion R i) ''ᵁ (⊤ : (faceScheme R (chartFacets i)).Opens)
 
-private abbrev faceOpen (s : FanFace) : (toricScheme R).Opens :=
+private noncomputable abbrev faceOpen (s : FanFace) : (toricScheme R).Opens :=
   (toricFaceInclusion R s) ''ᵁ (⊤ : (faceScheme R s.val).Opens)
 
 private theorem faceOpen_le_chartOpen (s : FanFace) (i : MaximalChart) (hi : s.val ⊆ chartFacets i) :
     faceOpen R s ≤ chartOpen R i := by
+  let _ : IsOpenImmersion (faceMap R hi) := faceMap_isOpenImmersion R
+    (Finset.Subset.rfl : chartFacets i ⊆ _) hi
   have he : (maximalChartInclusion R i) ''ᵁ (faceMap R hi ''ᵁ ⊤) = faceOpen R s := by
-    simp [faceOpen, ← faceMap_comp_maximalChartInclusion R s i hi]
+    simp only [faceOpen, Scheme.Hom.image_top_eq_opensRange, ← Scheme.Hom.opensRange_comp,
+      faceMap_comp_maximalChartInclusion R s i hi]
   exact he ▸ (maximalChartInclusion R i).image_mono le_top
 
 private theorem commonFace_open_eq_inf (i j : MaximalChart) :
@@ -55,13 +58,15 @@ private theorem faceCoordinate_of_chartSection {M : (toricScheme R).Modules}
   let g := maximalChartInclusion R i
   let k := toricFaceInclusion R s
   let _ : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
-  let h := faceMap_comp_maximalChartInclusion R s i hi
+  let h : f ≫ g = k := faceMap_comp_maximalChartInclusion R s i hi
+  have hImage : g ''ᵁ (f ''ᵁ (⊤ : (faceScheme R s.val).Opens)) = k ''ᵁ ⊤ := by
+    simp only [Scheme.Hom.image_top_eq_opensRange, ← Scheme.Hom.opensRange_comp]
+    exact congrArg Scheme.Hom.opensRange h
   have he : (restrictionFactorization f g k h M).hom.app ⊤
       (M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op x) =
         restrictSection f (M.restrict g) x := by
     rw [restrictionFactorization_hom_app]
-    change M.presheaf.map (eqToHom (show g ''ᵁ (f ''ᵁ (⊤ : (faceScheme R s.val).Opens)) =
-        k ''ᵁ ⊤ by simp [← h])).op
+    change M.presheaf.map (eqToHom hImage).op
         (M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op x) =
       M.presheaf.map (homOfLE (g.image_mono (le_top : f ''ᵁ (⊤ : (faceScheme R s.val).Opens) ≤ ⊤))).op x
     simp_rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
@@ -141,7 +146,9 @@ noncomputable def globalSectionsEquivCocycle {M : (toricScheme R).Modules} (fram
     exact congrArg (fun σ : (maximalChartFramesCocycle R frames).Section => σ.onChart i) h
   · intro σ
     have hcover : iSup (chartOpen R) = ⊤ := by
-      simp only [chartOpen, Scheme.Hom.image_top_eq_opensRange]
+      change (⨆ i : MaximalChart, (maximalChartInclusion R i) ''ᵁ
+        (⊤ : (faceScheme R (chartFacets i)).Opens)) = ⊤
+      simp only [Scheme.Hom.image_top_eq_opensRange]
       exact (maximalChartCover R).iSup_opensRange
     let E := globalSectionsEquivCover M (chartOpen R) hcover
     let a : {x : ∀ i, Γ(M, chartOpen R i) // TopCat.Presheaf.IsCompatible M.presheaf (chartOpen R) x} :=
@@ -154,5 +161,27 @@ noncomputable def globalSectionsEquivCocycle {M : (toricScheme R).Modules} (fram
     change restrictSection (maximalChartInclusion R i) M x = chartSectionFromCoordinate R frames i (σ.onChart i) at hi
     change specSectionCoordinate (frames i) (restrictSection (maximalChartInclusion R i) M x) = σ.onChart i
     rw [hi, chartSectionFromCoordinate_spec]
+
+/-- Effectivity of a geometric line bundle is detected by its three effective coordinates. -/
+theorem lineBundleCoordinates_nonzero_section_iff_effective (K : Type u) [Field K]
+    (M : (toricScheme K).Modules) [M.IsQuasicoherent] (h : HasLocalFrames M) :
+    (∃ x : Γ(M, ⊤), x ≠ 0) ↔
+      0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).x ∧
+      0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).y ∧
+      0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).z := by
+  constructor
+  · rintro ⟨x, hx⟩
+    exact lineBundleCoordinates_effective_of_nonzero_section K M h x hx
+  · intro hcoord
+    let frames := maximalChartFramesOfLocalFrames K M h
+    let c := maximalChartFramesCocycle K frames
+    obtain ⟨σ, i, hi⟩ := c.hasNonzeroSection_iff_effectiveCoordinates.mpr hcoord
+    let E := globalSectionsEquivCocycle K frames
+    refine ⟨E.symm σ, ?_⟩
+    intro hx
+    have he := congrArg (fun t : c.Section => t.onChart i) (E.apply_symm_apply σ)
+    change maximalChartSectionCoordinate K frames (E.symm σ) i = σ.onChart i at he
+    exact hi (he.symm.trans ((congrArg (fun x => maximalChartSectionCoordinate K frames x i) hx).trans
+      (maximalChartSectionCoordinate_zero K frames i)))
 
 end Uniruledness.AppendixA
