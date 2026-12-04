@@ -470,6 +470,7 @@ noncomputable def maximalChartFrames_toGluedModule {M : (toricScheme R).Modules}
   apply Limits.Pi.hom_ext
   intro ij
   rcases ij with ⟨i, j⟩
+  unfold cocycleRestrictionDifference
   rw [Category.assoc, Pi.lift_comp_π, zero_comp, Preadditive.comp_sub, sub_eq_zero]
   simp only [cocycleLeftRestriction, cocycleRightRestriction, Pi.lift_comp_π_assoc, q]
   let s := overlapFace i j
@@ -491,12 +492,15 @@ noncomputable def maximalChartFrames_toGluedModule {M : (toricScheme R).Modules}
     let g := maximalChartInclusion R l
     letI : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets l ⊆ _) hl
     let h := faceMap_comp_maximalChartInclusion R s l hl
+    change ((Scheme.Modules.restrictAdjunction k).homEquiv M T).symm _ = _
     rw [Adjunction.homEquiv_counit]
     change (Scheme.Modules.restrictFunctor k).map (p l ≫ pushforwardUnitFactor f g k h) ≫
       (Scheme.Modules.restrictAdjunction k).counit.app T = _
     rw [pushforwardUnitFactor_restrict_counit f g k h (p l)]
-    have heq := ((Scheme.Modules.restrictAdjunction g).homEquiv _ _).symm_apply_apply (frames l).hom
-    rw [Adjunction.homEquiv_counit] at heq
+    have heq : (Scheme.Modules.restrictFunctor g).map (p l) ≫
+        (Scheme.Modules.restrictAdjunction g).counit.app _ = (frames l).hom := by
+      simpa only [Adjunction.homEquiv_counit] using
+        ((Scheme.Modules.restrictAdjunction g).homEquiv _ _).symm_apply_apply (frames l).hom
     change ((restrictionFactorization f g k h M).hom ≫
       (Scheme.Modules.restrictFunctor f).map (((Scheme.Modules.restrictFunctor g).map (p l)) ≫
         (Scheme.Modules.restrictAdjunction g).counit.app _) ≫ (Scheme.Modules.restrictUnitIso f).hom) = _
@@ -508,6 +512,9 @@ noncomputable def maximalChartFrames_toGluedModule {M : (toricScheme R).Modules}
   have hm : m = (D.symm ≪≫ E).hom := by
     apply structureModuleHomScalar_injective (Spec A)
     apply (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso A).hom).injective
+    change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A)
+      (structureModuleMultiply (Spec A) ((Scheme.ΓSpecIso A).inv (c.unit i j : A)))) =
+      (specStructureModuleIsoUnit (D.symm ≪≫ E) : A)
     rw [structureModuleHomScalar_multiply]
     change (Scheme.ΓSpecIso A).hom ((Scheme.ΓSpecIso A).inv (c.unit i j : A)) =
       (specStructureModuleIsoUnit (D.symm ≪≫ E) : A)
@@ -530,11 +537,12 @@ theorem maximalChartFrames_toGluedModule_isIso {M : (toricScheme R).Modules}
   let F := Scheme.Modules.restrictFunctor f
   let ψ := cocycleGluedModuleChartMap R c i
   have h : φ ≫ cocycleChartProjection R c i = adj.homEquiv M A (frames i).hom := by
-    change (kernel.lift _ _ _) ≫ kernel.ι _ ≫ Pi.π _ i = _
-    rw [kernel.lift_ι_assoc, Pi.lift_comp_π]
+    simp only [φ, maximalChartFrames_toGluedModule, cocycleChartProjection, kernel.lift_ι_assoc,
+      Pi.lift_comp_π]
   have hψ : F.map φ ≫ ψ = (frames i).hom := by
     change F.map φ ≫ F.map (cocycleChartProjection R c i) ≫ adj.counit.app A = _
-    rw [← F.map_comp_assoc, h, ← Adjunction.homEquiv_counit, Equiv.symm_apply_apply]
+    rw [← F.map_comp_assoc, h]
+    simpa only [Adjunction.homEquiv_counit] using (adj.homEquiv M A).symm_apply_apply (frames i).hom
   letI : IsIso ψ := cocycleGluedModuleChartMap_isIso R c i
   letI : IsIso (F.map φ ≫ ψ) := hψ.symm ▸ inferInstanceAs (IsIso (frames i).hom)
   exact IsIso.of_isIso_comp_right (F.map φ) ψ
