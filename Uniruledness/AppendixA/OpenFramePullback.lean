@@ -45,7 +45,7 @@ theorem openFramePullback_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     apply (cancel_epi tfg.hom).mp
     apply (cancel_mono (F.mapIso tg).hom).mp
     have ht : (F.mapIso tg).inv ≫ (F.mapIso tg).hom = 𝟙 _ := (F.mapIso tg).inv_hom_id
-    simp only [Category.assoc, Iso.hom_inv_id_assoc, ht, Category.comp_id]
+    simp only [Category.assoc, Iso.hom_inv_id_assoc, ht]
     exact h
   rw [restrictFrame_eq_pullbackFrame f]
   unfold openFramePullback

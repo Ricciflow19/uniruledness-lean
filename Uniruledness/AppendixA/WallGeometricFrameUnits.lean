@@ -21,7 +21,7 @@ variable (K : Type u) [Field K]
 private abbrev wallFace (w : WallIndex) : FanFace :=
   ⟨wallRays w, wallChart w 0, wallRays_subset_chart w 0⟩
 
-local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
+local instance wallFrameFaceInclusion_isOpenImmersion (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
   toricFaceInclusion_isOpenImmersion K s
 
 /-- A descended chart frame restricted to the common face and pulled back to the Laurent chart. -/
@@ -85,7 +85,7 @@ theorem divisorFrameOnWallOverlap_boundary_unit (w : WallIndex) (a : Fin 6) :
   rw [specPullbackFrame_change_unit]
   have he : (openFramePullback f e').symm ≪≫ openFramePullback f e = e'.symm ≪≫ e := by
     apply Iso.ext
-    simp [openFramePullback, Category.assoc]
+    simp [openFramePullback]
   rw [he, hd]
   rfl
 
