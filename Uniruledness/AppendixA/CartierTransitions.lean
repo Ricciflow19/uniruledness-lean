@@ -1,4 +1,5 @@
 import Uniruledness.AppendixA.WallTransitions
+import Uniruledness.AppendixA.DivisorLattice
 
 /-!
 # Cartier data for the invariant divisors
@@ -66,7 +67,8 @@ variable (R : Type u) [CommRing R]
 theorem characterUnit_zero :
     characterUnit R (0 : Character) (s := s) (by simp) = 1 := by
   apply Units.ext
-  rw [characterUnit_val, Units.val_one, AddMonoidAlgebra.one_def] <;> rfl
+  rw [characterUnit_val, Units.val_one, AddMonoidAlgebra.one_def]
+  rfl
 
 theorem characterUnit_eq_one_of_zero (m : Character) (h : m = 0)
     (hm : ∀ a ∈ s, rayPairing a m = 0) : characterUnit R m hm = 1 := by
@@ -79,7 +81,8 @@ theorem characterUnit_add (m n : Character) (hm : ∀ a ∈ s, rayPairing a m = 
       characterUnit R m hm * characterUnit R n hn := by
   apply Units.ext
   rw [Units.val_mul, characterUnit_val, characterUnit_val, characterUnit_val,
-    AddMonoidAlgebra.single_mul_single, one_mul] <;> rfl
+    AddMonoidAlgebra.single_mul_single, one_mul]
+  rfl
 
 theorem characterUnit_restrict (h : t ⊆ s) (m : Character)
     (hm : ∀ a ∈ s, rayPairing a m = 0) :
@@ -87,7 +90,8 @@ theorem characterUnit_restrict (h : t ⊆ s) (m : Character)
       characterUnit R m (fun a ha => hm a (h ha)) := by
   apply Units.ext
   change restrictChartRing R h (↑(characterUnit R m hm) : ChartRing R s) = _
-  rw [characterUnit_val, restrictChartRing_single, characterUnit_val] <;> rfl
+  rw [characterUnit_val, restrictChartRing_single, characterUnit_val]
+  rfl
 
 theorem characterUnit_eq_one_iff [Nontrivial R] (m : Character)
     (hm : ∀ a ∈ s, rayPairing a m = 0) : characterUnit R m hm = 1 ↔ m = 0 := by
