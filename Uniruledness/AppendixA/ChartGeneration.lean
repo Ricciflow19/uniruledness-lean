@@ -19,7 +19,7 @@ theorem divisorLocalCharacter_zsmul (n : ℤ) (d : InvariantDivisor) (i : Maxima
     divisorLocalCharacter (n • d) i = n • divisorLocalCharacter d i := by
   apply character_eq_of_chartPairings_eq i
   intro a ha
-  simp [divisorLocalCharacter_pairing _ i ha]
+  rw [divisorLocalCharacter_pairing _ i ha, map_zsmul, divisorLocalCharacter_pairing _ i ha]
 
 theorem divisorSlack_add (d e : InvariantDivisor) (i : MaximalChart) (a : Fin 6) :
     divisorSlack (d + e) i a = divisorSlack d i a + divisorSlack e i a := by
@@ -28,7 +28,8 @@ theorem divisorSlack_add (d e : InvariantDivisor) (i : MaximalChart) (a : Fin 6)
 
 theorem divisorSlack_zsmul (n : ℤ) (d : InvariantDivisor) (i : MaximalChart) (a : Fin 6) :
     divisorSlack (n • d) i a = n * divisorSlack d i a := by
-  simp only [divisorSlack, Pi.smul_apply, divisorLocalCharacter_zsmul, map_zsmul, zsmul_eq_mul]
+  unfold divisorSlack
+  rw [divisorLocalCharacter_zsmul, map_zsmul, Pi.smul_apply, zsmul_eq_mul, zsmul_eq_mul]
   ring
 
 @[simp] theorem divisorSlack_principal (m : Character) (i : MaximalChart) (a : Fin 6) :
@@ -43,7 +44,7 @@ private theorem liftCoordinates_sum_basis (p : Ray) :
     liftCoordinates p = p.x • liftCoordinates ⟨1, 0, 0⟩ + p.y • liftCoordinates ⟨0, 1, 0⟩ +
       p.z • liftCoordinates ⟨0, 0, 1⟩ := by
   funext a
-  fin_cases a <;> simp [liftCoordinates, Pi.add_apply, Pi.smul_apply, zsmul_eq_mul]
+  fin_cases a <;> simp [liftCoordinates, Pi.add_apply, zsmul_eq_mul]
 
 theorem divisorSlack_eq_coordinates (d : InvariantDivisor) (i : MaximalChart) (a : Fin 6) :
     divisorSlack d i a = (classCoordinates d).dot (divisorSlackCoefficients i a) := by
@@ -53,7 +54,7 @@ theorem divisorSlack_eq_coordinates (d : InvariantDivisor) (i : MaximalChart) (a
   change divisorSlack d i a = p.dot _
   rw [hm, divisorSlack_add, divisorSlack_principal, add_zero, liftCoordinates_sum_basis,
     divisorSlack_add, divisorSlack_add]
-  simp [divisorSlack_zsmul, Ray.dot, divisorSlackCoefficients]
+  rw [divisorSlack_zsmul, divisorSlack_zsmul, divisorSlack_zsmul]
 
 theorem divisorSlackCoefficients_nonneg (i : MaximalChart) (a : Fin 6) :
     0 ≤ (divisorSlackCoefficients i a).x ∧ 0 ≤ (divisorSlackCoefficients i a).y ∧
@@ -96,7 +97,8 @@ theorem ToricSection.exists_one_onChart_iff (R : Type*) [CommRing R] [Nontrivial
   · rintro ⟨σ, h⟩ a
     have hf : σ.toTorus = AddMonoidAlgebra.single m 1 := by
       rw [← σ.toTorus_onChart i, h, sectionOnTorus_one]
-    have hm : m ∈ σ.toTorus.coeff.support := by simp [hf, hs]
+    have hm : m ∈ σ.toTorus.coeff.support := by
+      simpa only [hf, hs] using Finset.mem_singleton_self m
     simpa [m, divisorSlack, sub_eq_add_neg, add_comm] using σ.weight_nonneg m hm a
   · intro h
     obtain ⟨σ, hf⟩ := (ToricSection.mem_range_toTorus_iff (d := d) (AddMonoidAlgebra.single m (1 : R))).mpr (by
