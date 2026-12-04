@@ -31,11 +31,12 @@ noncomputable def affineSectionsPrincipalOpenEquiv [M.IsQuasicoherent] (r : A) :
         (M.restrict (principalOpenInclusion A r))) := by
   let B := CommRingCat.of (Localization.Away r)
   let φ : A ⟶ B := CommRingCat.ofHom (algebraMap A (Localization.Away r))
-  let f : Spec B ⟶ Spec A := principalOpenInclusion A r
+  let f := Spec.map φ
   let _ : IsOpenImmersion (Spec.map φ) := inferInstanceAs (IsOpenImmersion (principalOpenInclusion A r))
   let N : (Spec B).Modules := M.restrict f
   let U : (Spec A).Opens := PrimeSpectrum.basicOpen r
-  let _ : Module (Localization.Away r) Γ(N, ⊤) := inferInstanceAs (Module B Γ(N, ⊤))
+  let G := (moduleSpecΓFunctor (R := B)).obj N
+  let _ : Module (Localization.Away r) Γ(N, ⊤) := G.isModule
   let _ : Module A Γ(N, ⊤) := Module.compHom _ φ.hom
   let _ : IsScalarTower A (Localization.Away r) Γ(N, ⊤) :=
     IsScalarTower.of_compHom A (Localization.Away r) Γ(N, ⊤)
@@ -44,15 +45,13 @@ noncomputable def affineSectionsPrincipalOpenEquiv [M.IsQuasicoherent] (r : A) :
     exact Scheme.Hom.opensRange_localizationAway r
   let e₀ : Γ(N, ⊤) ≅ Γ(M, f ''ᵁ ⊤) := M.restrictAppIso f ⊤
   let e₁ : Γ(M, f ''ᵁ ⊤) ≅ Γ(M, U) := M.presheaf.mapIso (eqToIso hU.symm).op
-  let e : Γ(N, ⊤) ≃ₗ[A] Γ(M, U) := LinearEquiv.ofBijective
-    { toFun := (e₀ ≪≫ e₁).hom
-      map_add' := map_add (e₀ ≪≫ e₁).hom
+  let e : Γ(N, ⊤) ≃ₗ[A] Γ(M, U) :=
+    { __ := (e₀ ≪≫ e₁).addCommGroupIsoToAddEquiv
       map_smul' := fun a x => by
         have ha := Scheme.Modules.restrictAppIso_smul_Spec φ a x
         change e₁.hom (e₀.hom (φ a • x)) = a • e₁.hom (e₀.hom x)
         rw [show e₀.hom (φ a • x) = a • e₀.hom x from ha]
         exact M.map_smul_Spec (eqToHom hU.symm).op a (e₀.hom x) }
-    (ConcreteCategory.bijective_of_isIso (e₀ ≪≫ e₁).hom)
   let g := ((modulesSpecToSheaf.obj M).obj.map U.leTop.op).hom
   let _ : IsLocalizedModule.Away r g := (isIso_fromTildeΓ_iff_isLocalizing M).mp inferInstance r
   let _ := IsLocalizedModule.of_linearEquiv (Submonoid.powers r) g e.symm
