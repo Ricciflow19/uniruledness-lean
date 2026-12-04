@@ -1,7 +1,7 @@
 import Uniruledness.AppendixA.ModulePushforwardFactors
 import Uniruledness.AppendixA.ModuleSectionLimits
 import Uniruledness.AppendixA.ToricFaceIntersections
-import Uniruledness.AppendixA.ChartFrames
+import Uniruledness.AppendixA.ToricFrameCocycle
 
 /-!
 # The module of sections compatible with a toric cocycle
@@ -376,5 +376,83 @@ noncomputable def cocycleGluedModuleChartFrames (c : ToricUnitCocycle R) :
     MaximalChartFrames R (cocycleGluedModule R c) := fun i => by
   letI := cocycleGluedModuleChartMap_isIso R c i
   exact asIso (cocycleGluedModuleChartMap R c i)
+
+private theorem toricUnitCocycle_ext {c d : ToricUnitCocycle R}
+    (h : ∀ i j, c.unit i j = d.unit i j) : c = d := by
+  have hu : c.unit = d.unit := funext fun i => funext (h i)
+  cases c
+  cases d
+  congr
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem cocycleGluedModule_faceFrame (c : ToricUnitCocycle R) (i : MaximalChart)
+    (s : FanFace) (hi : s.val ⊆ chartFacets i) :
+    (restrictChartFrame R (cocycleGluedModuleChartFrames R c) i s hi).hom =
+      (Scheme.Modules.restrictFunctor (toricFaceInclusion R s)).map
+        (cocycleChartProjection R c i ≫ chartDirectImageRestrict R i s hi) ≫
+      (Scheme.Modules.restrictAdjunction (toricFaceInclusion R s)).counit.app
+        (structureModule (faceScheme R s.val)) := by
+  let f := faceMap R hi
+  let g := maximalChartInclusion R i
+  let k := toricFaceInclusion R s
+  let _ : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
+  exact (pushforwardUnitFactor_restrict_counit f g k (faceMap_comp_maximalChartInclusion R s i hi)
+    (cocycleChartProjection R c i)).symm
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem cocycleGluedModule_faceFrame_transition (c : ToricUnitCocycle R) (i j : MaximalChart) :
+    (restrictChartFrame R (cocycleGluedModuleChartFrames R c) j (overlapFace i j)
+        Finset.inter_subset_right).hom ≫
+      (structureModuleIsoOfUnit (faceScheme R (chartOverlap i j))
+        (Units.map (Scheme.ΓSpecIso _).inv.hom.toMonoidHom (c.unit i j))).hom =
+    (restrictChartFrame R (cocycleGluedModuleChartFrames R c) i (overlapFace i j)
+        Finset.inter_subset_left).hom := by
+  let s := overlapFace i j
+  let k := toricFaceInclusion R s
+  let T := structureModule (faceScheme R s.val)
+  let A := CommRingCat.of (ChartRing R s.val)
+  let a := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom (c.unit i j)
+  let m := (structureModuleIsoOfUnit (faceScheme R s.val) a).hom
+  let F := Scheme.Modules.restrictFunctor k
+  let G := Scheme.Modules.pushforward k
+  let ε := (Scheme.Modules.restrictAdjunction k).counit
+  let L := cocycleChartProjection R c i ≫ chartDirectImageRestrict R i s Finset.inter_subset_left
+  let Q := cocycleChartProjection R c j ≫ chartDirectImageRestrict R j s Finset.inter_subset_right
+  have h : L = Q ≫ G.map m := by
+    simpa only [L, Q, m, a, A, G, k, s, Category.assoc, cocycleChartProjection, cocycleLeftRestriction,
+      cocycleRightRestriction, overlapDirectImageMultiply, faceDirectImageMultiply] using
+      cocycleGluedModule_compatible R c (i, j)
+  rw [cocycleGluedModule_faceFrame, cocycleGluedModule_faceFrame]
+  change (F.map Q ≫ ε.app T) ≫ m = F.map L ≫ ε.app T
+  rw [Category.assoc, ← ε.naturality m]
+  change F.map Q ≫ F.map (G.map m) ≫ ε.app T = _
+  rw [← F.map_comp_assoc, ← h]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The frames of the glued module recover the prescribed transition units. -/
+theorem cocycleGluedModuleChartFrames_cocycle (c : ToricUnitCocycle R) :
+    maximalChartFramesCocycle R (cocycleGluedModuleChartFrames R c) = c := by
+  refine toricUnitCocycle_ext R ?_
+  intro i j
+  rw [maximalChartFramesCocycle_unit_eq_changeFrame]
+  let s := overlapFace i j
+  let F := cocycleGluedModuleChartFrames R c
+  let E := restrictChartFrame R F i s Finset.inter_subset_left
+  let D := restrictChartFrame R F j s Finset.inter_subset_right
+  let A := CommRingCat.of (ChartRing R s.val)
+  let a := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom (c.unit i j)
+  let m := structureModuleIsoOfUnit (faceScheme R s.val) a
+  have he : D.symm ≪≫ E = m := by
+    apply Iso.ext
+    change D.inv ≫ E.hom = m.hom
+    rw [← cocycleGluedModule_faceFrame_transition R c i j]
+    change D.inv ≫ (D.hom ≫ m.hom) = m.hom
+    simp only [Iso.inv_hom_id_assoc]
+  change specStructureModuleIsoUnit (D.symm ≪≫ E) = c.unit i j
+  rw [he]
+  apply Units.ext
+  change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A) m.hom) = (c.unit i j : A)
+  rw [structureModuleHomScalar_multiply]
+  exact (Scheme.ΓSpecIso A).inv_hom_id_apply (c.unit i j : A)
 
 end Uniruledness.AppendixA

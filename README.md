@@ -171,6 +171,8 @@ open are the families satisfying the transition equations on that open.
 Over an open contained in one maximal chart, projection to that chart
 identifies these families with sections of the structure module.
 Consequently the glued module has a frame on each maximal chart.
+Restricting these frames to common faces recovers the prescribed
+transition cocycle.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a

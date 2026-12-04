@@ -1,4 +1,5 @@
 import Uniruledness.AppendixA.ModulePushforwardUnits
+import Uniruledness.AppendixA.FrameFactorizations
 
 /-!
 # Direct images through a factorization
@@ -117,5 +118,47 @@ theorem pushforwardUnitFactor_multiply (a : Γ(Y, ⊤)) :
     (structureModuleMultiply X (f.appTop a)).app W' ((pushforwardUnitFactor f g k h).app U x)
   simp only [pushforwardUnitFactor_app, structureModuleMultiply_app, map_mul]
   exact congrArg (r x * ·) (congrArg (fun p : Γ(Y, ⊤) ⟶ Γ(X, W') => p a) hr)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Transposing a direct-image map through a factorization restricts its transpose. -/
+theorem pushforwardUnitFactor_restrict_counit {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+    [IsOpenImmersion f] [IsOpenImmersion g] [IsOpenImmersion k] (h : f ≫ g = k)
+    {M : Z.Modules} (p : M ⟶ (Scheme.Modules.pushforward g).obj (structureModule Y)) :
+    (Scheme.Modules.restrictFunctor k).map (p ≫ pushforwardUnitFactor f g k h) ≫
+        (Scheme.Modules.restrictAdjunction k).counit.app (structureModule X) =
+      (restrictionFactorization f g k h M).hom ≫
+        (Scheme.Modules.restrictFunctor f).map ((Scheme.Modules.restrictFunctor g).map p ≫
+          (Scheme.Modules.restrictAdjunction g).counit.app (structureModule Y)) ≫
+        (Scheme.Modules.restrictUnitIso f).hom := by
+  apply SheafOfModules.hom_ext
+  apply PresheafOfModules.hom_ext
+  intro W
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  let V := unop W
+  let U := k ''ᵁ V
+  let U' := g ''ᵁ (f ''ᵁ V)
+  have he : U' = U := by simp [U', U, ← h]
+  let j : op U ⟶ op U' := (eqToHom he).op
+  have e : k ⁻¹ᵁ U ≤ f ⁻¹ᵁ (g ⁻¹ᵁ U) :=
+    ((congrArg (fun a => a ⁻¹ᵁ U) h).symm).le
+  let jX : op (k ⁻¹ᵁ U) ⟶ op V := (eqToHom (k.preimage_image_eq V).symm).op
+  let jY : op (g ⁻¹ᵁ U') ⟶ op (f ''ᵁ V) := (eqToHom (g.preimage_image_eq (f ''ᵁ V)).symm).op
+  change X.presheaf.map jX ((pushforwardUnitFactor f g k h).app U (p.app U x)) =
+    (f.appIso V).hom (Y.presheaf.map jY (p.app U' ((restrictionFactorization f g k h M).hom.app V x)))
+  rw [pushforwardUnitFactor_app, restrictionFactorization_hom_app]
+  have hp : p.app U' (M.presheaf.map j x) =
+      Y.presheaf.map ((Opens.map g.base).op.map j) (p.app U x) :=
+    (congrArg (fun a : Γ(M, U) ⟶ Γ((Scheme.Modules.pushforward g).obj (structureModule Y), U') => a x)
+      (((Scheme.Modules.toPresheaf Z).map p).naturality j)).symm
+  change X.presheaf.map jX (f.appLE (g ⁻¹ᵁ U) (k ⁻¹ᵁ U) e (p.app U x)) =
+    (f.appIso V).hom (Y.presheaf.map jY (p.app U' (M.presheaf.map j x)))
+  rw [hp]
+  have hApp : f.appLE (g ⁻¹ᵁ U) (k ⁻¹ᵁ U) e ≫ X.presheaf.map jX =
+      Y.presheaf.map ((Opens.map g.base).op.map j) ≫
+        Y.presheaf.map jY ≫ (f.appIso V).hom := by
+    rw [f.appIso_hom', f.appLE_map, f.map_appLE, f.map_appLE]
+  exact congrArg (fun a : Γ(Y, g ⁻¹ᵁ U) ⟶ Γ(X, V) => a (p.app U x)) hApp
 
 end Uniruledness.AppendixA
