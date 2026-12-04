@@ -20,13 +20,13 @@ local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion R i) 
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A section trivializes a chart precisely when its coordinate in a chart frame is a unit. -/
-/-- A section trivializes a chart exactly when its coordinate is a unit. -/
 theorem chartSectionHom_isIso_iff_isUnit {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (x : Γ(M, ⊤)) (i : MaximalChart) :
     IsIso ((Scheme.Modules.restrictFunctor (maximalChartInclusion R i)).map (globalSectionHom M x)) ↔
       IsUnit (maximalChartSectionCoordinate R frames x i) := by
   let A := CommRingCat.of (ChartRing R (chartFacets i))
   let f : Spec A ⟶ toricScheme R := maximalChartInclusion R i
+  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion R i
   let F := Scheme.Modules.restrictFunctor f
   let e := Scheme.Modules.restrictUnitIso f
   let φ := globalSectionHom M x
