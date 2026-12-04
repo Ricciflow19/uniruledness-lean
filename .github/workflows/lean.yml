@@ -184,4 +184,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricStructureMap_smoothOfRelativeDimension
           #print axioms Uniruledness.AppendixA.toricStructureMap_quasiCompact
           #print axioms Uniruledness.AppendixA.toricStructureMap_locallyOfFinitePresentation
+          #print axioms Uniruledness.AppendixA.structureModuleIsoUnit_restrict
+          #print axioms Uniruledness.AppendixA.structureModuleIsoUnit_changeFrame
+          #print axioms Uniruledness.AppendixA.specStructureModuleIsoUnit_restrict
           LEAN
