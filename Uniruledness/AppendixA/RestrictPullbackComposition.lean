@@ -18,7 +18,8 @@ private theorem conjugateEquiv_eq_of_unit {C D : Type*} [Category C] [Category D
     (α : L₂ ⟶ L₁) (β : R₁ ⟶ R₂)
     (h : ∀ c, adj₁.unit.app c ≫ β.app (L₁.obj c) = adj₂.unit.app c ≫ R₂.map (α.app c)) :
     conjugateEquiv adj₁ adj₂ α = β := by
-  ext d : 1
+  apply NatTrans.ext
+  funext d
   have recover (τ : R₁ ⟶ R₂) :
       (adj₁.unit.app (R₁.obj d) ≫ τ.app (L₁.obj (R₁.obj d))) ≫ R₂.map (adj₁.counit.app d) = τ.app d := by
     rw [Category.assoc, ← τ.naturality, ← Category.assoc, adj₁.right_triangle_components, Category.id_comp]
@@ -45,12 +46,16 @@ private theorem conjugateEquiv_restrictFunctorComp_hom {X Y Z : Scheme.{u}}
   let W := g ⁻¹ᵁ U
   let T := f ⁻¹ᵁ W
   let he : g ''ᵁ (f ''ᵁ T) = (f ≫ g) ''ᵁ T := by simp
-  change M.presheaf.map (homOfLE (g.image_mono (f.image_preimage_le W))).op
-      (M.presheaf.map (homOfLE (g.image_preimage_le U)).op x) =
-    M.presheaf.map (eqToHom he).op
-      (M.presheaf.map (homOfLE ((f ≫ g).image_preimage_le U)).op x)
-  simp_rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-  congr 2
+  let a : op U ⟶ op (g ''ᵁ W) := (homOfLE (g.image_preimage_le U)).op
+  let b : op (g ''ᵁ W) ⟶ op (g ''ᵁ (f ''ᵁ T)) :=
+    (homOfLE (g.image_mono (f.image_preimage_le W))).op
+  let c : op U ⟶ op ((f ≫ g) ''ᵁ T) := (homOfLE ((f ≫ g).image_preimage_le U)).op
+  let d : op ((f ≫ g) ''ᵁ T) ⟶ op (g ''ᵁ (f ''ᵁ T)) := (eqToHom he).op
+  have hmaps : M.presheaf.map a ≫ M.presheaf.map b = M.presheaf.map c ≫ M.presheaf.map d := by
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg M.presheaf.map (Subsingleton.elim (a ≫ b) (c ≫ d))
+  change M.presheaf.map b (M.presheaf.map a x) = M.presheaf.map d (M.presheaf.map c x)
+  exact congrArg (fun m : Γ(M, U) ⟶ Γ(M, g ''ᵁ (f ''ᵁ T)) => m x) hmaps
 
 private theorem conjugateEquiv_restrictFunctorIsoPullback_hom {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] :
@@ -58,9 +63,9 @@ private theorem conjugateEquiv_restrictFunctorIsoPullback_hom {X Y : Scheme.{u}}
         (Scheme.Modules.restrictFunctorIsoPullback f).hom = 𝟙 _ := by
   apply conjugateEquiv_eq_of_unit
   intro M
-  rw [NatTrans.id_app, Category.comp_id]
-  exact (Adjunction.unit_leftAdjointUniq_hom_app (Scheme.Modules.restrictAdjunction f)
-    (Scheme.Modules.pullbackPushforwardAdjunction f) M).symm
+  rw [NatTrans.id_app]
+  exact (Category.comp_id _).trans ((Adjunction.unit_leftAdjointUniq_hom_app
+    (Scheme.Modules.restrictAdjunction f) (Scheme.Modules.pullbackPushforwardAdjunction f) M).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The open-restriction comparisons commute with the composition isomorphisms. -/
@@ -88,11 +93,15 @@ theorem restrictFunctorIsoPullback_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : 
   have hi₁ : conjugateEquiv (rg.comp pf) (rg.comp rf) i₁ = 𝟙 _ := by
     change conjugateEquiv (rg.comp pf) (rg.comp rf) (Functor.whiskerLeft _
       (Scheme.Modules.restrictFunctorIsoPullback f).hom) = _
-    rw [conjugateEquiv_whiskerLeft, conjugateEquiv_restrictFunctorIsoPullback_hom, Functor.whiskerRight_id]
+    rw [conjugateEquiv_whiskerLeft, conjugateEquiv_restrictFunctorIsoPullback_hom]
+    apply NatTrans.ext
+    funext M
+    exact (Scheme.Modules.pushforward g).map_id ((Scheme.Modules.pushforward f).obj M)
   have hi₂ : conjugateEquiv (pg.comp pf) (rg.comp pf) i₂ = 𝟙 _ := by
     change conjugateEquiv (pg.comp pf) (rg.comp pf) (Functor.whiskerRight
       (Scheme.Modules.restrictFunctorIsoPullback g).hom _) = _
-    rw [conjugateEquiv_whiskerRight, conjugateEquiv_restrictFunctorIsoPullback_hom, Functor.whiskerLeft_id]
+    rw [conjugateEquiv_whiskerRight, conjugateEquiv_restrictFunctorIsoPullback_hom]
+    rfl
   have hj : conjugateEquiv pull rest j = 𝟙 _ := conjugateEquiv_restrictFunctorIsoPullback_hom (f ≫ g)
   have hκ : conjugateEquiv (pg.comp pf) pull κ = (Scheme.Modules.pushforwardComp f g).hom :=
     Scheme.Modules.conjugateEquiv_pullbackComp_inv f g
