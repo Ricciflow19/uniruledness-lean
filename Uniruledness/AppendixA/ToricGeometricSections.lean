@@ -64,17 +64,20 @@ theorem globalSection_eq_of_maximalChartCoordinates {M : (toricScheme R).Modules
     (frames : MaximalChartFrames R M) (x y : Γ(M, ⊤))
     (h : ∀ i, maximalChartSectionCoordinate R frames x i = maximalChartSectionCoordinate R frames y i) : x = y := by
   let C := maximalChartCover R
-  let U (i : MaximalChart) := (maximalChartInclusion R i).opensRange
-  have hU : iSup U = ⊤ := C.iSup_opensRange
+  let U (i : MaximalChart) := (maximalChartInclusion R i) ''ᵁ (⊤ : (C.X i).Opens)
+  have hU : iSup U = ⊤ := by
+    simpa only [U, Scheme.Hom.image_top_eq_opensRange] using C.iSup_opensRange
   apply (globalSectionsEquivCover M U hU).injective
   apply Subtype.ext
   funext i
   have hi := h i
   have hr : restrictSection (maximalChartInclusion R i) M x =
       restrictSection (maximalChartInclusion R i) M y := by
-    apply ConcreteCategory.injective_of_mono ((frames i).hom.app ⊤)
-    apply ConcreteCategory.injective_of_mono (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R (chartFacets i)))).hom
-    exact hi
+    have h₁ := (ConcreteCategory.bijective_of_isIso ((frames i).hom.app ⊤)).injective
+    have h₂ := (ConcreteCategory.bijective_of_isIso
+      (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R (chartFacets i)))).hom).injective
+    exact h₁ (h₂ hi)
+  change restrictGlobalSection M U x i = restrictGlobalSection M U y i
   exact hr
 
 theorem maximalChartFramesCocycle_hasNonzeroSection_of_globalSection [IsDomain R] {M : (toricScheme R).Modules}
@@ -85,19 +88,26 @@ theorem maximalChartFramesCocycle_hasNonzeroSection_of_globalSection [IsDomain R
   apply hx
   apply globalSection_eq_of_maximalChartCoordinates R frames
   intro i
-  simpa [globalSectionToCocycleSection, maximalChartSectionCoordinate, restrictSection, specSectionCoordinate] using h i
+  have hzero : maximalChartSectionCoordinate R frames (0 : Γ(M, ⊤)) i = 0 := by
+    simp [maximalChartSectionCoordinate, restrictSection]
+  exact (h i).trans hzero.symm
+
+theorem lineBundleCoordinates_effective_of_nonzero_section (K : Type u) [Field K]
+    (M : (toricScheme K).Modules) [M.IsQuasicoherent] (h : HasLocalFrames M)
+    (x : Γ(M, ⊤)) (hx : x ≠ 0) :
+    0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).x ∧
+      0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).y ∧
+      0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).z := by
+  let frames := maximalChartFramesOfLocalFrames K M h
+  exact (maximalChartFramesCocycle K frames).hasNonzeroSection_iff_effectiveCoordinates.mp
+    (maximalChartFramesCocycle_hasNonzeroSection_of_globalSection K frames x hx)
 
 /-- A line bundle with the Cartier coordinates of `3L` has no nonzero global sections. -/
 theorem lineBundleCoordinates_threeL_globalSection_eq_zero (K : Type u) [Field K]
     (M : (toricScheme K).Modules) [M.IsQuasicoherent] (h : HasLocalFrames M)
     (hL : lineBundleCoordinates K M h = threeL) (x : Γ(M, ⊤)) : x = 0 := by
   by_contra hx
-  let frames := maximalChartFramesOfLocalFrames K M h
-  have he := (maximalChartFramesCocycle K frames).hasNonzeroSection_iff_effectiveCoordinates.mp
-    (maximalChartFramesCocycle_hasNonzeroSection_of_globalSection K frames x hx)
-  change 0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).x ∧
-    0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).y ∧
-    0 ≤ (effectiveCoordinates (lineBundleCoordinates K M h)).z at he
+  have he := lineBundleCoordinates_effective_of_nonzero_section K M h x hx
   simp [hL, threeL_effectiveCoordinates] at he
 
 end Uniruledness.AppendixA

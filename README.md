@@ -152,6 +152,10 @@ applies that criterion to locally trivial rank-one modules.
 assigns Cartier coordinates to line bundles over a field and proves that
 isomorphic line bundles have the same coordinates. Its transition unit
 `unit i j` transports section coordinates from chart `j` to chart `i`.
+[`ToricGeometricSections.lean`](Uniruledness/AppendixA/ToricGeometricSections.lean)
+embeds global sections into compatible chart sections. A line bundle whose
+Cartier coordinates equal those of `3L` therefore has only the zero global
+section.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
