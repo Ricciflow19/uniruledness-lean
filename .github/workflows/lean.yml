@@ -128,4 +128,54 @@ jobs:
           #print axioms Uniruledness.AppendixA.realWallDegree_pos_iff
           #print axioms Uniruledness.AppendixA.l_intersectionPolynomial_pos
           #print axioms Uniruledness.AppendixA.namedWallCurve_geometricDegrees
+          #print axioms Uniruledness.AppendixA.support_card_mul_le_one_of_mul_eq_one
+          #print axioms Uniruledness.AppendixA.support_card_eq_one_of_mul_eq_one
+          #print axioms Uniruledness.AppendixA.eq_single_of_support_card_eq_one
+          #print axioms Uniruledness.AppendixA.monoidAlgebra_unit_monomial
+          #print axioms Uniruledness.AppendixA.chartRing_isDomain
+          #print axioms Uniruledness.AppendixA.chartMonomialUnit_surjective
+          #print axioms Uniruledness.AppendixA.chartMonomialUnit_injective
+          #print axioms Uniruledness.AppendixA.chartMonomialUnit_reconstruct
+          #print axioms Uniruledness.AppendixA.chartMonomialUnit_mul
+          #print axioms Uniruledness.AppendixA.chartMonomialUnit_restrict
+          #print axioms Uniruledness.AppendixA.maximalChartUnit_exponent_eq_zero
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.exponent_cocycle
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalar_cocycle
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.exponent_eq_sub
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalar_eq_div
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.exponent_weights_agree
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.localCharacter_invariantDivisor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.classCoordinates_invariantDivisor_divisor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.exponent_invariantDivisor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.unit_eq_scalar_mul_invariantDivisor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalarGauge_iff_exponents
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.exponents_eq_iff_coordinates
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalarGauge_iff_coordinates
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalarGauge_divisor_iff_principalDifference
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.invariantDivisor_tensor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.coordinates_tensor
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalarGauge_tensor
+          #print axioms Uniruledness.AppendixA.chartCartierCoordinates_injective
+          #print axioms Uniruledness.AppendixA.chartCartierCoordinates_surjective
+          #print axioms Uniruledness.AppendixA.chartCartierCoordinatesEquiv
+          #print axioms Uniruledness.AppendixA.toricFaceInclusion_isOpenImmersion
+          #print axioms Uniruledness.AppendixA.faceMap_comp_maximalChartInclusion
+          #print axioms Uniruledness.AppendixA.commonFace_comp_eq
+          #print axioms Uniruledness.AppendixA.commonFaceToPullback_isIso
+          #print axioms Uniruledness.AppendixA.torusInclusion_isOpenImmersion
+          #print axioms Uniruledness.AppendixA.torusInclusion_range_preimage_chart
+          #print axioms Uniruledness.AppendixA.faceMap_denseRange
+          #print axioms Uniruledness.AppendixA.torusInclusion_denseRange
+          #print axioms Uniruledness.AppendixA.toricScheme_isReduced
+          #print axioms Uniruledness.AppendixA.toricScheme_isIntegral
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.Section.changeFrame
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.ScalarGauge.hasNonzeroSection_iff
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.ScalarGauge.hasChartGenerators_iff
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.hasNonzeroSection_iff_effective
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.scalarGauge_effectiveRepresentative
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.hasChartGenerators_iff_coordinates
+          #print axioms Uniruledness.AppendixA.ToricUnitCocycle.hasChartGenerators_iff_wallDegrees
+          #print axioms Uniruledness.AppendixA.realEffectiveCocycleCone_eq
+          #print axioms Uniruledness.AppendixA.realEffectiveCocycleCone_isClosed
+          #print axioms Uniruledness.AppendixA.realGeneratingCocycleCone_eq
           LEAN

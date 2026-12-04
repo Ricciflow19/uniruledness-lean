@@ -102,6 +102,30 @@ applies the Cartier frames to `H` and `D₀`, computes the real inequalities
 for the boundary and wall generators, and identifies the geometric wall
 degrees in (S3).
 
+## Cartier classes on the maximal-chart cover
+
+Over an integral domain, [`ChartUnits.lean`](Uniruledness/AppendixA/ChartUnits.lean)
+shows that a unit of a face ring is a scalar unit times a character that
+vanishes on the rays of the face. In
+[`CartierCocycles.lean`](Uniruledness/AppendixA/CartierCocycles.lean), the
+transition exponents recover an invariant divisor and the scalar ratios
+specify a change of chart frames. The quotient by changes of frame has
+three integral coordinates, and tensor products add those coordinates.
+See [`CartierClasses.lean`](Uniruledness/AppendixA/CartierClasses.lean).
+
+[`ToricOpens.lean`](Uniruledness/AppendixA/ToricOpens.lean) identifies each
+common face with the scheme pullback of the two maximal charts. The
+empty-face chart is open and dense. The glued scheme is integral over an
+integral domain.
+
+[`CocycleSections.lean`](Uniruledness/AppendixA/CocycleSections.lean) transports
+sections across changes of frame. A class that admits a nonzero section has
+an effective representative supported on `D₀, D₁, D₃`. The wall degrees
+are nonnegative exactly when each chart has a global section generating
+the frame on that chart.
+[`ToricCocycleCones.lean`](Uniruledness/AppendixA/ToricCocycleCones.lean) identifies
+the corresponding real cones of chart-trivialized classes.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following
@@ -129,8 +153,9 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Identify the full geometric divisor and curve cones and compare the
-   integral fan quotient with algebraic cycles modulo rational equivalence.
+1. Compare Cartier classes on the affine cover with the full Picard group.
+   Identify the full geometric divisor and curve cones and compare the integral
+   fan quotient with algebraic cycles modulo rational equivalence.
    Use those identifications to prove admissibility.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
    Use them in Proposition 2.8 to transfer the intersection positivity and
