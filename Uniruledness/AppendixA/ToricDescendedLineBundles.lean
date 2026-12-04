@@ -126,4 +126,52 @@ theorem threeLLineBundle_globalSection_eq_zero (s : Γ(threeLLineBundle K, ⊤))
   lineBundleCoordinates_threeL_globalSection_eq_zero K (threeLLineBundle K) (threeLLineBundle_hasLocalFrames K)
     (threeLLineBundle_coordinates K) s
 
+/-- The Cartier coordinates classify rank-one locally free geometric modules up to isomorphism. -/
+theorem lineBundleCoordinates_eq_iff_iso {M N : (toricScheme K).Modules}
+    [M.IsQuasicoherent] [N.IsQuasicoherent] (hM : HasLocalFrames M) (hN : HasLocalFrames N) :
+    lineBundleCoordinates K M hM = lineBundleCoordinates K N hN ↔ Nonempty (M ≅ N) := by
+  constructor
+  · exact maximalChartFrames_iso_of_coordinates K (maximalChartFramesOfLocalFrames K M hM)
+      (maximalChartFramesOfLocalFrames K N hN)
+  · rintro ⟨e⟩
+    exact lineBundleCoordinates_of_iso K hM hN e
+
+/-- A quasi-coherent rank-one locally free module on the toric scheme. -/
+structure ToricLineBundle where
+  toModule : (toricScheme K).Modules
+  quasicoherent : toModule.IsQuasicoherent
+  localFrames : HasLocalFrames toModule
+
+noncomputable def ToricLineBundle.coordinates (b : ToricLineBundle K) : Ray :=
+  @lineBundleCoordinates K _ b.toModule b.quasicoherent b.localFrames
+
+def toricLineBundleSetoid : Setoid (ToricLineBundle K) where
+  r b d := Nonempty (b.toModule ≅ d.toModule)
+  iseqv := ⟨fun _ => ⟨Iso.refl _⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e⟩ ⟨f⟩ => ⟨e ≪≫ f⟩⟩
+
+abbrev ToricLineBundleClass := Quotient (toricLineBundleSetoid K)
+
+theorem ToricLineBundle.coordinates_eq_iff_iso (b d : ToricLineBundle K) :
+    b.coordinates = d.coordinates ↔ Nonempty (b.toModule ≅ d.toModule) := by
+  let _ := b.quasicoherent
+  let _ := d.quasicoherent
+  exact lineBundleCoordinates_eq_iff_iso K b.localFrames d.localFrames
+
+noncomputable def toricLineBundleClassCoordinates : ToricLineBundleClass K → Ray :=
+  Quotient.lift (ToricLineBundle.coordinates (K := K))
+    (fun b d h => (ToricLineBundle.coordinates_eq_iff_iso K b d).mpr h)
+
+theorem toricLineBundleClassCoordinates_bijective : Function.Bijective (toricLineBundleClassCoordinates K) := by
+  constructor
+  · intro x y
+    refine Quotient.inductionOn₂ x y (fun b d h => ?_)
+    exact Quotient.sound ((ToricLineBundle.coordinates_eq_iff_iso K b d).mp h)
+  · intro p
+    obtain ⟨M, hq, hf, hp⟩ := exists_lineBundleCoordinates K p
+    exact ⟨Quotient.mk _ ⟨M, hq, hf⟩, hp⟩
+
+/-- The set of line-bundle isomorphism classes is parametrized by three integers. -/
+noncomputable def toricLineBundleClassCoordinatesEquiv : ToricLineBundleClass K ≃ Ray :=
+  Equiv.ofBijective _ (toricLineBundleClassCoordinates_bijective K)
+
 end Uniruledness.AppendixA
