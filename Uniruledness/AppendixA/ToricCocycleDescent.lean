@@ -140,24 +140,26 @@ private theorem cocyclePairEquation_restricted_iff (c : ToricUnitCocycle R) (U :
       ((chartDirectImageRestrict R i (overlapFace i j) Finset.inter_subset_left).app U x) =
       (faceDirectImageRestrict R hs).app U ((overlapDirectImageMultiply R c (i, j)).app U
         ((chartDirectImageRestrict R j (overlapFace i j) Finset.inter_subset_right).app U y)) ↔
-    (chartDirectImageRestrict R i s (hs.trans Finset.inter_subset_left)).app U x =
+    (chartDirectImageRestrict R i s ((show s.val ⊆ chartOverlap i j from hs).trans Finset.inter_subset_left)).app U x =
       (faceDirectImageMultiply R s (Units.map (restrictChartRing R hs).toMonoidHom (c.unit i j))).app U
-        ((chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right)).app U y) := by
+        ((chartDirectImageRestrict R j s ((show s.val ⊆ chartOverlap i j from hs).trans Finset.inter_subset_right)).app U y) := by
   let t := overlapFace i j
+  let hsi : s.val ⊆ chartFacets i := (show s.val ⊆ chartOverlap i j from hs).trans Finset.inter_subset_left
+  let hsj : s.val ⊆ chartFacets j := (show s.val ⊆ chartOverlap i j from hs).trans Finset.inter_subset_right
   let α := chartDirectImageRestrict R i t Finset.inter_subset_left
   let β := chartDirectImageRestrict R j t Finset.inter_subset_right
   let ρ := faceDirectImageRestrict R hs
   let μ := overlapDirectImageMultiply R c (i, j)
   let μ' := faceDirectImageMultiply R s (Units.map (restrictChartRing R hs).toMonoidHom (c.unit i j))
-  have hα : α ≫ ρ = chartDirectImageRestrict R i s (hs.trans Finset.inter_subset_left) :=
+  have hα : α ≫ ρ = chartDirectImageRestrict R i s hsi :=
     faceDirectImageRestrict_comp R hs (show t ≤ maximalFace i from Finset.inter_subset_left)
-  have hβ : β ≫ ρ = chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right) :=
+  have hβ : β ≫ ρ = chartDirectImageRestrict R j s hsj :=
     faceDirectImageRestrict_comp R hs (show t ≤ maximalFace j from Finset.inter_subset_right)
   have hμ : μ ≫ ρ = ρ ≫ μ' := faceDirectImageMultiply_restrict R hs (c.unit i j)
-  have hleft : ρ.app U (α.app U x) = (chartDirectImageRestrict R i s (hs.trans Finset.inter_subset_left)).app U x :=
+  have hleft : ρ.app U (α.app U x) = (chartDirectImageRestrict R i s hsi).app U x :=
     congrArg (fun p => p.app U x) hα
   have hright : ρ.app U (μ.app U (β.app U y)) = μ'.app U
-      ((chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right)).app U y) :=
+      ((chartDirectImageRestrict R j s hsj).app U y) :=
     (congrArg (fun p => p.app U (β.app U y)) hμ).trans (congrArg (fun p => μ'.app U (p.app U y)) hβ)
   change ρ.app U (α.app U x) = ρ.app U (μ.app U (β.app U y)) ↔ _
   rw [hleft, hright]
@@ -254,7 +256,8 @@ private theorem cocycleUnit_self (c : ToricUnitCocycle R) (i : MaximalChart) : c
       (z : ChartRing R (chartOverlap i i)) = z
     rw [restrictChartRing_id]
     rfl
-  have hh := c.cocycle i i i Finset.inter_subset_left Finset.inter_subset_left Finset.inter_subset_left
+  have hh := c.cocycle i i i (s := chartOverlap i i)
+    Finset.inter_subset_left Finset.inter_subset_left Finset.inter_subset_left
   simp only [hid] at hh
   exact mul_right_cancel (hh.trans (one_mul _).symm)
 
