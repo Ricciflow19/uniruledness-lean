@@ -238,4 +238,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.exists_lineBundleCoordinates
           #print axioms Uniruledness.AppendixA.threeLLineBundle_coordinates
           #print axioms Uniruledness.AppendixA.threeLLineBundle_globalSection_eq_zero
+          #print axioms Uniruledness.AppendixA.realEffectiveLineBundleCone_eq
+          #print axioms Uniruledness.AppendixA.realEffectiveLineBundleCone_isClosed
+          #print axioms Uniruledness.AppendixA.threeL_notMem_closure_realEffectiveLineBundleCone
           LEAN
