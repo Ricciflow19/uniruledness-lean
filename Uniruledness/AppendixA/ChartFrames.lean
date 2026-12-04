@@ -1,4 +1,4 @@
-import Uniruledness.AppendixA.RestrictionUnits
+import Uniruledness.AppendixA.FrameFactorizations
 import Uniruledness.AppendixA.ToricOpens
 
 /-!
@@ -32,9 +32,8 @@ noncomputable def restrictChartFrame {M : (toricScheme R).Modules} (frames : Max
     M.restrict (toricFaceInclusion R s) ≅ structureModule (faceScheme R s.val) := by
   let f := faceMap R h
   let _ : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) h
-  exact (Scheme.Modules.restrictFunctorCongr (faceMap_comp_maximalChartInclusion R s i h).symm).app M ≪≫
-    (Scheme.Modules.restrictFunctorComp f (maximalChartInclusion R i)).app M ≪≫
-    (Scheme.Modules.restrictFunctor f).mapIso (frames i) ≪≫ Scheme.Modules.restrictUnitIso f
+  exact restrictionFactorization f (maximalChartInclusion R i) (toricFaceInclusion R s)
+    (faceMap_comp_maximalChartInclusion R s i h) M ≪≫ restrictFrame f (frames i)
 
 /-- The change of frames from chart `i` to chart `j` on a face lying in both. -/
 noncomputable def chartFrameTransition {M : (toricScheme R).Modules} (frames : MaximalChartFrames R M)

@@ -194,4 +194,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricStructureMap_separated
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
+          #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
+          #print axioms Uniruledness.AppendixA.chartFrameTransition_restrict
+          #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle
           LEAN
