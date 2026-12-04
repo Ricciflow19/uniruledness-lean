@@ -1,4 +1,6 @@
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
+import Mathlib.Algebra.Category.Grp.Limits
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import Mathlib.CategoryTheory.Limits.Types.Equalizers
@@ -35,10 +37,10 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem moduleSectionsProductEquiv_apply {ι : Type} (P : ι → X.Modules) (x : Γ(∏ᶜ P, U)) (i : ι) :
     moduleSectionsProductEquiv U P x i = (Pi.π P i).app U x := by
   let F := evaluateModuleSections U
-  change (Types.productIso (fun j => F.obj (P j))).hom ((PreservesProduct.iso F P).hom x) i = F.map (Pi.π P i) x
-  rw [PreservesProduct.iso_hom]
-  rw [← CategoryTheory.types_comp_apply, Types.productIso_hom_comp_eval]
-  rw [← CategoryTheory.types_comp_apply, piComparison_comp_π]
+  have h : (PreservesProduct.iso F P).hom ≫ (Types.productIso (fun j => F.obj (P j))).hom ≫
+      (↾fun a => a i) = F.map (Pi.π P i) := by
+    rw [Types.productIso_hom_comp_eval, PreservesProduct.iso_hom, piComparison_comp_π]
+  exact congrArg (fun a : F.obj (∏ᶜ P) ⟶ F.obj (P i) => a x) h
 
 /-- Sections of the kernel are exactly the sections annihilated by the map. -/
 noncomputable def moduleSectionsKernelEquiv {M N : X.Modules} (φ : M ⟶ N) :
@@ -50,10 +52,9 @@ set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem moduleSectionsKernelEquiv_apply {M N : X.Modules} (φ : M ⟶ N) (x : Γ(kernel φ, U)) :
     (moduleSectionsKernelEquiv U φ x).val = (kernel.ι φ).app U x := by
   let F := evaluateModuleSections U
-  change ((Types.equalizerIso (F.map φ) (F.map 0)).hom ((PreservesEqualizer.iso F φ 0).hom x)).val =
-    F.map (equalizer.ι φ 0) x
-  rw [PreservesEqualizer.iso_hom]
-  rw [← CategoryTheory.types_comp_apply, Types.equalizerIso_hom_comp_subtype]
-  rw [← CategoryTheory.types_comp_apply, equalizerComparison_comp_π]
+  have h : (PreservesEqualizer.iso F φ 0).hom ≫ (Types.equalizerIso (F.map φ) (F.map 0)).hom ≫
+      (↾Subtype.val) = F.map (equalizer.ι φ 0) := by
+    rw [Types.equalizerIso_hom_comp_subtype, PreservesEqualizer.iso_hom, equalizerComparison_comp_π]
+  exact congrArg (fun a : F.obj (kernel φ) ⟶ F.obj M => a x) h
 
 end Uniruledness.AppendixA

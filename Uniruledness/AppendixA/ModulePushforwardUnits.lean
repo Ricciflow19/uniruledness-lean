@@ -36,10 +36,11 @@ theorem pushforwardUnitMap_app_one (U : Y.Opens) :
 set_option backward.isDefEq.respectTransparency false in
 theorem pushforwardUnitMap_app (U : Y.Opens) (a : Γ(Y, U)) :
     (pushforwardUnitMap f).app U a = f.app U a := by
+  let b : Γ(X, f ⁻¹ᵁ U) := (pushforwardUnitMap f).app U (1 : Γ(Y, U))
+  have hb : b = 1 := pushforwardUnitMap_app_one f U
   have h := ((pushforwardUnitMap f).val.app (op U)).hom.map_smul a (1 : Γ(Y, U))
-  change (pushforwardUnitMap f).app U (a * 1) =
-    f.app U a * ((pushforwardUnitMap f).app U (1 : Γ(Y, U)) : Γ(X, f ⁻¹ᵁ U)) at h
-  rw [pushforwardUnitMap_app_one, mul_one, mul_one] at h
+  change (pushforwardUnitMap f).app U (a * 1) = f.app U a * b at h
+  rw [hb, mul_one, mul_one] at h
   exact h
 
 set_option backward.isDefEq.respectTransparency false in
