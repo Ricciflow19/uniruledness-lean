@@ -188,6 +188,10 @@ three effective boundary generators. The class `3L` lies outside that cone.
 The cone of classes with global sections trivializing the maximal charts
 is the nonnegative Cartier orthant.
 
+[`ToricBoundaryLineBundle.lean`](Uniruledness/AppendixA/ToricBoundaryLineBundle.lean)
+realizes the boundary class `H`. A single global section with constant
+Laurent expansion trivializes it on every maximal chart that meets `D₀`.
+
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
 sum of characters from the two charts. The overlap tensor map is therefore
