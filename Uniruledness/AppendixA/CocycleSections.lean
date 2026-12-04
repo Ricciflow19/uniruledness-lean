@@ -12,14 +12,15 @@ coordinates.
 namespace Uniruledness.AppendixA
 
 universe u
-variable {R : Type u} [CommRing R] [IsDomain R]
+variable {R : Type u} [CommRing R]
 
 theorem chartMonomialUnit_zero_exponent (c : Rˣ) (s : Finset (Fin 6)) :
-    (chartMonomialUnit R ⟨c, 0, by simp⟩ : ChartRing R s) = algebraMap R (ChartRing R s) (c : R) := by
-  rw [chartMonomialUnit_val]
-  rfl
+    (chartMonomialUnit R (s := s) ⟨c, 0, by simp⟩ : ChartRing R s) = algebraMap R (ChartRing R s) (c : R) :=
+  chartMonomialUnit_val R ⟨c, 0, by simp⟩
 
 namespace ToricUnitCocycle
+
+variable [IsDomain R]
 
 /-- Compatible regular functions in the frames of an arbitrary chart cocycle. -/
 structure Section (c : ToricUnitCocycle R) where
