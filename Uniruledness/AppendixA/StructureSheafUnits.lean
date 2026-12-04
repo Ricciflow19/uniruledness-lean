@@ -18,11 +18,11 @@ variable (X : Scheme.{u})
 noncomputable abbrev structureModule : X.Modules := SheafOfModules.unit X.ringCatSheaf
 
 noncomputable def structureModuleHomScalar (f : structureModule X ⟶ structureModule X) : Γ(X, ⊤) :=
-  f.val.app (op ⊤) 1
+  f.val.app (op ⊤) (1 : Γ(X, ⊤))
 
 theorem structureModuleHom_apply (f : structureModule X ⟶ structureModule X)
     (U : X.Opens) (r : Γ(X, U)) :
-    f.val.app (op U) r = r * f.val.app (op U) (1 : Γ(X, U)) := by
+    f.val.app (op U) r = r * (f.val.app (op U) (1 : Γ(X, U)) : Γ(X, U)) := by
   have h := (f.val.app (op U)).hom.map_smul r (1 : Γ(X, U))
   simpa [smul_eq_mul] using h
 
@@ -31,8 +31,9 @@ theorem structureModuleHom_one (f : structureModule X ⟶ structureModule X) (U 
       X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (structureModuleHomScalar X f) := by
   let g : op (⊤ : X.Opens) ⟶ op U := (homOfLE le_top).op
   have h := PresheafOfModules.naturality_apply f.val g (1 : Γ(X, ⊤))
-  rw [PresheafOfModules.unit_map_one] at h
-  exact h
+  change f.val.app (op U) (X.presheaf.map g (1 : Γ(X, ⊤))) =
+    X.presheaf.map g (structureModuleHomScalar X f) at h
+  rwa [map_one] at h
 
 theorem structureModuleHomScalar_injective :
     Function.Injective (structureModuleHomScalar X) := by
@@ -91,10 +92,12 @@ noncomputable def structureModuleIsoOfUnit (a : Γ(X, ⊤)ˣ) : structureModule 
   inv := structureModuleMultiply X (↑a⁻¹ : Γ(X, ⊤))
   hom_inv_id := structureModuleHomScalar_injective X (by
     rw [structureModuleHomScalar_comp, structureModuleHomScalar_multiply,
-      structureModuleHomScalar_multiply, a.val_inv, structureModuleHomScalar_id])
+      structureModuleHomScalar_multiply, structureModuleHomScalar_id]
+    exact a.val_inv)
   inv_hom_id := structureModuleHomScalar_injective X (by
     rw [structureModuleHomScalar_comp, structureModuleHomScalar_multiply,
-      structureModuleHomScalar_multiply, a.inv_val, structureModuleHomScalar_id])
+      structureModuleHomScalar_multiply, structureModuleHomScalar_id]
+    exact a.inv_val)
 
 /-- The units of the global section ring classify structure-module automorphisms. -/
 noncomputable def structureModuleUnitsEquiv : Γ(X, ⊤)ˣ ≃ (structureModule X ≅ structureModule X) where
