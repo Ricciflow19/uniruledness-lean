@@ -64,3 +64,4 @@ import Uniruledness.AppendixA.ToricGeometricCones
 import Uniruledness.AppendixA.ToricBoundaryLineBundle
 import Uniruledness.AppendixA.ModulePullbackUnit
 import Uniruledness.AppendixA.ToricBoundaryLineBundleRestriction
+import Uniruledness.AppendixA.WallGeometricOverlap
