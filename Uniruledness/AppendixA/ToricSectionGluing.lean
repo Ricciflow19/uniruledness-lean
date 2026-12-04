@@ -61,16 +61,17 @@ private theorem faceCoordinate_of_chartSection {M : (toricScheme R).Modules}
   let h : f ≫ g = k := faceMap_comp_maximalChartInclusion R s i hi
   have hImage : g ''ᵁ (f ''ᵁ (⊤ : (faceScheme R s.val).Opens)) = k ''ᵁ ⊤ := by
     simp only [Scheme.Hom.image_top_eq_opensRange, ← Scheme.Hom.opensRange_comp]
-    exact congrArg Scheme.Hom.opensRange h
+    apply TopologicalSpace.Opens.ext
+    exact congrArg (fun p : faceScheme R s.val ⟶ toricScheme R => Set.range p) h
   have he : (restrictionFactorization f g k h M).hom.app ⊤
       (M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op x) =
         restrictSection f (M.restrict g) x := by
     rw [restrictionFactorization_hom_app]
-    change M.presheaf.map (eqToHom hImage).op
-        (M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op x) =
-      M.presheaf.map (homOfLE (g.image_mono (le_top : f ''ᵁ (⊤ : (faceScheme R s.val).Opens) ≤ ⊤))).op x
-    simp_rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-    congr 2
+    have hmap : M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op ≫
+        M.presheaf.map (eqToHom hImage).op =
+          M.presheaf.map (homOfLE (g.image_mono (le_top : f ''ᵁ (⊤ : (faceScheme R s.val).Opens) ≤ ⊤))).op :=
+      (M.presheaf.map_comp _ _).symm.trans (congrArg M.presheaf.map (Subsingleton.elim _ _))
+    exact congrArg (fun p : Γ(M, chartOpen R i) ⟶ Γ(M, g ''ᵁ (f ''ᵁ ⊤)) => p x) hmap
   change specSectionCoordinate (restrictFrame f (frames i))
     ((restrictionFactorization f g k h M).hom.app ⊤
       (M.presheaf.map (homOfLE (faceOpen_le_chartOpen R s i hi)).op x)) = _
