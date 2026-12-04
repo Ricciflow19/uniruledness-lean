@@ -69,6 +69,7 @@ private theorem restrictionFactorization_comp_eq {X Y Z : Scheme.{u}} (f : X ⟶
   change (restrictionFactorization f g (f ≫ g) rfl M).hom.app (unop V) x =
     ((Scheme.Modules.restrictFunctorComp f g).hom.app M).app (unop V) x
   rw [restrictionFactorization_hom_app, Scheme.Modules.restrictFunctorComp_hom_app_app]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Transferring an induced frame to pullback agrees with pulling back the original frame. -/
