@@ -212,4 +212,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.globalSection_eq_of_maximalChartCoordinates
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_effective_of_nonzero_section
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_threeL_globalSection_eq_zero
+          #print axioms Uniruledness.AppendixA.globalSectionsEquivCocycle
           LEAN
