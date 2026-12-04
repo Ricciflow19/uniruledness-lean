@@ -27,6 +27,7 @@ theorem finitePresentationBaseChangeDual_tmul (a : S) (φ : Module.Dual R M) :
     finitePresentationBaseChangeDual R S M (a ⊗ₜ[R] φ) = a • φ.baseChange S := by
   simp [finitePresentationBaseChangeDual, IsBaseChange.equiv_tmul, Module.Dual.baseChange,
     LinearEquiv.congrRight]
+  rfl
 
 private noncomputable def distributeEvaluation :
     S ⊗[R] (Module.Dual R M ⊗[R] M) ≃ₗ[S] Module.Dual S (S ⊗[R] M) ⊗[S] (S ⊗[R] M) :=
@@ -37,7 +38,7 @@ private noncomputable def distributeEvaluation :
 theorem baseChange_contraction :
     (AlgebraTensorModule.rid R S S).toLinearMap ∘ₗ (contractLeft R M).baseChange S =
       contractLeft S (S ⊗[R] M) ∘ₗ (distributeEvaluation R S M).toLinearMap := by
-  ext a φ m
+  ext a φ
   simp [distributeEvaluation, finitePresentationBaseChangeDual_tmul, Algebra.smul_def, mul_comm]
 
 theorem baseChange_contraction_bijective [Module.Invertible S (S ⊗[R] M)] :
@@ -59,7 +60,7 @@ theorem invertible_of_principalCover (s : Set R) (hs : Ideal.span s = ⊤)
     Module.Invertible R M := by
   let _ : Module.FinitePresentation R M := Module.FinitePresentation.of_localizationSpan s hs fun r => by
     let _ := h r
-    infer_instance
+    exact Module.finitePresentation_of_projective _ _
   constructor
   let f (r : s) := TensorProduct.mk R (Localization.Away r.val) (Module.Dual R M ⊗[R] M) 1
   let g (r : s) := TensorProduct.mk R (Localization.Away r.val) R 1
@@ -67,7 +68,7 @@ theorem invertible_of_principalCover (s : Set R) (hs : Ideal.span s = ⊤)
     (isLocalizedModule_iff_isBaseChange _ _ _).mpr (TensorProduct.isBaseChange R _ _)
   let _ (r : s) : IsLocalizedModule.Away r.val (g r) :=
     (isLocalizedModule_iff_isBaseChange _ _ _).mpr (TensorProduct.isBaseChange R _ _)
-  apply LinearMap.bijective_of_isLocalized_span s hs _ f _ g
+  apply bijective_of_isLocalized_span s hs _ f _ g
   intro r
   let A := Localization.Away r.val
   let p := contractLeft R M
