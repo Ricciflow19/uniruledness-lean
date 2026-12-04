@@ -21,7 +21,8 @@ noncomputable def specSectionCoordinate {A : CommRingCat.{u}} {M : (Spec A).Modu
 @[simp] theorem specSectionCoordinate_zero {A : CommRingCat.{u}} {M : (Spec A).Modules}
     (e : M ≅ structureModule (Spec A)) : specSectionCoordinate e 0 = 0 := by
   change (Scheme.ΓSpecIso A).hom.hom ((e.hom.app ⊤).hom 0) = 0
-  simp
+  rw [(e.hom.app ⊤).hom.map_zero]
+  exact (Scheme.ΓSpecIso A).hom.hom.map_zero
 
 set_option backward.isDefEq.respectTransparency false in
 theorem specSectionCoordinate_restrict {A B : CommRingCat.{u}} (g : A ⟶ B)
