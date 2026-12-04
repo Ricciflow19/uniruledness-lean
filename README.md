@@ -140,6 +140,10 @@ that restricting a structure-module automorphism pulls back its unit.
 [`ChartFrames.lean`](Uniruledness/AppendixA/ChartFrames.lean) constructs the
 unit comparing two maximal-chart frames on a common face and proves the
 composition law for three frames on that face.
+[`ToricFrameCocycle.lean`](Uniruledness/AppendixA/ToricFrameCocycle.lean) checks
+compatibility with smaller faces, giving the cocycle of a module with
+maximal-chart frames. [`ToricFrameClasses.lean`](Uniruledness/AppendixA/ToricFrameClasses.lean)
+shows that its three Cartier coordinates are independent of the frames.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
