@@ -46,7 +46,17 @@ private theorem chartRescaling_restrict {M : (toricScheme R).Modules}
   exact @specStructureModuleIsoUnit_restrict _ _ (CommRingCat.ofHom (restrictChartRing R h).toRingHom)
     (faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) h) _
 
-set_option backward.isDefEq.respectTransparency false in
+private theorem chartRescaling_exponent_zero [IsDomain R] {M : (toricScheme R).Modules}
+    (a b : MaximalChartFrames R M) (i : MaximalChart) (s : FanFace) (h : s.val ⊆ chartFacets i) :
+    chartUnitExponent R
+      (specStructureModuleIsoUnit ((restrictChartFrame R a i s h).symm ≪≫ restrictChartFrame R b i s h)) = 0 := by
+  let v : (ChartRing R (chartFacets i))ˣ := specStructureModuleIsoUnit ((a i).symm ≪≫ b i)
+  calc
+    _ = chartUnitExponent R (Units.map (restrictChartRing R h).toMonoidHom v) :=
+      congrArg (chartUnitExponent R) (chartRescaling_restrict R a b i s h)
+    _ = chartUnitExponent R v := chartUnitExponent_restrict R h v
+    _ = 0 := maximalChartUnit_exponent_eq_zero R i v
+
 /-- The Cartier coordinates of a chart-trivialized module are independent of its chosen frames. -/
 theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme R).Modules}
     (a b : MaximalChartFrames R M) :
@@ -61,12 +71,10 @@ theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme 
   have h := (specFrameChange_comp aᵢ aⱼ bⱼ).trans (specFrameChange_comp aᵢ bᵢ bⱼ).symm
   have he := congrArg (chartUnitExponent R) h
   simp only [chartUnitExponent_mul] at he
-  have hi : chartUnitExponent R (specStructureModuleIsoUnit (aᵢ.symm ≪≫ bᵢ)) = 0 := by
-    simpa only [chartUnitExponent_restrict, maximalChartUnit_exponent_eq_zero] using
-      congrArg (chartUnitExponent R) (chartRescaling_restrict R a b i s Finset.inter_subset_left)
-  have hj : chartUnitExponent R (specStructureModuleIsoUnit (aⱼ.symm ≪≫ bⱼ)) = 0 := by
-    simpa only [chartUnitExponent_restrict, maximalChartUnit_exponent_eq_zero] using
-      congrArg (chartUnitExponent R) (chartRescaling_restrict R a b j s Finset.inter_subset_right)
+  have hi := chartRescaling_exponent_zero R a b i s Finset.inter_subset_left
+  have hj := chartRescaling_exponent_zero R a b j s Finset.inter_subset_right
+  change chartUnitExponent R (specStructureModuleIsoUnit (aᵢ.symm ≪≫ aⱼ)) =
+    chartUnitExponent R (specStructureModuleIsoUnit (bᵢ.symm ≪≫ bⱼ))
   calc
     _ = _ + 0 := (add_zero _).symm
     _ = _ := congrArg (_ + ·) hj.symm
