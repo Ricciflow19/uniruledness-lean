@@ -144,6 +144,14 @@ composition law for three frames on that face.
 compatibility with smaller faces, giving the cocycle of a module with
 maximal-chart frames. [`ToricFrameClasses.lean`](Uniruledness/AppendixA/ToricFrameClasses.lean)
 shows that its three Cartier coordinates are independent of the frames.
+[`AffineRankOne.lean`](Uniruledness/AppendixA/AffineRankOne.lean) checks
+invertibility on a principal-open cover. The affine section comparison in
+[`AffineSheafLocalization.lean`](Uniruledness/AppendixA/AffineSheafLocalization.lean)
+applies that criterion to locally trivial rank-one modules.
+[`ToricLineBundles.lean`](Uniruledness/AppendixA/ToricLineBundles.lean) thus
+assigns Cartier coordinates to line bundles over a field and proves that
+isomorphic line bundles have the same coordinates. Its transition unit
+`unit i j` transports section coordinates from chart `j` to chart `i`.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a

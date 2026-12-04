@@ -73,8 +73,9 @@ theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme 
   simp only [chartUnitExponent_mul] at he
   have hi := chartRescaling_exponent_zero R a b i s Finset.inter_subset_left
   have hj := chartRescaling_exponent_zero R a b j s Finset.inter_subset_right
-  change chartUnitExponent R (specStructureModuleIsoUnit (aᵢ.symm ≪≫ aⱼ)) =
-    chartUnitExponent R (specStructureModuleIsoUnit (bᵢ.symm ≪≫ bⱼ))
+  change chartUnitExponent R (specStructureModuleIsoUnit (aᵢ.symm ≪≫ aⱼ))⁻¹ =
+    chartUnitExponent R (specStructureModuleIsoUnit (bᵢ.symm ≪≫ bⱼ))⁻¹
+  simp only [chartUnitExponent_inv, neg_inj]
   calc
     _ = _ + 0 := (add_zero _).symm
     _ = _ := congrArg (_ + ·) hj.symm

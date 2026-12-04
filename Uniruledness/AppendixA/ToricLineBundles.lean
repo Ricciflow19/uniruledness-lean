@@ -36,17 +36,18 @@ theorem HasLocalFrames.restrict {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersio
   exact ⟨(restrictionFactorization V.ι f (V.ι ≫ f) rfl M).symm ≪≫
     restrictionFactorization g U.ι (V.ι ≫ f) hg M ≪≫ restrictFrame g e⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Every quasi-coherent rank-one locally trivial module is trivial on the maximal toric charts. -/
 noncomputable def maximalChartFramesOfLocalFrames (K : Type u) [Field K]
     (M : (toricScheme K).Modules) [M.IsQuasicoherent] (h : HasLocalFrames M) :
     MaximalChartFrames K M := by
   intro i
-  let f := maximalChartInclusion K i
-  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
   let A := CommRingCat.of (ChartRing K (chartFacets i))
+  let f : Spec A ⟶ toricScheme K := maximalChartInclusion K i
+  letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
   let N : (Spec A).Modules := M.restrict f
-  let _ : N.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor f M
-  let _ := affineSections_invertible_of_localFrames A N (h.restrict f)
+  letI : N.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor f M
+  letI := affineSections_invertible_of_localFrames A N (h.restrict f)
   exact maximalChartInvertibleSheafIso K i N
 
 /-- Assign the three Cartier coordinates to a rank-one locally trivial module. -/

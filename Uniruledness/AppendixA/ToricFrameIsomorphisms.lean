@@ -76,6 +76,6 @@ theorem maximalChartFramesCocycle_coordinates_of_iso [IsDomain R] {M N : (toricS
   rw [maximalChartFramesCocycle_coordinates_eq R a (maximalChartFramesPullback R e b)]
   apply (ToricUnitCocycle.exponents_eq_iff_coordinates _ _).mp
   intro i j
-  exact congrArg (chartUnitExponent R) (overlapFrameUnit_pullback R e b i j)
+  exact congrArg (fun u => chartUnitExponent R u⁻¹) (overlapFrameUnit_pullback R e b i j)
 
 end Uniruledness.AppendixA
