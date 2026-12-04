@@ -82,4 +82,92 @@ noncomputable def pullbackStructureModuleIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
     rw [← Category.assoc, hr, Category.id_comp, Category.comp_id]
   exact ⟨e, r, hr, hs⟩
 
+theorem pullbackStructureModuleIso_hom {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    (pullbackStructureModuleIso f).hom =
+      ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm (pushforwardUnitMap f) := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Under pullback, multiplication by a global function becomes multiplication by its pullback. -/
+theorem pullbackStructureModuleMultiply {X Y : Scheme.{u}} (f : X ⟶ Y) (a : Γ(Y, ⊤)) :
+    (Scheme.Modules.pullback f).map (structureModuleMultiply Y a) ≫ (pullbackStructureModuleIso f).hom =
+      (pullbackStructureModuleIso f).hom ≫ structureModuleMultiply X (f.appTop a) := by
+  let P := Scheme.Modules.pushforward f
+  let A := structureModule Y
+  let B := structureModule X
+  let adj := Scheme.Modules.pullbackPushforwardAdjunction f
+  apply (adj.homEquiv A B).injective
+  rw [adj.homEquiv_naturality_left, adj.homEquiv_naturality_right, pullbackStructureModuleIso_hom,
+    Equiv.apply_symm_apply]
+  apply (globalSectionHomEquiv (P.obj B)).symm.injective
+  change (structureModuleMultiply Y a ≫ pushforwardUnitMap f).app ⊤ (1 : Γ(Y, ⊤)) =
+    (pushforwardUnitMap f ≫ P.map (structureModuleMultiply X (f.appTop a))).app ⊤ (1 : Γ(Y, ⊤))
+  have ha : (structureModuleMultiply Y a).app ⊤ (1 : Γ(Y, ⊤)) = a := structureModuleHomScalar_multiply Y a
+  have hb : (structureModuleMultiply X (f.appTop a)).app ⊤ (1 : Γ(X, ⊤)) = f.appTop a :=
+    structureModuleHomScalar_multiply X (f.appTop a)
+  rw [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ha, pushforwardUnitMap_app, pushforwardUnitMap_app_one,
+    Scheme.Modules.pushforward_map_app]
+  exact hb.symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The isomorphism obtained by pulling back multiplication by a global unit. -/
+theorem pullbackStructureModuleIsoOfUnit {X Y : Scheme.{u}} (f : X ⟶ Y) (a : Γ(Y, ⊤)ˣ) :
+    (pullbackStructureModuleIso f).symm ≪≫
+        (Scheme.Modules.pullback f).mapIso (structureModuleIsoOfUnit Y a) ≪≫ pullbackStructureModuleIso f =
+      structureModuleIsoOfUnit X (Units.map f.appTop.hom.toMonoidHom a) := by
+  apply Iso.ext
+  let e := pullbackStructureModuleIso f
+  let F := Scheme.Modules.pullback f
+  change e.inv ≫ (F.map (structureModuleMultiply Y a) ≫ e.hom) =
+    structureModuleMultiply X (f.appTop a)
+  rw [pullbackStructureModuleMultiply, Iso.inv_hom_id_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The structure-module isomorphism for pullback is compatible with composition. -/
+theorem pullbackStructureModuleIso_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (Scheme.Modules.pullbackComp f g).app (structureModule Z) ≪≫ pullbackStructureModuleIso (f ≫ g) =
+      (Scheme.Modules.pullback f).mapIso (pullbackStructureModuleIso g) ≪≫ pullbackStructureModuleIso f := by
+  let A := structureModule Z
+  let B := structureModule X
+  let F := Scheme.Modules.pullback f
+  let Fg := Scheme.Modules.pullback g
+  let P := Scheme.Modules.pushforward (f ≫ g)
+  let adjf := Scheme.Modules.pullbackPushforwardAdjunction f
+  let adjg := Scheme.Modules.pullbackPushforwardAdjunction g
+  let adj := Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g)
+  let adjs := adjg.comp adjf
+  let e := Scheme.Modules.pullbackComp f g
+  let α := e.inv
+  let β := (Scheme.Modules.pushforwardComp f g).hom
+  have hmate : conjugateEquiv adjs adj α = β :=
+    Scheme.Modules.conjugateEquiv_pullbackComp_inv f g
+  have hu : adjs.unit.app A ≫ β.app ((Fg ⋙ F).obj A) = adj.unit.app A ≫ P.map (α.app A) := by
+    rw [← hmate]
+    exact unit_conjugateEquiv adjs adj α A
+  have hcompare (u : (Fg ⋙ F).obj A ⟶ B) :
+      adj.homEquiv A B (α.app A ≫ u) = adjs.homEquiv A B u ≫ β.app B := by
+    rw [adj.homEquiv_unit, adjs.homEquiv_unit, Functor.map_comp, ← Category.assoc, ← hu,
+      Category.assoc, ← β.naturality u, Category.assoc]
+  have hcomp : adjs.homEquiv A B
+      (F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom) =
+      pushforwardUnitMap g ≫ (Scheme.Modules.pushforward g).map (pushforwardUnitMap f) := by
+    change (adjg.comp adjf).homEquiv A B
+      (F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom) = _
+    rw [Adjunction.comp_homEquiv]
+    change (adjg.homEquiv A ((Scheme.Modules.pushforward f).obj B))
+      (adjf.homEquiv (Fg.obj A) B (F.map (pullbackStructureModuleIso g).hom ≫
+        (pullbackStructureModuleIso f).hom)) = _
+    rw [adjf.homEquiv_naturality_left, adjg.homEquiv_naturality_right]
+    simp only [pullbackStructureModuleIso_hom, Equiv.apply_symm_apply]
+  have hinv : α.app A ≫ F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom =
+      (pullbackStructureModuleIso (f ≫ g)).hom := by
+    apply (adj.homEquiv A B).injective
+    rw [hcompare, hcomp, pullbackStructureModuleIso_hom, Equiv.apply_symm_apply, Category.assoc]
+    exact pushforwardUnitMap_comp f g
+  apply Iso.ext
+  change (e.app A).hom ≫ (pullbackStructureModuleIso (f ≫ g)).hom =
+    F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom
+  rw [← hinv]
+  exact (e.app A).hom_inv_id_assoc _
+
 end Uniruledness.AppendixA
