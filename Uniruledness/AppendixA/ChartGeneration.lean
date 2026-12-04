@@ -20,6 +20,7 @@ theorem divisorLocalCharacter_zsmul (n : ℤ) (d : InvariantDivisor) (i : Maxima
   apply character_eq_of_chartPairings_eq i
   intro a ha
   rw [divisorLocalCharacter_pairing _ i ha, map_zsmul, divisorLocalCharacter_pairing _ i ha]
+  exact Pi.smul_apply n d a
 
 theorem divisorSlack_add (d e : InvariantDivisor) (i : MaximalChart) (a : Fin 6) :
     divisorSlack (d + e) i a = divisorSlack d i a + divisorSlack e i a := by
@@ -30,7 +31,9 @@ theorem divisorSlack_zsmul (n : ℤ) (d : InvariantDivisor) (i : MaximalChart) (
     divisorSlack (n • d) i a = n * divisorSlack d i a := by
   unfold divisorSlack
   rw [divisorLocalCharacter_zsmul, map_zsmul, Pi.smul_apply, zsmul_eq_mul, zsmul_eq_mul]
-  ring
+  change n * d a - n * rayPairing a (divisorLocalCharacter d i) =
+    n * (d a - rayPairing a (divisorLocalCharacter d i))
+  exact (mul_sub _ _ _).symm
 
 @[simp] theorem divisorSlack_principal (m : Character) (i : MaximalChart) (a : Fin 6) :
     divisorSlack (principalCharacterCoefficients m) i a = 0 := by
@@ -55,6 +58,7 @@ theorem divisorSlack_eq_coordinates (d : InvariantDivisor) (i : MaximalChart) (a
   rw [hm, divisorSlack_add, divisorSlack_principal, add_zero, liftCoordinates_sum_basis,
     divisorSlack_add, divisorSlack_add]
   rw [divisorSlack_zsmul, divisorSlack_zsmul, divisorSlack_zsmul]
+  rfl
 
 theorem divisorSlackCoefficients_nonneg (i : MaximalChart) (a : Fin 6) :
     0 ≤ (divisorSlackCoefficients i a).x ∧ 0 ≤ (divisorSlackCoefficients i a).y ∧
