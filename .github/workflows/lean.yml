@@ -265,6 +265,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.pullbackFrame_onFactorization
           #print axioms Uniruledness.AppendixA.pullbackFrame_change_unit
           #print axioms Uniruledness.AppendixA.restrictFunctorIsoPullback_comp
+          #print axioms Uniruledness.AppendixA.openFramePullback_onFactorization
+          #print axioms Uniruledness.AppendixA.divisorFrameOnWallOverlap_boundary_unit
+          #print axioms Uniruledness.AppendixA.divisorFrameOnWallOverlap_boundary_value
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN

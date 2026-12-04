@@ -81,7 +81,8 @@ theorem wallLaurentLeft_range :
   change Set.range (PrimeSpectrum.comap (algebraMap (Polynomial R) (LaurentPolynomial R))) = _
   exact PrimeSpectrum.localization_away_comap_range (LaurentPolynomial R) (Polynomial.X : Polynomial R)
 
-private noncomputable def wallLaurentToFace (w : WallIndex) :
+/-- The map from the Laurent chart of the wall curve to the common toric face. -/
+noncomputable def wallLaurentToFace (w : WallIndex) :
     Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ faceScheme R (wallRays w) :=
   Spec.map (CommRingCat.ofHom (wallOverlapEvaluation R w).toRingHom)
 
