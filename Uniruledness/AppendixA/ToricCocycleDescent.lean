@@ -553,9 +553,28 @@ noncomputable def maximalChartFrames_isoGluedModule {M : (toricScheme R).Modules
   letI := maximalChartFrames_toGluedModule_isIso R frames
   exact asIso (maximalChartFrames_toGluedModule R frames)
 
+private noncomputable def chartScalarAutomorphism (i : MaximalChart) (b : Rˣ) :
+    structureModule (faceScheme R (chartFacets i)) ≅ structureModule (faceScheme R (chartFacets i)) :=
+  specStructureModuleIsoOfUnit (A := CommRingCat.of (ChartRing R (chartFacets i)))
+    (chartMonomialUnit R ⟨b, 0, by simp⟩)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem chartScalarAutomorphism_restrict (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i)
+    (b : Rˣ) :
+    letI : IsOpenImmersion (faceMap R hi) := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
+    specStructureModuleIsoUnit (structureModuleIsoRestrict (faceMap R hi) (chartScalarAutomorphism R i b)) =
+      chartMonomialUnit R ⟨b, 0, by simp⟩ := by
+  let A := CommRingCat.of (ChartRing R (chartFacets i))
+  let B := CommRingCat.of (ChartRing R s.val)
+  let r : A ⟶ B := CommRingCat.ofHom (restrictChartRing R hi).toRingHom
+  let _ : IsOpenImmersion (Spec.map r) := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
+  change specStructureModuleIsoUnit (structureModuleIsoRestrict (Spec.map r) (chartScalarAutomorphism R i b)) = _
+  rw [specStructureModuleIsoUnit_restrict, chartScalarAutomorphism, specStructureModuleIsoUnit_ofUnit]
+  exact chartMonomialUnit_restrict R hi _
+
 private noncomputable def rescaleChartFrames {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (a : MaximalChart → Rˣ) : MaximalChartFrames R M :=
-  fun i => frames i ≪≫ specStructureModuleIsoOfUnit (chartMonomialUnit R ⟨a i, 0, by simp⟩)
+  fun i => frames i ≪≫ chartScalarAutomorphism R i (a i)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem restrictChartFrame_rescale {M : (toricScheme R).Modules}
@@ -564,14 +583,13 @@ private theorem restrictChartFrame_rescale {M : (toricScheme R).Modules}
     letI : IsOpenImmersion (faceMap R hi) := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
     restrictChartFrame R (rescaleChartFrames R frames a) i s hi =
       restrictChartFrame R frames i s hi ≪≫
-        structureModuleIsoRestrict (faceMap R hi)
-          (specStructureModuleIsoOfUnit (chartMonomialUnit R ⟨a i, 0, by simp⟩)) := by
+        structureModuleIsoRestrict (faceMap R hi) (chartScalarAutomorphism R i (a i)) := by
   let f := faceMap R hi
-  letI : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
+  let _ : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
   let g := maximalChartInclusion R i
   let k := toricFaceInclusion R s
   let e := restrictionFactorization f g k (faceMap_comp_maximalChartInclusion R s i hi) M
-  let d := specStructureModuleIsoOfUnit (chartMonomialUnit R (s := chartFacets i) ⟨a i, 0, by simp⟩)
+  let d := chartScalarAutomorphism R i (a i)
   change e ≪≫ restrictFrame f (frames i ≪≫ d) =
     (e ≪≫ restrictFrame f (frames i)) ≪≫ structureModuleIsoRestrict f d
   rw [restrictFrame_postcomp, Iso.trans_assoc]
@@ -590,21 +608,13 @@ private theorem maximalChartFramesCocycle_rescale {M : (toricScheme R).Modules}
     faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) Finset.inter_subset_left
   let _ : IsOpenImmersion g :=
     faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets j ⊆ _) Finset.inter_subset_right
-  let m (l : MaximalChart) := specStructureModuleIsoOfUnit
-    (chartMonomialUnit R (s := chartFacets l) ⟨a l, 0, by simp⟩)
-  let E := structureModuleIsoRestrict f (m i)
-  let D := structureModuleIsoRestrict g (m j)
+  let E := structureModuleIsoRestrict f (chartScalarAutomorphism R i (a i))
+  let D := structureModuleIsoRestrict g (chartScalarAutomorphism R j (a j))
   let constUnit (b : Rˣ) : (ChartRing R s.val)ˣ := chartMonomialUnit R ⟨b, 0, by simp⟩
-  have hE : specStructureModuleIsoUnit E = constUnit (a i) := by
-    change specStructureModuleIsoUnit (structureModuleIsoRestrict (Spec.map _) (m i)) = _
-    rw [specStructureModuleIsoUnit_restrict, show specStructureModuleIsoUnit (m i) =
-      chartMonomialUnit R ⟨a i, 0, by simp⟩ from specStructureModuleIsoUnit_ofUnit _]
-    exact chartMonomialUnit_restrict R Finset.inter_subset_left _
-  have hD : specStructureModuleIsoUnit D = constUnit (a j) := by
-    change specStructureModuleIsoUnit (structureModuleIsoRestrict (Spec.map _) (m j)) = _
-    rw [specStructureModuleIsoUnit_restrict, show specStructureModuleIsoUnit (m j) =
-      chartMonomialUnit R ⟨a j, 0, by simp⟩ from specStructureModuleIsoUnit_ofUnit _]
-    exact chartMonomialUnit_restrict R Finset.inter_subset_right _
+  have hE : specStructureModuleIsoUnit E = constUnit (a i) :=
+    chartScalarAutomorphism_restrict R i s Finset.inter_subset_left (a i)
+  have hD : specStructureModuleIsoUnit D = constUnit (a j) :=
+    chartScalarAutomorphism_restrict R j s Finset.inter_subset_right (a j)
   rw [maximalChartFramesCocycle_unit_eq_changeFrame, maximalChartFramesCocycle_unit_eq_changeFrame,
     restrictChartFrame_rescale, restrictChartFrame_rescale]
   change specStructureModuleIsoUnit ((d ≪≫ D).symm ≪≫ (e ≪≫ E)) =
