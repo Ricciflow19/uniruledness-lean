@@ -33,8 +33,7 @@ theorem pushforwardUnitFactor_app (U : Z.Opens) (a : Γ(Y, g ⁻¹ᵁ U)) :
     (pushforwardUnitFactor f g k h).app U a =
       f.appLE (g ⁻¹ᵁ U) (k ⁻¹ᵁ U) (factorPreimage_eq f g k h U).le a := by
   simp only [pushforwardUnitFactor, Scheme.Modules.Hom.comp_app, Scheme.Modules.pushforward_map_app,
-    Scheme.Modules.pushforwardComp_hom_app_app, Scheme.Modules.pushforwardCongr_hom_app_app,
-    Category.id_comp]
+    Scheme.Modules.pushforwardComp_hom_app_app, Scheme.Modules.pushforwardCongr_hom_app_app]
   change X.presheaf.map (eqToHom (factorPreimage_eq f g k h U)).op
       ((pushforwardUnitMap f).app (g ⁻¹ᵁ U) a) = _
   rw [pushforwardUnitMap_app]
@@ -58,11 +57,11 @@ theorem pushforwardUnitFactor_app_isIso [IsOpenImmersion f] (U : Z.Opens) (hU : 
   rw [ha]
   exact F.map_isIso a
 
-set_option maxHeartbeats 500000 in
+set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
-theorem pushforwardUnitFactor_comp {W : Scheme.{u}} (e : W ⟶ X) (l : W ⟶ Z) (hl : e ≫ k = l) :
-    pushforwardUnitFactor f g k h ≫ pushforwardUnitFactor e k l hl =
-      pushforwardUnitFactor (e ≫ f) g l ((Category.assoc e f g).trans ((congrArg (e ≫ ·) h).trans hl)) := by
+theorem pushforwardUnitFactor_comp {W : Scheme.{u}} (e : W ⟶ X) (l : W ⟶ Z) (hl : e ≫ k = l)
+    (p : W ⟶ Y) (hep : e ≫ f = p) (hpl : p ≫ g = l) :
+    pushforwardUnitFactor f g k h ≫ pushforwardUnitFactor e k l hl = pushforwardUnitFactor p g l hpl := by
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
   intro V
@@ -70,11 +69,24 @@ theorem pushforwardUnitFactor_comp {W : Scheme.{u}} (e : W ⟶ X) (l : W ⟶ Z) 
   apply LinearMap.ext
   intro x
   let U := unop V
+  let V₀ := g ⁻¹ᵁ U
+  let V₁ := k ⁻¹ᵁ U
+  let V₂ := l ⁻¹ᵁ U
+  let a := (factorPreimage_eq f g k h U).le
+  let b := (factorPreimage_eq e k l hl U).le
+  let d := (factorPreimage_eq p g l hpl U).le
   change (pushforwardUnitFactor e k l hl).app U ((pushforwardUnitFactor f g k h).app U x) =
-    (pushforwardUnitFactor (e ≫ f) g l _).app U x
-  simp only [pushforwardUnitFactor_app]
-  exact congrArg (fun p : Γ(Y, g ⁻¹ᵁ U) ⟶ Γ(W, l ⁻¹ᵁ U) => p x)
-    (Scheme.Hom.appLE_comp_appLE e f _ _ _ _ _)
+    (pushforwardUnitFactor p g l hpl).app U x
+  calc
+    _ = (f.appLE V₀ V₁ a ≫ e.appLE V₁ V₂ b) x := by
+      rw [pushforwardUnitFactor_app e k l hl, pushforwardUnitFactor_app f g k h]
+      rfl
+    _ = p.appLE V₀ V₂ d x := by
+      have hApp : f.appLE V₀ V₁ a ≫ e.appLE V₁ V₂ b = p.appLE V₀ V₂ d := by
+        subst p
+        exact Scheme.Hom.appLE_comp_appLE e f V₀ V₁ V₂ a b
+      exact congrArg (fun φ : Γ(Y, V₀) ⟶ Γ(W, V₂) => φ x) hApp
+    _ = _ := (pushforwardUnitFactor_app p g l hpl U x).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem structureModuleMultiply_app {X : Scheme.{u}} (a : Γ(X, ⊤)) (U : X.Opens) (x : Γ(X, U)) :

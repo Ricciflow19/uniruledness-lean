@@ -228,4 +228,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricFaceInclusion_eq_iff
           #print axioms Uniruledness.AppendixA.toricFaceInclusion_opensRange_intersection
           #print axioms Uniruledness.AppendixA.cocycleSectionFamily_component_injective
+          #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartMap_isIso
+          #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartFrames
           LEAN

@@ -1,6 +1,7 @@
 import Uniruledness.AppendixA.ModulePushforwardFactors
 import Uniruledness.AppendixA.ModuleSectionLimits
 import Uniruledness.AppendixA.ToricFaceIntersections
+import Uniruledness.AppendixA.ChartFrames
 
 /-!
 # The module of sections compatible with a toric cocycle
@@ -52,11 +53,8 @@ private theorem faceDirectImageRestrict_comp {s t q : FanFace} (hst : s ≤ t) (
   let l := toricFaceInclusion R s
   have hfg : f ≫ g = k := fanFaceMap_comp_toricFaceInclusion R htq
   have hek : e ≫ k = l := fanFaceMap_comp_toricFaceInclusion R hst
-  have hp (p : faceScheme R s.val ⟶ faceScheme R q.val) (h₁ : e ≫ f = p) (h₂ : p ≫ g = l) :
-      pushforwardUnitFactor f g k hfg ≫ pushforwardUnitFactor e k l hek = pushforwardUnitFactor p g l h₂ := by
-    subst p
-    exact pushforwardUnitFactor_comp f g k hfg e l hek
-  exact hp _ (fanFaceMap_comp R hst htq) (fanFaceMap_comp_toricFaceInclusion R (hst.trans htq))
+  exact pushforwardUnitFactor_comp f g k hfg e l hek _
+    (fanFaceMap_comp R hst htq) (fanFaceMap_comp_toricFaceInclusion R (hst.trans htq))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem faceDirectImageMultiply_mul (s : FanFace) (a b : (ChartRing R s.val)ˣ) :
@@ -135,10 +133,13 @@ private def CocycleSectionFamily (c : ToricUnitCocycle R) (U : (toricScheme R).O
     ∀ ij : MaximalChart × MaximalChart, CocyclePairEquation R c U ij.1 ij.2 (x ij.1) (x ij.2) }
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem cocyclePairEquation_restrict (c : ToricUnitCocycle R) (U : (toricScheme R).Opens)
+private theorem cocyclePairEquation_restricted_iff (c : ToricUnitCocycle R) (U : (toricScheme R).Opens)
     (i j : MaximalChart) (s : FanFace) (hs : s ≤ overlapFace i j)
-    (x : Γ(chartDirectImage R i, U)) (y : Γ(chartDirectImage R j, U))
-    (h : CocyclePairEquation R c U i j x y) :
+    (x : Γ(chartDirectImage R i, U)) (y : Γ(chartDirectImage R j, U)) :
+    (faceDirectImageRestrict R hs).app U
+      ((chartDirectImageRestrict R i (overlapFace i j) Finset.inter_subset_left).app U x) =
+      (faceDirectImageRestrict R hs).app U ((overlapDirectImageMultiply R c (i, j)).app U
+        ((chartDirectImageRestrict R j (overlapFace i j) Finset.inter_subset_right).app U y)) ↔
     (chartDirectImageRestrict R i s (hs.trans Finset.inter_subset_left)).app U x =
       (faceDirectImageMultiply R s (Units.map (restrictChartRing R hs).toMonoidHom (c.unit i j))).app U
         ((chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right)).app U y) := by
@@ -153,11 +154,13 @@ private theorem cocyclePairEquation_restrict (c : ToricUnitCocycle R) (U : (tori
   have hβ : β ≫ ρ = chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right) :=
     faceDirectImageRestrict_comp R hs (show t ≤ maximalFace j from Finset.inter_subset_right)
   have hμ : μ ≫ ρ = ρ ≫ μ' := faceDirectImageMultiply_restrict R hs (c.unit i j)
-  calc
-    _ = ρ.app U (α.app U x) := congrArg (fun p => p.app U x) hα.symm
-    _ = ρ.app U (μ.app U (β.app U y)) := congrArg (ρ.app U) h
-    _ = μ'.app U (ρ.app U (β.app U y)) := congrArg (fun p => p.app U (β.app U y)) hμ
-    _ = _ := congrArg (fun p => μ'.app U (p.app U y)) hβ
+  have hleft : ρ.app U (α.app U x) = (chartDirectImageRestrict R i s (hs.trans Finset.inter_subset_left)).app U x :=
+    congrArg (fun p => p.app U x) hα
+  have hright : ρ.app U (μ.app U (β.app U y)) = μ'.app U
+      ((chartDirectImageRestrict R j s (hs.trans Finset.inter_subset_right)).app U y) :=
+    (congrArg (fun p => p.app U (β.app U y)) hμ).trans (congrArg (fun p => μ'.app U (p.app U y)) hβ)
+  change ρ.app U (α.app U x) = ρ.app U (μ.app U (β.app U y)) ↔ _
+  rw [hleft, hright]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem cocycleRestrictionDifference_app (c : ToricUnitCocycle R) (U : (toricScheme R).Opens)
@@ -202,21 +205,24 @@ noncomputable def cocycleGluedModule_sectionsEquiv (c : ToricUnitCocycle R) (U :
 local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion R i) :=
   maximalChartInclusion_isOpenImmersion R i
 
+local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion R s) :=
+  toricFaceInclusion_isOpenImmersion R s
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem faceDirectImageRestrict_intersection_isIso (s t : FanFace)
+    (U : (toricScheme R).Opens) (hU : U ≤ (toricFaceInclusion R s).opensRange) :
+    IsIso ((faceDirectImageRestrict R
+      (show fanFaceIntersection s t ≤ t from Finset.inter_subset_right)).app U) := by
+  unfold faceDirectImageRestrict
+  apply pushforwardUnitFactor_app_isIso
+  rw [fanFaceMap_intersection_opensRange]
+  exact (toricFaceInclusion R t).preimage_mono hU
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem chartDirectImageRestrict_app_isIso (i j : MaximalChart)
     (U : (toricScheme R).Opens) (hU : U ≤ (maximalChartInclusion R i).opensRange) :
-    IsIso ((chartDirectImageRestrict R j (overlapFace i j) Finset.inter_subset_right).app U) := by
-  let s := overlapFace i j
-  let f := fanFaceMap R (show s ≤ maximalFace j from Finset.inter_subset_right)
-  let g := maximalChartInclusion R j
-  let k := toricFaceInclusion R s
-  let h : f ≫ g = k := faceMap_comp_maximalChartInclusion R s j Finset.inter_subset_right
-  change IsIso ((pushforwardUnitFactor f g k h).app U)
-  apply pushforwardUnitFactor_app_isIso
-  have hr : f.opensRange = g ⁻¹ᵁ (maximalChartInclusion R i).opensRange :=
-    fanFaceMap_intersection_opensRange R (maximalFace i) (maximalFace j)
-  rw [hr]
-  exact g.preimage_mono hU
+    IsIso ((chartDirectImageRestrict R j (overlapFace i j) Finset.inter_subset_right).app U) :=
+  faceDirectImageRestrict_intersection_isIso R (maximalFace i) (maximalFace j) U hU
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem overlapDirectImageMultiply_isIso (c : ToricUnitCocycle R) (ij : MaximalChart × MaximalChart) :
@@ -239,5 +245,133 @@ theorem cocycleSectionFamily_component_injective (c : ToricUnitCocycle R) (i : M
   apply (ConcreteCategory.bijective_of_isIso (b.app U)).injective
   apply (ConcreteCategory.bijective_of_isIso (m.app U)).injective
   exact (x.property (i, j)).symm.trans ((congrArg (a.app U) hxy).trans (y.property (i, j)))
+
+private theorem cocycleUnit_self (c : ToricUnitCocycle R) (i : MaximalChart) : c.unit i i = 1 := by
+  have hid (z : (ChartRing R (chartOverlap i i))ˣ) :
+      restrictOverlapUnit R Finset.inter_subset_left Finset.inter_subset_left z = z := by
+    apply Units.ext
+    change restrictChartRing R (Finset.Subset.rfl : chartOverlap i i ⊆ chartOverlap i i)
+      (z : ChartRing R (chartOverlap i i)) = z
+    rw [restrictChartRing_id]
+    rfl
+  have hh := c.cocycle i i i Finset.inter_subset_left Finset.inter_subset_left Finset.inter_subset_left
+  simp only [hid] at hh
+  exact mul_right_cancel (hh.trans (one_mul _).symm)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem faceDirectImageMultiply_one (s : FanFace) : faceDirectImageMultiply R s 1 = 𝟙 _ := by
+  let F := Scheme.Modules.pushforward (toricFaceInclusion R s)
+  let p := (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R s.val))).inv
+  change F.map (structureModuleMultiply (faceScheme R s.val) (p 1)) = 𝟙 _
+  rw [map_one, ← F.map_id]
+  apply congrArg F.map
+  apply structureModuleHomScalar_injective
+  rw [structureModuleHomScalar_multiply, structureModuleHomScalar_id]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem cocycleSectionFamily_component_surjective (c : ToricUnitCocycle R) (i : MaximalChart)
+    (U : (toricScheme R).Opens) (hU : U ≤ (maximalChartInclusion R i).opensRange) :
+    Function.Surjective (fun x : CocycleSectionFamily R c U => x.val i) := by
+  intro x
+  let α (j : MaximalChart) := chartDirectImageRestrict R i (overlapFace i j) Finset.inter_subset_left
+  let β (j : MaximalChart) := chartDirectImageRestrict R j (overlapFace i j) Finset.inter_subset_right
+  let μ (j : MaximalChart) := overlapDirectImageMultiply R c (i, j)
+  let _ (j : MaximalChart) : IsIso ((β j).app U) := chartDirectImageRestrict_app_isIso R i j U hU
+  let _ (j : MaximalChart) : IsIso (μ j) := overlapDirectImageMultiply_isIso R c (i, j)
+  let y (j : MaximalChart) : Γ(chartDirectImage R j, U) :=
+    inv ((β j).app U) (inv ((μ j).app U) ((α j).app U x))
+  have hy (j : MaximalChart) : CocyclePairEquation R c U i j x (y j) := by
+    change (α j).app U x = (μ j).app U ((β j).app U (inv ((β j).app U) (inv ((μ j).app U) ((α j).app U x))))
+    exact ((asIso ((μ j).app U)).inv_hom_id_apply _).symm.trans
+      (congrArg ((μ j).app U) ((asIso ((β j).app U)).inv_hom_id_apply _).symm)
+  have hc (j k : MaximalChart) : CocyclePairEquation R c U j k (y j) (y k) := by
+    let s := fanFaceIntersection (maximalFace i) (overlapFace j k)
+    let hi : s.val ⊆ chartFacets i := Finset.inter_subset_left
+    let hj : s.val ⊆ chartFacets j := Finset.inter_subset_right.trans Finset.inter_subset_left
+    let hk : s.val ⊆ chartFacets k := Finset.inter_subset_right.trans Finset.inter_subset_right
+    let hij : s ≤ overlapFace i j := Finset.subset_inter hi hj
+    let hik : s ≤ overlapFace i k := Finset.subset_inter hi hk
+    let hjk : s ≤ overlapFace j k := Finset.inter_subset_right
+    let uij := restrictOverlapUnit R hi hj (c.unit i j)
+    let uik := restrictOverlapUnit R hi hk (c.unit i k)
+    let ujk := restrictOverlapUnit R hj hk (c.unit j k)
+    let μij := faceDirectImageMultiply R s uij
+    let μik := faceDirectImageMultiply R s uik
+    let μjk := faceDirectImageMultiply R s ujk
+    let xi := (chartDirectImageRestrict R i s hi).app U x
+    let xj := (chartDirectImageRestrict R j s hj).app U (y j)
+    let xk := (chartDirectImageRestrict R k s hk).app U (y k)
+    have eqij : xi = μij.app U xj := (cocyclePairEquation_restricted_iff R c U i j s hij x (y j)).mp
+      (congrArg ((faceDirectImageRestrict R hij).app U) (hy j))
+    have eqik : xi = μik.app U xk := (cocyclePairEquation_restricted_iff R c U i k s hik x (y k)).mp
+      (congrArg ((faceDirectImageRestrict R hik).app U) (hy k))
+    have hmul : μjk ≫ μij = μik := (faceDirectImageMultiply_mul R s ujk uij).trans <|
+      congrArg (faceDirectImageMultiply R s) ((mul_comm _ _).trans (c.cocycle i j k hi hj hk))
+    let _ : IsIso μij := by unfold μij faceDirectImageMultiply; infer_instance
+    have eqjk : xj = μjk.app U xk := by
+      apply (ConcreteCategory.bijective_of_isIso (μij.app U)).injective
+      exact eqij.symm.trans (eqik.trans (congrArg (fun φ => φ.app U xk) hmul).symm)
+    let ρ := faceDirectImageRestrict R hjk
+    let _ : IsIso (ρ.app U) := faceDirectImageRestrict_intersection_isIso R (maximalFace i) (overlapFace j k) U hU
+    exact (ConcreteCategory.bijective_of_isIso (ρ.app U)).injective
+      ((cocyclePairEquation_restricted_iff R c U j k s hjk (y j) (y k)).mpr eqjk)
+  refine ⟨⟨y, fun ij => hc ij.1 ij.2⟩, ?_⟩
+  have hi := hy i
+  change (β i).app U x = (μ i).app U ((β i).app U (y i)) at hi
+  have hμ : μ i = 𝟙 _ := by
+    dsimp only [μ, overlapDirectImageMultiply]
+    rw [cocycleUnit_self, faceDirectImageMultiply_one]
+  rw [hμ, Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply] at hi
+  exact ((ConcreteCategory.bijective_of_isIso ((β i).app U)).injective hi).symm
+
+private noncomputable def cocycleChartProjection (c : ToricUnitCocycle R) (i : MaximalChart) :
+    cocycleGluedModule R c ⟶ chartDirectImage R i :=
+  kernel.ι (cocycleRestrictionDifference R c) ≫ Pi.π (chartDirectImage R) i
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem cocycleChartProjection_app (c : ToricUnitCocycle R) (i : MaximalChart)
+    (U : (toricScheme R).Opens) (x : Γ(cocycleGluedModule R c, U)) :
+    (cocycleChartProjection R c i).app U x = (cocycleGluedModule_sectionsEquiv R c U x).val i := by
+  change (cocycleChartProjection R c i).app U x = moduleSectionsProductEquiv U (chartDirectImage R)
+    (moduleSectionsKernelEquiv U (cocycleRestrictionDifference R c) x).val i
+  rw [moduleSectionsProductEquiv_apply, moduleSectionsKernelEquiv_apply]
+  rfl
+
+/-- The projection to the `i` component restricts to a frame on chart `i`. -/
+noncomputable def cocycleGluedModuleChartMap (c : ToricUnitCocycle R) (i : MaximalChart) :
+    (cocycleGluedModule R c).restrict (maximalChartInclusion R i) ⟶
+      structureModule (faceScheme R (chartFacets i)) :=
+  let f := maximalChartInclusion R i
+  (Scheme.Modules.restrictFunctor f).map (cocycleChartProjection R c i) ≫
+    (Scheme.Modules.restrictFunctorAdjCounitIso f).hom.app (structureModule (faceScheme R (chartFacets i)))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem cocycleGluedModuleChartMap_isIso (c : ToricUnitCocycle R) (i : MaximalChart) :
+    IsIso (cocycleGluedModuleChartMap R c i) := by
+  let f := maximalChartInclusion R i
+  let p := cocycleChartProjection R c i
+  let _ : IsIso ((Scheme.Modules.restrictFunctor f).map p) := by
+    apply Scheme.Modules.Hom.isIso_iff_isIso_app.mpr
+    intro V
+    let U := f ''ᵁ V
+    have hU : U ≤ f.opensRange := Set.image_subset_range _ _
+    change IsIso (p.app U)
+    have hb : Function.Bijective ((p.app U).hom) := by
+      have ha : Function.Bijective (fun x : CocycleSectionFamily R c U => x.val i) :=
+        ⟨cocycleSectionFamily_component_injective R c i U hU,
+          cocycleSectionFamily_component_surjective R c i U hU⟩
+      convert ha.comp (cocycleGluedModule_sectionsEquiv R c U).bijective using 1
+      funext x
+      exact cocycleChartProjection_app R c i U x
+    let _ : IsIso ((forget AddCommGrpCat.{u}).map (p.app U)) := (isIso_iff_bijective _).mpr hb
+    exact isIso_of_reflects_iso (p.app U) (forget AddCommGrpCat.{u})
+  unfold cocycleGluedModuleChartMap
+  infer_instance
+
+/-- The glued module has a specified frame on each maximal chart. -/
+noncomputable def cocycleGluedModuleChartFrames (c : ToricUnitCocycle R) :
+    MaximalChartFrames R (cocycleGluedModule R c) := fun i => by
+  letI := cocycleGluedModuleChartMap_isIso R c i
+  exact asIso (cocycleGluedModuleChartMap R c i)
 
 end Uniruledness.AppendixA
