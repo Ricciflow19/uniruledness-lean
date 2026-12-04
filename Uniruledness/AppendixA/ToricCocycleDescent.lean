@@ -537,14 +537,15 @@ theorem maximalChartFrames_toGluedModule_isIso {M : (toricScheme R).Modules}
   let F := Scheme.Modules.restrictFunctor f
   let ψ := cocycleGluedModuleChartMap R c i
   have h : φ ≫ cocycleChartProjection R c i = adj.homEquiv M A (frames i).hom := by
-    simp only [φ, maximalChartFrames_toGluedModule, cocycleChartProjection, kernel.lift_ι_assoc,
-      Pi.lift_comp_π]
+    change maximalChartFrames_toGluedModule R frames ≫
+      cocycleChartProjection R (maximalChartFramesCocycle R frames) i = _
+    rw [maximalChartFrames_toGluedModule, cocycleChartProjection, kernel.lift_ι_assoc, Pi.lift_comp_π]
   have hψ : F.map φ ≫ ψ = (frames i).hom := by
     change F.map φ ≫ F.map (cocycleChartProjection R c i) ≫ adj.counit.app A = _
     rw [← F.map_comp_assoc, h]
     simpa only [Adjunction.homEquiv_counit] using (adj.homEquiv M A).symm_apply_apply (frames i).hom
-  letI : IsIso ψ := cocycleGluedModuleChartMap_isIso R c i
-  letI : IsIso (F.map φ ≫ ψ) := hψ.symm ▸ inferInstanceAs (IsIso (frames i).hom)
+  let _ : IsIso ψ := cocycleGluedModuleChartMap_isIso R c i
+  let _ : IsIso (F.map φ ≫ ψ) := hψ.symm ▸ inferInstanceAs (IsIso (frames i).hom)
   exact IsIso.of_isIso_comp_right (F.map φ) ψ
 
 /-- One recovers a chart-trivialized module from its cocycle. -/
