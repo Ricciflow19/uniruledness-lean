@@ -42,3 +42,7 @@ import Uniruledness.AppendixA.FrameRestriction
 import Uniruledness.AppendixA.FrameFactorizations
 import Uniruledness.AppendixA.ToricFrameCocycle
 import Uniruledness.AppendixA.ToricFrameClasses
+import Uniruledness.AppendixA.AffineRankOne
+import Uniruledness.AppendixA.AffineSheafLocalization
+import Uniruledness.AppendixA.ToricFrameIsomorphisms
+import Uniruledness.AppendixA.ToricLineBundles
