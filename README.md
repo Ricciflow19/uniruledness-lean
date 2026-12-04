@@ -135,6 +135,18 @@ identifies automorphisms of the structure module with global units.
 [`ToricSmooth.lean`](Uniruledness/AppendixA/ToricSmooth.lean) proves that the
 structure morphism is quasi-compact and smooth of relative dimension three.
 
+[`RestrictionUnits.lean`](Uniruledness/AppendixA/RestrictionUnits.lean) shows
+that restricting a structure-module automorphism pulls back its unit.
+[`ChartFrames.lean`](Uniruledness/AppendixA/ChartFrames.lean) constructs the
+unit comparing two maximal-chart frames on a common face and proves the
+composition law for three frames on that face.
+
+[`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
+differences of polytope vertices to express every overlap character as a
+sum of characters from the two charts. The overlap tensor map is therefore
+surjective. [`ToricSeparated.lean`](Uniruledness/AppendixA/ToricSeparated.lean)
+uses this map to prove separatedness of the structure morphism.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following
