@@ -74,7 +74,8 @@ theorem restrictFunctorIsoPullback_structureModule {X Y : Scheme.{u}} (f : X ⟶
   rw [adj.homEquiv_naturality_right, Adjunction.homEquiv_leftAdjointUniq_hom_app]
   have hh : adj'.unit.app A ≫ P.map (pullbackStructureModuleIso f).hom = pushforwardUnitMap f := by
     calc
-      _ = adj'.homEquiv A B (pullbackStructureModuleIso f).hom := adj'.homEquiv_unit.symm
+      _ = adj'.homEquiv A B (pullbackStructureModuleIso f).hom :=
+        (adj'.homEquiv_unit A B (pullbackStructureModuleIso f).hom).symm
       _ = _ := (adj'.homEquiv A B).apply_symm_apply (pushforwardUnitMap f)
   rw [hh, ← hR, Equiv.apply_symm_apply]
 
