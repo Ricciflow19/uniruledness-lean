@@ -26,10 +26,11 @@ theorem restrictionFactorization_hom_app (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ 
     (M : Z.Modules) (U : X.Opens) :
     (restrictionFactorization f g k h M).hom.app U =
       M.presheaf.map (eqToHom (show g ''ᵁ (f ''ᵁ U) = k ''ᵁ U by simp [← h])).op := by
-  simp only [restrictionFactorization, Iso.trans_hom, NatIso.app_hom, Scheme.Modules.Hom.comp_app,
+  change (((Scheme.Modules.restrictFunctorCongr h.symm).hom.app M) ≫
+    ((Scheme.Modules.restrictFunctorComp f g).hom.app M)).app U = _
+  simp only [Scheme.Modules.Hom.comp_app,
     Scheme.Modules.restrictFunctorCongr_hom_app_app, Scheme.Modules.restrictFunctorComp_hom_app_app]
-  rw [← Functor.map_comp]
-  congr 1
+  rw [← Functor.map_comp] <;> congr 1
 
 set_option backward.isDefEq.respectTransparency false in
 theorem restrictionFactorization_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
@@ -78,6 +79,7 @@ private theorem restrictFrame_congr (f g : X ⟶ Y) [IsOpenImmersion f] [IsOpenI
     change ((Scheme.Modules.restrictFunctorCongr (f := f) rfl).hom.app M).app U x = x
     rw [Scheme.Modules.restrictFunctorCongr_hom_app_app]
     simp
+    rfl
   rw [hh, Iso.refl_trans]
 
 theorem restrictFrame_onFactorization (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
