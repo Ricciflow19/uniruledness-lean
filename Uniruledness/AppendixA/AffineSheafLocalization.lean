@@ -21,7 +21,7 @@ noncomputable abbrev principalOpenInclusion (r : A) : Spec (CommRingCat.of (Loca
   Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away r)))
 
 instance principalOpenInclusion_isOpenImmersion (r : A) : IsOpenImmersion (principalOpenInclusion A r) :=
-  isOpenImmersion_SpecMap_localizationAway r
+  Scheme.isOpenImmersion_SpecMap_localizationAway r
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine global section module of a principal-open restriction is the localized module. -/
@@ -31,16 +31,19 @@ noncomputable def affineSectionsPrincipalOpenEquiv [M.IsQuasicoherent] (r : A) :
         (M.restrict (principalOpenInclusion A r))) := by
   let B := CommRingCat.of (Localization.Away r)
   let φ : A ⟶ B := CommRingCat.ofHom (algebraMap A (Localization.Away r))
-  let f := principalOpenInclusion A r
-  let N := M.restrict f
+  let f : Spec B ⟶ Spec A := principalOpenInclusion A r
+  let _ : IsOpenImmersion (Spec.map φ) := inferInstanceAs (IsOpenImmersion (principalOpenInclusion A r))
+  let N : (Spec B).Modules := M.restrict f
   let U : (Spec A).Opens := PrimeSpectrum.basicOpen r
+  let _ : Module (Localization.Away r) Γ(N, ⊤) := inferInstanceAs (Module B Γ(N, ⊤))
   let _ : Module A Γ(N, ⊤) := Module.compHom _ φ.hom
   let _ : IsScalarTower A (Localization.Away r) Γ(N, ⊤) :=
     IsScalarTower.of_compHom A (Localization.Away r) Γ(N, ⊤)
   have hU : f ''ᵁ (⊤ : (Spec B).Opens) = U := by
-    simp [f, U, Scheme.Hom.opensRange_localizationAway]
-  let e₀ := M.restrictAppIso f ⊤
-  let e₁ := M.presheaf.mapIso (eqToIso hU.symm).op
+    rw [f.image_top_eq_opensRange]
+    exact Scheme.Hom.opensRange_localizationAway r
+  let e₀ : Γ(N, ⊤) ≅ Γ(M, f ''ᵁ ⊤) := M.restrictAppIso f ⊤
+  let e₁ : Γ(M, f ''ᵁ ⊤) ≅ Γ(M, U) := M.presheaf.mapIso (eqToIso hU.symm).op
   let e : Γ(N, ⊤) ≃ₗ[A] Γ(M, U) := LinearEquiv.ofBijective
     { toFun := (e₀ ≪≫ e₁).hom
       map_add' := map_add (e₀ ≪≫ e₁).hom
@@ -90,13 +93,16 @@ theorem affineSections_invertible_of_localFrames [M.IsQuasicoherent]
     (U.isOpen.mem_nhds hx)
   let f := principalOpenInclusion A r
   have hf : Set.range f ⊆ Set.range U.ι := by
-    simpa [← Scheme.Hom.coe_opensRange, f, principalOpenInclusion, Scheme.Hom.opensRange_localizationAway]
-      using hrU
+    have hf' : f.opensRange = PrimeSpectrum.basicOpen r := Scheme.Hom.opensRange_localizationAway r
+    rw [← Scheme.Hom.coe_opensRange f, ← Scheme.Hom.coe_opensRange U.ι, hf', U.opensRange_ι]
+    exact hrU
   let g := IsOpenImmersion.lift U.ι f hf
   have hg : g ≫ U.ι = f := IsOpenImmersion.lift_fac U.ι f hf
   let _ : IsOpenImmersion (g ≫ U.ι) := hg.symm ▸ inferInstanceAs (IsOpenImmersion f)
   let _ : IsOpenImmersion g := IsOpenImmersion.of_comp g U.ι
   have hr : r ∈ s := ⟨restrictionFactorization g U.ι f hg M ≪≫ restrictFrame g e⟩
-  exact (le_iSup_of_le r (le_iSup_of_le hr le_rfl)) hrx
+  have hle : PrimeSpectrum.basicOpen r ≤ ⨆ i ∈ s, PrimeSpectrum.basicOpen i :=
+    le_iSup_of_le r (le_iSup (fun _ : r ∈ s => PrimeSpectrum.basicOpen r) hr)
+  exact hle hrx
 
 end Uniruledness.AppendixA
