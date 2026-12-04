@@ -214,4 +214,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_threeL_globalSection_eq_zero
           #print axioms Uniruledness.AppendixA.globalSectionsEquivCocycle
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_nonzero_section_iff_effective
+          #print axioms Uniruledness.AppendixA.schemeModule_isIso_of_openCover
+          #print axioms Uniruledness.AppendixA.lineBundleCoordinates_trivial_of_zero
+          #print axioms Uniruledness.AppendixA.lineBundleCoordinates_zero_iff_trivial
           LEAN

@@ -51,3 +51,5 @@ import Uniruledness.AppendixA.ModuleSectionRestriction
 import Uniruledness.AppendixA.FrameSectionCoordinates
 import Uniruledness.AppendixA.ToricGeometricSections
 import Uniruledness.AppendixA.ToricSectionGluing
+import Uniruledness.AppendixA.ModuleGlobalFrames
+import Uniruledness.AppendixA.ToricTriviality
