@@ -424,8 +424,8 @@ private theorem cocycleGluedModule_faceFrame_transition (c : ToricUnitCocycle R)
       cocycleGluedModule_compatible R c (i, j)
   rw [cocycleGluedModule_faceFrame, cocycleGluedModule_faceFrame]
   change (F.map Q ≫ ε.app T) ≫ m = F.map L ≫ ε.app T
-  rw [Category.assoc, ← ε.naturality m]
-  change F.map Q ≫ F.map (G.map m) ≫ ε.app T = _
+  have hε : F.map (G.map m) ≫ ε.app T = ε.app T ≫ m := ε.naturality m
+  rw [Category.assoc, ← hε]
   rw [← F.map_comp_assoc, ← h]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -451,7 +451,8 @@ theorem cocycleGluedModuleChartFrames_cocycle (c : ToricUnitCocycle R) :
   change specStructureModuleIsoUnit (D.symm ≪≫ E) = c.unit i j
   rw [he]
   apply Units.ext
-  change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A) m.hom) = (c.unit i j : A)
+  change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A)
+    (structureModuleMultiply (Spec A) ((Scheme.ΓSpecIso A).inv (c.unit i j : A)))) = (c.unit i j : A)
   rw [structureModuleHomScalar_multiply]
   exact (Scheme.ΓSpecIso A).inv_hom_id_apply (c.unit i j : A)
 
