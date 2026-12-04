@@ -120,8 +120,9 @@ integral domain.
 
 [`CocycleSections.lean`](Uniruledness/AppendixA/CocycleSections.lean) transports
 sections across changes of frame. A class that admits a nonzero section has
-an effective representative supported on `D₀, D₁, D₃`. Having a section
-that generates on each chart is equivalent to nonnegative wall degrees.
+an effective representative supported on `D₀, D₁, D₃`. The wall degrees
+are nonnegative exactly when each chart has a global section generating
+the frame on that chart.
 [`ToricCocycleCones.lean`](Uniruledness/AppendixA/ToricCocycleCones.lean) identifies
 the corresponding real cones of chart-trivialized classes.
 
