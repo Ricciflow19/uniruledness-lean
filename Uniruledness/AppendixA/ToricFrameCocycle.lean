@@ -79,21 +79,41 @@ theorem chartFrameTransition_restrict {M : (toricScheme R).Modules} (frames : Ma
   exact @specStructureModuleIsoUnit_restrict _ _ (CommRingCat.ofHom (restrictChartRing R hst).toRingHom)
     (faceMap_isOpenImmersion R hi hst) _
 
-/-- Extract the transition cocycle from a module with chosen maximal-chart frames. -/
+private theorem overlapFrameUnit_cocycle {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) (i j k : MaximalChart) {s : Finset (Fin 6)}
+    (hi : s ⊆ chartFacets i) (hj : s ⊆ chartFacets j) (hk : s ⊆ chartFacets k) :
+    restrictOverlapUnit R hi hj (overlapFrameUnit R frames i j) *
+      restrictOverlapUnit R hj hk (overlapFrameUnit R frames j k) =
+        restrictOverlapUnit R hi hk (overlapFrameUnit R frames i k) := by
+  let t : FanFace := ⟨s, i, hi⟩
+  change Units.map _ (chartFrameTransition R frames i j (overlapFace i j) _ _) *
+    Units.map _ (chartFrameTransition R frames j k (overlapFace j k) _ _) =
+      Units.map _ (chartFrameTransition R frames i k (overlapFace i k) _ _)
+  rw [← chartFrameTransition_restrict R frames i j t (overlapFace i j) (Finset.subset_inter hi hj)
+    Finset.inter_subset_left Finset.inter_subset_right,
+    ← chartFrameTransition_restrict R frames j k t (overlapFace j k) (Finset.subset_inter hj hk)
+    Finset.inter_subset_left Finset.inter_subset_right,
+    ← chartFrameTransition_restrict R frames i k t (overlapFace i k) (Finset.subset_inter hi hk)
+    Finset.inter_subset_left Finset.inter_subset_right]
+  exact chartFrameTransition_mul R frames i j k t hi hj hk
+
+/-- Extract the transition cocycle using the convention that `unit i j` sends coordinates from
+chart `j` to chart `i`. -/
 noncomputable def maximalChartFramesCocycle {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) : ToricUnitCocycle R where
-  unit := overlapFrameUnit R frames
-  cocycle i j k s hi hj hk := by
-    let t : FanFace := ⟨s, i, hi⟩
-    change Units.map _ (chartFrameTransition R frames i j (overlapFace i j) _ _) *
-      Units.map _ (chartFrameTransition R frames j k (overlapFace j k) _ _) =
-        Units.map _ (chartFrameTransition R frames i k (overlapFace i k) _ _)
-    rw [← chartFrameTransition_restrict R frames i j t (overlapFace i j) (Finset.subset_inter hi hj)
-      Finset.inter_subset_left Finset.inter_subset_right,
-      ← chartFrameTransition_restrict R frames j k t (overlapFace j k) (Finset.subset_inter hj hk)
-      Finset.inter_subset_left Finset.inter_subset_right,
-      ← chartFrameTransition_restrict R frames i k t (overlapFace i k) (Finset.subset_inter hi hk)
-      Finset.inter_subset_left Finset.inter_subset_right]
-    exact chartFrameTransition_mul R frames i j k t hi hj hk
+  unit i j := (overlapFrameUnit R frames i j)⁻¹
+  cocycle i j k _ hi hj hk := by
+    rw [map_inv, map_inv, map_inv]
+    exact (mul_inv_rev _ _).symm.trans <|
+      congrArg Inv.inv ((mul_comm _ _).trans (overlapFrameUnit_cocycle R frames i j k hi hj hk))
+
+theorem maximalChartFramesCocycle_unit_eq_changeFrame {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) (i j : MaximalChart) :
+    (maximalChartFramesCocycle R frames).unit i j =
+      specStructureModuleIsoUnit
+        ((restrictChartFrame R frames j (overlapFace i j) Finset.inter_subset_right).symm ≪≫
+          restrictChartFrame R frames i (overlapFace i j) Finset.inter_subset_left) := by
+  apply Units.ext
+  rfl
 
 end Uniruledness.AppendixA

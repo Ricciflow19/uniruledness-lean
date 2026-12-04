@@ -198,6 +198,14 @@ theorem chartMonomialUnit_one :
   conv_lhs => rw [← chartMonomialUnit_reconstruct R z, ← chartMonomialUnit_reconstruct R w]
   rw [chartMonomialUnit_mul, chartUnitExponent_monomial]
 
+@[simp] theorem chartUnitExponent_inv [IsDomain R] (z : (ChartRing R s)ˣ) :
+    chartUnitExponent R z⁻¹ = -chartUnitExponent R z := by
+  have h : chartUnitExponent R z⁻¹ + chartUnitExponent R z = 0 := by
+    rw [← chartUnitExponent_mul, inv_mul_cancel, chartUnitExponent_one]
+  calc
+    _ = chartUnitExponent R z⁻¹ + chartUnitExponent R z + (-chartUnitExponent R z) := by simp
+    _ = _ := by rw [h, zero_add]
+
 @[simp] theorem chartUnitScalar_mul [IsDomain R] (z w : (ChartRing R s)ˣ) :
     chartUnitScalar R (z * w) = chartUnitScalar R z * chartUnitScalar R w := by
   conv_lhs => rw [← chartMonomialUnit_reconstruct R z, ← chartMonomialUnit_reconstruct R w]

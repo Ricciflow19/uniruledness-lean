@@ -197,5 +197,13 @@ jobs:
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
           #print axioms Uniruledness.AppendixA.chartFrameTransition_restrict
           #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle
+          #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle_unit_eq_changeFrame
           #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle_coordinates_eq
+          #print axioms Uniruledness.AppendixA.baseChange_contraction
+          #print axioms Uniruledness.AppendixA.invertible_of_principalCover
+          #print axioms Uniruledness.AppendixA.affineSectionsPrincipalOpenEquiv
+          #print axioms Uniruledness.AppendixA.affineSections_invertible_of_localFrames
+          #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle_coordinates_of_iso
+          #print axioms Uniruledness.AppendixA.maximalChartFramesOfLocalFrames
+          #print axioms Uniruledness.AppendixA.lineBundleCoordinates_of_iso
           LEAN
