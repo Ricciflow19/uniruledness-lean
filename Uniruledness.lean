@@ -56,3 +56,5 @@ import Uniruledness.AppendixA.ToricTriviality
 import Uniruledness.AppendixA.ModulePushforwardUnits
 import Uniruledness.AppendixA.ModuleSectionLimits
 import Uniruledness.AppendixA.ToricCocycleDescent
+import Uniruledness.AppendixA.ModulePushforwardFactors
+import Uniruledness.AppendixA.ToricFaceIntersections

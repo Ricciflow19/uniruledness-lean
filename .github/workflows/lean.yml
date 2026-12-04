@@ -222,4 +222,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.moduleSectionsKernelEquiv_apply
           #print axioms Uniruledness.AppendixA.cocycleGluedModule_compatible
           #print axioms Uniruledness.AppendixA.cocycleGluedModule_sectionsEquiv
+          #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_app_isIso
+          #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_comp
+          #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_multiply
+          #print axioms Uniruledness.AppendixA.toricFaceInclusion_eq_iff
+          #print axioms Uniruledness.AppendixA.toricFaceInclusion_opensRange_intersection
           LEAN
