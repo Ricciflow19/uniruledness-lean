@@ -107,7 +107,7 @@ theorem faceMap_denseRange {s t : Finset (Fin 6)} (h : t ⊆ s) :
   change DenseRange (PrimeSpectrum.comap (restrictChartRing R h).toRingHom)
   apply (PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical _).mpr
   have hker : RingHom.ker (restrictChartRing R h).toRingHom = ⊥ :=
-    RingHom.ker_eq_bot.mpr (restrictChartRing_injective R h)
+    (RingHom.injective_iff_ker_eq_bot _).mp (restrictChartRing_injective R h)
   rw [hker]
   exact bot_le
 
@@ -122,7 +122,7 @@ theorem torusInclusion_denseRange : DenseRange (torusInclusion R) := by
     refine ⟨z, ?_⟩
     change torusInclusion R z = (faceMap R _ ≫ maximalChartInclusion R i) z
     rw [faceMap_empty_comp]
-  exact closure_mono hi ((maximalChartInclusion R i).continuous.image_closure_subset_closure_image ⟨y, hy, rfl⟩)
+  exact closure_mono hi (image_closure_subset_closure_image (maximalChartInclusion R i).continuous ⟨y, hy, rfl⟩)
 
 theorem faceScheme_isIntegral [IsDomain R] (s : Finset (Fin 6)) : IsIntegral (faceScheme R s) := by
   change IsIntegral (Spec (CommRingCat.of (ChartRing R s)))
@@ -141,7 +141,7 @@ theorem toricScheme_isIrreducible [IsDomain R] : IrreducibleSpace (toricScheme R
 theorem toricScheme_isReduced [IsDomain R] : AlgebraicGeometry.IsReduced (toricScheme R) := by
   let _ (i : (maximalChartCover R).I₀) : IsIntegral ((maximalChartCover R).X i) :=
     faceScheme_isIntegral R (chartFacets i)
-  exact AlgebraicGeometry.IsReduced.of_openCover (maximalChartCover R)
+  exact AlgebraicGeometry.IsReduced.of_openCover (toricScheme R) (maximalChartCover R)
 
 theorem toricScheme_isIntegral [IsDomain R] : IsIntegral (toricScheme R) :=
   (isIntegral_iff_irreducibleSpace_and_isReduced (toricScheme R)).mpr

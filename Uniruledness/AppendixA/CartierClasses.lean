@@ -55,7 +55,7 @@ theorem scalarGauge_iff_exponents (c d : ToricUnitCocycle R) :
           simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
           ac_rfl
         _ = _ := by simp
-    · simpa only [chartUnitExponent_mul, chartUnitExponent_monomial, zero_add] using he i j
+    · simpa only [exponent, chartUnitExponent_mul, chartUnitExponent_monomial, zero_add] using he i j
 
 noncomputable def coordinates (c : ToricUnitCocycle R) : Ray := classCoordinates c.invariantDivisor
 
