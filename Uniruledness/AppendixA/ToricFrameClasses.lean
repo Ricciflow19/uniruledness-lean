@@ -38,12 +38,13 @@ private theorem chartRescaling_restrict {M : (toricScheme R).Modules}
   have hc : (c ≪≫ restrictFrame f (a i)).symm ≪≫ (c ≪≫ restrictFrame f (b i)) =
       (restrictFrame f (a i)).symm ≪≫ restrictFrame f (b i) := by
     apply Iso.ext
-    simp [Category.assoc]
+    simp
   change specStructureModuleIsoUnit ((c ≪≫ restrictFrame f (a i)).symm ≪≫ (c ≪≫ restrictFrame f (b i))) = _
   refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val))) hc).trans ?_
   refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val)))
     (restrictFrame_change f (a i) (b i))).trans ?_
-  exact specStructureModuleIsoUnit_restrict (CommRingCat.ofHom (restrictChartRing R h).toRingHom) _
+  exact @specStructureModuleIsoUnit_restrict _ _ (CommRingCat.ofHom (restrictChartRing R h).toRingHom)
+    (faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) h) _
 
 /-- The Cartier coordinates of a chart-trivialized module are independent of its chosen frames. -/
 theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme R).Modules}

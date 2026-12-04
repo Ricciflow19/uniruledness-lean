@@ -30,7 +30,8 @@ theorem restrictionFactorization_hom_app (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ 
     ((Scheme.Modules.restrictFunctorComp f g).hom.app M)).app U = _
   simp only [Scheme.Modules.Hom.comp_app,
     Scheme.Modules.restrictFunctorCongr_hom_app_app, Scheme.Modules.restrictFunctorComp_hom_app_app]
-  rw [← Functor.map_comp] <;> congr 1
+  rw [← Functor.map_comp]
+  congr 1
 
 set_option backward.isDefEq.respectTransparency false in
 theorem restrictionFactorization_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)

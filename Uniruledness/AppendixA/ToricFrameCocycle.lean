@@ -70,13 +70,14 @@ theorem chartFrameTransition_restrict {M : (toricScheme R).Modules} (frames : Ma
     restrictChartFrame_comp R frames j s t hst hj
   have hc : (c ≪≫ e₁).symm ≪≫ (c ≪≫ e₂) = e₁.symm ≪≫ e₂ := by
     apply Iso.ext
-    simp [Category.assoc]
+    simp
   unfold chartFrameTransition
   rw [← hi', ← hj']
   refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val))) hc).trans ?_
   refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val)))
     (restrictFrame_change f (restrictChartFrame R frames i t hi) (restrictChartFrame R frames j t hj))).trans ?_
-  exact specStructureModuleIsoUnit_restrict (CommRingCat.ofHom (restrictChartRing R hst).toRingHom) _
+  exact @specStructureModuleIsoUnit_restrict _ _ (CommRingCat.ofHom (restrictChartRing R hst).toRingHom)
+    (faceMap_isOpenImmersion R hi hst) _
 
 /-- Extract the transition cocycle from a module with chosen maximal-chart frames. -/
 noncomputable def maximalChartFramesCocycle {M : (toricScheme R).Modules}
