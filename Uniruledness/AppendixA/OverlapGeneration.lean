@@ -31,7 +31,7 @@ private def separatingCharacter (i j : MaximalChart) : Character :=
 private theorem separatingCharacter_pairing (i j : MaximalChart) (a : Fin 6) :
     rayPairing a (separatingCharacter i j) = facetSlack (chartVertex j) a - facetSlack (chartVertex i) a := by
   rw [separatingCharacter, map_sub]
-  simp [vertexCharacter, facetSlack, rayPairing, Ray.dot] <;> ring
+  simp [vertexCharacter, facetSlack, rayPairing, Ray.dot]
 
 theorem overlapCharacter_add (i j : MaximalChart) (m : characterMonoid (chartOverlap i j)) :
     ∃ p : characterMonoid (chartFacets i), ∃ q : characterMonoid (chartFacets j),
@@ -51,7 +51,7 @@ theorem overlapCharacter_add (i j : MaximalChart) (m : characterMonoid (chartOve
       simpa only [hj, mul_zero, add_zero] using m.property a (Finset.mem_inter.mpr ⟨hai, haj⟩)
     · have hj : 1 ≤ facetSlack (chartVertex j) a := by
         have := chartVertex_slack j a
-        simp only [haj, if_false] at this
+        simp only [haj, ite_false] at this
         omega
       have hn : bound a ≤ n := Finset.le_sup (f := bound) hai
       have hprod : (n : ℤ) ≤ n * facetSlack (chartVertex j) a := by

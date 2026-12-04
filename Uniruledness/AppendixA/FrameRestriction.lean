@@ -26,9 +26,6 @@ theorem restrictFrame_change {M : Y.Modules} (e₁ e₂ : M ≅ structureModule 
       structureModuleIsoRestrict f (e₁.symm ≪≫ e₂) := by
   apply Iso.ext
   simp [restrictFrame, structureModuleIsoRestrict, Functor.mapIso, Category.assoc]
-  exact (Category.assoc _ _ _).symm.trans <|
-    congrArg (· ≫ (Scheme.Modules.restrictUnitIso f).hom)
-      ((Scheme.Modules.restrictFunctor f).map_comp e₁.inv e₂.hom).symm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem restrictStructureUnit_comp :
