@@ -53,3 +53,6 @@ import Uniruledness.AppendixA.ToricGeometricSections
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality
+import Uniruledness.AppendixA.ModulePushforwardUnits
+import Uniruledness.AppendixA.ModuleSectionLimits
+import Uniruledness.AppendixA.ToricCocycleDescent

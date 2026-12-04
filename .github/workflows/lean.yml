@@ -217,4 +217,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.schemeModule_isIso_of_openCover
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_trivial_of_zero
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_zero_iff_trivial
+          #print axioms Uniruledness.AppendixA.pushforwardUnitMap_comp
+          #print axioms Uniruledness.AppendixA.moduleSectionsProductEquiv_apply
+          #print axioms Uniruledness.AppendixA.moduleSectionsKernelEquiv_apply
+          #print axioms Uniruledness.AppendixA.cocycleGluedModule_compatible
+          #print axioms Uniruledness.AppendixA.cocycleGluedModule_sectionsEquiv
           LEAN

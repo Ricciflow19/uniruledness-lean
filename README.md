@@ -164,6 +164,10 @@ coordinates are nonnegative.
 that a geometric line bundle has zero Cartier coordinates exactly when it
 is trivial. The proof glues a family of chart generators and checks the
 resulting trivialization on the open cover.
+[`ToricCocycleDescent.lean`](Uniruledness/AppendixA/ToricCocycleDescent.lean)
+constructs the module of compatible sections for a prescribed cocycle as
+the kernel of the difference of two restriction maps. Sections over any
+open are the families satisfying the transition equations on that open.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
