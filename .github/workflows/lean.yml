@@ -232,4 +232,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartFrames
           #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_restrict_counit
           #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartFrames_cocycle
+          #print axioms Uniruledness.AppendixA.isQuasicoherent_of_maximalChartFrames
+          #print axioms Uniruledness.AppendixA.cocycleGluedModule_hasLocalFrames
+          #print axioms Uniruledness.AppendixA.cocycleGluedModule_lineBundleCoordinates
+          #print axioms Uniruledness.AppendixA.exists_lineBundleCoordinates
+          #print axioms Uniruledness.AppendixA.threeLLineBundle_coordinates
+          #print axioms Uniruledness.AppendixA.threeLLineBundle_globalSection_eq_zero
           LEAN
