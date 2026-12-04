@@ -98,14 +98,16 @@ private theorem specMap_comp_eq_of_algHom_comp {A B C D : Type u}
     _ = Spec.map (CommRingCat.ofHom (b.comp a).toRingHom) := (Spec.map_comp _ _).symm
     _ = Spec.map (CommRingCat.ofHom (d.comp c).toRingHom) :=
       congrArg (fun k : A →ₐ[R] D => Spec.map (CommRingCat.ofHom k.toRingHom)) h
-    _ = _ := Spec.map_comp _ _
+    _ = _ := Spec.map_comp (CommRingCat.ofHom c.toRingHom) (CommRingCat.ofHom d.toRingHom)
 
+omit [IsDomain R] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem wallLaurentToFace_left (w : WallIndex) :
     wallLaurentToFace R w ≫ faceMap R (wallRays_subset_chart w 0) =
       wallLaurentLeft R ≫ wallChartMap R w 0 := by
   exact specMap_comp_eq_of_algHom_comp R _ _ _ _ (wallOverlapEvaluation_left R w)
 
+omit [IsDomain R] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem wallLaurentToFace_right (w : WallIndex) :
     wallLaurentToFace R w ≫ faceMap R (wallRays_subset_chart w 1) =
