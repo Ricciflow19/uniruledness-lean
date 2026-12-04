@@ -187,4 +187,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.structureModuleIsoUnit_restrict
           #print axioms Uniruledness.AppendixA.structureModuleIsoUnit_changeFrame
           #print axioms Uniruledness.AppendixA.specStructureModuleIsoUnit_restrict
+          #print axioms Uniruledness.AppendixA.chartFrameTransition_mul
+          #print axioms Uniruledness.AppendixA.overlapCharacter_add
+          #print axioms Uniruledness.AppendixA.overlapTensorMap_surjective
           LEAN

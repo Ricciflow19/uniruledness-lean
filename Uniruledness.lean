@@ -35,3 +35,5 @@ import Uniruledness.AppendixA.AffinePicard
 import Uniruledness.AppendixA.ToricSmooth
 import Uniruledness.AppendixA.StructureSheafUnits
 import Uniruledness.AppendixA.RestrictionUnits
+import Uniruledness.AppendixA.ChartFrames
+import Uniruledness.AppendixA.OverlapGeneration

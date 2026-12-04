@@ -24,7 +24,7 @@ private theorem map_appIso_top :
     Y.presheaf.map (homOfLE (le_top : f ''ᵁ (⊤ : X.Opens) ≤ ⊤)).op ≫
       (f.appIso ⊤).hom = f.appTop := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
-  rfl
+  exact f.appLE_eq_app
 
 set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem structureModuleIsoUnit_restrict
