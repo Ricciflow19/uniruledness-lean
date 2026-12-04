@@ -71,7 +71,7 @@ theorem hasGlobalSectionFrames_iff_nonnegative
     rw [← hu, maximalChartUnit_eq_scalar K i u, chartMonomialUnit_zero_exponent]
     change algebraMap K (ChartRing K (chartFacets i)) (↑a⁻¹ : K) *
       algebraMap K (ChartRing K (chartFacets i)) (a : K) = 1
-    rw [← map_mul, a.inv_val, map_one]
+    rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
   · intro H i
     obtain ⟨x, hx⟩ := H i
     refine ⟨x, (chartSectionHom_isIso_iff_isUnit K frames x i).mpr ?_⟩
