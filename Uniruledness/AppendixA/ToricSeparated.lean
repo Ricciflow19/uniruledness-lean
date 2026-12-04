@@ -25,6 +25,7 @@ noncomputable def overlapToChartProduct (i j : MaximalChart) :
     ((faceMap_comp_structureMap R Finset.inter_subset_left).trans
       (faceMap_comp_structureMap R Finset.inter_subset_right).symm)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem overlapToChartProduct_isClosedImmersion (i j : MaximalChart) :
     IsClosedImmersion (overlapToChartProduct R i j) := by
   let e := pullbackSpecIso R (ChartRing R (chartFacets i)) (ChartRing R (chartFacets j))
@@ -38,7 +39,9 @@ theorem overlapToChartProduct_isClosedImmersion (i j : MaximalChart) :
       dsimp only [e]
       rw [Category.assoc, pullbackSpecIso_inv_fst, ← Spec.map_comp, faceMap]
       congr 1
-      ext a
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro a
       change _ = overlapTensorMap R i j (a ⊗ₜ[R] 1)
       simp [overlapTensorMap]
     · rw [overlapToChartProduct, pullback.lift_snd]
@@ -48,10 +51,13 @@ theorem overlapToChartProduct_isClosedImmersion (i j : MaximalChart) :
       dsimp only [e]
       rw [Category.assoc, pullbackSpecIso_inv_snd, ← Spec.map_comp, faceMap]
       congr 1
-      ext a
+      apply CommRingCat.hom_ext
+      apply RingHom.ext
+      intro a
       change _ = overlapTensorMap R i j (1 ⊗ₜ[R] a)
       simp [overlapTensorMap]
-  rw [he, MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion]
+  rw [he]
+  apply (MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion (Spec.map g) e.inv).mpr
   exact IsClosedImmersion.spec_of_surjective g (overlapTensorMap_surjective R i j)
 
 set_option backward.isDefEq.respectTransparency false in
