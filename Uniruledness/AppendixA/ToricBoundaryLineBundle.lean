@@ -54,7 +54,6 @@ private theorem exists_hToricSection :
   obtain ⟨σ, hσ⟩ := hf
   refine ⟨σ, fun i hi => (sectionOnTorus_injective K d i (chartFacets i)) ?_⟩
   rw [σ.toTorus_onChart, hσ]
-  change f = sectionOnTorus K d i (chartFacets i) 1
   rw [AddMonoidAlgebra.one_def, sectionOnTorus_single]
   change AddMonoidAlgebra.single (0 : Character) (1 : K) =
     AddMonoidAlgebra.single (0 - divisorLocalCharacter d i) (1 : K)

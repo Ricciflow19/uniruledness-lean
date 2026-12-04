@@ -25,11 +25,11 @@ noncomputable def globalSectionHomEquiv : Γ(M, ⊤) ≃ (structureModule X ⟶ 
   toFun := globalSectionHom M
   invFun φ := φ.app ⊤ (1 : Γ(X, ⊤))
   left_inv x := by
+    change (globalSectionHom M x).app ⊤ (1 : Γ(X, ⊤)) = x
     rw [globalSectionHom_app_one]
     have he : (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op = 𝟙 (op (⊤ : X.Opens)) :=
       Subsingleton.elim _ _
-    rw [he, Functor.map_id]
-    rfl
+    simp only [he, Functor.map_id, ConcreteCategory.id_apply]
   right_inv φ := by
     apply M.unitHomEquiv.injective
     rw [globalSectionHom, Equiv.apply_symm_apply]
@@ -73,7 +73,8 @@ noncomputable def pullbackStructureModuleIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
       simp only [Equiv.apply_symm_apply, hpush]
     rw [he]
     exact E.bijective
-  obtain ⟨r, hr⟩ := (hb T).surjective (𝟙 T)
+  let r := ((hb T).surjective (𝟙 T)).choose
+  have hr : e ≫ r = 𝟙 T := ((hb T).surjective (𝟙 T)).choose_spec
   have hs : r ≫ e = 𝟙 _ := by
     apply (hb (structureModule X)).injective
     change e ≫ (r ≫ e) = e ≫ 𝟙 _
