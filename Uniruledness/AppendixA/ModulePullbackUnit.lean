@@ -158,7 +158,9 @@ theorem pullbackStructureModuleIso_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : 
       (adjf.homEquiv (Fg.obj A) B (F.map (pullbackStructureModuleIso g).hom ≫
         (pullbackStructureModuleIso f).hom)) = _
     rw [adjf.homEquiv_naturality_left, adjg.homEquiv_naturality_right]
-    simp only [pullbackStructureModuleIso_hom, Equiv.apply_symm_apply]
+    have hf := (adjf.homEquiv (structureModule Y) B).apply_symm_apply (pushforwardUnitMap f)
+    have hg := (adjg.homEquiv A (structureModule Y)).apply_symm_apply (pushforwardUnitMap g)
+    exact congrArg₂ (fun p q => p ≫ (Scheme.Modules.pushforward g).map q) hg hf
   have hinv : α.app A ≫ F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom =
       (pullbackStructureModuleIso (f ≫ g)).hom := by
     apply (adj.homEquiv A B).injective
