@@ -66,3 +66,4 @@ import Uniruledness.AppendixA.ModulePullbackUnit
 import Uniruledness.AppendixA.ToricBoundaryLineBundleRestriction
 import Uniruledness.AppendixA.WallGeometricOverlap
 import Uniruledness.AppendixA.WallCurveComparison
+import Uniruledness.AppendixA.PullbackFrames
