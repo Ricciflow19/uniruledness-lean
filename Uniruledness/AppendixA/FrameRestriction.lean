@@ -20,13 +20,15 @@ noncomputable def restrictFrame {M : Y.Modules} (e : M ≅ structureModule Y) :
     M.restrict f ≅ structureModule X :=
   (Scheme.Modules.restrictFunctor f).mapIso e ≪≫ Scheme.Modules.restrictUnitIso f
 
+set_option backward.isDefEq.respectTransparency false in
 theorem restrictFrame_change {M : Y.Modules} (e₁ e₂ : M ≅ structureModule Y) :
     (restrictFrame f e₁).symm ≪≫ restrictFrame f e₂ =
       structureModuleIsoRestrict f (e₁.symm ≪≫ e₂) := by
   apply Iso.ext
   simp [restrictFrame, structureModuleIsoRestrict, Functor.mapIso, Category.assoc]
-  simpa only [Category.assoc] using congrArg (· ≫ (Scheme.Modules.restrictUnitIso f).hom)
-    ((Scheme.Modules.restrictFunctor f).map_comp e₁.inv e₂.hom).symm
+  exact (Category.assoc _ _ _).symm.trans <|
+    congrArg (· ≫ (Scheme.Modules.restrictUnitIso f).hom)
+      ((Scheme.Modules.restrictFunctor f).map_comp e₁.inv e₂.hom).symm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem restrictStructureUnit_comp :
