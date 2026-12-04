@@ -230,4 +230,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.cocycleSectionFamily_component_injective
           #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartMap_isIso
           #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartFrames
+          #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_restrict_counit
+          #print axioms Uniruledness.AppendixA.cocycleGluedModuleChartFrames_cocycle
           LEAN
