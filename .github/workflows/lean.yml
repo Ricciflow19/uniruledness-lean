@@ -227,4 +227,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.pushforwardUnitFactor_multiply
           #print axioms Uniruledness.AppendixA.toricFaceInclusion_eq_iff
           #print axioms Uniruledness.AppendixA.toricFaceInclusion_opensRange_intersection
+          #print axioms Uniruledness.AppendixA.cocycleSectionFamily_component_injective
           LEAN

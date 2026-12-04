@@ -24,9 +24,9 @@ noncomputable def pushforwardUnitFactor :
     (Scheme.Modules.pushforwardComp f g).hom.app (structureModule X) ≫
       (Scheme.Modules.pushforwardCongr h).hom.app (structureModule X)
 
-private theorem factorPreimage_eq (U : Z.Opens) : k ⁻¹ᵁ U = f ⁻¹ᵁ (g ⁻¹ᵁ U) := by
-  rw [← h]
-  rfl
+include h in
+private theorem factorPreimage_eq (U : Z.Opens) : k ⁻¹ᵁ U = f ⁻¹ᵁ (g ⁻¹ᵁ U) :=
+  (congrArg (fun a => a ⁻¹ᵁ U) h).symm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem pushforwardUnitFactor_app (U : Z.Opens) (a : Γ(Y, g ⁻¹ᵁ U)) :
@@ -58,6 +58,7 @@ theorem pushforwardUnitFactor_app_isIso [IsOpenImmersion f] (U : Z.Opens) (hU : 
   rw [ha]
   exact F.map_isIso a
 
+set_option maxHeartbeats 500000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem pushforwardUnitFactor_comp {W : Scheme.{u}} (e : W ⟶ X) (l : W ⟶ Z) (hl : e ≫ k = l) :
     pushforwardUnitFactor f g k h ≫ pushforwardUnitFactor e k l hl =
@@ -71,7 +72,9 @@ theorem pushforwardUnitFactor_comp {W : Scheme.{u}} (e : W ⟶ X) (l : W ⟶ Z) 
   let U := unop V
   change (pushforwardUnitFactor e k l hl).app U ((pushforwardUnitFactor f g k h).app U x) =
     (pushforwardUnitFactor (e ≫ f) g l _).app U x
-  simp only [pushforwardUnitFactor_app, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
+  simp only [pushforwardUnitFactor_app]
+  exact congrArg (fun p : Γ(Y, g ⁻¹ᵁ U) ⟶ Γ(W, l ⁻¹ᵁ U) => p x)
+    (Scheme.Hom.appLE_comp_appLE e f _ _ _ _ _)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem structureModuleMultiply_app {X : Scheme.{u}} (a : Γ(X, ⊤)) (U : X.Opens) (x : Γ(X, U)) :

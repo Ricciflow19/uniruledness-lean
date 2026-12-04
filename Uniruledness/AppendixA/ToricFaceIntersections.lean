@@ -32,8 +32,8 @@ theorem fanFaceMap_comp_toricFaceInclusion {s t : FanFace} (h : s ≤ t) :
   colimit.w (fanDiagram R) (homOfLE h)
 
 theorem fanFaceMap_comp {s t q : FanFace} (hst : s ≤ t) (htq : t ≤ q) :
-    fanFaceMap R hst ≫ fanFaceMap R htq = fanFaceMap R (hst.trans htq) := by
-  rw [fanFaceMap, fanFaceMap, fanFaceMap, ← Functor.map_comp, homOfLE_comp]
+    fanFaceMap R hst ≫ fanFaceMap R htq = fanFaceMap R (hst.trans htq) :=
+  ((fanDiagram R).map_comp (homOfLE hst) (homOfLE htq)).symm
 
 theorem toricFaceInclusion_eq_iff {s t : FanFace} (x : faceScheme R s.val) (y : faceScheme R t.val) :
     toricFaceInclusion R s x = toricFaceInclusion R t y ↔
@@ -70,9 +70,13 @@ theorem fanFaceMap_intersection_opensRange (s t : FanFace) :
 theorem toricFaceInclusion_opensRange_intersection (s t : FanFace) :
     (toricFaceInclusion R (fanFaceIntersection s t)).opensRange =
       (toricFaceInclusion R s).opensRange ⊓ (toricFaceInclusion R t).opensRange := by
-  rw [← fanFaceMap_comp_toricFaceInclusion R
-      (show fanFaceIntersection s t ≤ t from Finset.inter_subset_right),
-    Scheme.Hom.opensRange_comp, fanFaceMap_intersection_opensRange,
+  let f := fanFaceMap R (show fanFaceIntersection s t ≤ t from Finset.inter_subset_right)
+  have h : (toricFaceInclusion R (fanFaceIntersection s t)).opensRange =
+      (f ≫ toricFaceInclusion R t).opensRange := by
+    apply TopologicalSpace.Opens.ext
+    exact congrArg (fun q : faceScheme R (fanFaceIntersection s t).val ⟶ toricScheme R => Set.range q)
+      (fanFaceMap_comp_toricFaceInclusion R (show fanFaceIntersection s t ≤ t from Finset.inter_subset_right)).symm
+  rw [h, Scheme.Hom.opensRange_comp, fanFaceMap_intersection_opensRange,
     Scheme.Hom.image_preimage_eq_opensRange_inf, inf_comm]
 
 end Uniruledness.AppendixA
