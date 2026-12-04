@@ -31,27 +31,28 @@ theorem overlapToChartProduct_isClosedImmersion (i j : MaximalChart) :
   let g := CommRingCat.ofHom (overlapTensorMap R i j).toRingHom
   have he : overlapToChartProduct R i j = Spec.map g ≫ e.inv := by
     apply pullback.hom_ext
-    · rw [overlapToChartProduct, pullback.lift_fst, Category.assoc]
-      change faceMap R Finset.inter_subset_left = Spec.map g ≫
-        (pullbackSpecIso R (ChartRing R (chartFacets i)) (ChartRing R (chartFacets j))).inv ≫
-          pullback.fst _ _
-      rw [pullbackSpecIso_inv_fst, ← Spec.map_comp, faceMap]
+    · rw [overlapToChartProduct, pullback.lift_fst]
+      change faceMap R Finset.inter_subset_left = (Spec.map g ≫ e.inv) ≫
+        pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R (chartFacets i)))))
+          (Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R (chartFacets j)))))
+      dsimp only [e]
+      rw [Category.assoc, pullbackSpecIso_inv_fst, ← Spec.map_comp, faceMap]
       congr 1
       ext a
       change _ = overlapTensorMap R i j (a ⊗ₜ[R] 1)
       simp [overlapTensorMap]
-    · rw [overlapToChartProduct, pullback.lift_snd, Category.assoc]
-      change faceMap R Finset.inter_subset_right = Spec.map g ≫
-        (pullbackSpecIso R (ChartRing R (chartFacets i)) (ChartRing R (chartFacets j))).inv ≫
-          pullback.snd _ _
-      rw [pullbackSpecIso_inv_snd, ← Spec.map_comp, faceMap]
+    · rw [overlapToChartProduct, pullback.lift_snd]
+      change faceMap R Finset.inter_subset_right = (Spec.map g ≫ e.inv) ≫
+        pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R (chartFacets i)))))
+          (Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing R (chartFacets j)))))
+      dsimp only [e]
+      rw [Category.assoc, pullbackSpecIso_inv_snd, ← Spec.map_comp, faceMap]
       congr 1
       ext a
       change _ = overlapTensorMap R i j (1 ⊗ₜ[R] a)
       simp [overlapTensorMap]
-  let _ := IsClosedImmersion.spec_of_surjective g (overlapTensorMap_surjective R i j)
-  rw [he]
-  infer_instance
+  rw [he, MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion]
+  exact IsClosedImmersion.spec_of_surjective g (overlapTensorMap_surjective R i j)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem toricStructureMap_separated : IsSeparated (toricStructureMap R) := by
@@ -81,6 +82,8 @@ theorem toricStructureMap_separated : IsSeparated (toricStructureMap R) := by
     (maximalChartInclusion_comp_structureMap R j)
   have he : p ≫ e.hom = overlapToChartProduct R i j := by
     apply pullback.hom_ext <;> simp [e, p, overlapToChartProduct, l, r, pullback.congrHom_hom]
+    · exact pullback.lift_fst l r hw
+    · exact pullback.lift_snd l r hw
   have hp : IsClosedImmersion p := by
     rw [← MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion p e.hom, he]
     exact overlapToChartProduct_isClosedImmersion R i j
@@ -104,7 +107,9 @@ theorem toricStructureMap_separated : IsSeparated (toricStructureMap R) := by
     apply IsPullback.of_isLimit' hcomm
     refine PullbackCone.IsLimit.mk _ lift ?_ ?_ ?_
     · intro t
-      rw [← hl, ← Category.assoc, lift, hface.lift_fst, Category.assoc, h₁]
+      rw [← hl, ← Category.assoc]
+      dsimp only [lift]
+      rw [hface.lift_fst, Category.assoc, h₁]
     · intro t
       apply pullback.hom_ext
       · simp [p, lift]
