@@ -21,11 +21,19 @@ universe u
 variable {X : Scheme.{u}} (U : X.Opens)
 
 private noncomputable def evaluateModuleSections : X.Modules ⥤ Type u :=
-  Scheme.Modules.toPresheaf X ⋙ (evaluation _ _).obj (op U) ⋙ forget AddCommGrpCat
+  Scheme.Modules.toPresheaf X ⋙ (evaluation _ AddCommGrpCat.{u}).obj (op U) ⋙ forget AddCommGrpCat.{u}
 
-private instance : PreservesLimits (evaluateModuleSections U) := by
-  unfold evaluateModuleSections
-  infer_instance
+private instance : PreservesLimitsOfSize.{0, 0} (evaluateModuleSections U) := by
+  let F := Scheme.Modules.toPresheaf X
+  let G := (evaluation X.Opensᵒᵖ AddCommGrpCat.{u}).obj (op U)
+  let H := forget AddCommGrpCat.{u}
+  let _ : PreservesLimitsOfSize.{u, u} F := inferInstanceAs (PreservesLimits (Scheme.Modules.toPresheaf X))
+  let _ : PreservesLimitsOfSize.{u, u} G := evaluationPreservesLimits (op U)
+  let _ : PreservesLimitsOfSize.{u, u} H := AddCommGrpCat.forget_preservesLimits
+  let _ : PreservesLimitsOfSize.{0, 0} F := preservesSmallestLimits_of_preservesLimits F
+  let _ : PreservesLimitsOfSize.{0, 0} G := preservesSmallestLimits_of_preservesLimits G
+  let _ : PreservesLimitsOfSize.{0, 0} H := preservesSmallestLimits_of_preservesLimits H
+  exact comp_preservesLimits F (G ⋙ H)
 
 /-- Sections of a product of modules are tuples of sections. -/
 noncomputable def moduleSectionsProductEquiv {ι : Type} (P : ι → X.Modules) :
