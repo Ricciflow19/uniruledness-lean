@@ -16,3 +16,4 @@ import Uniruledness.AppendixA.WallPairing
 import Uniruledness.AppendixA.BoundaryIntersections
 import Uniruledness.AppendixA.FixedIntersections
 import Uniruledness.AppendixA.GeometricCubic
+import Uniruledness.AppendixA.ChowPresentation
