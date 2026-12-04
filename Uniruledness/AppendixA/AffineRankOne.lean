@@ -1,4 +1,5 @@
 import Mathlib.LinearAlgebra.Dual.BaseChange
+import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.LocalProperties.Exactness
 import Mathlib.RingTheory.LocalProperties.FinitePresentation
 import Mathlib.RingTheory.PicardGroup
@@ -77,11 +78,12 @@ theorem invertible_of_principalCover (s : Set R) (hs : Ideal.span s = ⊤)
     apply IsLocalizedModule.linearMap_ext (Submonoid.powers r.val) (f r) (g r)
     apply LinearMap.ext
     intro x
-    simp [f, g, A]
+    exact IsLocalizedModule.map_apply (Submonoid.powers r.val) (f r) (g r) p x
   rw [hc]
   let _ := h r
   let _ : Module.Invertible A (A ⊗[R] M) :=
     Module.Invertible.congr (LocalizedModule.isBaseChange (Submonoid.powers r.val) M).equiv.symm
+  let _ : Module.Flat R A := IsLocalization.flat A (Submonoid.powers r.val)
   exact baseChange_contraction_bijective R A M
 
 end Uniruledness.AppendixA
