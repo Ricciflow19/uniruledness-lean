@@ -29,7 +29,8 @@ noncomputable def globalSectionHomEquiv : Γ(M, ⊤) ≃ (structureModule X ⟶ 
     rw [globalSectionHom_app_one]
     have he : (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op = 𝟙 (op (⊤ : X.Opens)) :=
       Subsingleton.elim _ _
-    simp only [he, Functor.map_id, ConcreteCategory.id_apply]
+    exact congrArg (fun a : Γ(M, ⊤) ⟶ Γ(M, ⊤) => a x)
+      ((congrArg M.presheaf.map he).trans (M.presheaf.map_id (op ⊤)))
   right_inv φ := by
     apply M.unitHomEquiv.injective
     rw [globalSectionHom, Equiv.apply_symm_apply]
