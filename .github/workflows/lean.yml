@@ -241,4 +241,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.realEffectiveLineBundleCone_eq
           #print axioms Uniruledness.AppendixA.realEffectiveLineBundleCone_isClosed
           #print axioms Uniruledness.AppendixA.threeL_notMem_closure_realEffectiveLineBundleCone
+          #print axioms Uniruledness.AppendixA.maximalChartFrames_toGluedModule_isIso
+          #print axioms Uniruledness.AppendixA.maximalChartFrames_isoGluedModule
           LEAN
