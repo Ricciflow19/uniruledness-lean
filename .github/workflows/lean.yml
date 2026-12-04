@@ -255,6 +255,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallAffineCharts_jointlySurjective
           #print axioms Uniruledness.AppendixA.wallLaurent_comp_eq
           #print axioms Uniruledness.AppendixA.wallLaurentPullbackIso
+          #print axioms Uniruledness.AppendixA.wallCurveIso
+          #print axioms Uniruledness.AppendixA.wallCurveIso_comp_structureMap
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN

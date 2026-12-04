@@ -197,6 +197,9 @@ pulls back this section and trivializes `H` on the reduced boundary scheme `D₀
 [`WallGeometricOverlap.lean`](Uniruledness/AppendixA/WallGeometricOverlap.lean)
 identifies the geometric overlap of the two affine-line charts of each wall
 curve with the Laurent-polynomial spectrum, using reciprocal coordinates.
+[`WallCurveComparison.lean`](Uniruledness/AppendixA/WallCurveComparison.lean)
+glues the chart comparisons to isomorphisms between any two wall curves
+over the coefficient scheme.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
