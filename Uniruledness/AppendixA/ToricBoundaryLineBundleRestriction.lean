@@ -42,12 +42,16 @@ private noncomputable def boundaryZeroChartCover : (rayBoundary K 0).OpenCover w
   f i := ((maximalChartCover K).pullback₁ (rayBoundaryInclusion K 0)).f i.val
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
-    let B := (maximalChartCover K).pullback₁ (rayBoundaryInclusion K 0)
-    refine ⟨?_, fun i => inferInstanceAs (IsOpenImmersion (B.f i.val))⟩
-    intro x
-    let i := B.idx x
-    obtain ⟨y, hy⟩ := B.covers x
-    exact ⟨⟨i, boundaryZeroChart_hasRay K i y⟩, y, hy⟩
+    let B : (rayBoundary K 0).OpenCover := (maximalChartCover K).pullback₁ (rayBoundaryInclusion K 0)
+    refine ⟨?_, ?_⟩
+    · intro x
+      let i := B.idx x
+      obtain ⟨y, hy⟩ := B.covers x
+      exact ⟨⟨i, boundaryZeroChart_hasRay K i y⟩, y, hy⟩
+    · intro i
+      let _ := maximalChartInclusion_isOpenImmersion K i.val
+      change IsOpenImmersion (pullback.fst (rayBoundaryInclusion K 0) (maximalChartInclusion K i.val))
+      infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
 /-- On the reduced ray-zero boundary the line bundle H is trivial. -/
