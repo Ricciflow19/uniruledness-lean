@@ -60,12 +60,17 @@ private noncomputable def cocycleRestrictionDifference (c : ToricUnitCocycle R) 
 noncomputable def cocycleGluedModule (c : ToricUnitCocycle R) : (toricScheme R).Modules :=
   kernel (cocycleRestrictionDifference R c)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem cocycleGluedModule_compatible (c : ToricUnitCocycle R) (ij : MaximalChart × MaximalChart) :
     kernel.ι (cocycleRestrictionDifference R c) ≫ cocycleLeftRestriction R ij =
       kernel.ι (cocycleRestrictionDifference R c) ≫ cocycleRightRestriction R c ij := by
-  have h := congrArg (· ≫ Pi.π (overlapDirectImage R) ij) (kernel.condition (cocycleRestrictionDifference R c))
-  simpa only [Category.assoc, cocycleRestrictionDifference, Pi.lift_π, zero_comp, Preadditive.comp_sub,
-    sub_eq_zero] using h
+  let d := cocycleRestrictionDifference R c
+  have h : d ≫ Pi.π (overlapDirectImage R) ij = cocycleLeftRestriction R ij - cocycleRightRestriction R c ij :=
+    Pi.lift_comp_π _ _
+  have hz : kernel.ι d ≫ (cocycleLeftRestriction R ij - cocycleRightRestriction R c ij) = 0 := by
+    rw [← h, ← Category.assoc, kernel.condition, zero_comp]
+  rw [Preadditive.comp_sub, sub_eq_zero] at hz
+  exact hz
 
 private def CocycleSectionFamily (c : ToricUnitCocycle R) (U : (toricScheme R).Opens) :=
   { x : ∀ i, Γ(chartDirectImage R i, U) //
@@ -85,7 +90,7 @@ private theorem cocycleRestrictionDifference_app (c : ToricUnitCocycle R) (U : (
           (moduleSectionsProductEquiv U (chartDirectImage R) x ij.2)) := by
   have h : cocycleRestrictionDifference R c ≫ Pi.π (overlapDirectImage R) ij =
       cocycleLeftRestriction R ij - cocycleRightRestriction R c ij := by
-    exact Pi.lift_π _ _
+    exact Pi.lift_comp_π _ _
   simp only [moduleSectionsProductEquiv_apply]
   exact congrArg (fun φ : (∏ᶜ (chartDirectImage R)) ⟶ overlapDirectImage R ij => φ.app U x) h
 
@@ -110,7 +115,8 @@ noncomputable def cocycleGluedModule_sectionsEquiv (c : ToricUnitCocycle R) (U :
     rw [moduleSectionsProductEquiv_apply, moduleSectionsProductEquiv_apply, map_zero]
     change (Pi.π (overlapDirectImage R) ij).app U ((cocycleRestrictionDifference R c).app U (e.symm b.val)) = 0
     rw [cocycleRestrictionDifference_app]
-    change _ - _ = (0 : Γ(overlapDirectImage R ij, U))
-    exact sub_eq_zero.mpr (by simpa only [e.apply_symm_apply] using b.property ij)
+    have he : moduleSectionsProductEquiv U (chartDirectImage R) (e.symm b.val) = b.val := e.apply_symm_apply _
+    rw [he]
+    exact sub_eq_zero.mpr (b.property ij)
 
 end Uniruledness.AppendixA
