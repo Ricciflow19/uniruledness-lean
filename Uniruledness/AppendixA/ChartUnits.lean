@@ -171,8 +171,9 @@ theorem chartMonomialUnit_restrict (h : t ⊆ s) (p : ChartUnitData R s) :
 theorem chartMonomialUnit_one :
     chartMonomialUnit R (s := s) ⟨1, 0, by simp⟩ = 1 := by
   apply Units.ext
-  rw [chartMonomialUnit_val, Units.val_one, AddMonoidAlgebra.one_def]
-  rfl
+  rw [chartMonomialUnit_val]
+  change AddMonoidAlgebra.single (0 : characterMonoid s) (1 : R) = (1 : ChartRing R s)
+  exact AddMonoidAlgebra.one_def.symm
 
 @[simp] theorem chartUnitExponent_one [IsDomain R] :
     chartUnitExponent R (1 : (ChartRing R s)ˣ) = 0 := by
