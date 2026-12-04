@@ -191,6 +191,8 @@ is the nonnegative Cartier orthant.
 [`ToricBoundaryLineBundle.lean`](Uniruledness/AppendixA/ToricBoundaryLineBundle.lean)
 realizes the boundary class `H`. A single global section with constant
 Laurent expansion trivializes it on every maximal chart that meets `D₀`.
+[`ToricBoundaryLineBundleRestriction.lean`](Uniruledness/AppendixA/ToricBoundaryLineBundleRestriction.lean)
+pulls back this section and trivializes `H` on the reduced boundary scheme `D₀`.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
