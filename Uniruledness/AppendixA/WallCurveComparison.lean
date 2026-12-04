@@ -25,6 +25,7 @@ noncomputable def wallAffineCover (w : WallIndex) : (wallCurve R w).OpenCover wh
     rw [Scheme.presieve₀_mem_precoverage_iff]
     exact ⟨wallAffineCharts_jointlySurjective R w, wallAffineChart_isOpenImmersion R w⟩
 
+set_option maxHeartbeats 650000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem wallAffineCover_gluing (w v : WallIndex) (i j : Fin 2) :
     pullback.fst (wallAffineChart R w i) (wallAffineChart R w j) ≫ wallAffineChart R v i =
@@ -43,9 +44,20 @@ private theorem wallAffineCover_gluing (w v : WallIndex) (i j : Fin 2) :
   fin_cases i <;> fin_cases j
   · exact hdiag 0
   · exact h01
-  · let e := pullbackSymmetry (wallAffineChart R w 1) (wallAffineChart R w 0)
-    have hn := congrArg (e.hom ≫ ·) h01
-    simpa only [← Category.assoc, pullbackSymmetry_hom_comp_fst, pullbackSymmetry_hom_comp_snd] using hn.symm
+  · let f := wallAffineChart R w 0
+    let g := wallAffineChart R w 1
+    let p := wallAffineChart R v 0
+    let q := wallAffineChart R v 1
+    let e := pullbackSymmetry g f
+    have hfst : e.hom ≫ pullback.fst f g = pullback.snd g f := pullbackSymmetry_hom_comp_fst _ _
+    have hsnd : e.hom ≫ pullback.snd f g = pullback.fst g f := pullbackSymmetry_hom_comp_snd _ _
+    change pullback.fst g f ≫ q = pullback.snd g f ≫ p
+    calc
+      _ = (e.hom ≫ pullback.snd f g) ≫ q := congrArg (· ≫ q) hsnd.symm
+      _ = e.hom ≫ (pullback.snd f g ≫ q) := Category.assoc _ _ _
+      _ = e.hom ≫ (pullback.fst f g ≫ p) := congrArg (e.hom ≫ ·) h01.symm
+      _ = (e.hom ≫ pullback.fst f g) ≫ p := (Category.assoc _ _ _).symm
+      _ = _ := congrArg (· ≫ p) hfst
   · exact hdiag 1
 
 private noncomputable def wallCurveComparison (w v : WallIndex) : wallCurve R w ⟶ wallCurve R v :=
@@ -89,7 +101,8 @@ theorem wallAffineChart_comp_structureMap (w : WallIndex) (i : Fin 2) :
   let b : CommRingCat.of (ChartRing R (chartFacets (wallChart w i))) ⟶ CommRingCat.of (Polynomial R) :=
     CommRingCat.ofHom (wallChartEvaluation R w i).toRingHom
   have hab : a ≫ b = CommRingCat.ofHom (algebraMap R (Polynomial R)) := by
-    ext r
+    apply CommRingCat.hom_ext
+    intro r
     exact (wallChartEvaluation R w i).commutes r
   exact (Spec.map_comp a b).symm.trans (congrArg Spec.map hab)
 
