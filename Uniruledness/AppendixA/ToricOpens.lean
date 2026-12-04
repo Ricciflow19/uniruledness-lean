@@ -119,8 +119,9 @@ theorem torusInclusion_denseRange : DenseRange (torusInclusion R) := by
   have hy : y ∈ closure A := faceMap_denseRange R (Finset.empty_subset (chartFacets i)) y
   have hi : f '' A ⊆ Set.range (torusInclusion R) := by
     rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
-    exact ⟨z, by change torusInclusion R z = (faceMap R _ ≫ maximalChartInclusion R i) z
-                 rw [faceMap_empty_comp]⟩
+    refine ⟨z, ?_⟩
+    change torusInclusion R z = (faceMap R _ ≫ maximalChartInclusion R i) z
+    rw [faceMap_empty_comp]
   exact closure_mono hi ((maximalChartInclusion R i).continuous.image_closure_subset_closure_image ⟨y, hy, rfl⟩)
 
 theorem faceScheme_isIntegral [IsDomain R] (s : Finset (Fin 6)) : IsIntegral (faceScheme R s) := by
@@ -132,7 +133,8 @@ theorem toricScheme_isIrreducible [IsDomain R] : IrreducibleSpace (toricScheme R
   have h := (IrreducibleSpace.isIrreducible_univ (faceScheme R ∅)).image
     (torusInclusion R) (torusInclusion R).continuous.continuousOn
   rw [Set.image_univ] at h
-  apply irreducibleSpace_def.mpr
+  apply (irreducibleSpace_def (toricScheme R)).mpr
+  change IsIrreducible (Set.univ : Set (toricScheme R))
   rw [← denseRange_iff_closure_range.mp (torusInclusion_denseRange R)]
   exact h.closure
 
@@ -142,6 +144,7 @@ theorem toricScheme_isReduced [IsDomain R] : AlgebraicGeometry.IsReduced (toricS
   exact AlgebraicGeometry.IsReduced.of_openCover (maximalChartCover R)
 
 theorem toricScheme_isIntegral [IsDomain R] : IsIntegral (toricScheme R) :=
-  isIntegral_iff_irreducibleSpace_and_isReduced.mpr ⟨toricScheme_isIrreducible R, toricScheme_isReduced R⟩
+  (isIntegral_iff_irreducibleSpace_and_isReduced (toricScheme R)).mpr
+    ⟨toricScheme_isIrreducible R, toricScheme_isReduced R⟩
 
 end Uniruledness.AppendixA

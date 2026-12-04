@@ -127,7 +127,7 @@ theorem exponent_invariantDivisor (c : ToricUnitCocycle R) (i j : MaximalChart) 
 theorem unit_eq_of_scalar_of_exponent {s : Finset (Fin 6)} {z w : (ChartRing R s)ˣ}
     (hs : chartUnitScalar R z = chartUnitScalar R w) (he : chartUnitExponent R z = chartUnitExponent R w) :
     z = w :=
-  (chartUnitEquiv R).symm.injective (ChartUnitData.ext hs he)
+  (chartUnitEquiv R).symm.injective (ChartUnitData.ext R hs he)
 
 /-- The cocycle of any chart-trivialized bundle is the invariant-divisor cocycle
 after rescaling the frames by the scalar components relative to chart zero. -/
