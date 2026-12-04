@@ -67,7 +67,7 @@ theorem overlapCharacter_add (i j : MaximalChart) (m : characterMonoid (chartOve
     have hd : rayPairing a d = -facetSlack (chartVertex i) a := by
       change rayPairing a (separatingCharacter i j) = _
       rw [separatingCharacter_pairing, hsj, zero_sub]
-    rw [map_neg, map_nsmul, hd, nsmul_neg, neg_neg]
+    rw [map_neg, map_nsmul, hd, smul_neg, neg_neg]
     exact nsmul_nonneg hsi _
   refine ⟨⟨_, hp⟩, ⟨_, hq⟩, Subtype.ext ?_⟩
   change (m : Character) + n • d + -(n • d) = m

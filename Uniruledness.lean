@@ -37,3 +37,4 @@ import Uniruledness.AppendixA.StructureSheafUnits
 import Uniruledness.AppendixA.RestrictionUnits
 import Uniruledness.AppendixA.ChartFrames
 import Uniruledness.AppendixA.OverlapGeneration
+import Uniruledness.AppendixA.ToricSeparated

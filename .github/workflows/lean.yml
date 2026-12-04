@@ -190,4 +190,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.chartFrameTransition_mul
           #print axioms Uniruledness.AppendixA.overlapCharacter_add
           #print axioms Uniruledness.AppendixA.overlapTensorMap_surjective
+          #print axioms Uniruledness.AppendixA.overlapToChartProduct_isClosedImmersion
+          #print axioms Uniruledness.AppendixA.toricStructureMap_separated
           LEAN

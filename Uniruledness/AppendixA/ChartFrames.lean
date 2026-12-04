@@ -48,7 +48,10 @@ theorem chartFrameTransition_mul {M : (toricScheme R).Modules} (frames : Maximal
     (hj : s.val ⊆ chartFacets j) (hk : s.val ⊆ chartFacets k) :
     chartFrameTransition R frames i j s hi hj * chartFrameTransition R frames j k s hj hk =
       chartFrameTransition R frames i k s hi hk := by
-  simp only [chartFrameTransition, specStructureModuleIsoUnit, ← map_mul, structureModuleIsoUnit_changeFrame]
+  simp only [chartFrameTransition, specStructureModuleIsoUnit, ← map_mul]
+  exact congrArg (Units.map (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R s.val))).hom.hom.toMonoidHom)
+    (structureModuleIsoUnit_changeFrame (restrictChartFrame R frames i s hi)
+      (restrictChartFrame R frames j s hj) (restrictChartFrame R frames k s hk))
 
 /-- The unit on the full intersection of two maximal charts. -/
 noncomputable def overlapFrameUnit {M : (toricScheme R).Modules} (frames : MaximalChartFrames R M)
