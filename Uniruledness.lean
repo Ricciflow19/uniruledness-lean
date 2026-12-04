@@ -46,3 +46,7 @@ import Uniruledness.AppendixA.AffineRankOne
 import Uniruledness.AppendixA.AffineSheafLocalization
 import Uniruledness.AppendixA.ToricFrameIsomorphisms
 import Uniruledness.AppendixA.ToricLineBundles
+import Uniruledness.AppendixA.ModuleCoverSections
+import Uniruledness.AppendixA.ModuleSectionRestriction
+import Uniruledness.AppendixA.FrameSectionCoordinates
+import Uniruledness.AppendixA.ToricGeometricSections

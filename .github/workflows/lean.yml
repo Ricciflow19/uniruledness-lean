@@ -206,4 +206,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle_coordinates_of_iso
           #print axioms Uniruledness.AppendixA.maximalChartFramesOfLocalFrames
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_of_iso
+          #print axioms Uniruledness.AppendixA.globalSectionsEquivCover
+          #print axioms Uniruledness.AppendixA.restrictSection_factorization
+          #print axioms Uniruledness.AppendixA.globalSectionToCocycleSection
+          #print axioms Uniruledness.AppendixA.globalSection_eq_of_maximalChartCoordinates
+          #print axioms Uniruledness.AppendixA.lineBundleCoordinates_threeL_globalSection_eq_zero
           LEAN

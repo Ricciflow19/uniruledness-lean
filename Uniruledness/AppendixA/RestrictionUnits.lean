@@ -20,7 +20,7 @@ noncomputable def structureModuleIsoRestrict
   (Scheme.Modules.restrictUnitIso f).symm ≪≫
     (Scheme.Modules.restrictFunctor f).mapIso e ≪≫ Scheme.Modules.restrictUnitIso f
 
-private theorem map_appIso_top :
+theorem restrictTop_appIso_eq_appTop :
     Y.presheaf.map (homOfLE (le_top : f ''ᵁ (⊤ : X.Opens) ≤ ⊤)).op ≫
       (f.appIso ⊤).hom = f.appTop := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
@@ -36,7 +36,7 @@ set_option backward.isDefEq.respectTransparency false in
     ((f.appIso ⊤).inv (1 : Γ(X, ⊤)))) = f.appTop (structureModuleHomScalar Y e.hom)
   rw [map_one, structureModuleHom_one]
   exact congrArg (fun h : Γ(Y, ⊤) ⟶ Γ(X, ⊤) => h (structureModuleHomScalar Y e.hom))
-    (map_appIso_top f)
+    (restrictTop_appIso_eq_appTop f)
 
 theorem structureModuleIsoUnit_changeFrame {M : X.Modules}
     (e₁ e₂ e₃ : M ≅ structureModule X) :
