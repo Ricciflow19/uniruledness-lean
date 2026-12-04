@@ -22,7 +22,8 @@ private theorem conjugateEquiv_eq_of_unit {C D : Type*} [Category C] [Category D
   funext d
   have recover (τ : R₁ ⟶ R₂) :
       (adj₁.unit.app (R₁.obj d) ≫ τ.app (L₁.obj (R₁.obj d))) ≫ R₂.map (adj₁.counit.app d) = τ.app d := by
-    rw [Category.assoc, ← τ.naturality, ← Category.assoc, adj₁.right_triangle_components, Category.id_comp]
+    rw [Category.assoc, ← τ.naturality, ← Category.assoc, adj₁.right_triangle_components]
+    exact Category.id_comp (τ.app d)
   exact (recover _).symm.trans
     ((congrArg (· ≫ R₂.map (adj₁.counit.app d))
       ((unit_conjugateEquiv adj₁ adj₂ α (R₁.obj d)).trans (h (R₁.obj d)).symm)).trans (recover β))
