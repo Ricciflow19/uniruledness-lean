@@ -73,7 +73,9 @@ theorem restrictFunctorIsoPullback_structureModule {X Y : Scheme.{u}} (f : X ⟶
   apply (adj.homEquiv A B).injective
   rw [adj.homEquiv_naturality_right, Adjunction.homEquiv_leftAdjointUniq_hom_app]
   have hh : adj'.unit.app A ≫ P.map (pullbackStructureModuleIso f).hom = pushforwardUnitMap f := by
-    rw [← adj'.homEquiv_unit, pullbackStructureModuleIso_hom, Equiv.apply_symm_apply]
+    calc
+      _ = adj'.homEquiv A B (pullbackStructureModuleIso f).hom := adj'.homEquiv_unit.symm
+      _ = _ := (adj'.homEquiv A B).apply_symm_apply (pushforwardUnitMap f)
   rw [hh, ← hR, Equiv.apply_symm_apply]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -94,14 +96,33 @@ theorem pullbackFrame_congr {X Y : Scheme.{u}} (f g : X ⟶ Y) (h : f = g)
     {M : Y.Modules} (e : M ≅ structureModule Y) :
     (Scheme.Modules.pullbackCongr h).app M ≪≫ pullbackFrame g e = pullbackFrame f e := by
   subst g
-  simp [Scheme.Modules.pullbackCongr]
+  change Iso.refl ((Scheme.Modules.pullback f).obj M) ≪≫ pullbackFrame f e = pullbackFrame f e
+  rw [Iso.refl_trans]
 
 /-- Comparing pullback along one map with pullback through a factorization. -/
 theorem pullbackFrame_onFactorization {X Y Z : Scheme.{u}} (f : X ⟶ Y)
     (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k) {M : Z.Modules} (e : M ≅ structureModule Z) :
     (Scheme.Modules.pullbackCongr h.symm).app M ≪≫ (Scheme.Modules.pullbackComp f g).symm.app M ≪≫
       pullbackFrame f (pullbackFrame g e) = pullbackFrame k e := by
-  rw [← pullbackFrame_comp, ← Iso.trans_assoc, Iso.symm_self_id, Iso.refl_trans]
+  rw [← pullbackFrame_comp]
+  let γ := (Scheme.Modules.pullbackCongr h.symm).app M
+  let ε := (Scheme.Modules.pullbackComp f g).app M
+  change γ ≪≫ ε.symm ≪≫ ε ≪≫ pullbackFrame (f ≫ g) e = pullbackFrame k e
+  rw [Iso.symm_self_id_assoc]
   exact pullbackFrame_congr k (f ≫ g) h.symm e
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The change-of-frame unit pulls back by the map on global rings. -/
+theorem pullbackFrame_change_unit {X Y : Scheme.{u}} (f : X ⟶ Y) {M : Y.Modules}
+    (e d : M ≅ structureModule Y) :
+    structureModuleIsoUnit X ((pullbackFrame f e).symm ≪≫ pullbackFrame f d) =
+      Units.map f.appTop.hom.toMonoidHom (structureModuleIsoUnit Y (e.symm ≪≫ d)) := by
+  let a := structureModuleIsoUnit Y (e.symm ≪≫ d)
+  have ha : structureModuleIsoOfUnit Y a = e.symm ≪≫ d :=
+    (structureModuleUnitsEquiv Y).apply_symm_apply _
+  change structureModuleIsoUnit X ((pullbackFrame f e).symm ≪≫ pullbackFrame f d) =
+    Units.map f.appTop.hom.toMonoidHom a
+  rw [pullbackFrame_change, ← ha, pullbackStructureModuleIsoOfUnit]
+  exact (structureModuleUnitsEquiv X).symm_apply_apply _
 
 end Uniruledness.AppendixA
