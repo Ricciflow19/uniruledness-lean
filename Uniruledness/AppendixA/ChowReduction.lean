@@ -83,8 +83,7 @@ theorem chowMultiplication_monomial {A : Type*} [CommRing A] {p q h : A}
   change q * (p * p * h) = 0 at hq
   change h * (p * p * h) = 0 at hh
   fin_cases g <;> fin_cases j <;>
-    simp [chowMultiplication, chowMonomial, coordinateVector, Fin.sum_univ_succ, Pi.zero_apply,
-      zsmul_eq_mul] <;>
+    simp [chowMultiplication, chowMonomial, coordinateVector, zsmul_eq_mul] <;>
     first
     | exact hp
     | exact hq
@@ -112,7 +111,7 @@ noncomputable def chowCombination : (Fin 8 → ℤ) →+ FanChowRing where
 @[simp] theorem chowCombination_coordinateVector (j : Fin 8) (n : ℤ) :
     chowCombination (coordinateVector j n) = n • chowBasisElement j := by
   classical
-  simp [chowCombination, coordinateVector, ite_smul]
+  simp [chowCombination, coordinateVector]
 
 theorem chowGenerator_mul_basisElement (g : Fin 3) (j : Fin 8) :
     chowGenerator g * chowBasisElement j =
@@ -143,7 +142,10 @@ theorem chowCombination_surjective : Function.Surjective chowCombination := by
     refine ⟨d, ?_⟩
     rw [map_mul, ← hc, mul_comm]
     change chowCombination d = chowGenerator g * (∑ j, c j • chowBasisElement j)
-    simp only [d, map_sum, map_zsmul, Finset.mul_sum, mul_zsmul,
-      chowGenerator_mul_basisElement]
+    simp only [d, map_sum, map_zsmul, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [← chowGenerator_mul_basisElement, zsmul_eq_mul, zsmul_eq_mul]
+    ring
 
 end Uniruledness.AppendixA

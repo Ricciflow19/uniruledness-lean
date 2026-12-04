@@ -10,7 +10,7 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-private noncomputable def characterUnit {s : Finset (Fin 6)} (m : Character)
+noncomputable def characterUnit {s : Finset (Fin 6)} (m : Character)
     (hm : ∀ b ∈ s, rayPairing b m = 0) : (ChartRing R s)ˣ := by
   let p : characterMonoid s := ⟨m, fun b hb => le_of_eq (hm b hb).symm⟩
   let q : characterMonoid s := ⟨-m, fun b hb => by rw [map_neg, hm b hb, neg_zero]⟩
@@ -20,7 +20,7 @@ private noncomputable def characterUnit {s : Finset (Fin 6)} (m : Character)
   have hxy : x * y = 1 := by simp [x, y, hpq, AddMonoidAlgebra.one_def]
   exact ⟨x, y, hxy, by simpa [mul_comm] using hxy⟩
 
-private theorem characterUnit_val {s : Finset (Fin 6)} (m : Character)
+theorem characterUnit_val {s : Finset (Fin 6)} (m : Character)
     (hm : ∀ b ∈ s, rayPairing b m = 0) :
     (characterUnit R m hm : ChartRing R s) =
       AddMonoidAlgebra.single (⟨m, fun b hb => le_of_eq (hm b hb).symm⟩ : characterMonoid s) 1 := rfl

@@ -18,3 +18,5 @@ import Uniruledness.AppendixA.FixedIntersections
 import Uniruledness.AppendixA.GeometricCubic
 import Uniruledness.AppendixA.ChowPresentation
 import Uniruledness.AppendixA.ChowReduction
+import Uniruledness.AppendixA.ChowBasis
+import Uniruledness.AppendixA.CartierTransitions
