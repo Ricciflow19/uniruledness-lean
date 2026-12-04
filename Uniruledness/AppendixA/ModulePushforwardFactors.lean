@@ -12,7 +12,7 @@ map is an open immersion containing the relevant inverse image.
 
 namespace Uniruledness.AppendixA
 
-open AlgebraicGeometry CategoryTheory Opposite
+open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
 
 universe u
 variable {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
