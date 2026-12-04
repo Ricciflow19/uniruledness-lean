@@ -150,8 +150,8 @@ theorem pushforwardUnitFactor_restrict_counit {X Y Z : Scheme.{u}} (f : X ⟶ Y)
   rw [pushforwardUnitFactor_app, restrictionFactorization_hom_app]
   have hp : p.app U' (M.presheaf.map j x) =
       Y.presheaf.map ((Opens.map g.base).op.map j) (p.app U x) :=
-    (congrArg (fun a : Γ(M, U) ⟶ Γ((Scheme.Modules.pushforward g).obj (structureModule Y), U') => a x)
-      (((Scheme.Modules.toPresheaf Z).map p).naturality j)).symm
+    congrArg (fun a : Γ(M, U) ⟶ Γ((Scheme.Modules.pushforward g).obj (structureModule Y), U') => a x)
+      (((Scheme.Modules.toPresheaf Z).map p).naturality j)
   change X.presheaf.map jX (f.appLE (g ⁻¹ᵁ U) (k ⁻¹ᵁ U) e (p.app U x)) =
     (f.appIso V).hom (Y.presheaf.map jY (p.app U' (M.presheaf.map j x)))
   rw [hp]
