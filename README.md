@@ -174,6 +174,11 @@ Consequently the glued module has a frame on each maximal chart.
 Restricting these frames to common faces recovers the prescribed
 transition cocycle.
 
+[`ToricDescendedLineBundles.lean`](Uniruledness/AppendixA/ToricDescendedLineBundles.lean)
+proves that these modules are quasi-coherent and locally free of rank one.
+Over a field, every integral Cartier coordinate triple is realized.
+The descended line bundle of class `3L` has only the zero global section.
+
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
 sum of characters from the two charts. The overlap tensor map is therefore
