@@ -90,18 +90,18 @@ theorem fanChowRelations_iff_polynomials {A : Type*} [CommRing A] (p q h : A) :
   · intro hr
     exact ⟨hr 0, hr 1, hr 2, hr 3, hr 4⟩
 
-def fanChowIdeal : Ideal ChowPolynomial :=
+noncomputable def fanChowIdeal : Ideal ChowPolynomial :=
   Ideal.span (Set.range (fanChowPolynomial (X 0) (X 1) (X 2)))
 
 /-- The integral Stanley–Reisner presentation after eliminating the linear relations. -/
 abbrev FanChowRing := ChowPolynomial ⧸ fanChowIdeal
 
-def chowGenerator (i : Fin 3) : FanChowRing := Ideal.Quotient.mk fanChowIdeal (X i)
+noncomputable def chowGenerator (i : Fin 3) : FanChowRing := Ideal.Quotient.mk fanChowIdeal (X i)
 
 theorem map_fanChowPolynomial {A B : Type*} [CommRing A] [CommRing B]
     (f : A →+* B) (p q h : A) (i : Fin 5) :
     f (fanChowPolynomial p q h i) = fanChowPolynomial (f p) (f q) (f h) i := by
-  fin_cases i <;> simp [fanChowPolynomial]
+  fin_cases i <;> simp [fanChowPolynomial, map_ofNat]
 
 theorem chowGenerator_relations :
     FanChowRelations (chowGenerator 0) (chowGenerator 1) (chowGenerator 2) := by
@@ -117,14 +117,15 @@ noncomputable def fanChowLift {A : Type*} [CommRing A] (p q h : A)
     have hk : fanChowIdeal ≤ RingHom.ker (eval₂Hom (Int.castRingHom A) ![p, q, h]) := by
       apply Ideal.span_le.mpr
       rintro _ ⟨i, rfl⟩
-      rw [RingHom.mem_ker, map_fanChowPolynomial]
-      simpa using (fanChowRelations_iff_polynomials p q h).mp r i
+      change eval₂Hom (Int.castRingHom A) ![p, q, h] (fanChowPolynomial (X 0) (X 1) (X 2) i) = 0
+      rw [map_fanChowPolynomial, eval₂Hom_X', eval₂Hom_X', eval₂Hom_X']
+      exact (fanChowRelations_iff_polynomials p q h).mp r i
     exact fun _ hf => hk hf)
 
 @[simp] theorem fanChowLift_generator {A : Type*} [CommRing A] (p q h : A)
     (r : FanChowRelations p q h) (i : Fin 3) :
     fanChowLift p q h r (chowGenerator i) = ![p, q, h] i := by
-  simp [fanChowLift, chowGenerator]
+  exact eval₂Hom_X' (Int.castRingHom A) ![p, q, h] i
 
 theorem fanChowHom_ext {A : Type*} [CommRing A] {f g : FanChowRing →+* A}
     (h : ∀ i, f (chowGenerator i) = g (chowGenerator i)) : f = g := by
@@ -135,7 +136,8 @@ theorem fanChowHom_ext {A : Type*} [CommRing A] {f g : FanChowRing →+* A}
       rw [hn]
       simp
     · exact h
-  ext x
+  apply RingHom.ext
+  intro x
   obtain ⟨p, rfl⟩ := (Ideal.Quotient.mk_surjective (I := fanChowIdeal)) x
   exact DFunLike.congr_fun hc p
 

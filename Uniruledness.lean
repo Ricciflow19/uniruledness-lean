@@ -17,3 +17,4 @@ import Uniruledness.AppendixA.BoundaryIntersections
 import Uniruledness.AppendixA.FixedIntersections
 import Uniruledness.AppendixA.GeometricCubic
 import Uniruledness.AppendixA.ChowPresentation
+import Uniruledness.AppendixA.ChowReduction
