@@ -257,6 +257,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallLaurentPullbackIso
           #print axioms Uniruledness.AppendixA.wallCurveIso
           #print axioms Uniruledness.AppendixA.wallCurveIso_comp_structureMap
+          #print axioms Uniruledness.AppendixA.pullbackStructureModuleMultiply
+          #print axioms Uniruledness.AppendixA.pullbackStructureModuleIsoOfUnit
+          #print axioms Uniruledness.AppendixA.pullbackStructureModuleIso_comp
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN
