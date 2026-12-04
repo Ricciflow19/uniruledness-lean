@@ -33,7 +33,8 @@ private theorem module_trivial_of_unit_chart_coordinates {M : (toricScheme R).Mo
         maximalChartSectionCoordinate R frames x i := by
       change (Scheme.ΓSpecIso A).hom ((frames i).hom.app ⊤
         (φ.app (f ''ᵁ ⊤) ((f.appIso ⊤).inv (1 : Γ(Spec A, ⊤))))) = _
-      rw [map_one, globalSectionHom_app_one] <;> rfl
+      rw [map_one, globalSectionHom_app_one]
+      rfl
     obtain ⟨v, hv⟩ := hx i
     let w := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom v
     have hw : structureModuleHomScalar (Spec A) ψ = (w : Γ(Spec A, ⊤)) := by
@@ -129,7 +130,8 @@ private theorem trivialChartFrames_coordinates_zero [IsDomain R] :
     apply Units.ext
     change (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R (chartOverlap i j)))).hom
       (structureModuleHomScalar _ (e.inv ≫ e.hom)) = 1
-    rw [e.inv_hom_id, structureModuleHomScalar_id, map_one]
+    rw [e.inv_hom_id]
+    exact (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R (chartOverlap i j)))).hom.hom.map_one
   change chartUnitExponent R (c.unit i j) = (divisorUnitCocycle R (0 : InvariantDivisor)).exponent i j
   rw [hu, chartUnitExponent_one, ToricUnitCocycle.exponent_divisor]
   simp [divisorLocalCharacter, fromChartCoordinates]
