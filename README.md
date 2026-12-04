@@ -177,7 +177,8 @@ is isomorphic to the module glued from its transitions.
 
 [`ToricDescendedLineBundles.lean`](Uniruledness/AppendixA/ToricDescendedLineBundles.lean)
 proves that these modules are quasi-coherent and locally free of rank one.
-Over a field, every integral Cartier coordinate triple is realized.
+Over a field, the Cartier coordinates give a bijection between
+geometric line-bundle isomorphism classes and integral triples.
 The descended line bundle of class `3L` has only the zero global section.
 
 [`ToricGeometricCones.lean`](Uniruledness/AppendixA/ToricGeometricCones.lean)
@@ -218,8 +219,8 @@ common dashboard and centrally scheduled runs.
 
 ## Later milestones
 
-1. Compare Cartier classes on the affine cover with the full Picard group.
-   Identify the full geometric divisor and curve cones and compare the integral
+1. Compare the tensor product of geometric line bundles with addition of
+   Cartier coordinates. Identify the full geometric curve cone and compare the integral
    fan quotient with algebraic cycles modulo rational equivalence.
    Use those identifications to prove admissibility.
 2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.

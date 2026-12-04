@@ -63,4 +63,32 @@ theorem specStructureModuleIsoUnit_restrict {R S : CommRingCat.{u}} (g : R ⟶ S
   exact congrArg (fun h : Γ(Spec R, ⊤) ⟶ S => h (structureModuleHomScalar (Spec R) e.hom))
     (Scheme.ΓSpecIso_naturality g)
 
+/-- Multiplication by a unit of the affine ring, viewed as a module automorphism. -/
+noncomputable def specStructureModuleIsoOfUnit {A : CommRingCat.{u}} (a : Aˣ) :
+    structureModule (Spec A) ≅ structureModule (Spec A) :=
+  structureModuleIsoOfUnit (Spec A) (Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom a)
+
+@[simp] theorem specStructureModuleIsoUnit_ofUnit {A : CommRingCat.{u}} (a : Aˣ) :
+    specStructureModuleIsoUnit (specStructureModuleIsoOfUnit a) = a := by
+  apply Units.ext
+  change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A)
+    (structureModuleMultiply (Spec A) ((Scheme.ΓSpecIso A).inv (a : A)))) = (a : A)
+  rw [structureModuleHomScalar_multiply]
+  exact (Scheme.ΓSpecIso A).inv_hom_id_apply (a : A)
+
+theorem specStructureModuleIsoUnit_trans {A : CommRingCat.{u}}
+    (e d : structureModule (Spec A) ≅ structureModule (Spec A)) :
+    specStructureModuleIsoUnit (e ≪≫ d) = specStructureModuleIsoUnit e * specStructureModuleIsoUnit d := by
+  apply Units.ext
+  change (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A) (e.hom ≫ d.hom)) =
+    (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A) e.hom) *
+      (Scheme.ΓSpecIso A).hom (structureModuleHomScalar (Spec A) d.hom)
+  rw [structureModuleHomScalar_comp, map_mul]
+
+@[simp] theorem specStructureModuleIsoUnit_symm {A : CommRingCat.{u}}
+    (e : structureModule (Spec A) ≅ structureModule (Spec A)) :
+    specStructureModuleIsoUnit e.symm = (specStructureModuleIsoUnit e)⁻¹ := by
+  apply Units.ext
+  rfl
+
 end Uniruledness.AppendixA

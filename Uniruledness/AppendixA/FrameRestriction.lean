@@ -59,4 +59,11 @@ theorem restrictFrame_comp {M : Z.Modules} (e : M ≅ structureModule Z) :
   exact congrArg ((Scheme.Modules.restrictFunctor (f ≫ g)).map e.hom ≫ ·)
     (congrArg Iso.hom (restrictStructureUnit_comp f g))
 
+set_option backward.isDefEq.respectTransparency false in
+theorem restrictFrame_postcomp {M : Y.Modules}
+    (e : M ≅ structureModule Y) (d : structureModule Y ≅ structureModule Y) :
+    restrictFrame f (e ≪≫ d) = restrictFrame f e ≪≫ structureModuleIsoRestrict f d := by
+  apply Iso.ext
+  simp [restrictFrame, structureModuleIsoRestrict, Functor.mapIso, Category.assoc]
+
 end Uniruledness.AppendixA
