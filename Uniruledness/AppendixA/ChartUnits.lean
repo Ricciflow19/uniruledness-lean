@@ -28,25 +28,25 @@ theorem support_card_mul_le_one_of_mul_eq_one {f g : AddMonoidAlgebra R M} (h : 
       rw [AddMonoidAlgebra.coeff_mul_add_of_uniqueAdd hu]
       exact mul_ne_zero (Finsupp.mem_support_iff.mp ha) (Finsupp.mem_support_iff.mp hb)
     have hm := Finsupp.mem_support_iff.mpr hn
-    rw [h, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single, Finsupp.support_single_ne_zero one_ne_zero,
-      Finset.mem_singleton] at hm
-    exact hm
+    simpa [h, AddMonoidAlgebra.one_def, AddMonoidAlgebra.coeff_single] using hm
   obtain ⟨ha, hb⟩ := Finset.mem_product.mp hq
   have he := hpu ha hb ((exponent_zero q hq hqu).trans (exponent_zero p hp hpu).symm)
   exact hne (Prod.ext he.1 he.2).symm
 
 theorem support_card_eq_one_of_mul_eq_one {f g : AddMonoidAlgebra R M} (h : f * g = 1) :
     f.coeff.support.card = 1 := by
-  have hf : f ≠ 0 := by rintro rfl; simpa using h
-  have hg : g ≠ 0 := by rintro rfl; simpa using h
+  have hf : f ≠ 0 := by rintro rfl; simp at h
+  have hg : g ≠ 0 := by rintro rfl; simp at h
   have hf' : 0 < f.coeff.support.card := Finset.card_pos.mpr
     (Finsupp.support_nonempty_iff.mpr (fun he => hf (AddMonoidAlgebra.coeff_injective he)))
   have hg' : 0 < g.coeff.support.card := Finset.card_pos.mpr
     (Finsupp.support_nonempty_iff.mpr (fun he => hg (AddMonoidAlgebra.coeff_injective he)))
   apply le_antisymm _ (Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt hf'))
-  exact (by simpa only [Nat.mul_one] using Nat.mul_le_mul_left f.coeff.support.card hg').trans
-    (support_card_mul_le_one_of_mul_eq_one h)
+  have hc : f.coeff.support.card ≤ f.coeff.support.card * g.coeff.support.card := by
+    simpa only [Nat.mul_one] using Nat.mul_le_mul_left f.coeff.support.card hg'
+  exact hc.trans (support_card_mul_le_one_of_mul_eq_one h)
 
+omit [IsDomain R] [AddCommMonoid M] [TwoUniqueSums M] in
 theorem eq_single_of_support_card_eq_one {f : AddMonoidAlgebra R M} (h : f.coeff.support.card = 1) :
     ∃ m : M, f = AddMonoidAlgebra.single m (f.coeff m) := by
   classical
@@ -57,15 +57,14 @@ theorem eq_single_of_support_card_eq_one {f : AddMonoidAlgebra R M} (h : f.coeff
   · subst n
     simp
   · have hn : n ∉ f.coeff.support := by simp [hm, he]
-    simp [Finsupp.notMem_support_iff.mp hn, Finsupp.single_apply, he, Ne.symm he]
+    simp [Finsupp.notMem_support_iff.mp hn, he]
 
 theorem monoidAlgebra_unit_monomial (u : (AddMonoidAlgebra R M)ˣ) :
     ∃ (m n : M) (c : Rˣ), m + n = 0 ∧ (u : AddMonoidAlgebra R M) = AddMonoidAlgebra.single m (c : R) := by
   have h : (u : AddMonoidAlgebra R M) * (↑u⁻¹ : AddMonoidAlgebra R M) = 1 := u.val_inv
   obtain ⟨m, hm⟩ := eq_single_of_support_card_eq_one (support_card_eq_one_of_mul_eq_one h)
-  obtain ⟨n, hn⟩ := eq_single_of_support_card_eq_one (support_card_eq_one_of_mul_eq_one (by
-    rw [mul_comm]
-    exact h))
+  have h' : (↑u⁻¹ : AddMonoidAlgebra R M) * (u : AddMonoidAlgebra R M) = 1 := u.inv_val
+  obtain ⟨n, hn⟩ := eq_single_of_support_card_eq_one (support_card_eq_one_of_mul_eq_one h')
   have hmul := h
   rw [hm, hn, AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.one_def] at hmul
   have he := (AddMonoidAlgebra.single_inj.mp hmul).resolve_right (fun hz => one_ne_zero hz.2)
@@ -78,10 +77,9 @@ universe u
 variable (R : Type u) [CommRing R] {s t : Finset (Fin 6)}
 
 instance (s : Finset (Fin 6)) : TwoUniqueSums (characterMonoid s) :=
-  TwoUniqueSums.of_injective_addHom (characterMonoid s).subtype Subtype.val_injective inferInstance
+  TwoUniqueSums.of_injective_addHom (characterMonoid s).subtype.toAddHom Subtype.val_injective inferInstance
 
-instance [IsDomain R] (s : Finset (Fin 6)) : IsDomain (ChartRing R s) := inferInstanceAs
-  (IsDomain (AddMonoidAlgebra R (characterMonoid s)))
+theorem chartRing_isDomain [IsDomain R] (s : Finset (Fin 6)) : IsDomain (ChartRing R s) := inferInstance
 
 /-- Exponent and scalar of a unit of the face ring. -/
 structure ChartUnitData (s : Finset (Fin 6)) where
@@ -169,5 +167,54 @@ theorem chartMonomialUnit_restrict (h : t ⊆ s) (p : ChartUnitData R s) :
   change restrictChartRing R h (chartMonomialUnit R p : ChartRing R s) = _
   rw [chartMonomialUnit_val, restrictChartRing_single, chartMonomialUnit_val]
   rfl
+
+theorem chartMonomialUnit_one :
+    chartMonomialUnit R (s := s) ⟨1, 0, by simp⟩ = 1 := by
+  apply Units.ext
+  rw [chartMonomialUnit_val, Units.val_one, AddMonoidAlgebra.one_def]
+  rfl
+
+@[simp] theorem chartUnitExponent_one [IsDomain R] :
+    chartUnitExponent R (1 : (ChartRing R s)ˣ) = 0 := by
+  rw [← chartMonomialUnit_one R, chartUnitExponent_monomial]
+
+@[simp] theorem chartUnitScalar_one [IsDomain R] :
+    chartUnitScalar R (1 : (ChartRing R s)ˣ) = 1 := by
+  rw [← chartMonomialUnit_one R, chartUnitScalar_monomial]
+
+@[simp] theorem chartUnitExponent_mul [IsDomain R] (z w : (ChartRing R s)ˣ) :
+    chartUnitExponent R (z * w) = chartUnitExponent R z + chartUnitExponent R w := by
+  conv_lhs => rw [← chartMonomialUnit_reconstruct R z, ← chartMonomialUnit_reconstruct R w]
+  rw [chartMonomialUnit_mul, chartUnitExponent_monomial]
+
+@[simp] theorem chartUnitScalar_mul [IsDomain R] (z w : (ChartRing R s)ˣ) :
+    chartUnitScalar R (z * w) = chartUnitScalar R z * chartUnitScalar R w := by
+  conv_lhs => rw [← chartMonomialUnit_reconstruct R z, ← chartMonomialUnit_reconstruct R w]
+  rw [chartMonomialUnit_mul, chartUnitScalar_monomial]
+
+@[simp] theorem chartUnitExponent_restrict [IsDomain R] (h : t ⊆ s) (z : (ChartRing R s)ˣ) :
+    chartUnitExponent R (Units.map (restrictChartRing R h).toMonoidHom z) = chartUnitExponent R z := by
+  conv_lhs => rw [← chartMonomialUnit_reconstruct R z]
+  rw [chartMonomialUnit_restrict, chartUnitExponent_monomial]
+
+@[simp] theorem chartUnitScalar_restrict [IsDomain R] (h : t ⊆ s) (z : (ChartRing R s)ˣ) :
+    chartUnitScalar R (Units.map (restrictChartRing R h).toMonoidHom z) = chartUnitScalar R z := by
+  conv_lhs => rw [← chartMonomialUnit_reconstruct R z]
+  rw [chartMonomialUnit_restrict, chartUnitScalar_monomial]
+
+theorem chartMonomialUnit_scalar_one (p : Character) (hp : ∀ a ∈ s, rayPairing a p = 0) :
+    chartMonomialUnit R ⟨1, p, hp⟩ = characterUnit R p hp := by
+  unfold chartMonomialUnit
+  rw [map_one, one_mul]
+
+@[simp] theorem chartUnitExponent_characterUnit [IsDomain R] (p : Character)
+    (hp : ∀ a ∈ s, rayPairing a p = 0) :
+    chartUnitExponent R (characterUnit R p hp) = p := by
+  rw [← chartMonomialUnit_scalar_one R, chartUnitExponent_monomial]
+
+@[simp] theorem chartUnitScalar_characterUnit [IsDomain R] (p : Character)
+    (hp : ∀ a ∈ s, rayPairing a p = 0) :
+    chartUnitScalar R (characterUnit R p hp) = 1 := by
+  rw [← chartMonomialUnit_scalar_one R, chartUnitScalar_monomial]
 
 end Uniruledness.AppendixA
