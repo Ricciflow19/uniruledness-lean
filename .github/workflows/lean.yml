@@ -197,4 +197,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
           #print axioms Uniruledness.AppendixA.chartFrameTransition_restrict
           #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle
+          #print axioms Uniruledness.AppendixA.maximalChartFramesCocycle_coordinates_eq
           LEAN

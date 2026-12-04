@@ -41,3 +41,4 @@ import Uniruledness.AppendixA.ToricSeparated
 import Uniruledness.AppendixA.FrameRestriction
 import Uniruledness.AppendixA.FrameFactorizations
 import Uniruledness.AppendixA.ToricFrameCocycle
+import Uniruledness.AppendixA.ToricFrameClasses

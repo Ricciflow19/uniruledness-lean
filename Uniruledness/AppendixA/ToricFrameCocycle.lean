@@ -52,6 +52,7 @@ private theorem restrictChartFrame_comp {M : (toricScheme R).Modules} (frames : 
     (toricFaceInclusion R t) (toricFaceInclusion R s) e₁ e₂ e₃ e₄, Iso.trans_assoc,
     restrictFrame_onFactorization]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem chartFrameTransition_restrict {M : (toricScheme R).Modules} (frames : MaximalChartFrames R M)
     (i j : MaximalChart) (s t : FanFace) (hst : s.val ⊆ t.val)
     (hi : t.val ⊆ chartFacets i) (hj : t.val ⊆ chartFacets j) :
@@ -71,10 +72,10 @@ theorem chartFrameTransition_restrict {M : (toricScheme R).Modules} (frames : Ma
     apply Iso.ext
     simp [Category.assoc]
   unfold chartFrameTransition
-  rw [← hi', ← hj', hc]
-  change specStructureModuleIsoUnit ((restrictFrame f (restrictChartFrame R frames i t hi)).symm ≪≫
-    restrictFrame f (restrictChartFrame R frames j t hj)) = _
-  rw [restrictFrame_change]
+  rw [← hi', ← hj']
+  refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val))) hc).trans ?_
+  refine (congrArg (specStructureModuleIsoUnit (R := CommRingCat.of (ChartRing R s.val)))
+    (restrictFrame_change f (restrictChartFrame R frames i t hi) (restrictChartFrame R frames j t hj))).trans ?_
   exact specStructureModuleIsoUnit_restrict (CommRingCat.ofHom (restrictChartRing R hst).toRingHom) _
 
 /-- Extract the transition cocycle from a module with chosen maximal-chart frames. -/
