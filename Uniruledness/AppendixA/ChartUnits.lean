@@ -87,6 +87,16 @@ structure ChartUnitData (s : Finset (Fin 6)) where
   exponent : Character
   vanishes : ∀ a ∈ s, rayPairing a exponent = 0
 
+theorem ChartUnitData.ext {p q : ChartUnitData R s} (hs : p.scalar = q.scalar)
+    (he : p.exponent = q.exponent) : p = q := by
+  rcases p with ⟨a, m, hm⟩
+  rcases q with ⟨b, n, hn⟩
+  change a = b at hs
+  change m = n at he
+  subst b
+  subst n
+  rfl
+
 /-- The unit built from a coefficient and a zero-weight character. -/
 noncomputable def chartMonomialUnit (p : ChartUnitData R s) : (ChartRing R s)ˣ :=
   Units.map (AddMonoidAlgebra.singleZeroRingHom : R →+* ChartRing R s).toMonoidHom p.scalar *

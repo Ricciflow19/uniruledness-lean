@@ -1,4 +1,3 @@
-import Mathlib.Tactic.Group
 import Uniruledness.AppendixA.ChartUnits
 import Uniruledness.AppendixA.EffectiveDivisors
 
@@ -68,9 +67,8 @@ theorem exponent_eq_sub (c : ToricUnitCocycle R) (i j : MaximalChart) :
   eq_sub_of_add_eq (c.exponent_cocycle i j 0)
 
 theorem scalar_eq_div (c : ToricUnitCocycle R) (i j : MaximalChart) :
-    c.scalar i j = c.scalar i 0 / c.scalar j 0 := by
-  rw [← c.scalar_cocycle i j 0]
-  group
+    c.scalar i j = c.scalar i 0 / c.scalar j 0 :=
+  eq_div_of_mul_eq' (c.scalar_cocycle i j 0)
 
 theorem rayPairing_exponent_eq_zero (c : ToricUnitCocycle R) (i j : MaximalChart)
     {a : Fin 6} (ha : a ∈ chartOverlap i j) : rayPairing a (c.exponent i j) = 0 :=
@@ -100,13 +98,11 @@ theorem localCharacter_invariantDivisor (c : ToricUnitCocycle R) (i : MaximalCha
 
 @[simp] theorem exponent_divisor (d : InvariantDivisor) (i j : MaximalChart) :
     (divisorUnitCocycle R d).exponent i j = divisorLocalCharacter d i - divisorLocalCharacter d j := by
-  unfold exponent divisorUnitCocycle divisorTransition
-  exact chartUnitExponent_characterUnit R _ _
+  simp only [exponent, divisorUnitCocycle, divisorTransition, chartUnitExponent_characterUnit]
 
 @[simp] theorem scalar_divisor (d : InvariantDivisor) (i j : MaximalChart) :
     (divisorUnitCocycle R d).scalar i j = 1 := by
-  unfold scalar divisorUnitCocycle divisorTransition
-  exact chartUnitScalar_characterUnit R _ _
+  simp only [scalar, divisorUnitCocycle, divisorTransition, chartUnitScalar_characterUnit]
 
 theorem invariantDivisor_divisor_principal (d : InvariantDivisor) :
     d = (divisorUnitCocycle R d).invariantDivisor +
@@ -130,16 +126,8 @@ theorem exponent_invariantDivisor (c : ToricUnitCocycle R) (i j : MaximalChart) 
 
 theorem unit_eq_of_scalar_of_exponent {s : Finset (Fin 6)} {z w : (ChartRing R s)ˣ}
     (hs : chartUnitScalar R z = chartUnitScalar R w) (he : chartUnitExponent R z = chartUnitExponent R w) :
-    z = w := by
-  let a := (chartUnitEquiv R).symm z
-  let b := (chartUnitEquiv R).symm w
-  apply (chartUnitEquiv R).symm.injective
-  change a = b
-  have h₁ : a.scalar = b.scalar := hs
-  have h₂ : a.exponent = b.exponent := he
-  cases a
-  cases b
-  congr
+    z = w :=
+  (chartUnitEquiv R).symm.injective (ChartUnitData.ext hs he)
 
 /-- The cocycle of any chart-trivialized bundle is the invariant-divisor cocycle
 after rescaling the frames by the scalar components relative to chart zero. -/
