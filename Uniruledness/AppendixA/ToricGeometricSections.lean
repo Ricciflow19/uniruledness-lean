@@ -29,6 +29,12 @@ noncomputable def maximalChartSectionCoordinate {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (x : Γ(M, ⊤)) (i : MaximalChart) : ChartRing R (chartFacets i) :=
   specSectionCoordinate (frames i) (restrictSection (maximalChartInclusion R i) M x)
 
+@[simp] theorem maximalChartSectionCoordinate_zero {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) (i : MaximalChart) :
+    maximalChartSectionCoordinate R frames (0 : Γ(M, ⊤)) i = 0 := by
+  simp only [maximalChartSectionCoordinate, restrictSection, map_zero]
+  exact specSectionCoordinate_zero (frames i)
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem maximalChartSectionCoordinate_face {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (x : Γ(M, ⊤)) (i : MaximalChart) (s : FanFace)
@@ -89,10 +95,7 @@ theorem maximalChartFramesCocycle_hasNonzeroSection_of_globalSection [IsDomain R
   apply hx
   apply globalSection_eq_of_maximalChartCoordinates R frames
   intro i
-  have hzero : maximalChartSectionCoordinate R frames (0 : Γ(M, ⊤)) i = 0 := by
-    simp only [maximalChartSectionCoordinate, restrictSection, map_zero]
-    exact specSectionCoordinate_zero (frames i)
-  exact (h i).trans hzero.symm
+  exact (h i).trans (maximalChartSectionCoordinate_zero R frames i).symm
 
 theorem lineBundleCoordinates_effective_of_nonzero_section (K : Type u) [Field K]
     (M : (toricScheme K).Modules) [M.IsQuasicoherent] (h : HasLocalFrames M)

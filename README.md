@@ -156,6 +156,10 @@ isomorphic line bundles have the same coordinates. Its transition unit
 embeds global sections into compatible chart sections. A line bundle whose
 Cartier coordinates equal those of `3L` therefore has only the zero global
 section.
+[`ToricSectionGluing.lean`](Uniruledness/AppendixA/ToricSectionGluing.lean)
+glues every compatible family to a unique global section. Thus a geometric
+line bundle has a nonzero global section exactly when its three effective
+coordinates are nonnegative.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a
