@@ -43,17 +43,19 @@ theorem schemeModule_isIso_of_openCover (C : X.OpenCover) {M N : X.Modules} (φ 
     let i := C.idx x
     obtain ⟨y, hy⟩ := C.covers x
     let e := Scheme.Modules.restrictStalkNatIso (C.f i) y
-    let _ := h i
+    let F := Scheme.Modules.toPresheaf (C.X i) ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat y
+    letI : IsIso ((Scheme.Modules.restrictFunctor (C.f i)).map φ) := h i
     have hcomp : IsIso (e.hom.app M ≫
         ((Scheme.Modules.toPresheaf X) ⋙ TopCat.Presheaf.stalkFunctor _ (C.f i y)).map φ) := by
       rw [← e.hom.naturality]
+      change IsIso (F.map ((Scheme.Modules.restrictFunctor (C.f i)).map φ) ≫ e.hom.app N)
       infer_instance
     have hstalk : IsIso (((Scheme.Modules.toPresheaf X) ⋙
         TopCat.Presheaf.stalkFunctor _ (C.f i y)).map φ) :=
       IsIso.of_isIso_comp_left (e.hom.app M) _
     exact hy ▸ hstalk
-  let _ : IsIso ψ := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso ψ
-  apply isIso_of_reflects_iso φ (Scheme.Modules.toPresheaf X)
-  exact Functor.map_isIso (TopCat.Sheaf.forget _ _) ψ
+  letI : IsIso ψ := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso ψ
+  letI : IsIso ((Scheme.Modules.toPresheaf X).map φ) := Functor.map_isIso (TopCat.Sheaf.forget _ _) ψ
+  exact isIso_of_reflects_iso φ (Scheme.Modules.toPresheaf X)
 
 end Uniruledness.AppendixA

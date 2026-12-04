@@ -160,6 +160,10 @@ section.
 glues every compatible family to a unique global section. Thus a geometric
 line bundle has a nonzero global section exactly when its three effective
 coordinates are nonnegative.
+[`ToricTriviality.lean`](Uniruledness/AppendixA/ToricTriviality.lean) proves
+that a geometric line bundle has zero Cartier coordinates exactly when it
+is trivial. The proof glues a family of chart generators and checks the
+resulting trivialization on the open cover.
 
 [`OverlapGeneration.lean`](Uniruledness/AppendixA/OverlapGeneration.lean) uses
 differences of polytope vertices to express every overlap character as a

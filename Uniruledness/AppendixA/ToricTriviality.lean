@@ -87,4 +87,60 @@ theorem lineBundleCoordinates_trivial_of_zero (K : Type u) [Field K] (M : (toric
     Nonempty (M ≅ structureModule (toricScheme K)) :=
   maximalChartFramesCocycle_trivial_of_coordinates_zero K (maximalChartFramesOfLocalFrames K M h) hzero
 
+local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion R i) :=
+  maximalChartInclusion_isOpenImmersion R i
+
+local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion R s) :=
+  toricFaceInclusion_isOpenImmersion R s
+
+private noncomputable def trivialChartFrames : MaximalChartFrames R (structureModule (toricScheme R)) :=
+  fun i => Scheme.Modules.restrictUnitIso (maximalChartInclusion R i)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem trivialChartFrame_face (s : FanFace) (i : MaximalChart) (hi : s.val ⊆ chartFacets i) :
+    restrictChartFrame R (trivialChartFrames R) i s hi = Scheme.Modules.restrictUnitIso (toricFaceInclusion R s) := by
+  let f := faceMap R hi
+  let g := maximalChartInclusion R i
+  let k := toricFaceInclusion R s
+  let _ : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) hi
+  let e := Iso.refl (structureModule (toricScheme R))
+  have hg : restrictFrame g e = Scheme.Modules.restrictUnitIso g := by simp [restrictFrame, e]
+  have hk : restrictFrame k e = Scheme.Modules.restrictUnitIso k := by simp [restrictFrame, e]
+  let he : f ≫ g = k := faceMap_comp_maximalChartInclusion R s i hi
+  change restrictionFactorization f g k he (structureModule (toricScheme R)) ≪≫
+    restrictFrame f (Scheme.Modules.restrictUnitIso g) = Scheme.Modules.restrictUnitIso k
+  rw [← hg, restrictFrame_onFactorization, hk]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem trivialChartFrames_coordinates_zero [IsDomain R] :
+    (maximalChartFramesCocycle R (trivialChartFrames R)).coordinates = ⟨0, 0, 0⟩ := by
+  let c := maximalChartFramesCocycle R (trivialChartFrames R)
+  let d := divisorUnitCocycle R (0 : InvariantDivisor)
+  have hd : d.coordinates = ⟨0, 0, 0⟩ := by
+    change (divisorUnitCocycle R (0 : InvariantDivisor)).coordinates = _
+    rw [ToricUnitCocycle.coordinates_divisor]
+    decide
+  refine ((ToricUnitCocycle.exponents_eq_iff_coordinates c d).mp ?_).trans hd
+  intro i j
+  have hu : c.unit i j = 1 := by
+    change (maximalChartFramesCocycle R (trivialChartFrames R)).unit i j = 1
+    rw [maximalChartFramesCocycle_unit_eq_changeFrame, trivialChartFrame_face, trivialChartFrame_face]
+    let e := Scheme.Modules.restrictUnitIso (toricFaceInclusion R (overlapFace i j))
+    apply Units.ext
+    change (Scheme.ΓSpecIso (CommRingCat.of (ChartRing R (chartOverlap i j)))).hom
+      (structureModuleHomScalar _ (e.inv ≫ e.hom)) = 1
+    rw [e.inv_hom_id, structureModuleHomScalar_id, map_one]
+  change chartUnitExponent R (c.unit i j) = (divisorUnitCocycle R (0 : InvariantDivisor)).exponent i j
+  rw [hu, chartUnitExponent_one, ToricUnitCocycle.exponent_divisor]
+  simp [divisorLocalCharacter, fromChartCoordinates]
+
+/-- A geometric line bundle is trivial exactly when its Cartier coordinates vanish. -/
+theorem lineBundleCoordinates_zero_iff_trivial (K : Type u) [Field K] (M : (toricScheme K).Modules)
+    [M.IsQuasicoherent] (h : HasLocalFrames M) : lineBundleCoordinates K M h = ⟨0, 0, 0⟩ ↔
+      Nonempty (M ≅ structureModule (toricScheme K)) := by
+  refine ⟨lineBundleCoordinates_trivial_of_zero K M h, ?_⟩
+  rintro ⟨e⟩
+  exact (maximalChartFramesCocycle_coordinates_of_iso K e (maximalChartFramesOfLocalFrames K M h)
+    (trivialChartFrames K)).trans (trivialChartFrames_coordinates_zero K)
+
 end Uniruledness.AppendixA
