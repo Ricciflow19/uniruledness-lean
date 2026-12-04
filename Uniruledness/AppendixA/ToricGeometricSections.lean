@@ -66,7 +66,8 @@ theorem globalSection_eq_of_maximalChartCoordinates {M : (toricScheme R).Modules
   let C := maximalChartCover R
   let U (i : MaximalChart) := (maximalChartInclusion R i) ''ᵁ (⊤ : (C.X i).Opens)
   have hU : iSup U = ⊤ := by
-    simpa only [U, Scheme.Hom.image_top_eq_opensRange] using C.iSup_opensRange
+    simp only [U, Scheme.Hom.image_top_eq_opensRange]
+    exact C.iSup_opensRange
   apply (globalSectionsEquivCover M U hU).injective
   apply Subtype.ext
   funext i
@@ -89,7 +90,8 @@ theorem maximalChartFramesCocycle_hasNonzeroSection_of_globalSection [IsDomain R
   apply globalSection_eq_of_maximalChartCoordinates R frames
   intro i
   have hzero : maximalChartSectionCoordinate R frames (0 : Γ(M, ⊤)) i = 0 := by
-    simp [maximalChartSectionCoordinate, restrictSection]
+    simp only [maximalChartSectionCoordinate, restrictSection, map_zero]
+    exact specSectionCoordinate_zero (frames i)
   exact (h i).trans hzero.symm
 
 theorem lineBundleCoordinates_effective_of_nonzero_section (K : Type u) [Field K]
