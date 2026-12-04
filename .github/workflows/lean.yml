@@ -178,4 +178,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.realEffectiveCocycleCone_eq
           #print axioms Uniruledness.AppendixA.realEffectiveCocycleCone_isClosed
           #print axioms Uniruledness.AppendixA.realGeneratingCocycleCone_eq
+          #print axioms Uniruledness.AppendixA.maximalChartRing_pic_subsingleton
+          #print axioms Uniruledness.AppendixA.maximalChartInvertibleSheafIso
+          #print axioms Uniruledness.AppendixA.structureModuleUnitsEquiv
+          #print axioms Uniruledness.AppendixA.toricStructureMap_smoothOfRelativeDimension
+          #print axioms Uniruledness.AppendixA.toricStructureMap_quasiCompact
+          #print axioms Uniruledness.AppendixA.toricStructureMap_locallyOfFinitePresentation
           LEAN

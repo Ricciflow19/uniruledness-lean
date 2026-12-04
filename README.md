@@ -126,6 +126,15 @@ the frame on that chart.
 [`ToricCocycleCones.lean`](Uniruledness/AppendixA/ToricCocycleCones.lean) identifies
 the corresponding real cones of chart-trivialized classes.
 
+[`AffinePicard.lean`](Uniruledness/AppendixA/AffinePicard.lean) proves that an
+invertible module on a maximal chart is free of rank one over a factorial
+base. The affine module–sheaf correspondence gives a trivialization when
+the global sections of a quasi-coherent sheaf form an invertible module.
+[`StructureSheafUnits.lean`](Uniruledness/AppendixA/StructureSheafUnits.lean)
+identifies automorphisms of the structure module with global units.
+[`ToricSmooth.lean`](Uniruledness/AppendixA/ToricSmooth.lean) proves that the
+structure morphism is quasi-compact and smooth of relative dimension three.
+
 ## Build
 
 Install [Lean via Elan](https://lean-lang.org/install/) and run the following

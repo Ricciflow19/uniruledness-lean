@@ -56,10 +56,10 @@ theorem toricScheme_compactSpace : CompactSpace (toricScheme R) := by
     inferInstanceAs (CompactSpace (PrimeSpectrum (ChartRing R (chartFacets i))))
   exact U.compactSpace
 
+set_option backward.isDefEq.respectTransparency.types false in
 theorem toricStructureMap_quasiCompact : QuasiCompact (toricStructureMap R) := by
   exact (HasAffineProperty.iff_of_isAffine (P := @QuasiCompact)
-    (Q := fun X _ _ _ => CompactSpace X) (f := toricStructureMap R)).mpr
-    (toricScheme_compactSpace R)
+    (f := toricStructureMap R)).mpr (toricScheme_compactSpace R)
 
 theorem toricStructureMap_locallyOfFinitePresentation :
     LocallyOfFinitePresentation (toricStructureMap R) := by

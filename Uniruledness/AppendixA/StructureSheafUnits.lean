@@ -17,21 +17,24 @@ variable (X : Scheme.{u})
 
 noncomputable abbrev structureModule : X.Modules := SheafOfModules.unit X.ringCatSheaf
 
+noncomputable def structureModuleApp (f : structureModule X ⟶ structureModule X)
+    (U : X.Opens) : Γ(X, U) →ₗ[Γ(X, U)] Γ(X, U) := (f.val.app (op U)).hom
+
 noncomputable def structureModuleHomScalar (f : structureModule X ⟶ structureModule X) : Γ(X, ⊤) :=
-  f.val.app (op ⊤) (1 : Γ(X, ⊤))
+  structureModuleApp X f ⊤ 1
 
 theorem structureModuleHom_apply (f : structureModule X ⟶ structureModule X)
     (U : X.Opens) (r : Γ(X, U)) :
-    f.val.app (op U) r = r * (f.val.app (op U) (1 : Γ(X, U)) : Γ(X, U)) := by
-  have h := (f.val.app (op U)).hom.map_smul r (1 : Γ(X, U))
+    structureModuleApp X f U r = r * structureModuleApp X f U 1 := by
+  have h := (structureModuleApp X f U).map_smul r (1 : Γ(X, U))
   simpa [smul_eq_mul] using h
 
 theorem structureModuleHom_one (f : structureModule X ⟶ structureModule X) (U : X.Opens) :
-    f.val.app (op U) (1 : Γ(X, U)) =
+    structureModuleApp X f U 1 =
       X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (structureModuleHomScalar X f) := by
   let g : op (⊤ : X.Opens) ⟶ op U := (homOfLE le_top).op
   have h := PresheafOfModules.naturality_apply f.val g (1 : Γ(X, ⊤))
-  change f.val.app (op U) (X.presheaf.map g (1 : Γ(X, ⊤))) =
+  change structureModuleApp X f U (X.presheaf.map g (1 : Γ(X, ⊤))) =
     X.presheaf.map g (structureModuleHomScalar X f) at h
   rwa [map_one] at h
 
@@ -45,7 +48,7 @@ theorem structureModuleHomScalar_injective :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro r
-  change f.val.app (op U) r = g.val.app (op U) r
+  change structureModuleApp X f U r = structureModuleApp X g U r
   rw [structureModuleHom_apply X f U r, structureModuleHom_apply X g U r,
     structureModuleHom_one X f U, structureModuleHom_one X g U, h]
 
@@ -68,8 +71,8 @@ noncomputable def structureModuleMultiply (a : Γ(X, ⊤)) : structureModule X �
   change X.presheaf.map (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op a = a
   have he : (homOfLE (le_top : (⊤ : X.Opens) ≤ ⊤)).op = 𝟙 (op (⊤ : X.Opens)) :=
     Subsingleton.elim _ _
-  rw [he, Functor.map_id]
-  rfl
+  exact congrArg (fun e : Γ(X, ⊤) ⟶ Γ(X, ⊤) => e a)
+    ((congrArg X.presheaf.map he).trans (X.presheaf.map_id (op ⊤)))
 
 @[simp] theorem structureModuleHomScalar_id :
     structureModuleHomScalar X (𝟙 (structureModule X)) = 1 := rfl
@@ -77,7 +80,7 @@ noncomputable def structureModuleMultiply (a : Γ(X, ⊤)) : structureModule X �
 theorem structureModuleHomScalar_comp (f g : structureModule X ⟶ structureModule X) :
     structureModuleHomScalar X (f ≫ g) =
       structureModuleHomScalar X f * structureModuleHomScalar X g := by
-  change g.val.app (op ⊤) (f.val.app (op ⊤) (1 : Γ(X, ⊤))) = _
+  change structureModuleApp X g ⊤ (structureModuleHomScalar X f) = _
   exact structureModuleHom_apply X g ⊤ _
 
 /-- The global unit of an automorphism of the structure module. -/
