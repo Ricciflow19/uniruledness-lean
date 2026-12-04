@@ -75,7 +75,6 @@ theorem hasGlobalSectionFrames_iff_nonnegative
   · intro H i
     obtain ⟨x, hx⟩ := H i
     refine ⟨x, (chartSectionHom_isIso_iff_isUnit K frames x i).mpr ?_⟩
-    change IsUnit (maximalChartSectionCoordinate K frames x i)
     rw [hx]
     exact isUnit_one
 

@@ -249,4 +249,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.chartSectionHom_isIso_iff_isUnit
           #print axioms Uniruledness.AppendixA.hasGlobalSectionFrames_iff_nonnegative
           #print axioms Uniruledness.AppendixA.realChartGeneratedLineBundleCone_eq
+          #print axioms Uniruledness.AppendixA.pullbackStructureModuleIso
+          #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
+          #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN
