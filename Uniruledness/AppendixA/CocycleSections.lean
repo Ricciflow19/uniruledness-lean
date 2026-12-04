@@ -77,6 +77,7 @@ theorem ScalarGauge.hasNonzeroSection_iff (h : c.ScalarGauge d) :
     c.HasNonzeroSection ↔ d.HasNonzeroSection :=
   ⟨h.symm.hasNonzeroSection, h.hasNonzeroSection⟩
 
+omit [IsDomain R] in
 theorem ScalarGauge.hasChartGenerators (h : c.ScalarGauge d) (hd : d.HasChartGenerators) :
     c.HasChartGenerators := by
   obtain ⟨a, ha⟩ := h
@@ -98,6 +99,7 @@ def divisorSectionEquiv (d : InvariantDivisor) :
   left_inv σ := by cases σ; rfl
   right_inv σ := by cases σ; rfl
 
+omit [IsDomain R] in
 theorem divisor_hasNonzeroSection_iff (d : InvariantDivisor) :
     (divisorUnitCocycle R d).HasNonzeroSection ↔ ∃ σ : ToricSection R d, σ.toTorus ≠ 0 := by
   constructor
@@ -113,6 +115,7 @@ theorem divisor_hasNonzeroSection_iff (d : InvariantDivisor) :
     unfold ToricSection.toTorus
     rw [hz, map_zero]
 
+omit [IsDomain R] in
 theorem divisor_hasChartGenerators_iff (d : InvariantDivisor) :
     (divisorUnitCocycle R d).HasChartGenerators ↔ ∀ i, ∃ σ : ToricSection R d, σ.onChart i = 1 := by
   constructor

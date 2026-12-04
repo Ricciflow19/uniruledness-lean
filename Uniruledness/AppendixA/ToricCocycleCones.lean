@@ -95,7 +95,7 @@ theorem realEffectiveCocycleCone_eq : realEffectiveCocycleCone R = boundaryEffec
     have h₃ : ((1, -1, 1) : RealCartierCoordinates) ∈ C := by
       have h : boundaryClass 3 = ⟨1, -1, 1⟩ := by decide
       simpa [h, Ray.toRealCoordinates] using boundaryClass_mem_realEffectiveCocycleCone R 3
-    have hs := C.add_mem (C.add_mem (C.smul_mem ⟨a, ha⟩ h₀) (C.smul_mem ⟨b, hb⟩ h₁)) (C.smul_mem ⟨c, hc⟩ h₃)
+    have hs := C.add_mem (C.add_mem (C.smul_mem ha h₀) (C.smul_mem hb h₁)) (C.smul_mem hc h₃)
     convert hs using 1
     change (-2 * a + c, a + b - c, -b + c) =
       (a * (-2) + b * 0 + c * 1, a * 1 + b * 1 + c * (-1), a * 0 + b * (-1) + c * 1)
@@ -111,6 +111,8 @@ theorem realGeneratingCocycleCone_eq : realGeneratingCocycleCone R = realGenerat
   · apply Submodule.span_le.mpr
     rintro _ ⟨c, hc, rfl⟩
     obtain ⟨hx, hy, hz⟩ := c.hasChartGenerators_iff_coordinates.mp hc
+    change (0 : ℝ) ≤ (c.coordinates.x : ℝ) ∧
+      (0 : ℝ) ≤ (c.coordinates.y : ℝ) ∧ (0 : ℝ) ≤ (c.coordinates.z : ℝ)
     exact ⟨by exact_mod_cast hx, by exact_mod_cast hy, by exact_mod_cast hz⟩
   · rintro ⟨x, y, z⟩ hx
     obtain ⟨hx, hy, hz⟩ := hx
@@ -127,7 +129,7 @@ theorem realGeneratingCocycleCone_eq : realGeneratingCocycleCone R = realGenerat
       simpa [Ray.toRealCoordinates] using h_basis ⟨0, 1, 0⟩ (by decide)
     have h₂ : ((0, 0, 1) : RealCartierCoordinates) ∈ C := by
       simpa [Ray.toRealCoordinates] using h_basis ⟨0, 0, 1⟩ (by decide)
-    have hs := C.add_mem (C.add_mem (C.smul_mem ⟨x, hx⟩ h₀) (C.smul_mem ⟨y, hy⟩ h₁)) (C.smul_mem ⟨z, hz⟩ h₂)
+    have hs := C.add_mem (C.add_mem (C.smul_mem hx h₀) (C.smul_mem hy h₁)) (C.smul_mem hz h₂)
     change (x * 1 + y * 0 + z * 0, x * 0 + y * 1 + z * 0, x * 0 + y * 0 + z * 1) ∈ C at hs
     simpa using hs
 
