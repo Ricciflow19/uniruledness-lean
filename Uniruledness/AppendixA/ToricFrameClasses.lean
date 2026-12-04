@@ -46,6 +46,7 @@ private theorem chartRescaling_restrict {M : (toricScheme R).Modules}
   exact @specStructureModuleIsoUnit_restrict _ _ (CommRingCat.ofHom (restrictChartRing R h).toRingHom)
     (faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) h) _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The Cartier coordinates of a chart-trivialized module are independent of its chosen frames. -/
 theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme R).Modules}
     (a b : MaximalChartFrames R M) :
@@ -60,9 +61,17 @@ theorem maximalChartFramesCocycle_coordinates_eq [IsDomain R] {M : (toricScheme 
   have h := (specFrameChange_comp aᵢ aⱼ bⱼ).trans (specFrameChange_comp aᵢ bᵢ bⱼ).symm
   have he := congrArg (chartUnitExponent R) h
   simp only [chartUnitExponent_mul] at he
-  dsimp only [aᵢ, aⱼ, bᵢ, bⱼ] at he
-  rw [chartRescaling_restrict R a b i s Finset.inter_subset_left,
-    chartRescaling_restrict R a b j s Finset.inter_subset_right] at he
-  simpa only [chartUnitExponent_restrict, maximalChartUnit_exponent_eq_zero, add_zero, zero_add] using he
+  have hi : chartUnitExponent R (specStructureModuleIsoUnit (aᵢ.symm ≪≫ bᵢ)) = 0 := by
+    simpa only [chartUnitExponent_restrict, maximalChartUnit_exponent_eq_zero] using
+      congrArg (chartUnitExponent R) (chartRescaling_restrict R a b i s Finset.inter_subset_left)
+  have hj : chartUnitExponent R (specStructureModuleIsoUnit (aⱼ.symm ≪≫ bⱼ)) = 0 := by
+    simpa only [chartUnitExponent_restrict, maximalChartUnit_exponent_eq_zero] using
+      congrArg (chartUnitExponent R) (chartRescaling_restrict R a b j s Finset.inter_subset_right)
+  calc
+    _ = _ + 0 := (add_zero _).symm
+    _ = _ := congrArg (_ + ·) hj.symm
+    _ = _ := he
+    _ = 0 + _ := congrArg (· + _) hi
+    _ = _ := zero_add _
 
 end Uniruledness.AppendixA
