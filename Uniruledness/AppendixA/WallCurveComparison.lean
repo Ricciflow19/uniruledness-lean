@@ -102,6 +102,7 @@ theorem wallAffineChart_comp_structureMap (w : WallIndex) (i : Fin 2) :
     CommRingCat.ofHom (wallChartEvaluation R w i).toRingHom
   have hab : a ≫ b = CommRingCat.ofHom (algebraMap R (Polynomial R)) := by
     apply CommRingCat.hom_ext
+    apply RingHom.ext
     intro r
     exact (wallChartEvaluation R w i).commutes r
   exact (Spec.map_comp a b).symm.trans (congrArg Spec.map hab)
