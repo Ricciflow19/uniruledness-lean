@@ -59,4 +59,5 @@ import Uniruledness.AppendixA.ToricCocycleDescent
 import Uniruledness.AppendixA.ModulePushforwardFactors
 import Uniruledness.AppendixA.ToricFaceIntersections
 import Uniruledness.AppendixA.ToricDescendedLineBundles
+import Uniruledness.AppendixA.ToricGeometricGeneration
 import Uniruledness.AppendixA.ToricGeometricCones

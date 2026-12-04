@@ -246,4 +246,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.maximalChartFrames_iso_of_coordinates
           #print axioms Uniruledness.AppendixA.lineBundleCoordinates_eq_iff_iso
           #print axioms Uniruledness.AppendixA.toricLineBundleClassCoordinatesEquiv
+          #print axioms Uniruledness.AppendixA.chartSectionHom_isIso_iff_isUnit
+          #print axioms Uniruledness.AppendixA.hasGlobalSectionFrames_iff_nonnegative
+          #print axioms Uniruledness.AppendixA.realChartGeneratedLineBundleCone_eq
           LEAN
