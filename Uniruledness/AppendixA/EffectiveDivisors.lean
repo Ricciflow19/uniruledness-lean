@@ -119,9 +119,8 @@ theorem exists_effectiveRepresentative_iff (p : Ray) :
   constructor
   · rintro ⟨d, hd, rfl⟩
     rw [effectiveCoordinates_classCoordinates]
-    exact ⟨by have := hd 0; have := hd 5; omega,
-      by have := hd 1; have := hd 2; have := hd 5; omega,
-      by have := hd 2; have := hd 3; have := hd 4; have := hd 5; omega⟩
+    exact ⟨add_nonneg (hd 0) (hd 5), add_nonneg (add_nonneg (hd 1) (hd 2)) (hd 5),
+      add_nonneg (add_nonneg (add_nonneg (hd 2) (hd 3)) (hd 4)) (mul_nonneg (by decide) (hd 5))⟩
   · intro h
     exact ⟨effectiveRepresentative (effectiveCoordinates p), (effectiveRepresentative_nonneg_iff _).mpr h,
       classCoordinates_effectiveCoordinates p⟩

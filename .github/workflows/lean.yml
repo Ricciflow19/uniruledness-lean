@@ -78,4 +78,54 @@ jobs:
           #print axioms Uniruledness.AppendixA.mem_wallCurveCone_iff
           #print axioms Uniruledness.AppendixA.boundaryCubic_eq_wallDegree
           #print axioms Uniruledness.AppendixA.distinctBoundaryCubic_geometry
+          #print axioms Uniruledness.AppendixA.fanChowRelations_iff_polynomials
+          #print axioms Uniruledness.AppendixA.FanChowRelations.pq
+          #print axioms Uniruledness.AppendixA.FanChowRelations.qh
+          #print axioms Uniruledness.AppendixA.FanChowRelations.qq
+          #print axioms Uniruledness.AppendixA.chow_phh_of_quadratic
+          #print axioms Uniruledness.AppendixA.FanChowRelations.reduced
+          #print axioms Uniruledness.AppendixA.fanChowRelations_iff_reduced
+          #print axioms Uniruledness.AppendixA.chowGenerator_relations
+          #print axioms Uniruledness.AppendixA.fanChowLift_generator
+          #print axioms Uniruledness.AppendixA.fanChowHom_ext
+          #print axioms Uniruledness.AppendixA.ReducedChowRelations.mul_top
+          #print axioms Uniruledness.AppendixA.chowMultiplication_monomial
+          #print axioms Uniruledness.AppendixA.chowCombination_surjective
+          #print axioms Uniruledness.AppendixA.chowMatrix_generator
+          #print axioms Uniruledness.AppendixA.chowMatrix_basis_firstColumn
+          #print axioms Uniruledness.AppendixA.chowCombination_injective
+          #print axioms Uniruledness.AppendixA.chowBoundary_normalization
+          #print axioms Uniruledness.AppendixA.chowDegree_class_triple
+          #print axioms Uniruledness.AppendixA.chowDegree_boundary_wall
+          #print axioms Uniruledness.AppendixA.chowDegree_hSquared_boundaries
+          #print axioms Uniruledness.AppendixA.divisorLocalCharacter_pairing
+          #print axioms Uniruledness.AppendixA.character_eq_of_chartPairings_eq
+          #print axioms Uniruledness.AppendixA.divisorLocalCharacter_add
+          #print axioms Uniruledness.AppendixA.divisorLocalCharacter_boundary
+          #print axioms Uniruledness.AppendixA.divisorLocalCharacter_principal
+          #print axioms Uniruledness.AppendixA.characterUnit_add
+          #print axioms Uniruledness.AppendixA.characterUnit_eq_one_iff
+          #print axioms Uniruledness.AppendixA.divisorTransition_cocycle
+          #print axioms Uniruledness.AppendixA.divisorTransition_restrict
+          #print axioms Uniruledness.AppendixA.divisorTransition_eq_wallRayTransition
+          #print axioms Uniruledness.AppendixA.mem_range_sectionWeight_iff
+          #print axioms Uniruledness.AppendixA.sectionOnTorus_injective
+          #print axioms Uniruledness.AppendixA.sectionOnTorus_transition
+          #print axioms Uniruledness.AppendixA.mem_range_sectionOnTorus_iff
+          #print axioms Uniruledness.AppendixA.ToricSection.toTorus_onChart
+          #print axioms Uniruledness.AppendixA.ToricSection.mem_range_toTorus_iff
+          #print axioms Uniruledness.AppendixA.ToricSection.exists_nonzero_iff_effective
+          #print axioms Uniruledness.AppendixA.classCoordinates_effectiveCoordinates
+          #print axioms Uniruledness.AppendixA.exists_effectiveRepresentative_iff
+          #print axioms Uniruledness.AppendixA.threeL_no_nonzero_toricSection
+          #print axioms Uniruledness.AppendixA.divisorSlack_eq_coordinates
+          #print axioms Uniruledness.AppendixA.divisorSlack_nonneg_iff
+          #print axioms Uniruledness.AppendixA.ToricSection.exists_one_onChart_iff
+          #print axioms Uniruledness.AppendixA.ToricSection.exists_one_on_each_chart_iff_wallDegrees
+          #print axioms Uniruledness.AppendixA.h_has_chart_generators
+          #print axioms Uniruledness.AppendixA.hTransition_eq_one_on_boundaryZeroCharts
+          #print axioms Uniruledness.AppendixA.mem_realEffectiveBoundaryCone_iff
+          #print axioms Uniruledness.AppendixA.realWallDegree_pos_iff
+          #print axioms Uniruledness.AppendixA.l_intersectionPolynomial_pos
+          #print axioms Uniruledness.AppendixA.namedWallCurve_geometricDegrees
           LEAN

@@ -56,6 +56,7 @@ theorem chowClass_mul_triple (u v w : Ray) :
 theorem chowDegree_class_triple (u v w : Ray) :
     chowDegree (chowClass u * chowClass v * chowClass w) = appendixACubicIntersections.degree u v w := by
   rw [chowClass_mul_triple, ← zsmul_eq_mul, map_zsmul, chowDegree_top, zsmul_eq_mul, mul_one]
+  rfl
 
 theorem chowBoundary_normalization :
     chowClass (boundaryClass 2) * chowClass (boundaryClass 3) * chowClass (boundaryClass 5) =
@@ -69,7 +70,7 @@ theorem chowDegree_boundary_wall (R : Type*) [CommRing R] [IsDomain R] (w : Wall
     chowDegree (chowClass (boundaryClass (indexedWall w).1) *
       chowClass (boundaryClass (indexedWall w).2) * chowClass (boundaryClass a)) =
       wallBoundaryDegree R w a := by
-  rw [chowDegree_class_triple, boundaryCubic_eq_wallDegree]
+  rw [chowDegree_class_triple, boundaryCubic_eq_wallDegree R]
 
 theorem chowDegree_hSquared_boundaries :
     (List.finRange 6).map (fun a =>
