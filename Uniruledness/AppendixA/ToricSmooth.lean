@@ -20,8 +20,8 @@ theorem maximalChart_algebraMap_standardSmooth (i : MaximalChart) :
     (algebraMap R (ChartRing R (chartFacets i))).IsStandardSmoothOfRelativeDimension 3 := by
   let e := (maximalChartRingEquiv R i).symm
   have hp : (algebraMap R (MvPolynomial (Fin 3) R)).IsStandardSmoothOfRelativeDimension 3 :=
-    RingHom.isStandardSmoothOfRelativeDimension_algebraMap.mpr inferInstance
-  have h := RingHom.isStandardSmoothOfRelativeDimension_respectsIso.left
+    (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 3).mpr inferInstance
+  have h := (RingHom.isStandardSmoothOfRelativeDimension_respectsIso 3).left
     (algebraMap R (MvPolynomial (Fin 3) R)) e.toRingEquiv hp
   have he : e.toRingEquiv.toRingHom.comp (algebraMap R (MvPolynomial (Fin 3) R)) =
       algebraMap R (ChartRing R (chartFacets i)) := RingHom.ext e.commutes
@@ -31,7 +31,7 @@ theorem maximalChart_structureMap_smooth (i : MaximalChart) :
     SmoothOfRelativeDimension 3 (faceStructureMap R (chartFacets i)) := by
   unfold faceStructureMap
   apply (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 3)).mpr
-  exact RingHom.locally_of RingHom.isStandardSmoothOfRelativeDimension_respectsIso _
+  exact RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso 3) _
     (maximalChart_algebraMap_standardSmooth R i)
 
 theorem toricStructureMap_smoothOfRelativeDimension :
@@ -42,13 +42,12 @@ theorem toricStructureMap_smoothOfRelativeDimension :
   apply (HasRingHomProperty.iff_of_source_openCover (P := @SmoothOfRelativeDimension 3) U).mpr
   intro i
   apply (HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension 3)).mp
-  change SmoothOfRelativeDimension 3 (maximalChartInclusion R i ≫ toricStructureMap R)
-  rw [maximalChartInclusion_comp_structureMap]
-  exact maximalChart_structureMap_smooth R i
+  let j : MaximalChart := i
+  exact (maximalChartInclusion_comp_structureMap R j).symm ▸ maximalChart_structureMap_smooth R j
 
 theorem toricStructureMap_smooth : Smooth (toricStructureMap R) := by
   let _ := toricStructureMap_smoothOfRelativeDimension R
-  exact SmoothOfRelativeDimension.smooth (n := 3)
+  exact SmoothOfRelativeDimension.smooth 3 (toricStructureMap R)
 
 theorem toricScheme_compactSpace : CompactSpace (toricScheme R) := by
   let U := maximalChartCover R
@@ -58,8 +57,8 @@ theorem toricScheme_compactSpace : CompactSpace (toricScheme R) := by
   exact U.compactSpace
 
 theorem toricStructureMap_quasiCompact : QuasiCompact (toricStructureMap R) := by
-  let _ := toricScheme_compactSpace R
-  exact (HasAffineProperty.iff_of_isAffine (P := @QuasiCompact)).mpr inferInstance
+  exact (HasAffineProperty.iff_of_isAffine (P := @QuasiCompact) (f := toricStructureMap R)).mpr
+    (toricScheme_compactSpace R)
 
 theorem toricStructureMap_locallyOfFinitePresentation :
     LocallyOfFinitePresentation (toricStructureMap R) := by
