@@ -2,6 +2,7 @@ import Uniruledness.AppendixA.ModulePushforwardFactors
 import Uniruledness.AppendixA.ModuleSectionLimits
 import Uniruledness.AppendixA.ToricFaceIntersections
 import Uniruledness.AppendixA.ToricFrameCocycle
+import Uniruledness.AppendixA.ModuleGlobalFrames
 
 /-!
 # The module of sections compatible with a toric cocycle
@@ -455,5 +456,93 @@ theorem cocycleGluedModuleChartFrames_cocycle (c : ToricUnitCocycle R) :
     (structureModuleMultiply (Spec A) ((Scheme.ΓSpecIso A).inv (c.unit i j : A)))) = (c.unit i j : A)
   rw [structureModuleHomScalar_multiply]
   exact (Scheme.ΓSpecIso A).inv_hom_id_apply (c.unit i j : A)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The module with these frames maps to the kernel of their transition equations. -/
+noncomputable def maximalChartFrames_toGluedModule {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) :
+    M ⟶ cocycleGluedModule R (maximalChartFramesCocycle R frames) := by
+  let c := maximalChartFramesCocycle R frames
+  let p (i : MaximalChart) : M ⟶ chartDirectImage R i :=
+    (Scheme.Modules.restrictAdjunction (maximalChartInclusion R i)).homEquiv _ _ (frames i).hom
+  let q := Pi.lift p
+  refine kernel.lift (cocycleRestrictionDifference R c) q ?_
+  apply Limits.Pi.hom_ext
+  intro ij
+  rcases ij with ⟨i, j⟩
+  rw [Category.assoc, Pi.lift_comp_π, zero_comp, Preadditive.comp_sub, sub_eq_zero]
+  simp only [cocycleLeftRestriction, cocycleRightRestriction, Pi.lift_comp_π_assoc, q]
+  let s := overlapFace i j
+  let k := toricFaceInclusion R s
+  let T := structureModule (faceScheme R s.val)
+  let A := CommRingCat.of (ChartRing R s.val)
+  let a := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom (c.unit i j)
+  let m := (structureModuleIsoOfUnit (faceScheme R s.val) a).hom
+  let adj := Scheme.Modules.restrictAdjunction k
+  let e := adj.homEquiv M T
+  let E := restrictChartFrame R frames i s Finset.inter_subset_left
+  let D := restrictChartFrame R frames j s Finset.inter_subset_right
+  let L := p i ≫ chartDirectImageRestrict R i s Finset.inter_subset_left
+  let Q := p j ≫ chartDirectImageRestrict R j s Finset.inter_subset_right
+  change L = Q ≫ (Scheme.Modules.pushforward k).map m
+  have hp (l : MaximalChart) (hl : s.val ⊆ chartFacets l) :
+      e.symm (p l ≫ chartDirectImageRestrict R l s hl) = (restrictChartFrame R frames l s hl).hom := by
+    let f := faceMap R hl
+    let g := maximalChartInclusion R l
+    letI : IsOpenImmersion f := faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets l ⊆ _) hl
+    let h := faceMap_comp_maximalChartInclusion R s l hl
+    rw [Adjunction.homEquiv_counit]
+    change (Scheme.Modules.restrictFunctor k).map (p l ≫ pushforwardUnitFactor f g k h) ≫
+      (Scheme.Modules.restrictAdjunction k).counit.app T = _
+    rw [pushforwardUnitFactor_restrict_counit f g k h (p l)]
+    have heq := ((Scheme.Modules.restrictAdjunction g).homEquiv _ _).symm_apply_apply (frames l).hom
+    rw [Adjunction.homEquiv_counit] at heq
+    change ((restrictionFactorization f g k h M).hom ≫
+      (Scheme.Modules.restrictFunctor f).map (((Scheme.Modules.restrictFunctor g).map (p l)) ≫
+        (Scheme.Modules.restrictAdjunction g).counit.app _) ≫ (Scheme.Modules.restrictUnitIso f).hom) = _
+    rw [heq]
+    rfl
+  apply e.symm.injective
+  rw [show e.symm L = E.hom from hp i _, show e.symm (Q ≫ (Scheme.Modules.pushforward k).map m) =
+    e.symm Q ≫ m from adj.homEquiv_naturality_right_symm Q m, show e.symm Q = D.hom from hp j _]
+  have hm : m = (D.symm ≪≫ E).hom := by
+    apply structureModuleHomScalar_injective (Spec A)
+    apply (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso A).hom).injective
+    rw [structureModuleHomScalar_multiply]
+    change (Scheme.ΓSpecIso A).hom ((Scheme.ΓSpecIso A).inv (c.unit i j : A)) =
+      (specStructureModuleIsoUnit (D.symm ≪≫ E) : A)
+    rw [Iso.inv_hom_id_apply, maximalChartFramesCocycle_unit_eq_changeFrame]
+  rw [hm]
+  change E.hom = D.hom ≫ (D.inv ≫ E.hom)
+  simp only [Iso.hom_inv_id_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A chart-trivialized module is recovered by gluing its transition functions. -/
+theorem maximalChartFrames_toGluedModule_isIso {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) : IsIso (maximalChartFrames_toGluedModule R frames) := by
+  let c := maximalChartFramesCocycle R frames
+  let φ := maximalChartFrames_toGluedModule R frames
+  apply schemeModule_isIso_of_openCover (maximalChartCover R) φ
+  intro i
+  let f := maximalChartInclusion R i
+  let A := structureModule (faceScheme R (chartFacets i))
+  let adj := Scheme.Modules.restrictAdjunction f
+  let F := Scheme.Modules.restrictFunctor f
+  let ψ := cocycleGluedModuleChartMap R c i
+  have h : φ ≫ cocycleChartProjection R c i = adj.homEquiv M A (frames i).hom := by
+    change (kernel.lift _ _ _) ≫ kernel.ι _ ≫ Pi.π _ i = _
+    rw [kernel.lift_ι_assoc, Pi.lift_comp_π]
+  have hψ : F.map φ ≫ ψ = (frames i).hom := by
+    change F.map φ ≫ F.map (cocycleChartProjection R c i) ≫ adj.counit.app A = _
+    rw [← F.map_comp_assoc, h, ← Adjunction.homEquiv_counit, Equiv.symm_apply_apply]
+  letI : IsIso ψ := cocycleGluedModuleChartMap_isIso R c i
+  letI : IsIso (F.map φ ≫ ψ) := hψ.symm ▸ inferInstanceAs (IsIso (frames i).hom)
+  exact IsIso.of_isIso_comp_right (F.map φ) ψ
+
+/-- One recovers a chart-trivialized module from its cocycle. -/
+noncomputable def maximalChartFrames_isoGluedModule {M : (toricScheme R).Modules}
+    (frames : MaximalChartFrames R M) : M ≅ cocycleGluedModule R (maximalChartFramesCocycle R frames) := by
+  letI := maximalChartFrames_toGluedModule_isIso R frames
+  exact asIso (maximalChartFrames_toGluedModule R frames)
 
 end Uniruledness.AppendixA

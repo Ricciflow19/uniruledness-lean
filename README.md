@@ -172,7 +172,8 @@ Over an open contained in one maximal chart, projection to that chart
 identifies these families with sections of the structure module.
 Consequently the glued module has a frame on each maximal chart.
 Restricting these frames to common faces recovers the prescribed
-transition cocycle.
+transition cocycle. A module equipped with frames on the maximal charts
+is isomorphic to the module glued from its transitions.
 
 [`ToricDescendedLineBundles.lean`](Uniruledness/AppendixA/ToricDescendedLineBundles.lean)
 proves that these modules are quasi-coherent and locally free of rank one.
