@@ -152,6 +152,7 @@ theorem wallLaurentProjection_comp_affineChart (w : WallIndex) (e : Fin 2) :
   · rfl
   · exact (wallLaurent_comp_eq R w).symm
 
+omit [IsDomain R] in
 theorem wallLaurentProjection_comp_chartMap (w : WallIndex) (e : Fin 2) :
     wallLaurentProjection R e ≫ wallChartMap R w e =
       wallLaurentToFace R w ≫ faceMap R (wallRays_subset_chart w e) := by

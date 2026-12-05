@@ -170,9 +170,9 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
   let φ := pullbackFactorization v i (p ≫ g) hA M
   let ρ := pullbackFactorization t g k rfl M
   let ν := pullbackFactorization l p t hW ((Scheme.Modules.pullback g).obj M)
-  let λ := pullbackFactorization l (p ≫ g) k hT M
+  let throughAffine := pullbackFactorization l (p ≫ g) k hT M
   let σ := pullbackFactorization q u k hQ M
-  have hAssoc : λ ≪≫ Fl.mapIso θ = ρ ≪≫ ν :=
+  have hAssoc : throughAffine ≪≫ Fl.mapIso θ = ρ ≪≫ ν :=
     pullbackFactorization_assoc l p g t (p ≫ g) k hW rfl hT rfl M
   have hCancel : Fl.mapIso θ ≪≫ pullbackFrame l (θ.symm ≪≫ φ ≪≫ pullbackFrame v F) =
       pullbackFrame l (φ ≪≫ pullbackFrame v F) := by
@@ -181,7 +181,7 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
     rw [Iso.self_symm_id_assoc]
   change ρ ≪≫ divisorWallLaurentFrame K d w e = σ ≪≫ divisorFrameOnWallOverlap K d w e
   calc
-    _ = λ ≪≫ pullbackFrame l (φ ≪≫ pullbackFrame v F) := by
+    _ = throughAffine ≪≫ pullbackFrame l (φ ≪≫ pullbackFrame v F) := by
       change ρ ≪≫ ν ≪≫ pullbackFrame l (θ.symm ≪≫ φ ≪≫ pullbackFrame v F) = _
       rw [← Iso.trans_assoc ρ ν, ← hAssoc, Iso.trans_assoc, hCancel]
     _ = pullbackFactorization (q ≫ j) i k hI M ≪≫ pullbackFrame (q ≫ j) F :=
