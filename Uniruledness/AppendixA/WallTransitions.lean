@@ -247,7 +247,8 @@ theorem wallOverlapEvaluation_right (w : WallIndex) :
   rw [e.symm_apply_apply] at hp
   exact hp
 
-private noncomputable def laurentAxisUnits : Multiplicative ℤ →* (LaurentPolynomial R)ˣ where
+/-- The Laurent monomial units, indexed by their integer exponent. -/
+noncomputable def laurentAxisUnits : Multiplicative ℤ →* (LaurentPolynomial R)ˣ where
   toFun n := ⟨T n.toAdd, T (-n.toAdd), by rw [← T_add, add_neg_cancel, T_zero],
     by rw [← T_add, neg_add_cancel, T_zero]⟩
   map_one' := Units.ext T_zero

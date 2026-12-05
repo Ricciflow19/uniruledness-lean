@@ -1,5 +1,5 @@
 import Uniruledness.AppendixA.WallGeometricFrameUnits
-import Uniruledness.AppendixA.WallDegrees
+import Uniruledness.AppendixA.WallPairing
 
 /-!
 # Degree of a module with frames on the two wall charts
@@ -88,7 +88,7 @@ theorem wallLineBundleDegree_eq {w : WallIndex} {M : (wallCurve K w).Modules}
   have h : F₁.symm ≪≫ F₀ = (F₁.symm ≪≫ E₁) ≪≫
       ((E₁.symm ≪≫ E₀) ≪≫ (E₀.symm ≪≫ F₀)) := by
     apply Iso.ext
-    simp [Category.assoc]
+    simp
   change orderAtChartOrigin K (u : LaurentPolynomial K) =
     orderAtChartOrigin K (specStructureModuleIsoUnit (F₁.symm ≪≫ F₀) : LaurentPolynomial K)
   rw [h, specStructureModuleIsoUnit_trans, specStructureModuleIsoUnit_trans, Units.val_mul,
@@ -110,5 +110,29 @@ theorem divisorModuleOnWall_boundary_degree (w : WallIndex) (a : Fin 6)
     ((divisorWallLaurentFrame K (boundaryDivisor a) w 1).symm ≪≫
       divisorWallLaurentFrame K (boundaryDivisor a) w 0) : LaurentPolynomial K) = _
   rw [divisorWallLaurentFrame_boundary_value, orderAtChartOrigin_T, wallBoundaryDegree_eq_coefficient]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The degree of the actual pullback equals the sum of the boundary degrees. -/
+theorem divisorModuleOnWall_degree (d : InvariantDivisor) (w : WallIndex)
+    (E : WallAffineFrames K (divisorModuleOnWall K d w)) :
+    wallLineBundleDegree K E = wallCombinationDegree K d w := by
+  rw [wallLineBundleDegree_eq K E (divisorWallAffineFrame K d w)]
+  change orderAtChartOrigin K (specStructureModuleIsoUnit
+    ((divisorWallLaurentFrame K d w 1).symm ≪≫ divisorWallLaurentFrame K d w 0) :
+      LaurentPolynomial K) = _
+  rw [divisorWallLaurentFrame_eq_T, orderAtChartOrigin_T]
+  simp only [wallCombinationDegree, wallBoundaryDegree_eq_coefficient]
+
+/-- Restriction to the actual wall curve realizes the Cartier coordinate pairing. -/
+theorem divisorModuleOnWall_degree_pairing (d : InvariantDivisor) (w : WallIndex)
+    (E : WallAffineFrames K (divisorModuleOnWall K d w)) :
+    wallLineBundleDegree K E = (classCoordinates d).dot (wallNumericalClass K w) :=
+  (divisorModuleOnWall_degree K d w E).trans (wallCombinationDegree_eq_pairing K d w)
+
+/-- Vanishing of all geometric wall degrees detects the character-divisor lattice. -/
+theorem divisorModuleOnWall_degrees_zero_iff (d : InvariantDivisor) :
+    (∀ w : WallIndex, wallLineBundleDegree K (divisorWallAffineFrame K d w) = 0) ↔
+      ∃ m : Ray, characterDivisor m = d := by
+  simpa only [divisorModuleOnWall_degree] using wallCombinationDegree_kernel K d
 
 end Uniruledness.AppendixA
