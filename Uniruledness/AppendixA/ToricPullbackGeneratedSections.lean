@@ -1,4 +1,5 @@
 import Uniruledness.AppendixA.ModulePullbackUnit
+import Uniruledness.AppendixA.ToricDescendedLineBundles
 import Uniruledness.AppendixA.ToricGeometricGeneration
 
 /-!
@@ -51,7 +52,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem hasNonzeroSection_of_hasGlobalSectionFrames_pullback {Y : Scheme.{u}} [Nonempty Y]
     (g : Y ⟶ toricScheme K) {M : (toricScheme K).Modules} (hM : HasGlobalSectionFrames K M) :
     ∃ s : Γ((Scheme.Modules.pullback g).obj M, ⊤), s ≠ 0 := by
-  let C := (maximalChartCover K).pullback₁ g
+  let C : Y.OpenCover := (maximalChartCover K).pullback₁ g
   let y : Y := Classical.choice inferInstance
   let i := C.idx y
   obtain ⟨z, _⟩ := C.covers y
