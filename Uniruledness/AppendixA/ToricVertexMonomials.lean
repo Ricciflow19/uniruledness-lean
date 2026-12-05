@@ -95,7 +95,7 @@ noncomputable def chartCoordinateMonomial (i : MaximalChart) (r : Fin 3) :
 theorem maximalChartRingEquiv_coordinateMonomial (i : MaximalChart) (r : Fin 3) :
     maximalChartRingEquiv R i (chartCoordinateMonomial R i r) = MvPolynomial.X r := by
   rw [chartCoordinateMonomial, maximalChartRingEquiv_single, MvPolynomial.X]
-  congr 1
+  apply congrArg (fun p : Fin 3 →₀ ℕ => MvPolynomial.monomial p (1 : R))
   apply Finsupp.ext
   intro j
   change (rayPairing (chartFacet i j) (dualCharacter i r)).toNat = (Finsupp.single r 1) j
