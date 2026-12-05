@@ -173,6 +173,8 @@ theorem wallLineBundleDegree_of_iso {w : WallIndex} {M N : (wallCurve K w).Modul
     simp
   rw [h]
 
+variable {K}
+
 /-- The degree of a toric line bundle on the geometric wall curve. -/
 noncomputable def ToricLineBundle.wallDegree (b : ToricLineBundle K) (w : WallIndex) : ℤ :=
   letI := b.quasicoherent
@@ -183,7 +185,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Evaluating the wall degree of a toric line bundle pairs its coordinates with the wall class. -/
 theorem ToricLineBundle.wallDegree_eq_pairing (b : ToricLineBundle K) (w : WallIndex) :
     b.wallDegree w = b.coordinates.dot (wallNumericalClass K w) := by
-  letI := b.quasicoherent
+  let _ := b.quasicoherent
   let d := liftCoordinates b.coordinates
   let c := divisorUnitCocycle K d
   let M := cocycleGluedModule K c
