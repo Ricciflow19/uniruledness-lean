@@ -267,6 +267,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallStructureMap_smoothOfRelativeDimension
           #print axioms Uniruledness.AppendixA.wallAffineChart_denseRange
           #print axioms Uniruledness.AppendixA.wallCurve_birational_affineLine
+          #print axioms Uniruledness.AppendixA.maximalChartInclusion_denseRange
+          #print axioms Uniruledness.AppendixA.toricStructureMap_isRationalOver
+          #print axioms Uniruledness.AppendixA.wallStructureMap_isRationalOver
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleMultiply
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleIsoOfUnit
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleIso_comp
