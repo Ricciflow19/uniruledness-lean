@@ -54,12 +54,12 @@ private theorem wallLaurentProjection_denseRange (e : Fin 2) :
   fin_cases e
   · change DenseRange (PrimeSpectrum.comap (Polynomial.toLaurent (R := R)))
     rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical,
-      RingHom.ker_eq_bot.mpr Polynomial.toLaurent_injective]
+      (RingHom.injective_iff_ker_eq_bot _).mp Polynomial.toLaurent_injective]
     exact bot_le
   · let g := (LaurentPolynomial.invert.toAlgHom.comp (Polynomial.toLaurentAlg (R := R))).toRingHom
     change DenseRange (PrimeSpectrum.comap g)
     have hg : Function.Injective g := LaurentPolynomial.invert.injective.comp Polynomial.toLaurent_injective
-    rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical, RingHom.ker_eq_bot.mpr hg]
+    rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical, (RingHom.injective_iff_ker_eq_bot _).mp hg]
     exact bot_le
 
 /-- The common Laurent chart is dense in the geometric wall curve. -/
@@ -71,12 +71,12 @@ theorem wallLaurentCurveMap_denseRange (w : WallIndex) : DenseRange (wallLaurent
     (s := Set.range (wallLaurentProjection R e))
     (show wallAffineChart R w e y ∈
       (wallAffineChart R w e) '' closure (Set.range (wallLaurentProjection R e)) from ⟨y, hy, rfl⟩)
-  rw [Set.image_range, ← Scheme.Hom.coe_comp, wallLaurentProjection_comp_affineChart] at h
+  rw [← Set.range_comp, ← Scheme.Hom.coe_comp, wallLaurentProjection_comp_affineChart] at h
   exact h
 
 /-- The reduced wall curve is integral. -/
 theorem wallCurve_isIntegral (w : WallIndex) : IsIntegral (wallCurve R w) := by
-  refine isIntegral_iff_irreducibleSpace_and_isReduced.mpr ⟨?_, wallCurve_isReduced R w⟩
+  refine (isIntegral_iff_irreducibleSpace_and_isReduced _).mpr ⟨?_, wallCurve_isReduced R w⟩
   letI : IsDomain (LaurentPolynomial R) :=
     IsLocalization.Away.isDomain (LaurentPolynomial R) Polynomial.X_ne_zero
   have hi : IsIrreducible (Set.range (wallLaurentCurveMap R w)) := by
@@ -127,14 +127,17 @@ private theorem wallCoordinatePoint_inv {F : Type u} [Field F] (f : R →+* F)
     wallCoordinatePoint R f a w e = wallCoordinatePoint R f a⁻¹ w (1 - e) := by
   fin_cases e
   · exact wallCoordinatePoint_inv_left R f a ha w
-  · simpa only [inv_inv] using (wallCoordinatePoint_inv_left R f a⁻¹ (inv_ne_zero ha) w).symm
+  · have h : (1 : Fin 2) - 1 = 0 := by decide
+    change wallCoordinatePoint R f a w 1 = wallCoordinatePoint R f a⁻¹ w (1 - 1)
+    rw [h]
+    simpa only [inv_inv] using (wallCoordinatePoint_inv_left R f a⁻¹ (inv_ne_zero ha) w).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A point over a valuation field extends by using an integral coordinate. -/
 theorem wallStructureMap_valuativeExistence (w : WallIndex) :
     ValuativeCriterion.Existence (wallStructureMap R w) := by
   rintro ⟨A, F, i₁, i₂, h⟩
-  letI (e : Fin 2) : IsOpenImmersion (wallAffineChart R w e) :=
+  let _ (e : Fin 2) : IsOpenImmersion (wallAffineChart R w e) :=
     wallAffineChart_isOpenImmersion R w e
   obtain ⟨e, y, hy⟩ := wallAffineCharts_jointlySurjective R w (i₁ (IsLocalRing.closedPoint F))
   have hrange : Set.range i₁ ⊆ Set.range (wallAffineChart R w e) := by
@@ -156,8 +159,9 @@ theorem wallStructureMap_valuativeExistence (w : WallIndex) :
     apply CommRingCat.hom_ext
     apply Polynomial.ringHom_ext
     · intro c
-      have hcc := congrArg (fun g : CommRingCat.of R ⟶ CommRingCat.of F => g c) hc
-      exact hcc.trans (Polynomial.eval₂_C (m.comp φ) a c).symm
+      change (Spec.preimage v).hom (Polynomial.C c) = Polynomial.eval₂ (m.comp φ) a (Polynomial.C c)
+      rw [Polynomial.eval₂_C]
+      exact congrArg (fun g : CommRingCat.of R ⟶ CommRingCat.of F => g c) hc
     · exact (Polynomial.eval₂_X (m.comp φ) a).symm
   have hpoint : wallCoordinatePoint R (m.comp φ) a w e = i₁ := by
     rw [wallCoordinatePoint, ← hEval, Spec.map_preimage, hv]
@@ -175,7 +179,10 @@ theorem wallStructureMap_valuativeExistence (w : WallIndex) :
         · change m (Polynomial.eval₂ φ u Polynomial.X) =
             Polynomial.eval₂ (m.comp φ) (m u) Polynomial.X
           simp
-      simpa only [wallCoordinatePoint, ← Spec.map_comp_assoc, he] using hu
+      change Spec.map (CommRingCat.ofHom m) ≫
+        Spec.map (CommRingCat.ofHom (Polynomial.eval₂RingHom φ u)) ≫ wallAffineChart R w j = i₁
+      rw [← Spec.map_comp_assoc, he]
+      exact hu
     · change (Spec.map (CommRingCat.ofHom (Polynomial.eval₂RingHom φ u)) ≫
         wallAffineChart R w j) ≫ wallCurveInclusion R w ≫ toricStructureMap R = i₂
       rw [Category.assoc, wallAffineChart_comp_structureMap, ← Spec.map_comp, ← Spec.map_preimage i₂]
