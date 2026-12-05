@@ -19,19 +19,20 @@ variable (R : Type u) [CommRing R] [IsDomain R]
 /-- The two polynomial charts make the wall curve smooth of relative dimension one. -/
 theorem wallStructureMap_smoothOfRelativeDimension (w : WallIndex) :
     SmoothOfRelativeDimension 1 (wallStructureMap R w) := by
+  have hAffine : SmoothOfRelativeDimension 1
+      (Spec.map (CommRingCat.ofHom (algebraMap R (Polynomial R)))) := by
+    apply (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)).mpr
+    apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := 1))
+    exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 1).mpr
+      (Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv (MvPolynomial.uniqueAlgEquiv R (Fin 1)))
   let C := wallAffineCover R w
   let _ (e : C.I₀) : IsAffine (C.X e) :=
     inferInstanceAs (IsAffine (Spec (CommRingCat.of (Polynomial R))))
   apply (HasRingHomProperty.iff_of_source_openCover (P := @SmoothOfRelativeDimension 1) C).mpr
   intro e
   apply (HasRingHomProperty.iff_of_isAffine (P := @SmoothOfRelativeDimension 1)).mp
-  change SmoothOfRelativeDimension 1 (wallAffineChart R w e ≫
-    wallCurveInclusion R w ≫ toricStructureMap R)
-  rw [wallAffineChart_comp_structureMap]
-  apply (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)).mpr
-  apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := 1))
-  exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 1).mpr
-    (Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv (MvPolynomial.uniqueAlgEquiv R (Fin 1)))
+  let j : Fin 2 := e
+  exact (wallAffineChart_comp_structureMap R w j).symm ▸ hAffine
 
 /-- Each affine-line chart has dense image in the wall curve. -/
 theorem wallAffineChart_denseRange (w : WallIndex) (e : Fin 2) :
