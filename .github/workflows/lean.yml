@@ -270,6 +270,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.divisorFrameOnWallOverlap_boundary_value
           #print axioms Uniruledness.AppendixA.pullbackFactorization_assoc
           #print axioms Uniruledness.AppendixA.pullbackFrame_factorization_assoc
+          #print axioms Uniruledness.AppendixA.divisorWallAffineFrame
+          #print axioms Uniruledness.AppendixA.divisorWallLaurentFrame_boundary_value
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN

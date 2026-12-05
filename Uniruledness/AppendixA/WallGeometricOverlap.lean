@@ -136,6 +136,30 @@ theorem wallLaurent_comp_eq (w : WallIndex) :
       rw [← Category.assoc, ← wallLaurentToFace_right, Category.assoc,
         ← faceMap_comp_maximalChartInclusion R s (wallChart w 1) (wallRays_subset_chart w 1)]
 
+/-- The Laurent chart projects to either affine-line chart of the wall curve. -/
+noncomputable def wallLaurentProjection (e : Fin 2) :
+    Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ Spec (CommRingCat.of (Polynomial R)) :=
+  if e = 0 then wallLaurentLeft R else wallLaurentRight R
+
+/-- The common Laurent open, as a map into the wall curve. -/
+noncomputable def wallLaurentCurveMap (w : WallIndex) :
+    Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ wallCurve R w :=
+  wallLaurentLeft R ≫ wallAffineChart R w 0
+
+theorem wallLaurentProjection_comp_affineChart (w : WallIndex) (e : Fin 2) :
+    wallLaurentProjection R e ≫ wallAffineChart R w e = wallLaurentCurveMap R w := by
+  fin_cases e
+  · rfl
+  · exact (wallLaurent_comp_eq R w).symm
+
+omit [IsDomain R] in
+theorem wallLaurentProjection_comp_chartMap (w : WallIndex) (e : Fin 2) :
+    wallLaurentProjection R e ≫ wallChartMap R w e =
+      wallLaurentToFace R w ≫ faceMap R (wallRays_subset_chart w e) := by
+  fin_cases e
+  · exact (wallLaurentToFace_left R w).symm
+  · exact (wallLaurentToFace_right R w).symm
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The overlap of the two affine-line charts of the reduced geometric wall curve. -/
 noncomputable def wallLaurentPullbackIso (w : WallIndex) :
