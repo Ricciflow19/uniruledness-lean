@@ -114,20 +114,26 @@ private theorem wallLaurentToFace_comp_inclusion (w : WallIndex) :
 noncomputable def divisorModuleOnWall (d : InvariantDivisor) (w : WallIndex) : (wallCurve K w).Modules :=
   (Scheme.Modules.pullback (wallCurveInclusion K w)).obj (cocycleGluedModule K (divisorUnitCocycle K d))
 
-/-- The frame of the pulled-back module on one of the two affine-line charts. -/
-noncomputable def divisorWallAffineFrame (d : InvariantDivisor) (w : WallIndex) (e : Fin 2) :
-    (Scheme.Modules.pullback (wallAffineChart K w e)).obj (divisorModuleOnWall K d w) ≅
-      structureModule (Spec (CommRingCat.of (Polynomial K))) := by
-  let c := divisorUnitCocycle K d
-  let M := cocycleGluedModule K c
+/-- Pull an ambient maximal-chart frame back to one affine chart of a wall curve. -/
+noncomputable def wallModuleAffineFrame {M : (toricScheme K).Modules}
+    (E : MaximalChartFrames K M) (w : WallIndex) (e : Fin 2) :
+    (Scheme.Modules.pullback (wallAffineChart K w e)).obj
+      ((Scheme.Modules.pullback (wallCurveInclusion K w)).obj M) ≅
+        structureModule (Spec (CommRingCat.of (Polynomial K))) := by
   let p := wallAffineChart K w e
   let g := wallCurveInclusion K w
   let v := wallChartMap K w e
   let i := maximalChartInclusion K (wallChart w e)
   letI : IsOpenImmersion i := maximalChartInclusion_isOpenImmersion K (wallChart w e)
-  let E := openFramePullback i (cocycleGluedModuleChartFrames K c (wallChart w e))
+  let F := openFramePullback i (E (wallChart w e))
   exact (pullbackFactorization p g (p ≫ g) rfl M).symm ≪≫
-    pullbackFactorization v i (p ≫ g) (wallAffineChart_comp K w e).symm M ≪≫ pullbackFrame v E
+    pullbackFactorization v i (p ≫ g) (wallAffineChart_comp K w e).symm M ≪≫ pullbackFrame v F
+
+/-- The frame of the pulled-back divisor module on either affine chart of the wall. -/
+noncomputable def divisorWallAffineFrame (d : InvariantDivisor) (w : WallIndex) (e : Fin 2) :
+    (Scheme.Modules.pullback (wallAffineChart K w e)).obj (divisorModuleOnWall K d w) ≅
+      structureModule (Spec (CommRingCat.of (Polynomial K))) :=
+  wallModuleAffineFrame K (cocycleGluedModuleChartFrames K (divisorUnitCocycle K d)) w e
 
 /-- A frame of a wall module pulled back to the Laurent chart through an affine chart. -/
 noncomputable def wallFrameOnLaurent {w : WallIndex} {M : (wallCurve K w).Modules} (e : Fin 2)
