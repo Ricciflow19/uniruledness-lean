@@ -24,7 +24,7 @@ theorem wallStructureMap_smoothOfRelativeDimension (w : WallIndex) :
     apply (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)).mpr
     apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := 1))
     exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 1).mpr
-      (Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv (MvPolynomial.uniqueAlgEquiv R (Fin 1)))
+      (Algebra.IsStandardSmoothOfRelativeDimension.of_algEquiv 1 (MvPolynomial.uniqueAlgEquiv R (Fin 1)))
   let C := wallAffineCover R w
   let _ (e : C.I₀) : IsAffine (C.X e) :=
     inferInstanceAs (IsAffine (Spec (CommRingCat.of (Polynomial R))))
