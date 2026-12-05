@@ -14,6 +14,7 @@ Their transition is the image of the ambient Cartier unit.
 namespace Uniruledness.AppendixA
 
 open AlgebraicGeometry CategoryTheory LaurentPolynomial
+open scoped BigOperators
 
 universe u
 
@@ -50,11 +51,10 @@ theorem specPullbackFrame_change_unit {A B : CommRingCat.{u}} (r : A ⟶ B)
     (Scheme.ΓSpecIso_naturality r)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The Laurent transition of the geometric boundary line bundle is the wall-relation unit. -/
-theorem divisorFrameOnWallOverlap_boundary_unit (w : WallIndex) (a : Fin 6) :
-    specStructureModuleIsoUnit ((divisorFrameOnWallOverlap K (boundaryDivisor a) w 1).symm ≪≫
-      divisorFrameOnWallOverlap K (boundaryDivisor a) w 0) = wallRestrictedTransition K w a := by
-  let d := boundaryDivisor a
+/-- The geometric transition from the two face frames is the Laurent image of the Cartier unit. -/
+theorem divisorFrameOnWallOverlap_unit (d : InvariantDivisor) (w : WallIndex) :
+    specStructureModuleIsoUnit ((divisorFrameOnWallOverlap K d w 1).symm ≪≫
+      divisorFrameOnWallOverlap K d w 0) = wallDivisorTransition K d w := by
   let c := divisorUnitCocycle K d
   let frames := cocycleGluedModuleChartFrames K c
   let i := wallChart w 0
@@ -76,12 +76,11 @@ theorem divisorFrameOnWallOverlap_boundary_unit (w : WallIndex) (a : Fin 6) :
         restrictChartFrame K frames i t Finset.inter_subset_left)) at h
   rw [← maximalChartFramesCocycle_unit_eq_changeFrame K frames i j, cocycleGluedModuleChartFrames_cocycle] at h
   change specStructureModuleIsoUnit (e'.symm ≪≫ e) = restrictOverlapUnit K hi hj (c.unit i j) at h
-  have hd : specStructureModuleIsoUnit (e'.symm ≪≫ e) = wallRayTransitionUnit K w a := by
+  have hd : specStructureModuleIsoUnit (e'.symm ≪≫ e) = divisorTransition K d hi hj := by
     rw [h]
     change restrictOverlapUnit K hi hj
       (divisorTransition K d Finset.inter_subset_left Finset.inter_subset_right) = _
     rw [restrictOverlapUnit, divisorTransition_restrict]
-    exact divisorTransition_eq_wallRayTransition K w a
   change specStructureModuleIsoUnit ((pullbackFrame (Spec.map r) (openFramePullback f e')).symm ≪≫
     pullbackFrame (Spec.map r) (openFramePullback f e)) = _
   rw [specPullbackFrame_change_unit]
@@ -90,6 +89,12 @@ theorem divisorFrameOnWallOverlap_boundary_unit (w : WallIndex) (a : Fin 6) :
     simp [openFramePullback]
   rw [he, hd]
   rfl
+
+/-- For a boundary divisor, the geometric transition is the wall-relation unit. -/
+theorem divisorFrameOnWallOverlap_boundary_unit (w : WallIndex) (a : Fin 6) :
+    specStructureModuleIsoUnit ((divisorFrameOnWallOverlap K (boundaryDivisor a) w 1).symm ≪≫
+      divisorFrameOnWallOverlap K (boundaryDivisor a) w 0) = wallRestrictedTransition K w a := by
+  rw [divisorFrameOnWallOverlap_unit, wallDivisorTransition_boundary]
 
 theorem divisorFrameOnWallOverlap_boundary_value (w : WallIndex) (a : Fin 6) :
     (specStructureModuleIsoUnit ((divisorFrameOnWallOverlap K (boundaryDivisor a) w 1).symm ≪≫
@@ -208,12 +213,10 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
       exact (congrArg (fun frame => σ ≪≫ pullbackFrame q frame) hFrame).trans hFace
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The Laurent transition of the actual pullback to the wall curve. -/
-theorem divisorWallLaurentFrame_boundary_value (w : WallIndex) (a : Fin 6) :
-    (specStructureModuleIsoUnit ((divisorWallLaurentFrame K (boundaryDivisor a) w 1).symm ≪≫
-      divisorWallLaurentFrame K (boundaryDivisor a) w 0) : LaurentPolynomial K) =
-      T ((indexedWallRelation w).coefficient a) := by
-  let d := boundaryDivisor a
+/-- The frames on the actual restriction have the Laurent image of the Cartier transition. -/
+theorem divisorWallLaurentFrame_unit (d : InvariantDivisor) (w : WallIndex) :
+    specStructureModuleIsoUnit ((divisorWallLaurentFrame K d w 1).symm ≪≫
+      divisorWallLaurentFrame K d w 0) = wallDivisorTransition K d w := by
   let M := cocycleGluedModule K (divisorUnitCocycle K d)
   let g := wallCurveInclusion K w
   let t := wallLaurentCurveMap K w
@@ -228,6 +231,19 @@ theorem divisorWallLaurentFrame_boundary_value (w : WallIndex) (a : Fin 6) :
   have h (e : Fin 2) : ρ ≪≫ divisorWallLaurentFrame K d w e = σ ≪≫ divisorFrameOnWallOverlap K d w e :=
     divisorWallLaurentFrame_compare K d w e
   rw [← cancel ρ (divisorWallLaurentFrame K d w 1) (divisorWallLaurentFrame K d w 0), h 1, h 0, cancel]
-  exact divisorFrameOnWallOverlap_boundary_value K w a
+  exact divisorFrameOnWallOverlap_unit K d w
+
+/-- The frame change of an invariant divisor on the actual wall curve is a Laurent monomial. -/
+theorem divisorWallLaurentFrame_eq_T (d : InvariantDivisor) (w : WallIndex) :
+    (specStructureModuleIsoUnit ((divisorWallLaurentFrame K d w 1).symm ≪≫
+      divisorWallLaurentFrame K d w 0) : LaurentPolynomial K) =
+      T (∑ a, d a * (indexedWallRelation w).coefficient a) := by
+  rw [divisorWallLaurentFrame_unit, wallDivisorTransition_eq_T]
+
+theorem divisorWallLaurentFrame_boundary_value (w : WallIndex) (a : Fin 6) :
+    (specStructureModuleIsoUnit ((divisorWallLaurentFrame K (boundaryDivisor a) w 1).symm ≪≫
+      divisorWallLaurentFrame K (boundaryDivisor a) w 0) : LaurentPolynomial K) =
+      T ((indexedWallRelation w).coefficient a) := by
+  rw [divisorWallLaurentFrame_unit, wallDivisorTransition_boundary, wallRestrictedTransition_eq_T]
 
 end Uniruledness.AppendixA

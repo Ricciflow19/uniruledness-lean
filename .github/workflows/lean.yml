@@ -274,6 +274,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.divisorWallLaurentFrame_boundary_value
           #print axioms Uniruledness.AppendixA.wallLineBundleDegree_eq
           #print axioms Uniruledness.AppendixA.divisorModuleOnWall_boundary_degree
+          #print axioms Uniruledness.AppendixA.wallDivisorTransition_eq_T
+          #print axioms Uniruledness.AppendixA.divisorWallLaurentFrame_eq_T
+          #print axioms Uniruledness.AppendixA.divisorModuleOnWall_degree_pairing
+          #print axioms Uniruledness.AppendixA.divisorModuleOnWall_degrees_zero_iff
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN

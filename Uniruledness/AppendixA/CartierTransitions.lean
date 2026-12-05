@@ -12,6 +12,9 @@ local frames of the associated line bundle.
 
 namespace Uniruledness.AppendixA
 
+open LaurentPolynomial
+open scoped BigOperators
+
 universe u
 
 variable {s t : Finset (Fin 6)} {i j k : MaximalChart}
@@ -160,5 +163,70 @@ theorem divisorTransition_eq_wallRayTransition (w : WallIndex) (a : Fin 6) :
   rw [divisorLocalCharacter_boundary (wallRays_subset_chart w 0),
     divisorLocalCharacter_boundary (wallRays_subset_chart w 1)]
   rfl
+
+/-- The Laurent image of the Cartier unit on the common face of the wall. -/
+noncomputable def wallDivisorTransition (d : InvariantDivisor) (w : WallIndex) :
+    (LaurentPolynomial R)ˣ :=
+  Units.map (wallOverlapEvaluation R w).toRingHom.toMonoidHom
+    (divisorTransition R d (wallRays_subset_chart w 0) (wallRays_subset_chart w 1))
+
+theorem wallDivisorTransition_boundary (w : WallIndex) (a : Fin 6) :
+    wallDivisorTransition R (boundaryDivisor a) w = wallRestrictedTransition R w a := by
+  simp only [wallDivisorTransition, divisorTransition_eq_wallRayTransition, wallRestrictedTransition]
+
+private noncomputable def wallDivisorTransitionAdd (w : WallIndex) :
+    InvariantDivisor →+ Additive (LaurentPolynomial R)ˣ where
+  toFun d := Additive.ofMul (wallDivisorTransition R d w)
+  map_zero' := by
+    change wallDivisorTransition R 0 w = 1
+    have h : principalCharacterCoefficients (0 : Character) = 0 := by
+      funext a
+      simp [principalCharacterCoefficients]
+    rw [← h, wallDivisorTransition, divisorTransition_principal, map_one]
+  map_add' d e := by
+    change wallDivisorTransition R (d + e) w =
+      wallDivisorTransition R d w * wallDivisorTransition R e w
+    simp only [wallDivisorTransition, divisorTransition_add, map_mul]
+
+private def wallExponent (w : WallIndex) : InvariantDivisor →+ ℤ where
+  toFun d := ∑ a, d a * (indexedWallRelation w).coefficient a
+  map_zero' := by simp
+  map_add' d e := by simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
+private noncomputable def laurentAxisUnitsAdd :
+    ℤ →+ Additive (LaurentPolynomial R)ˣ where
+  toFun n := Additive.ofMul (laurentAxisUnits R (Multiplicative.ofAdd n))
+  map_zero' := (laurentAxisUnits R).map_one
+  map_add' m n := (laurentAxisUnits R).map_mul (Multiplicative.ofAdd m) (Multiplicative.ofAdd n)
+
+private theorem wallDivisorTransitionAdd_eq (w : WallIndex) :
+    wallDivisorTransitionAdd R w = (laurentAxisUnitsAdd R).comp (wallExponent w) := by
+  apply AddMonoidHom.ext
+  let F := wallDivisorTransitionAdd R w
+  let G := (laurentAxisUnitsAdd R).comp (wallExponent w)
+  intro d
+  change F d = G d
+  have hd : (∑ a : Fin 6, d a • boundaryDivisor a) = d := by
+    funext b
+    simp [Finset.sum_apply, Pi.smul_apply, zsmul_eq_mul, boundaryDivisor, mul_ite]
+  have hb (a : Fin 6) : F (boundaryDivisor a) = G (boundaryDivisor a) := by
+    change wallDivisorTransition R (boundaryDivisor a) w =
+      laurentAxisUnits R (Multiplicative.ofAdd (∑ b, (boundaryDivisor a) b * (indexedWallRelation w).coefficient b))
+    apply Units.ext
+    rw [wallDivisorTransition_boundary, wallRestrictedTransition_eq_T]
+    change T ((indexedWallRelation w).coefficient a) =
+      T (∑ b, (boundaryDivisor a) b * (indexedWallRelation w).coefficient b)
+    simp [boundaryDivisor, ite_mul]
+  calc
+    F d = F (∑ a : Fin 6, d a • boundaryDivisor a) := congrArg F hd.symm
+    _ = G (∑ a : Fin 6, d a • boundaryDivisor a) := by simp only [map_sum, map_zsmul, hb]
+    _ = G d := congrArg G hd
+
+/-- The Cartier unit of an arbitrary divisor has Laurent exponent given by the wall relation. -/
+theorem wallDivisorTransition_eq_T (d : InvariantDivisor) (w : WallIndex) :
+    (wallDivisorTransition R d w : LaurentPolynomial R) =
+      T (∑ a, d a * (indexedWallRelation w).coefficient a) := by
+  exact congrArg (fun f : InvariantDivisor →+ Additive (LaurentPolynomial R)ˣ =>
+    ((f d).toMul : LaurentPolynomial R)) (wallDivisorTransitionAdd_eq R w)
 
 end Uniruledness.AppendixA
