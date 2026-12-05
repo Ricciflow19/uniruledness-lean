@@ -49,12 +49,13 @@ theorem wallStructureMap_quasiCompact (w : WallIndex) : QuasiCompact (wallStruct
   (HasAffineProperty.iff_of_isAffine (P := @QuasiCompact)
     (f := wallStructureMap R w)).mpr (wallCurve_compactSpace R w)
 
+omit [IsDomain R] in
 private theorem wallLaurentProjection_denseRange (e : Fin 2) :
     DenseRange (wallLaurentProjection R e) := by
   fin_cases e
   · change DenseRange (PrimeSpectrum.comap (Polynomial.toLaurent (R := R)))
     rw [PrimeSpectrum.denseRange_comap_iff_ker_le_nilRadical,
-      (RingHom.injective_iff_ker_eq_bot _).mp Polynomial.toLaurent_injective]
+      (RingHom.injective_iff_ker_eq_bot (Polynomial.toLaurent (R := R))).mp Polynomial.toLaurent_injective]
     exact bot_le
   · let g := (LaurentPolynomial.invert.toAlgHom.comp (Polynomial.toLaurentAlg (R := R))).toRingHom
     change DenseRange (PrimeSpectrum.comap g)
@@ -71,14 +72,18 @@ theorem wallLaurentCurveMap_denseRange (w : WallIndex) : DenseRange (wallLaurent
     (s := Set.range (wallLaurentProjection R e))
     (show wallAffineChart R w e y ∈
       (wallAffineChart R w e) '' closure (Set.range (wallLaurentProjection R e)) from ⟨y, hy, rfl⟩)
-  rw [← Set.range_comp, ← Scheme.Hom.coe_comp, wallLaurentProjection_comp_affineChart] at h
+  rw [← Set.range_comp] at h
+  change wallAffineChart R w e y ∈ closure
+    (Set.range (wallLaurentProjection R e ≫ wallAffineChart R w e)) at h
+  rw [wallLaurentProjection_comp_affineChart] at h
   exact h
 
 /-- The reduced wall curve is integral. -/
 theorem wallCurve_isIntegral (w : WallIndex) : IsIntegral (wallCurve R w) := by
   refine (isIntegral_iff_irreducibleSpace_and_isReduced _).mpr ⟨?_, wallCurve_isReduced R w⟩
-  letI : IsDomain (LaurentPolynomial R) :=
-    IsLocalization.Away.isDomain (LaurentPolynomial R) Polynomial.X_ne_zero
+  let _ : IsDomain (LaurentPolynomial R) :=
+    IsLocalization.Away.isDomain (LaurentPolynomial R)
+      (show (Polynomial.X : Polynomial R) ≠ 0 from Polynomial.X_ne_zero)
   have hi : IsIrreducible (Set.range (wallLaurentCurveMap R w)) := by
     rw [← Set.image_univ]
     exact (IrreducibleSpace.isIrreducible_univ (Spec (CommRingCat.of (LaurentPolynomial R)))).image
