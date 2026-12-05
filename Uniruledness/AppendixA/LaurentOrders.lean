@@ -40,6 +40,16 @@ private theorem laurentUnit_monomial (u : (LaurentPolynomial R)ˣ) :
   apply (LaurentPolynomial.isUnit_T (R := R) m).mul_right_cancel
   rw [← hp, hpC, map_mul, Polynomial.toLaurent_C, Polynomial.toLaurent_X_pow, mul_T_assoc, sub_add_cancel]
 
+/-- Multiplication by a nonzero constant does not change the order of a Laurent unit. -/
+theorem orderAtChartOrigin_C_mul_unit (c : R) (hc : c ≠ 0)
+    (u : (LaurentPolynomial R)ˣ) :
+    orderAtChartOrigin R (C c * (u : LaurentPolynomial R)) = orderAtChartOrigin R u := by
+  obtain ⟨a, n, ha, hu⟩ := laurentUnit_monomial R u
+  have h : C c * (u : LaurentPolynomial R) = C (c * a) * T n := by
+    rw [hu, ← mul_assoc, map_mul]
+  rw [h, hu, orderAtChartOrigin_C_mul_T R _ (mul_ne_zero hc ha),
+    orderAtChartOrigin_C_mul_T R a ha]
+
 /-- The sum of the two endpoint orders of a section with monomial frame change. -/
 theorem orderAtChartOrigins_of_transition {n : ℤ} (left right : (LaurentPolynomial R)ˣ)
     (h : (left : LaurentPolynomial R) = T n * LaurentPolynomial.invert (right : LaurentPolynomial R)) :

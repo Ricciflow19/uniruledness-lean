@@ -39,7 +39,8 @@ noncomputable def divisorFrameOnWallOverlap (d : InvariantDivisor) (w : WallInde
       (restrictChartFrame K frames (wallChart w e) s (wallRays_subset_chart w e)))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem specPullbackFrame_change_unit {A B : CommRingCat.{u}} (r : A ⟶ B)
+/-- On affine spectra, the unit of a pulled-back frame change is the image of the original unit. -/
+theorem specPullbackFrame_change_unit {A B : CommRingCat.{u}} (r : A ⟶ B)
     {M : (Spec A).Modules} (e d : M ≅ structureModule (Spec A)) :
     specStructureModuleIsoUnit ((pullbackFrame (Spec.map r) e).symm ≪≫ pullbackFrame (Spec.map r) d) =
       Units.map r.hom.toMonoidHom (specStructureModuleIsoUnit (e.symm ≪≫ d)) := by
@@ -123,13 +124,20 @@ noncomputable def divisorWallAffineFrame (d : InvariantDivisor) (w : WallIndex) 
   exact (pullbackFactorization p g (p ≫ g) rfl M).symm ≪≫
     pullbackFactorization v i (p ≫ g) (wallAffineChart_comp K w e).symm M ≪≫ pullbackFrame v E
 
+/-- A frame of a wall module pulled back to the Laurent chart through an affine chart. -/
+noncomputable def wallFrameOnLaurent {w : WallIndex} {M : (wallCurve K w).Modules} (e : Fin 2)
+    (E : (Scheme.Modules.pullback (wallAffineChart K w e)).obj M ≅
+      structureModule (Spec (CommRingCat.of (Polynomial K)))) :
+    (Scheme.Modules.pullback (wallLaurentCurveMap K w)).obj M ≅
+      structureModule (Spec (CommRingCat.of (LaurentPolynomial K))) :=
+  pullbackFactorization (wallLaurentProjection K e) (wallAffineChart K w e) (wallLaurentCurveMap K w)
+      (wallLaurentProjection_comp_affineChart K w e) M ≪≫ pullbackFrame (wallLaurentProjection K e) E
+
 /-- The frame on the common open induced from an affine chart of the wall. -/
 noncomputable def divisorWallLaurentFrame (d : InvariantDivisor) (w : WallIndex) (e : Fin 2) :
     (Scheme.Modules.pullback (wallLaurentCurveMap K w)).obj (divisorModuleOnWall K d w) ≅
       structureModule (Spec (CommRingCat.of (LaurentPolynomial K))) :=
-  pullbackFactorization (wallLaurentProjection K e) (wallAffineChart K w e) (wallLaurentCurveMap K w)
-      (wallLaurentProjection_comp_affineChart K w e) (divisorModuleOnWall K d w) ≪≫
-    pullbackFrame (wallLaurentProjection K e) (divisorWallAffineFrame K d w e)
+  wallFrameOnLaurent K e (divisorWallAffineFrame K d w e)
 
 set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
