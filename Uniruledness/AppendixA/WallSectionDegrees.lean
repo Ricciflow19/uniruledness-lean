@@ -61,10 +61,9 @@ private theorem wallLaurentRestrictFrame_pullback {w : WallIndex} {M : (wallCurv
   let h := wallLaurentProjection_comp_affineChart K w e
   let A := wallAffineRestrictFrame K E e
   have hA : openFramePullback g A = E e := by
-    change (Scheme.Modules.restrictFunctorIsoPullback g).symm.app M ≪≫
+    change ((Scheme.Modules.restrictFunctorIsoPullback g).app M).symm ≪≫
       ((Scheme.Modules.restrictFunctorIsoPullback g).app M ≪≫ E e) = E e
-    rw [← Iso.trans_assoc]
-    simp
+    exact Iso.symm_self_id_assoc _ _
   have hFrame := openFramePullback_onFactorization f g k h A
   rw [← Iso.trans_assoc ((Scheme.Modules.pullbackCongr h.symm).app M)
     ((Scheme.Modules.pullbackComp f g).symm.app M), hA] at hFrame
@@ -107,7 +106,7 @@ theorem wallAffineSectionCoordinate_clutch {w : WallIndex} {M : (wallCurve K w).
       (F 1).symm ≪≫ F 0 := by
     rw [← wallLaurentRestrictFrame_pullback K E 1, ← wallLaurentRestrictFrame_pullback K E 0]
     apply Iso.ext
-    simp [openFramePullback]
+    simp [openFramePullback, F]
   change wallLaurentProjectionRingHom K 0 (wallAffineSectionCoordinate K E s 0) =
     (specStructureModuleIsoUnit ((wallFrameOnLaurent K 1 (E 1)).symm ≪≫
       wallFrameOnLaurent K 0 (E 0)) : LaurentPolynomial K) *
@@ -150,6 +149,7 @@ theorem wallLineBundleDegree_nonneg_of_nonzero_section {w : WallIndex} {M : (wal
     have hz : wallAffineSectionCoordinate K E 0 e = 0 := by
       simp only [wallAffineSectionCoordinate, restrictSection, map_zero]
       exact specSectionCoordinate_zero _
+    change wallAffineSectionCoordinate K E s e = wallAffineSectionCoordinate K E 0 e
     rw [hz]
     fin_cases e
     · exact hp
