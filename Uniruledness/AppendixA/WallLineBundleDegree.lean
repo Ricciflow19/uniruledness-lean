@@ -27,14 +27,19 @@ noncomputable def wallLineBundleDegree {w : WallIndex} {M : (wallCurve K w).Modu
   orderAtChartOrigin K (specStructureModuleIsoUnit
     ((wallFrameOnLaurent K 1 (E 1)).symm ≪≫ wallFrameOnLaurent K 0 (E 0)))
 
-private noncomputable def laurentProjectionRingHom (e : Fin 2) :
+/-- The ring map from an affine wall coordinate to the Laurent overlap. -/
+noncomputable def wallLaurentProjectionRingHom (e : Fin 2) :
     CommRingCat.of (Polynomial K) ⟶ CommRingCat.of (LaurentPolynomial K) :=
   if e = 0 then CommRingCat.ofHom (Polynomial.toLaurentAlg (R := K)).toRingHom else
     CommRingCat.ofHom
       (LaurentPolynomial.invert.toAlgHom.comp (Polynomial.toLaurentAlg (R := K))).toRingHom
 
-private theorem laurentProjectionRingHom_C (e : Fin 2) (c : K) :
-    laurentProjectionRingHom K e (Polynomial.C c) = C c := by
+theorem wallLaurentProjection_eq_specMap (e : Fin 2) :
+    wallLaurentProjection K e = Spec.map (wallLaurentProjectionRingHom K e) := by
+  fin_cases e <;> rfl
+
+private theorem wallLaurentProjectionRingHom_C (e : Fin 2) (c : K) :
+    wallLaurentProjectionRingHom K e (Polynomial.C c) = C c := by
   fin_cases e
   · exact Polynomial.toLaurent_C c
   · change invert (Polynomial.toLaurent (Polynomial.C c)) = C c
@@ -50,9 +55,8 @@ private theorem wallFrameOnLaurent_change_constant {w : WallIndex} {M : (wallCur
   let p := wallAffineChart K w e
   let Cmp := pullbackFactorization f p (wallLaurentCurveMap K w)
     (wallLaurentProjection_comp_affineChart K w e) M
-  let r := laurentProjectionRingHom K e
-  have hf : wallLaurentProjection K e = Spec.map (laurentProjectionRingHom K e) := by
-    fin_cases e <;> rfl
+  let r := wallLaurentProjectionRingHom K e
+  have hf := wallLaurentProjection_eq_specMap K e
   change ∃ c : K, c ≠ 0 ∧
     (specStructureModuleIsoUnit ((Cmp ≪≫ pullbackFrame f (E e)).symm ≪≫
       (Cmp ≪≫ pullbackFrame f (F e))) : LaurentPolynomial K) = C c
@@ -70,7 +74,7 @@ private theorem wallFrameOnLaurent_change_constant {w : WallIndex} {M : (wallCur
   refine ⟨c, hc.ne_zero, ?_⟩
   change r (u : Polynomial K) = C c
   rw [← huv]
-  exact laurentProjectionRingHom_C K e c
+  exact wallLaurentProjectionRingHom_C K e c
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Changing either affine frame leaves the degree unchanged. -/

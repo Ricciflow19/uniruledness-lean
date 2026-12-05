@@ -73,4 +73,5 @@ import Uniruledness.AppendixA.RestrictPullbackComposition
 import Uniruledness.AppendixA.OpenFramePullback
 import Uniruledness.AppendixA.WallGeometricFrameUnits
 import Uniruledness.AppendixA.WallLineBundleDegree
+import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations

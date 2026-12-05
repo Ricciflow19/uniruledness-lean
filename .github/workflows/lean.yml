@@ -290,6 +290,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.ToricLineBundle.wallDegree_eq_pairing
           #print axioms Uniruledness.AppendixA.ToricLineBundle.coordinates_eq_wallDegrees
           #print axioms Uniruledness.AppendixA.ToricLineBundle.wallDegrees_eq_iff_iso
+          #print axioms Uniruledness.AppendixA.wallAffineSectionCoordinate_clutch
+          #print axioms Uniruledness.AppendixA.wallLineBundleDegree_nonneg_of_nonzero_section
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           LEAN
