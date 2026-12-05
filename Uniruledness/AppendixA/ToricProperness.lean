@@ -79,11 +79,11 @@ theorem toricValuationCoordinateLift {O F : Type u}
     rw [← map_pow, ← map_mul, hprod]
   have hpos : 0 < v (a j) := v.pos_iff.mpr ha
   have hc : v c ^ chartEdgeLength j r ≤ 1 := by
-    apply (mul_le_mul_left₀ hpos).mp
+    refine le_of_mul_le_mul_of_pos_left ?_ hpos
     rw [hval, mul_one]
     exact hmax (chartEdgeNeighbor j r)
   have hv : v c ≤ 1 :=
-    (pow_le_one_iff_of_nonneg (zero_le _) (chartEdgeLength_pos j r).ne').mp hc
+    (pow_le_one_iff_of_nonneg (show 0 ≤ v c from zero_le) (chartEdgeLength_pos j r).ne').mp hc
   change c ∈ (algebraMap O F).range
   rw [← ValuationRing.range_algebraMap_eq O F]
   exact (v.mem_integer_iff c).mpr hv
