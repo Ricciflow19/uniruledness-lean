@@ -131,7 +131,7 @@ noncomputable def divisorWallLaurentFrame (d : InvariantDivisor) (w : WallIndex)
       (wallLaurentProjection_comp_affineChart K w e) (divisorModuleOnWall K d w) ≪≫
     pullbackFrame (wallLaurentProjection K e) (divisorWallAffineFrame K d w e)
 
-set_option maxHeartbeats 650000 in
+set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : WallIndex) (e : Fin 2) :
     pullbackFactorization (wallLaurentCurveMap K w) (wallCurveInclusion K w)
@@ -154,8 +154,8 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
   let t := wallLaurentCurveMap K w
   let k := t ≫ g
   let Fl := Scheme.Modules.pullback l
-  letI : IsOpenImmersion i := maximalChartInclusion_isOpenImmersion K (wallChart w e)
-  letI : IsOpenImmersion j := faceMap_isOpenImmersion K (Finset.Subset.rfl : chartFacets (wallChart w e) ⊆ _)
+  let _ : IsOpenImmersion i := maximalChartInclusion_isOpenImmersion K (wallChart w e)
+  let _ : IsOpenImmersion j := faceMap_isOpenImmersion K (Finset.Subset.rfl : chartFacets (wallChart w e) ⊆ _)
     (wallRays_subset_chart w e)
   let E := cocycleGluedModuleChartFrames K c (wallChart w e)
   let F := openFramePullback i E
@@ -188,10 +188,14 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
       pullbackFrame_factorization_assoc l v i (q ≫ j) (p ≫ g) k hL hA hT hI F
     _ = _ := by
       symm
-      change σ ≪≫ pullbackFrame q (openFramePullback u
-        (restrictionFactorization j i u hJ M ≪≫ restrictFrame j E)) = _
-      rw [openFramePullback_onFactorization j i u hJ]
-      exact pullbackFrame_factorization_assoc q j i (q ≫ j) u k rfl hJ hQ hI F
+      let faceFactor := pullbackFactorization j i u hJ M
+      have hFrame : openFramePullback u (restrictionFactorization j i u hJ M ≪≫ restrictFrame j E) =
+          faceFactor ≪≫ pullbackFrame j F :=
+        openFramePullback_onFactorization j i u hJ (M := M) E
+      have hFace : σ ≪≫ pullbackFrame q (faceFactor ≪≫ pullbackFrame j F) =
+          pullbackFactorization (q ≫ j) i k hI M ≪≫ pullbackFrame (q ≫ j) F :=
+        pullbackFrame_factorization_assoc q j i (q ≫ j) u k rfl hJ hQ hI (M := M) F
+      exact (congrArg (fun frame => σ ≪≫ pullbackFrame q frame) hFrame).trans hFace
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The Laurent transition of the actual pullback to the wall curve. -/
