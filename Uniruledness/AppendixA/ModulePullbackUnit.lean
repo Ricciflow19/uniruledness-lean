@@ -172,4 +172,25 @@ theorem pullbackStructureModuleIso_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : 
   rw [← hinv]
   exact (e.app A).hom_inv_id_assoc _
 
+set_option backward.isDefEq.respectTransparency false in
+/-- A map that is an isomorphism on an open remains so on a square mapping into that open. -/
+theorem restrictPullbackMap_isIso_of_commSq {W X Y Z : Scheme.{u}}
+    (j : W ⟶ Y) (g : Y ⟶ Z) (q : W ⟶ X) (f : X ⟶ Z)
+    [IsOpenImmersion j] [IsOpenImmersion f] (h : j ≫ g = q ≫ f)
+    {M N : Z.Modules} (φ : M ⟶ N) [IsIso ((Scheme.Modules.restrictFunctor f).map φ)] :
+    IsIso ((Scheme.Modules.restrictFunctor j).map ((Scheme.Modules.pullback g).map φ)) := by
+  let F := Scheme.Modules.pullback g ⋙ Scheme.Modules.restrictFunctor j
+  let G := Scheme.Modules.restrictFunctor f ⋙ Scheme.Modules.pullback q
+  let η : F ≅ G :=
+    Functor.isoWhiskerLeft (Scheme.Modules.pullback g) (Scheme.Modules.restrictFunctorIsoPullback j) ≪≫
+      Scheme.Modules.pullbackComp j g ≪≫ Scheme.Modules.pullbackCongr h ≪≫
+      (Scheme.Modules.pullbackComp q f).symm ≪≫
+        Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback f).symm (Scheme.Modules.pullback q)
+  let _ : IsIso (G.map φ) := by
+    change IsIso ((Scheme.Modules.pullback q).map ((Scheme.Modules.restrictFunctor f).map φ))
+    infer_instance
+  have hn : F.map φ ≫ η.hom.app N = η.hom.app M ≫ G.map φ := η.hom.naturality φ
+  let _ : IsIso (F.map φ ≫ η.hom.app N) := hn.symm ▸ inferInstance
+  exact IsIso.of_isIso_comp_right (F.map φ) (η.hom.app N)
+
 end Uniruledness.AppendixA
