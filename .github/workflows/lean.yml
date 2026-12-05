@@ -257,6 +257,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallLaurentPullbackIso
           #print axioms Uniruledness.AppendixA.wallCurveIso
           #print axioms Uniruledness.AppendixA.wallCurveIso_comp_structureMap
+          #print axioms Uniruledness.AppendixA.wallLaurentCurveMap_denseRange
+          #print axioms Uniruledness.AppendixA.wallCurve_isIntegral
+          #print axioms Uniruledness.AppendixA.wallStructureMap_valuativeExistence
+          #print axioms Uniruledness.AppendixA.wallStructureMap_proper
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleMultiply
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleIsoOfUnit
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleIso_comp
