@@ -71,7 +71,9 @@ theorem orderAtChartOrigin_nonneg_of_polynomial_clutch
   by_contra! hn
   obtain ⟨j, hj⟩ : ∃ j, q.coeff j ≠ 0 := by
     by_contra! hz
-    exact hq (AddMonoidAlgebra.ext fun i => (hz i).trans (Polynomial.coeff_zero _).symm)
+    apply hq
+    apply AddMonoidAlgebra.ext
+    exact Finsupp.ext fun i => (hz i).trans (Polynomial.coeff_zero _).symm
   let m := n - (j : ℤ)
   have hm : m < 0 := by dsimp [m]; omega
   have hp : (Polynomial.toLaurent p).coeff m = 0 := by
