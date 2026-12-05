@@ -189,9 +189,11 @@ private theorem divisorWallLaurentFrame_compare (d : InvariantDivisor) (w : Wall
     _ = _ := by
       symm
       let faceFactor := pullbackFactorization j i u hJ M
-      have hFrame : openFramePullback u (restrictionFactorization j i u hJ M ≪≫ restrictFrame j E) =
-          faceFactor ≪≫ pullbackFrame j F :=
-        openFramePullback_onFactorization j i u hJ (M := M) E
+      have hFrame := openFramePullback_onFactorization j i u hJ (M := M) E
+      rw [← Iso.trans_assoc ((Scheme.Modules.pullbackCongr hJ.symm).app M)
+        ((Scheme.Modules.pullbackComp j i).symm.app M) (pullbackFrame j F)] at hFrame
+      change openFramePullback u (restrictionFactorization j i u hJ M ≪≫ restrictFrame j E) =
+        faceFactor ≪≫ pullbackFrame j F at hFrame
       have hFace : σ ≪≫ pullbackFrame q (faceFactor ≪≫ pullbackFrame j F) =
           pullbackFactorization (q ≫ j) i k hI M ≪≫ pullbackFrame (q ≫ j) F :=
         pullbackFrame_factorization_assoc q j i (q ≫ j) u k rfl hJ hQ hI (M := M) F
