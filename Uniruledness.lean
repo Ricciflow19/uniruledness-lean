@@ -69,6 +69,7 @@ import Uniruledness.AppendixA.WallGeometricOverlap
 import Uniruledness.AppendixA.WallCurveComparison
 import Uniruledness.AppendixA.WallCurveProper
 import Uniruledness.AppendixA.WallCurveRational
+import Uniruledness.AppendixA.ToricRationality
 import Uniruledness.AppendixA.PullbackFrames
 import Uniruledness.AppendixA.RestrictPullbackComposition
 import Uniruledness.AppendixA.OpenFramePullback
