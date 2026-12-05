@@ -15,20 +15,22 @@ namespace Uniruledness.AppendixA
 
 open scoped TensorProduct
 
-private def chartVertex (i : MaximalChart) : Ray :=
+/-- The vertex whose active rays are those of the maximal chart. -/
+def chartVertex (i : MaximalChart) : Ray :=
   listedVertices[i.val]'(by simpa only [listedVertices, List.length_cons, List.length_nil] using i.isLt)
 
-private theorem chartVertex_slack (i : MaximalChart) (a : Fin 6) :
+theorem chartVertex_slack (i : MaximalChart) (a : Fin 6) :
     if a ∈ chartFacets i then facetSlack (chartVertex i) a = 0
     else 0 < facetSlack (chartVertex i) a := by
   fin_cases i <;> fin_cases a <;> decide
 
 private def vertexCharacter (p : Ray) : Character := ![p.x, p.y, p.z]
 
-private def separatingCharacter (i j : MaximalChart) : Character :=
+/-- The character given by the difference of the two chart vertices. -/
+def separatingCharacter (i j : MaximalChart) : Character :=
   vertexCharacter (chartVertex j) - vertexCharacter (chartVertex i)
 
-private theorem separatingCharacter_pairing (i j : MaximalChart) (a : Fin 6) :
+theorem separatingCharacter_pairing (i j : MaximalChart) (a : Fin 6) :
     rayPairing a (separatingCharacter i j) = facetSlack (chartVertex j) a - facetSlack (chartVertex i) a := by
   rw [separatingCharacter, map_sub]
   simp [vertexCharacter, facetSlack, rayPairing, Ray.dot]

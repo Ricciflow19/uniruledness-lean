@@ -190,6 +190,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.chartFrameTransition_mul
           #print axioms Uniruledness.AppendixA.overlapCharacter_add
           #print axioms Uniruledness.AppendixA.overlapTensorMap_surjective
+          #print axioms Uniruledness.AppendixA.separatingCharacter_edge
+          #print axioms Uniruledness.AppendixA.faceMonomial_dvd_vertexChangeMonomial
+          #print axioms Uniruledness.AppendixA.maximalChartRingEquiv_coordinateMonomial
+          #print axioms Uniruledness.AppendixA.vertexChangeMonomial_edge
           #print axioms Uniruledness.AppendixA.overlapToChartProduct_isClosedImmersion
           #print axioms Uniruledness.AppendixA.toricStructureMap_separated
           #print axioms Uniruledness.AppendixA.restrictFrame_change
