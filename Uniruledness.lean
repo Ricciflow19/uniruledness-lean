@@ -70,3 +70,4 @@ import Uniruledness.AppendixA.PullbackFrames
 import Uniruledness.AppendixA.RestrictPullbackComposition
 import Uniruledness.AppendixA.OpenFramePullback
 import Uniruledness.AppendixA.WallGeometricFrameUnits
+import Uniruledness.AppendixA.PullbackFactorizations
