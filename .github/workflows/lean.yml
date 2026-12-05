@@ -248,6 +248,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricLineBundleClassCoordinatesEquiv
           #print axioms Uniruledness.AppendixA.chartSectionHom_isIso_iff_isUnit
           #print axioms Uniruledness.AppendixA.hasGlobalSectionFrames_iff_nonnegative
+          #print axioms Uniruledness.AppendixA.hasGlobalSectionFrames_pullbackChart
+          #print axioms Uniruledness.AppendixA.hasNonzeroSection_of_hasGlobalSectionFrames_pullback
+          #print axioms Uniruledness.AppendixA.ToricLineBundle.hasNonzeroSection_pullback
           #print axioms Uniruledness.AppendixA.realChartGeneratedLineBundleCone_eq
           #print axioms Uniruledness.AppendixA.pullbackStructureModuleIso
           #print axioms Uniruledness.AppendixA.hLineBundle_pullback_boundaryZero_trivial

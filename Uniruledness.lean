@@ -60,6 +60,7 @@ import Uniruledness.AppendixA.ModulePushforwardFactors
 import Uniruledness.AppendixA.ToricFaceIntersections
 import Uniruledness.AppendixA.ToricDescendedLineBundles
 import Uniruledness.AppendixA.ToricGeometricGeneration
+import Uniruledness.AppendixA.ToricPullbackGeneratedSections
 import Uniruledness.AppendixA.ToricGeometricCones
 import Uniruledness.AppendixA.ToricBoundaryLineBundle
 import Uniruledness.AppendixA.ModulePullbackUnit

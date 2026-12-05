@@ -71,21 +71,8 @@ theorem hLineBundle_pullback_boundaryZero_trivial :
     let _ : IsOpenImmersion j := inferInstanceAs (IsOpenImmersion (B.f i))
     let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i.val
     have h : j ≫ g = q ≫ f := pullback.condition
-    let F := Scheme.Modules.pullback g ⋙ Scheme.Modules.restrictFunctor j
-    let G := Scheme.Modules.restrictFunctor f ⋙ Scheme.Modules.pullback q
-    let η : F ≅ G :=
-      Functor.isoWhiskerLeft (Scheme.Modules.pullback g) (Scheme.Modules.restrictFunctorIsoPullback j) ≪≫
-      Scheme.Modules.pullbackComp j g ≪≫ Scheme.Modules.pullbackCongr h ≪≫
-        (Scheme.Modules.pullbackComp q f).symm ≪≫
-        Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback f).symm (Scheme.Modules.pullback q)
     let _ : IsIso ((Scheme.Modules.restrictFunctor f).map φ) := hx i.val i.property
-    let _ : IsIso (G.map φ) := by
-      change IsIso ((Scheme.Modules.pullback q).map ((Scheme.Modules.restrictFunctor f).map φ))
-      infer_instance
-    have hn : F.map φ ≫ η.hom.app M = η.hom.app (structureModule (toricScheme K)) ≫ G.map φ :=
-      η.hom.naturality φ
-    let _ : IsIso (F.map φ ≫ η.hom.app M) := hn.symm ▸ inferInstance
-    exact IsIso.of_isIso_comp_right (F.map φ) (η.hom.app M)
+    exact restrictPullbackMap_isIso_of_commSq j g q f h φ
   let _ : IsIso Φ := schemeModule_isIso_of_openCover B Φ hB
   exact ⟨(asIso Φ).symm ≪≫ pullbackStructureModuleIso g⟩
 
