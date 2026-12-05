@@ -43,7 +43,7 @@ private theorem isRationalOver_of_polynomial_chart {X : Scheme.{u}}
     rw [Category.assoc, hj]
     have he : e.inv ≫ 𝔸(n; Spec A) ↘ Spec A =
         Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial n R))) :=
-      AffineSpace.SpecIso_inv_over n A
+      AffineSpace.SpecIso_inv_over (n := n) A
     rw [← he, Iso.hom_inv_id_assoc]
   exact ⟨n, (g.birationalOver f _ hg).symm⟩
 
@@ -55,13 +55,15 @@ theorem maximalChartInclusion_denseRange (i : MaximalChart) :
   refine ⟨faceMap R (Finset.empty_subset (chartFacets i)) x, ?_⟩
   exact congrArg (fun h : faceScheme R ∅ ⟶ toricScheme R => h x) (faceMap_empty_comp R i)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The toric scheme is rational over the coefficient scheme. -/
 theorem toricStructureMap_isRationalOver : Scheme.IsRationalOver (toricStructureMap R) := by
   let i : MaximalChart := 0
   let n := ULift.{u} (Fin 3)
   let e : Fin 3 ≃ n := Equiv.ulift.symm
   let b := (maximalChartRingEquiv R i).trans (MvPolynomial.renameEquiv R e)
-  let k := Spec.map (CommRingCat.ofHom b.toRingHom)
+  let k : Spec (CommRingCat.of (MvPolynomial n R)) ⟶ faceScheme R (chartFacets i) :=
+    Spec.map (CommRingCat.ofHom b.toRingHom)
   let j := k ≫ maximalChartInclusion R i
   let _ : IsIso (CommRingCat.ofHom b.toRingHom) :=
     inferInstanceAs (IsIso b.toRingEquiv.toCommRingCatIso.hom)
@@ -72,7 +74,8 @@ theorem toricStructureMap_isRationalOver : Scheme.IsRationalOver (toricStructure
   let _ : IsDominant j := inferInstanceAs (IsDominant (k ≫ maximalChartInclusion R i))
   apply isRationalOver_of_polynomial_chart R (toricStructureMap R) n j
   change (k ≫ maximalChartInclusion R i) ≫ toricStructureMap R = _
-  rw [Category.assoc, maximalChartInclusion_comp_structureMap, faceStructureMap]
+  rw [Category.assoc k (maximalChartInclusion R i) (toricStructureMap R),
+    maximalChartInclusion_comp_structureMap R i, faceStructureMap]
   exact specMap_algEquiv_comp_algebraMap R b
 
 /-- Each geometric wall curve is rational over the coefficient scheme. -/
