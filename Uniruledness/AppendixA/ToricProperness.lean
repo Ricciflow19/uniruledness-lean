@@ -20,6 +20,7 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
+set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A field-valued point of a maximal chart can be moved to a chart whose coordinates are integral. -/
 theorem toricValuationCoordinateLift {O F : Type u}
@@ -38,8 +39,10 @@ theorem toricValuationCoordinateLift {O F : Type u}
   have hV : V.Nonempty := ⟨v (a i), Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
   obtain ⟨j, _, hj⟩ := Finset.mem_image.mp (Finset.max'_mem V hV)
   have hmax (k : MaximalChart) : v (a k) ≤ v (a j) := by
+    have hk : v (a k) ∈ V :=
+      Finset.mem_image_of_mem (fun l : MaximalChart => v (a l)) (Finset.mem_univ k)
     rw [hj]
-    exact Finset.le_max' V _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+    exact Finset.le_max' V (v (a k)) hk
   have ha : a j ≠ 0 := by
     intro h
     have hi : a i = 1 := by simp [a]
@@ -99,7 +102,7 @@ theorem toricValuationRingLift {O F : Type u}
         (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j)).toRingHom =
           (algebraMap O F).comp χ ∧
       χ.comp (algebraMap R (ChartRing R (chartFacets j))) = φ₀ := by
-  obtain ⟨j, ψ, hψ, hInt⟩ := toricValuationCoordinateLift R i φ
+  obtain ⟨j, ψ, hψ, hInt⟩ := toricValuationCoordinateLift (O := O) (F := F) R i φ
   let t := chartOverlap i j
   let incl := restrictChartRing R (Finset.inter_subset_left : t ⊆ chartFacets i)
   let incl' := restrictChartRing R (Finset.inter_subset_right : t ⊆ chartFacets j)
