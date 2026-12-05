@@ -70,4 +70,19 @@ theorem pullbackFrame_factorization_assoc {W X Y Z : Scheme.{u}} (f : W ⟶ X) (
   exact congrArg (pullbackFactorization fg h fgh e₄ M ≪≫ ·)
     (pullbackFrame_onFactorization f g fg e₁ frame)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The pullback factorization comparison commutes with module isomorphisms. -/
+theorem pullbackFactorization_naturality {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (k : X ⟶ Z) (h : f ≫ g = k) {M N : Z.Modules} (e : M ≅ N) :
+    (Scheme.Modules.pullback k).mapIso e ≪≫ pullbackFactorization f g k h N =
+      pullbackFactorization f g k h M ≪≫
+        (Scheme.Modules.pullback f).mapIso ((Scheme.Modules.pullback g).mapIso e) := by
+  apply Iso.ext
+  let F := Scheme.Modules.pullback k
+  let A := (Scheme.Modules.pullbackCongr h.symm).hom
+  let B := (Scheme.Modules.pullbackComp f g).inv
+  let G := Scheme.Modules.pullback g ⋙ Scheme.Modules.pullback f
+  change F.map e.hom ≫ A.app N ≫ B.app N = A.app M ≫ B.app M ≫ G.map e.hom
+  rw [← Category.assoc, A.naturality, Category.assoc, B.naturality]
+
 end Uniruledness.AppendixA

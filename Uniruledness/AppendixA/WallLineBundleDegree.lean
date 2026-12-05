@@ -135,4 +135,91 @@ theorem divisorModuleOnWall_degrees_zero_iff (d : InvariantDivisor) :
       ∃ m : Ray, characterDivisor m = d := by
   simpa only [divisorModuleOnWall_degree] using wallCombinationDegree_kernel K d
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem wallFrameOnLaurent_precomp {w : WallIndex} {M N : (wallCurve K w).Modules}
+    (e : Fin 2) (η : M ≅ N) (F : WallAffineFrames K N) :
+    wallFrameOnLaurent K e ((Scheme.Modules.pullback (wallAffineChart K w e)).mapIso η ≪≫ F e) =
+      (Scheme.Modules.pullback (wallLaurentCurveMap K w)).mapIso η ≪≫ wallFrameOnLaurent K e (F e) := by
+  let f := wallLaurentProjection K e
+  let p := wallAffineChart K w e
+  let t := wallLaurentCurveMap K w
+  let h := wallLaurentProjection_comp_affineChart K w e
+  let a := pullbackFactorization f p t h M
+  let i := (Scheme.Modules.pullback p).mapIso η
+  let q := pullbackFrame f (F e)
+  change a ≪≫ pullbackFrame f (i ≪≫ F e) =
+    (Scheme.Modules.pullback t).mapIso η ≪≫ pullbackFactorization f p t h N ≪≫ q
+  rw [pullbackFrame_precomp, ← Iso.trans_assoc a ((Scheme.Modules.pullback f).mapIso i) q,
+    ← pullbackFactorization_naturality f p t h η, Iso.trans_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Isomorphic wall modules with affine frames have the same degree. -/
+theorem wallLineBundleDegree_of_iso {w : WallIndex} {M N : (wallCurve K w).Modules}
+    (η : M ≅ N) (E : WallAffineFrames K M) (F : WallAffineFrames K N) :
+    wallLineBundleDegree K E = wallLineBundleDegree K F := by
+  let E' : WallAffineFrames K M := fun e =>
+    (Scheme.Modules.pullback (wallAffineChart K w e)).mapIso η ≪≫ F e
+  rw [wallLineBundleDegree_eq K E E']
+  have hf (e : Fin 2) : wallFrameOnLaurent K e (E' e) =
+      (Scheme.Modules.pullback (wallLaurentCurveMap K w)).mapIso η ≪≫ wallFrameOnLaurent K e (F e) :=
+    wallFrameOnLaurent_precomp K e η F
+  unfold wallLineBundleDegree
+  rw [hf 1, hf 0]
+  have h : (((Scheme.Modules.pullback (wallLaurentCurveMap K w)).mapIso η ≪≫
+        wallFrameOnLaurent K 1 (F 1)).symm ≪≫
+          ((Scheme.Modules.pullback (wallLaurentCurveMap K w)).mapIso η ≪≫ wallFrameOnLaurent K 0 (F 0))) =
+      (wallFrameOnLaurent K 1 (F 1)).symm ≪≫ wallFrameOnLaurent K 0 (F 0) := by
+    apply Iso.ext
+    simp
+  rw [h]
+
+variable {K}
+
+/-- The degree of a toric line bundle on the geometric wall curve. -/
+noncomputable def ToricLineBundle.wallDegree (b : ToricLineBundle K) (w : WallIndex) : ℤ :=
+  letI := b.quasicoherent
+  wallLineBundleDegree K (wallModuleAffineFrame K
+    (maximalChartFramesOfLocalFrames K b.toModule b.localFrames) w)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluating the wall degree of a toric line bundle pairs its coordinates with the wall class. -/
+theorem ToricLineBundle.wallDegree_eq_pairing (b : ToricLineBundle K) (w : WallIndex) :
+    b.wallDegree w = b.coordinates.dot (wallNumericalClass K w) := by
+  let _ := b.quasicoherent
+  let d := liftCoordinates b.coordinates
+  let c := divisorUnitCocycle K d
+  let M := cocycleGluedModule K c
+  let h := cocycleGluedModule_hasLocalFrames K c
+  have hd : classCoordinates d = b.coordinates := classCoordinates_lift _
+  have hCoord : lineBundleCoordinates K b.toModule b.localFrames = lineBundleCoordinates K M h :=
+    (hd.symm.trans (ToricUnitCocycle.coordinates_divisor _).symm).trans
+      (cocycleGluedModule_lineBundleCoordinates K c).symm
+  obtain ⟨η⟩ := (lineBundleCoordinates_eq_iff_iso K b.localFrames h).mp hCoord
+  let ηw := (Scheme.Modules.pullback (wallCurveInclusion K w)).mapIso η
+  have hDeg := wallLineBundleDegree_of_iso K ηw
+    (wallModuleAffineFrame K (maximalChartFramesOfLocalFrames K b.toModule b.localFrames) w)
+    (divisorWallAffineFrame K d w)
+  change b.wallDegree w = wallLineBundleDegree K (divisorWallAffineFrame K d w) at hDeg
+  rw [hDeg, divisorModuleOnWall_degree_pairing, hd]
+
+/-- Three geometric wall degrees recover the three Cartier coordinates. -/
+theorem ToricLineBundle.coordinates_eq_wallDegrees (b : ToricLineBundle K) :
+    b.coordinates = ⟨b.wallDegree 0, b.wallDegree 9, b.wallDegree 3⟩ := by
+  have hp : (indexedWallRelation 0).curveClass = ⟨1, 0, 0⟩ := by decide
+  have hq : (indexedWallRelation 9).curveClass = ⟨0, 1, 0⟩ := by decide
+  have hh : (indexedWallRelation 3).curveClass = ⟨0, 0, 1⟩ := by decide
+  simp only [ToricLineBundle.wallDegree_eq_pairing, wallNumericalClass_eq_curveClass, hp, hq, hh]
+  cases b.coordinates
+  simp [Ray.dot]
+
+/-- Degrees on the actual wall curves classify geometric toric line bundles up to isomorphism. -/
+theorem ToricLineBundle.wallDegrees_eq_iff_iso (b d : ToricLineBundle K) :
+    (∀ w : WallIndex, b.wallDegree w = d.wallDegree w) ↔ Nonempty (b.toModule ≅ d.toModule) := by
+  rw [← ToricLineBundle.coordinates_eq_iff_iso]
+  constructor
+  · intro h
+    rw [b.coordinates_eq_wallDegrees, d.coordinates_eq_wallDegrees, h 0, h 9, h 3]
+  · intro h w
+    rw [b.wallDegree_eq_pairing, d.wallDegree_eq_pairing, h]
+
 end Uniruledness.AppendixA
