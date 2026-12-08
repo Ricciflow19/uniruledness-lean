@@ -61,7 +61,14 @@ private theorem affineChartAppIso_comp :
       ((Spec.map p ≫ f).appIso ⊤).hom =
     (f.appIso ⊤).hom ≫ (Spec.map p).appTop := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
-  rw [← Scheme.Hom.appLE_eq_app (Spec.map p) (U := ⊤), Scheme.Hom.appLE_comp_appLE]
+  let U := f ''ᵁ (⊤ : (Spec A).Opens)
+  let e : (⊤ : (Spec A).Opens) ≤ f ⁻¹ᵁ U := (f.preimage_image_eq ⊤).ge
+  let e' : (⊤ : (Spec B).Opens) ≤ Spec.map p ⁻¹ᵁ (⊤ : (Spec A).Opens) := by simp
+  have hTop : (Spec.map p).appTop = (Spec.map p).appLE ⊤ ⊤ e' :=
+    (Scheme.Hom.appLE_eq_app (Spec.map p) (U := ⊤)).symm
+  exact ((congrArg (fun a : Γ(Spec A, ⊤) ⟶ Γ(Spec B, ⊤) =>
+    f.appLE U ⊤ e ≫ a) hTop).trans
+    (Scheme.Hom.appLE_comp_appLE (Spec.map p) f U ⊤ ⊤ e e')).symm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem affineChartCoordinates_restrict :
