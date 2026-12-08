@@ -149,15 +149,14 @@ noncomputable def fieldNormalizationAffineAlgebraEquiv (U : X.Opens) (hU : IsAff
   exact eA.trans ((extensionIntegralClosureEquiv X L U).trans
     (IsIntegralClosure.equiv A (integralClosure A L) L C))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- On such an affine open the geometric normalization is the spectrum of the model. -/
 noncomputable def fieldNormalizationAffineChartIso (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
     (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
     [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
     letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
     IsScalarTower Γ(X, U) C L →
-      ((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of C) := by
-  let _ : Algebra Γ(X, U) L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
-  intro h
+      ((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of C) := fun h => by
   let e := fieldNormalizationAffineAlgebraEquiv X L U hU C h
   exact (hU.preimage (fieldNormalizationMap X L)).isoSpec ≪≫
     Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op
