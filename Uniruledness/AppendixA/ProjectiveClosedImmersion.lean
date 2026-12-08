@@ -94,11 +94,11 @@ private theorem gradedMap_comp_toSpecZero_on_chart (h : HomogeneousIdeal.irrelev
     have ha : (a : A) ∈ G (0 • n) := by simp
     have hG : fromZeroRingHom G (Submonoid.powers s) a = Away.mk G hs 0 a ha := by
       apply HomogeneousLocalization.val_injective
-      rfl
+      rw [Away.val_mk, pow_zero] <;> rfl
     have hH : fromZeroRingHom H (Submonoid.powers (f s)) (f.gradedZeroRingHom a) =
         Away.mk H (map_mem f hs) 0 (f a) (map_mem f ha) := by
       apply HomogeneousLocalization.val_injective
-      rfl
+      rw [Away.val_mk, pow_zero] <;> rfl
     rw [RingHom.comp_apply, RingHom.comp_apply, hG, hH, Away.map_mk]
   rw [Proj.awayι_comp_map_assoc f h hn s hs, Proj.awayι_toSpecZero, Proj.awayι_toSpecZero_assoc,
     ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp, he]
