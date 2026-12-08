@@ -26,13 +26,13 @@ theorem finite_support_ord (f : X.functionField) : (Function.support (Scheme.ord
   obtain ⟨U, _, a, hU, hfa, ha⟩ := exists_isUnit_germ_eq X f hf
   letI := hU
   have hClosed : IsClosed ((U : Set X)ᶜ) := U.isOpen.isClosed_compl
-  letI : QuasiSober ((U : Set X)ᶜ) :=
+  letI : QuasiSober (↥((U : Set X)ᶜ)) :=
     hClosed.isClosedEmbedding_subtypeVal.quasiSober
   have hC : closure ((U : Set X)ᶜ) ≠ Set.univ := by
     rw [hClosed.closure_eq]
     obtain ⟨x⟩ := hU
     intro h
-    have hx : (x : X) ∈ ((U : Set X)ᶜ) := h.symm ▸ Set.mem_univ _
+    have hx : x.val ∈ ((U : Set X)ᶜ) := h.symm ▸ Set.mem_univ _
     exact hx x.property
   apply (NoetherianSpace.finite_coheight_one_of_closure_ne_univ hC).subset
   intro x hx
