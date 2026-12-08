@@ -13,7 +13,7 @@ open scoped BigOperators
 variable {R : Type*} [CommRing R]
 
 /-- The equation of the radical of the ratio of a branch section to the fourth section. -/
-def branchCubicRelation (s : Fin 4 → R) (i : Fin 3) : MvPolynomial (Fin 3) R :=
+noncomputable def branchCubicRelation (s : Fin 4 → R) (i : Fin 3) : MvPolynomial (Fin 3) R :=
   MvPolynomial.X i ^ 3 * MvPolynomial.C (s 3) - MvPolynomial.C (s i.castSucc)
 
 /-- The three cubic equations on an open where the fourth branch section is invertible. -/
@@ -70,7 +70,7 @@ equations as a presentation over the base ring. -/
 noncomputable def branchCubicQuotientEquiv (s : Fin 4 → R) (u : Rˣ)
     (hu : s 3 = (u : R)) : BranchCubicQuotient s ≃ₐ[R] BranchAlgebra s := by
   let I := Ideal.span (Set.range (branchCubicRelation s))
-  let e := MvPolynomial.aeval (branchRadical s u)
+  let e : MvPolynomial (Fin 3) R →ₐ[R] BranchAlgebra s := MvPolynomial.aeval (branchRadical s u)
   have hI : ∀ p, p ∈ I → e p = 0 := by
     have h : I ≤ RingHom.ker e.toRingHom := Ideal.span_le.mpr (by
       rintro _ ⟨i, rfl⟩
@@ -78,7 +78,7 @@ noncomputable def branchCubicQuotientEquiv (s : Fin 4 → R) (u : Rˣ)
       change MvPolynomial.aeval (branchRadical s u) (branchCubicRelation s i) = 0
       rw [eval_cubicRelation, branchRadical_cube_mul s u hu, sub_self])
     exact fun p hp => RingHom.mem_ker.mp (h hp)
-  let f := Ideal.Quotient.liftₐ I e hI
+  let f : BranchCubicQuotient s →ₐ[R] BranchAlgebra s := Ideal.Quotient.liftₐ I e hI
   let t := branchQuotientRoot s
   let g := evaluateBranchRadicals s t (branchQuotientRoot_cube_mul s)
   have hf (i : Fin 3) : f (t i) = branchRadical s u i := by
