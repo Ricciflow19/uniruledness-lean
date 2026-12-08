@@ -384,4 +384,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.cubeChartEquationIsoPushout
+          #print axioms Uniruledness.AbelianCover.cubeChartEquation_smooth
           LEAN
