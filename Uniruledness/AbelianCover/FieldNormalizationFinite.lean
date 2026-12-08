@@ -156,9 +156,9 @@ noncomputable def fieldNormalizationAffineChartIso (U : X.Opens) (hU : IsAffineO
     [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
     letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
     IsScalarTower Γ(X, U) C L →
-      ((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of C) := fun h => by
+      (((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of C)) := fun h => by
   let e := fieldNormalizationAffineAlgebraEquiv X L U hU C h
   exact (hU.preimage (fieldNormalizationMap X L)).isoSpec ≪≫
-    Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op
+    Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op
 
 end Uniruledness.AbelianCover
