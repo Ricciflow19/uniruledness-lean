@@ -269,6 +269,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.torusMonomial_order_ray
           #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_zero_iff
           #print axioms Uniruledness.AppendixA.geometricWeilClassEquiv
+          #print axioms Uniruledness.AbelianCover.inertiaMap_injOn_missing
+          #print axioms Uniruledness.AbelianCover.branchCarry_assoc
+          #print axioms Uniruledness.AbelianCover.characterDegree_add_carry
+          #print axioms Uniruledness.AbelianCover.branchProduct_isCube_only_trivial
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
