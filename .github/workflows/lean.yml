@@ -234,6 +234,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.RationalCartierEquations.toWeilDivisor_eq
           #print axioms Uniruledness.AppendixA.RationalCartierEquations.degree_nonneg
           #print axioms Uniruledness.AppendixA.RationalCartierEquations.toWeilClass_eq_of_rational_rescaling
+          #print axioms Uniruledness.AppendixA.affineChartFunctionFieldMap_restrict
+          #print axioms Uniruledness.AppendixA.toricSectionCartierEquations
+          #print axioms Uniruledness.AppendixA.toricGlobalSection_degree_nonneg
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc

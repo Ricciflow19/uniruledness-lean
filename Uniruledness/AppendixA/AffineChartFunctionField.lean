@@ -1,0 +1,96 @@
+import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.OpenImmersion
+
+/-!
+# Coordinates of an open affine chart in the function field
+-/
+
+namespace Uniruledness.AppendixA
+
+open AlgebraicGeometry CategoryTheory Opposite
+
+universe u
+
+variable {X : Scheme.{u}} [IsIntegral X] {A : CommRingCat.{u}}
+  (f : Spec A ⟶ X) [IsOpenImmersion f]
+
+/-- Identify affine coordinates with functions on the image of the chart. -/
+noncomputable def affineChartCoordinates : A ≅ Γ(X, f ''ᵁ (⊤ : (Spec A).Opens)) :=
+  (Scheme.ΓSpecIso A).symm ≪≫ (f.appIso ⊤).symm
+
+private theorem affineChartImage_nonempty [Nonempty (Spec A)] :
+    Nonempty (f ''ᵁ (⊤ : (Spec A).Opens)) := by
+  obtain ⟨x⟩ : Nonempty (Spec A) := inferInstance
+  exact ⟨⟨f x, ⟨x, trivial, rfl⟩⟩⟩
+
+/-- The function-field value of a coordinate on a nonempty open affine chart. -/
+noncomputable def affineChartFunctionFieldMap [Nonempty (Spec A)] : A ⟶ X.functionField := by
+  letI := affineChartImage_nonempty f
+  exact (affineChartCoordinates f).hom ≫ X.germToFunctionField _
+
+theorem affineChartFunctionFieldMap_injective [Nonempty (Spec A)] :
+    Function.Injective (affineChartFunctionFieldMap f) := by
+  letI := affineChartImage_nonempty f
+  exact (X.germToFunctionField_injective _).comp
+    (ConcreteCategory.bijective_of_isIso (affineChartCoordinates f).hom).injective
+
+/-- The germ at a point in the image of the chart. -/
+noncomputable def affineChartStalkMap {x : X} (hx : x ∈ f ''ᵁ (⊤ : (Spec A).Opens)) :
+    A ⟶ X.presheaf.stalk x :=
+  (affineChartCoordinates f).hom ≫ X.presheaf.germ _ x hx
+
+theorem affineChartStalkMap_functionField [Nonempty (Spec A)] {x : X}
+    (hx : x ∈ f ''ᵁ (⊤ : (Spec A).Opens)) (a : A) :
+    algebraMap (X.presheaf.stalk x) X.functionField (affineChartStalkMap f hx a) =
+      affineChartFunctionFieldMap f a := by
+  letI := affineChartImage_nonempty f
+  exact X.algebraMap_germ_eq_germToFunctionField hx ((affineChartCoordinates f).hom a)
+
+section Restriction
+
+variable {B : CommRingCat.{u}} (p : A ⟶ B) [IsOpenImmersion (Spec.map p)]
+
+private theorem affineChartComposition_image_le :
+    (Spec.map p ≫ f) ''ᵁ (⊤ : (Spec B).Opens) ≤ f ''ᵁ (⊤ : (Spec A).Opens) := by
+  rw [Scheme.Hom.comp_image]
+  exact (f.opensFunctor.map (homOfLE le_top)).le
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineChartAppIso_comp :
+    X.presheaf.map (homOfLE (affineChartComposition_image_le f p)).op ≫
+      ((Spec.map p ≫ f).appIso ⊤).hom =
+    (f.appIso ⊤).hom ≫ (Spec.map p).appTop := by
+  rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
+  change (Spec.map p ≫ f).appLE _ _ _ =
+    f.appLE _ _ _ ≫ (Spec.map p).appLE _ _ _
+  rw [Scheme.Hom.appLE_comp_appLE]
+
+set_option backward.isDefEq.respectTransparency false in
+theorem affineChartCoordinates_restrict :
+    (affineChartCoordinates f).hom ≫
+      X.presheaf.map (homOfLE (affineChartComposition_image_le f p)).op =
+    p ≫ (affineChartCoordinates (Spec.map p ≫ f)).hom := by
+  apply (cancel_mono ((Spec.map p ≫ f).appIso ⊤).hom).mp
+  rw [Category.assoc, affineChartAppIso_comp, Category.assoc]
+  simp only [affineChartCoordinates, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  exact (Scheme.ΓSpecIso_inv_naturality p).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting an affine coordinate does not change its value in the function field. -/
+theorem affineChartFunctionFieldMap_restrict [Nonempty (Spec A)] [Nonempty (Spec B)] :
+    p ≫ affineChartFunctionFieldMap (Spec.map p ≫ f) = affineChartFunctionFieldMap f := by
+  let U := f ''ᵁ (⊤ : (Spec A).Opens)
+  let V := (Spec.map p ≫ f) ''ᵁ (⊤ : (Spec B).Opens)
+  letI : Nonempty U := affineChartImage_nonempty f
+  letI : Nonempty V := affineChartImage_nonempty (Spec.map p ≫ f)
+  have hG : X.presheaf.map (homOfLE (affineChartComposition_image_le f p)).op ≫
+      X.germToFunctionField V = X.germToFunctionField U :=
+    X.presheaf.germ_res _ _ _
+  change p ≫ (affineChartCoordinates (Spec.map p ≫ f)).hom ≫ X.germToFunctionField V =
+    (affineChartCoordinates f).hom ≫ X.germToFunctionField U
+  rw [← Category.assoc, ← affineChartCoordinates_restrict, Category.assoc, hG]
+
+end Restriction
+
+end Uniruledness.AppendixA
