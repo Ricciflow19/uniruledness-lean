@@ -63,8 +63,8 @@ theorem wallEndpoint_eq_fixedPoint (w : WallIndex) (e : Fin 2) :
   intro a ha
   obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
   rw [hx, maximalChartInclusion_mem_rayBoundarySet_iff]
-  change wallChartMap K w e (wallChartOrigin K) ∈ PrimeSpectrum.zeroLocus {rayEquation K
-    (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)}
+  let z := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)
+  change wallChartMap K w e (wallChartOrigin K) ∈ PrimeSpectrum.zeroLocus ({z} : Set (ChartRing K (chartFacets i)))
   rw [PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
   change wallChartEvaluation K w e (rayEquation K
     (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)) ∈ Ideal.span {(Polynomial.X : Polynomial K)}
@@ -82,7 +82,7 @@ private theorem residueDegree_one_closedImmersion {X Y : Scheme.{u}} (f : X ⟶ 
     obtain ⟨t, ht⟩ := f.stalkMap_surjective x a
     refine ⟨Y.residue (f x) t, ?_⟩
     have h := congrArg (fun k : Y.presheaf.stalk (f x) ⟶ X.residueField x => k t)
-      (f.residue_residueFieldMap x)
+      (Scheme.residue_residueFieldMap f x)
     change f.residueFieldMap x (Y.residue (f x) t) = X.residue x (f.stalkMap x t) at h
     exact h.trans ((congrArg (X.residue x) ht).trans ha)
   let e := LinearEquiv.ofBijective (Algebra.linearMap (Y.residueField (f x)) (X.residueField x))
@@ -113,7 +113,7 @@ theorem wallPrincipalCycle_eq (w : WallIndex) :
   change (∑ᶠ y ∈ f ⁻¹' {z},
     (principalWeilDivisor (Additive.ofMul (wallRationalParameter K w))).val y *
       (AlgebraicCycle.mapCoeff f (fun _ => ()) (fun _ => ()) y : ℤ)) = _
-  simp only [AlgebraicCycle.mapCoeff, if_pos rfl, hDegree, Nat.cast_one, mul_one,
+  simp only [AlgebraicCycle.mapCoeff, if_true, hDegree, Nat.cast_one, mul_one,
     wallRationalParameter_divisor, toricFixedPointCycle, Function.locallyFinsuppWithin.coe_sub,
     Pi.sub_apply, Function.locallyFinsuppWithin.single_apply, ← wallEndpoint_eq_fixedPoint]
   by_cases hz : z ∈ Set.range f
