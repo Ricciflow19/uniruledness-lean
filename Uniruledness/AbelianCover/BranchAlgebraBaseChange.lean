@@ -26,19 +26,20 @@ noncomputable def branchAlgebraMap (f : R →+* S) (s : Fin 4 → R) :
     induction x using Finsupp.induction_linear generalizing y with
     | zero =>
       change m (0 * element y) = m 0 * m (element y)
-      simp
+      rw [zero_mul (element y), m.map_zero, zero_mul]
     | add x₁ x₂ h₁ h₂ =>
       change m ((element x₁ + element x₂) * element y) = m (element x₁ + element x₂) * m (element y)
-      simp only [add_mul, map_add, h₁, h₂]
+      rw [add_mul (element x₁) (element x₂) (element y), m.map_add, h₁ y, h₂ y, m.map_add, add_mul]
     | single a r =>
       induction y using Finsupp.induction_linear with
       | zero =>
-        change m (branchBasis s a r * 0) = m (branchBasis s a r) * m 0
-        simp
+        change m (element (Finsupp.single a r) * 0) = m (element (Finsupp.single a r)) * m 0
+        rw [mul_zero (element (Finsupp.single a r)), m.map_zero, mul_zero]
       | add y₁ y₂ h₁ h₂ =>
         change m (element (Finsupp.single a r) * (element y₁ + element y₂)) =
           m (element (Finsupp.single a r)) * m (element y₁ + element y₂)
-        simp only [mul_add, map_add, h₁, h₂]
+        rw [mul_add (element (Finsupp.single a r)) (element y₁) (element y₂),
+          m.map_add, h₁, h₂, m.map_add, mul_add]
       | single b t =>
         change m (branchBasis s a r * branchBasis s b t) =
           m (branchBasis s a r) * m (branchBasis s b t)
