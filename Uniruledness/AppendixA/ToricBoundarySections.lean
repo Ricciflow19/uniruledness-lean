@@ -1,5 +1,4 @@
-import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
-import Mathlib.RingTheory.DiscreteValuationRing.TFAE
+import Uniruledness.AppendixA.AffineChartVanishingOrders
 import Uniruledness.AppendixA.ToricBoundaryPrimes
 import Uniruledness.AppendixA.ToricSectionWeilDivisors
 
@@ -88,24 +87,9 @@ theorem toricBoundaryCycle_apply_eq_zero_of_notMem (a : Fin 6) (x : toricScheme 
     apply (maximalChartInclusion_mem_rayBoundarySet_iff K a i y).mpr
     change {z} ⊆ ((y : PrimeSpectrum A).asIdeal : Set A)
     exact Set.singleton_subset_iff.mpr h
-  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
-  let g := affineChartStalkMap f hy
-  have hg : f.stalkMap y (g z) = StructureSheaf.toStalk A y z :=
-    congrArg (fun m : A ⟶ (Spec A).presheaf.stalk y => m z) (affineChartStalkMap_comp_stalkMap f y hy)
-  have hLoc : IsUnit (StructureSheaf.toStalk A y z) := by
-    let _ : Algebra A ((Spec A).presheaf.stalk y) := StructureSheaf.stalkAlgebra A y
-    let _ : IsLocalization.AtPrime ((Spec A).presheaf.stalk y) (y : PrimeSpectrum A).asIdeal :=
-      StructureSheaf.IsLocalization.to_stalk A y
-    exact IsLocalization.map_units ((Spec A).presheaf.stalk y)
-      (⟨z, hn⟩ : (y : PrimeSpectrum A).asIdeal.primeCompl)
-  have hUnit : IsUnit (g z) := (isUnit_map_iff (f.stalkMap y).hom _).mp (hg.symm ▸ hLoc)
-  have hEq : (D.equation i : (toricScheme K).functionField) =
-      algebraMap ((toricScheme K).presheaf.stalk (f y)) (toricScheme K).functionField (g z) :=
-    (toricSectionCartierEquations_equation K (canonicalBoundarySection K a) _ i).trans
-      (affineChartStalkMap_functionField f hy z).symm
   change D.toCycle (f y) = 0
-  rw [D.toCycle_apply hy, hEq]
-  exact Scheme.ord_algebraMap_eq_zero_of_isUnit hUnit
+  rw [D.toCycle_apply hy]
+  exact affineChartFunctionFieldMap_order_eq_zero f y z hn
 
 /-- The cycle of the boundary section can only be supported on its codimension-one generic point. -/
 theorem toricBoundaryCycle_support_subset (a : Fin 6) :
@@ -136,60 +120,8 @@ private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a �
     Scheme.ord (affineChartFunctionFieldMap (maximalChartInclusion K i)
       (rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a))
       (maximalChartInclusion K i (chartRayPrime K i a ha)) = 1 := by
-  let X := toricScheme K
-  let A := CommRingCat.of (ChartRing K (chartFacets i))
-  let f : Spec A ⟶ X := maximalChartInclusion K i
-  let p : Spec A := chartRayPrime K i a ha
-  let x := f p
-  let S := (Spec A).presheaf.stalk p
-  let z := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a
-  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
-  let _ : IsLocallyNoetherian (Spec A) := isLocallyNoetherian_of_isOpenImmersion f
-  let _ : Algebra A S := StructureSheaf.stalkAlgebra A p
-  let _ : IsLocalization.AtPrime S p.asIdeal := StructureSheaf.IsLocalization.to_stalk A p
-  let _ : IsLocalRing S := IsLocalization.AtPrime.isLocalRing S p.asIdeal
-  have hx : x ∈ f ''ᵁ ⊤ := ⟨p, trivial, rfl⟩
-  let g := affineChartStalkMap f hx
-  let e := (asIso (f.stalkMap p)).commRingCatIsoToRingEquiv
-  let v := StructureSheaf.toStalk A p z
-  have he : e (g z) = v :=
-    congrArg (fun k : A ⟶ S => k z) (affineChartStalkMap_comp_stalkMap f p hx)
-  have hz : z ≠ 0 := AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero
-  have hg : g z ≠ 0 := by
-    intro h
-    apply hz
-    apply affineChartFunctionFieldMap_injective f
-    have hF := affineChartStalkMap_functionField f hx z
-    change algebraMap (X.presheaf.stalk x) X.functionField (g z) =
-      affineChartFunctionFieldMap f z at hF
-    rw [h, map_zero] at hF
-    exact hF.symm.trans (affineChartFunctionFieldMap f).hom.map_zero.symm
-  have hv : v ≠ 0 := by
-    intro h
-    apply hg
-    apply e.injective
-    rw [he, h, map_zero]
-  have hMax : IsLocalRing.maximalIdeal S = Ideal.span {v} := by
-    have h := (IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal S).symm
-    change IsLocalRing.maximalIdeal S =
-      (Ideal.span {z}).map (StructureSheaf.toStalk A p).hom at h
-    exact h.trans (by rw [Ideal.map_span, Set.image_singleton])
-  have hNotField : ¬ IsField S := by
-    intro h
-    have H := (IsLocalRing.isField_iff_maximalIdeal_eq (R := S)).mp h
-    have hm : v ∈ IsLocalRing.maximalIdeal S := hMax.symm ▸ Ideal.subset_span (Set.mem_singleton _)
-    exact hv (Ideal.mem_bot.mp (H ▸ hm))
-  have hPrincipal : (IsLocalRing.maximalIdeal S).IsPrincipal := ⟨⟨v, hMax⟩⟩
-  let _ : IsDiscreteValuationRing S :=
-    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 5 1).mp hPrincipal
-  let _ : IsDiscreteValuationRing (X.presheaf.stalk x) :=
-    IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e.symm
-  have hI : Irreducible (g z) :=
-    (MulEquiv.irreducible_iff e.toMulEquiv).mp
-      (he.symm ▸ IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal (R := S) v hv hMax)
-  have hF := affineChartStalkMap_functionField f hx z
-  exact (congrArg (fun w : X.functionField => Scheme.ord w x) hF).symm.trans
-    (Scheme.ord_algebraMap_irreducible hI)
+  exact affineChartFunctionFieldMap_order_eq_one (maximalChartInclusion K i)
+    (chartRayPrime K i a ha) _ (AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero) rfl
 
 /-- The canonical section vanishes to order one at the generic point of its ray. -/
 theorem toricBoundaryCycle_apply_rayPrime (a : Fin 6) :

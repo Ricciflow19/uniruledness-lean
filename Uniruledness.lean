@@ -10,6 +10,7 @@ import Uniruledness.AppendixA.ToricScheme
 import Uniruledness.AppendixA.BoundaryDivisors
 import Uniruledness.AppendixA.ToricBoundaryPrimes
 import Uniruledness.AppendixA.ToricDenseTorus
+import Uniruledness.AppendixA.ToricTorusPrincipalDivisors
 import Uniruledness.AppendixA.WallCharts
 import Uniruledness.AppendixA.WallCurves
 import Uniruledness.AppendixA.WallTransitions
