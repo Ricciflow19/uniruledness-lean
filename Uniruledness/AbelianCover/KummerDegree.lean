@@ -154,7 +154,9 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   have ha : a ≠ 0 := by
     intro ha
     apply hl
-    ext v
+    apply LinearMap.ext
+    intro v
+    change l v = 0
     rw [linearForm_coordinates]
     change (∑ i : Fin 3, a i * v i) = 0
     simp [ha]
@@ -178,10 +180,10 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   apply (algebraMap K L).injective
   rw [map_pow, hb, map_prod]
   change (∏ i : Fin 3, t i ^ (a i).val) ^ 3 = ∏ i : Fin 3, algebraMap K L (f i ^ (a i).val)
-  rw [Finset.prod_pow]
+  rw [← Finset.prod_pow]
   apply Finset.prod_congr rfl
   intro i _
-  rw [← pow_mul, Nat.mul_comm, pow_mul, ht i, map_pow]
+  rw [← pow_mul, Nat.mul_comm (a i).val 3, pow_mul, ht i, map_pow]
 
 include hζ hf ht in
 /-- Three independent cube classes generate a degree-27 extension by their cubic radicals. -/
