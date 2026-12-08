@@ -20,8 +20,8 @@ private theorem genericPoint_mem_nonempty (U : X.Opens) [Nonempty U] : genericPo
 
 private theorem extensionGenericMap_closedPoint_mem (U : X.Opens) [Nonempty U] :
     extensionGenericMap X L (IsLocalRing.closedPoint L) ∈ U := by
-  rw [extensionGenericMap_apply]
-  exact genericPoint_mem_nonempty X U
+  have h := extensionGenericMap_apply X L (IsLocalRing.closedPoint L : Spec (CommRingCat.of L))
+  exact h.symm ▸ genericPoint_mem_nonempty X U
 
 private noncomputable def extensionGenericCoordinates (U : X.Opens) [Nonempty U] :
     Γ(Spec (CommRingCat.of L), (extensionGenericMap X L) ⁻¹ᵁ U) ≅ CommRingCat.of L :=
