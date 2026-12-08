@@ -213,6 +213,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricDehomogenizeAway_surjective
           #print axioms Uniruledness.AppendixA.toricDehomogenizeAway_injective
           #print axioms Uniruledness.AppendixA.toricVertexAwayRingEquiv
+          #print axioms Uniruledness.AppendixA.toricHomogeneousMonomials_generate
+          #print axioms Uniruledness.AppendixA.toricProjectiveVertexChart_opensRange
+          #print axioms Uniruledness.AppendixA.toricProjectiveVertexCharts_jointlySurjective
+          #print axioms Uniruledness.AppendixA.toricProjectiveVertexCover
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
