@@ -299,7 +299,7 @@ theorem branchRadical_cube_mul (u : Rˣ) (hu : s 3 = (u : R)) (i : Fin 3) :
     branchRadical s u i ^ 3 * algebraMap R (BranchAlgebra s) (s 3) =
       algebraMap R (BranchAlgebra s) (s i.castSucc) := by
   change branchRadical s u i ^ 3 * branchBasis s 0 (s 3) = branchBasis s 0 (s i.castSucc)
-  simp only [pow_succ, pow_one, branchRadical, branchBasis_mul, coordinateCharacter_self_factor,
+  simp only [pow_succ, pow_zero, one_mul, branchRadical, branchBasis_mul, coordinateCharacter_self_factor,
     coordinateCharacter_double_factor, coordinateCharacter_three_zero, zero_add, branchFactor_zero_left, mul_one]
   apply congrArg (branchBasis s 0)
   let v : R := ↑(u⁻¹)
@@ -360,7 +360,7 @@ theorem branchRadicals_adjoin_eq_top (u : Rˣ) (hu : s 3 = (u : R)) :
           simp [hLast, m, hCarry, b, e]
         have hMul : branchBasis s b 1 * branchBasis s e 1 =
             algebraMap R (BranchAlgebra s) (s 3 ^ m) * branchBasis s a 1 := by
-          rw [branchBasis_mul, show b + e = a from sub_add_cancel a e, one_mul, hFactor]
+          rw [branchBasis_mul, show b + e = a from sub_add_cancel a e, one_mul, one_mul, hFactor]
           exact (branchBasis_scale s a _).symm
         have he : algebraMap R (BranchAlgebra s) (v ^ m) *
             (branchBasis s b 1 * branchBasis s e 1) = branchBasis s a 1 := by
