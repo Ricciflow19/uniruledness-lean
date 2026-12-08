@@ -72,6 +72,7 @@ import Uniruledness.AppendixA.ToricWeilClassGeneration
 import Uniruledness.AppendixA.AffineChartRegularFunctions
 import Uniruledness.AppendixA.ToricCharacterOrders
 import Uniruledness.AbelianCover.BranchData
+import Uniruledness.AbelianCover.KummerDegree
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality
