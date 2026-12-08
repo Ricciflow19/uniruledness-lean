@@ -1,0 +1,110 @@
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Tactic.NormNum
+import Uniruledness.AbelianCover.BranchData
+
+/-!
+# Coordinate splitting from the exceptional pairings
+
+The geometric inputs are the dimensions of the two cohomology spaces,
+the behavior of averaging, and the diagonal pairings with exceptional curves.
+-/
+
+namespace Uniruledness.AbelianCover
+
+open scoped BigOperators
+
+variable (F : Type*) [Field F]
+
+/-- Sum of the coefficients indexed by the 27 sheets. -/
+def characterCoordinateSum : (CoverCharacter → F) →ₗ[F] F where
+  toFun u := ∑ i, u i
+  map_add' u v := by simp [Pi.add_apply, Finset.sum_add_distrib]
+  map_smul' r u := by simp [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+
+/-- Combinations of the 27 exceptional divisors whose coefficients sum to zero. -/
+def characterAugmentation : Submodule F (CoverCharacter → F) :=
+  (characterCoordinateSum F).ker
+
+private theorem characterCoordinateSum_surjective : Function.Surjective (characterCoordinateSum F) := by
+  intro r
+  refine ⟨Pi.single 0 r, ?_⟩
+  change (∑ i : CoverCharacter, (Pi.single 0 r : CoverCharacter → F) i) = r
+  rw [Finset.sum_eq_single 0]
+  · simp
+  · intro i _ hi
+    simp [Pi.single_eq_of_ne hi]
+  · simp
+
+theorem characterAugmentation_finrank : Module.finrank F (characterAugmentation F) = 26 := by
+  have h := (characterCoordinateSum F).finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr (characterCoordinateSum_surjective F),
+    Submodule.finrank_top, Module.finrank_self, Module.finrank_fintype_fun_eq_card, coverCharacter_card] at h
+  change 1 + Module.finrank F (characterAugmentation F) = 27 at h
+  omega
+
+variable {F} {V W : Type*} [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+
+/-- The sum of the exceptional classes with the prescribed augmentation coefficients. -/
+noncomputable def exceptionalCombination (A : CoverCharacter → W) : characterAugmentation F →ₗ[F] W where
+  toFun u := ∑ i, u.val i • A i
+  map_add' u v := by
+    change (∑ i, (u.val i + v.val i) • A i) = _
+    simp only [add_smul, Finset.sum_add_distrib]
+  map_smul' r u := by
+    change (∑ i, (r * u.val i) • A i) = r • ∑ i, u.val i • A i
+    simp only [Finset.smul_sum, mul_smul]
+
+private theorem exceptionalCombination_injective [CharZero F] (A : CoverCharacter → W)
+    (pairing : CoverCharacter → W →ₗ[F] F)
+    (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0) :
+    Function.Injective (exceptionalCombination (F := F) A) := by
+  have hValue (u : characterAugmentation F) (i : CoverCharacter) :
+      pairing i (exceptionalCombination A u) = (-2 : F) * u.val i := by
+    change pairing i (∑ j, u.val j • A j) = _
+    simp only [map_sum, map_smul, smul_eq_mul, hPairing]
+    rw [Finset.sum_eq_single i]
+    · simp [mul_comm]
+    · intro j _ hj
+      simp [hj]
+    · simp
+  intro u v hu
+  apply Subtype.ext
+  funext i
+  have h := congrArg (pairing i) hu
+  rw [hValue, hValue] at h
+  exact mul_left_cancel₀ (by norm_num : (-2 : F) ≠ 0) h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The pullback and the exceptional augmentation coordinates span once the cover has dimension 29. -/
+noncomputable def coverCoordinateEquiv [CharZero F] [FiniteDimensional F V] [FiniteDimensional F W]
+    (pullback : V →ₗ[F] W) (average : W →ₗ[F] V) (A : CoverCharacter → W)
+    (pairing : CoverCharacter → W →ₗ[F] F) (baseExceptional : V)
+    (hPullback : ∀ v, average (pullback v) = v)
+    (hAverage : ∀ i, average (A i) = baseExceptional)
+    (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0)
+    (hBase : Module.finrank F V = 3) (hCover : Module.finrank F W = 29) :
+    V × characterAugmentation F ≃ₗ[F] W := by
+  let e := pullback.coprod (exceptionalCombination (F := F) A)
+  have hAug (u : characterAugmentation F) : average (exceptionalCombination A u) = 0 := by
+    have hu : (∑ i, u.val i) = 0 := u.property
+    change average (∑ i, u.val i • A i) = 0
+    simp only [map_sum, map_smul, hAverage, ← Finset.sum_smul, hu, zero_smul]
+  have hZero (p : V × characterAugmentation F) (hp : e p = 0) : p = 0 := by
+    change pullback p.1 + exceptionalCombination A p.2 = 0 at hp
+    have h₁ := congrArg average hp
+    rw [map_add, hPullback, hAug, add_zero, map_zero] at h₁
+    have h₂ : p.2 = 0 := by
+      apply exceptionalCombination_injective A pairing hPairing
+      rw [h₁, map_zero, zero_add] at hp
+      simpa only [map_zero] using hp
+    exact Prod.ext h₁ h₂
+  have hi : Function.Injective e := by
+    intro p q h
+    exact sub_eq_zero.mp (hZero (p - q) (by rw [map_sub, h, sub_self]))
+  have hDim : Module.finrank F (V × characterAugmentation F) = Module.finrank F W := by
+    rw [Module.finrank_prod, hBase, characterAugmentation_finrank, hCover]
+  exact LinearEquiv.ofBijective e
+    ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hDim).mp hi⟩
+
+end Uniruledness.AbelianCover
