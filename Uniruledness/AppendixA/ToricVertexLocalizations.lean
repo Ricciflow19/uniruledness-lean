@@ -134,8 +134,7 @@ theorem toricDehomogenizeAway_injective (i : MaximalChart) :
     · change toricDehomogenize R i (a * v ^ m) = toricDehomogenize R i (b * v ^ n)
       simp [v, h]
   apply HomogeneousLocalization.val_injective
-  rw [Away.val_mk, Away.val_mk, Localization.mk_eq_mk', Localization.mk_eq_mk',
-    IsLocalization.mk'_eq_iff_eq']
+  simp only [Away.val_mk, Localization.mk_eq_mk', IsLocalization.mk'_eq_iff_eq']
   exact congrArg (algebraMap (ToricHomogeneousRing R) (Localization.Away v)) hCross
 
 /-- The ring of the standard open at a vertex is its toric affine chart ring. -/
