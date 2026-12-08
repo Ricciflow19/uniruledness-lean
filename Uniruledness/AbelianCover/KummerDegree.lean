@@ -1,4 +1,5 @@
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
@@ -97,7 +98,7 @@ private noncomputable def radicalAction : Additive Gal(L/K) →+ CoverCharacter 
     let b := radicalExponent hζ hf ht τ.toMul i
     let c := radicalExponent hζ hf ht (σ.toMul * τ.toMul) i
     let u := algebraMap K L ζ
-    have hu := hζ.map_of_injective (algebraMap K L).injective
+    have hu : IsPrimitiveRoot u 3 := hζ.map_of_injective (algebraMap K L).injective
     change c = a + b
     apply cubePower_injective hu
     apply mul_right_cancel₀ (radical_ne_zero hf ht i)
@@ -148,7 +149,7 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   have hU : U < ⊤ := lt_top_iff_ne_top.mpr (fun he => h fun v => by
     have hv : v ∈ U := he.symm ▸ Submodule.mem_top
     exact hv)
-  obtain ⟨l, hl, hKer⟩ := Submodule.exists_le_ker_of_lt_top U hU
+  obtain ⟨l, hl, hKer⟩ := Submodule.exists_le_ker_of_lt_top (K := ZMod 3) (V := CoverCharacter) U hU
   let a : CoverCharacter := fun i => l (Pi.single i 1)
   have ha : a ≠ 0 := by
     intro ha
@@ -159,7 +160,7 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
     simp [ha]
   let y : L := ∏ i : Fin 3, t i ^ (a i).val
   let u := algebraMap K L ζ
-  have hu := hζ.map_of_injective (algebraMap K L).injective
+  have hu : IsPrimitiveRoot u 3 := hζ.map_of_injective (algebraMap K L).injective
   have hFix (σ : Gal(L/K)) : σ y = y := by
     let s := ψ (Additive.ofMul σ)
     have hs : l s = 0 := hKer (show s ∈ U from ⟨Additive.ofMul σ, rfl⟩)
