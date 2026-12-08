@@ -15,21 +15,22 @@ universe u
 
 variable (K : Type u) [Field K]
 
-local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance sectionWeil_toricIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
-local instance : IsNoetherian (toricScheme K) := by
+local instance sectionWeil_toricNoetherian : IsNoetherian (toricScheme K) := by
   let _ := toricStructureMap_smooth K
   let _ := LocallyOfFiniteType.isLocallyNoetherian (toricStructureMap K)
   let _ := toricScheme_compactSpace K
   exact AlgebraicGeometry.IsNoetherian.mk
 
-local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
+local instance sectionWeil_maximalChartImmersion (i : MaximalChart) :
+    IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
 
-local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
+local instance sectionWeil_faceImmersion (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
   toricFaceInclusion_isOpenImmersion K s
 
-local instance (s : Finset (Fin 6)) : IsIntegral (faceScheme K s) :=
+local instance sectionWeil_faceIntegral (s : Finset (Fin 6)) : IsIntegral (faceScheme K s) :=
   faceScheme_isIntegral K s
 
 private theorem sectionCoordinate_ne_zero {c : ToricUnitCocycle K} (σ : c.Section)
