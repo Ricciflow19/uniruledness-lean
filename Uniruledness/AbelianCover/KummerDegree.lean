@@ -69,7 +69,7 @@ private theorem radicalAction_exists (σ : Gal(L/K)) (i : Fin 3) :
   have hζL := hζ.map_of_injective (algebraMap K L).injective
   have hCube : (σ (t i) / t i) ^ 3 = 1 := by
     rw [div_pow, ← map_pow, ht i, σ.commutes, div_self]
-    exact map_ne_zero _ (hf i)
+    exact (map_ne_zero (algebraMap K L)).mpr (hf i)
   obtain ⟨n, hn, he⟩ := hζL.eq_pow_of_pow_eq_one hCube
   refine ⟨n, ?_⟩
   rw [ZMod.val_natCast, Nat.mod_eq_of_lt hn]
@@ -137,6 +137,7 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
     (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
     Function.Surjective (radicalAction hζ hf ht) := by
   classical
+  letI : Fact (Nat.Prime 3) := ⟨by decide⟩
   let ψ := radicalAction hζ hf ht
   let U : Submodule (ZMod 3) CoverCharacter :=
     { ψ.range with
@@ -147,7 +148,7 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   have hU : U < ⊤ := lt_top_iff_ne_top.mpr (fun he => h fun v => by
     have hv : v ∈ U := he.symm ▸ Submodule.mem_top
     exact hv)
-  obtain ⟨l, hl, hKer⟩ := U.exists_le_ker_of_lt_top hU
+  obtain ⟨l, hl, hKer⟩ := Submodule.exists_le_ker_of_lt_top U hU
   let a : CoverCharacter := fun i => l (Pi.single i 1)
   have ha : a ≠ 0 := by
     intro ha
