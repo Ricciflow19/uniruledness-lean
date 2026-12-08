@@ -23,7 +23,7 @@ local instance weilGeneration_noetherian : IsNoetherian (toricScheme K) := by
 
 private abbrev ToricWeilDivisor := AlgebraicCycle.weilDivisors (toricScheme K) ℤ
 
-private def weilCoefficient (x : toricScheme K) : ToricWeilDivisor K →+ ℤ where
+private noncomputable def weilCoefficient (x : toricScheme K) : ToricWeilDivisor K →+ ℤ where
   toFun D := D.val x
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -49,7 +49,12 @@ private theorem exists_principal_correction (D : ToricWeilDivisor K) :
   let C : ToricWeilDivisor K :=
     ∑ x : s, weilCoefficient K x D • principalWeilDivisor (Additive.ofMul (f x))
   refine ⟨C, ?_, ?_⟩
-  · exact sum_mem fun x _ => zsmul_mem _ ⟨Additive.ofMul (f x), rfl⟩ _
+  · apply sum_mem
+    intro x _
+    have h : principalWeilDivisor (Additive.ofMul (f x)) ∈
+        (principalWeilDivisor (X := toricScheme K)).range :=
+      ⟨Additive.ofMul (f x), rfl⟩
+    exact zsmul_mem h _
   · intro y hy
     have hEval : weilCoefficient K y C = ∑ x : s, if y = (x : toricScheme K) then
         weilCoefficient K x D else 0 := by
@@ -57,7 +62,7 @@ private theorem exists_principal_correction (D : ToricWeilDivisor K) :
       apply Finset.sum_congr rfl
       intro x _
       rw [map_zsmul, hf x y hy]
-      split <;> simp [zsmul_eq_mul]
+      split <;> simp
     rw [hEval]
     by_cases hys : y ∈ s
     · let y₀ : s := ⟨y, hys⟩
