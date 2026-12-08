@@ -351,4 +351,87 @@ theorem toricGlobalSection_weilClass_eq_cocycle {M : (toricScheme K).Modules}
       toricCocycleWeilClass K (maximalChartFramesCocycle K frames) :=
   toricSection_weilClass_eq_cocycle K _ _
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Scalar changes of the toric chart frames preserve the associated Weil divisor. -/
+theorem toricCocycle_weilDivisor_eq_of_scalarGauge {c d : ToricUnitCocycle K}
+    (h : c.ScalarGauge d) :
+    (toricCocycleCartierEquations K c).toWeilDivisor =
+      (toricCocycleCartierEquations K d).toWeilDivisor := by
+  obtain ⟨a, ha⟩ := h
+  let X := toricScheme K
+  let D := toricCocycleCartierEquations K c
+  let E := toricCocycleCartierEquations K d
+  apply D.toWeilDivisor_eq E
+  intro i j x hi hj
+  have hiE : x ∈ E.opens i := hi
+  obtain ⟨v, hv⟩ := E.unit_ratio i j x hiE hj
+  let b := a i / a 0
+  let g := affineChartStalkMap (maximalChartInclusion K i) hi
+  let u := Units.map (g.hom.toMonoidHom.comp
+    (algebraMap K (ChartRing K (chartFacets i))).toMonoidHom) b
+  let L := algebraMap (X.presheaf.stalk x) X.functionField
+  let s := overlapFace i 0
+  let k := affineChartFunctionFieldMap (toricFaceInclusion K s)
+  let m := algebraMap K (ChartRing K s.val) (b : K)
+  have hu : L (u : X.presheaf.stalk x) = k m := by
+    have he := affineChartStalkMap_functionField (maximalChartInclusion K i) hi
+      (algebraMap K (ChartRing K (chartFacets i)) (b : K))
+    refine he.trans ?_
+    have hh := toricFace_apply_restrict K i s Finset.inter_subset_left
+      (algebraMap K (ChartRing K (chartFacets i)) (b : K))
+    rw [AlgHom.commutes] at hh
+    exact hh.symm
+  have hEq : (D.equation i : X.functionField) =
+      L (u : X.presheaf.stalk x) * (E.equation i : X.functionField) := by
+    change k (c.unit i 0) = L (u : X.presheaf.stalk x) * k (d.unit i 0)
+    rw [ha i 0, Units.val_mul, chartMonomialUnit_zero_exponent, hu]
+    exact k.hom.map_mul _ _
+  refine ⟨u * v, ?_⟩
+  change L ((u : X.presheaf.stalk x) * v) =
+    (D.equation i : X.functionField) / (E.equation j : X.functionField)
+  have hv' : L (v : X.presheaf.stalk x) =
+      (E.equation i : X.functionField) / (E.equation j : X.functionField) := hv
+  rw [map_mul, hv', hEq, mul_div_assoc]
+
+/-- The Weil class of a toric cocycle depends only on its three Cartier coordinates. -/
+theorem toricCocycleWeilClass_eq_of_coordinates {c d : ToricUnitCocycle K}
+    (h : c.coordinates = d.coordinates) : toricCocycleWeilClass K c = toricCocycleWeilClass K d :=
+  congrArg (QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range)
+    (toricCocycle_weilDivisor_eq_of_scalarGauge K ((c.scalarGauge_iff_coordinates d).mpr h))
+
+/-- The map from chart Cartier classes to the geometric Weil divisor class group. -/
+noncomputable def chartCartierWeilClass : ChartCartierClass K → WeilDivisorClassGroup (X := toricScheme K) :=
+  Quotient.lift (toricCocycleWeilClass K) (fun c d h =>
+    toricCocycleWeilClass_eq_of_coordinates K ((c.scalarGauge_iff_coordinates d).mp h))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Tensor product of toric cocycles adds their associated Weil divisors. -/
+theorem toricCocycle_weilDivisor_tensor (c d : ToricUnitCocycle K) :
+    (toricCocycleCartierEquations K (c.tensor d)).toWeilDivisor =
+      (toricCocycleCartierEquations K c).toWeilDivisor +
+        (toricCocycleCartierEquations K d).toWeilDivisor := by
+  let A := toricCocycleCartierEquations K (c.tensor d)
+  let C := toricCocycleCartierEquations K c
+  let D := toricCocycleCartierEquations K d
+  apply Subtype.ext
+  apply Function.locallyFinsuppWithin.ext
+  intro x
+  have hx : x ∈ ⨆ i, A.opens i := by rw [A.cover]; trivial
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
+  have hiC : x ∈ C.opens i := hi
+  have hiD : x ∈ D.opens i := hi
+  change A.toCycle x = C.toCycle x + D.toCycle x
+  rw [A.toCycle_apply hi, C.toCycle_apply hiC, D.toCycle_apply hiD]
+  have h : A.equation i = C.equation i * D.equation i :=
+    (Units.map (affineChartFunctionFieldMap (toricFaceInclusion K (overlapFace i 0))).hom.toMonoidHom).map_mul _ _
+  rw [h, Units.val_mul]
+  exact Scheme.ord_mul (C.equation i).ne_zero (D.equation i).ne_zero
+
+/-- Tensor products map to sums in the Weil divisor class group. -/
+theorem toricCocycleWeilClass_tensor (c d : ToricUnitCocycle K) :
+    toricCocycleWeilClass K (c.tensor d) =
+      toricCocycleWeilClass K c + toricCocycleWeilClass K d := by
+  let p := QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range
+  exact (congrArg p (toricCocycle_weilDivisor_tensor K c d)).trans (map_add p _ _)
+
 end Uniruledness.AppendixA
