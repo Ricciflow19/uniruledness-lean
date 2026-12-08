@@ -115,6 +115,44 @@ theorem degree_nonneg [Finite ι] {Y : Scheme.{u}} (g : X ⟶ Y)
     (h : D.IsEffective) : 0 ≤ AlgebraicCycle.degree g D.toCycle :=
   effectiveCycle_degree_nonneg g D.toCycle (D.toCycle_nonneg h)
 
+/-- The divisor class of the Weil divisor determined by the Cartier equations. -/
+noncomputable def toWeilClass [Finite ι] : WeilDivisorClassGroup (X := X) :=
+  QuotientAddGroup.mk' (principalWeilDivisor (X := X)).range D.toWeilDivisor
+
+/-- A common rational rescaling changes the associated Weil divisor by a principal divisor. -/
+theorem toWeilDivisor_eq_add_principal [Finite ι] [Finite κ] (E : RationalCartierEquations X κ)
+    (f : X.functionFieldˣ)
+    (h : ∀ (i : ι) (j : κ) (x : X), x ∈ D.opens i → x ∈ E.opens j →
+      ∃ a : (X.presheaf.stalk x)ˣ,
+        algebraMap (X.presheaf.stalk x) X.functionField (a : X.presheaf.stalk x) =
+          (D.equation i : X.functionField) /
+            ((f * E.equation j : X.functionFieldˣ) : X.functionField)) :
+    D.toWeilDivisor = E.toWeilDivisor + principalWeilDivisor (Additive.ofMul f) := by
+  apply Subtype.ext
+  apply Function.locallyFinsuppWithin.ext
+  intro x
+  obtain ⟨i, hi⟩ := D.exists_chart x
+  obtain ⟨j, hj⟩ := E.exists_chart x
+  have hOrd := ord_eq_of_unit_ratio x (D.equation i) (f * E.equation j) (h i j x hi hj)
+  rw [Units.val_mul, Scheme.ord_mul f.ne_zero (E.equation j).ne_zero] at hOrd
+  change D.toCycle x = E.toCycle x + Scheme.ord (f : X.functionField) x
+  rw [D.toCycle_apply hi, E.toCycle_apply hj, hOrd, add_comm]
+
+/-- Rationally rescaled Cartier equations have the same Weil divisor class. -/
+theorem toWeilClass_eq_of_rational_rescaling [Finite ι] [Finite κ] (E : RationalCartierEquations X κ)
+    (f : X.functionFieldˣ)
+    (h : ∀ (i : ι) (j : κ) (x : X), x ∈ D.opens i → x ∈ E.opens j →
+      ∃ a : (X.presheaf.stalk x)ˣ,
+        algebraMap (X.presheaf.stalk x) X.functionField (a : X.presheaf.stalk x) =
+          (D.equation i : X.functionField) /
+            ((f * E.equation j : X.functionFieldˣ) : X.functionField)) :
+    D.toWeilClass = E.toWeilClass := by
+  symm
+  unfold toWeilClass
+  apply QuotientAddGroup.mk'_eq_mk'.mpr
+  exact ⟨principalWeilDivisor (Additive.ofMul f), ⟨Additive.ofMul f, rfl⟩,
+    (D.toWeilDivisor_eq_add_principal E f h).symm⟩
+
 end RationalCartierEquations
 
 end Uniruledness.AppendixA
