@@ -23,7 +23,7 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
 theorem finite_support_ord (f : X.functionField) : (Function.support (Scheme.ord f)).Finite := by
   by_cases hf : f = 0
   · simp [hf]
-  obtain ⟨U, _, a, hU, hfa, ha⟩ := exists_isUnit_germ_eq f hf
+  obtain ⟨U, _, a, hU, hfa, ha⟩ := exists_isUnit_germ_eq X f hf
   letI := hU
   have hClosed : IsClosed ((U : Set X)ᶜ) := U.isOpen.isClosed_compl
   letI : QuasiSober ((U : Set X)ᶜ) :=
@@ -47,7 +47,7 @@ theorem finite_support_ord (f : X.functionField) : (Function.support (Scheme.ord
 noncomputable def rationalFunctionCycle (f : X.functionField) : AlgebraicCycle X ℤ where
   toFun := Scheme.ord f
   supportWithinDomain' := Set.subset_univ _
-  supportLocallyFiniteWithinDomain' x _ :=
+  supportLocallyFiniteWithinDomain' _ _ :=
     ⟨Set.univ, Filter.univ_mem, by simpa using finite_support_ord f⟩
 
 @[simp]
@@ -81,6 +81,7 @@ noncomputable def principalWeilDivisor :
     ext x
     exact Scheme.ord_mul f.toMul.ne_zero g.toMul.ne_zero
 
+omit [IsIntegral X] in
 /-- The residue-degree-weighted degree of an effective cycle is nonnegative. -/
 theorem effectiveCycle_degree_nonneg {Y : Scheme.{u}} (g : X ⟶ Y) (D : AlgebraicCycle X ℤ)
     (hD : ∀ x, 0 ≤ D x) : 0 ≤ AlgebraicCycle.degree g D := by
