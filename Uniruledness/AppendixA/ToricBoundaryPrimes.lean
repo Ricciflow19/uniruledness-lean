@@ -77,16 +77,11 @@ theorem chartMonomial_not_mem_rayPrime_of_pairing_zero (i : MaximalChart) (k : F
     have h := congrFun (Finsupp.equivFunOnFinite.apply_symm_apply (chartNatCoordinates i m)) k
     change d k = (rayPairing (chartFacet i k) m).toNat at h
     simpa [hm] using h
-  have hprod : d.prod (fun l n => (if l = k then (0 : K) else 1) ^ n) = 1 := by
-    apply Finset.prod_eq_one
-    intro l hl
-    have hlk : l ≠ k := fun h => (Finsupp.mem_support_iff.mp hl) (h.symm ▸ hdk)
-    simp [hlk]
   have hEval : ev (e (AddMonoidAlgebra.single m c)) = c := by
     rw [maximalChartRingEquiv_single K i m c]
     change MvPolynomial.aeval (fun l : Fin 3 => if l = k then (0 : K) else 1)
       (MvPolynomial.monomial d c) = c
-    simp [MvPolynomial.aeval_monomial, hprod]
+    simp [MvPolynomial.aeval_monomial, hdk]
   have hKer : (Ideal.span {MvPolynomial.X k} : Ideal (MvPolynomial (Fin 3) K)) ≤
       RingHom.ker ev.toRingHom := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
