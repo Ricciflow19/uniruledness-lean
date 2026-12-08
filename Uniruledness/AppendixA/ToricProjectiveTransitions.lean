@@ -16,7 +16,7 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-private abbrev vertexMonomial (i : MaximalChart) := toricHomogeneousMonomial R (Sum.inl i)
+private noncomputable abbrev vertexMonomial (i : MaximalChart) := toricHomogeneousMonomial R (Sum.inl i)
 
 private theorem vertex_mem (i : MaximalChart) :
     vertexMonomial R i ∈ toricHomogeneousGrading R 1 :=
@@ -42,9 +42,10 @@ private theorem vertexFraction_change (i j : MaximalChart) (n : ℕ)
         (vertexLeftMap R i j (toricProjectiveVertexRatio R i j)) ^ n := by
   apply HomogeneousLocalization.val_injective
   simp only [vertexLeftMap, vertexRightMap, toricProjectiveVertexRatio, Away.isLocalizationElem,
-    awayMap_mk, val_mul, val_pow, Away.val_mk, Localization.mk_pow, Localization.mk_mul,
-    Localization.mk_eq_mk', IsLocalization.mk'_eq_iff_eq', Submonoid.coe_pow,
-    Submonoid.coe_mul, Subtype.coe_mk, one_pow, pow_one, mul_pow]
+    awayMap_mk, val_mul, val_pow, Away.val_mk, Localization.mk_pow, Localization.mk_mul]
+  simp only [Localization.mk_eq_mk', IsLocalization.mk'_eq_iff_eq', SubmonoidClass.coe_pow,
+    Submonoid.coe_mul, Subtype.coe_mk, pow_one, mul_pow,
+    pow_right_comm (vertexMonomial R j) 2 n]
   congr 1
   ring
 
@@ -111,6 +112,7 @@ private theorem toricProjectiveOverlapFaceMap_right (i j : MaximalChart) :
   exact ((faceLeftMap_vertexRatio_isUnit R i j).pow n).mul_right_cancel
     (hFraction.symm.trans hExpected)
 
+set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The two maps from a common toric face to the projective spectrum agree. -/
 theorem toricProjectiveVertexChart_compatible (i j : MaximalChart) :
