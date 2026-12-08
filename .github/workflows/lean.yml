@@ -204,6 +204,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricHomogeneousRing_finiteType
           #print axioms Uniruledness.AppendixA.toricHomogeneousGrading_zero_eq_single
           #print axioms Uniruledness.AppendixA.toricHomogeneousMonomial_edge
+          #print axioms Uniruledness.AppendixA.toricHomogeneousExponent_feasible
+          #print axioms Uniruledness.AppendixA.toricDehomogenize_vertex
+          #print axioms Uniruledness.AppendixA.toricDehomogenize_edge
+          #print axioms Uniruledness.AppendixA.toricDehomogenize_injOn_grade
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
