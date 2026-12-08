@@ -34,19 +34,20 @@ noncomputable def branchAlgebraRelabelEquiv (s : Fin 4 → R) (π : Equiv.Perm (
     induction x using Finsupp.induction_linear generalizing y with
     | zero =>
       change e (0 * element y) = e 0 * e (element y)
-      simp
+      rw [zero_mul (element y), e.map_zero, zero_mul]
     | add x₁ x₂ h₁ h₂ =>
       change e ((element x₁ + element x₂) * element y) = e (element x₁ + element x₂) * e (element y)
-      simp only [add_mul, map_add, h₁, h₂]
+      rw [add_mul (element x₁) (element x₂) (element y), e.map_add, h₁ y, h₂ y, e.map_add, add_mul]
     | single a r =>
       induction y using Finsupp.induction_linear with
       | zero =>
-        change e (branchBasis s a r * 0) = e (branchBasis s a r) * e 0
-        simp
+        change e (element (Finsupp.single a r) * 0) = e (element (Finsupp.single a r)) * e 0
+        rw [mul_zero (element (Finsupp.single a r)), e.map_zero, mul_zero]
       | add y₁ y₂ h₁ h₂ =>
         change e (element (Finsupp.single a r) * (element y₁ + element y₂)) =
           e (element (Finsupp.single a r)) * e (element y₁ + element y₂)
-        simp only [mul_add, map_add, h₁, h₂]
+        rw [mul_add (element (Finsupp.single a r)) (element y₁) (element y₂),
+          e.map_add, h₁, h₂, e.map_add, mul_add]
       | single b t =>
         change e (branchBasis s a r * branchBasis s b t) =
           e (branchBasis s a r) * e (branchBasis s b t)
