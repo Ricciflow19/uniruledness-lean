@@ -31,7 +31,8 @@ set_option backward.isDefEq.respectTransparency false in
 theorem toricNormalizationMap_finite : IsFinite (fieldNormalizationMap (toricScheme K) L) := by
   let X := toricScheme K
   let f := fieldNormalizationMap X L
-  let g (i : MaximalChart) := maximalChartInclusion K i
+  let g (i : MaximalChart) : Spec (CommRingCat.of (ChartRing K (chartFacets i))) ⟶ X :=
+    maximalChartInclusion K i
   let _ (i : MaximalChart) : IsOpenImmersion (g i) := maximalChartInclusion_isOpenImmersion K i
   let U (i : MaximalChart) : X.affineOpens := ⟨(g i).opensRange, isAffineOpen_opensRange (g i)⟩
   have hCover : ⨆ i, (U i : X.Opens) = ⊤ := (maximalChartCover K).iSup_opensRange
