@@ -228,6 +228,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricPolynomialQuotient_surjective
           #print axioms Uniruledness.AppendixA.toricProjectiveEmbedding_isClosedImmersion
           #print axioms Uniruledness.AppendixA.toricProjectiveEmbedding_comp_structureMap
+          #print axioms Uniruledness.AppendixA.finite_support_ord
+          #print axioms Uniruledness.AppendixA.principalWeilDivisor
+          #print axioms Uniruledness.AppendixA.effectiveCycle_degree_nonneg
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
