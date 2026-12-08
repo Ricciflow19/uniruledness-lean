@@ -40,6 +40,7 @@ import Uniruledness.AppendixA.OverlapGeneration
 import Uniruledness.AppendixA.ToricVertexMonomials
 import Uniruledness.AppendixA.ToricHomogeneousCoordinates
 import Uniruledness.AppendixA.ToricDehomogenization
+import Uniruledness.AppendixA.ToricVertexLocalizations
 import Uniruledness.AppendixA.ToricSeparated
 import Uniruledness.AppendixA.ToricProperness
 import Uniruledness.AppendixA.FrameRestriction
