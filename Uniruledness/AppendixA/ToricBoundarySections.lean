@@ -179,9 +179,9 @@ private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a �
     have H := (IsLocalRing.isField_iff_maximalIdeal_eq (R := S)).mp h
     have hm : v ∈ IsLocalRing.maximalIdeal S := hMax.symm ▸ Ideal.subset_span (Set.mem_singleton _)
     exact hv (Ideal.mem_bot.mp (H ▸ hm))
+  have hPrincipal : (IsLocalRing.maximalIdeal S).IsPrincipal := ⟨⟨v, hMax⟩⟩
   let _ : IsDiscreteValuationRing S :=
-    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 5 1).mp
-      ⟨v, hMax⟩
+    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 5 1).mp hPrincipal
   let _ : IsDiscreteValuationRing (X.presheaf.stalk x) :=
     IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e.symm
   have hI : Irreducible (g z) :=
@@ -218,7 +218,7 @@ theorem toricBoundaryCycle_eq_single (a : Fin 6) :
   · have hz : (toricBoundaryCartierEquations K a).toCycle x = 0 := by
       by_contra h
       exact hx (toricBoundaryCycle_support_subset K a h)
-    simp [hz, hx, Ne.symm hx]
+    simp [hz, hx]
 
 /-- A ray prime as a Weil divisor with coefficient one. -/
 noncomputable def toricRayWeilDivisor (a : Fin 6) : AlgebraicCycle.weilDivisors (toricScheme K) ℤ := by
