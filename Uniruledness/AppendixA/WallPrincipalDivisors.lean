@@ -1,3 +1,4 @@
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import Uniruledness.AppendixA.AffineChartVanishingOrders
 import Uniruledness.AppendixA.PrincipalWeilDivisors
 import Uniruledness.AppendixA.WallCurveProper
@@ -28,7 +29,7 @@ local instance wallPrincipal_chartImmersion (w : WallIndex) (e : Fin 2) :
     IsOpenImmersion (wallAffineChart K w e) := wallAffineChart_isOpenImmersion K w e
 
 /-- The origin of the affine line in either wall chart. -/
-def wallChartOrigin : Spec (CommRingCat.of (Polynomial K)) :=
+noncomputable def wallChartOrigin : Spec (CommRingCat.of (Polynomial K)) :=
   ⟨Ideal.span {Polynomial.X}, (Ideal.span_singleton_prime Polynomial.X_ne_zero).mpr Polynomial.prime_X⟩
 
 /-- The two origins give the two fixed points of the wall curve. -/
@@ -95,7 +96,8 @@ private theorem wallChartCoordinate_order (w : WallIndex) (e : Fin 2)
   by_cases hp : coheight p = 1
   · exact affineChartFunctionFieldMap_order_eq_indicator f (wallChartOrigin K) p
       Polynomial.X Polynomial.prime_X rfl hp
-  · rw [if_neg (fun h => hp (h.symm ▸ wallChartOrigin_coheight K))]
+  · have hn : p ≠ wallChartOrigin K := fun h => hp (h.symm ▸ wallChartOrigin_coheight K)
+    rw [if_neg hn]
     apply Scheme.ord_eq_zero_of_coheight_neq_one
     intro h
     exact hp ((coheight_eq_of_isOpenImmersion (x := p) f).symm.trans h)
@@ -124,13 +126,15 @@ theorem wallRationalParameter_divisor (w : WallIndex) (x : wallCurve K w) :
   change Scheme.ord g x = _
   obtain ⟨e, p, rfl⟩ := wallAffineCharts_jointlySurjective K w x
   fin_cases e
-  · change Scheme.ord g (f 0 p) = _
+  · change Scheme.ord g (f 0 p) =
+      (if f 0 p = wallEndpoint K w 0 then 1 else 0) - (if f 0 p = wallEndpoint K w 1 then 1 else 0)
     have hn : f 0 p ≠ wallEndpoint K w 1 := by
       intro h
       have h0 := (hLeft p).symm.trans ((congrArg (Scheme.ord g) h).trans hRightOrigin)
       split at h0 <;> omega
     rw [hLeft, if_neg hn, sub_zero]
-  · change Scheme.ord g (f 1 p) = _
+  · change Scheme.ord g (f 1 p) =
+      (if f 1 p = wallEndpoint K w 0 then 1 else 0) - (if f 1 p = wallEndpoint K w 1 then 1 else 0)
     have hn : f 1 p ≠ wallEndpoint K w 0 := by
       intro h
       have h1 := (hRight p).symm.trans ((congrArg (Scheme.ord g) h).trans hLeftOrigin)
