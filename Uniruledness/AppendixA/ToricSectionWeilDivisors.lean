@@ -21,7 +21,7 @@ local instance : IsNoetherian (toricScheme K) := by
   let _ := toricStructureMap_smooth K
   let _ := LocallyOfFiniteType.isLocallyNoetherian (toricStructureMap K)
   let _ := toricScheme_compactSpace K
-  exact IsNoetherian.mk
+  exact AlgebraicGeometry.IsNoetherian.mk
 
 local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
@@ -57,6 +57,24 @@ private theorem toricFace_apply_restrict (i : MaximalChart) (s : FanFace)
   have h := affineChartFunctionFieldMap_restrict f p (toricFaceInclusion K s) he
   exact congrArg (fun k : CommRingCat.of (ChartRing K (chartFacets i)) ⟶
     (toricScheme K).functionField => k a) h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem sectionCoordinates_compatible_in_functionField {c : ToricUnitCocycle K}
+    (σ : c.Section) (i j : MaximalChart) :
+    affineChartFunctionFieldMap (toricFaceInclusion K (overlapFace i j)) (c.unit i j) *
+        affineChartFunctionFieldMap (maximalChartInclusion K j) (σ.onChart j) =
+      affineChartFunctionFieldMap (maximalChartInclusion K i) (σ.onChart i) := by
+  let s := overlapFace i j
+  let k := affineChartFunctionFieldMap (toricFaceInclusion K s)
+  let a := restrictChartRing K (Finset.inter_subset_left : s.val ⊆ chartFacets i) (σ.onChart i)
+  let b := restrictChartRing K (Finset.inter_subset_right : s.val ⊆ chartFacets j) (σ.onChart j)
+  calc
+    _ = k (c.unit i j) * k b :=
+      congrArg (fun y => k (c.unit i j) * y)
+        (toricFace_apply_restrict K j s Finset.inter_subset_right (σ.onChart j)).symm
+    _ = k ((c.unit i j : ChartRing K s.val) * b) := (map_mul k _ _).symm
+    _ = k a := congrArg (fun y : ChartRing K s.val => k y) (σ.compatible i j)
+    _ = _ := toricFace_apply_restrict K i s Finset.inter_subset_left (σ.onChart i)
 
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def sectionRationalEquation {c : ToricUnitCocycle K}
@@ -97,9 +115,7 @@ noncomputable def toricSectionCartierEquations {c : ToricUnitCocycle K}
       (sectionRationalEquation K σ hσ j : (toricScheme K).functionField)
     rw [affineChartStalkMap_functionField]
     apply (eq_div_iff (sectionRationalEquation K σ hσ j).ne_zero).mpr
-    have h := congrArg (fun v : ChartRing K s.val => affineChartFunctionFieldMap k v)
-      (σ.compatible i j)
-    simpa only [map_mul, toricFace_apply_restrict, sectionRationalEquation, Units.val_mk0] using h
+    exact sectionCoordinates_compatible_in_functionField K σ i j
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The local equations from a regular section are effective. -/
