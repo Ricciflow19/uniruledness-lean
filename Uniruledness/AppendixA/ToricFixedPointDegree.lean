@@ -26,7 +26,7 @@ theorem toricFixedPoint_residueDegree (i : MaximalChart) :
   have he : j ≫ g = e.hom := (maximalBoundaryIntersection_spec K i).choose_spec
   letI : IsIso (h ≫ k) := by
     change IsIso (g.residueFieldMap (j z) ≫ j.residueFieldMap z)
-    rw [← Scheme.residueFieldMap_comp, he]
+    rw [← Scheme.residueFieldMap_comp, Scheme.Hom.residueFieldMap_congr he z]
     infer_instance
   have hs : Function.Surjective h := by
     intro b
