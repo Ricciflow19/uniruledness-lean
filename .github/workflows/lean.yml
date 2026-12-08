@@ -250,6 +250,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.chartRayPrime_image_eq
           #print axioms Uniruledness.AppendixA.toricRayPrime_closure
           #print axioms Uniruledness.AppendixA.toricRayPrime_coheight
+          #print axioms Uniruledness.AppendixA.toricRayPrime_injective
+          #print axioms Uniruledness.AppendixA.affineChartStalkMap_comp_stalkMap
+          #print axioms Uniruledness.AppendixA.toricBoundaryCycle_support_subset
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc

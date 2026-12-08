@@ -169,4 +169,27 @@ theorem toricRayPrime_closure (a : Fin 6) :
     rw [toricRayPrime_eq_image K i a hi]
     exact specializes_iff_mem_closure.mp (chartRayPrime_specializes K i a hi hx ⟨y, rfl⟩)
 
+theorem toricRayPrime_mem_boundary_iff (a b : Fin 6) :
+    toricRayPrime K a ∈ rayBoundarySet K b ↔ a = b := by
+  constructor
+  · intro hm
+    by_contra hne
+    obtain ⟨i, hi⟩ := exists_maximalChart_ray a
+    rw [toricRayPrime_eq_image K i a hi, maximalChartInclusion_mem_rayBoundarySet_iff] at hm
+    change {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) b} ⊆
+      ((chartRayPrime K i a hi : PrimeSpectrum (ChartRing K (chartFacets i))).asIdeal :
+        Set (ChartRing K (chartFacets i))) at hm
+    have hm' : rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) b ∈
+        (chartRayPrime K i a hi : PrimeSpectrum (ChartRing K (chartFacets i))).asIdeal :=
+      Set.singleton_subset_iff.mp hm
+    obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hi
+    exact faceMonomial_not_mem_rayPrime K i k (Finset.mem_erase.mpr ⟨hne, hi⟩) hm'
+  · rintro rfl
+    exact chartRayPrime_image_mem_boundary K _ a (exists_maximalChart_ray a).choose_spec
+
+theorem toricRayPrime_injective : Function.Injective (toricRayPrime K) := by
+  intro a b h
+  exact (toricRayPrime_mem_boundary_iff K a b).mp
+    (h.symm ▸ (toricRayPrime_mem_boundary_iff K b b).mpr rfl)
+
 end Uniruledness.AppendixA
