@@ -256,6 +256,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricBoundaryCycle_apply_rayPrime
           #print axioms Uniruledness.AppendixA.toricBoundaryCycle_eq_single
           #print axioms Uniruledness.AppendixA.toricCocycleWeilClass_boundary
+          #print axioms Uniruledness.AppendixA.invariantWeilClass_character
+          #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_sum
+          #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_coordinates
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
