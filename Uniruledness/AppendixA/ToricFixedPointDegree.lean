@@ -26,7 +26,7 @@ theorem toricFixedPoint_residueDegree (i : MaximalChart) :
   have he : j ≫ g = e.hom := (maximalBoundaryIntersection_spec K i).choose_spec
   letI : IsIso (h ≫ k) := by
     change IsIso (g.residueFieldMap (j z) ≫ j.residueFieldMap z)
-    rw [← Scheme.Hom.residueFieldMap_comp, he]
+    rw [← Scheme.residueFieldMap_comp, he]
     infer_instance
   have hs : Function.Surjective h := by
     intro b
@@ -50,7 +50,7 @@ noncomputable def toricFixedPointCycles : AddSubgroup (AlgebraicCycle (toricSche
 
 theorem wallZeroCycleRelations_le_fixedPointCycles :
     wallZeroCycleRelations K ≤ toricFixedPointCycles K := by
-  apply AddSubgroup.closure_le.mpr
+  rw [wallZeroCycleRelations, AddSubgroup.closure_le]
   rintro _ ⟨w, rfl⟩
   rw [wallPrincipalCycle_eq]
   exact (toricFixedPointCycles K).sub_mem (AddSubgroup.subset_closure ⟨_, rfl⟩)
@@ -59,7 +59,7 @@ theorem wallZeroCycleRelations_le_fixedPointCycles :
 theorem wallZeroCycleRelations_degree_zero {D : AlgebraicCycle (toricScheme K) ℤ}
     (hD : D ∈ wallZeroCycleRelations K) : AlgebraicCycle.degree (toricStructureMap K) D = 0 := by
   have h : wallZeroCycleRelations K ≤ (AlgebraicCycle.degree (toricStructureMap K)).ker := by
-    apply AddSubgroup.closure_le.mpr
+    rw [wallZeroCycleRelations, AddSubgroup.closure_le]
     rintro _ ⟨w, rfl⟩
     change AlgebraicCycle.degree (toricStructureMap K) (wallPrincipalCycle K w) = 0
     rw [wallPrincipalCycle_eq, map_sub, toricFixedPointCycle_degree, toricFixedPointCycle_degree, sub_self]
@@ -79,7 +79,7 @@ theorem fixedPointCycle_sub_degree_mem {D : AlgebraicCycle (toricScheme K) ℤ}
     D - AlgebraicCycle.degree (toricStructureMap K) D • toricFixedPointCycle K 0 ∈
       wallZeroCycleRelations K := by
   have h : toricFixedPointCycles K ≤ (wallZeroCycleRelations K).comap (fixedCycleRemainder K) := by
-    apply AddSubgroup.closure_le.mpr
+    rw [toricFixedPointCycles, AddSubgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     change toricFixedPointCycle K i -
       AlgebraicCycle.degree (toricStructureMap K) (toricFixedPointCycle K i) •
@@ -96,7 +96,7 @@ theorem fixedPointCycleDegree_surjective : Function.Surjective (fixedPointCycleD
   intro n
   let d : toricFixedPointCycles K := ⟨toricFixedPointCycle K 0, AddSubgroup.subset_closure ⟨0, rfl⟩⟩
   have hd : fixedPointCycleDegree K d = 1 := toricFixedPointCycle_degree K 0
-  exact ⟨n • d, by rw [map_zsmul, hd, zsmul_eq_mul, mul_one]⟩
+  exact ⟨n • d, by simp [map_zsmul, hd]⟩
 
 theorem fixedPointCycleDegree_ker :
     (fixedPointCycleDegree K).ker =
