@@ -43,6 +43,30 @@ private theorem extensionGenericCoordinates_compat (U : X.Opens) [Nonempty U] :
     _ = _ := Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk k U hz
 
 set_option backward.isDefEq.respectTransparency false in
+private noncomputable def extensionIntegralClosureEquiv (U : X.Opens) [Nonempty U] :
+    letI := ((extensionGenericMap X L).app U).hom.toAlgebra
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    integralClosure Γ(X, U) Γ(Spec (CommRingCat.of L), (extensionGenericMap X L) ⁻¹ᵁ U)
+      ≃ₐ[Γ(X, U)] integralClosure Γ(X, U) L := by
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), (extensionGenericMap X L) ⁻¹ᵁ U)
+  let _ : Algebra A B := ((extensionGenericMap X L).app U).hom.toAlgebra
+  let _ : Algebra A L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  let e := extensionGenericCoordinates X L U
+  let E : B ≃ₐ[A] L :=
+    { e.commRingCatIsoToRingEquiv with
+      commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of L => k a)
+        (extensionGenericCoordinates_compat X L U) }
+  exact
+    { toFun := fun x => ⟨E x.val, x.property.map E.toAlgHom⟩
+      invFun := fun x => ⟨E.symm x.val, x.property.map E.symm.toAlgHom⟩
+      left_inv := fun x => Subtype.ext (E.symm_apply_apply x.val)
+      right_inv := fun x => Subtype.ext (E.apply_symm_apply x.val)
+      map_mul' := fun x y => Subtype.ext (E.map_mul x.val y.val)
+      map_add' := fun x y => Subtype.ext (E.map_add x.val y.val)
+      commutes' := fun a => Subtype.ext (E.commutes a) }
+
+set_option backward.isDefEq.respectTransparency false in
 /-- A finite separable function-field extension has finite normalization on a nonempty
 Noetherian normal affine open. -/
 theorem fieldNormalizationMap_finite_app [FiniteDimensional X.functionField L]
@@ -60,19 +84,7 @@ theorem fieldNormalizationMap_finite_app [FiniteDimensional X.functionField L]
   let _ : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
   let _ : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
   let _ : Module.Finite A (integralClosure A L) := IsIntegralClosure.finite A F L _
-  let e := extensionGenericCoordinates X L U
-  let E : B ≃ₐ[A] L :=
-    { e.commRingCatIsoToRingEquiv with
-      commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of L => k a)
-        (extensionGenericCoordinates_compat X L U) }
-  let c : integralClosure A B ≃ₐ[A] integralClosure A L :=
-    { toFun := fun x => ⟨E x.val, x.property.map E.toAlgHom⟩
-      invFun := fun x => ⟨E.symm x.val, x.property.map E.symm.toAlgHom⟩
-      left_inv := fun x => Subtype.ext (E.symm_apply_apply x.val)
-      right_inv := fun x => Subtype.ext (E.apply_symm_apply x.val)
-      map_mul' := fun x y => Subtype.ext (E.map_mul x.val y.val)
-      map_add' := fun x y => Subtype.ext (E.map_add x.val y.val)
-      commutes' := fun a => Subtype.ext (E.commutes a) }
+  let c := extensionIntegralClosureEquiv X L U
   let _ : Module.Finite A (integralClosure A B) :=
     Module.Finite.of_surjective c.symm.toLinearMap c.symm.surjective
   have hFinite : (algebraMap A (integralClosure A B)).Finite := RingHom.finite_algebraMap.mpr inferInstance
@@ -80,5 +92,35 @@ theorem fieldNormalizationMap_finite_app [FiniteDimensional X.functionField L]
   rw [f.fromNormalization_app hU, CommRingCat.hom_comp]
   exact (RingHom.Finite.of_surjective _
     (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.symm.surjective).comp hFinite
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The function field of the relative normalization is the given finite extension. -/
+noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    (fieldNormalization X L).functionField ≃+* L := by
+  let f := extensionGenericMap X L
+  let N := fieldNormalization X L
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  let F := X.functionField
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
+  let _ : Algebra A B := (f.app U).hom.toAlgebra
+  let _ : Algebra A L := ((algebraMap F L).comp (X.germToFunctionField U).hom).toAlgebra
+  let _ : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
+  let _ : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
+  let C := integralClosure A L
+  let e : Γ(N, V) ≃+* C := ((f.normalizationObjIso hU).commRingCatIsoToRingEquiv).trans
+    (extensionIntegralClosureEquiv X L U).toRingEquiv
+  let _ : Nonempty V := by
+    obtain ⟨u⟩ := (inferInstance : Nonempty U)
+    obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L (u : X)
+    exact ⟨⟨x, hx.symm ▸ u.property⟩⟩
+  let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
+  let _ : Algebra Γ(N, V) L := ((algebraMap C L).comp e.toRingHom).toAlgebra
+  let _ : IsFractionRing Γ(N, V) L := IsFractionRing.of_ringEquiv_left e (fun _ => rfl)
+  let _ : IsFractionRing Γ(N, V) N.functionField :=
+    functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
+  exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).toRingEquiv
 
 end Uniruledness.AbelianCover
