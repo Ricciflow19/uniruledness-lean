@@ -42,7 +42,7 @@ private theorem toricCoordinateEval_mem_grade {n : ℕ} {p : MvPolynomial ToricH
     (toricHomogeneousConstant R (p.coeff d)).property
   have hP : d.prod (fun i k ↦ toricHomogeneousMonomial R i ^ k) ∈ toricHomogeneousGrading R n := by
     rw [← hdeg, Finsupp.degree_apply]
-    simpa only [Finsupp.prod, nsmul_eq_mul, mul_one] using hprod
+    simpa only [Finsupp.prod, nsmul_eq_mul, mul_one, Nat.cast_id] using hprod
   simpa only [zero_add] using SetLike.mul_mem_graded h0 hP
 
 /-- Polynomial variables map to the designated homogeneous coordinates. -/
@@ -87,8 +87,12 @@ noncomputable def toricProjectiveEmbedding : toricScheme R ⟶ toricAmbientProje
 
 theorem toricProjectiveEmbedding_isClosedImmersion :
     IsClosedImmersion (toricProjectiveEmbedding R) := by
-  unfold toricProjectiveEmbedding
-  rw [MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion]
+  let f : toricProjectiveModel R ⟶ toricAmbientProjectiveSpace R :=
+    Proj.map (toricPolynomialQuotient R)
+      (gradedSurjection_irrelevant_le _ (toricPolynomialQuotient_surjective R))
+  change IsClosedImmersion ((toricProjectiveModelIso R).hom ≫ f)
+  apply (MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion
+    (toricProjectiveModelIso R).hom f).mpr
   exact projMap_isClosedImmersion_of_surjective _ (toricPolynomialQuotient_surjective R)
 
 /-- The constant coefficient map into the degree-zero polynomial ring. -/
