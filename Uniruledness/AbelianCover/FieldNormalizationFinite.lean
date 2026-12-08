@@ -115,7 +115,9 @@ noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.func
   let _ : Nonempty V := by
     obtain ⟨u⟩ := (inferInstance : Nonempty U)
     obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L u.val
-    exact ⟨⟨x, hx.symm ▸ u.property⟩⟩
+    refine ⟨⟨x, ?_⟩⟩
+    change fieldNormalizationMap X L x ∈ U
+    exact hx.symm ▸ u.property
   let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
   let _ : Algebra Γ(N, V) L := ((algebraMap C L).comp e.toRingHom).toAlgebra
   let _ : IsFractionRing Γ(N, V) L := IsFractionRing.of_ringEquiv_left e (fun _ => rfl)
