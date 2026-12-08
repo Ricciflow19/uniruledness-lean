@@ -259,6 +259,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.invariantWeilClass_character
           #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_sum
           #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_coordinates
+          #print axioms Uniruledness.AppendixA.torusChart_uniqueFactorization
+          #print axioms Uniruledness.AppendixA.mem_torus_iff_avoids_rayBoundaries
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
