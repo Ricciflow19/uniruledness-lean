@@ -73,6 +73,7 @@ import Uniruledness.AppendixA.AffineChartRegularFunctions
 import Uniruledness.AppendixA.ToricCharacterOrders
 import Uniruledness.AbelianCover.BranchData
 import Uniruledness.AbelianCover.BranchAlgebra
+import Uniruledness.AbelianCover.BranchAlgebraFiber
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality
