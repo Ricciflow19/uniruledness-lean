@@ -176,9 +176,12 @@ theorem toricRayPrime_mem_boundary_iff (a b : Fin 6) :
     by_contra hne
     obtain ⟨i, hi⟩ := exists_maximalChart_ray a
     rw [toricRayPrime_eq_image K i a hi, maximalChartInclusion_mem_rayBoundarySet_iff] at hm
+    change {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) b} ⊆
+      ((chartRayPrime K i a hi : PrimeSpectrum (ChartRing K (chartFacets i))).asIdeal :
+        Set (ChartRing K (chartFacets i))) at hm
     have hm' : rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) b ∈
         (chartRayPrime K i a hi : PrimeSpectrum (ChartRing K (chartFacets i))).asIdeal :=
-      Set.singleton_subset_iff.mp (PrimeSpectrum.mem_zeroLocus.mp hm)
+      Set.singleton_subset_iff.mp hm
     obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hi
     exact faceMonomial_not_mem_rayPrime K i k (Finset.mem_erase.mpr ⟨hne, hi⟩) hm'
   · rintro rfl

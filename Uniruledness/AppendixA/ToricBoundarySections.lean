@@ -84,8 +84,8 @@ theorem toricBoundaryCycle_apply_eq_zero_of_notMem (a : Fin 6) (x : toricScheme 
     intro h
     apply hx
     apply (maximalChartInclusion_mem_rayBoundarySet_iff K a i y).mpr
-    rw [chartRayZero, PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
-    exact h
+    change {z} ⊆ ((y : PrimeSpectrum A).asIdeal : Set A)
+    exact Set.singleton_subset_iff.mpr h
   let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
   let g := affineChartStalkMap f hy
   have hg : f.stalkMap y (g z) = StructureSheaf.toStalk A y z :=
