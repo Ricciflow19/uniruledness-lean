@@ -55,7 +55,7 @@ noncomputable def branchAlgebraGenericFiberEquiv (s : Fin 4 → K) (hs : s 3 ≠
     exact Algebra.adjoin_le_iff.mpr (by rintro _ ⟨i, rfl⟩; exact hmem i)
   have hSurj : Function.Surjective e := by
     intro x
-    have hx : x ∈ e.range := hTop.symm ▸ Subalgebra.mem_top
+    have hx : x ∈ e.range := by rw [hTop]; trivial
     exact hx
   let _ : FiniteDimensional K (BranchAlgebra s) := FiniteDimensional.of_injective
     (branchAlgebraCoordinates s).toLinearMap (branchAlgebraCoordinates s).injective
