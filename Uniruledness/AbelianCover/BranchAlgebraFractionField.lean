@@ -25,6 +25,21 @@ theorem branchAlgebra_isDomain (s : Fin 4 → R)
     (e : BranchAlgebra (algebraMap R K ∘ s) ≃ₐ[K] L) : IsDomain (BranchAlgebra s) :=
   Function.Injective.isDomain _ (branchAlgebraToField_injective s e)
 
+/-- The affine character algebra is finite over the base from its finite character basis. -/
+theorem branchAlgebra_moduleFinite (s : Fin 4 → R) : Module.Finite R (BranchAlgebra s) :=
+  Module.Finite.of_surjective (branchAlgebraCoordinates s).symm.toLinearMap
+    (branchAlgebraCoordinates s).symm.surjective
+
+theorem branchAlgebraToField_isScalarTower [Algebra R L] [IsScalarTower R K L]
+    (s : Fin 4 → R) (e : BranchAlgebra (algebraMap R K ∘ s) ≃ₐ[K] L) :
+    letI := (branchAlgebraToField s e).toAlgebra
+    IsScalarTower R (BranchAlgebra s) L := by
+  let _ : Algebra (BranchAlgebra s) L := (branchAlgebraToField s e).toAlgebra
+  apply IsScalarTower.of_algebraMap_eq
+  intro r
+  change algebraMap R L r = e (branchAlgebraMap (algebraMap R K) s (algebraMap R _ r))
+  rw [branchAlgebraMap_algebraMap, e.commutes, IsScalarTower.algebraMap_apply R K L]
+
 /-- Every element of the generic fiber field has a denominator from the base ring. -/
 theorem branchAlgebra_clearDenominators (s : Fin 4 → R)
     (e : BranchAlgebra (algebraMap R K ∘ s) ≃ₐ[K] L) (z : L) :
