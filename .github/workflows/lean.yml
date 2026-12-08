@@ -221,6 +221,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.vertexChangeMonomial_basicOpen
           #print axioms Uniruledness.AppendixA.toricProjectiveVertexChart_preimage_vertex
           #print axioms Uniruledness.AppendixA.toricDehomogenize_compare_on_face
+          #print axioms Uniruledness.AppendixA.toricProjectiveVertexChart_compatible
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
