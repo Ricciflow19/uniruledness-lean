@@ -20,36 +20,14 @@ noncomputable def branchAlgebraMap (f : R →+* S) (s : Fin 4 → R) :
     exact Finsupp.mapRange_single
   have hFactor (a b : CoverCharacter) : f (branchFactor s a b) = branchFactor (f ∘ s) a b := by
     simp [branchFactor]
-  let element (x : CoverCharacter →₀ R) : BranchAlgebra s := x
-  have hMul (x y : CoverCharacter →₀ R) :
-      m (element x * element y) = m (element x) * m (element y) := by
-    induction x using Finsupp.induction_linear generalizing y with
-    | zero =>
-      change m (0 * element y) = m 0 * m (element y)
-      rw [zero_mul (element y), m.map_zero, zero_mul]
-    | add x₁ x₂ h₁ h₂ =>
-      change m ((element x₁ + element x₂) * element y) = m (element x₁ + element x₂) * m (element y)
-      rw [add_mul (element x₁) (element x₂) (element y), m.map_add, h₁ y, h₂ y, m.map_add, add_mul]
-    | single a r =>
-      induction y using Finsupp.induction_linear with
-      | zero =>
-        change m (element (Finsupp.single a r) * 0) = m (element (Finsupp.single a r)) * m 0
-        rw [mul_zero (element (Finsupp.single a r)), m.map_zero, mul_zero]
-      | add y₁ y₂ h₁ h₂ =>
-        change m (element (Finsupp.single a r) * (element y₁ + element y₂)) =
-          m (element (Finsupp.single a r)) * m (element y₁ + element y₂)
-        rw [mul_add (element (Finsupp.single a r)) (element y₁) (element y₂),
-          m.map_add, h₁, h₂, m.map_add, mul_add]
-      | single b t =>
-        change m (branchBasis s a r * branchBasis s b t) =
-          m (branchBasis s a r) * m (branchBasis s b t)
-        simp [hBasis, hFactor]
   exact
     { m with
       map_one' := by
         change m (branchBasis s 0 1) = branchBasis (f ∘ s) 0 1
         rw [hBasis, map_one]
-      map_mul' := hMul }
+      map_mul' := branchAlgebra_map_mul_of_basis s (f ∘ s) m (by
+        intro a b r t
+        simp [hBasis, hFactor]) }
 
 @[simp]
 theorem branchAlgebraMap_basis (f : R →+* S) (s : Fin 4 → R) (a : CoverCharacter) (r : R) :
