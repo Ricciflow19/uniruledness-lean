@@ -149,11 +149,18 @@ private theorem projectiveFaceLeft_away (i j : MaximalChart) :
   Proj.SpecMap_awayMap_awayι (toricHomogeneousGrading R)
     (vertex_mem R i) (by decide) (vertex_mem R j) rfl
 
+private theorem awayι_mul_right {A S : Type u} [CommRing A] [SetLike S A]
+    [AddSubgroupClass S A] (B : ℕ → S) [GradedRing B]
+    {a b : A} (ha : a ∈ B 1) (hb : b ∈ B 1) :
+    Spec.map (CommRingCat.ofHom (HomogeneousLocalization.awayMap B ha (mul_comm a b))) ≫
+      Proj.awayι B b hb (by decide) =
+        Proj.awayι B (a * b) (SetLike.mul_mem_graded ha hb) (by decide) :=
+  Proj.SpecMap_awayMap_awayι B hb (by decide) ha (mul_comm a b)
+
 private theorem projectiveFaceRight_away (i j : MaximalChart) :
     Spec.map (CommRingCat.ofHom (vertexRightMap R i j)) ≫ projectiveAwayInclusion R j =
       projectiveFaceInclusion R i j :=
-  Proj.SpecMap_awayMap_awayι (toricHomogeneousGrading R)
-    (vertex_mem R j) (by decide) (vertex_mem R i) (mul_comm _ _)
+  awayι_mul_right (toricHomogeneousGrading R) (vertex_mem R i) (vertex_mem R j)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem projectiveFaceLeft_comp (i j : MaximalChart) :
