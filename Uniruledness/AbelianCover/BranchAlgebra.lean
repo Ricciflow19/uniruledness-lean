@@ -109,23 +109,15 @@ noncomputable instance : Mul (BranchAlgebra s) := ⟨fun a b => branchMul s a b�
 noncomputable instance : One (BranchAlgebra s) := ⟨Finsupp.single 0 1⟩
 
 noncomputable instance : CommRing (BranchAlgebra s) := by
-  apply CommRing.ofMinimalAxioms
-  · intro a b c
-    change (a : CharacterModule R) + (b : CharacterModule R) + (c : CharacterModule R) =
-      (a : CharacterModule R) + ((b : CharacterModule R) + (c : CharacterModule R))
-    exact add_assoc _ _ _
-  · intro a
-    change (0 : CharacterModule R) + (a : CharacterModule R) = a
-    exact zero_add _
-  · intro a
-    change -(a : CharacterModule R) + (a : CharacterModule R) = 0
-    exact neg_add_cancel _
-  · exact branchMul_assoc s
-  · exact branchMul_comm s
-  · intro a
-    change branchMul s (Finsupp.single 0 1) a = _
-    exact (branchMul_constant s 1 a).trans (one_smul R (a : CharacterModule R))
-  · exact fun a b c => (branchMul s a).map_add b c
+  have hAdd : ∀ a b c : CharacterModule R, a + b + c = a + (b + c) := add_assoc
+  have hZero : ∀ a : CharacterModule R, 0 + a = a := zero_add
+  have hNeg : ∀ a : CharacterModule R, -a + a = 0 := neg_add_cancel
+  have hOne : ∀ a : CharacterModule R, (1 : R) • a = a := one_smul R
+  exact CommRing.ofMinimalAxioms
+    (fun a b c => hAdd a b c) (fun a => hZero a) (fun a => hNeg a)
+    (branchMul_assoc s) (branchMul_comm s)
+    (fun a => (branchMul_constant s 1 a).trans (hOne a))
+    (fun a b c => (branchMul s a).map_add b c)
 
 /-- Scalars enter through the degree-zero character. -/
 noncomputable def branchAlgebraConstants : R →+* BranchAlgebra s where
@@ -147,8 +139,9 @@ noncomputable def branchAlgebraCoordinates : BranchAlgebra s ≃ₗ[R] Character
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' r x := by
-    change branchMul s (Finsupp.single 0 r) x = r • (x : CharacterModule R)
-    exact branchMul_constant s r x
+    let z : CharacterModule R := x
+    change branchMul s (Finsupp.single 0 r) z = (r • z : CharacterModule R)
+    exact branchMul_constant s r z
 
 /-- The local branch algebra is free of rank 27 over its base ring. -/
 theorem branchAlgebra_finrank [Nontrivial R] : Module.finrank R (BranchAlgebra s) = 27 := by
