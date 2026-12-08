@@ -242,6 +242,9 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricGlobalSection_weilClass_eq_of_frames
           #print axioms Uniruledness.AppendixA.toricCocycleCartierEquations
           #print axioms Uniruledness.AppendixA.toricGlobalSection_weilClass_eq_cocycle
+          #print axioms Uniruledness.AppendixA.toricCocycleWeilClass_eq_of_coordinates
+          #print axioms Uniruledness.AppendixA.chartCartierWeilClass
+          #print axioms Uniruledness.AppendixA.toricCocycleWeilClass_tensor
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
