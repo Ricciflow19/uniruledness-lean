@@ -71,6 +71,7 @@ import Uniruledness.AppendixA.ToricInvariantWeilClasses
 import Uniruledness.AppendixA.ToricWeilClassGeneration
 import Uniruledness.AppendixA.AffineChartRegularFunctions
 import Uniruledness.AppendixA.ToricCharacterOrders
+import Uniruledness.AppendixA.ToricChowDivisors
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality
