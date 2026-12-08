@@ -42,6 +42,7 @@ import Uniruledness.AppendixA.ToricHomogeneousCoordinates
 import Uniruledness.AppendixA.ToricDehomogenization
 import Uniruledness.AppendixA.ToricVertexLocalizations
 import Uniruledness.AppendixA.ToricProjectiveVertexCover
+import Uniruledness.AppendixA.ToricProjectiveOverlaps
 import Uniruledness.AppendixA.ToricSeparated
 import Uniruledness.AppendixA.ToricProperness
 import Uniruledness.AppendixA.FrameRestriction
