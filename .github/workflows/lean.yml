@@ -272,6 +272,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallRationalParameter_divisor
           #print axioms Uniruledness.AppendixA.wallPrincipalCycle_eq
           #print axioms Uniruledness.AppendixA.fixedPointCycle_sub_mem_wallZeroCycleRelations
+          #print axioms Uniruledness.AppendixA.fixedPointCycleQuotientEquiv
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
