@@ -196,6 +196,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.vertexChangeMonomial_edge
           #print axioms Uniruledness.AppendixA.overlapToChartProduct_isClosedImmersion
           #print axioms Uniruledness.AppendixA.toricStructureMap_separated
+          #print axioms Uniruledness.AppendixA.toricValuationCoordinateLift
+          #print axioms Uniruledness.AppendixA.toricValuationRingLift
+          #print axioms Uniruledness.AppendixA.toricStructureMap_valuativeExistence
+          #print axioms Uniruledness.AppendixA.toricStructureMap_proper
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
