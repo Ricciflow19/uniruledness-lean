@@ -46,6 +46,22 @@ theorem affineChartStalkMap_functionField [Nonempty (Spec A)] {x : X}
   letI := affineChartImage_nonempty f
   exact X.algebraMap_germ_eq_germToFunctionField hx ((affineChartCoordinates f).hom a)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The germ in the ambient scheme pulls back to the canonical affine localization map. -/
+theorem affineChartStalkMap_comp_stalkMap (y : Spec A)
+    (hy : f y ∈ f ''ᵁ (⊤ : (Spec A).Opens)) :
+    affineChartStalkMap f hy ≫ f.stalkMap y = StructureSheaf.toStalk A y := by
+  let U := f ''ᵁ (⊤ : (Spec A).Opens)
+  have hG : X.presheaf.germ U (f y) hy ≫ f.stalkMap y =
+      (f.appIso ⊤).hom ≫ (Spec A).presheaf.germ ⊤ y trivial := by
+    rw [f.germ_stalkMap U y hy, Scheme.Hom.appIso_hom, Category.assoc,
+      (Spec A).presheaf.germ_res] <;> rfl
+  unfold affineChartStalkMap
+  rw [Category.assoc, hG]
+  simp only [affineChartCoordinates, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Iso.inv_hom_id_assoc, Scheme.ΓSpecIso_inv]
+  exact StructureSheaf.algebraMap_germ ⊤ y trivial
+
 section Restriction
 
 variable {B : CommRingCat.{u}} (p : A ⟶ B) [IsOpenImmersion (Spec.map p)]

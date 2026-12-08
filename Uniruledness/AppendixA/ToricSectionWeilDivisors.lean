@@ -120,6 +120,12 @@ noncomputable def toricSectionCartierEquations {c : ToricUnitCocycle K}
     exact sectionCoordinates_compatible_in_functionField K σ i j
 
 set_option backward.isDefEq.respectTransparency false in
+theorem toricSectionCartierEquations_equation {c : ToricUnitCocycle K} (σ : c.Section)
+    (hσ : ∃ j, σ.onChart j ≠ 0) (i : MaximalChart) :
+    ((toricSectionCartierEquations K σ hσ).equation i : (toricScheme K).functionField) =
+      affineChartFunctionFieldMap (maximalChartInclusion K i) (σ.onChart i) := rfl
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The local equations from a regular section are effective. -/
 theorem toricSectionCartierEquations_isEffective {c : ToricUnitCocycle K}
     (σ : c.Section) (hσ : ∃ j, σ.onChart j ≠ 0) :
