@@ -73,6 +73,8 @@ import Uniruledness.AppendixA.AffineChartRegularFunctions
 import Uniruledness.AppendixA.ToricCharacterOrders
 import Uniruledness.AbelianCover.BranchData
 import Uniruledness.AbelianCover.KummerDegree
+import Uniruledness.AbelianCover.KummerField
+import Uniruledness.AbelianCover.BranchRatios
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality
