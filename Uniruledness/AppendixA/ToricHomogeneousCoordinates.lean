@@ -127,8 +127,8 @@ theorem toricHomogeneousMonomial_edge (i : MaximalChart) (r : Fin 3) :
   apply congrArg (fun p : toricHomogeneousMonoid => AddMonoidAlgebra.single p (1 : R))
   apply Subtype.ext
   apply Prod.ext
-  · change l = l - 1 + 1
-    exact hl'.symm
+  · change l • (1 : ℕ) = (l - 1) • (1 : ℕ) + 1
+    simpa only [nsmul_eq_mul, mul_one] using hl'.symm
   · change l • (x + dualCharacter i r) = (l - 1) • x + y
     have hx : l • x = (l - 1) • x + x := (congrArg (fun k : ℕ => k • x) hl'.symm).trans
       (by rw [add_nsmul, one_nsmul])
