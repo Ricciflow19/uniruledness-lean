@@ -23,16 +23,16 @@ noncomputable def chartRayPrime (i : MaximalChart) (a : Fin 6) (ha : a ∈ chart
 theorem chartRayPrime_closure (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartFacets i) :
     closure ({chartRayPrime K i a ha} : Set (faceScheme K (chartFacets i))) =
       chartRayZero K (Finset.Subset.rfl : chartFacets i ⊆ _) a := by
-  change closure ({chartRayPrime K i a ha} : Set (PrimeSpectrum (ChartRing K (chartFacets i)))) = _
-  rw [PrimeSpectrum.closure_singleton]
-  exact PrimeSpectrum.zeroLocus_span _
+  exact (PrimeSpectrum.closure_singleton
+    (chartRayPrime K i a ha : PrimeSpectrum (ChartRing K (chartFacets i)))).trans
+      (PrimeSpectrum.zeroLocus_span _)
 
 /-- The ray prime has codimension one in its affine chart. -/
 theorem chartRayPrime_coheight (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartFacets i) :
     coheight (chartRayPrime K i a ha) = 1 := by
   obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
   let p := chartRayPrime K i (chartFacet i k) ha
-  rw [← idealHeight_eq_coheight (CommRingCat.of (ChartRing K (chartFacets i))) p]
+  refine (idealHeight_eq_coheight (CommRingCat.of (ChartRing K (chartFacets i))) p).symm.trans ?_
   let e := (maximalChartRingEquiv K i).toRingEquiv
   let I := Ideal.span {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)}
   change I.height = 1
@@ -58,5 +58,107 @@ theorem chartRayPrime_image_mem_boundary (i : MaximalChart) (a : Fin 6) (ha : a 
   apply (maximalChartInclusion_mem_rayBoundarySet_iff K a i _).mpr
   rw [← chartRayPrime_closure K i a ha]
   exact subset_closure (Set.mem_singleton _)
+
+private theorem faceMonomial_not_mem_rayPrime (i : MaximalChart) {t : Finset (Fin 6)}
+    (k : Fin 3) (ht : chartFacet i k ∈ t) :
+    faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t ∉
+      Ideal.span {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)} := by
+  classical
+  let e := maximalChartRingEquiv K i
+  let ev : MvPolynomial (Fin 3) K →ₐ[K] K := MvPolynomial.aeval (fun l => if l = k then 0 else 1)
+  let m : characterMonoid (chartFacets i) :=
+    ⟨faceDenominator i t, faceDenominator_mem (Finset.Subset.rfl : chartFacets i ⊆ _) t⟩
+  let d := Finsupp.equivFunOnFinite.symm (chartNatCoordinates i m)
+  have he : e (faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t) =
+      MvPolynomial.monomial d 1 :=
+    maximalChartRingEquiv_single K i m 1
+  have hdk : d k = 0 := by
+    have h := congrFun (Finsupp.equivFunOnFinite.apply_symm_apply (chartNatCoordinates i m)) k
+    change d k = (rayPairing (chartFacet i k) (faceDenominator i t)).toNat at h
+    simpa [faceDenominator_pairing (Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩), ht] using h
+  have hEval : ev (e (faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t)) = 1 := by
+    rw [he, ev, MvPolynomial.aeval_monomial]
+    simp only [map_one, one_mul]
+    apply Finset.prod_eq_one
+    intro l hl
+    have hlk : l ≠ k := fun h => (Finsupp.mem_support_iff.mp hl) (h.symm ▸ hdk)
+    simp [hlk]
+  have hKer : (Ideal.span {MvPolynomial.X k} : Ideal (MvPolynomial (Fin 3) K)) ≤
+      RingHom.ker ev.toRingHom := by
+    rw [Ideal.span_le, Set.singleton_subset_iff]
+    change ev (MvPolynomial.X k) = 0
+    simp [ev]
+  intro hm
+  have hm' := Ideal.mem_map_of_mem e.toRingHom hm
+  rw [rayEquation_span_map_coordinates K i k] at hm'
+  exact one_ne_zero (hEval.symm.trans (hKer hm'))
+
+private theorem chartRayPrime_mem_commonFace (i : MaximalChart) {t : Finset (Fin 6)}
+    (ht : t ⊆ chartFacets i) (a : Fin 6) (ha : a ∈ t) :
+    chartRayPrime K i a (ht ha) ∈
+      Set.range (faceMap K ht : faceScheme K t → faceScheme K (chartFacets i)) := by
+  obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp (ht ha)
+  rw [faceMap_range K (Finset.Subset.rfl : chartFacets i ⊆ _) ht]
+  exact faceMonomial_not_mem_rayPrime K i k ha
+
+private theorem chartRayPrime_image_mem_otherChart (i j : MaximalChart) (a : Fin 6)
+    (hi : a ∈ chartFacets i) (hj : a ∈ chartFacets j) :
+    maximalChartInclusion K i (chartRayPrime K i a hi) ∈ Set.range (maximalChartInclusion K j) := by
+  obtain ⟨y, hy⟩ := chartRayPrime_mem_commonFace K i
+    (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i) a (Finset.mem_inter.mpr ⟨hi, hj⟩)
+  refine ⟨faceMap K Finset.inter_subset_right y, ?_⟩
+  have h := congrArg (fun f : faceScheme K (chartOverlap i j) ⟶ toricScheme K => f y)
+    (commonFace_comp_eq K i j)
+  exact h.symm.trans (congrArg (maximalChartInclusion K i) hy)
+
+private theorem chartRayPrime_specializes (i : MaximalChart) (a : Fin 6)
+    (ha : a ∈ chartFacets i) {x : toricScheme K} (hx : x ∈ rayBoundarySet K a)
+    (hxChart : x ∈ Set.range (maximalChartInclusion K i)) :
+    maximalChartInclusion K i (chartRayPrime K i a ha) ⤳ x := by
+  obtain ⟨y, rfl⟩ := hxChart
+  have hy := (maximalChartInclusion_mem_rayBoundarySet_iff K a i y).mp hx
+  have h : chartRayPrime K i a ha ⤳ y :=
+    specializes_iff_mem_closure.mpr (by rwa [chartRayPrime_closure K i a ha])
+  exact h.map (maximalChartInclusion K i).continuous
+
+/-- The prime points defined on any two charts containing a ray agree in the toric scheme. -/
+theorem chartRayPrime_image_eq (i j : MaximalChart) (a : Fin 6)
+    (hi : a ∈ chartFacets i) (hj : a ∈ chartFacets j) :
+    maximalChartInclusion K i (chartRayPrime K i a hi) =
+      maximalChartInclusion K j (chartRayPrime K j a hj) := by
+  have hij := chartRayPrime_specializes K i a hi (chartRayPrime_image_mem_boundary K j a hj)
+    (chartRayPrime_image_mem_otherChart K j i a hj hi)
+  have hji := chartRayPrime_specializes K j a hj (chartRayPrime_image_mem_boundary K i a hi)
+    (chartRayPrime_image_mem_otherChart K i j a hi hj)
+  exact (hij.antisymm hji).eq
+
+/-- The generic point of the toric boundary of a ray. -/
+noncomputable def toricRayPrime (a : Fin 6) : toricScheme K :=
+  let i := (exists_maximalChart_ray a).choose
+  maximalChartInclusion K i (chartRayPrime K i a (exists_maximalChart_ray a).choose_spec)
+
+theorem toricRayPrime_eq_image (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartFacets i) :
+    toricRayPrime K a = maximalChartInclusion K i (chartRayPrime K i a ha) :=
+  chartRayPrime_image_eq K _ i a (exists_maximalChart_ray a).choose_spec ha
+
+theorem toricRayPrime_coheight (a : Fin 6) : coheight (toricRayPrime K a) = 1 :=
+  chartRayPrime_image_coheight K _ a (exists_maximalChart_ray a).choose_spec
+
+/-- The closure of each codimension-one ray point is the corresponding boundary. -/
+theorem toricRayPrime_closure (a : Fin 6) :
+    closure ({toricRayPrime K a} : Set (toricScheme K)) = rayBoundarySet K a := by
+  apply le_antisymm
+  · apply closure_minimal _ (rayBoundarySet_isClosed K a)
+    exact Set.singleton_subset_iff.mpr
+      (chartRayPrime_image_mem_boundary K _ a (exists_maximalChart_ray a).choose_spec)
+  · intro x hx
+    obtain ⟨i, y, rfl⟩ := maximalCharts_jointlySurjective K x
+    have hy := (maximalChartInclusion_mem_rayBoundarySet_iff K a i y).mp hx
+    have hi : a ∈ chartFacets i := by
+      by_contra h
+      rw [chartRayZero_eq_empty_of_notMem K Finset.Subset.rfl h] at hy
+      exact hy
+    rw [toricRayPrime_eq_image K i a hi]
+    exact specializes_iff_mem_closure.mp (chartRayPrime_specializes K i a hi hx ⟨y, rfl⟩)
 
 end Uniruledness.AppendixA
