@@ -79,11 +79,12 @@ theorem toricDehomogenizeAway_coordinate (i : MaximalChart) (r : Fin 3) :
       chartCoordinateMonomial R i r := by
   rw [toricVertexAwayCoordinate, toricDehomogenizeAway_mk, toricDehomogenize_edge]
 
-private noncomputable def toricVertexAwayConstant (i : MaximalChart) :
+/-- Constant coefficients in the homogeneous localization of a vertex. -/
+noncomputable def toricVertexAwayConstant (i : MaximalChart) :
     R →+* ToricVertexAway R i :=
   (HomogeneousLocalization.fromZeroRingHom _ _).comp (toricHomogeneousConstant R)
 
-private theorem toricDehomogenizeAway_constant (i : MaximalChart) (r : R) :
+theorem toricDehomogenizeAway_constant (i : MaximalChart) (r : R) :
     toricDehomogenizeAway R i (toricVertexAwayConstant R i r) =
       algebraMap R (ChartRing R (chartFacets i)) r := by
   let a : ToricHomogeneousRing R := algebraMap R _ r
