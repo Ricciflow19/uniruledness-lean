@@ -60,8 +60,11 @@ theorem toricDehomogenizeAway_mk (i : MaximalChart) (n : ℕ) (a : ToricHomogene
         (toricHomogeneousMonomial_mem_gradeOne R (Sum.inl i)) n a ha) =
       toricDehomogenize R i a := by
   rw [toricDehomogenizeAway, RingHom.comp_apply,
-    HomogeneousLocalization.algebraMap_apply, Away.val_mk,
-    Localization.awayLift_mk, one_pow, mul_one]
+    HomogeneousLocalization.algebraMap_apply, Away.val_mk]
+  have h := Localization.awayLift_mk (toricDehomogenize R i).toRingHom
+    (toricHomogeneousMonomial R (Sum.inl i)) a 1 (toricDehomogenize_vertex_mul_one R i) n
+  rw [one_pow, mul_one] at h
+  exact h
 
 /-- The fractions with primitive edge numerator are the polynomial coordinates. -/
 noncomputable def toricVertexAwayCoordinate (i : MaximalChart) (r : Fin 3) :
@@ -120,8 +123,8 @@ theorem toricDehomogenizeAway_injective (i : MaximalChart) :
   let v := toricHomogeneousMonomial R (Sum.inl i)
   have hv := toricHomogeneousMonomial_mem_gradeOne R (Sum.inl i)
   intro a b h
-  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective hv a
-  obtain ⟨m, b, hb, rfl⟩ := Away.mk_surjective hv b
+  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective (toricHomogeneousGrading R) hv a
+  obtain ⟨m, b, hb, rfl⟩ := Away.mk_surjective (toricHomogeneousGrading R) hv b
   rw [toricDehomogenizeAway_mk, toricDehomogenizeAway_mk] at h
   have hCross : a * v ^ m = b * v ^ n := by
     apply toricDehomogenize_injOn_grade R i (n • (1 : ℕ) + m • (1 : ℕ))
