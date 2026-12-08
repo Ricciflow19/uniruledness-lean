@@ -85,7 +85,8 @@ noncomputable def branchCubicQuotientEquiv (s : Fin 4 → R) (u : Rˣ)
   let g := evaluateBranchRadicals s t (branchQuotientRoot_cube_mul s)
   have hf (i : Fin 3) : f (t i) = branchRadical s u i := by
     change ((Ideal.Quotient.liftₐ I e hI).comp (Ideal.Quotient.mkₐ R I)) (MvPolynomial.X i) = _
-    rw [Ideal.Quotient.liftₐ_comp, MvPolynomial.aeval_X]
+    exact (AlgHom.congr_fun (Ideal.Quotient.liftₐ_comp I e hI) (MvPolynomial.X i)).trans
+      (MvPolynomial.aeval_X _ _)
   have hTop : f.range = ⊤ := by
     apply top_unique
     rw [← branchRadicals_adjoin_eq_top s u hu]
