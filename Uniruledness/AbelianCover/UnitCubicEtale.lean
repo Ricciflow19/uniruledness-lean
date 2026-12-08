@@ -11,7 +11,7 @@ open Polynomial
 variable {R : Type*} [CommRing R]
 
 /-- The monic equation for adjoining one cubic root. -/
-def unitCubicPolynomial (a : R) : R[X] := X ^ 3 - C a
+noncomputable def unitCubicPolynomial (a : R) : R[X] := X ^ 3 - C a
 
 private noncomputable def unitCubicPair (a three : Rˣ) (hthree : (three : R) = 3) :
     StandardEtalePair R where
@@ -26,7 +26,8 @@ private noncomputable def unitCubicPair (a three : Rˣ) (hthree : (three : R) = 
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
     have hDerivative : derivative (unitCubicPolynomial (a : R)) =
         C (3 : R) * (X : R[X]) ^ 2 := by
-      simp [unitCubicPolynomial, derivative_pow, mul_comm]
+      rw [unitCubicPolynomial, derivative_sub, derivative_C, sub_zero, derivative_X_pow]
+      rfl
     refine ⟨C v * X, -1, 1, ?_⟩
     rw [hDerivative, pow_one]
     calc
@@ -64,7 +65,7 @@ theorem unitCubic_isStandardEtale (a three : Rˣ) (hthree : (three : R) = 3) :
 
 theorem unitCubic_etale (a three : Rˣ) (hthree : (three : R) = 3) :
     Algebra.Etale R (AdjoinRoot (unitCubicPolynomial (a : R))) := by
-  letI := unitCubic_isStandardEtale a three hthree
+  let _ := unitCubic_isStandardEtale a three hthree
   infer_instance
 
 end Uniruledness.AbelianCover
