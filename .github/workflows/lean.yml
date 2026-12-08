@@ -274,6 +274,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.characterDegree_add_carry
           #print axioms Uniruledness.AbelianCover.branchProduct_isCube_only_trivial
           #print axioms Uniruledness.AbelianCover.branchAlgebra_finrank
+          #print axioms Uniruledness.AbelianCover.branchEvaluationMonomial_mul
+          #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
