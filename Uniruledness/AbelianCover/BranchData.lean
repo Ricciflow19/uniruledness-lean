@@ -57,7 +57,7 @@ theorem inertiaMap_surjective : Function.Surjective inertiaMap := by
   intro b
   refine ⟨![b 0, b 1, b 2, 0], ?_⟩
   funext j
-  fin_cases j <;> change _ - 0 = _ <;> rw [sub_zero]
+  fin_cases j <;> simp [inertiaMap, Fin.castSucc, Fin.castLE]
 
 /-- Any proper subset of the four inertia labels is linearly independent. -/
 theorem inertiaMap_injOn_missing (i : Fin 4) :
@@ -129,7 +129,7 @@ theorem characterDegree_add_carry (a b : CoverCharacter) :
     characterDegree a + characterDegree b = characterDegree (a + b) + ∑ i, branchCarry a b i := by
   have h (c : CoverCharacter) : 3 * characterDegree c = ∑ i, branchResidue c i :=
     Nat.mul_div_cancel' (branchResidue_sum_dvd c)
-  have hh := Finset.sum_congr (s := Finset.univ) rfl
+  have hh := Finset.sum_congr (s₁ := Finset.univ) rfl
     (fun i _ => branchResidue_add_carry a b i)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hh
   omega
