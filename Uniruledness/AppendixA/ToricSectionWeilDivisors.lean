@@ -377,7 +377,10 @@ theorem toricCocycle_hasNonzeroSection_iff_effectiveWeilClass (c : ToricUnitCocy
     have hRegular (i : MaximalChart) :
         ∃ a : ChartRing K (chartFacets i),
           affineChartFunctionFieldMap (maximalChartInclusion K i) a = (w i : X.functionField) := by
-      let f := maximalChartInclusion K i
+      let f : Spec (CommRingCat.of (ChartRing K (chartFacets i))) ⟶ X := maximalChartInclusion K i
+      let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
+      let _ : IsIntegral (Spec (CommRingCat.of (ChartRing K (chartFacets i)))) :=
+        faceScheme_isIntegral K _
       let _ : UniqueFactorizationMonoid (ChartRing K (chartFacets i)) :=
         maximalChartRing_uniqueFactorization K i
       apply exists_affineCoordinate_of_nonneg_orders f _ (w i).ne_zero
