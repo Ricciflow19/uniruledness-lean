@@ -47,6 +47,7 @@ import Uniruledness.AppendixA.ToricProjectiveTransitions
 import Uniruledness.AppendixA.ToricProjectiveModel
 import Uniruledness.AppendixA.ToricProjectiveEmbedding
 import Uniruledness.AppendixA.PrincipalWeilDivisors
+import Uniruledness.AppendixA.CartierWeilComparison
 import Uniruledness.AppendixA.ToricSeparated
 import Uniruledness.AppendixA.ToricProperness
 import Uniruledness.AppendixA.FrameRestriction
