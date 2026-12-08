@@ -1,6 +1,8 @@
 import Mathlib.AlgebraicGeometry.Properties
 import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import Uniruledness.AppendixA.BoundaryDivisors
+import Uniruledness.AppendixA.ToricOpens
+import Uniruledness.AppendixA.ToricSections
 
 /-!
 # Prime points of the toric boundaries
@@ -41,7 +43,9 @@ theorem chartRayPrime_coheight (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartF
   have hprime : (Ideal.span ({MvPolynomial.X k} : Set (MvPolynomial (Fin 3) K))).IsPrime := by
     simpa only [Set.image_singleton] using
       (MvPolynomial.span_X_image_isPrime (R := K) ({k} : Set (Fin 3)))
-  rw [← e.height_map I, hmap]
+  refine (e.height_map I).symm.trans ?_
+  change (I.map e.toRingHom).height = 1
+  rw [hmap]
   exact Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
     (mem_nonZeroDivisors_of_ne_zero (MvPolynomial.X_ne_zero k))
     (fun hUnit => hprime.ne_top (Ideal.span_singleton_eq_top.mpr hUnit))
@@ -77,7 +81,10 @@ private theorem faceMonomial_not_mem_rayPrime (i : MaximalChart) {t : Finset (Fi
     change d k = (rayPairing (chartFacet i k) (faceDenominator i t)).toNat at h
     simpa [faceDenominator_pairing (Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩), ht] using h
   have hEval : ev (e (faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t)) = 1 := by
-    rw [he, ev, MvPolynomial.aeval_monomial]
+    rw [he]
+    change MvPolynomial.aeval (fun l : Fin 3 => if l = k then (0 : K) else 1)
+      (MvPolynomial.monomial d 1) = 1
+    rw [MvPolynomial.aeval_monomial]
     simp only [map_one, one_mul]
     apply Finset.prod_eq_one
     intro l hl
@@ -105,9 +112,10 @@ private theorem chartRayPrime_image_mem_otherChart (i j : MaximalChart) (a : Fin
     (hi : a ∈ chartFacets i) (hj : a ∈ chartFacets j) :
     maximalChartInclusion K i (chartRayPrime K i a hi) ∈ Set.range (maximalChartInclusion K j) := by
   obtain ⟨y, hy⟩ := chartRayPrime_mem_commonFace K i
-    (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i) a (Finset.mem_inter.mpr ⟨hi, hj⟩)
+    (Finset.inter_subset_left : chartFacets i ∩ chartFacets j ⊆ chartFacets i) a
+    (Finset.mem_inter.mpr ⟨hi, hj⟩)
   refine ⟨faceMap K Finset.inter_subset_right y, ?_⟩
-  have h := congrArg (fun f : faceScheme K (chartOverlap i j) ⟶ toricScheme K => f y)
+  have h := congrArg (fun f : faceScheme K (chartFacets i ∩ chartFacets j) ⟶ toricScheme K => f y)
     (commonFace_comp_eq K i j)
   exact h.symm.trans (congrArg (maximalChartInclusion K i) hy)
 
