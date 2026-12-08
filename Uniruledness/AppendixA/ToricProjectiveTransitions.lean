@@ -46,8 +46,7 @@ private theorem vertexFraction_change (i j : MaximalChart) (n : ℕ)
   simp only [Localization.mk_eq_mk', IsLocalization.mk'_eq_iff_eq', SubmonoidClass.coe_pow,
     Submonoid.coe_mul, Subtype.coe_mk, pow_one, mul_pow,
     pow_right_comm (vertexMonomial R j) 2 n]
-  congr 1
-  ring
+  congr 1 <;> ring
 
 private noncomputable def faceLeftMap (i j : MaximalChart) :
     ToricVertexAway R i →+* ChartRing R (chartOverlap i j) :=
@@ -112,51 +111,70 @@ private theorem toricProjectiveOverlapFaceMap_right (i j : MaximalChart) :
   exact ((faceLeftMap_vertexRatio_isUnit R i j).pow n).mul_right_cancel
     (hFraction.symm.trans hExpected)
 
-set_option maxHeartbeats 1200000 in
+/-- The map from the common face to the standard open of the vertex product. -/
+private noncomputable def projectiveFaceInclusion (i j : MaximalChart) :
+    Spec (CommRingCat.of (vertexProductAway R i j)) ⟶ toricProjectiveModel R :=
+  Proj.awayι (toricHomogeneousGrading R) (vertexMonomial R i * vertexMonomial R j)
+    (SetLike.mul_mem_graded (vertex_mem R i) (vertex_mem R j)) (by decide)
+
+private noncomputable def projectiveAwayInclusion (i : MaximalChart) :
+    Spec (CommRingCat.of (ToricVertexAway R i)) ⟶ toricProjectiveModel R :=
+  Proj.awayι (toricHomogeneousGrading R) (vertexMonomial R i) (vertex_mem R i) (by decide)
+
+private noncomputable def projectiveOverlapToSpec (i j : MaximalChart) :
+    faceScheme R (chartOverlap i j) ⟶ Spec (CommRingCat.of (vertexProductAway R i j)) :=
+  Spec.map (CommRingCat.ofHom (toricProjectiveOverlapFaceMap R i j))
+
 set_option backward.isDefEq.respectTransparency false in
+private theorem projectiveFaceLeft_spec (i j : MaximalChart) :
+    faceMap R (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i) ≫
+      Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R i)) =
+    projectiveOverlapToSpec R i j ≫ Spec.map (CommRingCat.ofHom (vertexLeftMap R i j)) := by
+  unfold faceMap projectiveOverlapToSpec
+  rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
+    toricProjectiveOverlapFaceMap_left] <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectiveFaceRight_spec (i j : MaximalChart) :
+    faceMap R (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j) ≫
+      Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R j)) =
+    projectiveOverlapToSpec R i j ≫ Spec.map (CommRingCat.ofHom (vertexRightMap R i j)) := by
+  unfold faceMap projectiveOverlapToSpec
+  rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
+    toricProjectiveOverlapFaceMap_right] <;> rfl
+
+private theorem projectiveFaceLeft_away (i j : MaximalChart) :
+    Spec.map (CommRingCat.ofHom (vertexLeftMap R i j)) ≫ projectiveAwayInclusion R i =
+      projectiveFaceInclusion R i j :=
+  Proj.SpecMap_awayMap_awayι (toricHomogeneousGrading R)
+    (vertex_mem R i) (by decide) (vertex_mem R j) rfl
+
+private theorem projectiveFaceRight_away (i j : MaximalChart) :
+    Spec.map (CommRingCat.ofHom (vertexRightMap R i j)) ≫ projectiveAwayInclusion R j =
+      projectiveFaceInclusion R i j :=
+  Proj.SpecMap_awayMap_awayι (toricHomogeneousGrading R)
+    (vertex_mem R j) (by decide) (vertex_mem R i) (mul_comm _ _)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectiveFaceLeft_comp (i j : MaximalChart) :
+    faceMap R (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i) ≫
+      toricProjectiveVertexChart R i = projectiveOverlapToSpec R i j ≫ projectiveFaceInclusion R i j := by
+  change _ ≫ Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R i)) ≫ projectiveAwayInclusion R i = _
+  rw [← Category.assoc, projectiveFaceLeft_spec, Category.assoc, projectiveFaceLeft_away]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectiveFaceRight_comp (i j : MaximalChart) :
+    faceMap R (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j) ≫
+      toricProjectiveVertexChart R j = projectiveOverlapToSpec R i j ≫ projectiveFaceInclusion R i j := by
+  change _ ≫ Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R j)) ≫ projectiveAwayInclusion R j = _
+  rw [← Category.assoc, projectiveFaceRight_spec, Category.assoc, projectiveFaceRight_away]
+
 /-- The two maps from a common toric face to the projective spectrum agree. -/
 theorem toricProjectiveVertexChart_compatible (i j : MaximalChart) :
     faceMap R (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i) ≫
       toricProjectiveVertexChart R i =
     faceMap R (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j) ≫
-      toricProjectiveVertexChart R j := by
-  let A := toricHomogeneousGrading R
-  let hi := vertex_mem R i
-  let hj := vertex_mem R j
-  let h := toricProjectiveOverlapFaceMap R i j
-  let u := Spec.map (CommRingCat.ofHom h)
-  let f := faceMap R (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i)
-  let g := faceMap R (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j)
-  let e := (Scheme.Spec.mapIso (toricVertexAwayRingEquiv R i).toCommRingCatIso.op).hom
-  let d := (Scheme.Spec.mapIso (toricVertexAwayRingEquiv R j).toCommRingCatIso.op).hom
-  let p : Spec (CommRingCat.of (ToricVertexAway R i)) ⟶ toricProjectiveModel R :=
-    Proj.awayι A (vertexMonomial R i) hi (by decide)
-  let q : Spec (CommRingCat.of (ToricVertexAway R j)) ⟶ toricProjectiveModel R :=
-    Proj.awayι A (vertexMonomial R j) hj (by decide)
-  have hL : f ≫ e = u ≫ Spec.map (CommRingCat.ofHom (vertexLeftMap R i j)) := by
-    change Spec.map (CommRingCat.ofHom (restrictChartRing R
-        (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i)).toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R i)) =
-        Spec.map (CommRingCat.ofHom h) ≫ Spec.map (CommRingCat.ofHom (vertexLeftMap R i j))
-    rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
-      toricProjectiveOverlapFaceMap_left] <;> rfl
-  have hR : g ≫ d = u ≫ Spec.map (CommRingCat.ofHom (vertexRightMap R i j)) := by
-    change Spec.map (CommRingCat.ofHom (restrictChartRing R
-        (Finset.inter_subset_right : chartOverlap i j ⊆ chartFacets j)).toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (toricDehomogenizeAway R j)) =
-        Spec.map (CommRingCat.ofHom h) ≫ Spec.map (CommRingCat.ofHom (vertexRightMap R i j))
-    rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
-      toricProjectiveOverlapFaceMap_right] <;> rfl
-  change f ≫ e ≫ p = g ≫ d ≫ q
-  rw [← Category.assoc f e, ← Category.assoc g d, hL, hR, Category.assoc, Category.assoc]
-  have hLeft : Spec.map (CommRingCat.ofHom (vertexLeftMap R i j)) ≫ p =
-      Proj.awayι A (vertexMonomial R i * vertexMonomial R j)
-        (SetLike.mul_mem_graded hi hj) (by decide) :=
-    Proj.SpecMap_awayMap_awayι A hi (by decide) hj rfl
-  have hRight : Spec.map (CommRingCat.ofHom (vertexRightMap R i j)) ≫ q =
-      Proj.awayι A (vertexMonomial R i * vertexMonomial R j)
-        (SetLike.mul_mem_graded hi hj) (by decide) :=
-    Proj.SpecMap_awayMap_awayι A hj (by decide) hi (mul_comm _ _)
-  rw [hLeft, hRight]
+      toricProjectiveVertexChart R j :=
+  (projectiveFaceLeft_comp R i j).trans (projectiveFaceRight_comp R i j).symm
 
 end Uniruledness.AppendixA
