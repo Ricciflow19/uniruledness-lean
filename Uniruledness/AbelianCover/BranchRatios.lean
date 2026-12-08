@@ -47,7 +47,7 @@ theorem branchRatio_order (p : Fin 3 → X)
   change Scheme.ord (branchRatio D hClass i : X.functionField) (p j) =
     (D i.castSucc).val (p j) - (D 3).val (p j) at h
   have he : i.castSucc = j.castSucc ↔ i = j :=
-    ⟨fun e => Fin.ext (congrArg Fin.val e), congrArg Fin.castSucc⟩
+    ⟨fun e => Fin.ext (congrArg (fun z : Fin 4 => z.val) e), congrArg Fin.castSucc⟩
   have hne : (3 : Fin 4) ≠ j.castSucc := by
     intro e
     have hj := j.isLt
