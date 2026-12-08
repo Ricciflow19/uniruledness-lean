@@ -68,6 +68,7 @@ import Uniruledness.AppendixA.ToricGeometricSections
 import Uniruledness.AppendixA.ToricSectionWeilDivisors
 import Uniruledness.AppendixA.ToricBoundarySections
 import Uniruledness.AppendixA.ToricInvariantWeilClasses
+import Uniruledness.AppendixA.ToricWeilClassGeneration
 import Uniruledness.AppendixA.ToricSectionGluing
 import Uniruledness.AppendixA.ModuleGlobalFrames
 import Uniruledness.AppendixA.ToricTriviality

@@ -192,4 +192,18 @@ theorem toricRayPrime_injective : Function.Injective (toricRayPrime K) := by
   exact (toricRayPrime_mem_boundary_iff K a b).mp
     (h.symm ▸ (toricRayPrime_mem_boundary_iff K b b).mpr rfl)
 
+/-- The generic point is the only codimension-one point in the ray boundary. -/
+theorem eq_toricRayPrime_of_mem_boundary (a : Fin 6) (x : toricScheme K)
+    (hx : x ∈ rayBoundarySet K a) (hc : coheight x = 1) : x = toricRayPrime K a := by
+  have hs : toricRayPrime K a ⤳ x :=
+    specializes_iff_mem_closure.mpr ((toricRayPrime_closure K a).symm ▸ hx)
+  by_contra hne
+  have hlt : x < toricRayPrime K a := by
+    apply lt_of_le_not_ge (Scheme.le_iff_specializes.mpr hs)
+    intro he
+    exact hne ((Scheme.le_iff_specializes.mp he).antisymm hs).eq
+  have h := Order.coheight_add_one_le hlt
+  rw [toricRayPrime_coheight, hc] at h
+  norm_num at h
+
 end Uniruledness.AppendixA
