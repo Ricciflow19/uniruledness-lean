@@ -34,8 +34,10 @@ noncomputable def toricProjectiveFacePullbackIso (i j : MaximalChart) :
 theorem toricProjectiveFacePullbackIso_hom_fst (i j : MaximalChart) :
     (toricProjectiveFacePullbackIso R i j).hom ≫
       pullback.fst (toricProjectiveVertexChart R i) (toricProjectiveVertexChart R j) =
-        faceMap R Finset.inter_subset_left :=
-  IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
+        faceMap R Finset.inter_subset_left := by
+  let _ : IsOpenImmersion (faceMap R (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i)) :=
+    faceMap_isOpenImmersion R (Finset.Subset.rfl : chartFacets i ⊆ _) Finset.inter_subset_left
+  exact IsOpenImmersion.isoOfRangeEq_hom_fac _ _ (projectiveFaceRange_eq_pullbackFst R i j)
 
 @[reassoc, simp]
 theorem toricProjectiveFacePullbackIso_hom_snd (i j : MaximalChart) :
@@ -127,15 +129,17 @@ theorem toricProjectiveVertexChart_comp_structureMap (i : MaximalChart) :
     ← CommRingCat.ofHom_comp]
   change Spec.map (CommRingCat.ofHom ((toricDehomogenizeAway R i).comp
     (toricVertexAwayConstant R i))) = _
-  rw [h] <;> rfl
+  rw [h]
+  rfl
 
+set_option backward.isDefEq.respectTransparency false in
 theorem toricProjectiveModelIso_comp_structureMap :
     (toricProjectiveModelIso R).hom ≫ toricProjectiveStructureMap R = toricStructureMap R := by
   apply (maximalChartCover R).hom_ext
   intro i
   change maximalChartInclusion R i ≫ (toricProjectiveModelIso R).hom ≫
     toricProjectiveStructureMap R = maximalChartInclusion R i ≫ toricStructureMap R
-  rw [maximalChartInclusion_toricProjectiveModelIso_assoc,
+  rw [← Category.assoc, maximalChartInclusion_toricProjectiveModelIso,
     toricProjectiveVertexChart_comp_structureMap, maximalChartInclusion_comp_structureMap]
 
 end Uniruledness.AppendixA
