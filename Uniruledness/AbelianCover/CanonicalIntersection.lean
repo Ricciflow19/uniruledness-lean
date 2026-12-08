@@ -46,9 +46,7 @@ theorem canonicalProduct_expansion {A : Type*} [CommRing A] (m : ℕ) (k a b : A
     · have hPow : k * a ^ i = 0 := by
         calc
           _ = k * (a ^ 3 * a ^ (i - 3)) := by
-            rw [← pow_add]
-            congr 1
-            omega
+            rw [← pow_add, show 3 + (i - 3) = i by omega]
           _ = 0 := by rw [← mul_assoc, ha, zero_mul]
       calc
         _ = (k * a ^ i) * b ^ (m + 2 - i) * ((m + 2).choose i : A) := by ring
