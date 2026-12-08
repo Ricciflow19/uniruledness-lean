@@ -248,4 +248,136 @@ noncomputable def evaluateBranchRadicals (t : Fin 3 → S)
 
 end RadicalEvaluation
 
+section LocalRadicals
+
+/-- A coefficient times the basis vector indexed by one character. -/
+noncomputable def branchBasis (a : CoverCharacter) (r : R) : BranchAlgebra s := Finsupp.single a r
+
+@[simp]
+theorem branchBasis_mul (a b : CoverCharacter) (r t : R) :
+    branchBasis s a r * branchBasis s b t = branchBasis s (a + b) (r * t * branchFactor s a b) :=
+  branchMul_single s a b r t
+
+private theorem branchBasis_scale (a : CoverCharacter) (r : R) :
+    algebraMap R (BranchAlgebra s) r * branchBasis s a 1 = branchBasis s a r := by
+  change branchBasis s 0 r * branchBasis s a 1 = _
+  simp
+
+/-- The character selecting one of the first three inertia coordinates. -/
+def branchCoordinateCharacter (i : Fin 3) : CoverCharacter := Pi.single i 1
+
+/-- When the fourth branch section is a unit, these elements are the three local cube roots. -/
+noncomputable def branchRadical (u : Rˣ) (i : Fin 3) : BranchAlgebra s :=
+  branchBasis s (branchCoordinateCharacter i) (↑(u⁻¹) : R)
+
+private theorem coordinateCharacter_self_carry (i : Fin 3) (j : Fin 4) :
+    branchCarry (branchCoordinateCharacter i) (branchCoordinateCharacter i) j =
+      if j = 3 then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private theorem coordinateCharacter_double_carry (i : Fin 3) (j : Fin 4) :
+    branchCarry (branchCoordinateCharacter i + branchCoordinateCharacter i)
+      (branchCoordinateCharacter i) j = if j = i.castSucc ∨ j = 3 then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private theorem coordinateCharacter_three_zero (i : Fin 3) :
+    branchCoordinateCharacter i + branchCoordinateCharacter i + branchCoordinateCharacter i = 0 := by
+  fin_cases i <;> decide
+
+private theorem coordinateCharacter_self_factor (i : Fin 3) :
+    branchFactor s (branchCoordinateCharacter i) (branchCoordinateCharacter i) = s 3 := by
+  simp [branchFactor, Fin.prod_univ_four, coordinateCharacter_self_carry]
+
+private theorem coordinateCharacter_double_factor (i : Fin 3) :
+    branchFactor s (branchCoordinateCharacter i + branchCoordinateCharacter i)
+      (branchCoordinateCharacter i) = s i.castSucc * s 3 := by
+  fin_cases i <;>
+    simp [branchFactor, Fin.prod_univ_four, coordinateCharacter_double_carry, Fin.castSucc, Fin.castLE]
+
+/-- The local radicals satisfy the equations for the three ratios with denominator the fourth branch section. -/
+theorem branchRadical_cube_mul (u : Rˣ) (hu : s 3 = (u : R)) (i : Fin 3) :
+    branchRadical s u i ^ 3 * algebraMap R (BranchAlgebra s) (s 3) =
+      algebraMap R (BranchAlgebra s) (s i.castSucc) := by
+  change branchRadical s u i ^ 3 * branchBasis s 0 (s 3) = branchBasis s 0 (s i.castSucc)
+  simp only [pow_succ, pow_zero, one_mul, branchRadical, branchBasis_mul, coordinateCharacter_self_factor,
+    coordinateCharacter_double_factor, coordinateCharacter_three_zero, zero_add, branchFactor_zero_left, mul_one]
+  apply congrArg (branchBasis s 0)
+  let v : R := ↑(u⁻¹)
+  have hInv : v * s 3 = 1 := by
+    rw [hu]
+    change (↑(u⁻¹) : R) * ↑u = 1
+    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
+  change v * v * s 3 * v * (s i.castSucc * s 3) * s 3 = s i.castSucc
+  calc
+    _ = s i.castSucc * (v * s 3) ^ 3 := by ring
+    _ = _ := by rw [hInv, one_pow, mul_one]
+
+private def characterWeight (a : CoverCharacter) : ℕ := ∑ i, (a i).val
+
+private theorem exists_characterPredecessor (a : CoverCharacter) (ha : a ≠ 0) :
+    ∃ i : Fin 3, characterWeight (a - branchCoordinateCharacter i) < characterWeight a ∧
+      ∀ j : Fin 3, branchCarry (a - branchCoordinateCharacter i) (branchCoordinateCharacter i) j.castSucc = 0 := by
+  have h : ∀ x y z : ZMod 3, let b : CoverCharacter := ![x, y, z]
+      b ≠ 0 → ∃ i : Fin 3, characterWeight (b - branchCoordinateCharacter i) < characterWeight b ∧
+        ∀ j : Fin 3, branchCarry (b - branchCoordinateCharacter i) (branchCoordinateCharacter i) j.castSucc = 0 := by
+    decide
+  have he : ![a 0, a 1, a 2] = a := by
+    funext i
+    fin_cases i <;> rfl
+  exact (he ▸ h (a 0) (a 1) (a 2)) ha
+
+/-- The three local radicals generate the entire character algebra if the fourth branch section is a unit. -/
+theorem branchRadicals_adjoin_eq_top (u : Rˣ) (hu : s 3 = (u : R)) :
+    Algebra.adjoin R (Set.range (branchRadical s u)) = ⊤ := by
+  let P := Algebra.adjoin R (Set.range (branchRadical s u))
+  let v : R := ↑(u⁻¹)
+  have hInv : v * s 3 = 1 := by
+    rw [hu]
+    change (↑(u⁻¹) : R) * ↑u = 1
+    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
+  have hGenerator (i : Fin 3) : branchBasis s (branchCoordinateCharacter i) 1 ∈ P := by
+    have hmem : branchRadical s u i ∈ P := Algebra.subset_adjoin (Set.mem_range_self i)
+    have he : algebraMap R (BranchAlgebra s) (s 3) * branchRadical s u i =
+        branchBasis s (branchCoordinateCharacter i) 1 := by
+      change branchBasis s 0 (s 3) * branchBasis s (branchCoordinateCharacter i) v = _
+      rw [branchBasis_mul, zero_add, branchFactor_zero_left, mul_one, mul_comm (s 3) v, hInv]
+    exact he ▸ P.mul_mem (P.algebraMap_mem (s 3)) hmem
+  have hBasis (n : ℕ) : ∀ a : CoverCharacter, characterWeight a = n → branchBasis s a 1 ∈ P := by
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      intro a ha
+      by_cases hz : a = 0
+      · subst a
+        exact P.one_mem
+      · obtain ⟨i, hLower, hCarry⟩ := exists_characterPredecessor a hz
+        let e := branchCoordinateCharacter i
+        let b := a - e
+        have hb : branchBasis s b 1 ∈ P := ih _ (hLower.trans_eq ha) b rfl
+        let m := branchCarry b e 3
+        have hFactor : branchFactor s b e = s 3 ^ m := by
+          rw [branchFactor, Fin.prod_univ_castSucc]
+          have hLast : Fin.last 3 = (3 : Fin 4) := by decide
+          simp [hLast, m, hCarry, b, e]
+        have hMul : branchBasis s b 1 * branchBasis s e 1 =
+            algebraMap R (BranchAlgebra s) (s 3 ^ m) * branchBasis s a 1 := by
+          rw [branchBasis_mul, show b + e = a from sub_add_cancel a e, one_mul, one_mul, hFactor]
+          exact (branchBasis_scale s a _).symm
+        have he : algebraMap R (BranchAlgebra s) (v ^ m) *
+            (branchBasis s b 1 * branchBasis s e 1) = branchBasis s a 1 := by
+          rw [hMul, ← mul_assoc, ← map_mul, ← mul_pow, hInv, one_pow, map_one, one_mul]
+        exact he ▸ P.mul_mem (P.algebraMap_mem (v ^ m)) (P.mul_mem hb (hGenerator i))
+  apply top_unique
+  intro x _
+  have hAll (y : CharacterModule R) : (show BranchAlgebra s from y) ∈ P := by
+    induction y using Finsupp.induction_linear with
+    | zero => exact P.zero_mem
+    | add y z hy hz => exact P.add_mem hy hz
+    | single a r =>
+      change branchBasis s a r ∈ P
+      rw [← branchBasis_scale]
+      exact P.mul_mem (P.algebraMap_mem r) (hBasis (characterWeight a) a rfl)
+  exact hAll x
+
+end LocalRadicals
+
 end Uniruledness.AbelianCover

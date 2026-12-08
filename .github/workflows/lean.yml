@@ -276,6 +276,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebra_finrank
           #print axioms Uniruledness.AbelianCover.branchEvaluationMonomial_mul
           #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals
+          #print axioms Uniruledness.AbelianCover.branchRadical_cube_mul
+          #print axioms Uniruledness.AbelianCover.branchRadicals_adjoin_eq_top
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
