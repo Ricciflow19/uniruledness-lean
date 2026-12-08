@@ -7,7 +7,7 @@ import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 
 namespace Uniruledness.AppendixA
 
-open AlgebraicGeometry CategoryTheory HomogeneousIdeal HomogeneousLocalization
+open AlgebraicGeometry CategoryTheory Graded HomogeneousIdeal HomogeneousLocalization
 
 universe u
 
@@ -17,6 +17,8 @@ variable {A B S T : Type u} [CommRing A] [CommRing B] [SetLike S A] [SetLike T B
   [AddSubgroupClass S A] [AddSubgroupClass T B]
   {G : ℕ → S} {H : ℕ → T} [GradedRing G] [GradedRing H]
   (f : G →+*ᵍ H) (hf : Function.Surjective f)
+
+include hf
 
 private theorem homogeneousPreimage {n : ℕ} {b : B} (hb : b ∈ H n) :
     ∃ a : A, a ∈ G n ∧ f a = b := by
@@ -76,6 +78,8 @@ theorem projMap_isClosedImmersion_of_surjective :
     (fun i ↦ Proj.basicOpen G (s i)) (Proj.iSup_basicOpen_eq_top G s hspan)).mpr
   intro i
   exact projMap_restrict_isClosedImmersion f hf i.2.property i.1.property
+
+omit hf
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem gradedMap_comp_toSpecZero_on_chart (h : HomogeneousIdeal.irrelevant H ≤
