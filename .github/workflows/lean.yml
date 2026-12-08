@@ -208,6 +208,11 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricDehomogenize_vertex
           #print axioms Uniruledness.AppendixA.toricDehomogenize_edge
           #print axioms Uniruledness.AppendixA.toricDehomogenize_injOn_grade
+          #print axioms Uniruledness.AppendixA.toricHomogeneousGradeZeroEquiv
+          #print axioms Uniruledness.AppendixA.toricDehomogenizeAway_coordinate
+          #print axioms Uniruledness.AppendixA.toricDehomogenizeAway_surjective
+          #print axioms Uniruledness.AppendixA.toricDehomogenizeAway_injective
+          #print axioms Uniruledness.AppendixA.toricVertexAwayRingEquiv
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
