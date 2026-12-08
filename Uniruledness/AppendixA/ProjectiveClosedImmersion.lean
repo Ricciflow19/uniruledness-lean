@@ -57,7 +57,7 @@ private theorem projMap_restrict_isClosedImmersion {s : A} {n : ℕ}
       Proj.basicOpenIsoSpec_inv_ι, Category.assoc, Proj.basicOpenIsoSpec_inv_ι]
     exact Proj.awayι_comp_map f (gradedSurjection_irrelevant_le f hf) hn s hs
   have hr : r = M ∣_ Proj.basicOpen G s :=
-    Scheme.Hom.resLE_eq_morphismRestrict M (Proj.basicOpen G s)
+    Scheme.Hom.resLE_eq_morphismRestrict M
   change IsClosedImmersion (M ∣_ Proj.basicOpen G s)
   rw [← hr, ← MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion e.inv r, he,
     MorphismProperty.cancel_right_of_respectsIso @IsClosedImmersion (Spec.map g) d.inv]
@@ -91,11 +91,16 @@ private theorem gradedMap_comp_toSpecZero_on_chart (h : HomogeneousIdeal.irrelev
       (fromZeroRingHom H _).comp f.gradedZeroRingHom := by
     apply RingHom.ext
     intro a
-    have ha : (a : A) ∈ G (0 • n) := by simpa using a.property
-    change (Away.map f s) (Away.mk G hs 0 a ha) =
-      Away.mk H (map_mem f hs) 0 (f a) (map_mem f ha)
-    exact Away.map_mk f s hs 0 a ha
-  rw [Proj.awayι_comp_map_assoc, Proj.awayι_toSpecZero, Proj.awayι_toSpecZero_assoc,
+    have ha : (a : A) ∈ G (0 • n) := by simp
+    have hG : fromZeroRingHom G (Submonoid.powers s) a = Away.mk G hs 0 a ha := by
+      apply HomogeneousLocalization.val_injective
+      rfl
+    have hH : fromZeroRingHom H (Submonoid.powers (f s)) (f.gradedZeroRingHom a) =
+        Away.mk H (map_mem f hs) 0 (f a) (map_mem f ha) := by
+      apply HomogeneousLocalization.val_injective
+      rfl
+    rw [RingHom.comp_apply, RingHom.comp_apply, hG, hH, Away.map_mk]
+  rw [Proj.awayι_comp_map_assoc f h hn s hs, Proj.awayι_toSpecZero, Proj.awayι_toSpecZero_assoc,
     ← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp, he]
 
 set_option backward.isDefEq.respectTransparency false in
