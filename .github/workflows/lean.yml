@@ -278,6 +278,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fieldNormalizationMap_finite_app
           #print axioms Uniruledness.AbelianCover.toricNormalizationMap_finite
           #print axioms Uniruledness.AbelianCover.fieldNormalizationFunctionFieldEquiv
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineAlgebraEquiv
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineChartIso
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
