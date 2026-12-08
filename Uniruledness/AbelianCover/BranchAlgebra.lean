@@ -258,6 +258,24 @@ theorem branchBasis_mul (a b : CoverCharacter) (r t : R) :
     branchBasis s a r * branchBasis s b t = branchBasis s (a + b) (r * t * branchFactor s a b) :=
   branchMul_single s a b r t
 
+/-- An additive map of character algebras is multiplicative if it is multiplicative
+on pairs of character basis vectors with arbitrary coefficients. -/
+theorem branchAlgebra_map_mul_of_basis {S : Type*} [CommRing S] (t : Fin 4 → S)
+    (m : BranchAlgebra s →+ BranchAlgebra t)
+    (h : ∀ (a b : CoverCharacter) (r q : R),
+      m (branchBasis s a r * branchBasis s b q) = m (branchBasis s a r) * m (branchBasis s b q))
+    (x y : BranchAlgebra s) : m (x * y) = m x * m y := by
+  let m₀ : CharacterModule R →+ CharacterModule S := m
+  change m₀ (branchMul s x y) = branchMul t (m₀ x) (m₀ y)
+  induction x using Finsupp.induction_linear generalizing y with
+  | zero => simp only [map_zero, LinearMap.zero_apply]
+  | add x₁ x₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂]
+  | single a r =>
+    induction y using Finsupp.induction_linear with
+    | zero => simp only [map_zero]
+    | add y₁ y₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+    | single b q => exact h a b r q
+
 private theorem branchBasis_scale (a : CoverCharacter) (r : R) :
     algebraMap R (BranchAlgebra s) r * branchBasis s a 1 = branchBasis s a r := by
   change branchBasis s 0 r * branchBasis s a 1 = _
