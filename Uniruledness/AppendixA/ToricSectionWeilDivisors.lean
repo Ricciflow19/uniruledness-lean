@@ -1,3 +1,5 @@
+import Uniruledness.AppendixA.AffineChartRegularFunctions
+import Uniruledness.AppendixA.AffinePicard
 import Uniruledness.AppendixA.AffineChartFunctionField
 import Uniruledness.AppendixA.CartierWeilComparison
 import Uniruledness.AppendixA.ToricFaceIntersections
@@ -349,6 +351,65 @@ theorem toricSection_weilClass_eq_cocycle {c : ToricUnitCocycle K} (σ : c.Secti
   rw [hEq i, Units.val_mul]
   apply (div_eq_div_iff (E.equation j).ne_zero (mul_ne_zero q.ne_zero (E.equation j).ne_zero)).mpr
   ring
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A toric cocycle has a nonzero section exactly when its Weil class has an effective representative. -/
+theorem toricCocycle_hasNonzeroSection_iff_effectiveWeilClass (c : ToricUnitCocycle K) :
+    c.HasNonzeroSection ↔
+      ∃ E : AlgebraicCycle.weilDivisors (toricScheme K) ℤ, (∀ x, 0 ≤ E.val x) ∧
+        QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range E =
+          toricCocycleWeilClass K c := by
+  constructor
+  · rintro ⟨σ, hσ⟩
+    let D := toricSectionCartierEquations K σ hσ
+    exact ⟨D.toWeilDivisor, D.toCycle_nonneg (toricSectionCartierEquations_isEffective K σ hσ),
+      toricSection_weilClass_eq_cocycle K σ hσ⟩
+  · rintro ⟨E, hE, hClass⟩
+    let X := toricScheme K
+    let D := toricCocycleCartierEquations K c
+    let q := QuotientAddGroup.mk' (principalWeilDivisor (X := X)).range
+    have hEq : q (E - D.toWeilDivisor) = 0 := by
+      rw [map_sub]
+      change q E - toricCocycleWeilClass K c = 0
+      rw [hClass, sub_self]
+    obtain ⟨g, hg⟩ := (QuotientAddGroup.eq_zero_iff (E - D.toWeilDivisor)).mp hEq
+    let w (i : MaximalChart) := D.equation i * g.toMul
+    have hRegular (i : MaximalChart) :
+        ∃ a : ChartRing K (chartFacets i),
+          affineChartFunctionFieldMap (maximalChartInclusion K i) a = (w i : X.functionField) := by
+      let f := maximalChartInclusion K i
+      let _ : UniqueFactorizationMonoid (ChartRing K (chartFacets i)) :=
+        maximalChartRing_uniqueFactorization K i
+      apply exists_affineCoordinate_of_nonneg_orders f _ (w i).ne_zero
+      intro p _
+      have hChart : f p ∈ D.opens i := ⟨p, trivial, rfl⟩
+      have ha := D.toCycle_apply hChart
+      have hb := congrArg (fun F : AlgebraicCycle.weilDivisors X ℤ => F.val (f p)) hg
+      change Scheme.ord (g.toMul : X.functionField) (f p) = E.val (f p) - D.toCycle (f p) at hb
+      rw [show (w i : X.functionField) = D.equation i * (g.toMul : X.functionField) from rfl,
+        Scheme.ord_mul (D.equation i).ne_zero g.toMul.ne_zero, hb, ← ha]
+      have := hE (f p)
+      omega
+    choose a ha using hRegular
+    let σ : c.Section :=
+      { onChart := a
+        compatible := fun i j => by
+          let s := overlapFace i j
+          let f := toricFaceInclusion K s
+          let F := affineChartFunctionFieldMap f
+          apply affineChartFunctionFieldMap_injective f
+          rw [F.hom.map_mul, toricFace_apply_restrict K j s Finset.inter_subset_right,
+            toricFace_apply_restrict K i s Finset.inter_subset_left, ha j, ha i]
+          have h := congrArg (fun u : X.functionFieldˣ => (u : X.functionField))
+            (toricFunctionFieldTransition_cocycle K c i j 0)
+          change (toricFunctionFieldTransition K c i j : X.functionField) *
+            ((toricFunctionFieldTransition K c j 0 : X.functionField) * (g.toMul : X.functionField)) =
+            (toricFunctionFieldTransition K c i 0 : X.functionField) * (g.toMul : X.functionField)
+          rw [← mul_assoc, ← Units.val_mul, h] }
+    refine ⟨σ, 0, ?_⟩
+    intro hz
+    change a 0 = 0 at hz
+    exact (w 0).ne_zero ((ha 0).symm.trans (by rw [hz, map_zero]))
 
 /-- The class of a nonzero global section agrees with the class from its chart transitions. -/
 theorem toricGlobalSection_weilClass_eq_cocycle {M : (toricScheme K).Modules}

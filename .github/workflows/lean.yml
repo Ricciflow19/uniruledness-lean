@@ -269,6 +269,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.torusMonomial_order_ray
           #print axioms Uniruledness.AppendixA.invariantWeilClass_eq_zero_iff
           #print axioms Uniruledness.AppendixA.geometricWeilClassEquiv
+          #print axioms Uniruledness.AppendixA.toricLineBundleWeilEquiv_mk
+          #print axioms Uniruledness.AppendixA.toricCocycle_hasNonzeroSection_iff_effectiveWeilClass
+          #print axioms Uniruledness.AppendixA.realEffectiveWeilCone_eq
+          #print axioms Uniruledness.AppendixA.threeL_notMem_closure_realEffectiveWeilCone
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
