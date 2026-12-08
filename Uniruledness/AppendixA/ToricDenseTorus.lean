@@ -46,12 +46,17 @@ private theorem maximalChart_torus_iff (i : MaximalChart) (x : faceScheme K (cha
     fin_cases i <;> decide
   change x ∈ (maximalChartInclusion K i) ⁻¹' Set.range (torusInclusion K) ↔ _
   rw [torusInclusion_range_preimage_chart, faceMap_range K hs, hEmpty]
-  simp only [faceBasicOpen_inter K hs, TopologicalSpace.Opens.mem_inf, t, chartRayBasicOpen_iff]
+  simp only [faceBasicOpen_inter K hs, TopologicalSpace.Opens.mem_inf, t]
   constructor
   · rintro ⟨⟨h0, h1⟩, h2⟩ k
-    fin_cases k <;> assumption
+    fin_cases k
+    · exact (chartRayBasicOpen_iff K i (chartFacet i 0) x).mp h0
+    · exact (chartRayBasicOpen_iff K i (chartFacet i 1) x).mp h1
+    · exact (chartRayBasicOpen_iff K i (chartFacet i 2) x).mp h2
   · intro h
-    exact ⟨⟨h 0, h 1⟩, h 2⟩
+    exact ⟨⟨(chartRayBasicOpen_iff K i (chartFacet i 0) x).mpr (h 0),
+      (chartRayBasicOpen_iff K i (chartFacet i 1) x).mpr (h 1)⟩,
+      (chartRayBasicOpen_iff K i (chartFacet i 2) x).mpr (h 2)⟩
 
 /-- The complement of the dense torus is exactly the union of the six ray boundaries. -/
 theorem mem_torus_iff_avoids_rayBoundaries (x : toricScheme K) :
