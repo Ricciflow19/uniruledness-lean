@@ -200,7 +200,7 @@ theorem branchEvaluationMonomial_mul (t : Fin 3 → S)
   have hFactor : algebraMap R S (branchFactor s a b) =
       (∏ i : Fin 3, (algebraMap R S (s i.castSucc)) ^ c i) * u ^ branchCarry a b 3 := by
     rw [branchFactor, map_prod, Fin.prod_univ_castSucc]
-    simp only [map_pow, c, u]
+    simp only [map_pow, c, u, show Fin.last 3 = (3 : Fin 4) by decide]
   calc
     _ = u ^ (characterDegree a + characterDegree b) *
       ((∏ i : Fin 3, t i ^ (a i).val) * (∏ i : Fin 3, t i ^ (b i).val)) := by
