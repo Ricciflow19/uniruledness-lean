@@ -24,7 +24,8 @@ theorem chartVertex_slack (i : MaximalChart) (a : Fin 6) :
     else 0 < facetSlack (chartVertex i) a := by
   fin_cases i <;> fin_cases a <;> decide
 
-private def vertexCharacter (p : Ray) : Character := ![p.x, p.y, p.z]
+/-- The character with the given vertex coordinates. -/
+def vertexCharacter (p : Ray) : Character := ![p.x, p.y, p.z]
 
 /-- The character given by the difference of the two chart vertices. -/
 def separatingCharacter (i j : MaximalChart) : Character :=
