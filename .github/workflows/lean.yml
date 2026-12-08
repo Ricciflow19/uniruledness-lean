@@ -388,4 +388,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.branchQuotientRoot_cube_mul
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.branchCarry_relabel
+          #print axioms Uniruledness.AbelianCover.characterDegree_relabel
+          #print axioms Uniruledness.AbelianCover.branchAlgebraRelabelEquiv
+          #print axioms Uniruledness.AbelianCover.branchCubicQuotientAtEquiv
           LEAN
