@@ -266,15 +266,16 @@ theorem branchAlgebra_map_mul_of_basis {S : Type*} [CommRing S] (t : Fin 4 → S
       m (branchBasis s a r * branchBasis s b q) = m (branchBasis s a r) * m (branchBasis s b q))
     (x y : BranchAlgebra s) : m (x * y) = m x * m y := by
   let m₀ : CharacterModule R →+ CharacterModule S := m
-  change m₀ (branchMul s x y) = branchMul t (m₀ x) (m₀ y)
-  induction x using Finsupp.induction_linear generalizing y with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
-  | add x₁ x₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, h₁, h₂]
-  | single a r =>
-    induction y using Finsupp.induction_linear with
-    | zero => simp only [map_zero]
-    | add y₁ y₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-    | single b q => exact h a b r q
+  have hm (x y : CharacterModule R) : m₀ (branchMul s x y) = branchMul t (m₀ x) (m₀ y) := by
+    induction x using Finsupp.induction_linear generalizing y with
+    | zero => simp
+    | add x₁ x₂ h₁ h₂ => simp [map_add, LinearMap.add_apply, h₁, h₂]
+    | single a r =>
+      induction y using Finsupp.induction_linear with
+      | zero => simp
+      | add y₁ y₂ h₁ h₂ => simp only [map_add, h₁, h₂]
+      | single b q => exact h a b r q
+  exact hm x y
 
 private theorem branchBasis_scale (a : CoverCharacter) (r : R) :
     algebraMap R (BranchAlgebra s) r * branchBasis s a 1 = branchBasis s a r := by
