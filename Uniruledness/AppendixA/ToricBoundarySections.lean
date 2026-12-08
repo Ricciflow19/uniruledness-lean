@@ -1,3 +1,5 @@
+import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
+import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 import Uniruledness.AppendixA.ToricBoundaryPrimes
 import Uniruledness.AppendixA.ToricSectionWeilDivisors
 
@@ -128,5 +130,116 @@ theorem toricBoundaryCycle_support_subset (a : Fin 6) :
   have h := Order.coheight_add_one_le hlt
   rw [toricRayPrime_coheight, hc] at h
   norm_num at h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartFacets i) :
+    Scheme.ord (affineChartFunctionFieldMap (maximalChartInclusion K i)
+      (rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a))
+      (maximalChartInclusion K i (chartRayPrime K i a ha)) = 1 := by
+  let X := toricScheme K
+  let A := CommRingCat.of (ChartRing K (chartFacets i))
+  let f : Spec A ⟶ X := maximalChartInclusion K i
+  let p : Spec A := chartRayPrime K i a ha
+  let x := f p
+  let S := (Spec A).presheaf.stalk p
+  let z := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a
+  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
+  let _ : IsLocallyNoetherian (Spec A) := isLocallyNoetherian_of_isOpenImmersion f
+  let _ : Algebra A S := StructureSheaf.stalkAlgebra A p
+  let _ : IsLocalization.AtPrime S p.asIdeal := StructureSheaf.IsLocalization.to_stalk A p
+  let _ : IsLocalRing S := IsLocalization.AtPrime.isLocalRing S p.asIdeal
+  have hx : x ∈ f ''ᵁ ⊤ := ⟨p, trivial, rfl⟩
+  let g := affineChartStalkMap f hx
+  let e := (asIso (f.stalkMap p)).commRingCatIsoToRingEquiv
+  let v := StructureSheaf.toStalk A p z
+  have he : e (g z) = v :=
+    congrArg (fun k : A ⟶ S => k z) (affineChartStalkMap_comp_stalkMap f p hx)
+  have hz : z ≠ 0 := AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero
+  have hg : g z ≠ 0 := by
+    intro h
+    apply hz
+    apply affineChartFunctionFieldMap_injective f
+    have hF := affineChartStalkMap_functionField f hx z
+    change algebraMap (X.presheaf.stalk x) X.functionField (g z) =
+      affineChartFunctionFieldMap f z at hF
+    rw [h, map_zero] at hF
+    exact hF.symm.trans (affineChartFunctionFieldMap f).hom.map_zero.symm
+  have hv : v ≠ 0 := by
+    intro h
+    apply hg
+    apply e.injective
+    rw [he, h, map_zero]
+  have hMax : IsLocalRing.maximalIdeal S = Ideal.span {v} := by
+    have h := (IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal S).symm
+    change IsLocalRing.maximalIdeal S =
+      (Ideal.span {z}).map (StructureSheaf.toStalk A p).hom at h
+    exact h.trans (by rw [Ideal.map_span, Set.image_singleton])
+  have hNotField : ¬ IsField S := by
+    intro h
+    have H := (IsLocalRing.isField_iff_maximalIdeal_eq (R := S)).mp h
+    have hm : v ∈ IsLocalRing.maximalIdeal S := hMax.symm ▸ Ideal.subset_span (Set.mem_singleton _)
+    exact hv (Ideal.mem_bot.mp (H ▸ hm))
+  have hPrincipal : (IsLocalRing.maximalIdeal S).IsPrincipal := ⟨⟨v, hMax⟩⟩
+  let _ : IsDiscreteValuationRing S :=
+    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 5 1).mp hPrincipal
+  let _ : IsDiscreteValuationRing (X.presheaf.stalk x) :=
+    IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e.symm
+  have hI : Irreducible (g z) :=
+    (MulEquiv.irreducible_iff e.toMulEquiv).mp
+      (he.symm ▸ IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal (R := S) v hv hMax)
+  have hF := affineChartStalkMap_functionField f hx z
+  exact (congrArg (fun w : X.functionField => Scheme.ord w x) hF).symm.trans
+    (Scheme.ord_algebraMap_irreducible hI)
+
+/-- The canonical section vanishes to order one at the generic point of its ray. -/
+theorem toricBoundaryCycle_apply_rayPrime (a : Fin 6) :
+    (toricBoundaryCartierEquations K a).toCycle (toricRayPrime K a) = 1 := by
+  let i := (exists_maximalChart_ray a).choose
+  let ha : a ∈ chartFacets i := (exists_maximalChart_ray a).choose_spec
+  let p := chartRayPrime K i a ha
+  let D := toricBoundaryCartierEquations K a
+  let x := maximalChartInclusion K i p
+  have hx : x ∈ D.opens i := ⟨p, trivial, rfl⟩
+  change D.toCycle x = 1
+  rw [D.toCycle_apply hx]
+  exact chartRayEquation_order K i a ha
+
+open Classical in
+/-- The Weil cycle of the canonical boundary section is the corresponding prime divisor. -/
+theorem toricBoundaryCycle_eq_single (a : Fin 6) :
+    (toricBoundaryCartierEquations K a).toCycle =
+      Function.locallyFinsuppWithin.single (toricRayPrime K a) (1 : ℤ) := by
+  classical
+  apply Function.locallyFinsuppWithin.ext
+  intro x
+  by_cases hx : x = toricRayPrime K a
+  · subst x
+    simp [toricBoundaryCycle_apply_rayPrime]
+  · have hz : (toricBoundaryCartierEquations K a).toCycle x = 0 := by
+      by_contra h
+      exact hx (toricBoundaryCycle_support_subset K a h)
+    simp [hz, hx]
+
+/-- A ray prime as a Weil divisor with coefficient one. -/
+noncomputable def toricRayWeilDivisor (a : Fin 6) : AlgebraicCycle.weilDivisors (toricScheme K) ℤ := by
+  classical
+  exact ⟨Function.locallyFinsuppWithin.single (toricRayPrime K a) 1,
+    AlgebraicCycle.isWeilDivisor_single (toricRayPrime_coheight K a) 1⟩
+
+theorem toricBoundaryWeilDivisor_eq (a : Fin 6) :
+    (toricBoundaryCartierEquations K a).toWeilDivisor = toricRayWeilDivisor K a := by
+  classical
+  apply Subtype.ext
+  exact toricBoundaryCycle_eq_single K a
+
+/-- The Cartier class of the boundary ray maps to its geometric prime Weil class. -/
+theorem toricCocycleWeilClass_boundary (a : Fin 6) :
+    toricCocycleWeilClass K (divisorUnitCocycle K (boundaryDivisor a)) =
+      QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range
+        (toricRayWeilDivisor K a) :=
+  (toricSection_weilClass_eq_cocycle K (canonicalBoundarySection K a)
+    (canonicalBoundarySection_nonzero K a)).symm.trans
+      (congrArg (QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range)
+        (toricBoundaryWeilDivisor_eq K a))
 
 end Uniruledness.AppendixA
