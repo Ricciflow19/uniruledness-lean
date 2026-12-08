@@ -51,7 +51,13 @@ theorem boundaryTripleCycle_apply (a b c : Fin 6) (hab : a ≠ b) (hac : a ≠ c
     boundaryTripleCycle K a b c x =
       if x ∈ Set.range (boundaryIntersectionInclusion K {a, b, c}) then 1 else 0 := by
   by_cases h : ∃ i : MaximalChart, chartFacets i = ({a, b, c} : Finset (Fin 6))
-  · rw [boundaryTripleCycle, dif_pos h, ← h.choose_spec, maximalBoundaryIntersection_range]
+  · have hRange : Set.range (boundaryIntersectionInclusion K {a, b, c}) =
+        {toricFixedPoint K h.choose} := by
+      calc
+        _ = Set.range (boundaryIntersectionInclusion K (chartFacets h.choose)) :=
+          congrArg (fun A => Set.range (boundaryIntersectionInclusion K A)) h.choose_spec.symm
+        _ = _ := maximalBoundaryIntersection_range K h.choose
+    rw [boundaryTripleCycle, dif_pos h, hRange]
     simp [toricFixedPointCycle, Function.locallyFinsuppWithin.single_apply]
   · have hx : x ∉ Set.range (boundaryIntersectionInclusion K {a, b, c}) := by
       rw [boundaryIntersectionInclusion_range]
