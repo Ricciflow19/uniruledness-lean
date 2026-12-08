@@ -147,4 +147,106 @@ theorem toricGlobalSection_degree_nonneg {M : (toricScheme K).Modules}
   apply RationalCartierEquations.degree_nonneg
   exact toricSectionCartierEquations_isEffective K _ _
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem sectionEquation_ratio_independent {c : ToricUnitCocycle K}
+    (σ τ : c.Section) (hσ : ∃ j, σ.onChart j ≠ 0) (hτ : ∃ j, τ.onChart j ≠ 0)
+    (i j : MaximalChart) :
+    (sectionRationalEquation K σ hσ i : (toricScheme K).functionField) /
+      (sectionRationalEquation K τ hτ i : (toricScheme K).functionField) =
+    (sectionRationalEquation K σ hσ j : (toricScheme K).functionField) /
+      (sectionRationalEquation K τ hτ j : (toricScheme K).functionField) := by
+  let s := overlapFace i j
+  let k := toricFaceInclusion K s
+  let u := affineChartFunctionFieldMap k (c.unit i j)
+  have hCoord (ρ : c.Section) (hρ : ∃ j, ρ.onChart j ≠ 0) :
+      (sectionRationalEquation K ρ hρ i : (toricScheme K).functionField) =
+        u * (sectionRationalEquation K ρ hρ j : (toricScheme K).functionField) :=
+    (sectionCoordinates_compatible_in_functionField K ρ i j).symm
+  apply (div_eq_div_iff (sectionRationalEquation K τ hτ i).ne_zero
+    (sectionRationalEquation K τ hτ j).ne_zero).mpr
+  rw [hCoord σ hσ, hCoord τ hτ]
+  ring
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Two nonzero sections for the same line-bundle cocycle give the same Weil class. -/
+theorem toricSection_weilClass_eq {c : ToricUnitCocycle K} (σ τ : c.Section)
+    (hσ : ∃ j, σ.onChart j ≠ 0) (hτ : ∃ j, τ.onChart j ≠ 0) :
+    (toricSectionCartierEquations K σ hσ).toWeilClass =
+      (toricSectionCartierEquations K τ hτ).toWeilClass := by
+  let D := toricSectionCartierEquations K σ hσ
+  let E := toricSectionCartierEquations K τ hτ
+  let q : (toricScheme K).functionFieldˣ := Units.mk0
+    ((D.equation 0 : (toricScheme K).functionField) / (E.equation 0 : (toricScheme K).functionField))
+    (div_ne_zero (D.equation 0).ne_zero (E.equation 0).ne_zero)
+  have hEq (i : MaximalChart) :
+      (D.equation i : (toricScheme K).functionField) =
+        (q : (toricScheme K).functionField) * (E.equation i : (toricScheme K).functionField) :=
+    (div_eq_iff (E.equation i).ne_zero).mp (sectionEquation_ratio_independent K σ τ hσ hτ i 0)
+  apply D.toWeilClass_eq_of_rational_rescaling E q
+  intro i j x hi hj
+  have hi' : x ∈ E.opens i := hi
+  obtain ⟨a, ha⟩ := E.unit_ratio i j x hi' hj
+  refine ⟨a, ha.trans ?_⟩
+  rw [hEq i, Units.val_mul]
+  apply (div_eq_div_iff (E.equation j).ne_zero (mul_ne_zero q.ne_zero (E.equation j).ne_zero)).mpr
+  ring
+
+/-- The Weil class of the zero divisor is independent of the nonzero global section. -/
+theorem toricGlobalSection_weilClass_eq {M : (toricScheme K).Modules}
+    (frames : MaximalChartFrames K M) (σ τ : Γ(M, ⊤)) (hσ : σ ≠ 0) (hτ : τ ≠ 0) :
+    (toricGlobalSectionCartierEquations K frames σ hσ).toWeilClass =
+      (toricGlobalSectionCartierEquations K frames τ hτ).toWeilClass :=
+  toricSection_weilClass_eq K _ _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Changing the chart frames of a global section preserves its Weil divisor. -/
+theorem toricGlobalSection_weilDivisor_eq_of_frames {M : (toricScheme K).Modules}
+    (frames frames' : MaximalChartFrames K M) (σ : Γ(M, ⊤)) (hσ : σ ≠ 0) :
+    (toricGlobalSectionCartierEquations K frames σ hσ).toWeilDivisor =
+      (toricGlobalSectionCartierEquations K frames' σ hσ).toWeilDivisor := by
+  let X := toricScheme K
+  let D := toricGlobalSectionCartierEquations K frames σ hσ
+  let E := toricGlobalSectionCartierEquations K frames' σ hσ
+  apply D.toWeilDivisor_eq E
+  intro i j x hi hj
+  have hjD : x ∈ D.opens j := hj
+  obtain ⟨u, hu⟩ := D.unit_ratio i j x hi hjD
+  let b : (ChartRing K (chartFacets j))ˣ :=
+    specStructureModuleIsoUnit ((frames j).symm ≪≫ frames' j)
+  let g := affineChartStalkMap (maximalChartInclusion K j) hjD
+  let v := Units.map g.hom.toMonoidHom b
+  let f := affineChartFunctionFieldMap (maximalChartInclusion K j)
+  let L := algebraMap (X.presheaf.stalk x) X.functionField
+  have hv : L (v : X.presheaf.stalk x) = f (b : ChartRing K (chartFacets j)) :=
+    affineChartStalkMap_functionField (maximalChartInclusion K j) hjD (b : ChartRing K (chartFacets j))
+  have hs : maximalChartSectionCoordinate K frames' σ j =
+      (b : ChartRing K (chartFacets j)) * maximalChartSectionCoordinate K frames σ j :=
+    specSectionCoordinate_changeFrame (frames j) (frames' j)
+      (restrictSection (maximalChartInclusion K j) M σ)
+  have hE : (E.equation j : X.functionField) =
+      f (b : ChartRing K (chartFacets j)) * (D.equation j : X.functionField) :=
+    (congrArg (fun a : ChartRing K (chartFacets j) => f a) hs).trans (f.hom.map_mul _ _)
+  have hDiv : L (↑(u / v) : X.presheaf.stalk x) =
+      L (u : X.presheaf.stalk x) / L (v : X.presheaf.stalk x) := by
+    change ((Units.map L.toMonoidHom (u / v) : X.functionFieldˣ) : X.functionField) = _
+    rw [map_div, Units.val_div_eq_div_val] <;> rfl
+  refine ⟨u / v, hDiv.trans ?_⟩
+  change L (u : X.presheaf.stalk x) / L (v : X.presheaf.stalk x) =
+    (D.equation i : X.functionField) / (E.equation j : X.functionField)
+  have hu' : L (u : X.presheaf.stalk x) =
+    (D.equation i : X.functionField) / (D.equation j : X.functionField) := hu
+  rw [hu', hv, hE]
+  rw [div_div, mul_comm (D.equation j : X.functionField)]
+
+/-- The Weil class of a zero divisor depends only on the framed toric line bundle. -/
+theorem toricGlobalSection_weilClass_eq_of_frames {M : (toricScheme K).Modules}
+    (frames frames' : MaximalChartFrames K M) (σ τ : Γ(M, ⊤)) (hσ : σ ≠ 0) (hτ : τ ≠ 0) :
+    (toricGlobalSectionCartierEquations K frames σ hσ).toWeilClass =
+      (toricGlobalSectionCartierEquations K frames' τ hτ).toWeilClass := by
+  calc
+    _ = (toricGlobalSectionCartierEquations K frames τ hτ).toWeilClass :=
+      toricGlobalSection_weilClass_eq K frames σ τ hσ hτ
+    _ = _ := congrArg (QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range)
+      (toricGlobalSection_weilDivisor_eq_of_frames K frames frames' τ hτ)
+
 end Uniruledness.AppendixA
