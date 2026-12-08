@@ -16,7 +16,7 @@ noncomputable def branchAlgebraMap (f : R →+* S) (s : Fin 4 → R) :
   let m : BranchAlgebra s →+ BranchAlgebra (f ∘ s) := Finsupp.mapRange.addMonoidHom f.toAddMonoidHom
   have hBasis (a : CoverCharacter) (r : R) :
       m (branchBasis s a r) = branchBasis (f ∘ s) a (f r) :=
-    Finsupp.mapRange_single f f.map_zero a r
+    Finsupp.mapRange_single
   have hFactor (a b : CoverCharacter) : f (branchFactor s a b) = branchFactor (f ∘ s) a b := by
     simp [branchFactor]
   have hMul (x y : CoverCharacter →₀ R) :
@@ -47,7 +47,7 @@ noncomputable def branchAlgebraMap (f : R →+* S) (s : Fin 4 → R) :
 @[simp]
 theorem branchAlgebraMap_basis (f : R →+* S) (s : Fin 4 → R) (a : CoverCharacter) (r : R) :
     branchAlgebraMap f s (branchBasis s a r) = branchBasis (f ∘ s) a (f r) :=
-  Finsupp.mapRange_single f f.map_zero a r
+  Finsupp.mapRange_single
 
 @[simp]
 theorem branchAlgebraMap_algebraMap (f : R →+* S) (s : Fin 4 → R) (r : R) :
