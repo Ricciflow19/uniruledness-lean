@@ -215,21 +215,31 @@ theorem vanishingSubscheme_isReduced {X : Scheme.{u}} (Z : Closeds X) :
 theorem rayBoundary_isReduced (a : Fin 6) : AlgebraicGeometry.IsReduced (rayBoundary R a) :=
   vanishingSubscheme_isReduced _
 
+theorem rayEquation_span_map_coordinates (i : MaximalChart) (k : Fin 3) :
+    (Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)}).map
+        (maximalChartRingEquiv R i).toRingHom = Ideal.span {MvPolynomial.X k} := by
+  rw [Ideal.map_span, Set.image_singleton]
+  exact congrArg (fun x : MvPolynomial (Fin 3) R => Ideal.span {x})
+    (maximalChartRingEquiv_rayEquation R i k)
+
+/-- If a chart contains the ray, its boundary equation generates a prime ideal. -/
+theorem rayEquation_span_isPrime [IsDomain R] (i : MaximalChart) {a : Fin 6}
+    (ha : a ∈ chartFacets i) :
+    (Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}).IsPrime := by
+  obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
+  let e := (maximalChartRingEquiv R i).toRingEquiv
+  let I := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)}
+  let _ : (I.map e.toRingHom).IsPrime := by
+    rw [show I.map e.toRingHom = Ideal.span {MvPolynomial.X k} from rayEquation_span_map_coordinates R i k]
+    simpa only [Set.image_singleton] using
+      (MvPolynomial.span_X_image_isPrime (R := R) ({k} : Set (Fin 3)))
+  have hc : (Ideal.comap e.toRingHom (I.map e.toRingHom)).IsPrime := inferInstance
+  rwa [Ideal.comap_map_of_bijective e.toRingHom (show Function.Bijective e.toRingHom from e.bijective)] at hc
+
 private theorem rayEquation_span_isRadical [IsDomain R] (i : MaximalChart) (a : Fin 6) :
     (Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) a}).IsRadical := by
   by_cases ha : a ∈ chartFacets i
-  · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp ha
-    let e := (maximalChartRingEquiv R i).toRingEquiv
-    let I := Ideal.span {rayEquation R (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)}
-    have hmap : I.map e.toRingHom = Ideal.span (MvPolynomial.X '' ({k} : Set (Fin 3))) := by
-      rw [Ideal.map_span, Set.image_singleton, Set.image_singleton]
-      exact congrArg (fun x : MvPolynomial (Fin 3) R => Ideal.span {x})
-        (maximalChartRingEquiv_rayEquation R i k)
-    have hrad : (I.map e.toRingHom).IsRadical := by
-      rw [hmap]
-      exact (MvPolynomial.span_X_image_isPrime _).isRadical
-    have hc := hrad.comap (f := e.toRingHom)
-    rwa [Ideal.comap_map_of_bijective e.toRingHom (show Function.Bijective e.toRingHom from e.bijective)] at hc
+  · exact (rayEquation_span_isPrime R i ha).isRadical
   · rw [Ideal.span_singleton_eq_top.mpr (rayEquation_isUnit_of_notMem R Finset.Subset.rfl ha)]
     exact le_top
 
