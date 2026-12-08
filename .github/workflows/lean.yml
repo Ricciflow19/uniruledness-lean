@@ -266,6 +266,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.invariantWeilClass_surjective
           #print axioms Uniruledness.AppendixA.exists_weilClass_coordinates
           #print axioms Uniruledness.AppendixA.exists_affineUnit_of_zero_orders
+          #print axioms Uniruledness.AppendixA.torusMonomial_order_ray
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc

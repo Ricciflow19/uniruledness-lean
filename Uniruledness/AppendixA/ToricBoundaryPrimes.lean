@@ -63,42 +63,44 @@ theorem chartRayPrime_image_mem_boundary (i : MaximalChart) (a : Fin 6) (ha : a 
   rw [← chartRayPrime_closure K i a ha]
   exact subset_closure (Set.mem_singleton _)
 
-private theorem faceMonomial_not_mem_rayPrime (i : MaximalChart) {t : Finset (Fin 6)}
-    (k : Fin 3) (ht : chartFacet i k ∈ t) :
-    faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t ∉
+/-- A monomial of weight zero at a ray is a unit at the generic point of its boundary. -/
+theorem chartMonomial_not_mem_rayPrime_of_pairing_zero (i : MaximalChart) (k : Fin 3)
+    (m : characterMonoid (chartFacets i)) {c : K} (hc : c ≠ 0)
+    (hm : rayPairing (chartFacet i k) m = 0) :
+    AddMonoidAlgebra.single m c ∉
       Ideal.span {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)} := by
   classical
   let e := maximalChartRingEquiv K i
   let ev : MvPolynomial (Fin 3) K →ₐ[K] K := MvPolynomial.aeval (fun l => if l = k then 0 else 1)
-  let m : characterMonoid (chartFacets i) :=
-    ⟨faceDenominator i t, faceDenominator_mem (Finset.Subset.rfl : chartFacets i ⊆ _) t⟩
   let d := Finsupp.equivFunOnFinite.symm (chartNatCoordinates i m)
-  have he : e (faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t) =
-      MvPolynomial.monomial d 1 :=
-    maximalChartRingEquiv_single K i m 1
   have hdk : d k = 0 := by
     have h := congrFun (Finsupp.equivFunOnFinite.apply_symm_apply (chartNatCoordinates i m)) k
-    change d k = (rayPairing (chartFacet i k) (faceDenominator i t)).toNat at h
-    simpa [faceDenominator_pairing (Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩), ht] using h
-  have hEval : ev (e (faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t)) = 1 := by
-    rw [he]
+    change d k = (rayPairing (chartFacet i k) m).toNat at h
+    simpa [hm] using h
+  have hEval : ev (e (AddMonoidAlgebra.single m c)) = c := by
+    rw [maximalChartRingEquiv_single K i m c]
     change MvPolynomial.aeval (fun l : Fin 3 => if l = k then (0 : K) else 1)
-      (MvPolynomial.monomial d 1) = 1
-    rw [MvPolynomial.aeval_monomial]
-    simp only [map_one, one_mul]
-    apply Finset.prod_eq_one
-    intro l hl
-    have hlk : l ≠ k := fun h => (Finsupp.mem_support_iff.mp hl) (h.symm ▸ hdk)
-    simp [hlk]
+      (MvPolynomial.monomial d c) = c
+    simp [MvPolynomial.aeval_monomial, hdk]
   have hKer : (Ideal.span {MvPolynomial.X k} : Ideal (MvPolynomial (Fin 3) K)) ≤
       RingHom.ker ev.toRingHom := by
     rw [Ideal.span_le, Set.singleton_subset_iff]
     change ev (MvPolynomial.X k) = 0
     simp [ev]
-  intro hm
-  have hm' := Ideal.mem_map_of_mem e.toRingHom hm
-  rw [rayEquation_span_map_coordinates K i k] at hm'
-  exact one_ne_zero (hEval.symm.trans (hKer hm'))
+  intro h
+  have h' := Ideal.mem_map_of_mem e.toRingHom h
+  rw [rayEquation_span_map_coordinates K i k] at h'
+  exact hc (hEval.symm.trans (hKer h'))
+
+private theorem faceMonomial_not_mem_rayPrime (i : MaximalChart) {t : Finset (Fin 6)}
+    (k : Fin 3) (ht : chartFacet i k ∈ t) :
+    faceMonomial K (Finset.Subset.rfl : chartFacets i ⊆ _) t ∉
+      Ideal.span {rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) (chartFacet i k)} := by
+  let m : characterMonoid (chartFacets i) :=
+    ⟨faceDenominator i t, faceDenominator_mem (Finset.Subset.rfl : chartFacets i ⊆ _) t⟩
+  exact chartMonomial_not_mem_rayPrime_of_pairing_zero K i k m one_ne_zero (by
+    change rayPairing (chartFacet i k) (faceDenominator i t) = 0
+    rw [faceDenominator_pairing (Finset.mem_image.mpr ⟨k, Finset.mem_univ k, rfl⟩), if_pos ht])
 
 private theorem chartRayPrime_mem_commonFace (i : MaximalChart) {t : Finset (Fin 6)}
     (ht : t ⊆ chartFacets i) (a : Fin 6) (ha : a ∈ t) :
