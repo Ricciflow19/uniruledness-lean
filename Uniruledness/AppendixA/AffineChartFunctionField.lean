@@ -62,7 +62,7 @@ private theorem affineChartAppIso_comp :
     (f.appIso ⊤).hom ≫ (Spec.map p).appTop := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
   change (Spec.map p ≫ f).appLE _ _ _ =
-    f.appLE _ _ _ ≫ (Spec.map p).appLE _ _ _
+    f.appLE _ _ _ ≫ (Spec.map p).appLE _ _ le_rfl
   rw [Scheme.Hom.appLE_comp_appLE]
 
 set_option backward.isDefEq.respectTransparency false in
