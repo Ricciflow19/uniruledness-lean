@@ -68,7 +68,9 @@ theorem affineChartFunctionFieldMap_order_eq_one [IsDomain A] (p : Spec A) (z : 
   have hMax : IsLocalRing.maximalIdeal S = Ideal.span {v} := by
     have h := (IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal S).symm
     rw [hp] at h
-    exact h.trans (by rw [Ideal.map_span, Set.image_singleton])
+    exact h.trans (by
+      rw [Ideal.map_span, Set.image_singleton]
+      exact congrArg (fun a : S => Ideal.span {a}) (StructureSheaf.stalkAlgebra_map (R := A) p z))
   have hNotField : ¬ IsField S := by
     intro h
     have H := (IsLocalRing.isField_iff_maximalIdeal_eq (R := S)).mp h
@@ -87,6 +89,7 @@ theorem affineChartFunctionFieldMap_order_eq_one [IsDomain A] (p : Spec A) (z : 
     (Scheme.ord_algebraMap_irreducible hI)
 
 
+set_option backward.isDefEq.respectTransparency false in
 open Classical in
 /-- At the codimension-one points of the chart, a prime generator is the indicator of its prime. -/
 theorem affineChartFunctionFieldMap_order_eq_indicator [IsDomain A] (p q : Spec A)
@@ -97,6 +100,7 @@ theorem affineChartFunctionFieldMap_order_eq_indicator [IsDomain A] (p q : Spec 
     exact affineChartFunctionFieldMap_order_eq_one f p z hz.ne_zero hp
   · apply affineChartFunctionFieldMap_order_eq_zero f q z
     intro hmem
+    let _ : q.asIdeal.IsPrime := q.isPrime
     have hd : q.asIdeal.height = 1 := (idealHeight_eq_coheight A q).trans hq
     exact h (PrimeSpectrum.ext ((Ideal.eq_span_singleton_of_height_eq_one hd hmem hz).trans hp.symm))
 
