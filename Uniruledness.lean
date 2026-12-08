@@ -45,6 +45,7 @@ import Uniruledness.AppendixA.ToricProjectiveVertexCover
 import Uniruledness.AppendixA.ToricProjectiveOverlaps
 import Uniruledness.AppendixA.ToricProjectiveTransitions
 import Uniruledness.AppendixA.ToricProjectiveModel
+import Uniruledness.AppendixA.ToricProjectiveEmbedding
 import Uniruledness.AppendixA.ToricSeparated
 import Uniruledness.AppendixA.ToricProperness
 import Uniruledness.AppendixA.FrameRestriction
