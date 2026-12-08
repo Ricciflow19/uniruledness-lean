@@ -147,6 +147,7 @@ private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a �
   let _ : IsLocallyNoetherian (Spec A) := isLocallyNoetherian_of_isOpenImmersion f
   let _ : Algebra A S := StructureSheaf.stalkAlgebra A p
   let _ : IsLocalization.AtPrime S p.asIdeal := StructureSheaf.IsLocalization.to_stalk A p
+  let _ : IsLocalRing S := IsLocalization.AtPrime.isLocalRing S p.asIdeal
   have hx : x ∈ f ''ᵁ ⊤ := ⟨p, trivial, rfl⟩
   let g := affineChartStalkMap f hx
   let e := (asIso (f.stalkMap p)).commRingCatIsoToRingEquiv
@@ -179,12 +180,13 @@ private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a �
     have hm : v ∈ IsLocalRing.maximalIdeal S := hMax.symm ▸ Ideal.subset_span (Set.mem_singleton _)
     exact hv (Ideal.mem_bot.mp (H ▸ hm))
   let _ : IsDiscreteValuationRing S :=
-    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 4 0).mp
+    ((IsDiscreteValuationRing.TFAE (R := S) hNotField).out 5 1).mp
       ⟨v, hMax⟩
-  let _ : IsDiscreteValuationRing (X.presheaf.stalk x) := RingEquivClass.isDiscreteValuationRing e.symm
+  let _ : IsDiscreteValuationRing (X.presheaf.stalk x) :=
+    IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e.symm
   have hI : Irreducible (g z) :=
     (MulEquiv.irreducible_iff e.toMulEquiv).mp
-      (he.symm ▸ IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal v hv hMax)
+      (he.symm ▸ IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal (R := S) v hv hMax)
   have hF := affineChartStalkMap_functionField f hx z
   exact (congrArg (fun w : X.functionField => Scheme.ord w x) hF).symm.trans
     (Scheme.ord_algebraMap_irreducible hI)
@@ -202,6 +204,7 @@ theorem toricBoundaryCycle_apply_rayPrime (a : Fin 6) :
   rw [D.toCycle_apply hx]
   exact chartRayEquation_order K i a ha
 
+open Classical in
 /-- The Weil cycle of the canonical boundary section is the corresponding prime divisor. -/
 theorem toricBoundaryCycle_eq_single (a : Fin 6) :
     (toricBoundaryCartierEquations K a).toCycle =
