@@ -58,10 +58,12 @@ variable {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
 variable {f : Fin 3 → K} {t : Fin 3 → L}
 variable (hf : ∀ i, f i ≠ 0) (ht : ∀ i, t i ^ 3 = algebraMap K L (f i))
 
+include hf ht in
 private theorem radical_ne_zero (i : Fin 3) : t i ≠ 0 := by
   intro h
   exact hf i ((algebraMap K L).injective (by simpa [h] using (ht i).symm))
 
+include hζ hf ht in
 private theorem radicalAction_exists (σ : Gal(L/K)) (i : Fin 3) :
     ∃ a : ZMod 3, σ (t i) = (algebraMap K L ζ) ^ a.val * t i := by
   have hζL := hζ.map_of_injective (algebraMap K L).injective
@@ -179,6 +181,7 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   intro i _
   rw [← pow_mul, Nat.mul_comm, pow_mul, ht i, map_pow]
 
+include hζ hf ht in
 /-- Three independent cube classes generate a degree-27 extension by their cubic radicals. -/
 theorem finrank_eq_twentySeven_of_cubeRoots [FiniteDimensional K L] [IsGalois K L]
     (hgen : IntermediateField.adjoin K (Set.range t) = ⊤)
