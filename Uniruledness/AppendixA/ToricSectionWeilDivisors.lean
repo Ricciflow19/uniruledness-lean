@@ -18,8 +18,10 @@ variable (K : Type u) [Field K]
 local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 local instance : IsNoetherian (toricScheme K) := by
-  letI := toricStructureMap_smooth K
-  exact ⟨LocallyOfFiniteType.isLocallyNoetherian (toricStructureMap K), toricScheme_compactSpace K⟩
+  let _ := toricStructureMap_smooth K
+  let _ := LocallyOfFiniteType.isLocallyNoetherian (toricStructureMap K)
+  let _ := toricScheme_compactSpace K
+  exact IsNoetherian.mk
 
 local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
@@ -52,11 +54,11 @@ private theorem toricFace_apply_restrict (i : MaximalChart) (s : FanFace)
     faceMap_isOpenImmersion K (Finset.Subset.rfl : chartFacets i ⊆ _) hs
   have he : Spec.map p ≫ f = toricFaceInclusion K s :=
     faceMap_comp_maximalChartInclusion K s i hs
-  have h := affineChartFunctionFieldMap_restrict f p
-  rw [he] at h
+  have h := affineChartFunctionFieldMap_restrict f p (toricFaceInclusion K s) he
   exact congrArg (fun k : CommRingCat.of (ChartRing K (chartFacets i)) ⟶
     (toricScheme K).functionField => k a) h
 
+set_option backward.isDefEq.respectTransparency false in
 private noncomputable def sectionRationalEquation {c : ToricUnitCocycle K}
     (σ : c.Section) (hσ : ∃ j, σ.onChart j ≠ 0) (i : MaximalChart) :
     (toricScheme K).functionFieldˣ :=
@@ -99,6 +101,7 @@ noncomputable def toricSectionCartierEquations {c : ToricUnitCocycle K}
       (σ.compatible i j)
     simpa only [map_mul, toricFace_apply_restrict, sectionRationalEquation, Units.val_mk0] using h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The local equations from a regular section are effective. -/
 theorem toricSectionCartierEquations_isEffective {c : ToricUnitCocycle K}
     (σ : c.Section) (hσ : ∃ j, σ.onChart j ≠ 0) :

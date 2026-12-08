@@ -83,8 +83,10 @@ theorem affineChartCoordinates_restrict :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Restricting an affine coordinate does not change its value in the function field. -/
-theorem affineChartFunctionFieldMap_restrict [Nonempty (Spec A)] [Nonempty (Spec B)] :
-    p ≫ affineChartFunctionFieldMap (Spec.map p ≫ f) = affineChartFunctionFieldMap f := by
+theorem affineChartFunctionFieldMap_restrict [Nonempty (Spec A)] [Nonempty (Spec B)]
+    (g : Spec B ⟶ X) [IsOpenImmersion g] (hg : Spec.map p ≫ f = g) :
+    p ≫ affineChartFunctionFieldMap g = affineChartFunctionFieldMap f := by
+  subst g
   let U := f ''ᵁ (⊤ : (Spec A).Opens)
   let V := (Spec.map p ≫ f) ''ᵁ (⊤ : (Spec B).Opens)
   letI : Nonempty U := affineChartImage_nonempty f
