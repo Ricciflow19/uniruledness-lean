@@ -35,13 +35,17 @@ def cubeChartEquationPullbackIso (r : Fin 3 → A) (B : Finset (Fin 3)) :
   Scheme.Spec.mapIso (cubeChartEquationIsoPushout k r B).symm.op ≪≫
     (isPullback_SpecMap_pushout (cubeChartCoordinateRingHom k r) (cubeChartPowerRingHom k B)).isoPullback
 
+set_option backward.isDefEq.respectTransparency false in
 theorem cubeChartEquationPullbackIso_comp_fst (r : Fin 3 → A) (B : Finset (Fin 3)) :
     (cubeChartEquationPullbackIso k A r B).hom ≫ pullback.fst _ _ =
       Spec.map (CommRingCat.ofHom (algebraMap A (CubeChartEquationAlgebra r B))) := by
-  unfold cubeChartEquationPullbackIso
-  rw [Iso.trans_hom, Category.assoc, IsPullback.isoPullback_hom_fst]
-  change Spec.map (cubeChartEquationIsoPushout k r B).inv ≫ Spec.map (pushout.inl _ _) = _
-  rw [← Spec.map_comp, cubeChartEquationIsoPushout_inv_inl]
+  let v := cubeChartCoordinateRingHom k r
+  let c := cubeChartPowerRingHom k B
+  let h := isPullback_SpecMap_pushout v c
+  change (Spec.map (cubeChartEquationIsoPushout k r B).inv ≫ h.isoPullback.hom) ≫
+    pullback.fst (Spec.map v) (Spec.map c) = _
+  rw [Category.assoc, h.isoPullback_hom_fst, ← Spec.map_comp,
+    cubeChartEquationIsoPushout_inv_inl]
 
 /-- On an étale coordinate chart, the equations obtained by cubing the indicated
 coordinates define a smooth scheme over the base. -/
