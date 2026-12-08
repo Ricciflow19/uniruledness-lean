@@ -34,15 +34,14 @@ theorem toricHomogeneousMonomials_generate :
       have h := S.mul_mem hA hB
       rw [AddMonoidAlgebra.single_mul_single, one_mul] at h
       exact h
-  apply top_unique
-  intro p _
-  change p ∈ S
-  induction p using AddMonoidAlgebra.induction_on with
-  | of e => exact hMonomial e
-  | add a b ha hb => exact S.add_mem ha hb
-  | smul r p hp =>
-      rw [Algebra.smul_def]
-      exact S.mul_mem (S.algebraMap_mem (toricHomogeneousConstant R r)) hp
+  have hAll (p : ToricHomogeneousRing R) : p ∈ S := by
+    induction p using AddMonoidAlgebra.induction_on with
+    | of e => exact hMonomial e
+    | add a b ha hb => exact S.add_mem ha hb
+    | smul r p hp =>
+        rw [Algebra.smul_def]
+        exact S.mul_mem (S.algebraMap_mem (toricHomogeneousConstant R r)) hp
+  exact top_unique (fun p _ => hAll p)
 
 /-- The projective spectrum of the degree-one coordinate ring. -/
 noncomputable def toricProjectiveModel : Scheme.{u} :=
@@ -77,11 +76,21 @@ noncomputable def toricProjectiveVertexChart (i : MaximalChart) :
     Proj.awayι (toricHomogeneousGrading R) (toricHomogeneousMonomial R (Sum.inl i))
       (toricHomogeneousMonomial_mem_gradeOne R (Sum.inl i)) (by decide)
 
-theorem toricProjectiveVertexChart_isOpenImmersion (i : MaximalChart) :
+set_option backward.isDefEq.respectTransparency false in
+instance toricProjectiveVertexChart_isOpenImmersion (i : MaximalChart) :
     IsOpenImmersion (toricProjectiveVertexChart R i) := by
-  unfold toricProjectiveVertexChart
-  infer_instance
+  let e : faceScheme R (chartFacets i) ≅ Spec (CommRingCat.of (ToricVertexAway R i)) :=
+    Scheme.Spec.mapIso (toricVertexAwayRingEquiv R i).toCommRingCatIso.op
+  let p : Spec (CommRingCat.of (ToricVertexAway R i)) ⟶ toricProjectiveModel R :=
+    Proj.awayι (toricHomogeneousGrading R) (toricHomogeneousMonomial R (Sum.inl i))
+      (toricHomogeneousMonomial_mem_gradeOne R (Sum.inl i)) (by decide)
+  let _ : IsOpenImmersion p := by
+    dsimp only [p]
+    infer_instance
+  change IsOpenImmersion (e.hom ≫ p)
+  exact IsOpenImmersion.comp _ _
 
+set_option backward.isDefEq.respectTransparency false in
 theorem toricProjectiveVertexChart_opensRange (i : MaximalChart) :
     (toricProjectiveVertexChart R i).opensRange =
       Proj.basicOpen (toricHomogeneousGrading R) (toricHomogeneousMonomial R (Sum.inl i)) := by
