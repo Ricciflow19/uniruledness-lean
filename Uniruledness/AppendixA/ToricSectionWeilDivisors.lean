@@ -1,5 +1,6 @@
 import Uniruledness.AppendixA.AffineChartFunctionField
 import Uniruledness.AppendixA.CartierWeilComparison
+import Uniruledness.AppendixA.ToricFaceIntersections
 import Uniruledness.AppendixA.ToricGeometricSections
 import Uniruledness.AppendixA.ToricSmooth
 
@@ -248,5 +249,106 @@ theorem toricGlobalSection_weilClass_eq_of_frames {M : (toricScheme K).Modules}
       toricGlobalSection_weilClass_eq K frames σ τ hσ hτ
     _ = _ := congrArg (QuotientAddGroup.mk' (principalWeilDivisor (X := toricScheme K)).range)
       (toricGlobalSection_weilDivisor_eq_of_frames K frames frames' τ hτ)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem toricFaceFunctionFieldMap_restrict {s t : FanFace} (h : s ≤ t)
+    (a : ChartRing K t.val) :
+    affineChartFunctionFieldMap (toricFaceInclusion K s) (restrictChartRing K h a) =
+      affineChartFunctionFieldMap (toricFaceInclusion K t) a := by
+  let p := CommRingCat.ofHom (restrictChartRing K h).toRingHom
+  let _ : IsOpenImmersion (Spec.map p) :=
+    inferInstanceAs (IsOpenImmersion (fanFaceMap K h))
+  have hcomp : Spec.map p ≫ toricFaceInclusion K t = toricFaceInclusion K s :=
+    fanFaceMap_comp_toricFaceInclusion K h
+  have he := affineChartFunctionFieldMap_restrict (toricFaceInclusion K t) p
+    (toricFaceInclusion K s) hcomp
+  exact congrArg (fun g : CommRingCat.of (ChartRing K t.val) ⟶ (toricScheme K).functionField =>
+    g a) he
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A transition unit regarded as an invertible rational function. -/
+noncomputable def toricFunctionFieldTransition (c : ToricUnitCocycle K) (i j : MaximalChart) :
+    (toricScheme K).functionFieldˣ :=
+  Units.map (affineChartFunctionFieldMap (toricFaceInclusion K (overlapFace i j))).hom.toMonoidHom
+    (c.unit i j)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem toricFunctionFieldTransition_cocycle (c : ToricUnitCocycle K) (i j k : MaximalChart) :
+    toricFunctionFieldTransition K c i j * toricFunctionFieldTransition K c j k =
+      toricFunctionFieldTransition K c i k := by
+  let g := affineChartFunctionFieldMap (toricFaceInclusion K emptyFanFace)
+  have hRestrict (a b : MaximalChart) :
+      Units.map g.hom.toMonoidHom
+        (restrictOverlapUnit K (Finset.empty_subset (chartFacets a))
+          (Finset.empty_subset (chartFacets b)) (c.unit a b)) =
+        toricFunctionFieldTransition K c a b := by
+    apply Units.ext
+    exact toricFaceFunctionFieldMap_restrict K
+      (show emptyFanFace ≤ overlapFace a b from Finset.empty_subset _) (c.unit a b)
+  have h := c.cocycle i j k (s := ∅) (Finset.empty_subset _)
+    (Finset.empty_subset _) (Finset.empty_subset _)
+  simpa only [map_mul, hRestrict] using congrArg (Units.map g.hom.toMonoidHom) h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Relative to chart zero, the transition units give rational local equations. -/
+noncomputable def toricCocycleCartierEquations (c : ToricUnitCocycle K) :
+    RationalCartierEquations (toricScheme K) MaximalChart where
+  opens i := maximalChartInclusion K i ''ᵁ ⊤
+  cover := by
+    simp only [Scheme.Hom.image_top_eq_opensRange]
+    exact (maximalChartCover K).iSup_opensRange
+  equation i := toricFunctionFieldTransition K c i 0
+  unit_ratio i j x hi hj := by
+    let k := toricFaceInclusion K (overlapFace i j)
+    have hx : x ∈ k ''ᵁ ⊤ := by
+      rw [Scheme.Hom.image_top_eq_opensRange] at hi hj ⊢
+      have h := toricFaceInclusion_opensRange_intersection K (maximalFace i) (maximalFace j)
+      change x ∈ (toricFaceInclusion K (fanFaceIntersection (maximalFace i) (maximalFace j))).opensRange
+      rw [h]
+      exact ⟨hi, hj⟩
+    let a := Units.map (affineChartStalkMap k hx).hom.toMonoidHom (c.unit i j)
+    refine ⟨a, ?_⟩
+    change algebraMap ((toricScheme K).presheaf.stalk x) (toricScheme K).functionField
+        (affineChartStalkMap k hx (c.unit i j)) = _
+    rw [affineChartStalkMap_functionField]
+    have h : toricFunctionFieldTransition K c i j =
+        toricFunctionFieldTransition K c i 0 / toricFunctionFieldTransition K c j 0 :=
+      eq_div_of_mul_eq' (toricFunctionFieldTransition_cocycle K c i j 0)
+    simpa only [Units.val_div_eq_div_val] using
+      congrArg (fun a : (toricScheme K).functionFieldˣ => (a : (toricScheme K).functionField)) h
+
+/-- The Weil divisor class defined by a toric cocycle. -/
+noncomputable def toricCocycleWeilClass (c : ToricUnitCocycle K) :
+    WeilDivisorClassGroup (X := toricScheme K) :=
+  (toricCocycleCartierEquations K c).toWeilClass
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A nonzero section represents the Weil class of its cocycle. -/
+theorem toricSection_weilClass_eq_cocycle {c : ToricUnitCocycle K} (σ : c.Section)
+    (hσ : ∃ j, σ.onChart j ≠ 0) :
+    (toricSectionCartierEquations K σ hσ).toWeilClass = toricCocycleWeilClass K c := by
+  let X := toricScheme K
+  let D := toricSectionCartierEquations K σ hσ
+  let E := toricCocycleCartierEquations K c
+  let q := D.equation 0
+  have hEq (i : MaximalChart) : (D.equation i : X.functionField) =
+      (q : X.functionField) * (E.equation i : X.functionField) := by
+    rw [mul_comm]
+    exact (sectionCoordinates_compatible_in_functionField K σ i 0).symm
+  apply D.toWeilClass_eq_of_rational_rescaling E q
+  intro i j x hi hj
+  have hi' : x ∈ E.opens i := hi
+  obtain ⟨a, ha⟩ := E.unit_ratio i j x hi' hj
+  refine ⟨a, ha.trans ?_⟩
+  rw [hEq i, Units.val_mul]
+  apply (div_eq_div_iff (E.equation j).ne_zero (mul_ne_zero q.ne_zero (E.equation j).ne_zero)).mpr
+  ring
+
+/-- The class of a nonzero global section agrees with the class from its chart transitions. -/
+theorem toricGlobalSection_weilClass_eq_cocycle {M : (toricScheme K).Modules}
+    (frames : MaximalChartFrames K M) (σ : Γ(M, ⊤)) (hσ : σ ≠ 0) :
+    (toricGlobalSectionCartierEquations K frames σ hσ).toWeilClass =
+      toricCocycleWeilClass K (maximalChartFramesCocycle K frames) :=
+  toricSection_weilClass_eq_cocycle K _ _
 
 end Uniruledness.AppendixA
