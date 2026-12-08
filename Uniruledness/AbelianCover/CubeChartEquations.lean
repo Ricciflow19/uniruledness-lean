@@ -1,6 +1,5 @@
 import Mathlib.AlgebraicGeometry.Pullbacks
 import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.TensorProduct.Basic
 import Uniruledness.AbelianCover.CubeChart
 
 /-!
@@ -10,7 +9,6 @@ import Uniruledness.AbelianCover.CubeChart
 namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory Limits
-open scoped TensorProduct
 
 noncomputable section
 
@@ -86,70 +84,96 @@ theorem cubeChartEquation_hom_ext {T : Type u} [CommRing T] [Algebra A T]
 
 variable (k : Type u) [CommRing k] [Algebra k A]
 
-/-- The coordinate equation algebra represents the pullback along the affine chart
-with coordinate functions `r`. -/
-def cubeChartEquationEquivTensor (r : Fin 3 → A) (B : Finset (Fin 3)) :
-    letI := (MvPolynomial.aeval r : CubeChartRing k →ₐ[k] A).toRingHom.toAlgebra
-    letI := (cubeChartAlgHom k B).toRingHom.toAlgebra
-    CubeChartEquationAlgebra r B ≃ₐ[A] A ⊗[CubeChartRing k] CubeChartRing k := by
-  let P := CubeChartRing k
-  let q := CubeChartEquationAlgebra r B
-  let v : P →ₐ[k] A := MvPolynomial.aeval r
-  let c : P →ₐ[k] P := cubeChartAlgHom k B
-  let _ : Algebra P A := v.toRingHom.toAlgebra
-  let _ : Algebra P P := c.toRingHom.toAlgebra
-  let T := A ⊗[P] P
+/-- The polynomial coordinate map of the given affine chart. -/
+def cubeChartCoordinateRingHom (r : Fin 3 → A) :
+    CommRingCat.of (CubeChartRing k) ⟶ CommRingCat.of A :=
+  CommRingCat.ofHom (MvPolynomial.aeval r : CubeChartRing k →ₐ[k] A).toRingHom
+
+/-- The polynomial map that cubes the selected coordinates. -/
+def cubeChartPowerRingHom (B : Finset (Fin 3)) :
+    CommRingCat.of (CubeChartRing k) ⟶ CommRingCat.of (CubeChartRing k) :=
+  CommRingCat.ofHom (cubeChartAlgHom k B).toRingHom
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The coordinate equation algebra is the pushout of the chart and power maps. -/
+def cubeChartEquationIsoPushout (r : Fin 3 → A) (B : Finset (Fin 3)) :
+    CommRingCat.of (CubeChartEquationAlgebra r B) ≅
+      pushout (cubeChartCoordinateRingHom k r) (cubeChartPowerRingHom k B) := by
+  let P := CommRingCat.of (CubeChartRing k)
+  let Q := CommRingCat.of (CubeChartEquationAlgebra r B)
+  let v := cubeChartCoordinateRingHom k r
+  let c := cubeChartPowerRingHom k B
+  let T := pushout v c
+  let iA : CommRingCat.of A ⟶ T := pushout.inl v c
+  let iP : P ⟶ T := pushout.inr v c
+  let _ : Algebra A T := iA.hom.toAlgebra
+  let _ : Algebra k T := (iA.hom.comp (algebraMap k A)).toAlgebra
   let _ : IsScalarTower k A T := IsScalarTower.of_algebraMap_eq' rfl
-  let _ : IsScalarTower k P T := IsScalarTower.of_algebraMap_eq fun a => by
-    change algebraMap A T (algebraMap k A a) = algebraMap A T (v (algebraMap k P a))
-    rw [v.commutes]
-  let j : P →ₐ[P] T := Algebra.TensorProduct.includeRight
-  let t : Fin 3 → T := fun i => j (MvPolynomial.X i)
+  let t : Fin 3 → T := fun i => iP (MvPolynomial.X i)
   have hc (i : Fin 3) : c (MvPolynomial.X i) = chartPower B i (MvPolynomial.X i) :=
     MvPolynomial.aeval_X _ _
+  have hv (i : Fin 3) : v (MvPolynomial.X i) = r i := MvPolynomial.aeval_X _ _
   have ht (i : Fin 3) : chartPower B i (t i) = algebraMap A T (r i) := by
-    have h := RingHom.congr_fun
-      (Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap (R := P) (A := A) (B := P))
-      (MvPolynomial.X i)
-    change algebraMap A T (v (MvPolynomial.X i)) = j (c (MvPolynomial.X i)) at h
-    rw [hc, map_chartPower, MvPolynomial.aeval_X] at h
+    have h := congrArg (fun j : P ⟶ T => j (MvPolynomial.X i)) (pushout.condition (f := v) (g := c))
+    change iA (v (MvPolynomial.X i)) = iP (c (MvPolynomial.X i)) at h
+    rw [hv, hc, map_chartPower] at h
     exact h.symm
-  let f := cubeChartEquationLift r B t ht
-  let _ : Algebra P q := ((algebraMap A q).comp v.toRingHom).toAlgebra
-  let _ : IsScalarTower P A q := IsScalarTower.of_algebraMap_eq' rfl
-  let w : P →ₐ[k] q := MvPolynomial.aeval (cubeChartRoot r B)
-  have hw : w.comp c = ((Algebra.ofId A q).restrictScalars k).comp v := by
+  let f : CubeChartEquationAlgebra r B →ₐ[A] T := cubeChartEquationLift r B t ht
+  let j : CubeChartRing k →ₐ[k] T :=
+    { iP.hom with
+      commutes' := fun x => by
+        have h := congrArg (fun j : P ⟶ T => j (algebraMap k (CubeChartRing k) x))
+          (pushout.condition (f := v) (g := c))
+        change iA (v (algebraMap k (CubeChartRing k) x)) =
+          iP (c (algebraMap k (CubeChartRing k) x)) at h
+        rw [show v (algebraMap k (CubeChartRing k) x) = algebraMap k A x from
+          (MvPolynomial.aeval r : CubeChartRing k →ₐ[k] A).commutes x,
+          show c (algebraMap k (CubeChartRing k) x) = algebraMap k (CubeChartRing k) x from
+            (cubeChartAlgHom k B).commutes x] at h
+        exact h.symm }
+  let w : CubeChartRing k →ₐ[k] Q := MvPolynomial.aeval (cubeChartRoot r B)
+  let aQ : CommRingCat.of A ⟶ Q := CommRingCat.ofHom (algebraMap A Q)
+  let wQ : P ⟶ Q := CommRingCat.ofHom w.toRingHom
+  have hw : ((Algebra.ofId A Q).restrictScalars k).comp
+      (MvPolynomial.aeval r : CubeChartRing k →ₐ[k] A) = w.comp (cubeChartAlgHom k B) := by
     ext i
-    change w (c (MvPolynomial.X i)) = algebraMap A q (v (MvPolynomial.X i))
-    rw [hc, map_chartPower, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
-    exact cubeChartRoot_equation r B i
-  let w' : P →ₐ[P] q :=
-    { w.toRingHom with commutes' := fun p => AlgHom.congr_fun hw p }
-  let g : T →ₐ[A] q := (AlgHom.liftEquiv P A P q) w'
-  have hg (p : P) : g (j p) = w p := by
-    change AlgHom.liftEquiv P A P q w' ((1 : A) ⊗ₜ[P] p) = _
-    rw [AlgHom.liftEquiv_tmul, one_smul]
-    rfl
-  have hgf : g.comp f = AlgHom.id A q := by
+    change algebraMap A Q (v (MvPolynomial.X i)) = w (c (MvPolynomial.X i))
+    rw [hv, hc, map_chartPower, MvPolynomial.aeval_X]
+    exact (cubeChartRoot_equation r B i).symm
+  have hSquare : v ≫ aQ = c ≫ wQ :=
+    CommRingCat.hom_ext (RingHom.ext (fun p => AlgHom.congr_fun hw p))
+  let g : T ⟶ Q := pushout.desc aQ wQ hSquare
+  have hgA : iA ≫ g = aQ := pushout.inl_desc _ _ _
+  have hgP : iP ≫ g = wQ := pushout.inr_desc _ _ _
+  let gA : T →ₐ[A] Q :=
+    { g.hom with
+      commutes' := fun a => congrArg (fun h : CommRingCat.of A ⟶ Q => h a) hgA }
+  have hgf : gA.comp f = AlgHom.id A (CubeChartEquationAlgebra r B) := by
     apply cubeChartEquation_hom_ext
     intro i
-    change g (f (cubeChartRoot r B i)) = cubeChartRoot r B i
+    change g (f (cubeChartRoot r B i)) = _
     rw [cubeChartEquationLift_root]
-    exact (hg (MvPolynomial.X i)).trans (MvPolynomial.aeval_X _ _)
-  have hfg : f.comp g = AlgHom.id A T := by
-    apply Algebra.TensorProduct.ext_ring
-    apply AlgHom.toRingHom_injective
-    let lhs : P →ₐ[k] T := (f.restrictScalars k).comp w
-    let rhs : P →ₐ[k] T := (j.restrictScalars k)
-    have hh : lhs = rhs := by
-      ext i
-      change f (w (MvPolynomial.X i)) = t i
-      rw [MvPolynomial.aeval_X, cubeChartEquationLift_root]
-    ext p
-    change f (g (j p)) = j p
-    rw [hg]
-    exact AlgHom.congr_fun hh p
-  exact AlgEquiv.ofAlgHom f g hfg hgf
+    exact (congrArg (fun h : P ⟶ Q => h (MvPolynomial.X i)) hgP).trans
+      (MvPolynomial.aeval_X _ _)
+  let fQ : Q ⟶ T := CommRingCat.ofHom f.toRingHom
+  refine ⟨fQ, g, ?_, ?_⟩
+  · exact CommRingCat.hom_ext (RingHom.ext (fun x => AlgHom.congr_fun hgf x))
+  · apply pushout.hom_ext
+    · rw [← Category.assoc, hgA, Category.comp_id]
+      exact CommRingCat.hom_ext (RingHom.ext f.commutes)
+    · rw [← Category.assoc, hgP, Category.comp_id]
+      have hh : (f.restrictScalars k).comp w = j := by
+        ext i
+        change f (w (MvPolynomial.X i)) = t i
+        rw [MvPolynomial.aeval_X, cubeChartEquationLift_root]
+      exact CommRingCat.hom_ext (RingHom.ext (fun x => AlgHom.congr_fun hh x))
+
+theorem cubeChartEquationIsoPushout_inv_inl (r : Fin 3 → A) (B : Finset (Fin 3)) :
+    pushout.inl (cubeChartCoordinateRingHom k r) (cubeChartPowerRingHom k B) ≫
+      (cubeChartEquationIsoPushout k r B).inv =
+        CommRingCat.ofHom (algebraMap A (CubeChartEquationAlgebra r B)) := by
+  unfold cubeChartEquationIsoPushout
+  exact pushout.inl_desc _ _ _
 
 end
 
