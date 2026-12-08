@@ -58,7 +58,7 @@ theorem exists_affineCoordinate_of_nonneg_orders [IsDomain A] [UniqueFactorizati
     isLocallyNoetherian_Spec.mp (isLocallyNoetherian_of_isOpenImmersion f)
   let n := IsFractionRing.num A w
   let d : A := IsFractionRing.den A w
-  have hn : n ≠ 0 := fun h => hw ((IsFractionRing.num_eq_zero A w).mp h)
+  have hn : n ≠ 0 := fun h => hw (IsFractionRing.eq_zero_of_num_eq_zero h)
   have hd : d ≠ 0 := nonZeroDivisors.ne_zero (IsFractionRing.den A w).prop
   have hden : IsUnit d := by
     by_contra hdu
