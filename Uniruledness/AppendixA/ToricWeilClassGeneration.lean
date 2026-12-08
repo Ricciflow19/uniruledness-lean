@@ -21,7 +21,7 @@ local instance weilGeneration_noetherian : IsNoetherian (toricScheme K) := by
   let _ := toricScheme_compactSpace K
   exact AlgebraicGeometry.IsNoetherian.mk
 
-private abbrev ToricWeilDivisor := AlgebraicCycle.weilDivisors (toricScheme K) ℤ
+private noncomputable abbrev ToricWeilDivisor := AlgebraicCycle.weilDivisors (toricScheme K) ℤ
 
 private noncomputable def weilCoefficient (x : toricScheme K) : ToricWeilDivisor K →+ ℤ where
   toFun D := D.val x
@@ -39,7 +39,8 @@ private theorem exists_principal_correction (D : ToricWeilDivisor K) :
   classical
   let s := D.val.finite_support.toFinset.filter (fun x => x ∈ Set.range (torusInclusion K))
   have hs (x : toricScheme K) : x ∈ s ↔ weilCoefficient K x D ≠ 0 ∧ x ∈ Set.range (torusInclusion K) := by
-    simp only [s, Finset.mem_filter, Set.Finite.mem_toFinset] <;> rfl
+    simp only [s, Finset.mem_filter, Set.Finite.mem_toFinset]
+    rfl
   have hGen (x : s) : ∃ g : (toricScheme K).functionFieldˣ, ∀ y ∈ Set.range (torusInclusion K),
       weilCoefficient K y (principalWeilDivisor (Additive.ofMul g)) = if y = (x : toricScheme K) then 1 else 0 := by
     have hx := (hs x).mp x.property
