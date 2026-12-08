@@ -79,7 +79,9 @@ private theorem branchMul_assoc (x y z : CharacterModule R) :
     | single b t =>
       induction z using Finsupp.induction_linear with
       | zero => simp
-      | add z₁ z₂ h₁ h₂ => simp [map_add, LinearMap.add_apply, h₁, h₂]
+      | add z₁ z₂ h₁ h₂ =>
+        simp only [map_add]
+        rw [h₁, h₂]
       | single c u =>
         simp only [branchMul_single, add_assoc]
         apply congrArg (Finsupp.single (a + (b + c)))
@@ -99,21 +101,31 @@ private theorem branchMul_constant (r : R) (x : CharacterModule R) :
 /-- The direct sum of the character lines in an affine trivialization. -/
 def BranchAlgebra (_ : Fin 4 → R) : Type _ := CharacterModule R
 
-instance : Add (BranchAlgebra s) := inferInstanceAs (Add (CharacterModule R))
-instance : Neg (BranchAlgebra s) := inferInstanceAs (Neg (CharacterModule R))
+noncomputable instance : Add (BranchAlgebra s) := inferInstanceAs (Add (CharacterModule R))
+noncomputable instance : Neg (BranchAlgebra s) := inferInstanceAs (Neg (CharacterModule R))
 instance : Zero (BranchAlgebra s) := inferInstanceAs (Zero (CharacterModule R))
 
-noncomputable instance : Mul (BranchAlgebra s) := ⟨branchMul s⟩
+noncomputable instance : Mul (BranchAlgebra s) := ⟨fun a b => branchMul s a b⟩
 noncomputable instance : One (BranchAlgebra s) := ⟨Finsupp.single 0 1⟩
 
-noncomputable instance : CommRing (BranchAlgebra s) :=
-  CommRing.ofMinimalAxioms
-    (fun a b c => add_assoc (a : CharacterModule R) b c)
-    (fun a => zero_add (a : CharacterModule R))
-    (fun a => neg_add_cancel (a : CharacterModule R))
-    (branchMul_assoc s) (branchMul_comm s)
-    (fun a => (branchMul_constant s 1 a).trans (one_smul R a))
-    (fun a b c => (branchMul s a).map_add b c)
+noncomputable instance : CommRing (BranchAlgebra s) := by
+  apply CommRing.ofMinimalAxioms
+  · intro a b c
+    change (a : CharacterModule R) + (b : CharacterModule R) + (c : CharacterModule R) =
+      (a : CharacterModule R) + ((b : CharacterModule R) + (c : CharacterModule R))
+    exact add_assoc _ _ _
+  · intro a
+    change (0 : CharacterModule R) + (a : CharacterModule R) = a
+    exact zero_add _
+  · intro a
+    change -(a : CharacterModule R) + (a : CharacterModule R) = 0
+    exact neg_add_cancel _
+  · exact branchMul_assoc s
+  · exact branchMul_comm s
+  · intro a
+    change branchMul s (Finsupp.single 0 1) a = _
+    exact (branchMul_constant s 1 a).trans (one_smul R (a : CharacterModule R))
+  · exact fun a b c => (branchMul s a).map_add b c
 
 /-- Scalars enter through the degree-zero character. -/
 noncomputable def branchAlgebraConstants : R →+* BranchAlgebra s where
@@ -134,7 +146,9 @@ noncomputable def branchAlgebraCoordinates : BranchAlgebra s ≃ₗ[R] Character
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
-  map_smul' r x := branchMul_constant s r x
+  map_smul' r x := by
+    change branchMul s (Finsupp.single 0 r) x = r • (x : CharacterModule R)
+    exact branchMul_constant s r x
 
 /-- The local branch algebra is free of rank 27 over its base ring. -/
 theorem branchAlgebra_finrank [Nontrivial R] : Module.finrank R (BranchAlgebra s) = 27 := by
