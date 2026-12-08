@@ -28,7 +28,7 @@ theorem affineChartFunctionFieldMap_isFractionRing :
   have hU : IsAffineOpen U := by
     rw [show U = f.opensRange from f.image_top_eq_opensRange]
     exact isAffineOpen_opensRange f
-  letI := X.functionField_isFractionRing_of_isAffineOpen U hU
+  letI := functionField_isFractionRing_of_isAffineOpen X U hU
   exact IsFractionRing.of_ringEquiv_left
     (affineChartCoordinates f).commRingCatIsoToRingEquiv (fun _ => rfl)
 
@@ -54,9 +54,11 @@ theorem exists_affineCoordinate_of_nonneg_orders [IsDomain A] [UniqueFactorizati
     ∃ a : A, affineChartFunctionFieldMap f a = w := by
   letI := (affineChartFunctionFieldMap f).hom.toAlgebra
   letI := affineChartFunctionFieldMap_isFractionRing f
+  letI : IsNoetherianRing A :=
+    isLocallyNoetherian_Spec.mp (isLocallyNoetherian_of_isOpenImmersion f)
   let n := IsFractionRing.num A w
   let d : A := IsFractionRing.den A w
-  have hn : n ≠ 0 := fun h => hw (IsFractionRing.num_eq_zero.mp h)
+  have hn : n ≠ 0 := fun h => hw ((IsFractionRing.num_eq_zero A w).mp h)
   have hd : d ≠ 0 := nonZeroDivisors.ne_zero (IsFractionRing.den A w).prop
   have hden : IsUnit d := by
     by_contra hdu
@@ -69,7 +71,7 @@ theorem exists_affineCoordinate_of_nonneg_orders [IsDomain A] [UniqueFactorizati
     have hnum : n ∉ p.asIdeal := by
       intro hm
       have hnDiv : r ∣ n := Ideal.mem_span_singleton.mp hm
-      exact hr.not_isUnit ((IsFractionRing.num_den_reduced A w).isUnit_of_dvd hnDiv hrdiv)
+      exact hr.not_isUnit (IsFractionRing.num_den_reduced A w hnDiv hrdiv)
     have hnumOrd := affineChartFunctionFieldMap_order_eq_zero f p n hnum
     obtain ⟨b, hb⟩ := hrdiv
     have hbne : b ≠ 0 := fun hzero => hd (hb.trans (by simp [hzero]))
