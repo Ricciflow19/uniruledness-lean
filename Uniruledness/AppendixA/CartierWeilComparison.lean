@@ -149,7 +149,7 @@ theorem toWeilClass_eq_of_rational_rescaling [Finite ι] [Finite κ] (E : Ration
     D.toWeilClass = E.toWeilClass := by
   symm
   unfold toWeilClass
-  apply QuotientAddGroup.mk'_eq_mk'.mpr
+  apply (QuotientAddGroup.mk'_eq_mk' (principalWeilDivisor (X := X)).range).mpr
   exact ⟨principalWeilDivisor (Additive.ofMul f), ⟨Additive.ofMul f, rfl⟩,
     (D.toWeilDivisor_eq_add_principal E f h).symm⟩
 
