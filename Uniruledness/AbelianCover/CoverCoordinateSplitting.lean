@@ -39,7 +39,7 @@ private theorem characterCoordinateSum_surjective : Function.Surjective (charact
 theorem characterAugmentation_finrank : Module.finrank F (characterAugmentation F) = 26 := by
   have h := (characterCoordinateSum F).finrank_range_add_finrank_ker
   rw [LinearMap.range_eq_top.mpr (characterCoordinateSum_surjective F),
-    Submodule.finrank_top, Module.finrank_self, Module.finrank_fintype_fun_eq_card, coverCharacter_card] at h
+    finrank_top, Module.finrank_self, Module.finrank_fintype_fun_eq_card, coverCharacter_card] at h
   change 1 + Module.finrank F (characterAugmentation F) = 27 at h
   omega
 
@@ -84,7 +84,7 @@ noncomputable def coverCoordinateEquiv [CharZero F] [FiniteDimensional F V] [Fin
     (hAverage : ∀ i, average (A i) = baseExceptional)
     (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0)
     (hBase : Module.finrank F V = 3) (hCover : Module.finrank F W = 29) :
-    V × characterAugmentation F ≃ₗ[F] W := by
+    (V × characterAugmentation F) ≃ₗ[F] W := by
   let e := pullback.coprod (exceptionalCombination (F := F) A)
   have hAug (u : characterAugmentation F) : average (exceptionalCombination A u) = 0 := by
     have hu : (∑ i, u.val i) = 0 := u.property
