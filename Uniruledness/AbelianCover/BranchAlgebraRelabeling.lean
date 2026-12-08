@@ -28,19 +28,24 @@ noncomputable def branchAlgebraRelabelEquiv (s : Fin 4 → R) (π : Equiv.Perm (
   have hBasis (a : CoverCharacter) (r : R) :
       e (branchBasis s a r) = branchBasis (s ∘ π) (ρ a) r :=
     Finsupp.domLCongr_single ρ.toEquiv a r
+  let element (x : CoverCharacter →₀ R) : BranchAlgebra s := x
   have hMul (x y : CoverCharacter →₀ R) :
-      e ((show BranchAlgebra s from x) * y) = e x * e y := by
+      e (element x * element y) = e (element x) * e (element y) := by
     induction x using Finsupp.induction_linear generalizing y with
-    | zero => exact by simp
+    | zero =>
+      change e (0 * element y) = e 0 * e (element y)
+      simp
     | add x₁ x₂ h₁ h₂ =>
-      change e (((x₁ : BranchAlgebra s) + x₂) * y) = e (x₁ + x₂) * e y
+      change e ((element x₁ + element x₂) * element y) = e (element x₁ + element x₂) * e (element y)
       simp only [add_mul, map_add, h₁, h₂]
     | single a r =>
       induction y using Finsupp.induction_linear with
-      | zero => exact by simp
+      | zero =>
+        change e (branchBasis s a r * 0) = e (branchBasis s a r) * e 0
+        simp
       | add y₁ y₂ h₁ h₂ =>
-        change e (branchBasis s a r * ((y₁ : BranchAlgebra s) + y₂)) =
-          e (branchBasis s a r) * e (y₁ + y₂)
+        change e (element (Finsupp.single a r) * (element y₁ + element y₂)) =
+          e (element (Finsupp.single a r)) * e (element y₁ + element y₂)
         simp only [mul_add, map_add, h₁, h₂]
       | single b t =>
         change e (branchBasis s a r * branchBasis s b t) =
