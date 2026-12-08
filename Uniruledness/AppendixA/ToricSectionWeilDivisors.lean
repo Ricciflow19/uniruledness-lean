@@ -314,8 +314,8 @@ noncomputable def toricCocycleCartierEquations (c : ToricUnitCocycle K) :
     have h : toricFunctionFieldTransition K c i j =
         toricFunctionFieldTransition K c i 0 / toricFunctionFieldTransition K c j 0 :=
       eq_div_of_mul_eq' (toricFunctionFieldTransition_cocycle K c i j 0)
-    simpa only [Units.val_div_eq_div_val] using
-      congrArg (fun a : (toricScheme K).functionFieldˣ => (a : (toricScheme K).functionField)) h
+    change (toricFunctionFieldTransition K c i j : (toricScheme K).functionField) = _
+    rw [h, Units.val_div_eq_div_val]
 
 /-- The Weil divisor class defined by a toric cocycle. -/
 noncomputable def toricCocycleWeilClass (c : ToricUnitCocycle K) :
