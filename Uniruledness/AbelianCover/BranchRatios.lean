@@ -46,14 +46,15 @@ theorem branchRatio_order (p : Fin 3 → X)
     (branchRatio_divisor D hClass i)
   change Scheme.ord (branchRatio D hClass i : X.functionField) (p j) =
     (D i.castSucc).val (p j) - (D 3).val (p j) at h
-  have he : i.castSucc = j.castSucc ↔ i = j := Fin.castSucc_injective.eq_iff
+  have he : i.castSucc = j.castSucc ↔ i = j :=
+    ⟨fun e => Fin.ext (congrArg Fin.val e), congrArg Fin.castSucc⟩
   have hne : (3 : Fin 4) ≠ j.castSucc := by
     intro e
     have hj := j.isLt
     have hm := congrArg Fin.val e
     change 3 = j.val at hm
     omega
-  rw [hD i.castSucc j, hD 3 j, if_neg hne, sub_zero, he] at h
+  simp only [hD i.castSucc j, hD 3 j, if_neg hne, sub_zero, he] at h
   exact h
 
 /-- Four linearly equivalent branch divisors with simple orders at the first three
