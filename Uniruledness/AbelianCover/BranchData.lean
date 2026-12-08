@@ -132,6 +132,7 @@ theorem characterDegree_add_carry (a b : CoverCharacter) :
   have hh := Finset.sum_congr (s₁ := Finset.univ) rfl
     (fun i _ => branchResidue_add_carry a b i)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hh
+  rw [← h a, ← h b, ← h (a + b)] at hh
   omega
 
 /-- Orders along the first three branch divisors detect nontrivial products modulo cubes. -/
