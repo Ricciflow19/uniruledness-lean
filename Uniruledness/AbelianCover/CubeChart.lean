@@ -60,7 +60,7 @@ theorem cubeChartCoordinate_pderiv (B : Finset (Fin 3)) (i j : Fin 3) :
   · subst j
     by_cases hb : i ∈ B <;> simp [cubeChartCoordinate, hb, MvPolynomial.pderiv_pow]
   · by_cases hb : j ∈ B <;>
-      simp [cubeChartCoordinate, hb, hij, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_X_of_ne hij.symm]
+      simp [cubeChartCoordinate, hb, hij, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_X_of_ne (Ne.symm hij)]
 
 /-- The Jacobian determinant is the product of the quadratic factors from the cubed coordinates. -/
 theorem cubeChartJacobian_det (B : Finset (Fin 3)) :
@@ -71,10 +71,6 @@ theorem cubeChartJacobian_det (B : Finset (Fin 3)) :
     apply Matrix.ext
     intro i j
     rw [cubeChartCoordinate_pderiv, Matrix.diagonal_apply]
-    split_ifs with he
-    · subst j
-      rfl
-    · rfl
   rw [h, Matrix.det_diagonal]
   simp only [d, Finset.prod_ite_mem, Finset.univ_inter]
 
