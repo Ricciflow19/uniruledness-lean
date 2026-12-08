@@ -100,5 +100,6 @@ theorem toricWeilFanChowEquiv_ray (a : Fin 6) :
     (toricWeilFanChowEquiv K (toricRayWeilClass K a) : FanChowRing) =
       chowClass (boundaryClass a) := by
   rw [← invariantWeilClass_boundary, toricWeilFanChowEquiv_invariant]
+  rfl
 
 end Uniruledness.AppendixA
