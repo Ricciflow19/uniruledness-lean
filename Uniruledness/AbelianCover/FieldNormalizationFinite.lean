@@ -1,0 +1,84 @@
+import Mathlib.AlgebraicGeometry.Morphisms.Finite
+import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+import Uniruledness.AbelianCover.FieldNormalization
+
+/-!
+# Finiteness of the relative normalization on a normal affine open
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory TopologicalSpace
+
+universe u
+
+variable (X : Scheme.{u}) [IsIntegral X]
+variable (L : Type u) [Field L] [Algebra X.functionField L]
+
+private theorem genericPoint_mem_nonempty (U : X.Opens) [Nonempty U] : genericPoint X ∈ U :=
+  ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
+
+private theorem extensionGenericMap_closedPoint_mem (U : X.Opens) [Nonempty U] :
+    extensionGenericMap X L (IsLocalRing.closedPoint L) ∈ U := by
+  have h := extensionGenericMap_apply X L (IsLocalRing.closedPoint L : Spec (CommRingCat.of L))
+  exact h.symm ▸ genericPoint_mem_nonempty X U
+
+private noncomputable def extensionGenericCoordinates (U : X.Opens) [Nonempty U] :
+    Γ(Spec (CommRingCat.of L), (extensionGenericMap X L) ⁻¹ᵁ U) ≅ CommRingCat.of L :=
+  (Spec (CommRingCat.of L)).presheaf.mapIso
+      (eqToIso (Scheme.preimage_eq_top_of_closedPoint_mem (extensionGenericMap X L)
+        (extensionGenericMap_closedPoint_mem X L U)).symm).op ≪≫
+    Scheme.ΓSpecIso (CommRingCat.of L)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem extensionGenericCoordinates_compat (U : X.Opens) [Nonempty U] :
+    (extensionGenericMap X L).app U ≫ (extensionGenericCoordinates X L U).hom =
+      X.germToFunctionField U ≫ CommRingCat.ofHom (algebraMap X.functionField L) := by
+  let f := extensionGenericMap X L
+  let k := CommRingCat.ofHom (algebraMap X.functionField L)
+  have hz := extensionGenericMap_closedPoint_mem X L U
+  calc
+    _ = X.presheaf.germ U (f (IsLocalRing.closedPoint L)) hz ≫ Scheme.stalkClosedPointTo f :=
+      (Scheme.germ_stalkClosedPointTo f U hz).symm
+    _ = _ := Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk k U hz
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A finite separable function-field extension has finite normalization on a nonempty
+Noetherian normal affine open. -/
+theorem fieldNormalizationMap_finite_app [FiniteDimensional X.functionField L]
+    [Algebra.IsSeparable X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    [IsIntegrallyClosed Γ(X, U)] [IsNoetherianRing Γ(X, U)] :
+    ((fieldNormalizationMap X L).app U).hom.Finite := by
+  let f := extensionGenericMap X L
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
+  let F := X.functionField
+  let φ := X.germToFunctionField U
+  let _ : Algebra A B := (f.app U).hom.toAlgebra
+  let _ : Algebra A L := ((algebraMap F L).comp φ.hom).toAlgebra
+  let _ : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
+  let _ : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
+  let _ : Module.Finite A (integralClosure A L) := IsIntegralClosure.finite A F L _
+  let e := extensionGenericCoordinates X L U
+  let E : B ≃ₐ[A] L :=
+    { e.commRingCatIsoToRingEquiv with
+      commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of L => k a)
+        (extensionGenericCoordinates_compat X L U) }
+  let c : integralClosure A B ≃ₐ[A] integralClosure A L :=
+    { toFun := fun x => ⟨E x.val, x.property.map E.toAlgHom⟩
+      invFun := fun x => ⟨E.symm x.val, x.property.map E.symm.toAlgHom⟩
+      left_inv := fun x => Subtype.ext (E.symm_apply_apply x.val)
+      right_inv := fun x => Subtype.ext (E.apply_symm_apply x.val)
+      map_mul' := fun x y => Subtype.ext (E.map_mul x.val y.val)
+      map_add' := fun x y => Subtype.ext (E.map_add x.val y.val)
+      commutes' := fun a => Subtype.ext (E.commutes a) }
+  let _ : Module.Finite A (integralClosure A B) :=
+    Module.Finite.of_surjective c.symm.toLinearMap c.symm.surjective
+  have hFinite : (algebraMap A (integralClosure A B)).Finite := RingHom.finite_algebraMap.mpr inferInstance
+  change (f.fromNormalization.app U).hom.Finite
+  rw [f.fromNormalization_app hU, CommRingCat.hom_comp]
+  exact (RingHom.Finite.of_surjective _
+    (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.symm.surjective).comp hFinite
+
+end Uniruledness.AbelianCover
