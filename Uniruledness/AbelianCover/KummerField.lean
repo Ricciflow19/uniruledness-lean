@@ -65,8 +65,8 @@ theorem finrank_kummerField (f : Fin 3 → K) {ζ : K} (hζ : IsPrimitiveRoot ζ
       exact (map_ne_zero (algebraMap K L)).mpr (hf i)
     obtain ⟨j, _, hj⟩ := hζL.eq_pow_of_pow_eq_one hCube
     rw [(div_eq_iff ht0).mp hj.symm]
-    exact E.mul_mem (E.pow_mem (E.algebraMap_mem ζ) j)
-      (IntermediateField.subset_adjoin K _ (Set.mem_range_self i))
+    have hζmem : algebraMap K L ζ ∈ E := E.algebraMap_mem ζ
+    exact mul_mem (pow_mem hζmem j) (IntermediateField.subset_adjoin K _ (Set.mem_range_self i))
   have hadjoin : Algebra.adjoin K ((branchPolynomial f).rootSet L) ≤ E.toSubalgebra :=
     Algebra.adjoin_le_iff.mpr hRoot
   have hgen : E = ⊤ := by
