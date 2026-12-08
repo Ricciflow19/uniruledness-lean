@@ -1,5 +1,6 @@
 import Mathlib.AlgebraicGeometry.Pullbacks
 import Mathlib.RingTheory.Ideal.Quotient.Operations
+import Mathlib.RingTheory.TensorProduct.Basic
 import Uniruledness.AbelianCover.CubeChart
 
 /-!
@@ -62,7 +63,10 @@ def cubeChartEquationLift {T : Type u} [CommRing T] [Algebra A T]
     have h : Ideal.span (Set.range (cubeChartRelation r B)) ≤
         RingHom.ker (MvPolynomial.aeval t).toRingHom := Ideal.span_le.mpr (by
       rintro _ ⟨i, rfl⟩
-      exact RingHom.mem_ker.mpr (by rw [aeval_cubeChartRelation, ht, sub_self]))
+      apply RingHom.mem_ker.mpr
+      change MvPolynomial.aeval t (cubeChartRelation r B i) = 0
+      rw [aeval_cubeChartRelation]
+      exact sub_eq_zero.mpr (ht i))
     exact RingHom.mem_ker.mp (h hp)
 
 @[simp]
