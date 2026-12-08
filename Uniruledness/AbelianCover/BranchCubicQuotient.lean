@@ -43,7 +43,8 @@ theorem branchQuotientRoot_cube_mul (s : Fin 4 → R) (i : Fin 3) :
   rw [hq, eval_cubicRelation] at hz
   exact hz
 
-private theorem evaluateBranchRadicals_radical {S : Type*} [CommRing S] [Algebra R S]
+/-- Evaluation sends each normalized local radical to the corresponding chosen root. -/
+theorem evaluateBranchRadicals_radical {S : Type*} [CommRing S] [Algebra R S]
     (s : Fin 4 → R) (u : Rˣ) (hu : s 3 = (u : R)) (t : Fin 3 → S)
     (ht : ∀ i, t i ^ 3 * algebraMap R S (s 3) = algebraMap R S (s i.castSucc)) (i : Fin 3) :
     evaluateBranchRadicals s t ht (branchRadical s u i) = t i := by
@@ -76,13 +77,14 @@ noncomputable def branchCubicQuotientEquiv (s : Fin 4 → R) (u : Rˣ)
       rintro _ ⟨i, rfl⟩
       apply RingHom.mem_ker.mpr
       change MvPolynomial.aeval (branchRadical s u) (branchCubicRelation s i) = 0
-      rw [eval_cubicRelation, branchRadical_cube_mul s u hu, sub_self])
+      rw [eval_cubicRelation]
+      exact sub_eq_zero.mpr (branchRadical_cube_mul s u hu i))
     exact fun p hp => RingHom.mem_ker.mp (h hp)
   let f : BranchCubicQuotient s →ₐ[R] BranchAlgebra s := Ideal.Quotient.liftₐ I e hI
   let t := branchQuotientRoot s
   let g := evaluateBranchRadicals s t (branchQuotientRoot_cube_mul s)
   have hf (i : Fin 3) : f (t i) = branchRadical s u i := by
-    change (f.comp (Ideal.Quotient.mkₐ R I)) (MvPolynomial.X i) = _
+    change ((Ideal.Quotient.liftₐ I e hI).comp (Ideal.Quotient.mkₐ R I)) (MvPolynomial.X i) = _
     rw [Ideal.Quotient.liftₐ_comp, MvPolynomial.aeval_X]
   have hTop : f.range = ⊤ := by
     apply top_unique
