@@ -231,6 +231,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.finite_support_ord
           #print axioms Uniruledness.AppendixA.principalWeilDivisor
           #print axioms Uniruledness.AppendixA.effectiveCycle_degree_nonneg
+          #print axioms Uniruledness.AppendixA.RationalCartierEquations.toWeilDivisor_eq
+          #print axioms Uniruledness.AppendixA.RationalCartierEquations.degree_nonneg
           #print axioms Uniruledness.AppendixA.restrictFrame_change
           #print axioms Uniruledness.AppendixA.restrictFrame_comp
           #print axioms Uniruledness.AppendixA.restrictionFactorization_assoc
