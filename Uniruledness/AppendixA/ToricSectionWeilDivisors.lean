@@ -72,7 +72,7 @@ private theorem sectionCoordinates_compatible_in_functionField {c : ToricUnitCoc
     _ = k (c.unit i j) * k b :=
       congrArg (fun y => k (c.unit i j) * y)
         (toricFace_apply_restrict K j s Finset.inter_subset_right (σ.onChart j)).symm
-    _ = k ((c.unit i j : ChartRing K s.val) * b) := (map_mul k _ _).symm
+    _ = k ((c.unit i j : ChartRing K s.val) * b) := (k.hom.map_mul _ _).symm
     _ = k a := congrArg (fun y : ChartRing K s.val => k y) (σ.compatible i j)
     _ = _ := toricFace_apply_restrict K i s Finset.inter_subset_left (σ.onChart i)
 
