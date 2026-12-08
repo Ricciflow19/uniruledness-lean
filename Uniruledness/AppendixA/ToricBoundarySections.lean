@@ -103,17 +103,7 @@ theorem toricBoundaryCycle_support_subset (a : Fin 6) :
   have hp : D.toCycle.IsWeilDivisor :=
     AlgebraicCycle.mem_weilDivisors.mp D.toWeilDivisor.property
   have hc : coheight x = 1 := hp.coheight_eq_one hx
-  have hs : toricRayPrime K a ⤳ x :=
-    specializes_iff_mem_closure.mpr ((toricRayPrime_closure K a).symm ▸ hb)
-  change x = toricRayPrime K a
-  by_contra hne
-  have hlt : x < toricRayPrime K a := by
-    apply lt_of_le_not_ge (Scheme.le_iff_specializes.mpr hs)
-    intro he
-    exact hne ((Scheme.le_iff_specializes.mp he).antisymm hs).eq
-  have h := Order.coheight_add_one_le hlt
-  rw [toricRayPrime_coheight, hc] at h
-  norm_num at h
+  exact eq_toricRayPrime_of_mem_boundary K a x hb hc
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem chartRayEquation_order (i : MaximalChart) (a : Fin 6) (ha : a ∈ chartFacets i) :
