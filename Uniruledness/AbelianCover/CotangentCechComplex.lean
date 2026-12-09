@@ -48,15 +48,25 @@ def modulePresheafCechDifferentialZero :
       (modulePresheafCechRes P U (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)).comp
         (LinearMap.proj i)
 
+private def modulePresheafCechOneEval (i j : MaximalChart) :
+    ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechSection P U {i, j} where
+  toFun c := c i j
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private theorem modulePresheafCechOneEval_apply (i j : MaximalChart)
+    (c : ModulePresheafCechOne P U) :
+    modulePresheafCechOneEval P U i j c = c i j := rfl
+
 def modulePresheafCechDifferentialOne :
     ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechTwo P U :=
   LinearMap.pi fun i => LinearMap.pi fun j => LinearMap.pi fun k =>
     (modulePresheafCechRes P U (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
-        ((LinearMap.proj k).comp (LinearMap.proj j)) -
+        (modulePresheafCechOneEval P U j k) -
       (modulePresheafCechRes P U (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
-        ((LinearMap.proj k).comp (LinearMap.proj i)) +
+        (modulePresheafCechOneEval P U i k) +
       (modulePresheafCechRes P U (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
-        ((LinearMap.proj j).comp (LinearMap.proj i))
+        (modulePresheafCechOneEval P U i j)
 
 set_option maxHeartbeats 2200000 in
 theorem modulePresheafCechDifferentialOne_comp_zero :
@@ -67,7 +77,7 @@ theorem modulePresheafCechDifferentialOne_comp_zero :
   simp only [modulePresheafCechDifferentialOne, modulePresheafCechDifferentialZero,
     LinearMap.pi_apply, LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.sub_apply,
     LinearMap.add_apply, LinearMap.zero_apply, Pi.sub_apply, Pi.add_apply, Pi.zero_apply,
-    map_sub, modulePresheafCechRes_comp]
+    modulePresheafCechOneEval_apply, map_sub, modulePresheafCechRes_comp]
   abel
 
 /-- The first three affine Čech cochain modules with their differentials. -/
