@@ -42,17 +42,37 @@ def branchLogCechTermRegular (U : Finset (Fin 4)) (J : Finset MaximalChart) (i :
   letI := branchLogFaceIsFractionRing K s
   exact (equationLogCotangentRegular K A (L K) (branchFaceEquations K s i (termSubset hi) U)).restrictScalars K
 
+set_option maxHeartbeats 4200000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Take all branch residues on one common affine face. -/
 def branchLogCechTermResidue (U : Finset (Fin 4)) (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) :
     BranchLogCechTerm K U J i hi →ₗ[K]
-      (∀ b : U, ToricSectionQuotientRing K (hBranchSection K b.val) J i hi) :=
-  (hBranchFaceLogResidue K (termFace J i hi) i (termSubset hi) U).restrictScalars K
+      (∀ b : U, ToricSectionQuotientRing K (hBranchSection K b.val) J i hi) := by
+  let s := termFace J i hi
+  let A := ChartRing K s.val
+  letI := branchLogFaceAlgebra K s
+  letI := branchLogFaceScalarTower K s
+  let M := hBranchFaceLogModule K s i (termSubset hi) U
+  let f := hBranchFaceLogResidue K s i (termSubset hi) U
+  exact
+    { toFun := fun x => f (show M from x)
+      map_add' := fun x y => f.map_add (show M from x) (show M from y)
+      map_smul' := fun r x => by
+        have h : (show M from r • x) = algebraMap K A r • (show M from x) := by
+          apply Subtype.ext
+          exact (IsScalarTower.algebraMap_smul A r x.val).symm
+        funext b
+        change f (show M from r • x) b = r • f (show M from x) b
+        rw [h, map_smul, Pi.smul_apply]
+        exact IsScalarTower.algebraMap_smul A r (f (show M from x) b) }
 
+set_option backward.isDefEq.respectTransparency false in
 theorem branchLogCechTermResidue_surjective (U : Finset (Fin 4))
     (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) :
     Function.Surjective (branchLogCechTermResidue K U J i hi) :=
   hBranchFaceLogResidue_surjective K (termFace J i hi) i (termSubset hi) U
 
+set_option backward.isDefEq.respectTransparency false in
 theorem branchLogCechTermResidue_exact (U : Finset (Fin 4))
     (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) :
     Function.Exact (branchLogCechTermRegular K U J i hi) (branchLogCechTermResidue K U J i hi) :=
