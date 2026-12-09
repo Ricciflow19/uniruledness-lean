@@ -1,5 +1,4 @@
-import Mathlib.Algebra.Homology.ShortComplex.Ab
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Uniruledness.AbelianCover.ModuleCechLifting
 
 /-!
@@ -20,15 +19,15 @@ given kernel, without imposing any acyclicity on that open. -/
 theorem moduleShortExact_sections_kernel {S : ShortComplex X.Modules} (hS : S.ShortExact)
     (U : X.Opens) : Function.Injective (S.f.app U) ∧
       ∀ x : Γ(S.X₂, U), S.g.app U x = 0 → ∃ y : Γ(S.X₁, U), S.f.app U y = x := by
-  let F : X.Modules ⥤ AddCommGrpCat :=
-    Scheme.Modules.toPresheaf X ⋙ (evaluation _ _).obj (op U)
+  let F : X.Modules ⥤ ModuleCat (X.ringCatSheaf.obj.obj (op U)) :=
+    SheafOfModules.evaluation X.ringCatSheaf (op U)
   letI : PreservesFiniteLimits F :=
-    comp_preservesFiniteLimits (Scheme.Modules.toPresheaf X) ((evaluation _ _).obj (op U))
+    inferInstanceAs (PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op U)))
   letI : Mono S.f := hS.mono_f
   letI : Mono (F.map S.f) := inferInstance
   have hExact : (S.map F).Exact := hS.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance
-  exact ⟨(AddCommGrpCat.mono_iff_injective (F.map S.f)).mp inferInstance,
-    (S.map F).ab_exact_iff.mp hExact⟩
+  exact ⟨(ModuleCat.mono_iff_injective (F.map S.f)).mp inferInstance,
+    (S.map F).moduleCat_exact_iff.mp hExact⟩
 
 /-- Degree-one Čech exactness of the kernel turns local section lifts of a
 short exact sequence into global lifts. -/
