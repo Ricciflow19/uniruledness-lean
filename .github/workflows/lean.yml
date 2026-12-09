@@ -781,4 +781,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentDerivation_eq_of_top
           #print axioms Uniruledness.AbelianCover.affineGroundSectionsMap_algebraMap
           #print axioms Uniruledness.AbelianCover.affinePrincipalDerivation_algebraMap
+          #print axioms Uniruledness.AbelianCover.affinePrincipalDerivation_naturality
           LEAN
