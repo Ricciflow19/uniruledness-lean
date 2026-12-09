@@ -18,6 +18,7 @@ local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
+set_option maxHeartbeats 2000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Each original toric chart has the normal ring of the explicit character
 algebra, in the same frame used for its Cartier transition functions. -/
@@ -30,6 +31,7 @@ theorem hBranchChartSections_characterNormal (i : MaximalChart)
     hBranchPolynomialChart_characterNormal K i hζ
   exact IsIntegrallyClosed.of_equiv e.symm
 
+set_option maxHeartbeats 2500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual normalization restriction over each maximal chart is the
 spectrum of its rank-27 character algebra. -/

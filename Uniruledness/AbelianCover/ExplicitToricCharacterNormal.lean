@@ -17,6 +17,7 @@ local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
+set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Over every maximal toric chart, the explicit free character algebra is normal. -/
 theorem hBranchPolynomialChart_characterNormal (i : MaximalChart)
