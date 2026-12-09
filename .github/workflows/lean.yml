@@ -389,4 +389,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchScrollReverse_minors
           #print axioms Uniruledness.AbelianCover.branchScrollReverse_ordinaryTriple
           #print axioms Uniruledness.AbelianCover.branchScrollReverse_no_fourfold
+          #print axioms Uniruledness.AbelianCover.branchFiberDet_eq_zero_of_commonZero
+          #print axioms Uniruledness.AbelianCover.branchScrollForward_no_commonZero
+          #print axioms Uniruledness.AbelianCover.branchScrollReverse_no_commonZero
+          #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_first
+          #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_second
+          #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_third
           LEAN
