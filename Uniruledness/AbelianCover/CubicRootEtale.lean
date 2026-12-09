@@ -90,7 +90,7 @@ theorem cubicRootAlgebra_etale [Fintype ι] (b : ι → R) (hb : ∀ i, IsUnit (
     by_cases h : i = j
     · subst j
       simp [cubicRootRelation, d]
-    · simp [cubicRootRelation, Matrix.diagonal_apply, h, MvPolynomial.pderiv_pow,
+    · simp [cubicRootRelation, h, MvPolynomial.pderiv_pow,
         MvPolynomial.pderiv_X_of_ne (Ne.symm h)]
   have hJ : IsUnit P.jacobian := by
     rw [P.jacobian_eq_jacobiMatrix_det, hm, Matrix.det_diagonal]
@@ -106,7 +106,10 @@ theorem cubicRootAlgebra_etale [Fintype ι] (b : ι → R) (hb : ∀ i, IsUnit (
       exact (hb i).map (algebraMap R S)
     change IsUnit (q (3 * MvPolynomial.X i ^ 2))
     rw [map_mul, map_pow]
-    exact (by simpa using h3.map (algebraMap R S) : IsUnit (q 3)).mul (hr.pow 2)
+    have hThree : q (3 : MvPolynomial ι R) = algebraMap R S (3 : R) :=
+      (map_natCast q 3).trans (map_natCast (algebraMap R S) 3).symm
+    rw [hThree]
+    exact (h3.map (algebraMap R S)).mul (hr.pow 2)
   let Q : Algebra.SubmersivePresentation R S ι ι := ⟨P, hJ⟩
   let _ := Q.isStandardSmoothOfRelativeDimension (n := 0) (Nat.sub_self _)
   infer_instance
