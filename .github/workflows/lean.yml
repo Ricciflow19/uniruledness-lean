@@ -410,4 +410,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchNormalization_smooth_on_specChart
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_smooth_neighbourhood
           #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smooth
+          #print axioms Uniruledness.AbelianCover.hBranchComplexCubeRoot_primitive
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_degree27
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_geometry
           LEAN
