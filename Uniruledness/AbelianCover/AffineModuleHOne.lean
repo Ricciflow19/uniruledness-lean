@@ -33,7 +33,7 @@ theorem affineModuleHOne_of_extensions_quasicoherent (A : CommRingCat.{u}) (M : 
   have hs : s ≫ g = 𝟙 (structureModule (Spec A)) := by
     apply (globalSectionHomEquiv (structureModule (Spec A))).symm.injective
     let one : Γ(Spec A, ⊤) := 1
-    change g.app ⊤ (s.app ⊤ one) = (𝟙 (structureModule (Spec A))).app ⊤ one
+    change g.app ⊤ (s.app ⊤ one) = (1 : Γ(Spec A, ⊤))
     have hsOne : s.app ⊤ one = x := (globalSectionHomEquiv N).left_inv x
     rw [hsOne]
     exact hx
