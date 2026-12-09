@@ -30,8 +30,12 @@ noncomputable def splitBranchAlgebraEquiv (s : Fin 4 → R) (u : Rˣ) (hu : s 3 
   have hInverse (i : Fin 3) (p q : ZMod 3) (hne : p ≠ q) :
       inverseDiff i p q * (root i p - root i q) = 1 := by
     dsimp only [inverseDiff]
-    rw [dif_neg hne, ← (hUnit i p q hne).unit_spec,
-      ← Units.val_mul, inv_mul_cancel, Units.val_one]
+    rw [dif_neg hne]
+    let v : Rˣ := (hUnit i p q hne).unit
+    change (↑(v⁻¹) : R) * (root i p - root i q) = 1
+    calc
+      _ = (↑(v⁻¹) : R) * ↑v := congrArg (fun x : R => (↑(v⁻¹) : R) * x) (hUnit i p q hne).unit_spec.symm
+      _ = 1 := by rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   let factor (a : CoverCharacter) (i : Fin 3) (j : ZMod 3) : BranchAlgebra s :=
     algebraMap R (BranchAlgebra s) (inverseDiff i (a i) j) *
       (branchRadical s u i - algebraMap R (BranchAlgebra s) (root i j))
