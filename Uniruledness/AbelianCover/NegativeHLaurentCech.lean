@@ -52,10 +52,17 @@ private theorem coeff_sumLaurentWeights (K : Type*) [Field K]
   rw [sumLaurentWeights, AddMonoidAlgebra.coeff_sum]
   simp [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm]
 
-/-- Every regular Laurent-polynomial edge cocycle for `-kH` has a
-regular primitive on the maximal charts of the toric cover. -/
-theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
-    (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → TorusRing K)
+/-- A finite Laurent expansion of a regular Čech edge cocycle admits
+a regular primitive as soon as each weight has a relative primitive. -/
+theorem toricLaurentCechOne_exact_of_weightPrimitives (K : Type*) [Field K]
+    (k : ℤ)
+    (hWeight : ∀ (m : Ray) (c : MaximalChart → MaximalChart → K),
+      (∀ x y z, c x z = c x y + c y z) →
+      (∀ x y, {x, y} ∈ excludedCechFaces (negativeHBadRays k m) → c x y = 0) →
+      ∃ a : MaximalChart → K,
+        (∀ x, {x} ∈ excludedCechFaces (negativeHBadRays k m) → a x = 0) ∧
+        ∀ x y, c x y = a y - a x)
+    (b : MaximalChart → MaximalChart → TorusRing K)
     (hb : ∀ x y z, b x z = b x y + b y z)
     (hReg : ∀ x y, b x y ∈ Set.range
       (sectionOnTorus K (liftCoordinates ⟨0, 0, -k⟩) x (cechCommonRays {x, y}))) :
@@ -67,7 +74,7 @@ theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
   have hScalar (w : Character) : ∃ a : MaximalChart → K,
       (∀ x, {x} ∈ excludedCechFaces (negativeHBadRays k (weightAsRay w)) → a x = 0) ∧
       ∀ x y, (b x y).coeff w = a y - a x := by
-    refine negativeHRelativeCechOne_exact k hk (weightAsRay w) (fun x y => (b x y).coeff w) ?_ ?_
+    refine hWeight (weightAsRay w) (fun x y => (b x y).coeff w) ?_ ?_
     · intro x y z
       exact congrArg (fun f : TorusRing K => f.coeff w) (hb x y z)
     · intro x y hEx
@@ -96,6 +103,20 @@ theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
     · simp only [hw, ↓reduceIte, sub_self]
       by_contra hCoeff
       exact hw (Finset.mem_biUnion.mpr ⟨(x, y), Finset.mem_univ _, Finsupp.mem_support_iff.mpr hCoeff⟩)
+
+/-- Every regular Laurent-polynomial edge cocycle for `-kH` has a
+regular primitive on the maximal charts of the toric cover. -/
+theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
+    (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → TorusRing K)
+    (hb : ∀ x y z, b x z = b x y + b y z)
+    (hReg : ∀ x y, b x y ∈ Set.range
+      (sectionOnTorus K (liftCoordinates ⟨0, 0, -k⟩) x (cechCommonRays {x, y}))) :
+    ∃ a : MaximalChart → TorusRing K,
+      (∀ x, a x ∈ Set.range
+        (sectionOnTorus K (liftCoordinates ⟨0, 0, -k⟩) x (cechCommonRays {x}))) ∧
+      (∀ x y, b x y = a y - a x) :=
+  toricLaurentCechOne_exact_of_weightPrimitives K k
+    (fun m c hc hZero => negativeHRelativeCechOne_exact k hk m c hc hZero) b hb hReg
 
 /-- Every regular Laurent-polynomial degree-two cocycle for `-kH`
 has a primitive regular on the pairwise intersections. -/
