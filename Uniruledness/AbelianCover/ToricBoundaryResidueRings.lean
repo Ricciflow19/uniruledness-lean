@@ -152,7 +152,8 @@ noncomputable def boundaryFaceRingQuotientEquiv {i : MaximalChart} {s : Finset (
 theorem boundaryFaceRingQuotientEquiv_mk {i : MaximalChart} {s : Finset (Fin 6)}
     (hs : s ⊆ chartFacets i) {a : Fin 6} (ha : a ∈ s) (x : ChartRing R s) :
     boundaryFaceRingQuotientEquiv R hs ha (Ideal.Quotient.mk _ x) = boundaryResidueMap R ha x := by
-  simp [boundaryFaceRingQuotientEquiv, Ideal.quotientKerAlgEquivOfSurjective_mk]
+  rw [boundaryFaceRingQuotientEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
+    Ideal.quotientKerAlgEquivOfSurjective_mk]
 
 private def restrictBoundaryFaceCharacter {s t : Finset (Fin 6)} (h : t ⊆ s) (a : Fin 6) :
     boundaryFaceMonoid s a →+ boundaryFaceMonoid t a where
@@ -164,9 +165,9 @@ noncomputable def restrictBoundaryFaceRing {s t : Finset (Fin 6)} (h : t ⊆ s) 
     BoundaryFaceRing R s a →ₐ[R] BoundaryFaceRing R t a :=
   AddMonoidAlgebra.mapDomainAlgHom R R (restrictBoundaryFaceCharacter h a)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The quotient-ring coordinates commute with restriction to a common
 face that contains the ray. -/
-set_option backward.isDefEq.respectTransparency false in
 theorem boundaryResidueMap_restrict {s t : Finset (Fin 6)} (h : t ⊆ s) {a : Fin 6} (ha : a ∈ t)
     (x : ChartRing R s) :
     boundaryResidueMap R ha (restrictChartRing R h x) =
