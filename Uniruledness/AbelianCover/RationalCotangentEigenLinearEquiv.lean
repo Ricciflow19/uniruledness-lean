@@ -68,7 +68,7 @@ def rationalCotangentEigenEquiv {ι : Type*} [Fintype ι]
     q.codRestrict Q fun x => (rationalCotangentEigen_iff_mul_base b w hy hY _).mpr ⟨x, rfl⟩
   refine LinearEquiv.ofBijective q' ⟨?_, ?_⟩
   · intro x z h
-    apply rationalCotangentPullback_injective b
+    apply rationalCotangentPullback_injective (L := L) b
     apply smul_right_injective Ω[L⁄K] hy
     exact congrArg Subtype.val h
   · intro z
