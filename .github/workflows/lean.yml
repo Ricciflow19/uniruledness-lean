@@ -606,4 +606,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
+          #print axioms Uniruledness.AbelianCover.fractionLogCoordinates_diagonal
+          #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_apply
+          #print axioms Uniruledness.AbelianCover.fractionalLogCotangentFrame_injective
+          #print axioms Uniruledness.AbelianCover.fractionalLogCotangentFrame_regular
           LEAN
