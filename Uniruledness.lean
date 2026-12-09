@@ -328,3 +328,4 @@ import Uniruledness.AbelianCover.EquationLogCotangentGenerators
 import Uniruledness.AbelianCover.BranchMixedChartRootCoordinates
 import Uniruledness.AbelianCover.CubicOperatorEigenspaces
 import Uniruledness.AbelianCover.CubicTripleEigenspaces
+import Uniruledness.AbelianCover.CubicDeckEigenspaces
