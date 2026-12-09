@@ -15,11 +15,15 @@ noncomputable section
 
 variable (A : CommRingCat.{u})
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A quasi-coherent sheaf on an affine scheme has a presentation on
 the entire spectrum, obtained from its global section module. -/
-def affineQuasicoherentPresentation (M : (Spec A).Modules) [M.IsQuasicoherent] : M.Presentation :=
-  SheafOfModules.Presentation.ofIsIso M.fromTildeΓ
-    (presentationTilde ((moduleSpecΓFunctor (R := A)).obj M) Set.univ (by simp) _ (Submodule.span_eq _))
+def affineQuasicoherentPresentation (M : (Spec A).Modules) [M.IsQuasicoherent] : M.Presentation := by
+  let F := tilde.functor A
+  let P := (moduleSpecΓFunctor (R := A)).obj M
+  let e : F.obj P ≅ M := asIso M.fromTildeΓ
+  exact SheafOfModules.Presentation.ofIsIso e.hom
+    (presentationTilde P Set.univ (by simp) _ (Submodule.span_eq _))
 
 set_option maxHeartbeats 2900000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -31,7 +35,7 @@ def affineQuasicoherentBiprodPresentation (M N : (Spec A).Modules) [M.IsQuasicoh
   let P := (moduleSpecΓFunctor (R := A)).obj M
   let Q := (moduleSpecΓFunctor (R := A)).obj N
   let E : F.obj (P ⊞ Q) ≅ M ⊞ N :=
-    F.mapIso (biprod.isoCoprod P Q) ≪≫ PreservesColimitPair.iso F P Q ≪≫
+    F.mapIso (biprod.isoCoprod P Q) ≪≫ (PreservesColimitPair.iso F P Q).symm ≪≫
       (biprod.isoCoprod (F.obj P) (F.obj Q)).symm ≪≫ biprod.mapIso (asIso M.fromTildeΓ) (asIso N.fromTildeΓ)
   exact SheafOfModules.Presentation.ofIsIso E.hom
     (presentationTilde (P ⊞ Q) Set.univ (by simp) _ (Submodule.span_eq _))
