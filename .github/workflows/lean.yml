@@ -382,4 +382,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.exists_basis_completion
+          #print axioms Uniruledness.AbelianCover.activeDifferentials_linearIndependent
+          #print axioms Uniruledness.AbelianCover.activeDifferentials_vecMul
           LEAN
