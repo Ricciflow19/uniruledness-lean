@@ -46,6 +46,7 @@ zero residue on each boundary component of the chart. -/
 theorem maximalChartCotangentResidue_exact (i : MaximalChart) :
     Function.Exact (maximalChartLogCotangent R i) (maximalChartCotangentResidue R i) := by
   intro v
+  change maximalChartCotangentResidue R i v = 0 ↔ ∃ η, maximalChartLogCotangent R i η = v
   rw [maximalChartLogCotangent_exists_iff]
   have h (j : Fin 3) :
       maximalChartCotangentResidue R i v j = 0 ↔ chartCoordinateMonomial R i j ∣ v j := by
