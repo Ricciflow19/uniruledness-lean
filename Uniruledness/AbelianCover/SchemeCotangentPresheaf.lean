@@ -49,11 +49,10 @@ noncomputable def schemeSectionsOver (f : X ⟶ Spec (CommRingCat.of K)) :
       map := fun i => Under.homMk (X.presheaf.map i) (schemeSectionsGroundHom_naturality K f i)
       map_id := fun U => by ext; simp
       map_comp := fun i j => by ext; simp }) ⋙
-    (CommAlgCat.commAlgCatEquivUnder (CommRingCat.of K)).inverse
+    (commAlgCatEquivUnder (CommRingCat.of K)).inverse
 
 /-- The presheaf whose value on an open is the module of Kähler
-differentials of its section ring over the base. Its Čech complex is the
-affine cotangent complex used in the covering calculation. -/
+differentials of its section ring over the base. -/
 noncomputable def schemeCotangentPresheaf (f : X ⟶ Spec (CommRingCat.of K)) :
     X.Opensᵒᵖ ⥤ ModuleCat.{u} K :=
   schemeSectionsOver K f ⋙ cotangentModuleFunctor K
