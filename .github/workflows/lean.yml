@@ -601,4 +601,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentFrameCechHOne_finrank
           #print axioms Uniruledness.AbelianCover.toricCharacterCotangentCechHOne_finrank
           #print axioms Uniruledness.AbelianCover.toricCharacterCotangentCechHOne_total_finrank
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOne_total_finrank
           LEAN
