@@ -1,6 +1,6 @@
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
-import Mathlib.RingTheory.Finiteness.Pi
+import Mathlib.RingTheory.Finiteness.Basic
 import Mathlib.LinearAlgebra.StdBasis
 
 /-!
