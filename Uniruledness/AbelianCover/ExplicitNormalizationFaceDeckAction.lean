@@ -106,12 +106,14 @@ theorem normalizationFaceSectionDeck_basis (i : MaximalChart) (s : FanFace)
         algebraMap F L (ζ ^ n) * χ (branchAlgebraMap α b (branchBasis b a r)) := by
     rw [branchAlgebraMap_basis, branchAlgebraMap_basis, map_mul, hConst]
     have hMul : branchBasis (α ∘ b) a (ζ ^ n * α r) =
-        ζ ^ n • branchBasis (α ∘ b) a (α r) := by
-      apply (branchAlgebraCoordinates (α ∘ b)).injective
+        ζ ^ n • branchBasis (hBranchFunctionFieldValue K i) a (α r) := by
+      apply (branchAlgebraCoordinates (hBranchFunctionFieldValue K i)).injective
       rw [map_smul]
       change Finsupp.single a (ζ ^ n * α r) = ζ ^ n • (Finsupp.single a (α r) : CoverCharacter →₀ F)
       rw [Finsupp.smul_single, smul_eq_mul]
     rw [hMul]
+    change χ.toLinearEquiv (ζ ^ n • branchBasis (hBranchFunctionFieldValue K i) a (α r)) =
+      algebraMap F L (ζ ^ n) * χ.toLinearEquiv (branchBasis (hBranchFunctionFieldValue K i) a (α r))
     exact (χ.toLinearEquiv.map_smul (ζ ^ n) (branchBasis (hBranchFunctionFieldValue K i) a (α r))).trans
       (Algebra.smul_def _ _)
   change E y = branchBasis b a (c * r)
