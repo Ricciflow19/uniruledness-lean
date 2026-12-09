@@ -36,11 +36,15 @@ theorem branchCharacterRelabel_deckPairing (π : Equiv.Perm (Fin 4)) (a g : Cove
       simp only [hRelabel, branchDeckRelabel, w]
     _ = (∑ i : Fin 3, r (π i.castSucc) * w (π i.castSucc)) + r (π 3) * w (π 3) := by
       simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hLast, neg_mul, sub_neg_eq_add]
-    _ = ∑ b : Fin 4, r (π b) * w (π b) := by
-      rw [Fin.sum_univ_castSucc, show Fin.last 3 = (3 : Fin 4) by decide]
+    _ = ∑ b : Fin 4, r (π b) * w (π b) :=
+      (Fin.sum_univ_castSucc (fun b : Fin 4 => r (π b) * w (π b))).symm
     _ = ∑ b : Fin 4, r b * w b := Fintype.sum_equiv π _ _ (fun _ => rfl)
     _ = _ := by
       rw [Fin.sum_univ_castSucc]
+      have hZero : w (3 : Fin 4) = 0 := by
+        change Fin.lastCases (0 : ZMod 3) g (Fin.last 3) = 0
+        simp
+      rw [show Fin.last 3 = (3 : Fin 4) by decide, hZero, mul_zero, add_zero]
       simp [r, w, deckBranchWeight, branchValue_castSucc]
 
 end Uniruledness.AbelianCover
