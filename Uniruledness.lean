@@ -298,3 +298,5 @@ import Uniruledness.AbelianCover.ToricLogarithmicFrameChange
 import Uniruledness.AbelianCover.ToricStandardLogResidueExactness
 import Uniruledness.AbelianCover.FractionalLogCotangentFrame
 import Uniruledness.AbelianCover.FractionalLogResidueSequence
+import Uniruledness.AbelianCover.LogCotangentEquationUnits
+import Uniruledness.AbelianCover.EquationLogCotangentFrameComparison
