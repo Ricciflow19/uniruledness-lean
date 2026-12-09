@@ -8,11 +8,6 @@ import Mathlib.RingTheory.Localization.LocalizationLocalization
 
 namespace Uniruledness.AbelianCover
 
-private theorem powers_le_nonZeroDivisors {R : Type*} [CommRing R] [IsDomain R]
-    {f : R} (hf : f ≠ 0) : Submonoid.powers f ≤ nonZeroDivisors R := by
-  rintro _ ⟨n, rfl⟩
-  exact mem_nonZeroDivisors_iff_ne_zero.mpr (pow_ne_zero n hf)
-
 /-- If each maximal ideal lies in a normal principal open, the affine
 domain itself is integrally closed. -/
 theorem affine_isIntegrallyClosed_of_away (A : Type*) [CommRing A] [IsDomain A]
@@ -51,8 +46,8 @@ theorem affine_isIntegrallyClosed_of_away (A : Type*) [CommRing A] [IsDomain A]
       DFunLike.congr_fun hg a
     letI : IsScalarTower A B F := IsScalarTower.of_algebraMap_eq fun a =>
       (hg_apply a).symm
-    letI : IsFractionRing B F := IsLocalization.isFractionRing_of_isLocalization
-      B F (powers_le_nonZeroDivisors hf₀)
+    letI : IsFractionRing B F := IsFractionRing.isFractionRing_of_isLocalization
+      (Submonoid.powers f) B F (powers_le_nonZeroDivisors_of_noZeroDivisors hf₀)
     obtain ⟨b, hb⟩ := (isIntegrallyClosed_iff F).mp hNormal (hz.tower_top (A := B))
     let e := IsLocalization.Away.sec f b
     have he : b * algebraMap A B (f ^ e.2) = algebraMap A B e.1 :=
@@ -66,8 +61,7 @@ theorem affine_isIntegrallyClosed_of_away (A : Type*) [CommRing A] [IsDomain A]
     have hd : f ^ e.2 ∈ I := ⟨e.1, he'.symm⟩
     letI : M.IsMaximal := hM
     exact hf (Ideal.IsPrime.mem_of_pow_mem inferInstance _ (hle hd))
-  have hOne : 1 ∈ I := by
-    simpa only [hI] using (Ideal.mem_top : (1 : A) ∈ (⊤ : Ideal A))
+  have hOne : 1 ∈ I := by simp [hI]
   obtain ⟨a, ha⟩ := hOne
   exact ⟨a, by simpa using ha⟩
 
