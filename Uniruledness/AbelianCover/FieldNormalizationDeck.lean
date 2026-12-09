@@ -54,11 +54,15 @@ theorem extensionToNormalization_deckHom (σ : L ≃ₐ[X.functionField] L) :
 theorem fieldNormalizationDeckHom_one :
     fieldNormalizationDeckHom X L 1 = 𝟙 (fieldNormalization X L) := by
   apply Scheme.Hom.normalization.hom_ext (f := extensionGenericMap X L) _ _ (fieldNormalizationMap X L)
-  · change extensionToNormalization X L ≫ fieldNormalizationDeckHom X L 1 = _
-    rw [extensionToNormalization_deckHom]
-    simp [extensionDeck]
+  · have h : extensionDeck X L 1 = 𝟙 (Spec (CommRingCat.of L)) := by
+      unfold extensionDeck
+      rw [show CommRingCat.ofHom (1 : L ≃ₐ[X.functionField] L).toRingHom =
+        𝟙 (CommRingCat.of L) from CommRingCat.hom_ext (RingHom.ext fun _ => rfl), Spec.map_id]
+    change extensionToNormalization X L ≫ fieldNormalizationDeckHom X L 1 =
+      extensionToNormalization X L ≫ 𝟙 (fieldNormalization X L)
+    rw [extensionToNormalization_deckHom, h, Category.id_comp, Category.comp_id]
   · exact fieldNormalizationDeckHom_comp X L 1
-  · simp
+  · exact Category.id_comp (fieldNormalizationMap X L)
 
 theorem fieldNormalizationDeckHom_mul (σ τ : L ≃ₐ[X.functionField] L) :
     fieldNormalizationDeckHom X L (σ * τ) =
@@ -69,7 +73,9 @@ theorem fieldNormalizationDeckHom_mul (σ τ : L ≃ₐ[X.functionField] L) :
     rw [extensionToNormalization_deckHom, extensionDeck_mul, Category.assoc,
       extensionToNormalization_deckHom_assoc, extensionToNormalization_deckHom]
   · exact fieldNormalizationDeckHom_comp X L (σ * τ)
-  · simp [Category.assoc]
+  · change (fieldNormalizationDeckHom X L σ ≫ fieldNormalizationDeckHom X L τ) ≫
+      fieldNormalizationMap X L = fieldNormalizationMap X L
+    rw [Category.assoc, fieldNormalizationDeckHom_comp X L τ, fieldNormalizationDeckHom_comp X L σ]
 
 /-- The lift of a field automorphism is an automorphism of the normalized cover. -/
 def fieldNormalizationDeckIso (σ : L ≃ₐ[X.functionField] L) :
