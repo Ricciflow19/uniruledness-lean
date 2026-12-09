@@ -9,13 +9,13 @@ namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory Limits
 
-universe u v
+universe u
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A morphism from a one-point scheme to a coproduct of copies of X
 lands in a unique copy, and its projection to X determines its map there. -/
 theorem existsUnique_splitCoverPointLabel {W X : Scheme.{u}} [Unique W]
-    (I : Type v) [Small.{u} I] (t : W ⟶ ∐ fun _ : I => X) :
+    (I : Type u) (t : W ⟶ ∐ fun _ : I => X) :
     ∃! i : I, t =
       (t ≫ Sigma.desc (fun _ : I => 𝟙 X)) ≫ Sigma.ι (fun _ : I => X) i := by
   let F : I → Scheme.{u} := fun _ => X
@@ -35,12 +35,15 @@ theorem existsUnique_splitCoverPointLabel {W X : Scheme.{u}} [Unique W]
     rw [hProj, hLift]
   refine ⟨i, hLabel, ?_⟩
   intro j hj
-  let z := (t ≫ Sigma.desc (fun _ : I => 𝟙 X)) w
-  have hz : Sigma.ι F j z = Sigma.ι F i z := by
-    simpa only [Scheme.Hom.comp_apply] using
-      congrArg (fun f : W ⟶ ∐ F => f w) (hj.symm.trans hLabel)
-  have hSigma : (⟨j, z⟩ : Σ i, F i) = ⟨i, z⟩ :=
-    (sigmaMk F).injective (by simpa only [sigmaMk_mk] using hz)
+  let π := Sigma.desc (fun _ : I => 𝟙 X)
+  let z := (t ≫ π) w
+  change t = (t ≫ π) ≫ Sigma.ι F j at hj
+  have hz : Sigma.ι F j z = Sigma.ι F i z :=
+    congrArg (fun f : W ⟶ ∐ F => f w) (hj.symm.trans hLabel)
+  have hSigma : (⟨j, z⟩ : Σ i, F i) = ⟨i, z⟩ := by
+    apply (sigmaMk F).injective
+    rw [sigmaMk_mk, sigmaMk_mk]
+    exact hz
   exact congrArg Sigma.fst hSigma
 
 end Uniruledness.AbelianCover

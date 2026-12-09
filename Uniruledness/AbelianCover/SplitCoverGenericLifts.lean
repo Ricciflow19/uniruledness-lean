@@ -8,9 +8,9 @@ namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory Limits
 
-universe u v
+universe u
 
-variable {U X Y W : Scheme.{u}} {I : Type v} [Small.{u} I]
+variable {U X Y W : Scheme.{u}} {I : Type u}
 variable {j : U ⟶ X} {p : Y ⟶ X}
 
 /-- The inclusion of a labelled local sheet, viewed over the ambient base. -/
@@ -54,7 +54,7 @@ theorem splitCoverGenericLifts_bijective [Unique W]
         exact congrArg Subtype.val hik
     have h' : dU ≫ Sigma.ι F i = dU ≫ Sigma.ι F k := by
       simpa only [f, Category.assoc, Iso.inv_hom_id, Category.comp_id] using
-        congrArg (fun l => l ≫ e.hom) h
+        congrArg (fun l : W ⟶ pullback j p => l ≫ e.hom) h
     let w : W := default
     have h'' : (⟨i, dU w⟩ : Σ i, F i) = ⟨k, dU w⟩ :=
       (sigmaMk F).injective (by
@@ -70,7 +70,8 @@ theorem splitCoverGenericLifts_bijective [Unique W]
       rw [← Category.assoc, he]
       simp [π]
     have hProj : (l ≫ e.hom) ≫ π = dU := by
-      rw [← hπ, Iso.hom_inv_id_assoc, pullback.lift_fst]
+      rw [← hπ, Category.assoc, Iso.hom_inv_id_assoc]
+      exact pullback.lift_fst ..
     obtain ⟨i, hi, _⟩ := existsUnique_splitCoverPointLabel I (l ≫ e.hom)
     change l ≫ e.hom = ((l ≫ e.hom) ≫ π) ≫ Sigma.ι F i at hi
     rw [hProj] at hi
