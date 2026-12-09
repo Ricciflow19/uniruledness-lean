@@ -42,8 +42,8 @@ theorem branchCharacterRelabel_deckPairing (π : Equiv.Perm (Fin 4)) (a g : Cove
     _ = _ := by
       rw [Fin.sum_univ_castSucc]
       have hZero : w (3 : Fin 4) = 0 := by
-        change Fin.lastCases (0 : ZMod 3) g (Fin.last 3) = 0
-        simp
+        have he : deckBranchWeight g (Fin.last 3) = (0 : ZMod 3) := by simp [deckBranchWeight]
+        simpa only [show Fin.last 3 = (3 : Fin 4) by decide] using he
       rw [show Fin.last 3 = (3 : Fin 4) by decide, hZero, mul_zero, add_zero]
       simp [r, w, deckBranchWeight, branchValue_castSucc]
 
