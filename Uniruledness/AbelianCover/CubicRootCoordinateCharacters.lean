@@ -44,8 +44,8 @@ theorem cubicRootCoordinateScale_basis (i : Fin 3) (c : CoverCharacter) :
     rw [← map_prod, hWeight]
   rw [cubicRootMonomialBasis_apply, map_prod]
   simp only [map_pow, hRoot, mul_pow]
-  rw [Finset.prod_mul_distrib, hMapped, Algebra.smul_def]
-  simp only [map_pow]
+  rw [Finset.prod_mul_distrib, hMapped, map_pow (algebraMap K A)] <;>
+    exact (Algebra.smul_def ((algebraMap K A) ξ ^ (c i).val) _).symm
 
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
