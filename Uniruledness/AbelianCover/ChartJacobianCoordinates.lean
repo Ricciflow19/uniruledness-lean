@@ -20,7 +20,8 @@ def chartJacobian (b : Module.Basis (Fin 3) A Ω[A⁄k]) (r : Fin 3 → A) :
     Matrix (Fin 3) (Fin 3) A :=
   fun j i => b.repr (D k A (r i)) j
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1500000 in
+set_option maxRecDepth 4000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On a principal open where the determinant of the three differentials is
 invertible, the functions are étale coordinates. -/
@@ -35,17 +36,15 @@ theorem chartJacobianOpen_etale (b₀ : Module.Basis (Fin 3) A Ω[A⁄k]) (r : F
   let B := (b₀.baseChange S).map E
   let F (i : Fin 3) := D k S (algebraMap A S (r i))
   let ℓ : Ω[S⁄k] →ₗ[S] Ω[S⁄k] := B.constr S F
+  have hℓ (i : Fin 3) : ℓ (B i) = F i := Module.Basis.constr_basis _ _ _ _
   have hMatrix : LinearMap.toMatrix B B ℓ = (algebraMap A S).mapMatrix (chartJacobian k A b₀ r) := by
     apply Matrix.ext
     intro j i
-    rw [LinearMap.toMatrix_apply]
-    change B.repr ((B.constr S F) (B i)) j = _
-    rw [Module.Basis.constr_basis]
-    change (b₀.baseChange S).repr (E.symm (D k S (algebraMap A S (r i)))) j =
-      algebraMap A S (b₀.repr (D k A (r i)) j)
-    rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
-      Module.Basis.baseChange_repr_tmul,
-      Algebra.smul_def, mul_one]
+    rw [LinearMap.toMatrix_apply, hℓ]
+    simp only [B, F, E, Module.Basis.map_repr, LinearEquiv.trans_apply,
+      KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
+      Module.Basis.baseChange_repr_tmul, Algebra.smul_def, mul_one]
+    rfl
   let _ : Module.Free S Ω[S⁄k] := Module.Free.of_basis B
   let _ : Module.Finite S Ω[S⁄k] := Module.Finite.of_basis B
   have hDet : IsUnit ℓ.det := by
@@ -55,8 +54,7 @@ theorem chartJacobianOpen_etale (b₀ : Module.Basis (Fin 3) A Ω[A⁄k]) (r : F
   let e := LinearEquiv.ofBijective ℓ ((Module.End.isUnit_iff ℓ).mp hUnit)
   let b := B.map e
   have hb (i : Fin 3) : b i = D k S ((algebraMap A S ∘ r) i) := by
-    change (B.constr S F) (B i) = F i
-    rw [Module.Basis.constr_basis]
+    exact hℓ i
   exact cubeChartCoordinateMap_etale_of_basis k S (algebraMap A S ∘ r) b hb
 
 end
