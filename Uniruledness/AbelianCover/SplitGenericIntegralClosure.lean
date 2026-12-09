@@ -52,6 +52,7 @@ the corresponding product of its fraction field. -/
 noncomputable def splitGenericIntegralClosureEquiv [IsIntegrallyClosed A] :
     integralClosure A (ι → F) ≃ₐ[A] (ι → A) := by
   letI : Algebra (ι → A) (ι → F) := (splitGenericInclusion A F ι).toAlgebra
+  letI : SMul (ι → A) (ι → F) := (splitGenericInclusion A F ι).toAlgebra.toSMul
   letI : IsScalarTower A (ι → A) (ι → F) :=
     IsScalarTower.of_algebraMap_eq' (splitGenericInclusion_comp A F ι).symm
   letI : IsIntegralClosure (ι → A) A (ι → F) :=
