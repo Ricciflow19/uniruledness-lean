@@ -615,4 +615,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechFamilyDOne_comp_zero
           #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamilyDZero_injective
           #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamily_exact_one
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeResidueCechDZero_injective
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeResidueCech_exact_one
           LEAN
