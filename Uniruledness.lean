@@ -294,3 +294,5 @@ import Uniruledness.AbelianCover.ToricCechSectionMultiplication
 import Uniruledness.AbelianCover.ToricSectionQuotientCechExact
 import Uniruledness.AbelianCover.ToricCechZeroCycles
 import Uniruledness.AbelianCover.ToricSectionQuotientCechVanishing
+import Uniruledness.AbelianCover.ToricSectionQuotientCechLinear
+import Uniruledness.AbelianCover.BranchQuotientCechFamilyVanishing

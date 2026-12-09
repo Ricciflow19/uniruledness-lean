@@ -610,4 +610,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricTrivialCechZero_closed_iff
           #print axioms Uniruledness.AbelianCover.negativeHSectionQuotientCech_zero
           #print axioms Uniruledness.AbelianCover.negativeHSectionQuotientCech_exact_one
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDZeroLinear
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDOneLinear
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechFamilyDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamilyDZero_injective
+          #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamily_exact_one
           LEAN
