@@ -38,7 +38,7 @@ private theorem cechFaceOpen_eq (J : Finset MaximalChart) (hJ : J.Nonempty) :
     toricFaceOpen R (cechCommonFace J hJ) = J.inf (toricCechChartOpen R) :=
   (toricFaceInclusion R _).image_top_eq_opensRange.trans (cechCommonFace_opensRange R J hJ)
 
-private theorem cechOpen_le {J T : Finset MaximalChart} (h : J ⊆ T) :
+theorem cechOpen_le {J T : Finset MaximalChart} (h : J ⊆ T) :
     T.inf (toricCechChartOpen R) ≤ J.inf (toricCechChartOpen R) := by
   apply Finset.le_inf
   intro i hi
@@ -70,11 +70,16 @@ theorem toricCechSectionCoordinate_restrict {M : (toricScheme R).Modules}
     (M.presheaf.map (eqToHom (cechFaceOpen_eq R T hT)).op (moduleRes M (cechOpen_le R h) x)) =
     restrictChartRing R (commonRays_subset h) (toricFaceSectionCoordinate R frames i t
       (commonRays_subset_chart hi) (M.presheaf.map (eqToHom (cechFaceOpen_eq R J hJ)).op x))
-  rw [← toricFaceSectionCoordinate_restrict R frames i s t (commonRays_subset h)
-    (commonRays_subset_chart hi) hOpen]
-  congr 1
-  simp only [moduleRes, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
-  congr 2
+  let y := M.presheaf.map (eqToHom (cechFaceOpen_eq R J hJ)).op x
+  calc
+    _ = toricFaceSectionCoordinate R frames i s (commonRays_subset_chart (h hi))
+          (moduleRes M hOpen y) := by
+      apply congrArg (toricFaceSectionCoordinate R frames i s (commonRays_subset_chart (h hi)))
+      dsimp only [y]
+      simp only [moduleRes, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+      congr 2
+    _ = _ := toricFaceSectionCoordinate_restrict R frames i s t (commonRays_subset h)
+      (commonRays_subset_chart hi) hOpen y
 
 theorem toricCechSectionCoordinate_cartierTransition (d : InvariantDivisor)
     (J : Finset MaximalChart) (hJ : J.Nonempty) (i j : MaximalChart) (hi : i ∈ J) (hj : j ∈ J)
