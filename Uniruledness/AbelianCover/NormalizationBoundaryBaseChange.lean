@@ -42,8 +42,8 @@ theorem affineNormalizationChart_baseChange {X Y : Scheme.{u}} [IsIntegral X]
   let p'' := p' ≫ hU.isoSpec.hom
   have hTop : IsPullback (pullback.fst q p'') (pullback.snd q p'') (q ≫ hU.isoSpec.inv) p' :=
     (IsPullback.of_hasPullback q p'').of_iso (Iso.refl _) (Iso.refl _)
-      (Iso.refl _) hU.isoSpec.symm (by simp) (by simp) (by simp [p'']) (by simp)
-  have hWhole := (hTop.flip.paste_vert (isPullback_morphismRestrict p U)).flip
+      (Iso.refl _) hU.isoSpec.symm (by simp) (by simp) (by simp) (by simp [p'', Category.assoc])
+  have hWhole := hTop.paste_vert (isPullback_morphismRestrict p U)
   rw [hQ] at hWhole
   exact ⟨hWhole.isoPullback, hWhole.isoPullback_hom_fst⟩
 
@@ -53,7 +53,7 @@ local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
-set_option maxHeartbeats 2200000 in
+set_option maxHeartbeats 4500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The explicit normalization splits on the pullback over the toric
 scheme to each affine boundary quotient. -/
@@ -83,7 +83,7 @@ theorem hBranchNormalization_boundarySplit_ambient (i : MaximalChart) (j : Fin 3
   have hQ : Spec.map (CommRingCat.ofHom g) ≫ f = Spec.map (CommRingCat.ofHom g') ≫ j₀ := by
     change Spec.map (CommRingCat.ofHom g) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ j₀ = _
-    rw [← Spec.map_comp_assoc, CommRingCat.ofHom_comp, heq]
+    rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, heq]
   obtain ⟨w, hw⟩ :=
     affineNormalizationChart_baseChange f p (CommRingCat.ofHom g) (hBranchUnramifiedChart_isAffine K i)
   obtain ⟨e, he⟩ := hBranchNormalization_boundarySplit K i j hj hζ hω
