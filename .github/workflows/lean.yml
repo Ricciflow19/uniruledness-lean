@@ -706,4 +706,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricFunctionFieldCotangentBasis
           #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterFunction_ne_zero
           #print axioms Uniruledness.AbelianCover.hBranchGenericCotangent_eigen_iff
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterTransition_eq
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterFunction_reframe
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCotangent_reframe
           LEAN
