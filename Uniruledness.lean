@@ -339,3 +339,4 @@ import Uniruledness.AbelianCover.MixedChartCotangentDeckCoordinates
 import Uniruledness.AbelianCover.MixedChartResidueDifferentials
 import Uniruledness.AbelianCover.AffineModuleHOne
 import Uniruledness.AbelianCover.SchemeCotangentAffineGround
+import Uniruledness.AbelianCover.SchemeCotangentAffinePrincipal

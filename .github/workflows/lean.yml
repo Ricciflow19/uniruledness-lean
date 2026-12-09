@@ -723,4 +723,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
           #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
           #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_affine
+          #print axioms Uniruledness.AbelianCover.affineBasicOpenCotangentMap_isLocalized
           LEAN
