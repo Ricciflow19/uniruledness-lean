@@ -48,7 +48,12 @@ private theorem openSectionGeneratorMap_mono {U V : X.Opens} (h : V ≤ U) :
     letI : Mono (D.map (p.app W)) := by
       apply (ModuleCat.mono_iff_injective _).mpr
       change Function.Injective (Finsupp.mapDomain (p.app W))
-      exact Finsupp.mapDomain_injective (fun _ _ _ => Subsingleton.elim _ _)
+      apply Finsupp.mapDomain_injective
+      intro x y _
+      change ULift (W.unop ⟶ V) at x y
+      rcases x with ⟨x⟩
+      rcases y with ⟨y⟩
+      exact congrArg ULift.up (Subsingleton.elim x y)
     apply (cancel_mono (D.map (p.app W))).mp
     exact congrArg (fun a => a.app W) hfg
   exact inferInstanceAs (Mono ((openSectionSheafification X).map (F.map p)))
