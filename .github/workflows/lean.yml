@@ -613,4 +613,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_presentation
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_surjective
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogCoefficientCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogResidue_surjective
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogResidue_exact
           LEAN
