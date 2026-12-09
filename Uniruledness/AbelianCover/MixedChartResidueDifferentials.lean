@@ -58,24 +58,25 @@ theorem mixedChartCharacterDifferential_mul (a r : Fin 3 → A) (J : Finset (Fin
     rw [hD, mixedChartCharacterMonomial_factor a c i]
     let dw := D K P w
     have hSmul (z v : P) : z • (v • dw) = (z * v) • dw := (mul_smul z v dw).symm
+    have hEq (z v p q : P) (h : z * v = p * q) : z • (v • dw) = p • (q • dw) := by
+      rw [hSmul, hSmul, h]
     by_cases hc : c i = 0
     · have hExp : (c i : ℕ) = 0 := congrArg Fin.val hc
-      simp only [mixedChartCharacterDifferential, hi, true_and, ite_true, hc, not_true_eq_false, ite_false,
-        mul_one, hExp, pow_zero, hSmul]
-      change (3 * (mixedCharacterAway a c i * w ^ 2)) • dw =
-        (mixedCharacterAway a c i * (3 * w ^ 2)) • dw
-      exact congrArg (fun z : P => z • dw) (by ring)
+      have hn : ¬ (i ∈ J ∧ c i ≠ 0) := fun h => h.2 hc
+      rw [if_pos hi, if_neg hn, mul_one, mixedChartCharacterDifferential, if_pos hi, if_pos hc, hExp,
+        pow_zero, mul_one]
+      exact hEq _ _ _ _ (by ring)
     · have hp : 0 < (c i : ℕ) := Nat.pos_of_ne_zero (fun hz => hc (Fin.ext hz))
       have hExp : 3 + ((c i : ℕ) - 1) = (c i : ℕ) + 2 := by omega
       have hPowers : w ^ 3 * w ^ ((c i : ℕ) - 1) = w ^ (c i : ℕ) * w ^ 2 := by
         rw [← pow_add, ← pow_add, hExp]
-      simp only [mixedChartCharacterDifferential, hi, true_and, ite_true, ite_eq_right hc, hCube, hSmul]
+      rw [if_pos hi, if_pos (And.intro hi hc), mixedChartCharacterDifferential, if_pos hi, if_neg hc, hCube]
       have hMul : (3 * w ^ 3) * (mixedCharacterAway a c i * w ^ ((c i : ℕ) - 1)) =
           (mixedCharacterAway a c i * w ^ (c i : ℕ)) * (3 * w ^ 2) := by
         calc
           _ = (3 * mixedCharacterAway a c i) * (w ^ 3 * w ^ ((c i : ℕ) - 1)) := by ring
           _ = _ := by rw [hPowers]; ring
-      exact congrArg (fun z : P => z • dw) hMul
+      exact hEq _ _ _ _ hMul
   · simp only [mixedChartCharacterDifferential, hi, false_and, ite_false, one_mul]
     exact one_smul P (mixedChartCharacterMonomial a c • D K P (algebraMap A P (r i)))
 
