@@ -14,7 +14,7 @@ universe u
 variable {X : Scheme.{u}} {ι : Type*} (U : ι → X.Opens)
 
 /-- Restriction along inclusion of open subsets. -/
-abbrev moduleRes (M : X.Modules) {V W : X.Opens} (h : V ≤ W) : Γ(M, W) ⟶ Γ(M, V) :=
+noncomputable abbrev moduleRes (M : X.Modules) {V W : X.Opens} (h : V ≤ W) : Γ(M, W) ⟶ Γ(M, V) :=
   M.presheaf.map (homOfLE h).op
 
 private theorem moduleRes_comp (M : X.Modules) {V W T : X.Opens} (h : V ≤ W) (g : W ≤ T)
@@ -77,7 +77,7 @@ theorem globalSection_lifts_of_cechOne {M N P : X.Modules}
   have hy' : TopCat.Presheaf.IsCompatible N.presheaf U y' := by
     intro i j
     have h := congrArg (fun t : Γ(M, pairOpen U i j) => f.app (pairOpen U i j) t) (ha i j)
-    simp only [hb, d, map_sub, moduleRes_hom] at h
+    simp only [hb, map_sub, moduleRes_hom] at h
     change moduleRes N inf_le_left (y' i) = moduleRes N inf_le_right (y' j)
     unfold y'
     rw [map_sub, map_sub]
