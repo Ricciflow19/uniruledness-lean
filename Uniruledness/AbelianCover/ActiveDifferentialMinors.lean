@@ -19,7 +19,7 @@ theorem activeDifferentials_linearIndependent (B : Finset (Fin 4)) (v : Fin 4 �
     (hTwo : ∀ i ∈ B, ∀ j ∈ B, i < j →
       ∃ a b, v i a * v j b - v i b * v j a ≠ 0)
     (hThree : ∀ i ∈ B, ∀ j ∈ B, ∀ l ∈ B, i < j → j < l →
-      (fun a b => v (![i, j, l] a) b : Matrix (Fin 3) (Fin 3) K).det ≠ 0) :
+      Matrix.det (fun a b : Fin 3 => v (![i, j, l] a) b) ≠ 0) :
     LinearIndependent K (fun i : (B : Set (Fin 4)) => v i.val) := by
   have hc : B.card = 0 ∨ B.card = 1 ∨ B.card = 2 ∨ B.card = 3 := by omega
   rcases hc with hc | hc | hc | hc
@@ -36,7 +36,9 @@ theorem activeDifferentials_linearIndependent (B : Finset (Fin 4)) (v : Fin 4 �
       (e.strictMono (by decide : (0 : Fin 2) < 1))
     let P : (Fin 3 → K) →ₗ[K] (Fin 2 → K) := LinearMap.pi (fun j => LinearMap.proj (![a, b] j))
     let M : Matrix (Fin 2) (Fin 2) K := fun i j => v (e i).val (![a, b] j)
-    have hDet : M.det ≠ 0 := by simpa [M, Matrix.det_fin_two] using hMinor
+    have hDet : M.det ≠ 0 := by
+      rw [Matrix.det_fin_two]
+      exact hMinor
     exact LinearIndependent.of_comp P (Matrix.linearIndependent_rows_of_det_ne_zero hDet)
   · let e := Finset.orderIsoOfFin B hc
     apply (linearIndependent_equiv e.toEquiv).mp
