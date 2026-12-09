@@ -66,3 +66,9 @@ import Uniruledness.AppendixA.ModulePullbackUnit
 import Uniruledness.AbelianCover.ExplicitBranchSections
 import Uniruledness.AbelianCover.ExplicitBranchBoundary
 import Uniruledness.AbelianCover.ExplicitBranchChartValues
+import Uniruledness.AbelianCover.BranchScrollCoefficients
+import Uniruledness.AbelianCover.BranchScrollDerivative
+import Uniruledness.AbelianCover.BranchFiberJacobian
+import Uniruledness.AbelianCover.BranchFiberRank
+import Uniruledness.AbelianCover.BranchScrollFiberModel
+import Uniruledness.AbelianCover.ExplicitBranchScrollCharts
