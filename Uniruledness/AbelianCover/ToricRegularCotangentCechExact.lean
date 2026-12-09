@@ -55,7 +55,9 @@ theorem toricStandardLogCotangent_injective {i : MaximalChart} {s : Finset (Fin 
     ((diagonalEquationMap (toricFaceEquations R h)).comp (toricFaceCotangentCoordinates R h).toLinearMap) y
   rw [← toricFaceLogCotangent_eq_diagonal]
   have h' := congrArg (toricStandardToChartLogEquiv R i s) he
-  simpa only [toricStandardToChartLogEquiv_cotangent R h, toricFaceLogCotangent, LinearMap.pi_apply] using h'
+  funext j
+  have hj := congrFun h' j
+  simpa only [toricStandardToChartLogEquiv_cotangent R h, toricFaceLogCotangent, LinearMap.pi_apply] using hj
 
 private theorem faceSubsetChart {J : Finset MaximalChart} {i : MaximalChart} (hi : i ∈ J) :
     cechCommonRays J ⊆ chartFacets i := fun _ ha => mem_cechCommonRays.mp ha i hi
