@@ -218,3 +218,6 @@ import Uniruledness.AbelianCover.ToricStructureSections
 import Uniruledness.AbelianCover.BranchCharacterAction
 import Uniruledness.AbelianCover.ExplicitBoundaryClosedSheets
 import Uniruledness.AbelianCover.BranchAlgebraLocalization
+import Uniruledness.AbelianCover.AffineNormalDescent
+import Uniruledness.AbelianCover.BranchAlgebraNormalDescent
+import Uniruledness.AbelianCover.TransverseBranchNormality
