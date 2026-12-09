@@ -23,7 +23,7 @@ theorem affineFieldPoint_comp (f : B →+* F) (g : A →+* B) :
 theorem affineFieldPoint_mem_basicOpen (f : A →+* F) (a : A) :
     affineFieldPoint f ∈ PrimeSpectrum.basicOpen a ↔ f a ≠ 0 := Iff.rfl
 
-def affinePointField (p : Spec (CommRingCat.of A)) :=
+abbrev affinePointField (p : Spec (CommRingCat.of A)) :=
   FractionRing (A ⧸ p.asIdeal)
 
 noncomputable instance (p : Spec (CommRingCat.of A)) : Field (affinePointField p) := by
