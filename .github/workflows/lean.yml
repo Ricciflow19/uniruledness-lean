@@ -605,4 +605,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_zero
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_one
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_two
+          #print axioms Uniruledness.AbelianCover.toricCechZero_exists_section
+          #print axioms Uniruledness.AbelianCover.negativeHCechZero_cocycle_eq_zero
+          #print axioms Uniruledness.AbelianCover.toricTrivialCechZero_closed_iff
+          #print axioms Uniruledness.AbelianCover.negativeHSectionQuotientCech_zero
+          #print axioms Uniruledness.AbelianCover.negativeHSectionQuotientCech_exact_one
           LEAN
