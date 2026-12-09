@@ -128,3 +128,4 @@ import Uniruledness.AbelianCover.SplitAffineRestriction
 import Uniruledness.AbelianCover.SplitNormalizationRestriction
 import Uniruledness.AbelianCover.NormalizationOffBranches
 import Uniruledness.AbelianCover.SplitNormalizationOffBranches
+import Uniruledness.AbelianCover.SplitNormalizationSpecChart
