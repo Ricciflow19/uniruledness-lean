@@ -23,7 +23,8 @@ def toricSectionQuotientCechDZeroLinear : ToricSectionQuotientCechZero R σ →�
   map_smul' t x := by
     funext i j
     simp only [toricSectionQuotientCechDZero, Pi.smul_apply, RingHom.id_apply, map_smul,
-      Algebra.mul_smul_comm, smul_sub]
+      smul_sub, Algebra.smul_def]
+    ac_rfl
 
 set_option maxHeartbeats 1800000 in
 def toricSectionQuotientCechDOneLinear : ToricSectionQuotientCechOne R σ →ₗ[R] ToricSectionQuotientCechTwo R σ where
@@ -35,7 +36,8 @@ def toricSectionQuotientCechDOneLinear : ToricSectionQuotientCechOne R σ →ₗ
   map_smul' t x := by
     funext i j k
     simp only [toricSectionQuotientCechDOne, Pi.smul_apply, RingHom.id_apply, map_smul,
-      Algebra.mul_smul_comm, smul_sub, smul_add]
+      smul_sub, smul_add, Algebra.smul_def]
+    ac_rfl
 
 variable {ι : Type*}
 
