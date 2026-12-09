@@ -255,4 +255,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchWeight_admissible
           #print axioms Uniruledness.AbelianCover.hBranchOnChart_torus
           #print axioms Uniruledness.AbelianCover.hBranchSection_polynomial
+          #print axioms Uniruledness.AbelianCover.hBranchGlobalSection_coordinate
           LEAN
