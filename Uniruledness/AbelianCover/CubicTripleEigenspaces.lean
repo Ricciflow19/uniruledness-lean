@@ -69,7 +69,7 @@ def cubicTripleEigenspacesEquiv (T : Fin 3 → V →ₗ[K] V) (hT : ∀ i x, T i
   have hEigen (i a : Fin 3) (x : V) : T i (P i a x) = (ξ ^ (a : ℕ)) • P i a x :=
     cubicEigenprojector_eigen (T i) (hT i) (cubeWeight_cube hξ a) x
   have hMem (a : Fin 3 → Fin 3) (x : V) : Q a x ∈ cubicTripleEigenspace T ξ a := by
-    apply Submodule.mem_iInf.mpr
+    apply (Submodule.mem_iInf _).mpr
     intro i
     apply Module.End.mem_eigenspace_iff.mpr
     change T i (P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))) =
@@ -81,7 +81,7 @@ def cubicTripleEigenspacesEquiv (T : Fin 3 → V →ₗ[K] V) (hT : ∀ i x, T i
   have hDiag (a b : Fin 3 → Fin 3) (x : cubicTripleEigenspace T ξ b) :
       Q a x.val = if a = b then x.val else 0 := by
     have hx (i : Fin 3) : T i x.val = ξ ^ (b i : ℕ) • x.val :=
-      Module.End.mem_eigenspace_iff.mp (Submodule.mem_iInf.mp x.property i)
+      Module.End.mem_eigenspace_iff.mp ((Submodule.mem_iInf _).mp x.property i)
     have hp (i : Fin 3) : P i (a i) x.val = if a i = b i then x.val else 0 := by
       by_cases h : a i = b i
       · rw [if_pos h, h]
@@ -92,7 +92,8 @@ def cubicTripleEigenspacesEquiv (T : Fin 3 → V →ₗ[K] V) (hT : ∀ i x, T i
     change P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x.val)) = _
     by_cases h : a = b
     · subst b
-      simp only [hp, if_pos rfl]
+      have hAt (i : Fin 3) : P i (a i) x.val = x.val := by simpa using hp i
+      rw [hAt 2, hAt 1, hAt 0, if_pos rfl]
     · by_cases h₂ : a 2 = b 2
       · rw [hp 2, if_pos h₂]
         by_cases h₁ : a 1 = b 1
