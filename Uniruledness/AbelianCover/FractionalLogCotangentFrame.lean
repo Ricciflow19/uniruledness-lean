@@ -34,14 +34,17 @@ theorem fractionLogCoordinates_injective (q : ι → A) (hq : ∀ i, q i ≠ 0) 
     Function.Injective (fractionLogCoordinates A L q) := by
   intro x y h
   funext i
-  have hu : algebraMap A L (q i) ≠ 0 := (IsFractionRing.injective A L).ne (hq i)
+  have hu : algebraMap A L (q i) ≠ 0 := by
+    simpa only [map_zero] using (IsFractionRing.injective A L).ne (hq i)
   exact IsFractionRing.injective A L (mul_left_cancel₀ (inv_ne_zero hu) (congrFun h i))
 
 theorem fractionLogCoordinates_diagonal (q : ι → A) (hq : ∀ i, q i ≠ 0) (x : ι → A) :
     fractionLogCoordinates A L q (diagonalEquationMap q x) = fun i => algebraMap A L (x i) := by
   funext i
   change (algebraMap A L (q i))⁻¹ * algebraMap A L (q i * x i) = algebraMap A L (x i)
-  rw [map_mul, ← mul_assoc, inv_mul_cancel₀ ((IsFractionRing.injective A L).ne (hq i)), one_mul]
+  have hu : algebraMap A L (q i) ≠ 0 := by
+    simpa only [map_zero] using (IsFractionRing.injective A L).ne (hq i)
+  rw [map_mul, ← mul_assoc, inv_mul_cancel₀ hu, one_mul]
 
 /-- Extend a regular cotangent basis to the differential module of the
 fraction field by differential localization. -/
