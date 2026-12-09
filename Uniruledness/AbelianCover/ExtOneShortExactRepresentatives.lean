@@ -55,10 +55,14 @@ theorem extOne_exists_shortExact [EnoughInjectives C] {P M : C} (ξ : Ext P M 1)
     { τ₁ := 𝟙 M
       τ₂ := p
       τ₃ := a
-      comm₁₂ := by simpa [S'] using hl
-      comm₂₃ := by exact pullback.condition.symm }
+      comm₁₂ := by simpa [S'] using hl.symm
+      comm₂₃ := by exact pullback.condition (f := S.g) (g := a) }
   have hCompat : hS'.extClass = (Ext.mk₀ a).comp hS.extClass rfl := by
-    simpa [m, Ext.comp_mk₀_id] using (ShortComplex.ShortExact.extClass_naturality hS' hS m)
+    have h := ShortComplex.ShortExact.extClass_naturality hS' hS m
+    change hS'.extClass.comp (Ext.mk₀ (𝟙 M)) rfl =
+      (Ext.mk₀ a).comp hS.extClass rfl at h
+    rw [Ext.comp_mk₀_id] at h
+    exact h
   exact ⟨E, l, r, hzero, hS', hCompat.trans (by rw [ha, hz])⟩
 
 /-- A short exact sequence with a section of its projection represents the
