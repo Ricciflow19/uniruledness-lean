@@ -798,4 +798,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_repr
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_eigenspace
           #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle
+          #print axioms Uniruledness.AbelianCover.derivation_restrict_compatible_of_isLocalization
           LEAN
