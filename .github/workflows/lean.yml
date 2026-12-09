@@ -382,4 +382,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallLineBundleDegree_nonneg_of_nonzero_section
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
+          #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv
           LEAN

@@ -186,13 +186,22 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
   rw [← pow_mul, Nat.mul_comm (a i).val 3, pow_mul, ht i, map_pow]
 
 include hζ hf ht in
+/-- The exponents of the three radicals identify the Galois group with
+the additive group of triples of residues modulo three. -/
+noncomputable def kummerRadicalGaloisEquiv [FiniteDimensional K L] [IsGalois K L]
+    (hgen : IntermediateField.adjoin K (Set.range t) = ⊤)
+    (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
+    Additive Gal(L/K) ≃+ CoverCharacter :=
+  AddEquiv.ofBijective (radicalAction hζ hf ht)
+    ⟨radicalAction_injective hζ hf ht hgen, radicalAction_surjective hζ hf ht hIndependent⟩
+
+include hζ hf ht in
 /-- Three independent cube classes generate a degree-27 extension by their cubic radicals. -/
 theorem finrank_eq_twentySeven_of_cubeRoots [FiniteDimensional K L] [IsGalois K L]
     (hgen : IntermediateField.adjoin K (Set.range t) = ⊤)
     (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
     Module.finrank K L = 27 := by
-  let e := AddEquiv.ofBijective (radicalAction hζ hf ht)
-    ⟨radicalAction_injective hζ hf ht hgen, radicalAction_surjective hζ hf ht hIndependent⟩
+  let e := kummerRadicalGaloisEquiv hζ hf ht hgen hIndependent
   rw [← IsGalois.card_aut_eq_finrank]
   exact (Nat.card_congr e.toEquiv).trans (by rw [Nat.card_eq_fintype_card, coverCharacter_card])
 
