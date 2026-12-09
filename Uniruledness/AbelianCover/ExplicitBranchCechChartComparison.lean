@@ -56,10 +56,14 @@ def hBranchCechFaceRestriction (b : Fin 4) {J T : Finset MaximalChart} (h : J �
     pullback (branchCechInclusion K T hj) (hBranchZeroInclusion K b) ⟶
       pullback (branchCechInclusion K J hi) (hBranchZeroInclusion K b) :=
   pullback.lift (pullback.fst _ _ ≫ faceMap K (branchCechRays_subset h)) (pullback.snd _ _) (by
-    rw [Category.assoc, show faceMap K (branchCechRays_subset h) ≫ branchCechInclusion K J hi =
-      branchCechInclusion K T hj from fanFaceMap_comp_toricFaceInclusion K
-        (s := cechCommonFace T ⟨j, hj⟩) (t := cechCommonFace J ⟨i, hi⟩) (branchCechRays_subset h),
-      pullback.condition])
+    let fT := branchCechInclusion K T hj
+    let fJ := branchCechInclusion K J hi
+    let g := hBranchZeroInclusion K b
+    let p := faceMap K (branchCechRays_subset h)
+    have hp : p ≫ fJ = fT := fanFaceMap_comp_toricFaceInclusion K
+      (s := cechCommonFace T ⟨j, hj⟩) (t := cechCommonFace J ⟨i, hi⟩) (branchCechRays_subset h)
+    exact (Category.assoc (pullback.fst fT g) p fJ).trans
+      ((congrArg (fun u => pullback.fst fT g ≫ u) hp).trans pullback.condition))
 
 set_option maxHeartbeats 4000000 in
 set_option backward.isDefEq.respectTransparency false in
