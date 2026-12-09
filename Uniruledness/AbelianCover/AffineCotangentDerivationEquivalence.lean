@@ -38,7 +38,7 @@ def schemeAffineCotangentDerivationCoordinates
   let U : (Spec A).Opens := ⊤
   let B := AffineGroundSections K A U
   letI : IsScalarTower K A B := affineGroundSectionsTower K A U
-  letI : Module B Γ(M, U) := inferInstanceAs (Module Γ(Spec A, U) Γ(M, U))
+  letI : Module B Γ(M, U) := (M.val.obj (op U)).isModule
   letI : IsScalarTower A B Γ(M, U) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   letI : IsScalarTower K B Γ(M, U) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let d₀ : Derivation K B Γ(M, U) := d.app (op U)

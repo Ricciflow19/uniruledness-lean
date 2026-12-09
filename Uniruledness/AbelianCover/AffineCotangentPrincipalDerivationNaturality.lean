@@ -44,8 +44,8 @@ theorem affinePrincipalDerivation_naturality (d : Derivation K A Γ(M, ⊤))
       (schemeSectionsGroundHom_naturality K (affineStructureMorph K A) i.op) k).symm)
   letI : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq (fun a =>
     (affineGroundSectionsMap_algebraMap K A i a).symm)
-  letI : Module B P := inferInstanceAs (Module Γ(Spec A, U) Γ(M, U))
-  letI : Module C Q := inferInstanceAs (Module Γ(Spec A, V) Γ(M, V))
+  letI : Module B P := (M.val.obj (op U)).isModule
+  letI : Module C Q := (M.val.obj (op V)).isModule
   letI : Module K P := affineModuleSectionsOverGround K A M U
   letI : Module K Q := affineModuleSectionsOverGround K A M V
   letI : Module A Q := affineModuleSectionsOverCoordinates K A M V

@@ -35,7 +35,7 @@ attribute [local instance] affineModuleSectionsOverGround
 
 local instance (U : (Spec A).Opens) :
     Module (AffineGroundSections K A U) Γ(M, U) :=
-  inferInstanceAs (Module Γ(Spec A, U) Γ(M, U))
+  (M.val.obj (op U)).isModule
 
 local instance (U : (Spec A).Opens) :
     IsScalarTower A (AffineGroundSections K A U) Γ(M, U) :=
