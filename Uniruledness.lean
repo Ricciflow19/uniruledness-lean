@@ -363,3 +363,4 @@ import Uniruledness.AbelianCover.CubicRootMonomialBasis
 import Uniruledness.AbelianCover.CotangentCechPreimageComparison
 import Uniruledness.AbelianCover.ExplicitBranchLogCech
 import Uniruledness.AbelianCover.DeckAugmentationDecomposition
+import Uniruledness.AbelianCover.AffineCotangentDerivationPrincipalCover
