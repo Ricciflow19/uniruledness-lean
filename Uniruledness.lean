@@ -237,3 +237,5 @@ import Uniruledness.AbelianCover.ToricFaceSectionCoordinates
 import Uniruledness.AbelianCover.SheafHOneLiftingCriterion
 import Uniruledness.AbelianCover.ModuleEpimorphismStalkLifts
 import Uniruledness.AbelianCover.StructureModuleLocalSplittings
+import Uniruledness.AbelianCover.ModuleOpenRestrictionExact
+import Uniruledness.AbelianCover.StructureModuleExtensions

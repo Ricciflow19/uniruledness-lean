@@ -463,4 +463,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModule_epi_surjective_stalk
           #print axioms Uniruledness.AbelianCover.schemeModule_epi_locally_lifts
           #print axioms Uniruledness.AbelianCover.structureModule_epi_locally_splits
+          #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_preservesFiniteLimits
+          #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_shortExact
+          #print axioms Uniruledness.AbelianCover.structureModule_isQuasicoherent
+          #print axioms Uniruledness.AbelianCover.structureModule_extension_isQuasicoherent
           LEAN
