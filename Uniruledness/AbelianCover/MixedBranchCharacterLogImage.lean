@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.BranchAlgebraGround
 import Uniruledness.AbelianCover.BranchMixedChartMonomials
 import Uniruledness.AbelianCover.CotangentAlgebraEquivalences
 import Uniruledness.AbelianCover.MixedBranchLogCoordinates
@@ -23,6 +24,8 @@ variable [Field F] [Field L] [CharZero L]
 variable [Algebra K A] [Algebra K F] [Algebra K L] [Algebra A F] [Algebra A L] [Algebra F L]
 variable [IsScalarTower K A F] [IsScalarTower K A L] [IsScalarTower A F L] [IsScalarTower K F L]
 variable [IsFractionRing A F]
+
+attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
 private theorem submodule_map_unit_smul {V W : Type*} [AddCommGroup V] [Module A V]
     [AddCommGroup W] [Module A W] (M : Submodule A V) (p : V →ₗ[A] W) (v : Aˣ) :
