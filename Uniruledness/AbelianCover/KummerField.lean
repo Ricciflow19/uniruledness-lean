@@ -40,15 +40,15 @@ private theorem exists_branchRoot (f : Fin 3 → K) (i : Fin 3) :
   refine ⟨rootOfSplits hs hd, ?_⟩
   simpa [p, sub_eq_zero] using eval_rootOfSplits hs hd
 
-/-- The splitting field of the branch polynomials has degree 27 when the cube classes are independent. -/
-theorem finrank_kummerField (f : Fin 3 → K) {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
-    (hf : ∀ i, f i ≠ 0)
-    (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
-    Module.finrank K (KummerField f) = 27 := by
+/-- Choosing one root of each cubic generates their common splitting field. -/
+theorem exists_kummerField_radicals (f : Fin 3 → K) {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    (hf : ∀ i, f i ≠ 0) :
+    ∃ t : Fin 3 → KummerField f,
+      (∀ i, t i ^ 3 = algebraMap K (KummerField f) (f i)) ∧
+      Algebra.adjoin K (Set.range t) = ⊤ := by
   let L := KummerField f
-  let _ : IsGalois K L := ⟨⟩
   choose t ht using exists_branchRoot f
-  let E := IntermediateField.adjoin K (Set.range t)
+  let E := Algebra.adjoin K (Set.range t)
   have hζL := hζ.map_of_injective (algebraMap K L).injective
   have hRoot (z : L) (hz : z ∈ (branchPolynomial f).rootSet L) : z ∈ E := by
     have hv : aeval z (branchPolynomial f) = 0 := (Polynomial.mem_rootSet'.mp hz).2
@@ -66,13 +66,22 @@ theorem finrank_kummerField (f : Fin 3 → K) {ζ : K} (hζ : IsPrimitiveRoot ζ
     obtain ⟨j, _, hj⟩ := hζL.eq_pow_of_pow_eq_one hCube
     rw [(div_eq_iff ht0).mp hj.symm]
     have hζmem : algebraMap K L ζ ∈ E := E.algebraMap_mem ζ
-    exact mul_mem (pow_mem hζmem j) (IntermediateField.subset_adjoin K _ (Set.mem_range_self i))
-  have hadjoin : Algebra.adjoin K ((branchPolynomial f).rootSet L) ≤ E.toSubalgebra :=
+    exact mul_mem (pow_mem hζmem j) (Algebra.subset_adjoin (Set.mem_range_self i))
+  have hadjoin : Algebra.adjoin K ((branchPolynomial f).rootSet L) ≤ E :=
     Algebra.adjoin_le_iff.mpr hRoot
-  have hgen : E = ⊤ := by
-    rw [SplittingField.adjoin_rootSet] at hadjoin
-    exact top_unique hadjoin
-  exact finrank_eq_twentySeven_of_cubeRoots hζ hf ht hgen hIndependent
+  rw [SplittingField.adjoin_rootSet] at hadjoin
+  exact ⟨t, ht, top_unique hadjoin⟩
+
+/-- The splitting field of the branch polynomials has degree 27 when the cube classes are independent. -/
+theorem finrank_kummerField (f : Fin 3 → K) {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    (hf : ∀ i, f i ≠ 0)
+    (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
+    Module.finrank K (KummerField f) = 27 := by
+  let L := KummerField f
+  let _ : IsGalois K L := ⟨⟩
+  obtain ⟨t, ht, hgen⟩ := exists_kummerField_radicals f hζ hf
+  exact finrank_eq_twentySeven_of_cubeRoots hζ hf ht
+    (IntermediateField.adjoin_eq_top_of_algebra K (Set.range t) hgen) hIndependent
 
 /-- Branch simple zeros ensure the degree-27 extension for the three branch ratios. -/
 theorem finrank_kummerField_of_branchOrders {X : Scheme} [IsIntegral X] [IsLocallyNoetherian X]
