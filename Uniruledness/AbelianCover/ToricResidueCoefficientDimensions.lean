@@ -14,7 +14,7 @@ def BoundaryResidueIndex (k : ℤ) :=
   {p : Fin 6 × Ray // boundaryResidueWeight k p.1 p.2}
 
 private def boundaryResidueIndexPositive (k : ℤ) (hk : 0 < k) :
-    BoundaryResidueIndex k ≃ PUnit where
+    BoundaryResidueIndex k ≃ PUnit.{1} where
   toFun _ := PUnit.unit
   invFun _ := ⟨(0, ⟨0, 0, 0⟩),
     (boundaryResidueWeight_iff k hk.le 0 _).mpr ⟨rfl, Or.inl rfl⟩⟩
@@ -29,7 +29,7 @@ variable (F : Type*) [Field F]
 degree of freedom, supported on the exceptional boundary. -/
 theorem positiveBoundaryResidueCoefficients_finrank (k : ℤ) (hk : 0 < k) :
     Module.finrank F (BoundaryResidueIndex k →₀ F) = 1 := by
-  let e : (BoundaryResidueIndex k →₀ F) ≃ₗ[F] (PUnit →₀ F) :=
+  let e : (BoundaryResidueIndex k →₀ F) ≃ₗ[F] (PUnit.{1} →₀ F) :=
     Finsupp.domLCongr (boundaryResidueIndexPositive k hk)
   rw [e.finrank_eq, Module.finrank_finsupp_self] <;> decide
 
