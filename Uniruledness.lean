@@ -103,3 +103,6 @@ import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchCubicQuotient
 import Uniruledness.AbelianCover.SplitBranchAlgebra
 import Uniruledness.AbelianCover.ConstantBranchSections
+import Uniruledness.AbelianCover.BranchAlgebraBaseChange
+import Uniruledness.AbelianCover.BranchAlgebraTensor
+import Uniruledness.AbelianCover.SplitAffineRestriction

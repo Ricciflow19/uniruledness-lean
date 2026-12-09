@@ -390,4 +390,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv
           #print axioms Uniruledness.AbelianCover.splitBranchAlgebraEquiv
           #print axioms Uniruledness.AbelianCover.constantBranchAlgebraEquiv
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_injective
+          #print axioms Uniruledness.AbelianCover.branchAlgebraTensorEquiv
+          #print axioms Uniruledness.AbelianCover.branchRestrictionSplitIso_component_comp
           LEAN

@@ -1,0 +1,65 @@
+import Mathlib.AlgebraicGeometry.Limits
+import Mathlib.AlgebraicGeometry.Pullbacks
+import Uniruledness.AbelianCover.BranchAlgebraTensor
+import Uniruledness.AbelianCover.ConstantBranchSections
+
+/-!
+# Split affine restrictions of the cover
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory Limits TensorProduct
+
+noncomputable section
+
+universe u
+
+variable {K R S : Type u} [Field K] [IsAlgClosed K] [CommRing R] [CommRing S]
+  [IsNoetherianRing S] [Algebra K S]
+
+private def branchRestrictionEquiv (f : R →+* S) (s : Fin 4 → R) (c : Fin 4 → K)
+    (hc : ∀ i, c i ≠ 0) (heq : f ∘ s = algebraMap K S ∘ c)
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3) :
+    letI := f.toAlgebra
+    S ⊗[R] BranchAlgebra s ≃ₐ[S] (CoverCharacter → S) :=
+  (branchAlgebraTensorEquiv f s).trans (by
+    rw [heq]
+    exact constantBranchAlgebraEquiv c hc hζ)
+
+/-- After a base change in which all four branch sections become nonzero constants,
+the cover is the coproduct of 27 copies of the new affine base. -/
+def branchRestrictionSplitIso (f : R →+* S) (s : Fin 4 → R) (c : Fin 4 → K)
+    (hc : ∀ i, c i ≠ 0) (heq : f ∘ s = algebraMap K S ∘ c)
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3) :
+    pullback (Spec.map (CommRingCat.ofHom f))
+        (Spec.map (CommRingCat.ofHom (algebraMap R (BranchAlgebra s)))) ≅
+      (∐ fun _ : CoverCharacter => Spec (CommRingCat.of S)) := by
+  let _ : Algebra R S := f.toAlgebra
+  let e := branchRestrictionEquiv f s c hc heq hζ
+  exact (pullbackSpecIso R S (BranchAlgebra s)) ≪≫
+    Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op ≪≫
+    (asIso (sigmaSpec fun _ : CoverCharacter => CommRingCat.of S)).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Each of the 27 components maps isomorphically to the affine base. -/
+theorem branchRestrictionSplitIso_component_comp (f : R →+* S) (s : Fin 4 → R)
+    (c : Fin 4 → K) (hc : ∀ i, c i ≠ 0) (heq : f ∘ s = algebraMap K S ∘ c)
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3) (i : CoverCharacter) :
+    Sigma.ι (fun _ : CoverCharacter => Spec (CommRingCat.of S)) i ≫
+      (branchRestrictionSplitIso f s c hc heq hζ).inv ≫ pullback.fst _ _ =
+      𝟙 (Spec (CommRingCat.of S)) := by
+  let _ : Algebra R S := f.toAlgebra
+  let e := branchRestrictionEquiv f s c hc heq hζ
+  let r (_ : CoverCharacter) := CommRingCat.of S
+  change Sigma.ι _ i ≫ (sigmaSpec r ≫ Spec.map (CommRingCat.ofHom e.toRingHom) ≫
+      (pullbackSpecIso R S (BranchAlgebra s)).inv) ≫ pullback.fst _ _ = _
+  simp only [Category.assoc, ι_sigmaSpec_assoc, pullbackSpecIso_inv_fst']
+  rw [← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id]
+  congr 1
+  apply CommRingCat.hom_ext
+  exact RingHom.ext fun x => congrFun (e.commutes x) i
+
+end
+
+end Uniruledness.AbelianCover
