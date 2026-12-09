@@ -413,4 +413,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchComplexCubeRoot_primitive
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_degree27
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_geometry
+          #print axioms Uniruledness.AbelianCover.cechCommonFace_opensRange
           LEAN
