@@ -778,4 +778,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
           #print axioms Uniruledness.AbelianCover.affinePrincipalOpens_cover
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentDerivation_eq_of_basicOpen
+          #print axioms Uniruledness.AbelianCover.schemeAffineCotangentDerivation_eq_of_top
           LEAN
