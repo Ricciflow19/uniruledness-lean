@@ -38,7 +38,7 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
   by_cases hEmpty : B = ∅
   · subst B
     let _ : IsEmpty (↥((∅ : Finset (Fin 4)) : Set (Fin 4))) :=
-      ⟨fun i => Finset.not_mem_empty i.val i.property⟩
+      ⟨fun i => by simpa using i.property⟩
     exact linearIndependent_empty_type
   obtain ⟨b₀, hb₀⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty
   have e (b : Fin 4) := hBranchChartValue_standardCharts b p
