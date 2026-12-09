@@ -559,4 +559,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv_monomial
           #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_deck_basis
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_deck
+          #print axioms Uniruledness.AbelianCover.cechResidueOnCycles
+          #print axioms Uniruledness.AbelianCover.cechResidueKernelBoundary
+          #print axioms Uniruledness.AbelianCover.cechResidueConnectingEquiv
           LEAN
