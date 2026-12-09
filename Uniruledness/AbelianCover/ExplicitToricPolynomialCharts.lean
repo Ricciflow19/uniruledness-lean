@@ -22,13 +22,17 @@ instance hBranchPolynomialChart_isOpenImmersion (i : MaximalChart) :
     IsOpenImmersion (hBranchPolynomialChart K i) := by
   let _ := maximalChartInclusion_isOpenImmersion K i
   let e := (maximalChartRingEquiv K i).toRingEquiv.toCommRingCatIso
-  change IsOpenImmersion ((Scheme.Spec.mapIso e.op).inv ≫ maximalChartInclusion K i)
+  change IsOpenImmersion ((Scheme.Spec.mapIso e.op).hom ≫ maximalChartInclusion K i)
   infer_instance
 
+set_option backward.isDefEq.respectTransparency false in
 theorem hBranchPolynomialChart_comp (i : MaximalChart) :
     hBranchPolynomialChart K i ≫ toricStructureMap K =
       Spec.map (CommRingCat.ofHom (algebraMap K (MvPolynomial (Fin 3) K))) := by
-  rw [hBranchPolynomialChart, Category.assoc, maximalChartInclusion_comp_structureMap]
+  let g : Spec (CommRingCat.of (MvPolynomial (Fin 3) K)) ⟶ faceScheme K (chartFacets i) :=
+    Spec.map (CommRingCat.ofHom (maximalChartRingEquiv K i).toRingHom)
+  change (g ≫ maximalChartInclusion K i) ≫ toricStructureMap K = _
+  rw [Category.assoc g, maximalChartInclusion_comp_structureMap]
   change Spec.map (CommRingCat.ofHom (maximalChartRingEquiv K i).toRingHom) ≫
     Spec.map (CommRingCat.ofHom (algebraMap K (ChartRing K (chartFacets i)))) = _
   rw [← Spec.map_comp]
@@ -47,7 +51,7 @@ theorem hBranchPolynomialSection_functionField (i : MaximalChart) (b : Fin 4) :
   let _ := maximalChartInclusion_isOpenImmersion K i
   let e := (maximalChartRingEquiv K i).toRingEquiv.toCommRingCatIso
   let _ : IsOpenImmersion (Spec.map e.hom) :=
-    inferInstanceAs (IsOpenImmersion ((Scheme.Spec.mapIso e.op).inv))
+    inferInstanceAs (IsOpenImmersion ((Scheme.Spec.mapIso e.op).hom))
   have h := affineChartFunctionFieldMap_restrict (maximalChartInclusion K i) e.hom
     (hBranchPolynomialChart K i) rfl
   exact congrArg (fun g : CommRingCat.of (ChartRing K (chartFacets i)) ⟶ (toricScheme K).functionField =>
@@ -62,9 +66,9 @@ theorem hBranchPolynomialCharts_cover (x : toricScheme K) :
   obtain ⟨y, hy⟩ := C.covers x
   let e := (maximalChartRingEquiv K i).toRingEquiv.toCommRingCatIso
   let z := Scheme.Spec.mapIso e.op
-  refine ⟨i, z.hom y, ?_⟩
-  have h : z.inv (z.hom y) = y :=
-    congrArg (fun f : faceScheme K (chartFacets i) ⟶ faceScheme K (chartFacets i) => f y) z.hom_inv_id
+  refine ⟨i, z.inv y, ?_⟩
+  have h : z.hom (z.inv y) = y :=
+    congrArg (fun f : faceScheme K (chartFacets i) ⟶ faceScheme K (chartFacets i) => f y) z.inv_hom_id
   exact congrArg (maximalChartInclusion K i) h |>.trans hy
 
 end Uniruledness.AbelianCover
