@@ -33,7 +33,7 @@ theorem schemeAffineCotangentDerivation_eq_of_top (M : (Spec A).Modules)
   letI := affineGroundSectionsTower K A U
   letI : IsLocalization.Away r B :=
     inferInstanceAs (IsLocalization.Away r ((Spec.structureSheaf A).presheaf.obj (op U)))
-  letI : Module B N := inferInstanceAs (Module Γ(Spec A, U) Γ(M, U))
+  letI : Module B N := (M.val.obj (op U)).isModule
   letI : Module A N := Module.compHom N (algebraMap A B)
   letI : Module K N := Module.compHom N (algebraMap K B)
   letI : IsScalarTower A B N := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
