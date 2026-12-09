@@ -24,14 +24,14 @@ local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
-private theorem hBranchPolynomialSections_span_eq_top (i : MaximalChart) :
+theorem hBranchPolynomialSections_span_eq_top (i : MaximalChart) :
     Ideal.span (Set.range (hBranchPolynomialSection K i)) = ⊤ := by
   have h := congrArg (Ideal.map (maximalChartRingEquiv K i).toRingHom) (hBranchSection_span_eq_top (K := K) i)
   change Ideal.span (Set.range ((maximalChartRingEquiv K i).toRingHom ∘
     fun b : Fin 4 => (hBranchSection K b).onChart i)) = ⊤
   simpa only [Ideal.map_span, Ideal.map_top, ← Set.range_comp] using h
 
-private theorem hBranchPolynomialSections_differentials {F : Type u} [Field F] [CharZero F]
+theorem hBranchPolynomialSections_differentials {F : Type u} [Field F] [CharZero F]
     (f : MvPolynomial (Fin 3) K →+* F) (i : MaximalChart) :
     LinearIndependent F (fun b : {b : Fin 4 // f (hBranchPolynomialSection K i b) = 0} =>
       branchDifferentialAt f (mvPolynomialBasis K (Fin 3)) (hBranchPolynomialSection K i b.val)) := by
