@@ -1,6 +1,7 @@
 import Mathlib.RingTheory.Etale.Kaehler
 import Uniruledness.AbelianCover.CubicRamificationInCoordinates
 import Uniruledness.AbelianCover.MixedBranchSmooth
+import Uniruledness.AbelianCover.NormalizationMixedChart
 
 /-!
 # The cotangent determinant on the mixed normalization charts
@@ -117,6 +118,37 @@ theorem mixedChartCotangent_determinantIdeal (a r : Fin 3 → A) (B : Finset (Fi
   apply Finset.prod_congr rfl
   intro j hj
   simp [P, w, mixedChartAffineCoordinates, hj]
+
+
+set_option maxHeartbeats 2600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On a transverse affine chart of the actual relative normalization,
+the affine model respects the structural morphism and the determinant
+of cotangent pullback has the cubic ramification multiplicities. -/
+theorem branchNormalization_mixedChart_determinantIdeal
+    (K : Type u) [Field K] (X : Scheme.{u}) [IsIntegral X]
+    (L : Type u) [Field L] [Algebra X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] [Algebra K Γ(X, U)]
+    (s : Fin 4 → Γ(X, U))
+    (χ : BranchAlgebra (algebraMap Γ(X, U) X.functionField ∘ s) ≃ₐ[X.functionField] L)
+    (π : Equiv.Perm (Fin 4)) (v : Γ(X, U)ˣ) (hv : s (π 3) = (v : Γ(X, U)))
+    (r : Fin 3 → Γ(X, U)) (B : Finset (Fin 3))
+    (hr : ∀ i ∈ B, r i = branchLocalRatio (s ∘ π) v i)
+    (hUnit : ∀ i ∉ B, IsUnit (branchLocalRatio (s ∘ π) v i))
+    (h3 : IsUnit (3 : Γ(X, U))) [Etale (cubeChartCoordinateMap K Γ(X, U) r)] :
+    let A := Γ(X, U)
+    let a := branchLocalRatio (s ∘ π) v
+    let P := CubicRootAlgebra a
+    ∃ e : ((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of P),
+      e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap A P)) =
+        (fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom ∧
+      ∃ b₀ : Module.Basis (Fin 3) A Ω[A⁄K], ∃ b₁ : Module.Basis (Fin 3) P Ω[P⁄K],
+        Ideal.span ({(LinearMap.toMatrix (b₀.baseChange P) b₁
+          (KaehlerDifferential.mapBaseChange K A P)).det} : Set P) =
+          ∏ j ∈ B, Ideal.span ({cubicRoot a j} : Set P) ^ 2 := by
+  obtain ⟨e, he⟩ := branchNormalization_hasMixedChart K X L U hU s χ π v hv r B hr hUnit h3
+  exact ⟨e, he, mixedChartCotangent_determinantIdeal K Γ(X, U)
+    (branchLocalRatio (s ∘ π) v) r B hr hUnit h3⟩
 
 end
 
