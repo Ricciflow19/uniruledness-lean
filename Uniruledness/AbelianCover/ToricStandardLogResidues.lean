@@ -30,7 +30,7 @@ private theorem toricRayCotangent_faceValue {i : MaximalChart} {s : Finset (Fin 
     ← toricRayCotangent_D, toricRayCotangent_maximalCoordinate, map_mul, map_intCast]
 
 /-- Pair a vector in the fixed torus logarithmic frame with a primitive ray. -/
-def toricStandardRayFunctional (s : Finset (Fin 6)) (a : Fin 6) :
+noncomputable def toricStandardRayFunctional (s : Finset (Fin 6)) (a : Fin 6) :
     (Fin 3 → ChartRing R s) →ₗ[ChartRing R s] ChartRing R s :=
   ((ray a).x : ChartRing R s) • LinearMap.proj 0 +
     ((ray a).y : ChartRing R s) • LinearMap.proj 1 +
