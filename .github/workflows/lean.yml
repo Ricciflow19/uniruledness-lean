@@ -257,4 +257,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchSection_polynomial
           #print axioms Uniruledness.AbelianCover.hBranchMonomial_map
           #print axioms Uniruledness.AbelianCover.hBranchSection_map_eq_one_on_rayZero
+          #print axioms Uniruledness.AbelianCover.hBranchExponentTable_eq
+          #print axioms Uniruledness.AbelianCover.hBranchSection_map_chartValue
           LEAN

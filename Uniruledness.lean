@@ -65,3 +65,4 @@ import Uniruledness.AppendixA.ToricBoundaryLineBundle
 import Uniruledness.AppendixA.ModulePullbackUnit
 import Uniruledness.AbelianCover.ExplicitBranchSections
 import Uniruledness.AbelianCover.ExplicitBranchBoundary
+import Uniruledness.AbelianCover.ExplicitBranchChartValues
