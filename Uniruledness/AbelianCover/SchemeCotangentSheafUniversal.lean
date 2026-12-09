@@ -38,6 +38,7 @@ def schemeCotangentSheafHomEquivDerivation (M : X.Modules) :
         rw [Equiv.apply_symm_apply]
         exact U.postcomp_injective _ _ (U.fac _)
       right_inv := fun d => by
+        change (schemeRelativeCotangentDerivation K f).postcomp (E (E.symm (U.desc d))) = d
         rw [Equiv.apply_symm_apply]
         exact U.fac d }
 
