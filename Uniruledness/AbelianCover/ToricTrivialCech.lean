@@ -55,6 +55,7 @@ theorem toricTrivialRelativeCechOne_exact {M : Type*} [AddCommGroup M]
       refine ⟨fun x => b 0 x, ?_, ?_⟩
       · simp [excludedCechFaces]
       · intro x y
+        change b x y = b 0 y - b 0 x
         rw [hb 0 x y]
         abel
     · obtain ⟨a, ha⟩ := zeroHRayMaskAtXZero_collapse _
