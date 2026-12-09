@@ -404,4 +404,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_comp
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_functionField
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialCharts_cover
+          #print axioms Uniruledness.AbelianCover.hBranchToricFunctionField_charZero
+          #print axioms Uniruledness.AbelianCover.hBranchComplexCubeRoot_primitive
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_degree27
           LEAN
