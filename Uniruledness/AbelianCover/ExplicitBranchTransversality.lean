@@ -63,13 +63,13 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
       (branchScrollReverse_injective _) (branchScrollReverse_ordinaryTriple _)
   · have h (b) (hb : b ∈ B) := (e b).2.2.2.2.1.symm.trans (hZero b hb)
     have hx : p 0 ≠ 0 := fun hz =>
-      one_ne_zero (by simpa [branchScrollValue, hz] using h b₀ hb₀)
+      (one_ne_zero : (1 : K) ≠ 0) (by simpa [branchScrollValue, hz] using h b₀ hb₀)
     apply branchGradient_of_fibre (fun b _ => (d b).2.2.2.2.1) (by rwa [hT₁])
     exact branchScrollActive_first (p 0) (p 0 * p 1) hCard h
       (branchScrollForward_injective _) (branchScrollForward_ordinaryTriple _)
   · have h (b) (hb : b ∈ B) := (e b).2.2.2.2.2.symm.trans (hZero b hb)
     have hx : p 0 ≠ 0 := fun hz =>
-      one_ne_zero (by simpa [branchScrollValue, hz] using h b₀ hb₀)
+      (one_ne_zero : (1 : K) ≠ 0) (by simpa [branchScrollValue, hz] using h b₀ hb₀)
     apply branchGradient_of_fibre (fun b _ => (d b).2.2.2.2.2) (by rwa [hT₁])
     exact branchScrollActive_first (p 0) (p 0 * p 1) hCard h
       (branchScrollReverse_injective _) (branchScrollReverse_ordinaryTriple _)
@@ -80,7 +80,7 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
       · have h (b) (hb : b ∈ B) :=
           (hBranchChartValue_exceptional_reverse b p h₁).1.symm.trans (hZero b hb)
         have hx : p 0 ≠ 0 := fun hz =>
-          one_ne_zero (by simpa [branchScrollValue, hz] using h b₀ hb₀)
+          (one_ne_zero : (1 : K) ≠ 0) (by simpa [branchScrollValue, hz] using h b₀ hb₀)
         apply branchGradient_of_fibre (fun b _ => (hBranchChartGradient_exceptional_reverse b p h₁).1)
           (by simpa [branchChartChangeReverse_det p true h₁] using neg_ne_zero.mpr (mul_ne_zero hx h₁))
         exact branchScrollActive_first (p 0 * p 1 ^ 2) (p 0 * p 1) hCard h
@@ -88,7 +88,7 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
     · have h (b) (hb : b ∈ B) :=
         (hBranchChartValue_exceptional_forward b p h₂).1.symm.trans (hZero b hb)
       have hx : p 0 ≠ 0 := fun hz =>
-        one_ne_zero (by simpa [branchScrollValue, hz] using h b₀ hb₀)
+        (one_ne_zero : (1 : K) ≠ 0) (by simpa [branchScrollValue, hz] using h b₀ hb₀)
       apply branchGradient_of_fibre (fun b _ => (hBranchChartGradient_exceptional_forward b p h₂).1)
         (by simpa [branchChartChangeForward_det p true h₂] using mul_ne_zero hx h₂)
       exact branchScrollActive_first (p 0 * p 2 ^ 2) (p 0 * p 2) hCard h
