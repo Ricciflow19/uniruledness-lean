@@ -299,3 +299,5 @@ import Uniruledness.AbelianCover.ToricStandardLogResidueExactness
 import Uniruledness.AbelianCover.LogCotangentEquationUnits
 import Uniruledness.AbelianCover.EquationLogCotangentGenerators
 import Uniruledness.AbelianCover.EquationLogCotangentResidues
+import Uniruledness.AbelianCover.LogCotangentLocalization
+import Uniruledness.AbelianCover.EquationLogCotangentResidueNaturality
