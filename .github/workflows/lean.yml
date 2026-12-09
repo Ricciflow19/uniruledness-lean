@@ -798,4 +798,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_repr
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_eigenspace
           #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentCharacter_iff
+          #print axioms Uniruledness.AbelianCover.affineBasicOpenCotangentMap_isLocalized
+          #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_mul
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_one
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_mul
           LEAN
