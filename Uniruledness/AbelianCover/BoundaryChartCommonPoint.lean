@@ -15,7 +15,7 @@ universe u
 variable (K : Type u) [Field K]
 
 private abbrev rayZeroFace : FanFace :=
-  ⟨{0}, 0, Finset.singleton_subset_iff.mpr (by decide)⟩
+  ⟨{0}, 4, Finset.singleton_subset_iff.mpr (by decide)⟩
 
 /-- Evaluate a ray-zero character at one and a positive-ray character at zero. -/
 private def rayZeroEvalMonomial : Multiplicative (characterMonoid rayZeroFace.val) →* K where
@@ -41,16 +41,23 @@ private def rayZeroEvalMonomial : Multiplicative (characterMonoid rayZeroFace.va
 
 private noncomputable def rayZeroEval : ChartRing K rayZeroFace.val →+* K :=
   AddMonoidAlgebra.liftNCRingHom (RingHom.id K) (rayZeroEvalMonomial K)
-    (fun x y => mul_comm _ _)
+    (fun _ _ => mul_comm _ _)
 
 private theorem rayZeroEval_rayEquation :
     rayZeroEval K (rayEquation K rayZeroFace.property.choose_spec 0) = 0 := by
-  rw [rayZeroEval, rayEquation, AddMonoidAlgebra.liftNCRingHom_single]
-  simp only [RingHom.id_apply, one_mul, rayZeroEvalMonomial, MonoidHom.coe_mk, OneHom.coe_mk]
-  have h := rayExponent_pairing rayZeroFace.property.choose_spec 0
-    (Finset.mem_singleton_self (0 : Fin 6))
-  rw [if_pos rfl] at h
-  simp [h]
+  let m := rayExponent rayZeroFace.property.choose_spec 0
+  calc
+    rayZeroEval K (rayEquation K rayZeroFace.property.choose_spec 0) =
+        (RingHom.id K) 1 * rayZeroEvalMonomial K (Multiplicative.ofAdd m) :=
+      AddMonoidAlgebra.liftNCRingHom_single (RingHom.id K) (rayZeroEvalMonomial K)
+        (fun _ _ => mul_comm _ _) m 1
+    _ = 0 := by
+      change (1 : K) * (if rayPairing 0 (m : Character) = 0 then 1 else 0) = 0
+      have h := rayExponent_pairing rayZeroFace.property.choose_spec 0
+        (Finset.mem_singleton_self (0 : Fin 6))
+      rw [if_pos rfl] at h
+      change rayPairing 0 (m : Character) = 1 at h
+      simp [h]
 
 /-- All maximal charts whose cone contains ray zero meet at a common point
 of the reduced boundary. -/
@@ -60,7 +67,9 @@ theorem rayZeroBoundary_exists_commonChartPoint :
   let t := rayZeroFace
   let z : faceScheme K t.val := PrimeSpectrum.comap (rayZeroEval K) ⟨⊥, Ideal.isPrime_bot⟩
   have hz : z ∈ chartRayZero K t.property.choose_spec 0 := by
-    rw [chartRayZero, PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
+    change (z : PrimeSpectrum (ChartRing K t.val)) ∈
+      PrimeSpectrum.zeroLocus {rayEquation K t.property.choose_spec 0}
+    rw [PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff]
     change rayZeroEval K (rayEquation K t.property.choose_spec 0) ∈ (⊥ : Ideal K)
     rw [rayZeroEval_rayEquation]
     exact Ideal.zero_mem _
@@ -75,7 +84,13 @@ theorem rayZeroBoundary_exists_commonChartPoint :
   refine ⟨x, fun i hi => ?_⟩
   let h : t.val ⊆ chartFacets i := Finset.singleton_subset_iff.mpr hi
   refine ⟨faceMap K h z, ?_⟩
-  rw [hx, y, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply,
-    faceMap_comp_maximalChartInclusion, faceMap_comp_maximalChartInclusion]
+  calc
+    maximalChartInclusion K i (faceMap K h z) = toricFaceInclusion K t z :=
+      congrArg (fun f : faceScheme K t.val ⟶ toricScheme K => f z)
+        (faceMap_comp_maximalChartInclusion K t i h)
+    _ = maximalChartInclusion K i₀ y :=
+      congrArg (fun f : faceScheme K t.val ⟶ toricScheme K => f z)
+        (faceMap_comp_maximalChartInclusion K t i₀ t.property.choose_spec).symm
+    _ = rayBoundaryInclusion K 0 x := hx.symm
 
 end Uniruledness.AbelianCover
