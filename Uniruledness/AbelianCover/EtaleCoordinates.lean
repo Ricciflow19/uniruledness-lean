@@ -15,6 +15,7 @@ universe u
 
 variable (k A : Type u) [Field k] [CommRing A] [Algebra k A] [Algebra.Smooth k A]
 
+set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Three functions whose differentials are a basis on a smooth affine scheme
 give an étale coordinate map to affine three-space. -/
@@ -34,7 +35,7 @@ theorem cubeChartCoordinateMap_etale_of_basis (r : Fin 3 → A)
     apply d'.ext
     intro i
     have he : e (d' i) = b i :=
-      Module.Basis.equiv_apply d' b (Equiv.refl (Fin 3)) i
+      Module.Basis.equiv_apply (b := d') (b' := b) (e := Equiv.refl (Fin 3)) (i := i)
     change m (d' i) = e (d' i)
     rw [he]
     change m (d.baseChange A i) = b i
