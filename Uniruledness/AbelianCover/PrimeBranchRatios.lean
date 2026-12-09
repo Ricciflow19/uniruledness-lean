@@ -48,20 +48,22 @@ theorem primeBranchRatios_cube_independent (s : Fin 4 → R) (hs : ∀ i, Prime 
   let r := s j.castSucc
   have hr : Prime r := hs j.castSucc
   have hmN : emultiplicity r N = (a j).val := by
-    rw [N, Finset.emultiplicity_prod hr, Finset.sum_eq_single j]
+    change emultiplicity r (∏ i : Fin 3, s i.castSucc ^ (a i).val) = _
+    rw [Finset.emultiplicity_prod hr, Finset.sum_eq_single j]
     · exact emultiplicity_pow_self_of_prime hr _
     · intro i _ hi
       rw [emultiplicity_pow hr, emultiplicity_eq_zero.mpr
         (hDist j.castSucc i.castSucc (fun he => hi (Fin.castSucc_injective he).symm)), mul_zero]
     · simp
   have hmD : emultiplicity r D = 0 := by
-    rw [D, emultiplicity_pow hr, emultiplicity_eq_zero.mpr
+    change emultiplicity r (s 3 ^ ∑ i : Fin 3, (a i).val) = 0
+    rw [emultiplicity_pow hr, emultiplicity_eq_zero.mpr
       (hDist j.castSucc 3 (Fin.castSucc_ne_last j)), mul_zero]
   have hpFinite := FiniteMultiplicity.of_not_isUnit hr.not_isUnit hp0
   have hqFinite := FiniteMultiplicity.of_not_isUnit hr.not_isUnit hq0
   have hm := congrArg (emultiplicity r) hEq
-  rw [emultiplicity_mul hr, emultiplicity_mul hr, emultiplicity_pow hr,
-    emultiplicity_pow hr, hmN, hmD, add_zero, hpFinite.emultiplicity_eq_multiplicity,
+  rw [emultiplicity_mul hr, emultiplicity_mul hr, hmN, hmD, add_zero,
+    emultiplicity_pow hr, emultiplicity_pow hr, hpFinite.emultiplicity_eq_multiplicity,
     hqFinite.emultiplicity_eq_multiplicity] at hm
   have hm' : 3 * multiplicity r p = (a j).val + 3 * multiplicity r q := by exact_mod_cast hm
   have hlt := ZMod.val_lt (a j)
