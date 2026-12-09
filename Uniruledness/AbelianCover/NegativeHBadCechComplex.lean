@@ -63,7 +63,10 @@ private theorem collapseCechComplex_sound (n : ℕ) (C : CechChartComplex) :
       rcases p with ⟨v, w⟩
       have hvw : IsDominatedCechVertex C v w := by
         unfold findDominatedCechVertex at h
-        exact of_decide_eq_true (List.find?_some h)
+        have hTest : decide (IsDominatedCechVertex C (v, w).1 (v, w).2) = true :=
+          List.find?_some (p := fun p : MaximalChart × MaximalChart =>
+            decide (IsDominatedCechVertex C p.1 p.2)) h
+        exact of_decide_eq_true hTest
       exact (Relation.ReflTransGen.single ⟨v, w, hvw, rfl⟩).trans (ih _)
 
 set_option maxRecDepth 18000 in
