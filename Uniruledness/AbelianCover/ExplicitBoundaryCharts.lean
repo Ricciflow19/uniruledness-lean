@@ -27,6 +27,7 @@ theorem hBranchBoundaryChart_quotient (i : MaximalChart) (j : Fin 3) (hj : chart
   let J := Ideal.span {(MvPolynomial.X j : MvPolynomial (Fin 3) K)}
   let E := (maximalChartRingEquiv K i).toRingEquiv
   have hIJ : J = I.map E.toRingHom := by
+    dsimp only [I, J, E]
     rw [← hj]
     exact (rayEquation_span_map_coordinates K i j).symm
   let b := Ideal.quotientEquiv I J E hIJ
@@ -37,8 +38,5 @@ theorem hBranchBoundaryChart_quotient (i : MaximalChart) (j : Fin 3) (hj : chart
   rw [he, Iso.inv_hom_id_assoc]
   rw [show v.hom = Spec.map (CommRingCat.ofHom b.toRingHom) from rfl, ← Spec.map_comp]
   congr 1
-  apply CommRingCat.hom_ext
-  ext x
-  exact Ideal.quotientEquiv_mk I J E hIJ x
 
 end Uniruledness.AbelianCover
