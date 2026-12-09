@@ -469,4 +469,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCech_exact_one
           #print axioms Uniruledness.AbelianCover.pushforward_moduleCechOneExact_iff
           #print axioms Uniruledness.AbelianCover.normalization_structureModule_moduleCechOneExact
+          #print axioms Uniruledness.AbelianCover.toricModuleCechOneExact_of_section_complex
+          #print axioms Uniruledness.AbelianCover.branchCharacterLine_moduleCechOneExact
           LEAN
