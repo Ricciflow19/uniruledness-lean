@@ -46,6 +46,9 @@ theorem mixedChartCharacterDifferential_mul (a r : Fin 3 → A) (J : Finset (Fin
       mixedChartCharacterMonomial a c • D K P (algebraMap A P (r i)) := by
   let P := CubicRootAlgebra a
   let w := cubicRoot a i
+  change ((if i ∈ J then (3 : P) else 1) * (if i ∈ J ∧ c i ≠ 0 then algebraMap A P (r i) else 1)) •
+      mixedChartCharacterDifferential (K := K) a r J c i =
+        mixedChartCharacterMonomial a c • D K P (algebraMap A P (r i))
   by_cases hi : i ∈ J
   · have hCube : algebraMap A P (r i) = w ^ 3 := by
       rw [hr i hi, cubicRoot_cube]
@@ -66,7 +69,8 @@ theorem mixedChartCharacterDifferential_mul (a r : Fin 3 → A) (J : Finset (Fin
       calc
         _ = (3 * mixedCharacterAway a c i) * (w ^ 3 * w ^ ((c i : ℕ) - 1)) := by ring
         _ = _ := by rw [hPowers]; ring
-  · simp [mixedChartCharacterDifferential, hi]
+  · simp only [mixedChartCharacterDifferential, hi, false_and, if_false, one_mul]
+    exact one_smul P _
 
 end
 
