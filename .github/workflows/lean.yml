@@ -263,4 +263,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchAffineConstant_injective
           #print axioms Uniruledness.AbelianCover.hBranchMonicEquation_prime
           #print axioms Uniruledness.AbelianCover.hBranchMonicEquation_not_dvd
+          #print axioms Uniruledness.AbelianCover.hBranchFirstChartEquiv_section
+          #print axioms Uniruledness.AbelianCover.hBranchSection_firstChart_prime
+          #print axioms Uniruledness.AbelianCover.hBranchSection_firstChart_not_dvd
           LEAN
