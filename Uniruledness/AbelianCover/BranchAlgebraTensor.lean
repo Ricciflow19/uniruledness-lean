@@ -44,10 +44,11 @@ def branchAlgebraTensorEquiv (f : R →+* S) (s : Fin 4 → R) :
         rw [AlgHom.liftEquiv_tmul, map_smul, Finsupp.smul_apply, smul_eq_mul]
         rw [show m a = branchAlgebraMap f s a from rfl, branchAlgebraMap_coordinate]
       rw [ht]
-      simp only [l, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
-        AlgebraTensorModule.congr_tmul, LinearEquiv.refl_apply,
-        finsuppScalarRight_apply_tmul_apply, Algebra.smul_def]
-      exact mul_comm _ _
+      change c * f (branchAlgebraCoordinates s a i) =
+        TensorProduct.finsuppScalarRight R S S CoverCharacter
+          (c ⊗ₜ[R] branchAlgebraCoordinates s a) i
+      rw [TensorProduct.finsuppScalarRight_apply_tmul_apply]
+      exact mul_comm c (f (branchAlgebraCoordinates s a i))
     | add a b ha hb => rw [map_add, map_add, ha, hb]
   exact AlgEquiv.ofBijective t (by
     rw [show (t : S ⊗[R] A → B) = l from funext h]
