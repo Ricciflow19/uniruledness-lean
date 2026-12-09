@@ -52,7 +52,7 @@ theorem branchLogCechRegular_restrict (U : Finset (Fin 4)) (d : InvariantDivisor
   letI : IsScalarTower A B (L K) := IsScalarTower.of_algebraMap_eq (fun y => by
     change branchLogFaceFieldMap K s y = branchLogFaceFieldMap K t (f y)
     exact (RingHom.congr_fun (affineFaceFunctionFieldMap_restriction K t s (faceOfCochain_subset h)) y).symm)
-  let c := (cechChangeFrame K d T j i hj (h hi) : B)
+  let c : B := (cechChangeFrame K d T j i hj (h hi)).val
   apply Subtype.ext
   change (branchLogCechTermRegular K U T j hj (c • toricRegularCotangentRes K h x)).val = _
   rw [branchLogCechRestriction_val]
@@ -68,11 +68,13 @@ theorem branchLogCechRegular_comm_zero (U : Finset (Fin 4)) (d : InvariantDiviso
   funext i j
   have h₀ := branchLogCechRegular_restrict K U d (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)
     i i (by simp) (by simp) (x i)
+  have h₁ := branchLogCechRegular_restrict K U d (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp)
+    j i (by simp) (by simp) (x j)
   rw [cechFrame_same, Units.val_one, one_smul] at h₀
   simp only [branchLogCechRegularOne, toricRegularCotangentCechDZero, branchLogCechDZero,
     branchLogCechRegularZero, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.pi_apply,
     LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.proj_apply, map_sub,
-    branchLogCechRegular_restrict, h₀]
+    h₀, h₁]
 
 set_option maxHeartbeats 4700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -84,11 +86,13 @@ theorem branchLogCechRegular_comm_one (U : Finset (Fin 4)) (d : InvariantDivisor
     i i (by simp) (by simp) (x i k)
   have h₁ := branchLogCechRegular_restrict K U d (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)
     i i (by simp) (by simp) (x i j)
+  have h₂ := branchLogCechRegular_restrict K U d (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
+    j i (by simp) (by simp) (x j k)
   rw [cechFrame_same, Units.val_one, one_smul] at h₀ h₁
   simp only [branchLogCechRegularTwo, toricRegularCotangentCechDOne, branchLogCechDOne,
     branchLogCechRegularOne, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.pi_apply,
     LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.proj_apply,
-    map_add, map_sub, branchLogCechRegular_restrict, h₀, h₁]
+    map_add, map_sub, h₀, h₁, h₂]
 
 end
 
