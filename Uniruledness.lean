@@ -119,3 +119,7 @@ import Uniruledness.AbelianCover.ExplicitToricKummerFiber
 import Uniruledness.AbelianCover.ExplicitToricNormalizationBoundary
 import Uniruledness.AbelianCover.SplitCoverPointLabels
 import Uniruledness.AbelianCover.SplitCoverGenericLifts
+import Uniruledness.AbelianCover.SectionOpenCharts
+import Uniruledness.AbelianCover.SplitCoverGlueSections
+import Uniruledness.AbelianCover.SplitCoverAssembly
+import Uniruledness.AbelianCover.SplitCoverOverIntegralBase
