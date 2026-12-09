@@ -46,8 +46,9 @@ private theorem constantLogCycles_bijective : Function.Bijective (constantLogCyc
     have hEach (r : Fin 3) : ∃ t : K, ∀ i : MaximalChart,
         c.val r i = algebraMap K (ChartRing K (cechCommonRays {i})) t := by
       have hr : toricCechDifferentialZero K zeroFrame (c.val r) = 0 := h r
-      rw [zeroFrame_eq_zero] at hr
-      exact (toricTrivialCechZero_closed_iff K _).mp hr
+      have hr' : toricCechDifferentialZero K 0 (c.val r) = 0 :=
+        Eq.mp (congrArg (fun d => toricCechDifferentialZero K d (c.val r) = 0) zeroFrame_eq_zero) hr
+      exact (toricTrivialCechZero_closed_iff K _).mp hr'
     choose v hv using hEach
     exact ⟨v, Subtype.ext (funext fun r => funext fun i => (hv r i).symm)⟩
 
@@ -96,7 +97,7 @@ theorem toricUntwistedCotangentFrameCechHOne_finrank :
   have h := p.finrank_quotient_add_finrank
   rw [hRange, hBoundary] at h
   rw [(toricCotangentFrameCechHOneEquiv K 0 (le_refl 0)).finrank_eq]
-  omega
+  exact Nat.add_right_cancel (h.trans (show (6 : ℕ) = 3 + 3 by decide))
 
 end
 
