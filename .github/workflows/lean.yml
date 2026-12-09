@@ -783,4 +783,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle
           #print axioms Uniruledness.AbelianCover.schemeModuleCechGlobalSectionsEquiv
           #print axioms Uniruledness.AbelianCover.schemeModuleCechGlobalSectionsEquiv_natural
+          #print axioms Uniruledness.AbelianCover.affineCoverCechDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.moduleHOneGlobalCokernelEquiv
+          #print axioms Uniruledness.AbelianCover.injectiveSchemeModule_restrict_surjective
+          #print axioms Uniruledness.AbelianCover.moduleCechOneExact_of_surjective_restrictions
           LEAN
