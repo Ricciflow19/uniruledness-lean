@@ -56,18 +56,29 @@ private theorem branchCechChangeFrame_coordinate (J : Finset MaximalChart) (i j 
   rw [branchCharacterDivisor_transition]
   change ((u⁻¹ : (ChartRing K (cechCommonRays J))ˣ) : ChartRing K (cechCommonRays J)) ^
     characterDegree a * branchAlgebraCoordinates s x a = ↑(u⁻¹ ^ characterDegree a) * _
-  simp only [Units.val_pow_eq_pow_val]
+  simp only [Units.val_pow_eq_pow_val] <;> rfl
+
+private theorem cechSingleton_mem (i : MaximalChart) : i ∈ ({i} : Finset MaximalChart) := by simp
+private theorem cechPair_memLeft (i j : MaximalChart) : i ∈ ({i, j} : Finset MaximalChart) := by simp
+private theorem cechPair_memRight (i j : MaximalChart) : j ∈ ({i, j} : Finset MaximalChart) := by simp
+private theorem cechTriple_memLeft (i j k : MaximalChart) : i ∈ ({i, j, k} : Finset MaximalChart) := by simp
+private theorem cechTriple_memMiddle (i j k : MaximalChart) : j ∈ ({i, j, k} : Finset MaximalChart) := by simp
+private theorem cechSingleton_toPairLeft (i j : MaximalChart) : ({i} : Finset MaximalChart) ⊆ {i, j} := by simp
+private theorem cechSingleton_toPairRight (i j : MaximalChart) : ({j} : Finset MaximalChart) ⊆ {i, j} := by simp
+private theorem cechPair_toTripleLeft (i j k : MaximalChart) : ({i, j} : Finset MaximalChart) ⊆ {i, j, k} := by simp
+private theorem cechPair_toTripleRight (i j k : MaximalChart) : ({j, k} : Finset MaximalChart) ⊆ {i, j, k} := by simp
+private theorem cechPair_toTripleEnds (i j k : MaximalChart) : ({i, k} : Finset MaximalChart) ⊆ {i, j, k} := by simp
 
 def branchCechDifferentialZero (a : BranchCechZero K) : BranchCechOne K := fun i j =>
-  branchCechChangeFrame K {i, j} i j (by simp) (by simp)
-    (branchCechRestrict K (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp) j (by simp) (a j)) -
-  branchCechRestrict K (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp) i (by simp) (a i)
+  branchCechChangeFrame K {i, j} i j (cechPair_memLeft i j) (cechPair_memRight i j)
+    (branchCechRestrict K (cechSingleton_toPairRight i j) j (cechSingleton_mem j) (a j)) -
+  branchCechRestrict K (cechSingleton_toPairLeft i j) i (cechSingleton_mem i) (a i)
 
 def branchCechDifferentialOne (b : BranchCechOne K) : BranchCechTwo K := fun i j k =>
-  branchCechChangeFrame K {i, j, k} i j (by simp) (by simp)
-    (branchCechRestrict K (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) j (by simp) (b j k)) -
-  branchCechRestrict K (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) i (by simp) (b i k) +
-  branchCechRestrict K (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp) i (by simp) (b i j)
+  branchCechChangeFrame K {i, j, k} i j (cechTriple_memLeft i j k) (cechTriple_memMiddle i j k)
+    (branchCechRestrict K (cechPair_toTripleRight i j k) j (cechPair_memLeft j k) (b j k)) -
+  branchCechRestrict K (cechPair_toTripleEnds i j k) i (cechPair_memLeft i k) (b i k) +
+  branchCechRestrict K (cechPair_toTripleLeft i j k) i (cechPair_memLeft i j) (b i j)
 
 def branchCechZeroCoordinate (a : BranchCechZero K) (q : CoverCharacter) : ToricCechCochainZero K := fun i =>
   branchAlgebraCoordinates (branchCechSections K {i} i (by simp)) (a i) q
@@ -78,21 +89,32 @@ def branchCechOneCoordinate (b : BranchCechOne K) (q : CoverCharacter) : ToricCe
 def branchCechTwoCoordinate (b : BranchCechTwo K) (q : CoverCharacter) : ToricCechCochainTwo K := fun i j k =>
   branchAlgebraCoordinates (branchCechSections K {i, j, k} i (by simp)) (b i j k) q
 
+private theorem branchCoordinates_add {R : Type*} [CommRing R] (s : Fin 4 → R) (x y : BranchAlgebra s)
+    (q : CoverCharacter) : branchAlgebraCoordinates s (x + y) q =
+      branchAlgebraCoordinates s x q + branchAlgebraCoordinates s y q := Finsupp.add_apply _ _ _
+
+private theorem branchCoordinates_sub {R : Type*} [CommRing R] (s : Fin 4 → R) (x y : BranchAlgebra s)
+    (q : CoverCharacter) : branchAlgebraCoordinates s (x - y) q =
+      branchAlgebraCoordinates s x q - branchAlgebraCoordinates s y q := Finsupp.sub_apply _ _ _
+
 set_option maxHeartbeats 2000000 in
 theorem branchCechDifferentialZero_coordinate (a : BranchCechZero K) (q : CoverCharacter) (i j : MaximalChart) :
     branchCechOneCoordinate K (branchCechDifferentialZero K a) q i j =
       toricCechDifferentialZero K (branchCharacterDivisor q) (branchCechZeroCoordinate K a q) i j := by
-  simp only [branchCechOneCoordinate, branchCechDifferentialZero, map_sub, Finsupp.sub_apply,
-    branchCechChangeFrame_coordinate, branchCechRestrict_coordinate, toricCechDifferentialZero,
-    branchCechZeroCoordinate]
+  simp only [branchCechOneCoordinate, branchCechDifferentialZero, branchCoordinates_sub,
+    branchCechChangeFrame_coordinate, toricCechDifferentialZero, branchCechZeroCoordinate]
+  rw [branchCechRestrict_coordinate K (cechSingleton_toPairRight i j) j (cechSingleton_mem j),
+    branchCechRestrict_coordinate K (cechSingleton_toPairLeft i j) i (cechSingleton_mem i)]
 
 set_option maxHeartbeats 2000000 in
 theorem branchCechDifferentialOne_coordinate (b : BranchCechOne K) (q : CoverCharacter) (i j k : MaximalChart) :
     branchCechTwoCoordinate K (branchCechDifferentialOne K b) q i j k =
       toricCechDifferentialOne K (branchCharacterDivisor q) (branchCechOneCoordinate K b q) i j k := by
-  simp only [branchCechTwoCoordinate, branchCechDifferentialOne, map_add, map_sub, Finsupp.add_apply,
-    Finsupp.sub_apply, branchCechChangeFrame_coordinate, branchCechRestrict_coordinate,
-    toricCechDifferentialOne, branchCechOneCoordinate]
+  simp only [branchCechTwoCoordinate, branchCechDifferentialOne, branchCoordinates_add, branchCoordinates_sub,
+    branchCechChangeFrame_coordinate, toricCechDifferentialOne, branchCechOneCoordinate]
+  rw [branchCechRestrict_coordinate K (cechPair_toTripleRight i j k) j (cechPair_memLeft j k),
+    branchCechRestrict_coordinate K (cechPair_toTripleEnds i j k) i (cechPair_memLeft i k),
+    branchCechRestrict_coordinate K (cechPair_toTripleLeft i j k) i (cechPair_memLeft i j)]
 
 set_option maxHeartbeats 2600000 in
 /-- A cocycle in the full rank-27 character algebra has a single
@@ -105,7 +127,7 @@ theorem branchAlgebraCech_exact_one (b : BranchCechOne K)
       toricCechDifferentialOne K (branchCharacterDivisor q) (b₀ q) i j k = 0 := by
     rw [show b₀ q = branchCechOneCoordinate K b q from rfl,
       ← branchCechDifferentialOne_coordinate]
-    simp [branchCechTwoCoordinate, hb]
+    simp [branchCechTwoCoordinate, hb] <;> rfl
   obtain ⟨a₀, ha₀⟩ := branchCharacterCechFrames_exact_one_family K b₀ hc
   let a : BranchCechZero K := fun i =>
     (branchAlgebraCoordinates (branchCechSections K {i} i (by simp))).symm
