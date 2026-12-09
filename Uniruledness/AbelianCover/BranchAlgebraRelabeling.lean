@@ -26,8 +26,10 @@ noncomputable def branchAlgebraRelabelEquiv (s : Fin 4 → R) (π : Equiv.Perm (
     (branchAlgebraCoordinates s).trans
       ((Finsupp.domLCongr ρ.toEquiv).trans (branchAlgebraCoordinates (s ∘ π)).symm)
   have hBasis (a : CoverCharacter) (r : R) :
-      e (branchBasis s a r) = branchBasis (s ∘ π) (ρ a) r :=
-    Finsupp.domLCongr_single ρ.toEquiv a r
+      e (branchBasis s a r) = branchBasis (s ∘ π) (ρ a) r := by
+    change (Finsupp.domLCongr ρ.toEquiv : (CoverCharacter →₀ R) ≃ₗ[R]
+      (CoverCharacter →₀ R)) (Finsupp.single a r) = Finsupp.single (ρ a) r
+    exact Finsupp.domLCongr_single ρ.toEquiv a r
   exact
     { e.toAddEquiv with
       map_mul' := branchAlgebra_map_mul_of_basis s (s ∘ π) e.toAddEquiv.toAddMonoidHom (by
