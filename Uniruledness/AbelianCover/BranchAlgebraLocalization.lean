@@ -10,14 +10,6 @@ namespace Uniruledness.AbelianCover
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
-theorem branchAlgebraMap_isScalarTower (s : Fin 4 → R) :
-    letI := (branchAlgebraMap (algebraMap R S) s).toAlgebra
-    IsScalarTower R (BranchAlgebra s) (BranchAlgebra (algebraMap R S ∘ s)) := by
-  letI := (branchAlgebraMap (algebraMap R S) s).toAlgebra
-  apply IsScalarTower.of_algebraMap_eq
-  intro r
-  exact (branchAlgebraMap_algebraMap (algebraMap R S) s r).symm
-
 /-- Inverting coefficient denominators in the branch algebra is the same as
 forming the branch algebra of the restricted sections over the localized ring. -/
 theorem branchAlgebraMap_isLocalization (M : Submonoid R) [IsLocalization M S]
@@ -62,6 +54,6 @@ theorem branchAlgebraMap_isLocalizationAway (f : R) [IsLocalization.Away f S]
   letI := (branchAlgebraMap (algebraMap R S) s).toAlgebra
   have h := branchAlgebraMap_isLocalization (Submonoid.powers f) hinj s
   change IsLocalization (Submonoid.powers (algebraMap R (BranchAlgebra s) f)) _
-  simpa only [Algebra.algebraMapSubmonoid, MonoidHom.map_powers] using h
+  simpa only [Algebra.algebraMapSubmonoid, Submonoid.map_powers] using h
 
 end Uniruledness.AbelianCover
