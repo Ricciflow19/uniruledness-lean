@@ -64,9 +64,14 @@ theorem branchRestrictionSplitIso_component_comp (f : R →+* S) (s : Fin 4 → 
   let _ : Algebra R S := f.toAlgebra
   let e := branchRestrictionEquiv f s c hc heq hζ
   let r (_ : ULift.{u} CoverCharacter) := CommRingCat.of S
-  change Sigma.ι _ i ≫ (sigmaSpec r ≫ Spec.map (CommRingCat.ofHom e.toRingHom) ≫
-      (pullbackSpecIso R S (BranchAlgebra s)).inv) ≫ pullback.fst _ _ = _
-  simp only [Category.assoc, ι_sigmaSpec_assoc, pullbackSpecIso_inv_fst']
+  have hInv : (branchRestrictionSplitIso f s c hc heq hζ).inv =
+      sigmaSpec r ≫ (Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op).inv ≫
+        (pullbackSpecIso R S (BranchAlgebra s)).inv := by
+    unfold branchRestrictionSplitIso
+    simp only [Iso.trans_inv, Iso.symm_inv, asIso_hom, Category.assoc]
+  rw [hInv]
+  simp only [Category.assoc, ι_sigmaSpec_assoc, pullbackSpecIso_inv_fst',
+    Functor.mapIso_inv, Iso.op_inv, Iso.symm_inv, Scheme.Spec_map]
   rw [← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id]
   congr 1
   apply CommRingCat.hom_ext
