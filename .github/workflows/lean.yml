@@ -382,4 +382,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.branchDenominator_on_nonvanishingOpen
+          #print axioms Uniruledness.AbelianCover.branchDifferentialAt_baseChange
+          #print axioms Uniruledness.AbelianCover.branchPoint_exists_unitDenominator
           LEAN

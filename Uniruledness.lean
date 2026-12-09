@@ -100,3 +100,5 @@ import Uniruledness.AppendixA.WallLineBundleDegree
 import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchDenominatorOpen
+import Uniruledness.AbelianCover.BranchDifferentials
+import Uniruledness.AbelianCover.BranchPointLocalization
