@@ -34,17 +34,20 @@ private theorem scaledEquation_dvd (i : ι) :
 is multiplied by a unit. -/
 def equationResidueRestriction (i : ι) :
     A ⧸ Ideal.span {s i} →ₐ[A] B ⧸ Ideal.span {scaledEquation A B s v i} :=
-  Ideal.quotientMapₐ (Algebra.ofId A B) (Ideal.span_le.mpr (fun q hq => by
+  Ideal.quotientMapₐ (Ideal.span {scaledEquation A B s v i}) (Algebra.ofId A B)
+    (Ideal.span_le.mpr (fun q hq => by
     have he : q = s i := Set.mem_singleton_iff.mp hq
     subst q
+    change algebraMap A B (s i) ∈ Ideal.span {scaledEquation A B s v i}
     exact Ideal.mem_span_singleton.mpr (scaledEquation_dvd A B s v i)))
 
 @[simp]
 theorem equationResidueRestriction_mk (i : ι) (x : A) :
     equationResidueRestriction A B s v i (Ideal.Quotient.mk (Ideal.span {s i}) x) =
       Ideal.Quotient.mk (Ideal.span {scaledEquation A B s v i}) (algebraMap A B x) :=
-  Ideal.quotientMap_mk
+  Ideal.quotient_map_mkₐ _ _ _
 
+include ‹IsScalarTower A B L› ‹IsFractionRing A L› in
 private theorem mappedEquation_ne_zero (hs : ∀ i, s i ≠ 0) (i : ι) :
     mappedEquation A B s i ≠ 0 := by
   intro h
@@ -61,6 +64,10 @@ def equationLogCotangentRestriction (hs : ∀ i, s i ≠ 0) :
   have he := equationLogCotangent_scale K B L (mappedEquation A B s)
     (mappedEquation_ne_zero A B L s hs) v
   exact Submodule.inclusion (by rw [he]; exact equationLogCotangent_le_restrictScalars K A B L s)
+
+@[simp]
+theorem equationLogCotangentRestriction_val (hs : ∀ i, s i ≠ 0) (x : equationLogCotangent K A L s) :
+    (equationLogCotangentRestriction K A B L s v hs x).val = x.val := rfl
 
 variable [Fintype ι] [DecidableEq ι]
 
@@ -88,6 +95,8 @@ theorem equationLogCotangentResidue_restrict (hs : ∀ i, s i ≠ 0)
           R (equationLogCotangentRegular K A L s y) =
             equationLogCotangentRegular K B L t (KaehlerDifferential.map K K A B y) := by
         apply Subtype.ext
+        change (equationLogCotangentRestriction K A B L s v hs (equationLogCotangentRegular K A L s y)).val = _
+        rw [equationLogCotangentRestriction_val]
         exact (kaehlerDifferential_map_tower K A B L y).symm
       change rB (R (equationLogCotangentRegular K A L s y)) = D (rA (equationLogCotangentRegular K A L s y))
       rw [hR]
@@ -98,6 +107,8 @@ theorem equationLogCotangentResidue_restrict (hs : ∀ i, s i ≠ 0)
           R (equationLogCotangentGenerator K A L s j) =
             equationLogCotangentGenerator K B L t j - equationLogCotangentRegular K B L t w := by
         apply Subtype.ext
+        change (equationLogCotangentRestriction K A B L s v hs (equationLogCotangentGenerator K A L s j)).val = _
+        rw [equationLogCotangentRestriction_val]
         change equationDLog K A L (s j) = equationDLog K B L (t j) -
           KaehlerDifferential.map K K B L w
         rw [hw, show t j = (v j : B) * mappedEquation A B s j from rfl,
@@ -108,8 +119,8 @@ theorem equationLogCotangentResidue_restrict (hs : ∀ i, s i ≠ 0)
       rw [hR, map_sub]
       simp only [rA, rB, equationLogCotangentResidue_regular, sub_zero, equationLogCotangentResidue_generator]
       funext i
-      change Ideal.Quotient.mk (Ideal.span {t i}) (Pi.single j (1 : B) i) =
-        equationResidueRestriction A B s v i (Ideal.Quotient.mk (Ideal.span {s i}) (Pi.single j (1 : A) i))
+      change Ideal.Quotient.mk (Ideal.span {t i}) ((Pi.single j 1 : ι → B) i) =
+        equationResidueRestriction A B s v i (Ideal.Quotient.mk (Ideal.span {s i}) ((Pi.single j 1 : ι → A) i))
       by_cases h : i = j
       · subst i
         simp [t]
