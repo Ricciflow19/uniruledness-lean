@@ -76,6 +76,8 @@ def hBranchOverlapFromRight (i j : MaximalChart)
     (divisorTransition K (boundaryDivisor 5) Finset.inter_subset_left Finset.inter_subset_right)
     (branchAlgebraMap (restrictChartRing K Finset.inter_subset_right).toRingHom _ x)
 
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem hBranchOverlapFromRight_coordinate (i j : MaximalChart)
     (x : BranchAlgebra (hBranchChartSections K j)) (a : CoverCharacter) :
     branchAlgebraCoordinates _ (hBranchOverlapFromRight K i j x) a =
@@ -83,11 +85,23 @@ theorem hBranchOverlapFromRight_coordinate (i j : MaximalChart)
         chartFacets i ∩ chartFacets j ⊆ chartFacets i) Finset.inter_subset_right :
         ChartRing K (chartFacets i ∩ chartFacets j)) *
       restrictChartRing K Finset.inter_subset_right (branchAlgebraCoordinates _ x a) := by
-  change branchAlgebraCoordinates _ (branchFrameEquiv _
-    (divisorTransition K (boundaryDivisor 5) Finset.inter_subset_left Finset.inter_subset_right)
-    (branchAlgebraMap (restrictChartRing K Finset.inter_subset_right).toRingHom _ x)) a = _
-  rw [branchFrameEquiv_coordinate, branchAlgebraMap_coordinate, branchCharacterDivisor_transition]
-  rfl
+  let f := (restrictChartRing K (Finset.inter_subset_right :
+    chartFacets i ∩ chartFacets j ⊆ chartFacets j)).toRingHom
+  let s := hBranchChartSections K j
+  let v := divisorTransition K (boundaryDivisor 5) (Finset.inter_subset_left :
+    chartFacets i ∩ chartFacets j ⊆ chartFacets i) Finset.inter_subset_right
+  change branchAlgebraCoordinates (scaleBranchSections (f ∘ s) v)
+    (branchFrameEquiv (f ∘ s) v (branchAlgebraMap f s x)) a = _
+  rw [branchFrameEquiv_coordinate, branchAlgebraMap_coordinate f s,
+    branchCharacterDivisor_transition] <;> simp only [Units.val_pow] <;> rfl
+
+private theorem hBranchOverlapFromLeft_coordinate (i j : MaximalChart)
+    (x : BranchAlgebra (hBranchChartSections K i)) (a : CoverCharacter) :
+    branchAlgebraCoordinates ((restrictChartRing K (Finset.inter_subset_left :
+      chartFacets i ∩ chartFacets j ⊆ chartFacets i)) ∘ hBranchChartSections K i)
+        (branchAlgebraMap (restrictChartRing K Finset.inter_subset_left).toRingHom _ x) a =
+      restrictChartRing K Finset.inter_subset_left (branchAlgebraCoordinates _ x a) :=
+  branchAlgebraMap_coordinate _ _ _ _
 
 /-- A compatible family of chart elements in the explicit character algebra. -/
 structure HBranchChartFamily where
@@ -118,24 +132,28 @@ def hBranchChartFamilyEquiv : HBranchChartFamily K ≃
     { onChart := fun i => branchAlgebraCoordinates _ (x.onChart i) a
       compatible := fun i j => by
         have h := congrArg (fun y => branchAlgebraCoordinates _ y a) (x.compatible i j)
-        rwa [hBranchOverlapFromRight_coordinate, branchAlgebraMap_coordinate] at h }
+        rwa [hBranchOverlapFromRight_coordinate, hBranchOverlapFromLeft_coordinate] at h }
   invFun σ := by
     let x (i : MaximalChart) : BranchAlgebra (hBranchChartSections K i) :=
       (branchAlgebraCoordinates _).symm (Finsupp.equivFunOnFinite.symm (fun a => (σ a).onChart i))
     have hx (i : MaximalChart) (a : CoverCharacter) :
         branchAlgebraCoordinates _ (x i) a = (σ a).onChart i := by
-      change (Finsupp.equivFunOnFinite (branchAlgebraCoordinates _ (x i))) a = _
-      rw [x, LinearEquiv.apply_symm_apply, Equiv.apply_symm_apply]
+      change (Finsupp.equivFunOnFinite (branchAlgebraCoordinates _
+        ((branchAlgebraCoordinates _).symm
+          (Finsupp.equivFunOnFinite.symm (fun b => (σ b).onChart i))))) a = _
+      rw [LinearEquiv.apply_symm_apply, Equiv.apply_symm_apply]
     refine ⟨x, fun i j => ?_⟩
     apply (branchAlgebraCoordinates _).injective
-    ext a
-    simpa only [hBranchOverlapFromRight_coordinate, branchAlgebraMap_coordinate, hx] using
+    apply Finsupp.ext
+    intro a
+    simpa only [hBranchOverlapFromRight_coordinate, hBranchOverlapFromLeft_coordinate, hx] using
       (σ a).compatible i j
   left_inv x := by
     apply hBranchChartFamily_ext
     funext i
     apply (branchAlgebraCoordinates _).injective
-    ext a
+    apply Finsupp.ext
+    intro a
     change (branchAlgebraCoordinates _ ((branchAlgebraCoordinates _).symm
       (Finsupp.equivFunOnFinite.symm (branchAlgebraCoordinates _ (x.onChart i))))) a = _
     rw [LinearEquiv.apply_symm_apply, Equiv.symm_apply_apply]
