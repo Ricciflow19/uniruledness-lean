@@ -95,7 +95,8 @@ private theorem branchCoordinates_add {R : Type*} [CommRing R] (s : Fin 4 → R)
 
 private theorem branchCoordinates_sub {R : Type*} [CommRing R] (s : Fin 4 → R) (x y : BranchAlgebra s)
     (q : CoverCharacter) : branchAlgebraCoordinates s (x - y) q =
-      branchAlgebraCoordinates s x q - branchAlgebraCoordinates s y q := Finsupp.sub_apply _ _ _
+      branchAlgebraCoordinates s x q - branchAlgebraCoordinates s y q := by
+  rw [map_sub, Finsupp.sub_apply]
 
 set_option maxHeartbeats 2000000 in
 theorem branchCechDifferentialZero_coordinate (a : BranchCechZero K) (q : CoverCharacter) (i j : MaximalChart) :
