@@ -218,3 +218,4 @@ import Uniruledness.AbelianCover.ToricStructureSections
 import Uniruledness.AbelianCover.BranchCharacterAction
 import Uniruledness.AbelianCover.ExplicitBoundaryClosedSheets
 import Uniruledness.AbelianCover.ExplicitBranchCharacterTransitions
+import Uniruledness.AbelianCover.BranchCharacterGlobalSections
