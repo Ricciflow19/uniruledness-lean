@@ -45,7 +45,7 @@ theorem toricBoundaryCechZero_closed_iff (d : InvariantDivisor) (c : ToricBounda
   · intro h
     funext i j a
     apply boundarySectionOnTorus_injective K d i _ a.val
-    rw [toricBoundaryCechDifferentialZero_toTorus, Pi.zero_apply, map_zero]
+    simp only [toricBoundaryCechDifferentialZero_toTorus, Pi.zero_apply, map_zero]
     exact sub_eq_zero.mpr (h a.val ⟨i, mem_cechCommonRays.mp a.property i (by simp)⟩
       ⟨j, mem_cechCommonRays.mp a.property j (by simp)⟩).symm
 
@@ -57,6 +57,14 @@ private theorem boundaryCechExpansion_mem (d : InvariantDivisor) (c : ToricBound
       Set.range (boundarySectionOnTorus K d i.val (chartFacets i.val) a) := by
   rw [← cechRays_singleton i.val]
   exact ⟨c i.val ⟨a, by simpa using i.property⟩, rfl⟩
+
+private theorem boundarySectionOnTorus_smul (d : InvariantDivisor) (i : MaximalChart)
+    (s : Finset (Fin 6)) (a : Fin 6) (t : K) (x : BoundaryFaceRing K s a) :
+    boundarySectionOnTorus K d i s a (t • x) = t • boundarySectionOnTorus K d i s a x := by
+  induction x using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp only [smul_add, map_add, hx, hy]
+  | single m c => simp only [AddMonoidAlgebra.smul_single', boundarySectionOnTorus_single]
 
 set_option maxHeartbeats 4200000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -75,7 +83,7 @@ def toricBoundaryCechCyclesEquiv (k : ℤ) (hk : 0 ≤ k) :
       map_add' := fun c b => funext fun a => Subtype.ext (map_add (boundarySectionOnTorus K d _ _ a) _ _)
       map_smul' := fun r c => funext fun a => Subtype.ext (by
         change boundarySectionOnTorus K d _ _ a (r • _) = r • boundarySectionOnTorus K d _ _ a _
-        exact AddMonoidAlgebra.mapDomain_smul ..) }
+        exact boundarySectionOnTorus_smul K d _ _ a r _) }
   refine LinearEquiv.ofBijective enc ⟨?_, ?_⟩
   · intro c b he
     apply Subtype.ext
@@ -90,10 +98,13 @@ def toricBoundaryCechCyclesEquiv (k : ℤ) (hk : 0 ≤ k) :
   · intro f
     have hLocal (i : MaximalChart) (a : cechCommonRays ({i} : Finset MaximalChart)) :
         ∃ x, boundarySectionOnTorus K d i (cechCommonRays {i}) a.val x = (f a.val : TorusRing K) := by
-      change (f a.val : TorusRing K) ∈ Set.range (boundarySectionOnTorus K d i (cechCommonRays {i}) a.val)
-      rw [cechRays_singleton i]
-      exact (mem_toricBoundaryLaurentSpace_iff K k hk a.val _).mp (f a.val).property
+      let b : Fin 6 := a.val
+      have hRange : (f b : TorusRing K) ∈ Set.range (boundarySectionOnTorus K d i (chartFacets i) b) :=
+        (mem_toricBoundaryLaurentSpace_iff K k hk b _).mp (f b).property
         ⟨i, mem_cechCommonRays.mp a.property i (by simp)⟩
+      have he := congrArg (fun s => Set.range (boundarySectionOnTorus K d i s b)) (cechRays_singleton i)
+      rw [← he] at hRange
+      exact hRange
     choose c hc using hLocal
     have hker : c ∈ e₀.ker := (toricBoundaryCechZero_closed_iff K d c).mpr fun a i j =>
       (hc i.val ⟨a, by simpa using i.property⟩).trans (hc j.val ⟨a, by simpa using j.property⟩).symm
