@@ -69,11 +69,11 @@ theorem mixedChartCharacterLogSpan_eq
       rw [show t i = algebraMap K A ((k i)⁻¹) from rfl,
         ← IsScalarTower.algebraMap_apply K A L, map_inv₀]
       congr 1
-      by_cases hi : i ∈ J <;> simp [k, hi]
+      by_cases hi : i ∈ J <;> simp [k, hi, map_ofNat]
     have h := mixedChartCharacterDifferential_rational a r J ha c φ hn i
     dsimp only at h
     rw [hφ, ← hq, mul_inv_rev, ← hk] at h
-    change f i = _
+    change cotangentOfAlgHom φ (mixedChartCharacterDifferential (K := K) a r J c i) = _
     rw [h, show B (Pi.basisFun A (Fin 3) i) =
       (algebraMap A F (q i))⁻¹ • KaehlerDifferential.map K K A F (b i) from
         fractionalLogCotangentFrame_basis K A F b q i, hb, map_D]
@@ -81,9 +81,12 @@ theorem mixedChartCharacterLogSpan_eq
       D K L (algebraMap A L (r i))) =
         t i • (y • KaehlerDifferential.map K K F L
           ((algebraMap A F (q i))⁻¹ • D K F (algebraMap A F (r i))))
-    rw [map_smul, map_D, ← IsScalarTower.algebraMap_smul L, ← map_inv₀,
-      ← IsScalarTower.algebraMap_apply A F L, ← IsScalarTower.algebraMap_apply A F L,
-      ← IsScalarTower.algebraMap_smul L, smul_comm (algebraMap A L (t i)) y,
+    have hfq : (algebraMap A F (q i))⁻¹ • D K L (algebraMap A L (r i)) =
+        (algebraMap A L (q i))⁻¹ • D K L (algebraMap A L (r i)) := by
+      rw [← IsScalarTower.algebraMap_smul L ((algebraMap A F (q i))⁻¹), ← map_inv₀,
+        ← IsScalarTower.algebraMap_apply A F L]
+    rw [map_smul, map_D, ← IsScalarTower.algebraMap_apply A F L (r i), hfq,
+      ← IsScalarTower.algebraMap_smul L (t i), smul_comm (algebraMap A L (t i)) y,
       smul_smul, mul_comm (algebraMap A L (t i)) (algebraMap A L (q i))⁻¹]
   change Submodule.span A (Set.range f) = (equationLogCotangent K A F q).map T
   have hI (i : Fin 3) (hi : i ∈ I) : r i ≠ 0 := hr i (Finset.mem_filter.mp hi).1
