@@ -459,4 +459,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_restrict
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_cartierTransition
           #print axioms Uniruledness.AbelianCover.sheafHOne_subsingleton_iff_globalSection_lifts
+          #print axioms Uniruledness.AbelianCover.schemeModule_epi_toSheaf
+          #print axioms Uniruledness.AbelianCover.schemeModule_epi_surjective_stalk
           LEAN
