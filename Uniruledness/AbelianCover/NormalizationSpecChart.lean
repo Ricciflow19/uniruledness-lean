@@ -20,13 +20,16 @@ private theorem affineChartCoordinates_fromSpec {X : Scheme.{u}} {A : CommRingCa
     Spec.map (affineChartCoordinates f).hom ≫ f = hU.fromSpec := by
   let E := affineChartCoordinates f
   have hApp : Spec.map (f.appIso ⊤).hom ≫ hU.fromSpec = (Spec A).isoSpec.inv ≫ f := by
-    rw [Scheme.Hom.appIso_hom', IsAffineOpen.SpecMap_appLE_fromSpec,
+    rw [Scheme.Hom.appIso_hom', IsAffineOpen.SpecMap_appLE_fromSpec f hU (isAffineOpen_top (Spec A)),
       IsAffineOpen.fromSpec_top]
   have hInv : Spec.map E.inv ≫ hU.fromSpec = f := by
     simp only [E, affineChartCoordinates, Iso.trans_inv, Iso.symm_inv, Spec.map_comp,
       Category.assoc, hApp, ← Scheme.isoSpec_Spec_hom, Iso.hom_inv_id_assoc]
-  change Spec.map E.hom ≫ f = _
-  rw [← hInv, ← Category.assoc, ← Spec.map_comp, E.inv_hom_id, Spec.map_id, Category.id_comp]
+  calc
+    Spec.map E.hom ≫ f = Spec.map E.hom ≫ (Spec.map E.inv ≫ hU.fromSpec) :=
+      (congrArg (fun g => Spec.map E.hom ≫ g) hInv).symm
+    _ = hU.fromSpec := by
+      rw [← Category.assoc, ← Spec.map_comp, E.inv_hom_id, Spec.map_id, Category.id_comp]
 
 variable (k : Type u) [Field k]
 
@@ -84,8 +87,11 @@ theorem branchNormalization_smooth_on_specChart (p : X ⟶ Spec (CommRingCat.of 
     (congrArg β (hr i hi)).trans (hRatio i)
   have hu' (i : Fin 3) (hi : i ∉ B) : IsUnit (branchLocalRatio (s' ∘ π) v' i) :=
     hRatio i ▸ (hUnit i hi).map β.toRingHom
-  have h3' : IsUnit (3 : Γ(X, U)) := by simpa using h3.map β.toRingHom
+  have h3' : IsUnit (3 : Γ(X, U)) := by
+    have h : IsUnit (β (3 : A)) := h3.map β.toRingHom
+    simpa only [map_ofNat] using h
   let _ : Etale (cubeChartCoordinateMap k Γ(X, U) r') := by
+    change Etale (cubeChartCoordinateMap k Γ(X, U) (β.toAlgHom ∘ r))
     rw [cubeChartCoordinateMap_map k β.toAlgHom r]
     change Etale (Spec.map E.hom ≫ cubeChartCoordinateMap k A r)
     infer_instance
