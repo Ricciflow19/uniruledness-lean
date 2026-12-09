@@ -615,4 +615,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
           #print axioms Uniruledness.AbelianCover.equationLogCoefficientCriterion_localization
           #print axioms Uniruledness.AbelianCover.equationLogCoefficientCriterion_units
+          #print axioms Uniruledness.AbelianCover.branchPolynomialCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogCoefficientCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_surjective
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_exact
           LEAN
