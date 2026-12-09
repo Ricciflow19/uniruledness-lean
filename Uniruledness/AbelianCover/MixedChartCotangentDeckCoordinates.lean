@@ -32,18 +32,19 @@ theorem mixedChartCotangentDeck_coordinates
   let F := cotangentOfAlgHom σ
   have hBasis (j : Fin 3) : F (b j) = mixedDifferentialWeight a J t j • b j := by
     rw [hb j, mixedChartRootScale_differential]
+    let xj := D K (CubicRootAlgebra a) (mixedChartAffineCoordinates A a r J j)
     by_cases h : j ∈ J
     · simp only [mixedDifferentialWeight, if_pos h]
-      exact (IsScalarTower.algebraMap_smul (CubicRootAlgebra a) (t j) _).symm
+      exact (IsScalarTower.algebraMap_smul (CubicRootAlgebra a) (t j) xj).symm
     · simp only [mixedDifferentialWeight, if_neg h]
-      exact (one_smul (CubicRootAlgebra a) _).symm
+      exact (one_smul (CubicRootAlgebra a) xj).symm
   have hExpand : (∑ j : Fin 3, b.repr x j • b j) = x := b.sum_repr x
+  let l : Ω[CubicRootAlgebra a⁄K] →ₗ[CubicRootAlgebra a] CubicRootAlgebra a :=
+    (Finsupp.lapply i).comp b.repr.toLinearMap
   calc
-    b.repr (F x) i = b.repr (F (∑ j : Fin 3, b.repr x j • b j)) i := by rw [hExpand]
+    b.repr (F x) i = l (F (∑ j : Fin 3, b.repr x j • b j)) := by rw [hExpand]; rfl
     _ = ∑ j : Fin 3, (σ (b.repr x j) * mixedDifferentialWeight a J t j) * Finsupp.single j 1 i := by
       rw [map_sum, map_sum]
-      change (Finsupp.lapply i) (∑ j : Fin 3, b.repr (F (b.repr x j • b j))) = _
-      rw [map_sum]
       apply Finset.sum_congr rfl
       intro j _
       change b.repr (F (b.repr x j • b j)) i = _
