@@ -53,7 +53,7 @@ theorem primeBranchRatios_cube_independent (s : Fin 4 → R) (hs : ∀ i, Prime 
     · exact emultiplicity_pow_self_of_prime hr _
     · intro i _ hi
       rw [emultiplicity_pow hr, emultiplicity_eq_zero.mpr
-        (hDist j.castSucc i.castSucc (fun he => hi (Fin.castSucc_injective he).symm)), mul_zero]
+        (hDist j.castSucc i.castSucc (fun he => hi (Fin.castSucc_injective 3 he).symm)), mul_zero]
     · simp
   have hmD : emultiplicity r D = 0 := by
     change emultiplicity r (s 3 ^ ∑ i : Fin 3, (a i).val) = 0
