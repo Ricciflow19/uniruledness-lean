@@ -23,6 +23,7 @@ theorem branchAlgebra_etale_of_units {A : Type u} [CommRing A] (s : Fin 4 → A)
 
 variable (X : Scheme.{u}) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
 
+set_option maxHeartbeats 1500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Over a normal affine open on which all branch sections are units, the
 normalization morphism is étale. -/
