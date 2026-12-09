@@ -24,8 +24,8 @@ private theorem res_self {T : X.Opens} (x : Γ(M, T)) :
     moduleRes M (le_rfl : T ≤ T) x = x := by
   have h : (homOfLE (le_rfl : T ≤ T)).op = 𝟙 (op T) := Subsingleton.elim _ _
   change M.presheaf.map _ x = x
-  rw [h, Functor.map_id]
-  rfl
+  rw [h]
+  exact ConcreteCategory.congr_hom (M.presheaf.map_id (op T)) x
 
 set_option maxHeartbeats 5800000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -67,15 +67,18 @@ theorem moduleCechOneExact_of_surjective_restrictions [Fintype ι]
         have hA := congrArg (fun x => moduleRes M (le_inf hi hj) x) (ha i.val i.property j.val j.property)
         simp only [map_sub, res_comp] at hA
         change moduleRes M inf_le_left (y i) = moduleRes M inf_le_right (y j)
-        simp only [y, map_add, res_comp]
+        simp only [y, map_add]
+        have hRi := res_comp M (inf_le_left : T ≤ W i) (inf_le_left : W i ≤ U i.val) (a i.val)
+        have hRj := res_comp M (inf_le_right : T ≤ W j) (inf_le_left : W j ≤ U j.val) (a j.val)
+        rw [hRi, hRj]
         rw [show moduleRes M (inf_le_left : T ≤ W i) (b i.val p) =
           moduleRes M (le_inf hi hj) (b i.val j.val) + moduleRes M (inf_le_right : T ≤ W j) (b j.val p)
           from hB, hA]
         abel
       let F : TopCat.Sheaf AddCommGrpCat (TopCat.of X) := ⟨M.presheaf, M.isSheaf⟩
       have hP : P ≤ U p := iSup_le fun _ => inf_le_right
-      let j (i : S) : W i ⟶ P := homOfLE (le_iSup W i)
-      obtain ⟨z, hz, _⟩ := F.existsUnique_gluing' W P j le_rfl y hY
+      let ρ (i : S) : W i ⟶ P := homOfLE (le_iSup W i)
+      obtain ⟨z, hz, _⟩ := F.existsUnique_gluing' W P ρ le_rfl y hY
       obtain ⟨v, hv⟩ := hExt hP z
       have hv' (i : ι) (hi : i ∈ S) :
           moduleRes M (inf_le_right : U i ⊓ U p ≤ U p) v = y ⟨i, hi⟩ := by
@@ -95,23 +98,26 @@ theorem moduleCechOneExact_of_surjective_restrictions [Fintype ι]
         simp only [map_sub, res_comp] at h
         have hOpp := hRestrict i p i (W := T) inf_le_right inf_le_left inf_le_right
         rw [hDiagonal, map_zero, res_self] at hOpp
-        have hsum : (moduleRes M inf_le_right (a i) - moduleRes M inf_le_left v) + b p i = 0 := by
+        have hsum : (moduleRes M inf_le_left v - moduleRes M inf_le_right (a i)) + b p i = 0 := by
           rw [← h]
           exact hOpp.symm
         exact (eq_neg_of_add_eq_zero_right hsum).trans (by abel)
       let a' (i : ι) : Γ(M, U i) := if e : p = i then e ▸ v else a i
       refine ⟨a', ?_⟩
       intro i hi j hj
-      rcases Finset.mem_insert.mp hi with rfl | hi
-      · rcases Finset.mem_insert.mp hj with rfl | hj
-        · rw [hDiagonal, sub_self]
-        · have hn : p ≠ j := fun h => hp (h ▸ hj)
-          simpa only [a', dif_pos rfl, dif_neg hn] using hvRight j hj
-      · have hn : p ≠ i := fun h => hp (h ▸ hi)
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · simpa only [a', dif_pos rfl, dif_neg hn] using hvLeft i hi
-        · have hm : p ≠ j := fun h => hp (h ▸ hj)
-          simpa only [a', dif_neg hn, dif_neg hm] using ha i hi j hj
+      by_cases hiEq : p = i
+      · subst i
+        by_cases hjEq : p = j
+        · subst j
+          rw [hDiagonal, sub_self]
+        · have hjS := (Finset.mem_insert.mp hj).resolve_left (Ne.symm hjEq)
+          simpa only [a', dif_pos rfl, dif_neg hjEq] using hvRight j hjS
+      · have hiS := (Finset.mem_insert.mp hi).resolve_left (Ne.symm hiEq)
+        by_cases hjEq : p = j
+        · subst j
+          simpa only [a', dif_pos rfl, dif_neg hiEq] using hvLeft i hiS
+        · have hjS := (Finset.mem_insert.mp hj).resolve_left (Ne.symm hjEq)
+          simpa only [a', dif_neg hiEq, dif_neg hjEq] using ha i hiS j hjS
   obtain ⟨a, ha⟩ := hPartial Finset.univ
   exact ⟨a, fun i j => ha i (Finset.mem_univ i) j (Finset.mem_univ j)⟩
 
