@@ -533,4 +533,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_deck
           #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap_constant
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionDeck_basis
+          #print axioms Uniruledness.AbelianCover.normalizationFaceChartDeck_basis
+          #print axioms Uniruledness.AbelianCover.normalizationFaceChartDeck_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationFaceChartDeck_eigenspace
           LEAN
