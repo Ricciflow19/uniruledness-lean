@@ -404,4 +404,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_comp
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_functionField
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialCharts_cover
+          #print axioms Uniruledness.AbelianCover.hBranchSection_point_differentials_independent
+          #print axioms Uniruledness.AbelianCover.branchPoint_exists_unitDenominator
+          #print axioms Uniruledness.AbelianCover.branchRatios_exist_etaleCoordinates
+          #print axioms Uniruledness.AbelianCover.branchNormalization_smooth_on_specChart
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_smooth_neighbourhood
+          #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smooth
           LEAN

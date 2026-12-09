@@ -57,14 +57,7 @@ private noncomputable def extensionIntegralClosureEquiv (U : X.Opens) [Nonempty 
     { e.commRingCatIsoToRingEquiv with
       commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of L => k a)
         (extensionGenericCoordinates_compat X L U) }
-  exact
-    { toFun := fun x => ⟨E x.val, x.property.map E.toAlgHom⟩
-      invFun := fun x => ⟨E.symm x.val, x.property.map E.symm.toAlgHom⟩
-      left_inv := fun x => Subtype.ext (E.symm_apply_apply x.val)
-      right_inv := fun x => Subtype.ext (E.apply_symm_apply x.val)
-      map_mul' := fun x y => Subtype.ext (E.map_mul x.val y.val)
-      map_add' := fun x y => Subtype.ext (E.map_add x.val y.val)
-      commutes' := fun a => Subtype.ext (E.commutes a) }
+  exact E.mapIntegralClosure
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A finite separable function-field extension has finite normalization on a nonempty
@@ -124,5 +117,76 @@ noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.func
   let _ : IsFractionRing Γ(N, V) N.functionField :=
     functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
   exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).toRingEquiv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Any finite normal affine model in the extension field gives the normalization ring. -/
+noncomputable def fieldNormalizationAffineAlgebraEquiv (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
+    [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    letI := ((fieldNormalizationMap X L).app U).hom.toAlgebra
+    IsScalarTower Γ(X, U) C L →
+      Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) ≃ₐ[Γ(X, U)] C := by
+  let f := extensionGenericMap X L
+  let n := fieldNormalizationMap X L
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
+  let _ : Algebra A B := (f.app U).hom.toAlgebra
+  let _ : Algebra A L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  let _ : Algebra A Γ(fieldNormalization X L, n ⁻¹ᵁ U) := (n.app U).hom.toAlgebra
+  intro hTower
+  let _ : IsScalarTower A C L := hTower
+  let _ : Algebra.IsIntegral A C := inferInstance
+  let _ : IsIntegrallyClosedIn C L := (isIntegrallyClosed_iff_isIntegrallyClosedIn L).mp inferInstance
+  let _ : IsIntegralClosure C A L := IsIntegralClosure.of_isIntegrallyClosedIn
+  let e := f.normalizationObjIso hU
+  have he : n.app U ≫ e.hom = CommRingCat.ofHom (algebraMap A (integralClosure A B)) := by
+    change f.fromNormalization.app U ≫ e.hom = _
+    rw [f.fromNormalization_app hU, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  let eA : Γ(fieldNormalization X L, n ⁻¹ᵁ U) ≃ₐ[A] integralClosure A B :=
+    { e.commRingCatIsoToRingEquiv with
+      commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of (integralClosure A B) => k a) he }
+  exact eA.trans ((extensionIntegralClosureEquiv X L U).trans
+    (IsIntegralClosure.equiv A (integralClosure A L) L C))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On such an affine open the geometric normalization is the spectrum of the model. -/
+noncomputable def fieldNormalizationAffineChartIso (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
+    [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    IsScalarTower Γ(X, U) C L →
+      (((fieldNormalizationMap X L) ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of C)) := fun h => by
+  let n := fieldNormalizationMap X L
+  let _ : Algebra Γ(X, U) Γ(fieldNormalization X L, n ⁻¹ᵁ U) := (n.app U).hom.toAlgebra
+  let e : Γ(fieldNormalization X L, n ⁻¹ᵁ U) ≃ₐ[Γ(X, U)] C :=
+    fieldNormalizationAffineAlgebraEquiv X L U hU C h
+  exact (hU.preimage n).isoSpec ≪≫
+    Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine normalization isomorphism identifies the restriction of the
+normalization morphism with the structure map of the finite model. -/
+theorem fieldNormalizationAffineChartIso_comp (U : X.Opens) (hU : IsAffineOpen U)
+    [Nonempty U] (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
+    [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    ∀ h : IsScalarTower Γ(X, U) C L,
+      (fieldNormalizationAffineChartIso X L U hU C h).hom ≫
+        Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U) C)) =
+          (fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom := by
+  intro h
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  let _ : Algebra Γ(X, U) Γ(fieldNormalization X L, V) := (n.app U).hom.toAlgebra
+  let e : Γ(fieldNormalization X L, V) ≃ₐ[Γ(X, U)] C :=
+    fieldNormalizationAffineAlgebraEquiv X L U hU C h
+  have he : CommRingCat.ofHom (algebraMap Γ(X, U) C) ≫
+      CommRingCat.ofHom e.symm.toRingHom = n.app U :=
+    CommRingCat.hom_ext (RingHom.ext e.symm.commutes)
+  change ((hU.preimage n).isoSpec.hom ≫ Spec.map (CommRingCat.ofHom e.symm.toRingHom)) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U) C)) = _
+  rw [Category.assoc, ← Spec.map_comp, he]
+  exact Scheme.Opens.toSpecΓ_naturality n U
 
 end Uniruledness.AbelianCover
