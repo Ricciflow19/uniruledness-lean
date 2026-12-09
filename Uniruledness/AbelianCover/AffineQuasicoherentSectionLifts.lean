@@ -20,11 +20,16 @@ theorem affineQuasicoherent_epi_surjective_sections {A : CommRingCat.{u}}
   let F := tilde.functor A
   let G := moduleSpecΓFunctor (R := A)
   let g := G.map f
-  have h : F.map g ≫ N.fromTildeΓ = M.fromTildeΓ ≫ f :=
+  let eM : F.obj (G.obj M) ≅ M := asIso M.fromTildeΓ
+  let eN : F.obj (G.obj N) ≅ N := asIso N.fromTildeΓ
+  have h : F.map g ≫ eN.hom = eM.hom ≫ f :=
     (Scheme.Modules.fromTildeΓNatTrans (R := A)).naturality f
+  have hEq : F.map g = (eM.hom ≫ f) ≫ eN.inv := by
+    calc
+      _ = (F.map g ≫ eN.hom) ≫ eN.inv := by simp [Category.assoc]
+      _ = _ := congrArg (fun z => z ≫ eN.inv) h
   letI : Epi (F.map g) := by
-    rw [← Category.comp_id (F.map g), ← IsIso.hom_inv_id N.fromTildeΓ,
-      ← Category.assoc, h]
+    rw [hEq]
     infer_instance
   letI : Epi g := by
     constructor
