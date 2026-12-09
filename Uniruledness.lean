@@ -100,3 +100,4 @@ import Uniruledness.AppendixA.WallLineBundleDegree
 import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchScrollCoefficients
+import Uniruledness.AbelianCover.BranchScrollDerivative
