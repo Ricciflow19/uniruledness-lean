@@ -77,7 +77,9 @@ theorem toricCechSectionCoordinate_restrict {M : (toricScheme R).Modules}
       apply congrArg (toricFaceSectionCoordinate R frames i s (commonRays_subset_chart (h hi)))
       dsimp only [y]
       simp only [moduleRes, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
-      congr 2
+      have hMap : (homOfLE (cechOpen_le R h)).op ≫ (eqToHom (cechFaceOpen_eq R T hT)).op =
+          (eqToHom (cechFaceOpen_eq R J hJ)).op ≫ (homOfLE hOpen).op := Subsingleton.elim _ _
+      exact congrArg (fun p => M.presheaf.map p x) hMap
     _ = _ := toricFaceSectionCoordinate_restrict R frames i s t (commonRays_subset h)
       (commonRays_subset_chart hi) hOpen y
 
