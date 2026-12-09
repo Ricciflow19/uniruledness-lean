@@ -37,20 +37,20 @@ def toricSectionQuotientCechDZero (d : InvariantDivisor) (c : ToricSectionQuotie
     ToricSectionQuotientCechOne R σ := fun i j =>
   Ideal.Quotient.mk _ (cechChangeFrame R d {i, j} i j (by simp) (by simp) : ChartRing R (cechCommonRays {i, j})) *
       toricSectionCechQuotientRes R σ (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp)
-        j i (by simp) (by simp) (c j) -
+        j i (Finset.mem_singleton_self j) (Finset.mem_insert_self i {j}) (c j) -
     toricSectionCechQuotientRes R σ (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)
-      i i (by simp) (by simp) (c i)
+      i i (Finset.mem_singleton_self i) (Finset.mem_insert_self i {j}) (c i)
 
 def toricSectionQuotientCechDOne (d : InvariantDivisor) (c : ToricSectionQuotientCechOne R σ) :
     ToricSectionQuotientCechTwo R σ := fun i j k =>
   Ideal.Quotient.mk _ (cechChangeFrame R d {i, j, k} i j (by simp) (by simp) :
     ChartRing R (cechCommonRays {i, j, k})) *
       toricSectionCechQuotientRes R σ (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-        j i (by simp) (by simp) (c j k) -
+        j i (Finset.mem_insert_self j {k}) (Finset.mem_insert_self i {j, k}) (c j k) -
     toricSectionCechQuotientRes R σ (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-      i i (by simp) (by simp) (c i k) +
+      i i (Finset.mem_insert_self i {k}) (Finset.mem_insert_self i {j, k}) (c i k) +
     toricSectionCechQuotientRes R σ (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-      i i (by simp) (by simp) (c i j)
+      i i (Finset.mem_insert_self i {j}) (Finset.mem_insert_self i {j, k}) (c i j)
 
 theorem toricSectionQuotientCechProjZero_surjective :
     Function.Surjective (toricSectionQuotientCechProjZero R σ) := by
