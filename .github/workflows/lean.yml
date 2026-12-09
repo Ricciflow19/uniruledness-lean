@@ -597,4 +597,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_zero
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_one
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_one
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_two
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMulTwo_injective
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMulThree_injective
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_zero
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_one
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCech_exact_two
           LEAN
