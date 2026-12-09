@@ -462,4 +462,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_toField
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_restrict
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_changeFrame
+          #print axioms Uniruledness.AbelianCover.normalizationCechSectionEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCechSectionEquiv_changeFrame
+          #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialZero_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialOne_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCech_exact_one
           LEAN
