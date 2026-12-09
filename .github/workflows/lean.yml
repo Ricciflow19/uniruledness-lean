@@ -722,4 +722,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_eigen_iff
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
           #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
+          #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
+          #print axioms Uniruledness.AbelianCover.coverCoordinateEquiv_of_deck
           LEAN
