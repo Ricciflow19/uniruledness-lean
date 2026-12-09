@@ -599,4 +599,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechCyclesEquiv
           #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechHOneEquiv
           #print axioms Uniruledness.AbelianCover.negativeHToricRegularCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.unitDLog_mul
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_unitDLog
+          #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_closed
+          #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_principal
           LEAN
