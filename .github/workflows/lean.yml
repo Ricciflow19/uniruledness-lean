@@ -389,4 +389,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_coordinate
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_injective
           #print axioms Uniruledness.AbelianCover.branchFrameEquiv_basis
+          #print axioms Uniruledness.AbelianCover.branchFrameEquiv_coordinate
+          #print axioms Uniruledness.AbelianCover.branchFrameRestriction_coordinate
+          #print axioms Uniruledness.AbelianCover.branchFrameRestriction_coordinate_of_unit_one
           LEAN
