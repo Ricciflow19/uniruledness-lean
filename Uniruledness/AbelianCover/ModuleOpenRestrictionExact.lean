@@ -27,9 +27,12 @@ theorem moduleOpenRestriction_preservesFiniteLimits (f : X ⟶ Y) [IsOpenImmersi
   have hP : PreservesFiniteLimits P := by
     apply preservesFiniteLimits_of_evaluation P
     intro U
-    change PreservesFiniteLimits (Scheme.Modules.toPresheaf Y ⋙
-      (evaluation Y.Opensᵒᵖ AddCommGrpCat.{u}).obj (f.opensFunctor.op.obj U))
-    infer_instance
+    let E := (evaluation Y.Opensᵒᵖ AddCommGrpCat.{u}).obj (f.opensFunctor.op.obj U)
+    letI : PreservesLimits E :=
+      evaluationPreservesLimits (f.opensFunctor.op.obj U)
+    letI : PreservesLimits (Scheme.Modules.toPresheaf Y) := inferInstance
+    change PreservesFiniteLimits (Scheme.Modules.toPresheaf Y ⋙ E)
+    exact comp_preservesFiniteLimits _ _
   letI : PreservesFiniteLimits (F ⋙ G) := hP
   exact preservesFiniteLimits_of_reflects_of_preserves F G
 
@@ -42,6 +45,11 @@ theorem moduleOpenRestriction_shortExact (f : X ⟶ Y) [IsOpenImmersion f]
   letI : PreservesFiniteLimits F := moduleOpenRestriction_preservesFiniteLimits f
   letI : Mono S.f := hS.mono_f
   letI : Epi S.g := hS.epi_g
-  exact { exact := hS.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance }
+  have hf : Mono (F.map S.f) := inferInstance
+  have hg : Epi (F.map S.g) := inferInstance
+  exact
+    { exact := hS.exact.map_of_mono_of_preservesKernel F inferInstance hf
+      mono_f := hf
+      epi_g := hg }
 
 end Uniruledness.AbelianCover
