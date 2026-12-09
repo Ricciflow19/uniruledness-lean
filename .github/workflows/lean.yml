@@ -780,4 +780,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.submodule_eq_of_principal_cover
           #print axioms Uniruledness.AbelianCover.submodule_span_localizationAway_mem_iff
           #print axioms Uniruledness.AbelianCover.submodule_span_away_inf_restrictScalars
+          #print axioms Uniruledness.AbelianCover.rationalCharacterLattice_eq_of_principalCover
+          #print axioms Uniruledness.AbelianCover.rationalCharacterLattice_denominator_iff
           LEAN
