@@ -35,9 +35,9 @@ theorem glueSections_of_dominant {X Y W : Scheme.{u}} [IsReduced X]
     let _ : IsDominant (b ≫ (u ≫ C.f i)) := hb.symm ▸ inferInstanceAs (IsDominant d)
     let _ : IsDominant b := IsDominant.of_comp_of_isOpenImmersion b (u ≫ C.f i)
     refine ext_of_isDominant_of_isSeparated p ?_ b ?_
-    · simp only [Category.assoc, hs, u, v]
+    · simp only [Category.assoc, hs]
       exact pullback.condition
-    · simp only [← Category.assoc, u, v, pullback.lift_fst, pullback.lift_snd, ha]
+    · simp only [← Category.assoc, b, u, v, pullback.lift_fst, pullback.lift_snd, ha]
   let t := C.glueMorphisms s hGlue
   have ht (i : C.I₀) : C.f i ≫ t = s i := C.ι_glueMorphisms s hGlue i
   refine ⟨t, ⟨?_, ht⟩, ?_⟩
