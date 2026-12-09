@@ -13,13 +13,16 @@ universe u
 
 variable (K : Type u) [Field K] [CharZero K]
 
-local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance normalizationFaceSectionsBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
-local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
+local instance normalizationFaceSectionsChartImmersion (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
 
-local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
+local instance normalizationFaceSectionsFaceImmersion (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
   toricFaceInclusion_isOpenImmersion K s
+
+local instance normalizationFaceSectionsFaceIntegral (s : FanFace) : IsIntegral (faceScheme K s.val) :=
+  faceScheme_isIntegral K s.val
 
 set_option backward.isDefEq.respectTransparency false in
 theorem hBranchFaceFunctionFieldMap (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i) :
