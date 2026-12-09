@@ -23,7 +23,7 @@ local instance branchLogCechGroundAlgebra : Algebra K (L K) := (hBranchGroundFie
 
 variable [CharZero (L K)]
 
-private def cochainFace (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) : FanFace :=
+private abbrev cochainFace (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) : FanFace :=
   cechCommonFace J ⟨i, hi⟩
 
 private theorem cochainFace_subset {J : Finset MaximalChart} {i : MaximalChart} (hi : i ∈ J) :
@@ -60,23 +60,23 @@ def branchLogCechRestriction (U : Finset (Fin 4)) (d : InvariantDivisor)
   letI := branchLogFaceScalarTower K t
   let f := hBranchFaceLogRestriction K s t (cochainFace_inclusion h) i j
     (cochainFace_subset hi) (cochainFace_subset hj) U
-  let c := (cechChangeFrame K d T j i hj (h hi) : ChartRing K t.val)
+  let c := (cechChangeFrame K d T j i hj (h hi)).val
   exact
     { toFun := fun x => c • f x
       map_add' := fun x y => by rw [map_add, smul_add]
       map_smul' := fun r x => by rw [RingHom.id_apply, map_smul, smul_comm c r] }
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
+theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
     {J T : Finset MaximalChart} (h : J ⊆ T) (i j : MaximalChart) (hi : i ∈ J) (hj : j ∈ T)
     (x : BranchLogCechTerm K U J i hi) :
     (branchLogCechRestriction K U d h i j hi hj x).val =
-      branchLogFaceFieldMap K (cochainFace T j hj) (cechChangeFrame K d T j i hj (h hi)) • x.val := by
+      branchLogFaceFieldMap K (cochainFace T j hj) (cechChangeFrame K d T j i hj (h hi)).val • x.val := by
   let t := cochainFace T j hj
   letI := branchLogFaceAlgebra K t
   letI := branchLogFaceScalarTower K t
-  change (cechChangeFrame K d T j i hj (h hi) : ChartRing K t.val) • x.val =
-    branchLogFaceFieldMap K t (cechChangeFrame K d T j i hj (h hi)) • x.val
+  change (cechChangeFrame K d T j i hj (h hi)).val • x.val =
+    branchLogFaceFieldMap K t (cechChangeFrame K d T j i hj (h hi)).val • x.val
   exact (IsScalarTower.algebraMap_smul (L K) _ x.val).symm
 
 /-- Write a local twisted form using one frame in the function field,
@@ -93,7 +93,7 @@ theorem branchLogCechToField_injective (U : Finset (Fin 4)) (d : InvariantDiviso
     Function.Injective (branchLogCechToField K U d J i hi) := by
   intro x y h
   apply Subtype.ext
-  exact smul_right_injective (toricFunctionFieldCartierFrame K d i).ne_zero h
+  exact smul_right_injective Ω[L K⁄K] (toricFunctionFieldCartierFrame K d i).ne_zero h
 
 set_option backward.isDefEq.respectTransparency false in
 theorem branchLogCechToField_restrict (U : Finset (Fin 4)) (d : InvariantDivisor)
@@ -105,35 +105,49 @@ theorem branchLogCechToField_restrict (U : Finset (Fin 4)) (d : InvariantDivisor
     (branchLogCechRestriction K U d h i j hi hj x).val =
     (toricFunctionFieldCartierFrame K d i : L K) • x.val
   rw [branchLogCechRestriction_val, smul_smul]
-  congr 1
-  exact congrArg Units.val (toricFunctionFieldCartierFrame_transition K d (cochainFace T j hj)
+  have he := congrArg Units.val (toricFunctionFieldCartierFrame_transition K d (cochainFace T j hj)
     j i (cochainFace_subset hj) (cochainFace_subset (h hi)))
+  rw [show (toricFunctionFieldCartierFrame K d j : L K) *
+    branchLogFaceFieldMap K (cochainFace T j hj) (cechChangeFrame K d T j i hj (h hi)).val = _ from he]
 
 def branchLogCechDZero (U : Finset (Fin 4)) (d : InvariantDivisor) :
-    BranchLogCechZero K U →ₗ[K] BranchLogCechOne K U :=
-  LinearMap.pi fun i => LinearMap.pi fun j =>
-    (branchLogCechRestriction K U d (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp)
-      j i (by simp) (by simp)).comp (LinearMap.proj j) -
-    (branchLogCechRestriction K U d (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)
-      i i (by simp) (by simp)).comp (LinearMap.proj i)
+    BranchLogCechZero K U →ₗ[K] BranchLogCechOne K U where
+  toFun x i j :=
+    branchLogCechRestriction K U d (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp)
+      j i (Finset.mem_singleton_self j) (Finset.mem_insert_self i {j}) (x j) -
+    branchLogCechRestriction K U d (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)
+      i i (Finset.mem_singleton_self i) (Finset.mem_insert_self i {j}) (x i)
+  map_add' x y := by
+    funext i j
+    simp only [Pi.add_apply, map_add]
+    abel
+  map_smul' t x := by
+    funext i j
+    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub]
 
 def branchLogCechDOne (U : Finset (Fin 4)) (d : InvariantDivisor) :
-    BranchLogCechOne K U →ₗ[K] BranchLogCechTwo K U :=
-  LinearMap.pi fun i => LinearMap.pi fun j => LinearMap.pi fun k =>
-    (branchLogCechRestriction K U d (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-      j i (by simp) (by simp)).comp ((LinearMap.proj k).comp (LinearMap.proj j)) -
-    (branchLogCechRestriction K U d (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-      i i (by simp) (by simp)).comp ((LinearMap.proj k).comp (LinearMap.proj i)) +
-    (branchLogCechRestriction K U d (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)
-      i i (by simp) (by simp)).comp ((LinearMap.proj j).comp (LinearMap.proj i))
+    BranchLogCechOne K U →ₗ[K] BranchLogCechTwo K U where
+  toFun x i j k :=
+    branchLogCechRestriction K U d (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
+      j i (Finset.mem_insert_self j {k}) (Finset.mem_insert_self i {j, k}) (x j k) -
+    branchLogCechRestriction K U d (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)
+      i i (Finset.mem_insert_self i {k}) (Finset.mem_insert_self i {j, k}) (x i k) +
+    branchLogCechRestriction K U d (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)
+      i i (Finset.mem_insert_self i {j}) (Finset.mem_insert_self i {j, k}) (x i j)
+  map_add' x y := by
+    funext i j k
+    simp only [Pi.add_apply, map_add]
+    abel
+  map_smul' t x := by
+    funext i j k
+    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub, smul_add]
 
 theorem branchLogCechDZero_toField (U : Finset (Fin 4)) (d : InvariantDivisor)
     (x : BranchLogCechZero K U) (i j : MaximalChart) :
     branchLogCechToField K U d {i, j} i (by simp) (branchLogCechDZero K U d x i j) =
       branchLogCechToField K U d {j} j (by simp) (x j) -
         branchLogCechToField K U d {i} i (by simp) (x i) := by
-  simp only [branchLogCechDZero, LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.proj_apply, map_sub, branchLogCechToField_restrict]
+  simp only [branchLogCechDZero, LinearMap.coe_mk, AddHom.coe_mk, map_sub, branchLogCechToField_restrict]
 
 theorem branchLogCechDOne_toField (U : Finset (Fin 4)) (d : InvariantDivisor)
     (x : BranchLogCechOne K U) (i j k : MaximalChart) :
@@ -141,8 +155,7 @@ theorem branchLogCechDOne_toField (U : Finset (Fin 4)) (d : InvariantDivisor)
       branchLogCechToField K U d {j, k} j (by simp) (x j k) -
         branchLogCechToField K U d {i, k} i (by simp) (x i k) +
         branchLogCechToField K U d {i, j} i (by simp) (x i j) := by
-  simp only [branchLogCechDOne, LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.comp_apply, LinearMap.proj_apply, map_sub, map_add, branchLogCechToField_restrict]
+  simp only [branchLogCechDOne, LinearMap.coe_mk, AddHom.coe_mk, map_sub, map_add, branchLogCechToField_restrict]
 
 theorem branchLogCechDOne_comp_zero (U : Finset (Fin 4)) (d : InvariantDivisor) (x : BranchLogCechZero K U) :
     branchLogCechDOne K U d (branchLogCechDZero K U d x) = 0 := by
