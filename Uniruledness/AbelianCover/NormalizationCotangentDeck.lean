@@ -62,15 +62,17 @@ def normalizationSectionsOverBaseDeck (σ : L ≃ₐ[X.functionField] L) :
   naturality U V i := by
     simp only [normalizationSectionsOverBase, schemeSectionsOver, Functor.comp_map, ← Functor.map_comp]
     congr 1
-    apply Under.hom_ext
+    apply Under.UnderMorphism.ext
     exact normalizationSectionDeck_restrict X L σ i.unop.le
 
 /-- Apply the relative Kähler functor to the actual section-ring deck
 action, with restrictions on every affine intersection. -/
 def normalizationCotangentOverBaseDeck (σ : L ≃ₐ[X.functionField] L) :
     normalizationSectionsOverBase K X L f ⋙ cotangentModuleFunctor K ⟶
-      normalizationSectionsOverBase K X L f ⋙ cotangentModuleFunctor K :=
-  whiskerRight (normalizationSectionsOverBaseDeck K X L f σ) (cotangentModuleFunctor K)
+      normalizationSectionsOverBase K X L f ⋙ cotangentModuleFunctor K where
+  app U := (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K X L f σ).app U)
+  naturality U V i := by
+    simp only [Functor.comp_map, ← Functor.map_comp, NatTrans.naturality]
 
 end
 
