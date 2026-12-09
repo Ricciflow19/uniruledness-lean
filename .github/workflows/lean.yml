@@ -430,4 +430,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCech_exact_one_of_Laurent
           #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_one
           #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_two
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineAlgebraEquiv_toField
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_injective
           LEAN
