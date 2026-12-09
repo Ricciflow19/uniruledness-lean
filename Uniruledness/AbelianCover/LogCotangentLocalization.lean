@@ -40,14 +40,17 @@ theorem equationDLog_algebraMap (s : A) :
 set_option backward.isDefEq.respectTransparency false in
 theorem equationLogCotangent_le_restrictScalars {ι : Type*} (s : ι → A) :
     equationLogCotangent K A L s ≤ (equationLogCotangent K B L (algebraMap A B ∘ s)).restrictScalars A := by
+  let Q := equationLogCotangent K B L (algebraMap A B ∘ s)
+  have hReg : (KaehlerDifferential.map K K B L).range ≤ Q := le_sup_left
+  have hLog : Submodule.span B (Set.range (fun i => equationDLog K B L (algebraMap A B (s i)))) ≤ Q := le_sup_right
   apply sup_le
   · rintro _ ⟨x, rfl⟩
-    change KaehlerDifferential.map K K A L x ∈ equationLogCotangent K B L (algebraMap A B ∘ s)
-    exact le_sup_left ⟨KaehlerDifferential.map K K A B x, kaehlerDifferential_map_tower K A B L x⟩
+    change KaehlerDifferential.map K K A L x ∈ Q
+    exact hReg ⟨KaehlerDifferential.map K K A B x, kaehlerDifferential_map_tower K A B L x⟩
   · apply Submodule.span_le.mpr
     rintro _ ⟨i, rfl⟩
-    change equationDLog K A L (s i) ∈ equationLogCotangent K B L (algebraMap A B ∘ s)
-    exact le_sup_right (Submodule.subset_span ⟨i, equationDLog_algebraMap K A B L (s i)⟩)
+    change equationDLog K A L (s i) ∈ Q
+    exact hLog (Submodule.subset_span ⟨i, equationDLog_algebraMap K A B L (s i)⟩)
 
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -57,7 +60,10 @@ module of the restricted equations. -/
 theorem equationLogCotangent_localization {ι : Type*} (M : Submonoid A) [IsLocalization M B] (s : ι → A) :
     Submodule.span B (equationLogCotangent K A L s : Set Ω[L⁄K]) = equationLogCotangent K B L (algebraMap A B ∘ s) := by
   let Q := Submodule.span B (equationLogCotangent K A L s : Set Ω[L⁄K])
+  let P := equationLogCotangent K A L s
   let g := KaehlerDifferential.map K K B L
+  have hRegA : (KaehlerDifferential.map K K A L).range ≤ P := le_sup_left
+  have hLogA : Submodule.span A (Set.range (fun i => equationDLog K A L (s i))) ≤ P := le_sup_right
   apply le_antisymm
   · apply Submodule.span_le.mpr
     exact equationLogCotangent_le_restrictScalars K A B L s
@@ -66,7 +72,7 @@ theorem equationLogCotangent_localization {ι : Type*} (M : Submonoid A) [IsLoca
       rintro _ ⟨x, rfl⟩
       change g (KaehlerDifferential.map K K A B (D K A x)) ∈ Q
       rw [kaehlerDifferential_map_tower K A B L]
-      exact Submodule.subset_span (le_sup_left ⟨D K A x, rfl⟩)
+      exact Submodule.subset_span (hRegA ⟨D K A x, rfl⟩)
     have hReg : g.range ≤ Q := by
       rintro _ ⟨x, rfl⟩
       apply hGenerators
@@ -76,7 +82,7 @@ theorem equationLogCotangent_localization {ι : Type*} (M : Submonoid A) [IsLoca
     rintro _ ⟨i, rfl⟩
     change equationDLog K B L (algebraMap A B (s i)) ∈ Q
     rw [equationDLog_algebraMap K A B L]
-    exact Submodule.subset_span (le_sup_right (Submodule.subset_span ⟨i, rfl⟩))
+    exact Submodule.subset_span (hLogA (Submodule.subset_span ⟨i, rfl⟩))
 
 end
 

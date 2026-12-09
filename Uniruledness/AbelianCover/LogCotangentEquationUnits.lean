@@ -58,18 +58,21 @@ theorem equationLogCotangent_scale {ι : Type*} (s : ι → A) (hs : ∀ i, s i 
   let W' := equationLogCotangent K A L (fun i => (v i : A) * s i)
   have hW : U ≤ W := le_sup_left
   have hW' : U ≤ W' := le_sup_left
+  have hLog : Submodule.span A (Set.range (fun i => equationDLog K A L (s i))) ≤ W := le_sup_right
+  have hLog' : Submodule.span A (Set.range (fun i => equationDLog K A L ((v i : A) * s i))) ≤ W' := le_sup_right
   have hEq (i : ι) : equationDLog K A L ((v i : A) * s i) =
       equationDLog K A L (v i : A) + equationDLog K A L (s i) :=
     equationDLog_mul K A L _ _ (v i).ne_zero (hs i)
   apply le_antisymm
   · refine sup_le hW (Submodule.span_le.mpr ?_)
     rintro _ ⟨i, rfl⟩
-    rw [hEq]
+    change equationDLog K A L ((v i : A) * s i) ∈ W
+    rw [hEq i]
     exact W.add_mem (hW (equationDLog_unit_mem_regular K A L (v i)))
-      (le_sup_right (Submodule.subset_span ⟨i, rfl⟩))
+      (hLog (Submodule.subset_span ⟨i, rfl⟩))
   · refine sup_le hW' (Submodule.span_le.mpr ?_)
     rintro _ ⟨i, rfl⟩
-    have h₁ : equationDLog K A L ((v i : A) * s i) ∈ W' := le_sup_right (Submodule.subset_span ⟨i, rfl⟩)
+    have h₁ : equationDLog K A L ((v i : A) * s i) ∈ W' := hLog' (Submodule.subset_span ⟨i, rfl⟩)
     have h₂ := W'.sub_mem h₁ (hW' (equationDLog_unit_mem_regular K A L (v i)))
     rw [hEq, add_sub_cancel_left] at h₂
     exact h₂
