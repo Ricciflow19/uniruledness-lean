@@ -34,12 +34,12 @@ abbrev ToricCechCochainTwo := ∀ i j k : MaximalChart, ChartRing R (cechCommonR
 abbrev ToricCechCochainThree :=
   ∀ i j k l : MaximalChart, ChartRing R (cechCommonRays {i, j, k, l})
 
-private def cechChangeFrame (d : InvariantDivisor) (J : Finset MaximalChart)
+def cechChangeFrame (d : InvariantDivisor) (J : Finset MaximalChart)
     (i j : MaximalChart) (hi : i ∈ J) (hj : j ∈ J) :
     (ChartRing R (cechCommonRays J))ˣ :=
   divisorTransition R d (cechCommonRays_subset_chart hi) (cechCommonRays_subset_chart hj)
 
-private def restrictCechFace {J T : Finset MaximalChart} (h : J ⊆ T) :
+def restrictCechFace {J T : Finset MaximalChart} (h : J ⊆ T) :
     ChartRing R (cechCommonRays J) →ₐ[R] ChartRing R (cechCommonRays T) :=
   restrictChartRing R (cechCommonRays_subset_of_superset h)
 

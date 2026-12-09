@@ -132,6 +132,25 @@ noncomputable def normalizationSectionsToField (U : X.Opens) [Nonempty U] :
   (extensionToNormalization X L).appLE _ ⊤ (normalizationGeneric_preimage_top X L U) ≫
     (Scheme.ΓSpecIso (CommRingCat.of L)).hom
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem normalizationSectionsToField_factorization (U : X.Opens) (hU : IsAffineOpen U)
+    [Nonempty U] :
+    let f := extensionGenericMap X L
+    letI := (f.app U).hom.toAlgebra
+    normalizationSectionsToField X L U =
+      (f.normalizationObjIso hU).hom ≫ CommRingCat.ofHom
+        (integralClosure Γ(X, U) Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)).val.toRingHom ≫
+        (extensionGenericCoordinates X L U).hom := by
+  let f := extensionGenericMap X L
+  letI := (f.app U).hom.toAlgebra
+  change normalizationSectionsToField X L U = (f.normalizationObjIso hU).hom ≫
+    CommRingCat.ofHom (integralClosure Γ(X, U) Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)).val.toRingHom ≫
+      (extensionGenericCoordinates X L U).hom
+  rw [← Category.assoc, f.normalizationObjIso_hom_val hU]
+  simp only [normalizationSectionsToField, extensionGenericCoordinates, Scheme.Hom.appLE,
+    Iso.trans_hom, Functor.mapIso_hom, Iso.op_hom, eqToIso.hom, Category.assoc, ← Functor.map_comp_assoc]
+  congr 2
+
 set_option maxHeartbeats 1800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual map on affine normalization coordinates is the localization
@@ -159,11 +178,7 @@ theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functio
   have hd : normalizationSectionsToField X L U =
       (f.normalizationObjIso hU).hom ≫
         CommRingCat.ofHom (integralClosure A B).val.toRingHom ≫ d.hom := by
-    rw [← Category.assoc, f.normalizationObjIso_hom_val hU]
-    simp only [normalizationSectionsToField, d, extensionGenericCoordinates,
-      Scheme.Hom.appLE, Iso.trans_hom, Functor.mapIso_hom, Iso.op_hom, eqToIso.hom,
-      Category.assoc, ← Functor.map_comp_assoc]
-    congr 2
+    exact normalizationSectionsToField_factorization X L U hU
   let _ : Algebra Γ(fieldNormalization X L, V) L :=
     (normalizationSectionsToField X L U).hom.toAlgebra
   let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
@@ -218,6 +233,33 @@ noncomputable def fieldNormalizationAffineAlgebraEquiv (U : X.Opens) (hU : IsAff
       commutes' := fun a => congrArg (fun k : A ⟶ CommRingCat.of (integralClosure A B) => k a) he }
   exact eA.trans ((extensionIntegralClosureEquiv X L U).trans
     (IsIntegralClosure.equiv A (integralClosure A L) L C))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine normalization equivalence preserves the specified embeddings
+in the extension field. -/
+theorem fieldNormalizationAffineAlgebraEquiv_toField (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
+    [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    ∀ (h : IsScalarTower Γ(X, U) C L)
+      (x : Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U)),
+      algebraMap C L (fieldNormalizationAffineAlgebraEquiv X L U hU C h x) =
+        normalizationSectionsToField X L U x := by
+  let f := extensionGenericMap X L
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
+  letI : Algebra A B := (f.app U).hom.toAlgebra
+  letI : Algebra A L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  intro h x
+  letI : IsScalarTower A C L := h
+  letI : Algebra.IsIntegral A C := inferInstance
+  letI : IsIntegrallyClosedIn C L := (isIntegrallyClosed_iff_isIntegrallyClosedIn L).mp inferInstance
+  letI : IsIntegralClosure C A L := IsIntegralClosure.of_isIntegrallyClosedIn
+  let y : integralClosure A B := (f.normalizationObjIso hU).hom x
+  change algebraMap C L (IsIntegralClosure.equiv A (integralClosure A L) L C
+    (extensionIntegralClosureEquiv X L U y)) = _
+  rw [IsIntegralClosure.algebraMap_equiv]
+  exact congrArg (fun k => k x) (normalizationSectionsToField_factorization X L U hU).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- On such an affine open the geometric normalization is the spectrum of the model. -/

@@ -459,4 +459,32 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_restrict
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_cartierTransition
           #print axioms Uniruledness.AbelianCover.sheafHOne_subsingleton_iff_globalSection_lifts
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_characterNormal
+          #print axioms Uniruledness.AbelianCover.hBranchChartSections_characterNormal
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_characterChart
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineAlgebraEquiv_toField
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_injective
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.negativeHToricSection_toTorus_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchChartFamily_coordinates_constant
+          #print axioms Uniruledness.AbelianCover.toricCechChartOpen_iSup
+          #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_restrict
+          #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_cartierTransition
+          #print axioms Uniruledness.AbelianCover.toricModuleCechDifferentialZero_coordinate
+          #print axioms Uniruledness.AbelianCover.toricModuleCechDifferentialOne_coordinate
+          #print axioms Uniruledness.AbelianCover.toricModuleCechExactOne_of_frames
+          #print axioms Uniruledness.AbelianCover.negativeHModuleCech_exact_one
+          #print axioms Uniruledness.AbelianCover.branchCharacterModuleCech_exact_one
+          #print axioms Uniruledness.AbelianCover.moduleHOne_subsingleton_of_globalSection_lifts
+          #print axioms Uniruledness.AbelianCover.affineQuasicoherent_epi_surjective_sections
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_sections_kernel
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_global_sections_surjective
+          #print axioms Uniruledness.AbelianCover.branchFrameEquiv_baseChange
+          #print axioms Uniruledness.AbelianCover.hBranchFaceSections_transition
+          #print axioms Uniruledness.AbelianCover.affineFaceFunctionFieldMap_restriction
+          #print axioms Uniruledness.AbelianCover.hBranchGenericTransition_face
+          #print axioms Uniruledness.AbelianCover.toricModuleCechOneExact_of_section_complex
+          #print axioms Uniruledness.AbelianCover.branchCharacterLine_moduleCechOneExact
           LEAN
