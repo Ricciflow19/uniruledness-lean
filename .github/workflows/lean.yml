@@ -609,4 +609,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationDLog_mul
           #print axioms Uniruledness.AbelianCover.equationDLog_unit_mem_regular
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_scale
+          #print axioms Uniruledness.AbelianCover.hBranchSection_toTorus_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchOnFace_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogCotangent_eq
           LEAN
