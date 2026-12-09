@@ -13,9 +13,9 @@ universe u
 
 variable (K : Type u) [Field K] [CharZero K]
 
-local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance commonFaceBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
-local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
+local instance commonFaceBranchImmersion (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
   toricFaceInclusion_isOpenImmersion K s
 
 set_option backward.isDefEq.respectTransparency false in
