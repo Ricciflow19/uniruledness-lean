@@ -86,13 +86,13 @@ theorem branchLogCechTermResidue_restrict
     exact (RingHom.congr_fun (affineFaceFunctionFieldMap_restriction K T' S (logFace_subset h)) u).symm)
   let a := branchFaceEquations K S i (faceChart_subset hi) U
   let a' := branchFaceEquations K T' j (faceChart_subset hj) U
-  let v := divisorTransition K (boundaryDivisor 5) (faceChart_subset hj) (faceChart_subset (h hi))
+  let v : Bˣ := divisorTransition K (boundaryDivisor 5) (faceChart_subset hj) (faceChart_subset (h hi))
   let y := hBranchFaceLogRestriction K S T' (logFace_subset h) i j (faceChart_subset hi) (faceChart_subset hj) U x
   let r := hBranchFaceLogResidue K S i (faceChart_subset hi) U
   let r' := hBranchFaceLogResidue K T' j (faceChart_subset hj) U
   let q := toricSectionCechQuotientRes K (hBranchSection K b.val) h i j hi hj
   let c : B := (cechChangeFrame K d T j i hj (h hi)).val
-  have he (b : U) : a' b = (v : B) * algebraMap A B (a b) := by
+  have he (b : U) : a' b = v.val * algebraMap A B (a b) := by
     have ha : algebraMap A B (a b) =
         restrictChartRing K (faceChart_subset (h hi)) (hBranchChartSections K i b.val) :=
       (AlgHom.congr_fun (restrictChartRing_comp K (faceChart_subset hi) (logFace_subset h))
@@ -107,7 +107,7 @@ theorem branchLogCechTermResidue_restrict
       (hBranchFaceLogCoefficientCriterion K T' j (faceChart_subset hj) U)
       x y rfl b q (fun u => toricSectionCechQuotientRes_mk K (hBranchSection K b.val) h i j hi hj u)
   change r' (c • y) b = Ideal.Quotient.mk _ c * q (r x b)
-  rw [map_smul, Pi.smul_apply, hRes, Algebra.smul_def]
+  rw [map_smul, Pi.smul_apply, hRes]
   rfl
 
 end

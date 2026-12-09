@@ -54,7 +54,6 @@ theorem branchLogCechRegular_restrict (U : Finset (Fin 4)) (d : InvariantDivisor
     exact (RingHom.congr_fun (affineFaceFunctionFieldMap_restriction K t s (faceOfCochain_subset h)) y).symm)
   let c : B := (cechChangeFrame K d T j i hj (h hi)).val
   apply Subtype.ext
-  change (branchLogCechTermRegular K U T j hj (c • toricRegularCotangentRes K h x)).val = _
   rw [branchLogCechRestriction_val]
   change KaehlerDifferential.map K K B (L K) (c • KaehlerDifferential.map K K A B x) =
     algebraMap B (L K) c • KaehlerDifferential.map K K A (L K) x
