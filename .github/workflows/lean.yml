@@ -606,4 +606,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundNatTrans
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentDerivation_universal
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheaf
           LEAN
