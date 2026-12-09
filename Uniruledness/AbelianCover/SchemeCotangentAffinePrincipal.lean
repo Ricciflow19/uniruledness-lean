@@ -34,26 +34,34 @@ local instance affineGroundSectionsTower (U : (Spec A).Opens) :
     change schemeSectionsGroundHom K (Spec.map (CommRingCat.ofHom (algebraMap K A))) U =
       CommRingCat.ofHom (algebraMap K A) ≫
         CommRingCat.ofHom (algebraMap A ((Spec.structureSheaf A).presheaf.obj (op U)))
-    rw [schemeSectionsGroundHom_affine, Scheme.toOpen_eq]
-    simp only [Category.assoc]
+    rw [schemeSectionsGroundHom_affine, Scheme.toOpen_eq] <;> simp only [Category.assoc]
   exact CommRingCat.hom_ext_iff.mp h
 
-local instance affineGroundBasicOpen_isLocalization (r : A) :
-    IsLocalization.Away r (AffineGroundSections K A (PrimeSpectrum.basicOpen r)) :=
-  inferInstanceAs (IsLocalization.Away r
+private theorem affineGroundBasicOpen_isLocalization (r : A) :
+    letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+    IsLocalization.Away r (AffineGroundSections K A (PrimeSpectrum.basicOpen r)) := by
+  letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+  exact inferInstanceAs (IsLocalization.Away r
     ((Spec.structureSheaf A).presheaf.obj (op (PrimeSpectrum.basicOpen r))))
 
 /-- The canonical map from the coordinate differentials to the
 differentials of the actual section ring on a principal open. -/
 def affineBasicOpenCotangentMap (r : A) :
-    Ω[A⁄K] →ₗ[A] Ω[AffineGroundSections K A (PrimeSpectrum.basicOpen r)⁄K] :=
-  KaehlerDifferential.map K K A (AffineGroundSections K A (PrimeSpectrum.basicOpen r))
+    letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+    Ω[A⁄K] →ₗ[A] Ω[AffineGroundSections K A (PrimeSpectrum.basicOpen r)⁄K] := by
+  letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+  letI := affineGroundSectionsTower K A (PrimeSpectrum.basicOpen r)
+  exact KaehlerDifferential.map K K A (AffineGroundSections K A (PrimeSpectrum.basicOpen r))
 
 /-- The actual relative differential module on a principal open is the
 localization of the coordinate-ring differential module. -/
 theorem affineBasicOpenCotangentMap_isLocalized (r : A) :
-    IsLocalizedModule (Submonoid.powers r) (affineBasicOpenCotangentMap K A r) :=
-  KaehlerDifferential.isLocalizedModule_map K A
+    letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+    IsLocalizedModule (Submonoid.powers r) (affineBasicOpenCotangentMap K A r) := by
+  letI := affineGroundSectionsAlgebra K A (PrimeSpectrum.basicOpen r)
+  letI := affineGroundSectionsTower K A (PrimeSpectrum.basicOpen r)
+  letI := affineGroundBasicOpen_isLocalization K A r
+  exact KaehlerDifferential.isLocalizedModule_map K A
     (AffineGroundSections K A (PrimeSpectrum.basicOpen r)) (Submonoid.powers r)
 
 end
