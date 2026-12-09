@@ -776,4 +776,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.globalSection_lift_of_cechBoundary
           #print axioms Uniruledness.AbelianCover.globalSection_lift_iff_cechBoundary
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheaf
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheafMap
           LEAN

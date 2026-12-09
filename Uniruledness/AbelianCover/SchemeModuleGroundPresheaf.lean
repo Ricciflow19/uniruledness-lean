@@ -1,0 +1,65 @@
+import Uniruledness.AbelianCover.SchemeCotangentPresheaf
+import Mathlib.AlgebraicGeometry.Modules.Sheaf
+
+/-!
+# The module-valued section presheaf over the coefficient ring
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory Opposite
+
+universe u
+
+noncomputable section
+
+variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
+
+private abbrev schemeModuleGroundSections (M : X.Modules) (U : X.Opensᵒᵖ) : ModuleCat.{u} K :=
+  (ModuleCat.restrictScalars (schemeSectionsGroundHom K f U.unop).hom).obj (M.val.obj U)
+
+set_option maxHeartbeats 4600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Section restrictions of a scheme module are linear over the
+coefficient ring of the structure morphism. -/
+def schemeModuleGroundPresheaf (M : X.Modules) : X.Opensᵒᵖ ⥤ ModuleCat.{u} K where
+  obj := schemeModuleGroundSections K f M
+  map {U V} i := ModuleCat.ofHom
+    { toFun := fun x => M.presheaf.map i x
+      map_add' := fun x y => (M.presheaf.map i).hom.map_add x y
+      map_smul' := fun r x => by
+        let a := schemeSectionsGroundHom K f U.unop
+        let b := schemeSectionsGroundHom K f V.unop
+        change M.val.map i (a r • x) = b r • M.val.map i x
+        rw [M.val.map_smul]
+        exact congrArg (fun t => t • M.val.map i x)
+          (ConcreteCategory.congr_hom (schemeSectionsGroundHom_naturality K f i) r) }
+  map_id U := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change M.presheaf.map (𝟙 U) x = x
+    rw [M.presheaf.map_id]
+    rfl
+  map_comp i j := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact ConcreteCategory.congr_hom (M.presheaf.map_comp i j) x
+
+set_option maxHeartbeats 4300000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A morphism of scheme modules gives a natural morphism of section
+presheaves over the common coefficient ring. -/
+def schemeModuleGroundPresheafMap {M N : X.Modules} (p : M ⟶ N) :
+    schemeModuleGroundPresheaf K f M ⟶ schemeModuleGroundPresheaf K f N where
+  app U := (ModuleCat.restrictScalars (schemeSectionsGroundHom K f U.unop).hom).map (p.app U.unop)
+  naturality U V i := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact ConcreteCategory.congr_hom (p.mapPresheaf.naturality i) x
+
+end
+
+end Uniruledness.AbelianCover
