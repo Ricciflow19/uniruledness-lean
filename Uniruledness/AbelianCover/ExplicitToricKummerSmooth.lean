@@ -27,6 +27,8 @@ variable [CharZero (toricScheme K).functionField]
 private theorem hBranchPolynomialSections_span_eq_top (i : MaximalChart) :
     Ideal.span (Set.range (hBranchPolynomialSection K i)) = ⊤ := by
   have h := congrArg (Ideal.map (maximalChartRingEquiv K i).toRingHom) (hBranchSection_span_eq_top (K := K) i)
+  change Ideal.span (Set.range ((maximalChartRingEquiv K i).toRingHom ∘
+    fun b : Fin 4 => (hBranchSection K b).onChart i)) = ⊤
   simpa only [Ideal.map_span, Ideal.map_top, ← Set.range_comp] using h
 
 private theorem hBranchPolynomialSections_differentials {F : Type u} [Field F] [CharZero F]
@@ -112,11 +114,14 @@ theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
   have hvT : σ (π 3) = (vT : T) := congrArg (algebraMap S T) hv
   let _ : Etale (cubeChartCoordinateMap K T rT) := he
   have h3 : IsUnit (3 : T) := by
-    simpa using (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K T)
+    have h : IsUnit (algebraMap K T (3 : K)) :=
+      (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K T)
+    simpa only [map_ofNat] using h
   refine ⟨U, ⟨q, trivial, hPoint⟩, ?_⟩
   exact branchNormalization_smooth_on_specChart K X L (toricStructureMap K) T j' hMap σ hχ
     π vT hvT rT B hr hu h3
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The constructed degree-27 normalization is smooth over the ground field. -/
 theorem hBranchToricKummerCover_smooth {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
     Smooth (toricKummerCoverMap K (hBranchRatio K) ≫ toricStructureMap K) := by
@@ -134,7 +139,7 @@ theorem hBranchToricKummerCover_smooth {ζ : (toricScheme K).functionField} (hζ
   let n := toricKummerCoverMap K (hBranchRatio K)
   let N := toricKummerCover K (hBranchRatio K)
   let C : N.OpenCover := N.openCoverOfIsOpenCover (fun i => n ⁻¹ᵁ U i) (hCover.comap n.base.hom)
-  apply (IsZariskiLocalAtSource.iff_of_openCover (P := @Smooth) C).mpr
+  apply (IsZariskiLocalAtSource.iff_of_openCover (P := @AlgebraicGeometry.Smooth.{u}) C).mpr
   intro i
   change Smooth ((n ⁻¹ᵁ U i).ι ≫ n ≫ toricStructureMap K)
   rw [← morphismRestrict_ι_assoc]
