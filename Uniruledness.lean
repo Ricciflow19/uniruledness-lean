@@ -221,3 +221,5 @@ import Uniruledness.AbelianCover.ModuleCechLifting
 import Uniruledness.AbelianCover.ModuleShortExactSections
 import Uniruledness.AbelianCover.AffineQuasicoherentSectionLifts
 import Uniruledness.AbelianCover.AffineCoverSplitting
+import Uniruledness.AbelianCover.ExtOneShortExactRepresentatives
+import Uniruledness.AbelianCover.AffineCoverModuleHOne
