@@ -90,10 +90,16 @@ theorem hBranchOverlapFromRight_coordinate (i j : MaximalChart)
   let s := hBranchChartSections K j
   let v := divisorTransition K (boundaryDivisor 5) (Finset.inter_subset_left :
     chartFacets i ∩ chartFacets j ⊆ chartFacets i) Finset.inter_subset_right
+  have hPow (u : (ChartRing K (chartFacets i ∩ chartFacets j))ˣ) (n : ℕ) :
+      (↑(u ^ n) : ChartRing K (chartFacets i ∩ chartFacets j)) =
+        (u : ChartRing K (chartFacets i ∩ chartFacets j)) ^ n := by
+    induction n with
+    | zero => simp
+    | succ n ih => rw [pow_succ, pow_succ, Units.val_mul, ih]
   change branchAlgebraCoordinates (scaleBranchSections (f ∘ s) v)
     (branchFrameEquiv (f ∘ s) v (branchAlgebraMap f s x)) a = _
   rw [branchFrameEquiv_coordinate, branchAlgebraMap_coordinate f s,
-    branchCharacterDivisor_transition] <;> simp only [Units.val_pow] <;> rfl
+    branchCharacterDivisor_transition, hPow] <;> rfl
 
 private theorem hBranchOverlapFromLeft_coordinate (i j : MaximalChart)
     (x : BranchAlgebra (hBranchChartSections K i)) (a : CoverCharacter) :
@@ -125,6 +131,10 @@ private theorem toricSection_ext {d : InvariantDivisor} {s t : ToricSection K d}
   cases h
   rfl
 
+private def branchChartCoordinateEquiv (i : MaximalChart) :
+    BranchAlgebra (hBranchChartSections K i) ≃ (CoverCharacter → ChartRing K (chartFacets i)) :=
+  (branchAlgebraCoordinates (hBranchChartSections K i)).toEquiv.trans Finsupp.equivFunOnFinite
+
 /-- Compatible chart families decompose into the sections of their character divisors. -/
 def hBranchChartFamilyEquiv : HBranchChartFamily K ≃
     ((a : CoverCharacter) → ToricSection K (branchCharacterDivisor a)) where
@@ -135,13 +145,10 @@ def hBranchChartFamilyEquiv : HBranchChartFamily K ≃
         rwa [hBranchOverlapFromRight_coordinate, hBranchOverlapFromLeft_coordinate] at h }
   invFun σ := by
     let x (i : MaximalChart) : BranchAlgebra (hBranchChartSections K i) :=
-      (branchAlgebraCoordinates _).symm (Finsupp.equivFunOnFinite.symm (fun a => (σ a).onChart i))
+      (branchChartCoordinateEquiv K i).symm (fun a => (σ a).onChart i)
     have hx (i : MaximalChart) (a : CoverCharacter) :
         branchAlgebraCoordinates _ (x i) a = (σ a).onChart i := by
-      change (Finsupp.equivFunOnFinite (branchAlgebraCoordinates _
-        ((branchAlgebraCoordinates _).symm
-          (Finsupp.equivFunOnFinite.symm (fun b => (σ b).onChart i))))) a = _
-      rw [LinearEquiv.apply_symm_apply, Equiv.apply_symm_apply]
+      exact congrFun ((branchChartCoordinateEquiv K i).apply_symm_apply _) a
     refine ⟨x, fun i j => ?_⟩
     apply (branchAlgebraCoordinates _).injective
     apply Finsupp.ext
@@ -151,20 +158,12 @@ def hBranchChartFamilyEquiv : HBranchChartFamily K ≃
   left_inv x := by
     apply hBranchChartFamily_ext
     funext i
-    apply (branchAlgebraCoordinates _).injective
-    apply Finsupp.ext
-    intro a
-    change (branchAlgebraCoordinates _ ((branchAlgebraCoordinates _).symm
-      (Finsupp.equivFunOnFinite.symm (branchAlgebraCoordinates _ (x.onChart i))))) a = _
-    rw [LinearEquiv.apply_symm_apply, Equiv.symm_apply_apply]
+    exact (branchChartCoordinateEquiv K i).symm_apply_apply (x.onChart i)
   right_inv σ := by
     funext a
     apply toricSection_ext
     funext i
-    change (Finsupp.equivFunOnFinite (branchAlgebraCoordinates _
-      ((branchAlgebraCoordinates _).symm
-        (Finsupp.equivFunOnFinite.symm (fun b => (σ b).onChart i))))) a = _
-    rw [LinearEquiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact congrFun ((branchChartCoordinateEquiv K i).apply_symm_apply (fun b => (σ b).onChart i)) a
 
 end
 
