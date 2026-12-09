@@ -47,7 +47,7 @@ theorem splitCoverGenericLifts_bijective [Unique W]
     change dU ≫ (Sigma.ι (fun _ : I => U) i ≫ e.inv ≫ pullback.fst j p) = dU
     rw [he, Category.comp_id]
   have hS (i : I) : f i ≫ pullback.snd j p = dU ≫ splitCoverChartSheet e i := by
-    simp only [f, splitCoverChartSheet, Category.assoc]
+    simp only [f, F, splitCoverChartSheet, Category.assoc]
   constructor
   · intro i k hik
     have h : f i = f k := by
@@ -70,7 +70,7 @@ theorem splitCoverGenericLifts_bijective [Unique W]
     have hπ : e.inv ≫ pullback.fst j p = π := by
       apply Sigma.hom_ext
       intro i
-      rw [Category.assoc, he]
+      rw [he]
       simp [π]
     have hProj : (l ≫ e.hom) ≫ π = dU := by
       rw [← hπ, Category.assoc, Iso.hom_inv_id_assoc]
