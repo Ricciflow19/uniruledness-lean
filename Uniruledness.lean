@@ -129,3 +129,4 @@ import Uniruledness.AbelianCover.SplitNormalizationRestriction
 import Uniruledness.AbelianCover.NormalizationOffBranches
 import Uniruledness.AbelianCover.SplitNormalizationOffBranches
 import Uniruledness.AbelianCover.SplitNormalizationSpecChart
+import Uniruledness.AbelianCover.SplitGenericIntegralClosure
