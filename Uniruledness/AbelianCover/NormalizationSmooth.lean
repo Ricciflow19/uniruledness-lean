@@ -6,7 +6,7 @@ import Uniruledness.AbelianCover.NormalizationMixedChart
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory
+open AlgebraicGeometry CategoryTheory TopologicalSpace
 
 noncomputable section
 
@@ -21,7 +21,7 @@ def normalizationBaseChartAlgebra (p : X ⟶ Spec (CommRingCat.of k))
   (Spec.preimage (hU.fromSpec ≫ p)).hom.toAlgebra
 
 /-- Local data for the normalized branch model on an affine open. -/
-structure TransverseBranchCoordinates (U : X.Opens) [Algebra k Γ(X, U)] where
+structure TransverseBranchCoordinates (U : X.Opens) [Nonempty U] [Algebra k Γ(X, U)] where
   sections : Fin 4 → Γ(X, U)
   genericEquiv : BranchAlgebra (algebraMap Γ(X, U) X.functionField ∘ sections) ≃ₐ[X.functionField] L
   perm : Equiv.Perm (Fin 4)
@@ -41,7 +41,8 @@ theorem fieldNormalization_smooth_of_transverseCharts
     (p : X ⟶ Spec (CommRingCat.of k))
     {ι : Type*} (U : ι → X.Opens) (hCover : IsOpenCover U)
     (hAffine : ∀ i, IsAffineOpen (U i)) (hNonempty : ∀ i, Nonempty (U i))
-    (charts : ∀ i, letI := normalizationBaseChartAlgebra k X p (hAffine i)
+    (charts : ∀ i, letI := hNonempty i
+      letI := normalizationBaseChartAlgebra k X p (hAffine i)
       TransverseBranchCoordinates k X L (U i)) :
     Smooth (fieldNormalizationMap X L ≫ p) := by
   let n := fieldNormalizationMap X L
