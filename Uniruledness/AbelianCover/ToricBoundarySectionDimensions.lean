@@ -50,7 +50,12 @@ theorem toricBoundaryLaurentSpace_finrank (k : ℤ) (a : Fin 6) :
     let s : Set Character := {0}
     letI : Fintype s := (Set.finite_singleton (0 : Character)).fintype
     rw [(AddMonoidAlgebra.supportedEquivFinsupp (R := K) (S := K) s).finrank_eq, Module.finrank_finsupp_self]
-    exact @Fintype.card_subtype_eq Character 0 (inferInstanceAs (Fintype s))
+    let e : s ≃ PUnit.{1} :=
+      { toFun := fun _ => PUnit.unit
+        invFun := fun _ => ⟨0, rfl⟩
+        left_inv := fun m => Subtype.ext (show 0 = m.val from (show m.val = 0 from m.property).symm)
+        right_inv := fun _ => Subsingleton.elim _ _ }
+    exact (Fintype.card_congr e).trans (by decide)
   · rw [toricBoundaryLaurentSpace, if_neg h, if_neg h]
     let s : Set Character := ∅
     letI : Fintype s := Set.finite_empty.fintype
