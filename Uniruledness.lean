@@ -269,3 +269,4 @@ import Uniruledness.AbelianCover.ToricLogarithmicDerivations
 import Uniruledness.AbelianCover.ToricBoundaryResidueWeights
 import Uniruledness.AbelianCover.CubeChartResidueDifferentials
 import Uniruledness.AbelianCover.NormalizationStructureHOne
+import Uniruledness.AbelianCover.CotangentAlgebraMaps
