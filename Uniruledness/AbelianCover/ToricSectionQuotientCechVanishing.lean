@@ -29,13 +29,14 @@ private theorem toricCechDOne_sub (d : InvariantDivisor) (a b : ToricCechCochain
   simp only [toricCechDifferentialOne, Pi.sub_apply, map_sub, mul_sub]
   abel
 
-variable (σ : ToricSection K (boundaryDivisor 5)) (hσ : σ.toTorus ≠ 0)
+variable (σ : ToricSection K (boundaryDivisor 5))
 
 set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A strictly negative twist of a principal branch quotient has no
 nonzero compatible section on the common affine faces. -/
-theorem negativeHSectionQuotientCech_zero (k : ℤ) (hk : 0 < k) (c : ToricSectionQuotientCechZero K σ)
+theorem negativeHSectionQuotientCech_zero (hσ : σ.toTorus ≠ 0) (k : ℤ) (hk : 0 < k)
+    (c : ToricSectionQuotientCechZero K σ)
     (hc : toricSectionQuotientCechDZero K σ (negH k) c = 0) : c = 0 := by
   let d := negH k
   let d' := negH (k + 1)
@@ -62,14 +63,19 @@ theorem negativeHSectionQuotientCech_zero (k : ℤ) (hk : 0 < k) (c : ToricSecti
   have hProj : toricSectionQuotientCechProjZero K σ a' = c := by
     change toricSectionQuotientCechProjZero K σ (a - toricCechSectionMulZero K σ u) = c
     rw [toricSectionQuotientCechProjZero_sub, ha, hMul, sub_zero]
-  rw [hz] at hProj
-  simpa [toricSectionQuotientCechProjZero] using hProj.symm
+  have hZero : toricSectionQuotientCechProjZero K σ 0 = 0 := by
+    funext i
+    change Ideal.Quotient.mk _ (0 : ChartRing K (cechCommonRays {i})) = 0
+    rw [map_zero]
+  rw [hz, hZero] at hProj
+  exact hProj.symm
 
 set_option maxHeartbeats 4500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The first Čech cohomology of a strictly negative twist of a principal
 branch quotient vanishes by lifting and correcting its cocycles. -/
-theorem negativeHSectionQuotientCech_exact_one (k : ℤ) (hk : 0 < k) (c : ToricSectionQuotientCechOne K σ)
+theorem negativeHSectionQuotientCech_exact_one (hσ : σ.toTorus ≠ 0) (k : ℤ) (hk : 0 < k)
+    (c : ToricSectionQuotientCechOne K σ)
     (hc : toricSectionQuotientCechDOne K σ (negH k) c = 0) :
     ∃ u, toricSectionQuotientCechDZero K σ (negH k) u = c := by
   let d := negH k
