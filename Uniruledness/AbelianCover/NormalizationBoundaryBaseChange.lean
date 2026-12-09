@@ -79,27 +79,29 @@ noncomputable def hBranchBoundarySpecMap (i : MaximalChart) (j : Fin 3) :
   Spec.map (CommRingCat.ofHom (hBranchBoundaryRestriction K i j)) ≫ maximalChartInclusion K i
 
 set_option maxHeartbeats 1500000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem hBranchBoundarySpecMap_factor (i : MaximalChart) (j : Fin 3) (hj : chartFacet i j = 0) :
     Spec.map (CommRingCat.ofHom (hBranchUnramifiedBoundaryMap K i j hj)) ≫
       hBranchUnramifiedChart K i = hBranchBoundarySpecMap K i j := by
   let R := ChartRing K (chartFacets i)
   let A := hBranchUnramifiedRing K i
+  let Q := hBranchBoundaryQuotient K j
   let d := hBranchUnramifiedProduct K i
-  let g := hBranchUnramifiedBoundaryMap K i j hj
-  let g' := hBranchBoundaryRestriction K i j
-  have hg : IsUnit (g' d) := by
+  let g : A →+* Q := hBranchUnramifiedBoundaryMap K i j hj
+  let g' : R →+* Q := hBranchBoundaryRestriction K i j
+  have hu : IsUnit (g' d) := by
     change IsUnit (hBranchBoundaryRestriction K i j (hBranchUnramifiedProduct K i))
     rw [hBranchUnramifiedProduct_boundary K i j hj]
     exact isUnit_one
   have heq : g.comp (algebraMap R A) = g' :=
-    RingHom.ext (IsLocalization.Away.lift_eq d hg)
-  change Spec.map (CommRingCat.ofHom g) ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫
-    maximalChartInclusion K i = Spec.map (CommRingCat.ofHom g') ≫ maximalChartInclusion K i
-  rw [← Spec.map_comp_assoc]
-  have h : CommRingCat.ofHom (algebraMap R A) ≫ CommRingCat.ofHom g = CommRingCat.ofHom g' :=
-    CommRingCat.hom_ext heq
-  rw [h]
+    RingHom.ext (IsLocalization.Away.lift_eq d hu)
+  let j₀ : Spec (CommRingCat.of R) ⟶ toricScheme K := maximalChartInclusion K i
+  let φ : CommRingCat.of R ⟶ CommRingCat.of A := CommRingCat.ofHom (algebraMap R A)
+  let γ : CommRingCat.of A ⟶ CommRingCat.of Q := CommRingCat.ofHom g
+  let ρ : CommRingCat.of R ⟶ CommRingCat.of Q := CommRingCat.ofHom g'
+  have hCat : φ ≫ γ = ρ :=
+    (CommRingCat.ofHom_comp (algebraMap R A) g).symm.trans (congrArg CommRingCat.ofHom heq)
+  exact (Spec.map_comp_assoc φ γ j₀).symm.trans
+    (congrArg (fun F : CommRingCat.of R ⟶ CommRingCat.of Q => Spec.map F ≫ j₀) hCat)
 
 set_option maxHeartbeats 2300000 in
 set_option backward.isDefEq.respectTransparency false in
