@@ -778,4 +778,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
           #print axioms Uniruledness.AbelianCover.submodule_mem_of_principal_cover
           #print axioms Uniruledness.AbelianCover.submodule_eq_of_principal_cover
+          #print axioms Uniruledness.AbelianCover.submodule_span_localizationAway_mem_iff
           LEAN

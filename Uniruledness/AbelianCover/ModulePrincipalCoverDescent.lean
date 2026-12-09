@@ -1,5 +1,6 @@
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.Module.LocalizedModule.Submodule
 
 /-!
 # Descent of a submodule inside a fixed rational module
@@ -39,5 +40,29 @@ theorem submodule_eq_of_principal_cover (M N : Submodule A V) (s : Set A)
   · intro hx
     exact submodule_mem_of_principal_cover M s hCover x (fun r hr =>
       (hLocal r hr x).mpr ⟨0, by simpa only [pow_zero, one_smul] using hx⟩)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Extending the scalars of a lattice to a principal localization in
+a common ambient module is exactly membership after clearing a power. -/
+theorem submodule_span_localizationAway_mem_iff {B : Type*} [CommRing B] [Algebra A B]
+    [Module B V] [IsScalarTower A B V] (M : Submodule A V) (r : A) [IsLocalization.Away r B] (x : V) :
+    x ∈ Submodule.span B (M : Set V) ↔ ∃ n : ℕ, r ^ n • x ∈ M := by
+  let S := Submonoid.powers r
+  let e : V →ₗ[A] V := LinearMap.id
+  letI : IsLocalizedModule S e := isLocalizedModule_id S V B
+  have hSpan : Submodule.localized' B S e M = Submodule.span B (M : Set V) := by
+    simpa only [e, LinearMap.id_coe, Set.image_id] using Submodule.localized'_eq_span B S e M
+  rw [← hSpan, Submodule.mem_localized']
+  constructor
+  · rintro ⟨y, hy, s, hs⟩
+    obtain ⟨n, hn⟩ := s.property
+    have h := IsLocalizedModule.mk'_cancel' (f := e) y s
+    rw [hs] at h
+    change s.val • x = y at h
+    rw [← hn] at h
+    exact ⟨n, by simpa only [h] using hy⟩
+  · rintro ⟨n, hn⟩
+    let s : S := ⟨r ^ n, ⟨n, rfl⟩⟩
+    exact ⟨r ^ n • x, hn, s, IsLocalizedModule.mk'_cancel (f := e) x s⟩
 
 end Uniruledness.AbelianCover
