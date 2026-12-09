@@ -425,4 +425,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.relativeCechTwo_exact_of_dominatedCollapses
           #print axioms Uniruledness.AbelianCover.negativeHRelativeCechOne_exact
           #print axioms Uniruledness.AbelianCover.negativeHRelativeCechTwo_exact
+          #print axioms Uniruledness.AbelianCover.negativeHCech_regular_iff_support
+          #print axioms Uniruledness.AbelianCover.negativeHLaurentCechOne_exact
+          #print axioms Uniruledness.AbelianCover.negativeHLaurentCechTwo_exact
           LEAN
