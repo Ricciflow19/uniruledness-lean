@@ -13,6 +13,11 @@ universe u v w w'
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
 
+private theorem additiveComposite_eq_zero_apply {A B D : Type*}
+    [AddCommGroup A] [AddCommGroup B] [AddCommGroup D] (f : A →+ B) (g : B →+ D)
+    (h : AddCommGrpCat.ofHom f ≫ AddCommGrpCat.ofHom g = 0) (x : A) : g (f x) = 0 :=
+  congrArg (fun k : AddCommGrpCat.of A ⟶ AddCommGrpCat.of D => k.hom x) h
+
 set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In a short exact sequence with acyclic middle term in degree one, the
@@ -37,7 +42,7 @@ theorem sheafHOne_subsingleton_iff_globalSection_lifts
         AddCommGrpCat.ofHom (Sheaf.H.δ hS 0 1 rfl) = 0 :=
       (Sheaf.H.longSequence_exact hS 0 1 rfl).zero 1
     have hz : Sheaf.H.δ hS 0 1 rfl (Sheaf.H.map S.g 0 b₀) = 0 :=
-      ConcreteCategory.congr_hom hComp b₀
+      additiveComposite_eq_zero_apply (Sheaf.H.map S.g 0) (Sheaf.H.δ hS 0 1 rfl) hComp b₀
     rwa [hb₀, ha] at hz
 
 end Uniruledness.AbelianCover
