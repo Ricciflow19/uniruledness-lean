@@ -66,3 +66,4 @@ import Uniruledness.AppendixA.ModulePullbackUnit
 import Uniruledness.AbelianCover.ExplicitBranchSections
 import Uniruledness.AbelianCover.ExplicitBranchBoundary
 import Uniruledness.AbelianCover.ExplicitBranchChartValues
+import Uniruledness.AbelianCover.ExplicitBranchChartDifferentials
