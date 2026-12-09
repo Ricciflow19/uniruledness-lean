@@ -41,6 +41,12 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
+local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion R s) :=
+  toricFaceInclusion_isOpenImmersion R s
+
+local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion R i) :=
+  maximalChartInclusion_isOpenImmersion R i
+
 /-- The affine common-face chart is the intersection of any nonempty
 finite family of maximal charts. -/
 theorem cechCommonFace_opensRange (J : Finset MaximalChart) (hJ : J.Nonempty) :
@@ -55,6 +61,6 @@ theorem cechCommonFace_opensRange (J : Finset MaximalChart) (hJ : J.Nonempty) :
       rfl
     · have he : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hn
       subst J
-      simpa only [Finset.insert_empty, cechCommonFace_singleton, Finset.inf_singleton]
+      simp only [Finset.insert_empty, cechCommonFace_singleton, Finset.inf_singleton]
 
 end Uniruledness.AbelianCover
