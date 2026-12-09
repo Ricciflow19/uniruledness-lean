@@ -121,3 +121,5 @@ import Uniruledness.AbelianCover.EtaleNormality
 import Uniruledness.AbelianCover.EtaleSpectrumNormal
 import Uniruledness.AbelianCover.NormalizationMixedChart
 import Uniruledness.AbelianCover.NormalizationSmooth
+import Uniruledness.AbelianCover.FieldNormalizationDeck
+import Uniruledness.AbelianCover.FieldNormalizationDeckFaithful
