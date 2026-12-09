@@ -26,7 +26,7 @@ private theorem faceMap_comp_toricFaceInclusion (s t : FanFace) (hst : s.val ⊆
   colimit.w (fanDiagram R) (homOfLE (show s ≤ t from hst))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem restrictChartFrame_comp {M : (toricScheme R).Modules} (frames : MaximalChartFrames R M)
+theorem restrictChartFrame_comp {M : (toricScheme R).Modules} (frames : MaximalChartFrames R M)
     (i : MaximalChart) (s t : FanFace) (hst : s.val ⊆ t.val) (ht : t.val ⊆ chartFacets i) :
     letI := faceMap_isOpenImmersion R ht hst
     restrictionFactorization (faceMap R hst) (toricFaceInclusion R t) (toricFaceInclusion R s)

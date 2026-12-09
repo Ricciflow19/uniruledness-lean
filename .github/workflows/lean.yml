@@ -443,4 +443,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affine_isIntegrallyClosed_of_away
           #print axioms Uniruledness.AbelianCover.branchAlgebraMapRingEquiv_algebraMap
           #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecChart
+          #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals_frameChange
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_away_isIntegrallyClosed
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_isIntegrallyClosed_of_away
+          #print axioms Uniruledness.AbelianCover.transverseBranch_exists_normal_away
+          #print axioms Uniruledness.AbelianCover.globalSection_lifts_of_cechOne
+          #print axioms Uniruledness.AbelianCover.specSectionCoordinateAddEquiv_apply
+          #print axioms Uniruledness.AbelianCover.restrictSection_factorization_onImage
+          #print axioms Uniruledness.AbelianCover.specSectionCoordinate_restrict_onImage
+          #print axioms Uniruledness.AbelianCover.hBranchOverlapFromRightHom_apply
+          #print axioms Uniruledness.AbelianCover.hBranchOverlapFromRightHom_coordinate
+          #print axioms Uniruledness.AbelianCover.branchAlgebraKummerFiberEquiv_frameChange
+          #print axioms Uniruledness.AbelianCover.hBranchFunctionFieldValue_transition
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_frameChange
+          #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_restrict
+          #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_cartierTransition
+          #print axioms Uniruledness.AbelianCover.sheafHOne_subsingleton_iff_globalSection_lifts
           LEAN
