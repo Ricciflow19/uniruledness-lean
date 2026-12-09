@@ -414,4 +414,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartToAffineSpace_eq_coordinateMap
           #print axioms Uniruledness.AbelianCover.mixedChartCotangent_determinantIdeal
           #print axioms Uniruledness.AbelianCover.branchNormalization_mixedChart_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_cubed_determinantIdeal
           LEAN
