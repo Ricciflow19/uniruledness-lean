@@ -101,3 +101,6 @@ import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchScrollCoefficients
 import Uniruledness.AbelianCover.BranchScrollDerivative
+import Uniruledness.AbelianCover.BranchFiberJacobian
+import Uniruledness.AbelianCover.BranchFiberRank
+import Uniruledness.AbelianCover.BranchScrollFiberModel
