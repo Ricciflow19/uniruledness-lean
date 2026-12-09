@@ -91,7 +91,7 @@ theorem branchLogCechTermResidue_restrict
   let r := hBranchFaceLogResidue K S i (faceChart_subset hi) U
   let r' := hBranchFaceLogResidue K T' j (faceChart_subset hj) U
   let q := toricSectionCechQuotientRes K (hBranchSection K b.val) h i j hi hj
-  let c := (cechChangeFrame K d T j i hj (h hi) : B)
+  let c : B := (cechChangeFrame K d T j i hj (h hi)).val
   have he (b : U) : a' b = (v : B) * algebraMap A B (a b) := by
     have ha : algebraMap A B (a b) =
         restrictChartRing K (faceChart_subset (h hi)) (hBranchChartSections K i b.val) :=
