@@ -92,8 +92,9 @@ theorem toricSectionCechEquation_exact (J : Finset MaximalChart) (i : MaximalCha
       (Ideal.Quotient.mkₐ (ChartRing R (cechCommonRays J)) (toricSectionCechIdeal R σ J i hi)).toLinearMap := by
   intro x
   change Ideal.Quotient.mk (toricSectionCechIdeal R σ J i hi) x = 0 ↔
-    toricSectionCechEquation R σ J i hi ∣ x
+    ∃ y, toricSectionCechEquation R σ J i hi * y = x
   rw [Ideal.Quotient.eq_zero_iff_mem, toricSectionCechIdeal, Ideal.mem_span_singleton]
+  exact ⟨fun ⟨y, hy⟩ => ⟨y, hy.symm⟩, fun ⟨y, hy⟩ => ⟨y, hy.symm⟩⟩
 
 end
 
