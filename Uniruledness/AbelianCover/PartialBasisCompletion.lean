@@ -20,7 +20,7 @@ theorem exists_basis_completion {K V ι : Type*} [Field K] [AddCommGroup V] [Mod
   let I := Set.range (Sum.inl : J → J ⊕ ι)
   have hI : LinearIndepOn K w I :=
     (linearIndepOn_range_iff Sum.inl_injective w).mpr hv
-  obtain ⟨T, _, hIT, hTspan, hT⟩ := hI.exists_linearIndepOn_extension (Set.subset_univ I)
+  obtain ⟨T, _, hIT, hTspan, hT⟩ := exists_linearIndepOn_extension hI (Set.subset_univ I)
   have hspan : (⊤ : Submodule K V) ≤ Submodule.span K (Set.range (fun t : T => w t.val)) := by
     rw [← b.span_eq]
     apply Submodule.span_le.mpr
