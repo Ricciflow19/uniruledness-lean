@@ -7,7 +7,7 @@ import Uniruledness.AbelianCover.TransverseBranchNormality
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry Uniruledness.AppendixA
+open AlgebraicGeometry KaehlerDifferential Uniruledness.AppendixA
 
 universe u
 
@@ -16,6 +16,12 @@ variable (K : Type u) [Field K] [CharZero K]
 local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
+
+private theorem branchAlgebra_domain_of_genericMap {A F L : Type*} [CommRing A] [Field F] [Field L]
+    [Algebra F L] (f : A →+* F) (hf : Function.Injective f) (s : Fin 4 → A)
+    (χ : BranchAlgebra (f ∘ s) ≃ₐ[F] L) : IsDomain (BranchAlgebra s) :=
+  Function.Injective.isDomain (χ.toRingHom.comp (branchAlgebraMap f s))
+    (χ.injective.comp (branchAlgebraMap_injective f s hf))
 
 set_option maxHeartbeats 8000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -32,9 +38,8 @@ private theorem hBranchPolynomialChart_characterDomain (i : MaximalChart)
   let χ : BranchAlgebra (f ∘ s) ≃ₐ[F] KummerField (hBranchRatio K) := by
     rw [hF]
     exact hBranchGenericFiberEquiv K i hζ
-  let e : BranchAlgebra s →+* KummerField (hBranchRatio K) := χ.toRingHom.comp (branchAlgebraMap f s)
   have hf : Function.Injective f := affineChartFunctionFieldMap_injective j
-  exact Function.Injective.isDomain e (χ.injective.comp (branchAlgebraMap_injective f s hf))
+  exact branchAlgebra_domain_of_genericMap f hf s χ
 
 set_option maxHeartbeats 8000000 in
 set_option backward.isDefEq.respectTransparency false in
