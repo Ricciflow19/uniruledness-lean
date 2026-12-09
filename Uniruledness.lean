@@ -121,3 +121,9 @@ import Uniruledness.AbelianCover.EtaleNormality
 import Uniruledness.AbelianCover.EtaleSpectrumNormal
 import Uniruledness.AbelianCover.NormalizationMixedChart
 import Uniruledness.AbelianCover.NormalizationSmooth
+import Uniruledness.AbelianCover.EtaleCoordinates
+import Uniruledness.AbelianCover.ChartJacobianCoordinates
+import Uniruledness.AbelianCover.PartialBasisCompletion
+import Uniruledness.AbelianCover.TransverseCoordinates
+import Uniruledness.AbelianCover.BranchDifferentials
+import Uniruledness.AbelianCover.BranchLocalCoordinates
