@@ -148,12 +148,19 @@ noncomputable def boundaryFaceRingQuotientEquiv {i : MaximalChart} {s : Finset (
   (Ideal.quotientEquivAlgOfEq R (boundaryResidueMap_ker R hs ha).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (boundaryResidueMap_surjective R ha))
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem boundaryFaceRingQuotientEquiv_mk {i : MaximalChart} {s : Finset (Fin 6)}
     (hs : s ⊆ chartFacets i) {a : Fin 6} (ha : a ∈ s) (x : ChartRing R s) :
     boundaryFaceRingQuotientEquiv R hs ha (Ideal.Quotient.mk _ x) = boundaryResidueMap R ha x := by
-  rw [boundaryFaceRingQuotientEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
-    Ideal.quotientKerAlgEquivOfSurjective_mk]
+  let h := (boundaryResidueMap_ker R hs ha).symm
+  let e := Ideal.quotientEquivAlgOfEq R h
+  let E := Ideal.quotientKerAlgEquivOfSurjective (boundaryResidueMap_surjective R ha)
+  change E (e (Ideal.Quotient.mk _ x)) = _
+  have he := Ideal.quotientEquivAlgOfEq_mk R h x
+  change e (Ideal.Quotient.mk _ x) = _ at he
+  rw [he]
+  exact Ideal.quotientKerAlgEquivOfSurjective_mk (boundaryResidueMap_surjective R ha) x
 
 private def restrictBoundaryFaceCharacter {s t : Finset (Fin 6)} (h : t ⊆ s) (a : Fin 6) :
     boundaryFaceMonoid s a →+ boundaryFaceMonoid t a where
