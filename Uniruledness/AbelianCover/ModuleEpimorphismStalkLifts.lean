@@ -35,7 +35,8 @@ theorem schemeModule_epi_toSheaf {M N : X.Modules} (f : M ⟶ N) [Epi f] :
   have hg : Q.map g = ((e.app M).hom ≫ f) ≫ (e.app N).inv := by
     calc
       _ = (Q.map g ≫ (e.app N).hom) ≫ (e.app N).inv := by
-        rw [Category.assoc, (e.app N).hom_inv_id, Category.comp_id]
+        rw [Category.assoc, (e.app N).hom_inv_id]
+        exact (Category.comp_id (Q.map g)).symm
       _ = _ := congrArg (fun a => a ≫ (e.app N).inv) hc
   letI : Epi (Q.map g) := by rw [hg]; infer_instance
   letI : PreservesFiniteColimits (Q ⋙ E) :=
