@@ -287,3 +287,4 @@ import Uniruledness.AbelianCover.ToricLogarithmicFrameChange
 import Uniruledness.AbelianCover.ToricStandardLogResidueExactness
 import Uniruledness.AbelianCover.ToricBoundaryCechComplex
 import Uniruledness.AbelianCover.ToricLogResidueCechMap
+import Uniruledness.AbelianCover.ToricLogResidueCechLinear

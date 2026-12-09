@@ -577,4 +577,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_surjective
           #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_zero
           #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_one
+          #print axioms Uniruledness.AbelianCover.toricLogCechDZero
+          #print axioms Uniruledness.AbelianCover.toricLogCechDOne
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDZero
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_surjective
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_comm
+          #print axioms Uniruledness.AbelianCover.toricLogCech_exact_one
           LEAN
