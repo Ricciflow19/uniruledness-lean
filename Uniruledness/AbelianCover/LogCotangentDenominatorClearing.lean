@@ -17,6 +17,10 @@ variable (K A L : Type u) [CommRing K] [CommRing A] [IsDomain A] [Field L]
 variable [Algebra K A] [Algebra K L] [Algebra A L] [IsScalarTower K A L] [IsFractionRing A L]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+section
+
+variable {A}
+
 /-- The product of all equations other than the specified one. -/
 def otherBranchProduct (s : ι → A) (i : ι) : A := ∏ j ∈ Finset.univ.erase i, s j
 
@@ -27,6 +31,8 @@ theorem branchEquationProduct_factor (s : ι → A) (i : ι) :
 theorem branchEquation_dvd_otherProduct (s : ι → A) {i j : ι} (hij : i ≠ j) :
     s i ∣ otherBranchProduct s j :=
   Finset.dvd_prod_of_mem s (Finset.mem_erase.mpr ⟨hij, Finset.mem_univ i⟩)
+
+end
 
 /-- Multiplication by the full product cancels the logarithmic
 denominator of the chosen differential. -/
