@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.RationalCotangentDeckBasis
-import Mathlib.FieldTheory.Galois.Basic
+import Mathlib.FieldTheory.Galois.Infinite
 
 /-!
 # A rational cotangent character is a base differential times its eigenfunction
@@ -33,7 +33,7 @@ theorem galoisEigenfunction_iff_mul_base (w : Gal(L/F) → L) {y : L} (hy : y �
       rw [map_div₀, hx, hY]
       apply (div_eq_div_iff (mul_ne_zero hw hy) hy).mpr
       ring
-    obtain ⟨r, hr⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := F) (x / y)).mpr hFix
+    obtain ⟨r, hr⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := F) (x / y)).mpr hFix
     exact ⟨r, (div_eq_iff hy).mp hr.symm⟩
   · rintro ⟨r, rfl⟩ σ
     rw [map_mul, σ.commutes, hY]
