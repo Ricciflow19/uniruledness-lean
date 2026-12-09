@@ -1,4 +1,5 @@
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FinCases
 import Uniruledness.AbelianCover.BranchScrollCoefficients
 
