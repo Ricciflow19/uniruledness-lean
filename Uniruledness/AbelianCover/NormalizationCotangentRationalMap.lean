@@ -47,9 +47,11 @@ theorem normalizationSectionsToField_ground (U : X.Opens) [Nonempty U] :
 /-- View the section-to-field map as an algebra map over the given ground ring. -/
 def normalizationSectionFieldAlgHom (U : X.Opens) [Nonempty U] :
     letI := normalizationFieldGroundAlgebra K X L f
-    ((normalizationSectionsOverBase K X L f).obj (op U)) →ₐ[K] L where
-  toRingHom := (normalizationSectionsToField X L U).hom
-  commutes' t := ConcreteCategory.congr_hom (normalizationSectionsToField_ground K X L f U) t
+    ((normalizationSectionsOverBase K X L f).obj (op U)) →ₐ[K] L := by
+  letI := normalizationFieldGroundAlgebra K X L f
+  exact
+    { toRingHom := (normalizationSectionsToField X L U).hom
+      commutes' t := ConcreteCategory.congr_hom (normalizationSectionsToField_ground K X L f U) t }
 
 /-- Map actual affine section-ring Kähler differentials into the
 cotangent module of the common extension field. -/
@@ -75,6 +77,9 @@ theorem normalizationCotangentRationalMap_restrict (U V : X.Opens) [Nonempty U] 
   have hφ : ψ.comp R = φ := by
     apply AlgHom.ext
     intro r
+    change normalizationSectionsToField X L V
+      ((fieldNormalization X L).presheaf.map (homOfLE ((fieldNormalizationMap X L).preimage_mono h)).op r) =
+        normalizationSectionsToField X L U r
     exact ConcreteCategory.congr_hom (normalizationSectionsToField_restrict X L U V h) r
   change cotangentOfAlgHom ψ (cotangentOfAlgHom R x) = cotangentOfAlgHom φ x
   rw [← LinearMap.comp_apply, ← cotangentOfAlgHom_comp, hφ]
@@ -92,11 +97,14 @@ theorem normalizationCotangentRationalMap_injective [FiniteDimensional X.functio
   letI : Nonempty V := by
     obtain ⟨u⟩ := (inferInstance : Nonempty U)
     obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L u.val
-    exact ⟨⟨x, hx.symm ▸ u.property⟩⟩
+    refine ⟨⟨x, ?_⟩⟩
+    change fieldNormalizationMap X L x ∈ U
+    rw [hx]
+    exact u.property
   letI : IsDomain A := inferInstanceAs (IsDomain Γ(fieldNormalization X L, V))
   letI := normalizationFieldGroundAlgebra K X L f
   let φ := normalizationSectionFieldAlgHom K X L f U
-  letI : Algebra A L := φ.toRingHom.toAlgebra
+  letI : Algebra A L := (normalizationSectionsToField X L U).hom.toAlgebra
   letI : IsScalarTower K A L := IsScalarTower.of_algebraMap_eq (fun t => (φ.commutes t).symm)
   letI : IsFractionRing A L := normalizationSectionsToField_isFractionRing X L U hU
   letI : Algebra.Smooth K A :=
