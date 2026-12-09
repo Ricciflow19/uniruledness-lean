@@ -620,4 +620,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_chart_eq
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogRestriction
           #print axioms Uniruledness.AbelianCover.toricFunctionFieldCartierFrame_transition
+          #print axioms Uniruledness.AbelianCover.branchLogCechToField_restrict
+          #print axioms Uniruledness.AbelianCover.branchLogCechDZero_toField
+          #print axioms Uniruledness.AbelianCover.branchLogCechDOne_comp_zero
           LEAN
