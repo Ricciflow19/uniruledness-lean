@@ -56,7 +56,11 @@ theorem hBranchGenericFiberEquiv_deck_basis (i : MaximalChart)
     algebraMap F L (ζ ^ (∑ j : Fin 3, a j * g j).val) *
       evaluateBranchRadicals s t hCube (Finsupp.single a r)
   rw [evaluateBranchRadicals_single]
-  simp only [branchEvaluationMonomial, map_mul, map_pow, σ.commutes, hMonomial]
+  simp only [branchEvaluationMonomial, map_mul, map_pow, hMonomial]
+  have hFixed (c : (toricScheme K).functionField) :
+      σ (algebraMap (toricScheme K).functionField (KummerField f) c) =
+        algebraMap (toricScheme K).functionField (KummerField f) c := σ.commutes c
+  rw [hFixed r, hFixed (s 3)]
   ring
 
 end Uniruledness.AbelianCover
