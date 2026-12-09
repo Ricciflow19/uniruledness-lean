@@ -10,6 +10,11 @@ namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry KaehlerDifferential
 
+private theorem branchLocalRatio_map {R S : Type*} [CommRing R] [CommRing S]
+    (g : R →+* S) (s : Fin 4 → R) (v : Rˣ) (i : Fin 3) :
+    g (branchLocalRatio s v i) = branchLocalRatio (g ∘ s) (v.map g.toMonoidHom) i := by
+  exact map_mul g _ _
+
 universe u
 
 variable (k A : Type u) [Field k] [CommRing A] [Algebra k A] [Algebra.Smooth k A]
@@ -43,8 +48,8 @@ theorem branchRatios_exist_etaleCoordinates (f : A →+* F) (z : A) (hz : f z �
     exists_transverseCoordinateOpen k A f z hz b x a hb B hActive
   refine ⟨r, d, hd, hfd, ?_, ?_, he⟩
   · intro i hi
-    rw [hr i hi]
-    exact map_mul (algebraMap A (Localization.Away d)) _ _
+    let g := algebraMap A (Localization.Away d)
+    exact (congrArg g (hr i hi)).trans (branchLocalRatio_map g s v i)
   · intro i hi
     exact (Units.isUnit _).mul ((hUnit i hi).map (algebraMap A (Localization.Away d)))
 
