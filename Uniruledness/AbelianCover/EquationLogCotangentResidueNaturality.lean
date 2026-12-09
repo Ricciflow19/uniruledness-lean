@@ -53,7 +53,9 @@ private theorem mappedEquation_ne_zero (hs : ∀ i, s i ≠ 0) (i : ι) :
   intro h
   apply hs i
   apply IsFractionRing.injective A L
-  rw [IsScalarTower.algebraMap_apply A B L, h, map_zero, map_zero]
+  change algebraMap A B (s i) = 0 at h
+  rw [IsScalarTower.algebraMap_apply A B L]
+  simp only [h, map_zero]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The regular and logarithmic forms restrict inside the common
