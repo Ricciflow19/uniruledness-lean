@@ -118,6 +118,58 @@ noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.func
     functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
   exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).toRingEquiv
 
+private theorem normalizationGeneric_preimage_top (U : X.Opens) [Nonempty U] :
+    (⊤ : (Spec (CommRingCat.of L)).Opens) ≤
+      (extensionToNormalization X L) ⁻¹ᵁ ((fieldNormalizationMap X L) ⁻¹ᵁ U) := by
+  rw [← Scheme.Hom.comp_preimage, extensionToNormalization_comp]
+  exact (Scheme.preimage_eq_top_of_closedPoint_mem (extensionGenericMap X L)
+    (extensionGenericMap_closedPoint_mem X L U)).ge
+
+/-- The map from affine normalization coordinates to the original extension
+field, obtained by restricting functions along the generic-point morphism. -/
+noncomputable def normalizationSectionsToField (U : X.Opens) [Nonempty U] :
+    Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) ⟶ CommRingCat.of L :=
+  (extensionToNormalization X L).appLE _ ⊤ (normalizationGeneric_preimage_top X L U) ≫
+    (Scheme.ΓSpecIso (CommRingCat.of L)).hom
+
+set_option maxHeartbeats 1800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual map on affine normalization coordinates is the localization
+map to their fraction field. -/
+theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    letI := (normalizationSectionsToField X L U).hom.toAlgebra
+    IsFractionRing Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) L := by
+  let f := extensionGenericMap X L
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  let W := f ⁻¹ᵁ U
+  let F := X.functionField
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), W)
+  let _ : Algebra A B := (f.app U).hom.toAlgebra
+  let _ : Algebra A L := ((algebraMap F L).comp (X.germToFunctionField U).hom).toAlgebra
+  let _ : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
+  let _ : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
+  let C := integralClosure A L
+  let d := extensionGenericCoordinates X L U
+  let e : Γ(fieldNormalization X L, V) ≃+* C :=
+    (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.trans
+      (extensionIntegralClosureEquiv X L U).toRingEquiv
+  have hd : normalizationSectionsToField X L U =
+      (f.normalizationObjIso hU).hom ≫
+        CommRingCat.ofHom (integralClosure A B).val.toRingHom ≫ d.hom := by
+    rw [← Category.assoc, f.normalizationObjIso_hom_val hU]
+    simp only [normalizationSectionsToField, d, extensionGenericCoordinates,
+      Scheme.Hom.appLE, Iso.trans_hom, Functor.mapIso_hom, Iso.op_hom, eqToIso.hom,
+      Category.assoc, ← Functor.map_comp_assoc]
+    congr 2
+  let _ : Algebra Γ(fieldNormalization X L, V) L :=
+    (normalizationSectionsToField X L U).hom.toAlgebra
+  let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
+  exact IsFractionRing.of_ringEquiv_left e (fun x =>
+    congrArg (fun g : Γ(fieldNormalization X L, V) ⟶ CommRingCat.of L => g x) hd)
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Any finite normal affine model in the extension field gives the normalization ring. -/
 noncomputable def fieldNormalizationAffineAlgebraEquiv (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
