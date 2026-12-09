@@ -53,7 +53,7 @@ local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
-set_option maxHeartbeats 4500000 in
+set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The explicit normalization splits on the pullback over the toric
 scheme to each affine boundary quotient. -/
@@ -66,37 +66,40 @@ theorem hBranchNormalization_boundarySplit_ambient (i : MaximalChart) (j : Fin 3
     ∃ e : pullback q p ≅ (∐ fun _ : ULift.{u} CoverCharacter => Q),
       ∀ b : ULift.{u} CoverCharacter,
         Sigma.ι _ b ≫ e.inv ≫ pullback.fst q p = 𝟙 Q := by
-  let f := hBranchUnramifiedChart K i
-  let p := toricKummerCoverMap K (hBranchRatio K)
-  let g := hBranchUnramifiedBoundaryMap K i j hj
-  let g' := hBranchBoundaryRestriction K i j
-  let j₀ := maximalChartInclusion K i
+  let X := toricScheme K
   let R := ChartRing K (chartFacets i)
   let A := hBranchUnramifiedRing K i
+  let Q := hBranchBoundaryQuotient K j
+  let f : Spec (CommRingCat.of A) ⟶ X := hBranchUnramifiedChart K i
+  let p := toricKummerCoverMap K (hBranchRatio K)
+  let g : A →+* Q := hBranchUnramifiedBoundaryMap K i j hj
+  let g' : R →+* Q := hBranchBoundaryRestriction K i j
+  let j₀ : Spec (CommRingCat.of R) ⟶ X := maximalChartInclusion K i
   let d := hBranchUnramifiedProduct K i
+  let q := Spec.map (CommRingCat.ofHom g') ≫ j₀
+  let r := Spec.map (CommRingCat.ofHom g) ≫ f
   let _ : IsOpenImmersion f := hBranchUnramifiedChart_isOpenImmersion K i
+  let F : ULift.{u} CoverCharacter → Scheme.{u} := fun _ => Spec (CommRingCat.of Q)
+  change ∃ e : pullback q p ≅ ∐ F, ∀ b, Sigma.ι F b ≫ e.inv ≫ pullback.fst q p = 𝟙 _
   have hg : IsUnit (g' d) := by
+    change IsUnit (hBranchBoundaryRestriction K i j (hBranchUnramifiedProduct K i))
     rw [hBranchUnramifiedProduct_boundary K i j hj]
     exact isUnit_one
   have heq : g.comp (algebraMap R A) = g' :=
     RingHom.ext (IsLocalization.Away.lift_eq d hg)
-  have hQ : Spec.map (CommRingCat.ofHom g) ≫ f = Spec.map (CommRingCat.ofHom g') ≫ j₀ := by
+  have hQ : r = q := by
     change Spec.map (CommRingCat.ofHom g) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ j₀ = _
     rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, heq]
   obtain ⟨w, hw⟩ :=
     affineNormalizationChart_baseChange f p (CommRingCat.ofHom g) (hBranchUnramifiedChart_isAffine K i)
   obtain ⟨e, he⟩ := hBranchNormalization_boundarySplit K i j hj hζ hω
-  have hTransport :
-      Spec.map (CommRingCat.ofHom ((g.comp (affineChartCoordinates f).inv.hom))) =
-      Spec.map ((affineChartCoordinates f).inv ≫ CommRingCat.ofHom g) := rfl
-  simp only [f, p, g] at hTransport
-  simp only [hTransport] at e he
-  let v := pullback.congrHom hQ (rfl : p = p)
+  let v : pullback r p ≅ pullback q p := pullback.congrHom hQ rfl
+  have hv : v.hom ≫ pullback.fst q p = pullback.fst r p := pullback.congrHom_hom_fst ..
   refine ⟨v.symm ≪≫ w.symm ≪≫ e, ?_⟩
   intro b
-  change Sigma.ι _ b ≫ e.inv ≫ w.hom ≫ v.hom ≫ pullback.fst _ _ = _
-  rw [pullback.congrHom_hom_fst, hw]
+  change Sigma.ι F b ≫ e.inv ≫ w.hom ≫ v.hom ≫ pullback.fst q p = _
+  rw [hv, hw]
   exact he b
 
 end Uniruledness.AbelianCover
