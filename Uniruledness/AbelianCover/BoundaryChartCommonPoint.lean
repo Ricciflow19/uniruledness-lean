@@ -65,7 +65,7 @@ theorem rayZeroBoundary_exists_commonChartPoint :
     ∃ x : rayBoundary K 0, ∀ i : MaximalChart, 0 ∈ chartFacets i →
       rayBoundaryInclusion K 0 x ∈ Set.range (maximalChartInclusion K i) := by
   let t := rayZeroFace
-  let z : faceScheme K t.val := PrimeSpectrum.comap (rayZeroEval K) ⟨⊥, Ideal.isPrime_bot⟩
+  let z : PrimeSpectrum (ChartRing K t.val) := PrimeSpectrum.comap (rayZeroEval K) ⟨⊥, Ideal.isPrime_bot⟩
   have hz : z ∈ chartRayZero K t.property.choose_spec 0 := by
     change (z : PrimeSpectrum (ChartRing K t.val)) ∈
       PrimeSpectrum.zeroLocus {rayEquation K t.property.choose_spec 0}
