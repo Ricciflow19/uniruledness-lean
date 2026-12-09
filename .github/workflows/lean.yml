@@ -539,4 +539,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mem_toricBoundaryLaurentSpace_iff
           #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_iff_exists_section
           #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_finrank
+          #print axioms Uniruledness.AbelianCover.toricCechZero_exists_section
+          #print axioms Uniruledness.AbelianCover.negativeHCechZero_cocycle_eq_zero
+          #print axioms Uniruledness.AbelianCover.toricTrivialCechZero_closed_iff
           LEAN
