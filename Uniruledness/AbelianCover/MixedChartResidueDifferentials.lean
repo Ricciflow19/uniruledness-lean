@@ -56,21 +56,28 @@ theorem mixedChartCharacterDifferential_mul (a r : Fin 3 → A) (J : Finset (Fin
       rw [hCube, Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul P, smul_smul]
       rfl
     rw [hD, mixedChartCharacterMonomial_factor a c i]
+    let dw := D K P w
+    have hSmul (z v : P) : z • (v • dw) = (z * v) • dw := (mul_smul z v dw).symm
     by_cases hc : c i = 0
-    · simp [mixedChartCharacterDifferential, hi, hc, w, smul_smul] <;> congr 1 <;> ring
+    · have hExp : (c i : ℕ) = 0 := congrArg Fin.val hc
+      simp only [mixedChartCharacterDifferential, hi, true_and, ite_true, hc, not_true_eq_false, ite_false,
+        mul_one, hExp, pow_zero, hSmul]
+      change (3 * (mixedCharacterAway a c i * w ^ 2)) • dw =
+        (mixedCharacterAway a c i * (3 * w ^ 2)) • dw
+      exact congrArg (fun z : P => z • dw) (by ring)
     · have hp : 0 < (c i : ℕ) := Nat.pos_of_ne_zero (fun hz => hc (Fin.ext hz))
       have hExp : 3 + ((c i : ℕ) - 1) = (c i : ℕ) + 2 := by omega
       have hPowers : w ^ 3 * w ^ ((c i : ℕ) - 1) = w ^ (c i : ℕ) * w ^ 2 := by
         rw [← pow_add, ← pow_add, hExp]
-      simp only [mixedChartCharacterDifferential, hi, true_and, if_true, if_neg hc, hCube, smul_smul]
-      congr 1
-      change (3 * w ^ 3) * (mixedCharacterAway a c i * w ^ ((c i : ℕ) - 1)) =
-        (mixedCharacterAway a c i * w ^ (c i : ℕ)) * (3 * w ^ 2)
-      calc
-        _ = (3 * mixedCharacterAway a c i) * (w ^ 3 * w ^ ((c i : ℕ) - 1)) := by ring
-        _ = _ := by rw [hPowers]; ring
-  · simp only [mixedChartCharacterDifferential, hi, false_and, if_false, one_mul]
-    exact one_smul P _
+      simp only [mixedChartCharacterDifferential, hi, true_and, ite_true, ite_eq_right hc, hCube, hSmul]
+      have hMul : (3 * w ^ 3) * (mixedCharacterAway a c i * w ^ ((c i : ℕ) - 1)) =
+          (mixedCharacterAway a c i * w ^ (c i : ℕ)) * (3 * w ^ 2) := by
+        calc
+          _ = (3 * mixedCharacterAway a c i) * (w ^ 3 * w ^ ((c i : ℕ) - 1)) := by ring
+          _ = _ := by rw [hPowers]; ring
+      exact congrArg (fun z : P => z • dw) hMul
+  · simp only [mixedChartCharacterDifferential, hi, false_and, ite_false, one_mul]
+    exact one_smul P (mixedChartCharacterMonomial a c • D K P (algebraMap A P (r i)))
 
 end
 
