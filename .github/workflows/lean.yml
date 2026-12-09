@@ -590,4 +590,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_restrict
           #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_comm_zero
           #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_comm_one
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_exact_zero
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_exact_one
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_injective
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechDOne_comp_zero
           LEAN

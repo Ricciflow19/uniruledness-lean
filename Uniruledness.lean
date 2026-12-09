@@ -290,3 +290,4 @@ import Uniruledness.AbelianCover.ToricLogResidueCechMap
 import Uniruledness.AbelianCover.ToricLogResidueCechLinear
 import Uniruledness.AbelianCover.CotangentAlgebraMaps
 import Uniruledness.AbelianCover.ToricRegularCotangentCech
+import Uniruledness.AbelianCover.ToricRegularCotangentCechExact
