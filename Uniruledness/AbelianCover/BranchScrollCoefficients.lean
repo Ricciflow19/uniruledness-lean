@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # Coefficients of four explicit branch sections
