@@ -17,11 +17,12 @@ private theorem branchAlgebraMap_surjective (f : A →+* B)
   apply (branchAlgebraCoordinates (f ∘ s)).injective
   apply Finsupp.ext
   intro a
-  rw [branchAlgebraMap_coordinate]
   have h := congrFun (Finsupp.equivFunOnFinite.apply_symm_apply x) a
-  change f ((Finsupp.equivFunOnFinite.symm x : CoverCharacter →₀ A) a) = _
-  rw [show (Finsupp.equivFunOnFinite.symm x : CoverCharacter →₀ A) a = x a from h]
-  exact hx a
+  calc
+    _ = f (branchAlgebraCoordinates s (Finsupp.equivFunOnFinite.symm x) a) :=
+      branchAlgebraMap_coordinate f s (Finsupp.equivFunOnFinite.symm x) a
+    _ = f (x a) := congrArg f (show (Finsupp.equivFunOnFinite.symm x : CoverCharacter →₀ A) a = x a from h)
+    _ = _ := hx a
 
 /-- An isomorphism of the coefficient rings transports the character algebra. -/
 noncomputable def branchAlgebraMapRingEquiv (e : A ≃+* B) (s : Fin 4 → A) :
