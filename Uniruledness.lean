@@ -121,3 +121,8 @@ import Uniruledness.AbelianCover.EtaleNormality
 import Uniruledness.AbelianCover.EtaleSpectrumNormal
 import Uniruledness.AbelianCover.NormalizationMixedChart
 import Uniruledness.AbelianCover.NormalizationSmooth
+import Uniruledness.AbelianCover.BranchAlgebraTensor
+import Uniruledness.AbelianCover.SplitBranchAlgebra
+import Uniruledness.AbelianCover.ConstantBranchSections
+import Uniruledness.AbelianCover.SplitAffineRestriction
+import Uniruledness.AbelianCover.SplitNormalizationRestriction
