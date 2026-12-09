@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.BranchAlgebraGround
 import Uniruledness.AbelianCover.BranchAlgebraLocalization
 import Uniruledness.AbelianCover.CotangentRationalLocalization
 import Uniruledness.AbelianCover.CotangentAlgebraMaps
@@ -18,13 +19,7 @@ variable {K A B L : Type u} [CommRing K] [CommRing A] [CommRing B] [Field L]
 variable [Algebra K A] [Algebra K B] [Algebra K L] [Algebra A B] [Algebra A L]
 variable [IsScalarTower K A B] [IsScalarTower K A L]
 
-local instance {R : Type u} [CommRing R] [Algebra K R] (s : Fin 4 → R) :
-    Algebra K (BranchAlgebra s) :=
-  ((algebraMap R (BranchAlgebra s)).comp (algebraMap K R)).toAlgebra
-
-local instance {R : Type u} [CommRing R] [Algebra K R] (s : Fin 4 → R) :
-    IsScalarTower K R (BranchAlgebra s) :=
-  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
 set_option maxHeartbeats 4900000 in
 set_option backward.isDefEq.respectTransparency false in
