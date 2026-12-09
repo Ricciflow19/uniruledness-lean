@@ -1,0 +1,76 @@
+import Uniruledness.AbelianCover.NormalizationCotangentRationalMap
+
+/-!
+# Equivariance of the rational map for actual normalization differentials
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory KaehlerDifferential Opposite
+
+universe u
+
+noncomputable section
+
+variable (K : Type u) [CommRing K]
+variable (X : Scheme.{u}) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
+variable (f : X ⟶ Spec (CommRingCat.of K))
+
+set_option maxHeartbeats 4700000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Deck automorphisms of the extension field fix its actual ground
+map from the structure morphism of the normalization. -/
+theorem normalizationFieldGroundHom_deck (σ : L ≃ₐ[X.functionField] L)
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) :
+    normalizationFieldGroundHom K X L f ≫ CommRingCat.ofHom σ.toRingHom =
+      normalizationFieldGroundHom K X L f := by
+  let n := fieldNormalizationMap X L
+  let g := schemeSectionsGroundHom K (n ≫ f) (n ⁻¹ᵁ U)
+  let p := normalizationSectionsToField X L U
+  let D := normalizationSectionDeck X L σ U
+  have hg : g ≫ p = normalizationFieldGroundHom K X L f :=
+    normalizationSectionsToField_ground K X L f U
+  have hd : D ≫ p = p ≫ CommRingCat.ofHom σ.toRingHom :=
+    normalizationSectionsToField_deck X L σ U hU
+  have hD : g ≫ D = g := normalizationSectionDeck_ground K X L f σ U
+  rw [← hg, Category.assoc, ← hd, ← Category.assoc, hD]
+
+/-- The field deck operator considered as an endomorphism over the
+ground ring of the normalization. -/
+def normalizationFieldDeckAlgHom (σ : L ≃ₐ[X.functionField] L)
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) :
+    letI := normalizationFieldGroundAlgebra K X L f
+    L →ₐ[K] L := by
+  letI := normalizationFieldGroundAlgebra K X L f
+  exact
+    { toRingHom := σ.toRingHom
+      commutes' t := ConcreteCategory.congr_hom
+        (normalizationFieldGroundHom_deck K X L f σ U hU) t }
+
+set_option maxHeartbeats 5900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Passing from normalization section differentials to rational
+differentials intertwines the actual section deck operator and the field deck operator. -/
+theorem normalizationCotangentRationalMap_deck (σ : L ≃ₐ[X.functionField] L)
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U)
+    (x : (normalizationSectionsOverBase K X L f ⋙ cotangentModuleFunctor K).obj (op U)) :
+    letI := normalizationFieldGroundAlgebra K X L f
+    normalizationCotangentRationalMap K X L f U ((normalizationCotangentOverBaseDeck K X L f σ).app (op U) x) =
+      cotangentOfAlgHom (normalizationFieldDeckAlgHom K X L f σ U hU)
+        (normalizationCotangentRationalMap K X L f U x) := by
+  letI := normalizationFieldGroundAlgebra K X L f
+  let p := normalizationSectionFieldAlgHom K X L f U
+  let D := ((normalizationSectionsOverBaseDeck K X L f σ).app (op U)).hom
+  let d := normalizationFieldDeckAlgHom K X L f σ U hU
+  have h : p.comp D = d.comp p := by
+    apply AlgHom.ext
+    intro r
+    change normalizationSectionsToField X L U (normalizationSectionDeck X L σ U r) =
+      σ (normalizationSectionsToField X L U r)
+    exact ConcreteCategory.congr_hom (normalizationSectionsToField_deck X L σ U hU) r
+  change cotangentOfAlgHom p (cotangentOfAlgHom D x) = cotangentOfAlgHom d (cotangentOfAlgHom p x)
+  rw [← LinearMap.comp_apply, ← cotangentOfAlgHom_comp, h, cotangentOfAlgHom_comp] <;> rfl
+
+end
+
+end Uniruledness.AbelianCover

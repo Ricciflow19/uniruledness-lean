@@ -754,4 +754,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_ground
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_restrict
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_injective
+          #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_deck
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_deck
           LEAN
