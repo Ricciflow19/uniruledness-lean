@@ -22,15 +22,15 @@ variable {K : Type u} [CommRing K] {V : Type*} [AddCommGroup V] [Module K V] {ι
 def simultaneousEigenSubmodule (D : ι → V →ₗ[K] V) (w : ι → K) : Submodule K V where
   carrier := {x | ∀ g, D g x = w g • x}
   zero_mem' g := by simp
-  add_mem' hx hy g := by
-    dsimp only [Set.mem_setOf_eq] at hx hy ⊢
+  add_mem' {x y} hx hy g := by
+    change D g (x + y) = w g • (x + y)
     rw [map_add, hx g, hy g, smul_add]
-  smul_mem' r hx g := by
-    dsimp only [Set.mem_setOf_eq] at hx ⊢
+  smul_mem' r x hx g := by
+    change D g (r • x) = w g • (r • x)
     rw [map_smul, hx g, smul_comm]
 
 variable {C : Type*} [Category C] (P : C ⥤ ModuleCat.{u} K)
-variable (D : ι → P ⟶ P) (w : ι → K)
+variable (D : ι → (P ⟶ P)) (w : ι → K)
 
 private abbrev simultaneousEigenPresheafSubmodule (U : C) :=
   simultaneousEigenSubmodule (fun g => ((D g).app U).hom) w
@@ -82,12 +82,14 @@ local instance characterCotangentBaseIntegral : IsIntegral (toricScheme K) := to
 
 variable [CharZero (toricScheme K).functionField]
 
-private abbrev ZBasePresheaf :=
+/-- The relative cotangent presheaf of the explicit normalization, viewed on base opens. -/
+abbrev normalizationCotangentPresheafOnBase :=
   normalizationSectionsOverBase K (toricScheme K) (KummerField (hBranchRatio K)) (toricStructureMap K) ⋙
     cotangentModuleFunctor K
 
-private def normalizationCotangentCharacterDeck {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g : CoverCharacter) :
-    ZBasePresheaf K ⟶ ZBasePresheaf K :=
+/-- The cotangent deck operator indexed by a cubic deck element. -/
+def normalizationCotangentCharacterDeck {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g : CoverCharacter) :
+    normalizationCotangentPresheafOnBase K ⟶ normalizationCotangentPresheafOnBase K :=
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let σ := ((hBranchKummerGaloisEquiv K hζ).symm g).toMul
   normalizationCotangentOverBaseDeck K (toricScheme K) (KummerField (hBranchRatio K)) (toricStructureMap K) σ
@@ -96,7 +98,7 @@ private def normalizationCotangentCharacterDeck {ξ : K} (hξ : IsPrimitiveRoot 
 differentials on its preimage. -/
 def normalizationCotangentCharacterPresheaf {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter) :
     (toricScheme K).Opensᵒᵖ ⥤ ModuleCat.{u} K :=
-  simultaneousEigenPresheaf (ZBasePresheaf K) (normalizationCotangentCharacterDeck K hξ)
+  simultaneousEigenPresheaf (normalizationCotangentPresheafOnBase K) (normalizationCotangentCharacterDeck K hξ)
     (fun g => ξ ^ (∑ j : Fin 3, a j * g j).val)
 
 /-- The affine Čech complex of one actual normalization cotangent
@@ -108,8 +110,8 @@ def normalizationCotangentCharacterCech {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a
 /-- Inclusion of the character complex into the cotangent complex over the base cover. -/
 def normalizationCotangentCharacterCechInclusion {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter) :
     normalizationCotangentCharacterCech K hξ a ⟶
-      modulePresheafCechComplex (ZBasePresheaf K) (toricCechChartOpen K) :=
-  modulePresheafCechMap (simultaneousEigenPresheafInclusion (ZBasePresheaf K)
+      modulePresheafCechComplex (normalizationCotangentPresheafOnBase K) (toricCechChartOpen K) :=
+  modulePresheafCechMap (simultaneousEigenPresheafInclusion (normalizationCotangentPresheafOnBase K)
     (normalizationCotangentCharacterDeck K hξ) (fun g => ξ ^ (∑ j : Fin 3, a j * g j).val)) (toricCechChartOpen K)
 
 end
