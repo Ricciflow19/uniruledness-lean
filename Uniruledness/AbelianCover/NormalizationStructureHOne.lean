@@ -38,8 +38,10 @@ theorem normalization_structureModule_HOne {ζ : (toricScheme K).functionField}
   let f := toricKummerCoverMap K (hBranchRatio K)
   let U (i : MaximalChart) : Z.Opens := f ⁻¹ᵁ toricCechChartOpen K i
   letI : IsFinite f := toricKummerCoverMap_isFinite K (hBranchRatio K)
-  have hU (i : MaximalChart) : IsAffineOpen (U i) :=
-    (isAffineOpen_opensRange (maximalChartInclusion K i)).preimage f
+  have hU (i : MaximalChart) : IsAffineOpen (U i) := by
+    letI : IsAffine (faceScheme K (chartFacets i)) :=
+      inferInstanceAs (IsAffine (Spec (CommRingCat.of (ChartRing K (chartFacets i)))))
+    exact (isAffineOpen_opensRange (maximalChartInclusion K i)).preimage f
   have hBaseCover : IsOpenCover (toricCechChartOpen K) := toricCechChartOpen_iSup K
   have hCover : (⨆ i, U i) = ⊤ := hBaseCover.comap f.base.hom
   let j (i : MaximalChart) : Spec Γ(Z, U i) ⟶ Z := (hU i).fromSpec
