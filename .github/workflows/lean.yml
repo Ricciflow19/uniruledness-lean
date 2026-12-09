@@ -388,4 +388,12 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallLineBundleDegree_nonneg_of_nonzero_section
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_coordinate
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_injective
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_clearDenominators
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_isFractionRing
+          #print axioms Uniruledness.AbelianCover.branchQuotientRoot_cube_mul
+          #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.branchNormalizationChartIso
+          #print axioms Uniruledness.AbelianCover.branchNormalizationCubicChartIso
           LEAN
