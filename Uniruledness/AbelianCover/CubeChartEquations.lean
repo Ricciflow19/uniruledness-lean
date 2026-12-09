@@ -29,6 +29,10 @@ private theorem map_chartPower {T T' : Type*} [Monoid T] [Monoid T']
 def cubeChartRelation (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3) : CubeChartRing A :=
   chartPower B i (MvPolynomial.X i) - MvPolynomial.C (r i)
 
+theorem cubeChartRelation_univ (r : Fin 3 → A) (i : Fin 3) :
+    cubeChartRelation r Finset.univ i = MvPolynomial.X i ^ 3 - MvPolynomial.C (r i) := by
+  simp [cubeChartRelation, chartPower]
+
 abbrev CubeChartEquationAlgebra (r : Fin 3 → A) (B : Finset (Fin 3)) :=
   CubeChartRing A ⧸ Ideal.span (Set.range (cubeChartRelation r B))
 
