@@ -13,6 +13,8 @@ universe u v w w'
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
 
+set_option maxHeartbeats 3000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- In a short exact sequence with acyclic middle term in degree one, the
 first cohomology of the kernel vanishes precisely when global sections lift. -/
 theorem sheafHOne_subsingleton_iff_globalSection_lifts
@@ -29,11 +31,13 @@ theorem sheafHOne_subsingleton_iff_globalSection_lifts
     obtain ⟨b, hb⟩ := h (Sheaf.H.equiv₀ S.X₃ hT a)
     let b₀ := (Sheaf.H.equiv₀ S.X₂ hT).symm b
     have hb₀ : Sheaf.H.map S.g 0 b₀ = a := by
-      apply (Sheaf.H.equiv₀ S.X₃ hT).injective
-      rw [Sheaf.H.equiv₀_naturality]
-      simpa [b₀] using hb
+      dsimp only [b₀]
+      rw [Sheaf.H.equiv₀_symm_naturality hT S.g, hb, AddEquiv.symm_apply_apply]
+    have hComp : AddCommGrpCat.ofHom (Sheaf.H.map S.g 0) ≫
+        AddCommGrpCat.ofHom (Sheaf.H.δ hS 0 1 rfl) = 0 :=
+      (Sheaf.H.longSequence_exact hS 0 1 rfl).zero 1
     have hz : Sheaf.H.δ hS 0 1 rfl (Sheaf.H.map S.g 0 b₀) = 0 :=
-      ConcreteCategory.congr_hom ((Sheaf.H.longSequence_exact hS 0 1 rfl).zero 1) b₀
+      ConcreteCategory.congr_hom hComp b₀
     rwa [hb₀, ha] at hz
 
 end Uniruledness.AbelianCover
