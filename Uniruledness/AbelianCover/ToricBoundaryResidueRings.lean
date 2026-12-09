@@ -1,3 +1,4 @@
+import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Uniruledness.AppendixA.BoundaryDivisors
 
 /-!
@@ -46,11 +47,11 @@ private noncomputable def boundaryResidueMonoidHom {s : Finset (Fin 6)} {a : Fin
       simp only [boundaryResidueMonomial, h, h₁, h₂, dif_pos, AddMonoidAlgebra.single_mul_single,
         mul_one] <;> rfl
     · have h : rayPairing a (m.toAdd + n.toAdd : characterMonoid s) ≠ 0 := by omega
-      simp [boundaryResidueMonomial, h, h₁, h₂]
+      simp only [boundaryResidueMonomial, dif_neg h, dif_pos h₁, dif_neg h₂, mul_zero]
     · have h : rayPairing a (m.toAdd + n.toAdd : characterMonoid s) ≠ 0 := by omega
-      simp [boundaryResidueMonomial, h, h₁, h₂]
+      simp only [boundaryResidueMonomial, dif_neg h, dif_neg h₁, dif_pos h₂, zero_mul]
     · have h : rayPairing a (m.toAdd + n.toAdd : characterMonoid s) ≠ 0 := by omega
-      simp [boundaryResidueMonomial, h, h₁, h₂]
+      simp only [boundaryResidueMonomial, dif_neg h, dif_neg h₁, dif_neg h₂, zero_mul]
 
 /-- Restriction to the boundary retains precisely the normal weight-zero
 monomials. Nonnegative orders make this an algebra homomorphism. -/
@@ -79,6 +80,7 @@ private theorem boundaryResidueInclude_single {s : Finset (Fin 6)} {a : Fin 6}
   rw [AddMonoidAlgebra.mapDomain_single]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 theorem boundaryResidueMap_surjective {s : Finset (Fin 6)} {a : Fin 6} (ha : a ∈ s) :
     Function.Surjective (boundaryResidueMap R ha) := by
   intro x
@@ -87,7 +89,8 @@ theorem boundaryResidueMap_surjective {s : Finset (Fin 6)} {a : Fin 6} (ha : a �
   | zero => simp
   | add x y hx hy => simp [hx, hy]
   | single m r =>
-    rw [boundaryResidueInclude_single, boundaryResidueMap_single, dif_pos m.property]
+    have hm : rayPairing a (m : characterMonoid s) = 0 := m.property
+    rw [boundaryResidueInclude_single, boundaryResidueMap_single, dif_pos hm]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem sub_boundaryResidue_mem {i : MaximalChart} {s : Finset (Fin 6)}
@@ -137,5 +140,50 @@ theorem boundaryResidueMap_ker {i : MaximalChart} {s : Finset (Fin 6)}
   · rw [Ideal.span_le, Set.singleton_subset_iff]
     change boundaryResidueMap R ha (rayEquation R hs a) = 0
     simp [rayEquation, rayExponent_pairing hs a ha]
+
+/-- The boundary quotient in any affine face containing the chosen ray. -/
+noncomputable def boundaryFaceRingQuotientEquiv {i : MaximalChart} {s : Finset (Fin 6)}
+    (hs : s ⊆ chartFacets i) {a : Fin 6} (ha : a ∈ s) :
+    (ChartRing R s ⧸ Ideal.span {rayEquation R hs a}) ≃ₐ[R] BoundaryFaceRing R s a :=
+  (Ideal.quotientEquivAlgOfEq R (boundaryResidueMap_ker R hs ha).symm).trans
+    (Ideal.quotientKerAlgEquivOfSurjective (boundaryResidueMap_surjective R ha))
+
+@[simp]
+theorem boundaryFaceRingQuotientEquiv_mk {i : MaximalChart} {s : Finset (Fin 6)}
+    (hs : s ⊆ chartFacets i) {a : Fin 6} (ha : a ∈ s) (x : ChartRing R s) :
+    boundaryFaceRingQuotientEquiv R hs ha (Ideal.Quotient.mk _ x) = boundaryResidueMap R ha x := by
+  simp [boundaryFaceRingQuotientEquiv, Ideal.quotientKerAlgEquivOfSurjective_mk]
+
+private def restrictBoundaryFaceCharacter {s t : Finset (Fin 6)} (h : t ⊆ s) (a : Fin 6) :
+    boundaryFaceMonoid s a →+ boundaryFaceMonoid t a where
+  toFun m := ⟨restrictCharacter h m.val, m.property⟩
+  map_zero' := Subtype.ext rfl
+  map_add' _ _ := Subtype.ext rfl
+
+noncomputable def restrictBoundaryFaceRing {s t : Finset (Fin 6)} (h : t ⊆ s) (a : Fin 6) :
+    BoundaryFaceRing R s a →ₐ[R] BoundaryFaceRing R t a :=
+  AddMonoidAlgebra.mapDomainAlgHom R R (restrictBoundaryFaceCharacter h a)
+
+/-- The quotient-ring coordinates commute with restriction to a common
+face that contains the ray. -/
+set_option backward.isDefEq.respectTransparency false in
+theorem boundaryResidueMap_restrict {s t : Finset (Fin 6)} (h : t ⊆ s) {a : Fin 6} (ha : a ∈ t)
+    (x : ChartRing R s) :
+    boundaryResidueMap R ha (restrictChartRing R h x) =
+      restrictBoundaryFaceRing R h a (boundaryResidueMap R (h ha) x) := by
+  induction x using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single m r =>
+    rw [restrictChartRing_single, boundaryResidueMap_single, boundaryResidueMap_single]
+    have he : rayPairing a (restrictCharacter h m) = rayPairing a m := rfl
+    by_cases hm : rayPairing a m = 0
+    · have hm' : rayPairing a (restrictCharacter h m) = 0 := he.trans hm
+      simp only [dif_pos hm, dif_pos hm']
+      change _ = AddMonoidAlgebra.mapDomain (restrictBoundaryFaceCharacter h a)
+        (AddMonoidAlgebra.single ⟨m, hm⟩ r)
+      rw [AddMonoidAlgebra.mapDomain_single] <;> rfl
+    · have hm' : rayPairing a (restrictCharacter h m) ≠ 0 := fun hz => hm (he.symm.trans hz)
+      simp only [dif_neg hm, dif_neg hm', map_zero]
 
 end Uniruledness.AbelianCover

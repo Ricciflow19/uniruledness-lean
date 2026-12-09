@@ -507,4 +507,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.boundaryResidueMap_single
           #print axioms Uniruledness.AbelianCover.boundaryResidueMap_surjective
           #print axioms Uniruledness.AbelianCover.boundaryResidueMap_ker
+          #print axioms Uniruledness.AbelianCover.boundaryFaceRingQuotientEquiv_mk
+          #print axioms Uniruledness.AbelianCover.boundaryResidueMap_restrict
           LEAN
