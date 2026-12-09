@@ -141,7 +141,7 @@ theorem globalSection_lift_iff_cechBoundary {M N P : X.Modules}
     have hv (i : ι) : g.app (U i) (v i) = 0 := by
       change g.app (U i) (y i - moduleRes N le_top Y) = 0
       rw [map_sub, hy, moduleRes_hom, hY]
-      rfl
+      simp only [restrictGlobalSection, sub_self]
     choose a ha using fun i => hExact (U i) (v i) (hv i)
     refine ⟨a, fun i j => ?_⟩
     apply hInj (U i ⊓ U j)
