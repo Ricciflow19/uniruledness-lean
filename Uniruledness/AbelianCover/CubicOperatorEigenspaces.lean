@@ -37,7 +37,7 @@ theorem cubicEigenprojector_eigen (T : V →ₗ[K] V) (hT : ∀ x, T (T (T x)) =
     T (cubicEigenprojector T l x) = l • cubicEigenprojector T l x := by
   rw [cubicEigenprojector_apply, map_smul, map_add, map_add, map_smul, map_smul, hT, smul_comm l (3 : K)⁻¹]
   congr 1
-  simp only [smul_add, smul_smul, cubeScalar_mul_sq hl, one_smul]
+  simp only [smul_add, smul_smul, cubeScalar_mul_sq hl, one_smul, ← pow_two]
   abel
 
 theorem cubicEigenprojector_on_eigen (T : V →ₗ[K] V) {l : K} (hl : l ^ 3 = 1) (x : V) (hx : T x = l • x) :
@@ -45,7 +45,7 @@ theorem cubicEigenprojector_on_eigen (T : V →ₗ[K] V) {l : K} (hl : l ^ 3 = 1
   have h₂ : T (T x) = l ^ 2 • x := by
     rw [hx, map_smul, hx, smul_smul, pow_two]
   rw [cubicEigenprojector_apply, h₂, hx, smul_smul, smul_smul, cubeScalar_mul_sq hl,
-    mul_comm (l ^ 2) l, cubeScalar_mul_sq hl, one_smul, three_smul_vector, smul_smul,
+    mul_comm (l ^ 2) l, cubeScalar_mul_sq hl, one_smul, three_smul_vector (K := K), smul_smul,
     inv_mul_cancel₀ (by norm_num : (3 : K) ≠ 0), one_smul]
 
 theorem cubicEigenprojector_off_eigen (T : V →ₗ[K] V) (hT : ∀ x, T (T (T x)) = x)
@@ -92,7 +92,7 @@ theorem sum_cubicEigenprojector (T : V →ₗ[K] V) {ξ : K} (hξ : IsPrimitiveR
       one_pow, primitiveCubeUnity_four hξ]
     rw [add_right_comm, primitiveCubeUnity_sum hξ]
   have h₃ : (∑ _ : Fin 3, x) = (3 : K) • x := by
-    rw [Fin.sum_univ_three, three_smul_vector]
+    rw [Fin.sum_univ_three, three_smul_vector (K := K)]
   simp only [cubicEigenprojector_apply, ← Finset.smul_sum, Finset.sum_add_distrib, ← Finset.sum_smul,
     h₁, h₂, h₃, zero_smul, add_zero, smul_smul, inv_mul_cancel₀ (by norm_num : (3 : K) ≠ 0), one_smul]
 
