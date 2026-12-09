@@ -504,4 +504,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_preservesFiniteLimits
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_shortExact
           #print axioms Uniruledness.AbelianCover.structureModule_epi_locally_splits
+          #print axioms Uniruledness.AbelianCover.cubeChartCoordinate_D
+          #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
           LEAN
