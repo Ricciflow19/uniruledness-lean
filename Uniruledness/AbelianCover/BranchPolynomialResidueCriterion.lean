@@ -55,7 +55,15 @@ theorem branchPolynomialCriterion (i : MaximalChart) (U : Finset (Fin 4))
   · intro b c hbc
     exact hBranchPolynomialSections_isRelPrime K i (fun h => hbc (Subtype.ext h))
   · intro b
-    simpa only [q, mvPolynomialBasis_repr_apply] using hBranchPolynomialSection_gradientIdeal_top K i b.val
+    let z := hBranchPolynomialSection K i b.val
+    change Ideal.span (insert z (Set.range fun j : Fin 3 =>
+      (mvPolynomialBasis K (Fin 3)).repr (D K (MvPolynomial (Fin 3) K) z) j)) = ⊤
+    have hGradient : (fun j : Fin 3 => (mvPolynomialBasis K (Fin 3)).repr
+        (D K (MvPolynomial (Fin 3) K) z) j) = fun j => MvPolynomial.pderiv j z := by
+      funext j
+      rw [mvPolynomialBasis_repr_apply]
+    rw [hGradient]
+    exact hBranchPolynomialSection_gradientIdeal_top K i b.val
 
 end
 
