@@ -29,8 +29,9 @@ theorem schemeSectionsGroundHom_affine (U : (Spec A).Opens) :
   change schemeSectionsGroundHom K p ⊤ ≫ (Spec A).presheaf.map h.op = schemeSectionsGroundHom K p U at he
   rw [← he]
   have hTop : schemeSectionsGroundHom K p ⊤ = a ≫ (Scheme.ΓSpecIso A).inv := by
+    have hApp : p.appLE ⊤ ⊤ (by simp) = p.appTop := p.appLE_eq_app (U := ⊤)
     unfold schemeSectionsGroundHom
-    rw [Scheme.Hom.appLE_eq_app]
+    rw [hApp]
     exact (Scheme.ΓSpecIso_inv_naturality a).symm
   rw [hTop, Category.assoc]
 
