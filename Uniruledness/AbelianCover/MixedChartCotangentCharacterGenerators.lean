@@ -36,8 +36,12 @@ private theorem mixedChartRootScale_coordinateGenerator (a : Fin 3 → A) {ξ : 
       fun j => if j = i then algebraMap K A ξ else 1 := by
     funext j
     by_cases hj : j = i <;> simp [cubeCoordinateWeight, hj]
+  have hScale {p q : Fin 3 → A} (hp : ∀ j, p j ^ 3 = 1) (hq : ∀ j, q j ^ 3 = 1)
+      (h : p = q) : cubicRootScale a p hp = cubicRootScale a q hq := by
+    subst q
+    rfl
   unfold mixedChartRootScale cubicRootCoordinateScale
-  rw [he]
+  exact congrArg (AlgHom.restrictScalars K) (hScale _ _ he)
 
 private theorem cubeCoordinatePower_add {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (x y : ZMod 3) :
     ξ ^ (x + y).val = ξ ^ x.val * ξ ^ y.val := by
@@ -88,7 +92,8 @@ theorem mixedChartCotangentCharacter_iff (a r : Fin 3 → A) (J : Finset (Fin 3)
     exact zero_ne_one h₃
   have hUnit (i j : Fin 3) : IsUnit (w i j) := by
     by_cases h : j ∈ J
-    · rw [w, if_pos h]
+    · dsimp only [w]
+      rw [if_pos h]
       apply IsUnit.map
       by_cases he : j = i
       · simpa [cubeCoordinateWeight, he] using hξUnit
@@ -99,16 +104,20 @@ theorem mixedChartCotangentCharacter_iff (a r : Fin 3 → A) (J : Finset (Fin 3)
         algebraMap K P (ξ ^ (c i).val) • x ↔
       ∀ j, cubicRootCoordinateScale a hξ i (b.repr x j) * w i j =
         algebraMap K P (ξ ^ (c i).val) * b.repr x j := by
-    rw [← mixedChartRootScale_coordinateGenerator a hξ i]
-    exact mixedChartCotangentDeck_eigen_iff a r J (cubeCoordinateWeight (ξ := ξ) i)
+    have he := mixedChartCotangentDeck_eigen_iff a r J (cubeCoordinateWeight (ξ := ξ) i)
       (cubeCoordinateWeight_cube hξ i) b hb x (algebraMap K P (ξ ^ (c i).val))
+    rw [mixedChartRootScale_coordinateGenerator a hξ i] at he
+    exact he
   have hCoeff (i j : Fin 3) :
       cubicRootCoordinateScale a hξ i (b.repr x j) * w i j =
           algebraMap K P (ξ ^ (c i).val) * b.repr x j ↔
         cubicRootCoordinateScale a hξ i (b.repr x j) =
           algebraMap K A (ξ ^ (mixedCotangentCoefficientCharacter J c j i).val) • b.repr x j := by
-    rw [Algebra.smul_def, ← IsScalarTower.algebraMap_apply]
-    rw [← mixedCotangentCoefficientWeight_mul a J hξ c i j]
+    have hs : algebraMap K A (ξ ^ (mixedCotangentCoefficientCharacter J c j i).val) • b.repr x j =
+        algebraMap K P (ξ ^ (mixedCotangentCoefficientCharacter J c j i).val) * b.repr x j := by
+      rw [← IsScalarTower.algebraMap_smul P (algebraMap K A (ξ ^ (mixedCotangentCoefficientCharacter J c j i).val)),
+        ← IsScalarTower.algebraMap_apply K A P, smul_eq_mul]
+    rw [hs, ← mixedCotangentCoefficientWeight_mul a J hξ c i j]
     rw [mul_right_comm _ (w i j)]
     exact ⟨(hUnit i j).mul_right_cancel, fun h => congrArg (fun y : P => y * w i j) h⟩
   constructor
