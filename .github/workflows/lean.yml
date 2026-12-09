@@ -430,4 +430,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCech_exact_one_of_Laurent
           #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_one
           #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_two
+          #print axioms Uniruledness.AbelianCover.branchCharacterDivisor_eq_lift
+          #print axioms Uniruledness.AbelianCover.branchCharacterDivisor_transition
+          #print axioms Uniruledness.AbelianCover.hBranchChartSections_overlap
+          #print axioms Uniruledness.AbelianCover.hBranchOverlapFromRight_coordinate
+          #print axioms Uniruledness.AbelianCover.hBranchChartFamilyEquiv
+          #print axioms Uniruledness.AbelianCover.toricTrivialCechFrames_exact_one
+          #print axioms Uniruledness.AbelianCover.branchCharacterCechFrames_exact_one
+          #print axioms Uniruledness.AbelianCover.branchCharacterCechFrames_exact_one_family
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalization
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalizationAway
+          #print axioms Uniruledness.AbelianCover.affine_isIntegrallyClosed_of_away
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMapRingEquiv_algebraMap
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecChart
           LEAN
