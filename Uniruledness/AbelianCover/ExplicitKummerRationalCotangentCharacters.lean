@@ -24,14 +24,6 @@ private abbrev L := KummerField (hBranchRatio K)
 
 local instance rationalKummerBaseAlgebra : Algebra K (F K) := (hBranchGroundFieldMap K).toAlgebra
 
-local instance rationalKummerCoverAlgebra : Algebra K (L K) :=
-  ((algebraMap (F K) (L K)).comp (hBranchGroundFieldMap K)).toAlgebra
-
-local instance rationalKummerScalarTower : IsScalarTower K (F K) (L K) := by
-  apply IsScalarTower.of_algebraMap_eq
-  intro t
-  rfl
-
 local instance rationalKummerFaceDomain (s : FanFace) : IsDomain (ChartRing K s.val) :=
   chartRing_isDomain K s.val
 
@@ -89,18 +81,18 @@ theorem hBranchGenericCotangent_eigen_iff (i : MaximalChart) {ζ : F K} (hζ : I
   have hY (σ : Gal(L K/F K)) : σ y = w σ * y := by
     have hs := hBranchGenericFiberEquiv_deck_basis K i hζ (E (.ofMul σ)) a 1
     change (E.symm (E (.ofMul σ))).toMul y = w σ * y at hs
-    simpa only [AddEquiv.symm_apply_apply, Additive.toMul_ofMul] using hs
+    simpa only [AddEquiv.symm_apply_apply, toMul_ofMul] using hs
   rw [← rationalCotangentEigen_iff_mul_base (toricFunctionFieldCotangentBasis K i) w
     (hBranchGenericCharacterFunction_ne_zero K i hζ a) hY]
   constructor
   · intro hx σ
     have h := hx (E (.ofMul σ))
     change cotangentOfAlgHom ((E.symm (E (.ofMul σ))).toMul.restrictScalars K).toAlgHom x = w σ • x at h
-    simpa only [AddEquiv.symm_apply_apply, Additive.toMul_ofMul] using h
+    simpa only [AddEquiv.symm_apply_apply, toMul_ofMul] using h
   · intro hx g
     have h := hx (E.symm g).toMul
     change cotangentOfAlgHom ((E.symm g).toMul.restrictScalars K).toAlgHom x = w (E.symm g).toMul • x at h
-    simpa only [w, Additive.ofMul_toMul, AddEquiv.apply_symm_apply] using h
+    simpa only [w, ofMul_toMul, AddEquiv.apply_symm_apply] using h
 
 end
 
