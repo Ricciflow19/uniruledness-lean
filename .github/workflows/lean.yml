@@ -424,4 +424,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchChartSections_overlap
           #print axioms Uniruledness.AbelianCover.hBranchOverlapFromRight_coordinate
           #print axioms Uniruledness.AbelianCover.hBranchChartFamilyEquiv
+          #print axioms Uniruledness.AbelianCover.negativeHToricSection_toTorus_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchChartFamily_coordinates_constant
           LEAN
