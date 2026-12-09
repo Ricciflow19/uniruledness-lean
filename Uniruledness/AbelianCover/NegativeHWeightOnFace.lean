@@ -23,7 +23,8 @@ theorem negativeHWeight_regular_on_face (K : Type*) [Field K]
     fin_cases a <;> simp [d, liftCoordinates]
   have hTest (a : Fin 6) : rayPairing a w + d a = (ray a).dot m - (if a = 5 then k else 0) := by
     have hw : rayPairing a w = (ray a).dot m := rfl
-    by_cases ha : a = 5 <;> simp only [hw, hd, ha, ↓reduceIte, sub_zero, add_zero, sub_eq_add_neg]
+    rw [hw, hd]
+    by_cases ha : a = 5 <;> simp [ha, sub_eq_add_neg]
   change t ∈ Set.range (sectionOnTorus K d i s) ↔ _
   rw [mem_range_sectionOnTorus_iff K d hi]
   constructor
