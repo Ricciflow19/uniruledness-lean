@@ -559,4 +559,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv_monomial
           #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_deck_basis
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_deck
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_matrix
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartMonomial_eq_product
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartMonomial_transition
+          #print axioms Uniruledness.AbelianCover.toricStandardRayFunctional_cotangent
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidue_restrict
           LEAN
