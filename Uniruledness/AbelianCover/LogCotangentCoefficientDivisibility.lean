@@ -27,8 +27,9 @@ private theorem dvd_of_gradient_span_top {s c : A} (g : κ → A)
     apply Ideal.span_le.mpr
     intro y hy
     change c * y ∈ I
-    rcases Set.mem_insert_iff.mp hy with rfl | ⟨j, rfl⟩
-    · exact Ideal.mem_span_singleton.mpr (dvd_mul_left s c)
+    rcases Set.mem_insert_iff.mp hy with he | ⟨j, rfl⟩
+    · rw [he]
+      exact Ideal.mem_span_singleton.mpr (dvd_mul_left s c)
     · exact Ideal.mem_span_singleton.mpr (hGrad j)
   have hOne : (1 : A) ∈ J := hJ (by rw [hTop]; trivial)
   change c * 1 ∈ I at hOne
