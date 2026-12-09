@@ -387,4 +387,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubeChartJacobianIdeal
           #print axioms Uniruledness.AbelianCover.cubeChartCotangentPullback_matrix
           #print axioms Uniruledness.AbelianCover.cubeChartCotangentPullback_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.cubicCotangentInCoordinates_matrix
+          #print axioms Uniruledness.AbelianCover.cubicCotangentInCoordinates_determinantIdeal
           LEAN
