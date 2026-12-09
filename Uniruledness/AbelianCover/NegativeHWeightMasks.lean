@@ -1,4 +1,6 @@
 import Uniruledness.AppendixA.DivisorLattice
+import Uniruledness.AppendixA.CharacterMonoids
+import Mathlib.Tactic.NormNum
 import Mathlib.Data.Finset.Powerset
 
 /-!
@@ -32,7 +34,16 @@ ray masks. This exhausts both boundary and interior sign cases. -/
 theorem negativeHBadRays_mem_masks (k : ℤ) (hk : 0 < k) (m : Ray) :
     negativeHBadRays k m ∈ negativeHWeightMasks := by
   rcases m with ⟨x, y, z⟩
-  unfold negativeHBadRays
+  let P (i : Fin 6) : Prop := (ray i).dot ⟨x, y, z⟩ - (if i = 5 then k else 0) < 0
+  let _ : DecidablePred P := fun i => inferInstanceAs
+    (Decidable ((ray i).dot ⟨x, y, z⟩ - (if i = 5 then k else 0) < 0))
+  change Finset.univ.filter P ∈ negativeHWeightMasks
+  have p₀ : P 0 ↔ x < 0 := by norm_num [P, ray, Ray.dot, v0]
+  have p₁ : P 1 ↔ x + -y < 0 := by norm_num [P, ray, Ray.dot, v1]
+  have p₂ : P 2 ↔ y < 0 := by norm_num [P, ray, Ray.dot, v2]
+  have p₃ : P 3 ↔ z < 0 := by norm_num [P, ray, Ray.dot, v3]
+  have p₄ : P 4 ↔ 2 * x + -y + -z < 0 := by norm_num [P, ray, Ray.dot, v4]
+  have p₅ : P 5 ↔ -x - k < 0 := by norm_num [P, ray, Ray.dot, v5]
   rw [show (Finset.univ : Finset (Fin 6)) = {0, 1, 2, 3, 4, 5} by decide]
   by_cases h₀ : x < 0 <;> by_cases h₁ : x + -y < 0 <;> by_cases h₂ : y < 0 <;>
     by_cases h₃ : z < 0 <;> by_cases h₄ : 2 * x + -y + -z < 0 <;>
@@ -40,10 +51,9 @@ theorem negativeHBadRays_mem_masks (k : ℤ) (hk : 0 < k) (m : Ray) :
   all_goals
     first
     | omega
-    | simp only [Finset.filter_insert, Finset.filter_singleton, ray, Ray.dot, v0, v1, v2, v3, v4, v5,
-        Fin.val_zero, Fin.val_one, Fin.val_natCast, Nat.reduceMod, Fin.reduceFinEq,
-        ↓reduceIte, Int.zero_mul, Int.one_mul, add_zero, zero_add, sub_zero, neg_mul, one_mul,
-        h₀, h₁, h₂, h₃, h₄, h₅]
+    | simp only [Finset.filter_insert, Finset.filter_singleton, p₀, p₁, p₂, p₃, p₄, p₅,
+        ↓reduceIte, h₀, h₁, h₂, h₃, h₄, h₅]
       decide
+
 
 end Uniruledness.AbelianCover
