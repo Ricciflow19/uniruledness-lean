@@ -381,4 +381,8 @@ jobs:
           #print axioms Uniruledness.AppendixA.wallLineBundleDegree_nonneg_of_nonzero_section
           #print axioms Uniruledness.AppendixA.hLineBundle_hasGlobalSectionFrames
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
+          #print axioms Uniruledness.AbelianCover.branchScrollForward_minors
+          #print axioms Uniruledness.AbelianCover.branchScrollReverse_minors_at_zero
+          #print axioms Uniruledness.AbelianCover.branchScrollForward_simpleZeros
+          #print axioms Uniruledness.AbelianCover.branchScrollForward_no_fourfold
           LEAN
