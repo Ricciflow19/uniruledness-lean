@@ -18,12 +18,15 @@ noncomputable def hBranchPolynomialChart (i : MaximalChart) :
     Spec (CommRingCat.of (MvPolynomial (Fin 3) K)) ⟶ toricScheme K :=
   Spec.map (CommRingCat.ofHom (maximalChartRingEquiv K i).toRingHom) ≫ maximalChartInclusion K i
 
+set_option backward.isDefEq.respectTransparency false in
 instance hBranchPolynomialChart_isOpenImmersion (i : MaximalChart) :
     IsOpenImmersion (hBranchPolynomialChart K i) := by
-  let _ := maximalChartInclusion_isOpenImmersion K i
-  let e := (maximalChartRingEquiv K i).toRingEquiv.toCommRingCatIso
-  change IsOpenImmersion ((Scheme.Spec.mapIso e.op).hom ≫ maximalChartInclusion K i)
-  infer_instance
+  let e : Spec (CommRingCat.of (MvPolynomial (Fin 3) K)) ≅ faceScheme K (chartFacets i) :=
+    Scheme.Spec.mapIso (maximalChartRingEquiv K i).toRingEquiv.toCommRingCatIso.op
+  let f : faceScheme K (chartFacets i) ⟶ toricScheme K := maximalChartInclusion K i
+  let _ : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
+  change IsOpenImmersion (e.hom ≫ f)
+  exact IsOpenImmersion.comp e.hom f
 
 set_option backward.isDefEq.respectTransparency false in
 theorem hBranchPolynomialChart_comp (i : MaximalChart) :
