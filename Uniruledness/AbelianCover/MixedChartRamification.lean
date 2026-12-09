@@ -27,9 +27,9 @@ theorem exists_etaleCoordinateDifferentialBasis (r : Fin 3 → A)
   let f : P →ₐ[k] A := MvPolynomial.aeval r
   let _ : Algebra P A := f.toRingHom.toAlgebra
   let _ : IsScalarTower k P A := IsScalarTower.of_algebraMap_eq (fun s => (f.commutes s).symm)
-  have he : f.toRingHom.Etale :=
-    (HasRingHomProperty.Spec_iff (P := @Etale)).mp
-      (inferInstanceAs (Etale (cubeChartCoordinateMap k A r)))
+  have hs : Etale (Spec.map (CommRingCat.ofHom f.toRingHom)) :=
+    inferInstanceAs (Etale (cubeChartCoordinateMap k A r))
+  have he : f.toRingHom.Etale := (HasRingHomProperty.Spec_iff (P := @Etale)).mp hs
   let _ : Algebra.Etale P A := RingHom.etale_algebraMap.mp he
   let E := KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale k P A
   let b := (KaehlerDifferential.mvPolynomialBasis k (Fin 3)).baseChange A
@@ -73,8 +73,10 @@ theorem mixedChartToAffineSpace_eq_coordinateMap (a r : Fin 3 → A) (B : Finset
     h.isoPullback.hom ≫ pullback.snd (Spec.map f) (Spec.map g) =
     Spec.map (CommRingCat.ofHom (MvPolynomial.aeval
       (mixedChartAffineCoordinates A a r B) : CubeChartRing k →ₐ[k] P).toRingHom)
-  rw [h.isoPullback_hom_snd, ← Spec.map_comp_assoc, cubeChartEquationIsoPushout_inv_inr,
-    ← Spec.map_comp]
+  rw [h.isoPullback_hom_snd, ← Spec.map_comp (pushout.inr f g) e.inv]
+  have hRight : pushout.inr f g ≫ e.inv = CommRingCat.ofHom w.toRingHom :=
+    cubeChartEquationIsoPushout_inv_inr k A r B
+  rw [hRight, ← Spec.map_comp]
   apply congrArg Spec.map
   have he : (c.restrictScalars k).comp w = MvPolynomial.aeval (mixedChartAffineCoordinates A a r B) := by
     ext i
@@ -106,15 +108,15 @@ theorem mixedChartCotangent_determinantIdeal (a r : Fin 3 → A) (B : Finset (Fi
   have hPower (j : Fin 3) :
       algebraMap A P (r j) = if j ∈ B then w j ^ 3 else w j := by
     by_cases hj : j ∈ B
-    · simp [w, mixedChartAffineCoordinates, hj, hr j hj, cubicRoot_cube]
-    · simp [w, mixedChartAffineCoordinates, hj]
+    · simp [P, w, mixedChartAffineCoordinates, hj, hr j hj, cubicRoot_cube]
+    · simp [P, w, mixedChartAffineCoordinates, hj]
   have hThree : IsUnit (3 : P) := by
     have h := h3.map (algebraMap A P)
     simpa only [map_ofNat] using h
   refine ⟨b₀, b₁, (cubicCotangentInCoordinates_determinantIdeal B r w b₀ b₁ hb₀ hb₁ hPower hThree).trans ?_⟩
   apply Finset.prod_congr rfl
   intro j hj
-  simp [w, mixedChartAffineCoordinates, hj]
+  simp [P, w, mixedChartAffineCoordinates, hj]
 
 end
 
