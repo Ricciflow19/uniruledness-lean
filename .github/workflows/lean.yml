@@ -722,4 +722,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_eigen_iff
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
           #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
+          #print axioms Uniruledness.AbelianCover.branchPolynomialCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogResidue_exact
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogCoefficientCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_surjective
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_exact
+          #print axioms Uniruledness.AbelianCover.branchLogCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechTermResidue_restrict
+          #print axioms Uniruledness.AbelianCover.branchLogCechRegular_comm_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechRegular_comm_one
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_one
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOne_finrank
           LEAN
