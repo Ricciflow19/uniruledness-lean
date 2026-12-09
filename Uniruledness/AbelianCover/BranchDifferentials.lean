@@ -33,7 +33,8 @@ theorem branchDifferentialAt_baseChange [Algebra.FormallyEtale A S]
       branchDifferentialAt (g.comp (algebraMap A S)) b a := by
   funext j
   unfold branchDifferentialAt branchDifferentialBasis
-  rw [Module.Basis.map_repr, tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
+  rw [Module.Basis.map_repr, LinearEquiv.trans_apply,
+    tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
     Module.Basis.baseChange_repr_tmul, Algebra.smul_def, mul_one]
   rfl
 
