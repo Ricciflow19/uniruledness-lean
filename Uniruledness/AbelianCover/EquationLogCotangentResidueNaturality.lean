@@ -16,8 +16,8 @@ noncomputable section
 
 variable (K A B L : Type u) [CommRing K] [CommRing A] [CommRing B] [IsDomain A] [IsDomain B] [Field L]
 variable [Algebra K A] [Algebra K B] [Algebra K L] [Algebra A B] [Algebra A L] [Algebra B L]
-variable [IsScalarTower K A B] [IsScalarTower K A L] [IsScalarTower K B L] [IsScalarTower A B L]
-variable [IsFractionRing A L] [IsFractionRing B L]
+variable [IsScalarTower K A B] [IsScalarTower K A L] [IsScalarTower K B L] [hABL : IsScalarTower A B L]
+variable [hFracA : IsFractionRing A L] [IsFractionRing B L]
 variable {ι : Type*} (s : ι → A) (v : ι → Bˣ)
 
 private abbrev mappedEquation (i : ι) : B := algebraMap A B (s i)
@@ -47,7 +47,7 @@ theorem equationResidueRestriction_mk (i : ι) (x : A) :
       Ideal.Quotient.mk (Ideal.span {scaledEquation A B s v i}) (algebraMap A B x) :=
   Ideal.quotient_map_mkₐ _ _ _
 
-include ‹IsScalarTower A B L› ‹IsFractionRing A L› in
+include hABL hFracA in
 private theorem mappedEquation_ne_zero (hs : ∀ i, s i ≠ 0) (i : ι) :
     mappedEquation A B s i ≠ 0 := by
   intro h
@@ -63,7 +63,11 @@ def equationLogCotangentRestriction (hs : ∀ i, s i ≠ 0) :
       (equationLogCotangent K B L (scaledEquation A B s v)).restrictScalars A := by
   have he := equationLogCotangent_scale K B L (mappedEquation A B s)
     (mappedEquation_ne_zero A B L s hs) v
-  exact Submodule.inclusion (by rw [he]; exact equationLogCotangent_le_restrictScalars K A B L s)
+  have hInc : equationLogCotangent K A L s ≤
+      (equationLogCotangent K B L (scaledEquation A B s v)).restrictScalars A := by
+    rw [he]
+    exact equationLogCotangent_le_restrictScalars K A B L s
+  exact Submodule.inclusion hInc
 
 @[simp]
 theorem equationLogCotangentRestriction_val (hs : ∀ i, s i ≠ 0) (x : equationLogCotangent K A L s) :
