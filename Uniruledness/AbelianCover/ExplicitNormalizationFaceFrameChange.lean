@@ -68,6 +68,6 @@ theorem normalizationFaceSectionEquiv_changeFrame (i j : MaximalChart) (s : FanF
             (branchAlgebraMap α c y)) a =
         branchAlgebraCoordinates (scaleBranchSections (α ∘ c) (Units.map α.toMonoidHom v))
           (branchFrameEquiv (α ∘ c) (Units.map α.toMonoidHom v) (branchAlgebraMap α c y)) a
-      rw [branchFrameEquiv_coordinate, branchFrameEquiv_coordinate, hv]
+      rw [branchFrameEquiv_coordinate, branchFrameEquiv_coordinate, hv] <;> rfl
 
 end Uniruledness.AbelianCover
