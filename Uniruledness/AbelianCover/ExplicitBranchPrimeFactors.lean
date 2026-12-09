@@ -11,17 +11,18 @@ open Uniruledness.AppendixA
 
 variable (K : Type*) [Field K] [CharZero K]
 
-def hBranchAffineConstant (b : Fin 4) : MvPolynomial (Fin 2) K :=
+noncomputable def hBranchAffineConstant (b : Fin 4) : MvPolynomial (Fin 2) K :=
   let x := MvPolynomial.X (0 : Fin 2)
   let t := MvPolynomial.X (1 : Fin 2)
   ![0, 1 + t ^ 2 + x * t, 1 + x * (t + 1), 2 + t ^ 2 + x * (2 * t + 3)] b
 
-def hBranchMonicEquation (b : Fin 4) : Polynomial (MvPolynomial (Fin 2) K) :=
+noncomputable def hBranchMonicEquation (b : Fin 4) : Polynomial (MvPolynomial (Fin 2) K) :=
   Polynomial.X + Polynomial.C (hBranchAffineConstant K b)
 
 theorem hBranchMonicEquation_chartValue (b : Fin 4) :
     hBranchChartValue 0 b
-      ![Polynomial.C (MvPolynomial.X (0 : Fin 2)), Polynomial.C (MvPolynomial.X (1 : Fin 2)),
+      ![Polynomial.C (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) K),
+        Polynomial.C (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) K),
         Polynomial.X] = hBranchMonicEquation K b := by
   fin_cases b <;>
     norm_num [hBranchChartValue, hBranchCoefficient, hBranchExponentTable, Fin.sum_univ_succ,
