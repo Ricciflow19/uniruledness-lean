@@ -400,4 +400,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchScrollActive_first
           #print axioms Uniruledness.AbelianCover.branchScrollActive_second
           #print axioms Uniruledness.AbelianCover.branchScrollActive_third
+          #print axioms Uniruledness.AbelianCover.hBranchSection_map_differential
+          #print axioms Uniruledness.AbelianCover.branchChartChange_standard_det
+          #print axioms Uniruledness.AbelianCover.branchChartChangeForward_det
+          #print axioms Uniruledness.AbelianCover.branchChartChangeReverse_det
+          #print axioms Uniruledness.AbelianCover.hBranchChartGradient_standardCharts
+          #print axioms Uniruledness.AbelianCover.hBranchChartGradient_exceptional_forward
+          #print axioms Uniruledness.AbelianCover.hBranchChartGradient_exceptional_reverse
           LEAN
