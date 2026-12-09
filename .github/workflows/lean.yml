@@ -407,4 +407,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.rayZeroBoundary_isIntegral
           #print axioms Uniruledness.AbelianCover.hBranchBoundaryCover_chartSplit
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryGlobalSplit
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_geometry
+          #print axioms Uniruledness.AbelianCover.hBranchCoverDeckHom_injective
+          #print axioms Uniruledness.AbelianCover.branchNormalization_mixedChart_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_cubed_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.negativeHGlobalSection_eq_zero
+          #print axioms Uniruledness.AbelianCover.negativeHLaurentCechOne_exact
+          #print axioms Uniruledness.AbelianCover.negativeHLaurentCechTwo_exact
+          #print axioms Uniruledness.AbelianCover.toricStructureSection_toTorus_constant
+          #print axioms Uniruledness.AbelianCover.branchCharacterAction_frameChange
           LEAN
