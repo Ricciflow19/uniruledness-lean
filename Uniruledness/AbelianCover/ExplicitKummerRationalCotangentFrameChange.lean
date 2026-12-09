@@ -76,8 +76,15 @@ theorem hBranchGenericCotangent_reframe (a : CoverCharacter) (i j : MaximalChart
       hBranchGenericCharacterFunction K i hζ a •
         KaehlerDifferential.map K K (F K) (L K)
           ((toricFunctionFieldTransition K (divisorUnitCocycle K (branchCharacterDivisor a)) i j : F K) • x) := by
-  rw [hBranchGenericCharacterFunction_reframe K a i j hζ, map_smul, ← IsScalarTower.algebraMap_smul (L K),
-    mul_smul, smul_comm]
+  let t := (toricFunctionFieldTransition K (divisorUnitCocycle K (branchCharacterDivisor a)) i j : F K)
+  let p := KaehlerDifferential.map K K (F K) (L K)
+  have hp : p (t • x) = algebraMap (F K) (L K) t • p x := by
+    rw [map_smul]
+    exact (IsScalarTower.algebraMap_smul (L K) t (p x)).symm
+  rw [hBranchGenericCharacterFunction_reframe K a i j hζ]
+  change (algebraMap (F K) (L K) t * hBranchGenericCharacterFunction K i hζ a) • p x =
+    hBranchGenericCharacterFunction K i hζ a • p (t • x)
+  rw [hp, mul_smul, smul_comm (algebraMap (F K) (L K) t)]
 
 end
 
