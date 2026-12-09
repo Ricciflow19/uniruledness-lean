@@ -103,3 +103,4 @@ import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.CubeChartEquations
 import Uniruledness.AbelianCover.CubeChartEquationSmooth
 import Uniruledness.AbelianCover.EtaleNormality
+import Uniruledness.AbelianCover.EtaleSpectrumNormal
