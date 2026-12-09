@@ -14,7 +14,7 @@ noncomputable section
 universe u
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem affineChartCoordinates_fromSpec {X : Scheme.{u}} {A : CommRingCat.{u}}
+theorem affineChartCoordinates_fromSpec {X : Scheme.{u}} {A : CommRingCat.{u}}
     (f : Spec A ⟶ X) [IsOpenImmersion f]
     (hU : IsAffineOpen (f ''ᵁ (⊤ : (Spec A).Opens))) :
     Spec.map (affineChartCoordinates f).hom ≫ f = hU.fromSpec := by
