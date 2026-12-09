@@ -59,6 +59,7 @@ theorem toricBoundaryCechDifferentialZero_toTorus (d : InvariantDivisor)
   simp only [toricBoundaryCechDifferentialZero, Pi.sub_apply, map_sub, toricBoundaryCechChangeFrame,
     cechChangeFrame, boundarySectionOnTorus_transition, toricBoundaryCechRes, boundarySectionOnTorus_restrict]
 
+set_option maxHeartbeats 2000000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem toricBoundaryCechDifferentialOne_toTorus (d : InvariantDivisor)
     (c : ToricBoundaryCechOne R) (i j k : MaximalChart)
@@ -74,6 +75,8 @@ theorem toricBoundaryCechDifferentialOne_toTorus (d : InvariantDivisor)
     toricBoundaryCechChangeFrame, cechChangeFrame, boundarySectionOnTorus_transition,
     toricBoundaryCechRes, boundarySectionOnTorus_restrict]
 
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Boundary residue cochains with the Cartier transitions form a
 complex, checked in the common Laurent frame. -/
 theorem toricBoundaryCechDifferentialOne_comp_zero (d : InvariantDivisor)
