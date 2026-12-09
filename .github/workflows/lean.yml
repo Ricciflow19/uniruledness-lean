@@ -384,4 +384,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchFiberJacobian_first
           #print axioms Uniruledness.AbelianCover.branchFiberJacobian_second
           #print axioms Uniruledness.AbelianCover.branchFiberJacobian_third
+          #print axioms Uniruledness.AbelianCover.branchFiberPair_first
+          #print axioms Uniruledness.AbelianCover.branchFiberPair_second
+          #print axioms Uniruledness.AbelianCover.branchFiberPair_third
+          #print axioms Uniruledness.AbelianCover.branchFiberDet_eq_zero_of_commonZero
           LEAN
