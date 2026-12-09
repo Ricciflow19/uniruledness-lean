@@ -30,7 +30,6 @@ theorem branchPoint_exists_principalEtaleRefinement (f : A →+* F)
       let S := Localization.Away c
       let T := Localization.Away d
       let p := (algebraMap S T).comp (algebraMap A S)
-      letI : Algebra A T := p.toAlgebra
       IsLocalization.Away q T ∧ f q ≠ 0 ∧
         ∃ (π : Equiv.Perm (Fin 4)) (v : Tˣ) (J : Finset (Fin 3)) (r : Fin 3 → T),
           let s' := p ∘ s
@@ -51,9 +50,6 @@ theorem branchPoint_exists_principalEtaleRefinement (f : A →+* F)
   obtain ⟨r, d, _, hgd, hr, hu, he⟩ :=
     branchRatios_exist_etaleCoordinates K S g 1 (by simp) b' x' hb' s' v J hZero hUnit hActive
   let T := Localization.Away d
-  let p := (algebraMap S T).comp (algebraMap A S)
-  letI : Algebra A T := p.toAlgebra
-  letI : IsScalarTower A S T := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   let a := (IsLocalization.Away.sec c d).1
   let q := c * a
   have hLoc : IsLocalization.Away q T :=

@@ -22,7 +22,6 @@ def hBranchPrincipalEtaleDenominators (i : MaximalChart) : Set (MvPolynomial (Fi
     let S := Localization.Away c
     let T := Localization.Away d
     let p := (algebraMap S T).comp (algebraMap (MvPolynomial (Fin 3) K) S)
-    letI : Algebra (MvPolynomial (Fin 3) K) T := p.toAlgebra
     IsLocalization.Away q T ∧
       ∃ (π : Equiv.Perm (Fin 4)) (v : Tˣ) (J : Finset (Fin 3)) (r : Fin 3 → T),
         let s := p ∘ hBranchPolynomialSection K i
