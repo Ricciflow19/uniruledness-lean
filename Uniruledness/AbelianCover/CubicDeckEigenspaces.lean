@@ -48,7 +48,7 @@ private theorem deckCoordinate_three (i : Fin 3) : (3 : ℕ) • deckCoordinate 
   funext j
   change (3 : ℕ) • deckCoordinate i j = 0
   rw [nsmul_eq_mul]
-  have hz : (3 : ZMod 3) = 0 := by decide
+  have hz : ((3 : ℕ) : ZMod 3) = 0 := by decide
   rw [hz, zero_mul]
 
 variable (D : CoverCharacter → V →ₗ[K] V)
@@ -80,7 +80,7 @@ theorem cubicDeckEigen_iff_coordinates {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
         rw [succ_nsmul]
         apply hCombine <;> first | exact hn | simpa only [cubicDeckWeight_coordinate] using hx i
     rw [← deckCoordinates_sum g]
-    generalize Finset.univ = S
+    generalize (Finset.univ : Finset (Fin 3)) = S
     induction S using Finset.induction_on with
     | empty => simpa only [Finset.sum_empty] using hAtZero
     | insert i S hi ih =>
@@ -91,10 +91,10 @@ theorem cubicDeckEigen_iff_coordinates {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
 def cubicDeckEigenspace (ξ : K) (a : CoverCharacter) : Submodule K V where
   carrier := {x | ∀ g, D g x = cubicDeckWeight ξ a g • x}
   zero_mem' g := by simp
-  add_mem' hx hy g := by
+  add_mem' {x y} hx hy g := by
     change D g (_ + _) = _
     rw [map_add, hx g, hy g, smul_add]
-  smul_mem' r hx g := by
+  smul_mem' r {x} hx g := by
     change D g (r • _) = _
     rw [map_smul, hx g, smul_comm]
 
@@ -132,6 +132,7 @@ def cubicDeckEigenspacesEquiv {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     ((LinearEquiv.piCongrLeft K (fun b => cubicTripleEigenspace T ξ b) cubicCharacterFinEquiv).symm.trans
       (LinearEquiv.piCongrRight fun a => LinearEquiv.ofEq _ _ (hSub a)))
 
+include hZero hAdd in
 set_option maxHeartbeats 5000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Summing the inclusions of the 27 character spaces recovers the
