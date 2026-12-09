@@ -18,16 +18,13 @@ local instance branchReducedBaseIntegral : IsIntegral (toricScheme K) := toricSc
 
 variable [CharZero (toricScheme K).functionField]
 
-set_option maxHeartbeats 4500000 in
+set_option maxHeartbeats 2000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- A square divisor of a local branch equation would make all its
-partials vanish in a residue field. The verified transverse derivative
-calculation rules this out on every chart. -/
-theorem hBranchPolynomialSection_squarefree (i : MaximalChart) (b : Fin 4) :
-    Squarefree (hBranchPolynomialSection K i b) := by
+private theorem polynomial_squarefree_of_differential (s : MvPolynomial (Fin 3) K)
+    (hDeriv : ∀ {F : Type u} [Field F] [CharZero F] (f : MvPolynomial (Fin 3) K →+* F),
+      f s = 0 → branchDifferentialAt f (mvPolynomialBasis K (Fin 3)) s ≠ 0) : Squarefree s := by
   classical
   let A := MvPolynomial (Fin 3) K
-  let s := hBranchPolynomialSection K i b
   intro d hd
   by_contra hnonunit
   let I : Ideal A := Ideal.span {d}
@@ -48,8 +45,19 @@ theorem hBranchPolynomialSection_squarefree (i : MaximalChart) (b : Fin 4) :
     funext j
     change f ((mvPolynomialBasis K (Fin 3)).repr (D K A s) j) = 0
     rw [mvPolynomialBasis_repr_apply, hs]
-    simp only [MvPolynomial.pderiv_mul, map_add, map_mul, hf, zero_mul, mul_zero, zero_add, add_zero]
-  exact ((hBranchPolynomialSections_differentials K f i).ne_zero ⟨b, hz⟩) hDer
+    simp only [MvPolynomial.pderiv_mul, map_add, map_mul, hf, zero_mul, mul_zero, add_zero]
+  exact hDeriv f hz hDer
+
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A square divisor of a local branch equation would make all its
+partials vanish in a residue field, contrary to transversality. -/
+theorem hBranchPolynomialSection_squarefree (i : MaximalChart) (b : Fin 4) :
+    Squarefree (hBranchPolynomialSection K i b) := by
+  apply polynomial_squarefree_of_differential K
+  intro F _ _ f hz
+  let r : {j : Fin 4 // f (hBranchPolynomialSection K i j) = 0} := ⟨b, hz⟩
+  exact (hBranchPolynomialSections_differentials K f i).ne_zero r
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The geometric branch equation generates a radical ideal in the
@@ -69,9 +77,9 @@ theorem hBranchChartIdeal_isRadical (i : MaximalChart) (b : Fin 4) :
   rw [map_mul, e.apply_symm_apply]
   exact hz
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The actual reduced branch divisor has the principal quotient chart
 given by its original equation. -/
-set_option backward.isDefEq.respectTransparency false in
 theorem hBranchZero_has_principalChart (b : Fin 4) (i : MaximalChart) :
     let f := maximalChartInclusion K i
     let g := hBranchZeroInclusion K b
@@ -83,6 +91,8 @@ theorem hBranchZero_has_principalChart (b : Fin 4) (i : MaximalChart) :
   let g := hBranchZeroInclusion K b
   let I := Ideal.span {σ.onChart i}
   letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
+  letI : AlgebraicGeometry.IsReduced (hBranchZeroScheme K b) :=
+    vanishingSubscheme_isReduced ⟨toricSectionZeroSet K σ, toricSectionZeroSet_isClosed K σ⟩
   have hClosed : IsClosedImmersion g :=
     inferInstanceAs (IsClosedImmersion (toricSectionZeroIdeal K σ).subschemeι)
   have hRange : Set.range (⇑g) = toricSectionZeroSet K σ :=
