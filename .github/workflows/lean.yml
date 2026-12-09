@@ -531,4 +531,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_D
           #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_comp
           #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_id
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_smul
           LEAN

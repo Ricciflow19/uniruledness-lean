@@ -26,6 +26,18 @@ theorem cotangentOfAlgHom_D (f : A →ₐ[K] B) (a : A) :
   exact KaehlerDifferential.map_D K K A B a
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Restriction of differentials transports multiplication of a form by a
+section through the same algebra map. -/
+theorem cotangentOfAlgHom_smul (f : A →ₐ[K] B) (a : A) (x : Ω[A⁄K]) :
+    cotangentOfAlgHom f (a • x) = f a • cotangentOfAlgHom f x := by
+  letI : Algebra A B := f.toRingHom.toAlgebra
+  letI : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq (fun k => (f.commutes k).symm)
+  let F := KaehlerDifferential.map K K A B
+  change F (a • x) = (algebraMap A B a) • F x
+  rw [IsScalarTower.algebraMap_smul B]
+  exact F.map_smul a x
+
+set_option backward.isDefEq.respectTransparency false in
 theorem cotangentOfAlgHom_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) :
     cotangentOfAlgHom (g.comp f) = (cotangentOfAlgHom g).comp (cotangentOfAlgHom f) := by
   letI : Algebra A B := f.toRingHom.toAlgebra
