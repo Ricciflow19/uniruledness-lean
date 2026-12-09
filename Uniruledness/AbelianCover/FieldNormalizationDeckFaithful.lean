@@ -35,7 +35,7 @@ theorem fieldNormalizationDeckHom_injective [FiniteDimensional X.functionField L
   have hSpec : Spec.map (CommRingCat.ofHom σ.toRingHom) ≫ Spec.map g =
       Spec.map (CommRingCat.ofHom τ.toRingHom) ≫ Spec.map g := by
     apply (cancel_mono (hU.preimage n).fromSpec).mp
-    simpa only [Category.assoc] using hComp
+    simpa only [Category.assoc, extensionDeck, g] using hComp
   rw [← Spec.map_comp, ← Spec.map_comp] at hSpec
   have hRing : σ.toRingHom.comp (algebraMap A L) = τ.toRingHom.comp (algebraMap A L) :=
     congrArg CommRingCat.Hom.hom (Spec.map_injective hSpec)
