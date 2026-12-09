@@ -565,4 +565,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCanonicalChartMonomial_transition
           #print axioms Uniruledness.AbelianCover.toricStandardRayFunctional_cotangent
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidue_restrict
+          #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
           LEAN
