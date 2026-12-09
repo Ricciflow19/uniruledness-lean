@@ -776,4 +776,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.globalSection_lift_of_cechBoundary
           #print axioms Uniruledness.AbelianCover.globalSection_lift_iff_cechBoundary
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
+          #print axioms Uniruledness.AbelianCover.cubicDeckEigenspaces_assembly_bijective
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechFamilyHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_mul
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCharacterAssembly_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechHOneCharacterDecomposition
           LEAN
