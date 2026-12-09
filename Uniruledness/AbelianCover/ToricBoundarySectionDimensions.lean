@@ -13,7 +13,7 @@ variable (K : Type*) [Field K]
 
 /-- The Laurent space of boundary sections in the negative-H frame.
 Allowed support is either the constant weight or the empty set. -/
-def toricBoundaryLaurentSpace (k : ℤ) (a : Fin 6) : Submodule K (TorusRing K) :=
+noncomputable def toricBoundaryLaurentSpace (k : ℤ) (a : Fin 6) : Submodule K (TorusRing K) :=
   AddMonoidAlgebra.supported K K (if a = 0 ∨ k = 0 then {(0 : Character)} else ∅)
 
 theorem mem_toricBoundaryLaurentSpace_iff (k : ℤ) (hk : 0 ≤ k) (a : Fin 6) (f : TorusRing K) :
@@ -49,12 +49,12 @@ theorem toricBoundaryLaurentSpace_finrank (k : ℤ) (a : Fin 6) :
   · rw [toricBoundaryLaurentSpace, if_pos h, if_pos h]
     let s : Set Character := {0}
     letI : Fintype s := (Set.finite_singleton (0 : Character)).fintype
-    rw [(AddMonoidAlgebra.supportedEquivFinsupp K K s).finrank_eq, Module.finrank_finsupp_self]
+    rw [(AddMonoidAlgebra.supportedEquivFinsupp (R := K) (S := K) s).finrank_eq, Module.finrank_finsupp_self]
     exact Fintype.card_subtype_eq (0 : Character)
   · rw [toricBoundaryLaurentSpace, if_neg h, if_neg h]
     let s : Set Character := ∅
     letI : Fintype s := Set.finite_empty.fintype
-    rw [(AddMonoidAlgebra.supportedEquivFinsupp K K s).finrank_eq, Module.finrank_finsupp_self]
+    rw [(AddMonoidAlgebra.supportedEquivFinsupp (R := K) (S := K) s).finrank_eq, Module.finrank_finsupp_self]
     exact Fintype.card_of_isEmpty
 
 end Uniruledness.AbelianCover
