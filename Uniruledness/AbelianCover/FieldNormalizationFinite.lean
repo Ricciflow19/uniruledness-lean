@@ -164,4 +164,29 @@ noncomputable def fieldNormalizationAffineChartIso (U : X.Opens) (hU : IsAffineO
   exact (hU.preimage n).isoSpec ≪≫
     Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine normalization isomorphism identifies the restriction of the
+normalization morphism with the structure map of the finite model. -/
+theorem fieldNormalizationAffineChartIso_comp (U : X.Opens) (hU : IsAffineOpen U)
+    [Nonempty U] (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]
+    [Module.Finite Γ(X, U) C] [IsIntegrallyClosed C] [IsFractionRing C L] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    ∀ h : IsScalarTower Γ(X, U) C L,
+      (fieldNormalizationAffineChartIso X L U hU C h).hom ≫
+        Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U) C)) =
+          (fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom := by
+  intro h
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  let _ : Algebra Γ(X, U) Γ(fieldNormalization X L, V) := (n.app U).hom.toAlgebra
+  let e : Γ(fieldNormalization X L, V) ≃ₐ[Γ(X, U)] C :=
+    fieldNormalizationAffineAlgebraEquiv X L U hU C h
+  have he : CommRingCat.ofHom (algebraMap Γ(X, U) C) ≫
+      CommRingCat.ofHom e.symm.toRingHom = n.app U :=
+    CommRingCat.hom_ext (RingHom.ext e.symm.commutes)
+  change ((hU.preimage n).isoSpec.hom ≫ Spec.map (CommRingCat.ofHom e.symm.toRingHom)) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U) C)) = _
+  rw [Category.assoc, ← Spec.map_comp, he]
+  exact Scheme.Opens.toSpecΓ_naturality n U
+
 end Uniruledness.AbelianCover
