@@ -10,6 +10,17 @@ open AlgebraicGeometry CategoryTheory
 
 universe u
 
+theorem branchAlgebra_etale_of_units {A : Type u} [CommRing A] (s : Fin 4 → A)
+    (hs : ∀ i, IsUnit (s i)) (hThree : IsUnit (3 : A)) :
+    Algebra.Etale A (BranchAlgebra s) := by
+  let v : Aˣ := (hs 3).unit
+  let a := branchLocalRatio s v
+  let e : BranchAlgebra s ≃ₐ[A] CubicRootAlgebra a :=
+    branchMixedModelEquiv s (Equiv.refl (Fin 4)) v (hs 3).unit_spec.symm
+  have hUnit (i : Fin 3) : IsUnit (a i) := (v⁻¹).isUnit.mul (hs i.castSucc)
+  let _ : Algebra.Etale A (CubicRootAlgebra a) := cubicRootAlgebra_etale a hUnit hThree
+  exact Algebra.Etale.of_equiv e.symm
+
 variable (X : Scheme.{u}) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -23,18 +34,10 @@ theorem branchNormalization_etale_offBranches (U : X.Opens) (hU : IsAffineOpen U
   let A := Γ(X, U)
   let _ : IsFractionRing A X.functionField := functionField_isFractionRing_of_isAffineOpen X U hU
   let _ : IsDomain (BranchAlgebra s) := branchAlgebra_isDomain s χ
-  let v : Aˣ := (hs 3).unit
-  let a := branchLocalRatio s v
-  let P := CubicRootAlgebra a
-  let e : BranchAlgebra s ≃ₐ[A] P :=
-    branchMixedModelEquiv s (Equiv.refl (Fin 4)) v (hs 3).unit_spec.symm
-  let _ : IsDomain P := Function.Injective.isDomain e.symm.toRingHom e.symm.injective
-  have hUnit (i : Fin 3) : IsUnit (a i) := (v⁻¹).isUnit.mul (hs i.castSucc)
-  let _ : Algebra.Etale A P := cubicRootAlgebra_etale a hUnit hThree
-  let _ : IsIntegrallyClosed P :=
-    etale_domain_isIntegrallyClosed A P (FaithfulSMul.algebraMap_injective A P)
-  let _ : IsIntegrallyClosed (BranchAlgebra s) := IsIntegrallyClosed.of_equiv e.symm.toRingEquiv
-  let _ : Algebra.Etale A (BranchAlgebra s) := Algebra.Etale.of_equiv e.symm
+  let _ : Algebra.Etale A (BranchAlgebra s) := branchAlgebra_etale_of_units s hs hThree
+  let _ : IsIntegrallyClosed (BranchAlgebra s) :=
+    etale_domain_isIntegrallyClosed A (BranchAlgebra s)
+      (FaithfulSMul.algebraMap_injective A (BranchAlgebra s))
   have h : Etale (Spec.map (CommRingCat.ofHom (algebraMap A (BranchAlgebra s)))) :=
     (HasRingHomProperty.Spec_iff (P := @Etale)).mpr (RingHom.etale_algebraMap.mpr inferInstance)
   rw [← MorphismProperty.cancel_right_of_respectsIso (P := @Etale) _ hU.isoSpec.hom,
