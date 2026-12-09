@@ -589,4 +589,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBoundaryCechZero_closed_iff
           #print axioms Uniruledness.AbelianCover.toricBoundaryCechCyclesEquiv
           #print axioms Uniruledness.AbelianCover.toricBoundaryCechCycles_finrank
+          #print axioms Uniruledness.AbelianCover.toricCechZero_exists_section
+          #print axioms Uniruledness.AbelianCover.negativeHCechZero_cocycle_eq_zero
+          #print axioms Uniruledness.AbelianCover.toricTrivialCechZero_closed_iff
+          #print axioms Uniruledness.AbelianCover.cechResidueOnCycles
+          #print axioms Uniruledness.AbelianCover.cechResidueKernelBoundary
+          #print axioms Uniruledness.AbelianCover.cechResidueConnectingEquiv
+          #print axioms Uniruledness.AbelianCover.toricCotangentFrameCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.negativeHToricCotangentFrameCechHOne_finrank
           LEAN
