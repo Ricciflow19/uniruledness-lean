@@ -506,4 +506,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.structureModule_epi_locally_splits
           #print axioms Uniruledness.AbelianCover.boundaryRayStar_eq
           #print axioms Uniruledness.AbelianCover.boundaryResidueWeight_iff
+          #print axioms Uniruledness.AbelianCover.positiveBoundaryResidueCoefficients_finrank
+          #print axioms Uniruledness.AbelianCover.toricConstantResidueMap_injective
+          #print axioms Uniruledness.AbelianCover.toricConstantResidueQuotient_finrank
           LEAN
