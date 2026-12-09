@@ -22,9 +22,17 @@ theorem branchAlgebraKummerFiberEquiv_frameChange {F : Type*} [Field F] [CharZer
     branchAlgebraKummerFiberEquiv s' h₁ f hf hRatio' hζ hDim (branchFrameEquiv s v x) =
       branchAlgebraKummerFiberEquiv s h₀ f hf hRatio hζ hDim x := by
   subst s'
-  unfold branchAlgebraKummerFiberEquiv branchAlgebraGenericFiberEquiv
-  exact evaluateBranchRadicals_frameChange s v
-    (Classical.choose (exists_kummerField_radicals f hζ hf)) _ _ x
+  let hRoot := exists_kummerField_radicals f hζ hf
+  let t := Classical.choose hRoot
+  have ht (i : Fin 3) : t i ^ 3 = algebraMap F (KummerField f) (f i) :=
+    (Classical.choose_spec hRoot).1 i
+  have hCube (i : Fin 3) : t i ^ 3 * algebraMap F (KummerField f) (s 3) =
+      algebraMap F (KummerField f) (s i.castSucc) := by
+    rw [ht, ← map_mul, hRatio]
+  have hCube' (i : Fin 3) : t i ^ 3 * algebraMap F (KummerField f) (scaleBranchSections s v 3) =
+      algebraMap F (KummerField f) (scaleBranchSections s v i.castSucc) := by
+    rw [ht, ← map_mul, hRatio']
+  exact evaluateBranchRadicals_frameChange s v t hCube hCube' x
 
 variable (K : Type u) [Field K] [CharZero K]
 
