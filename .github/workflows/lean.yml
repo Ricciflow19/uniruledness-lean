@@ -388,4 +388,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_coordinate
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_injective
+          #print axioms Uniruledness.AbelianCover.branchAlgebraTensorEquiv
           LEAN
