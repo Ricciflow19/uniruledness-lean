@@ -122,6 +122,7 @@ def branchLogCechResidueZero (U : Finset (Fin 4)) :
     funext b i
     exact congrFun ((branchLogCechTermResidue K U {i} i (by simp)).map_smul t (x i)) b
 
+set_option maxHeartbeats 3200000 in
 theorem branchLogCechResidue_exact_zero (U : Finset (Fin 4)) :
     Function.Exact (branchLogCechRegularZero K U) (branchLogCechResidueZero K U) := by
   intro x
@@ -129,7 +130,8 @@ theorem branchLogCechResidue_exact_zero (U : Finset (Fin 4)) :
   · intro hx
     have hLift (i : MaximalChart) :=
       (branchLogCechTermResidue_exact K U {i} i (by simp) (x i)).mp
-        (funext fun b => congrFun (congrFun hx b) i)
+        (funext fun b => congrArg (fun c : ∀ b : U, ToricSectionQuotientCechZero K (hBranchSection K b.val) =>
+          c b i) hx)
     choose y hy using hLift
     exact ⟨y, funext fun i => hy i⟩
   · rintro ⟨y, rfl⟩
@@ -156,6 +158,7 @@ def branchLogCechResidueOne (U : Finset (Fin 4)) :
     funext b i j
     exact congrFun ((branchLogCechTermResidue K U {i, j} i (by simp)).map_smul t (x i j)) b
 
+set_option maxHeartbeats 3600000 in
 theorem branchLogCechResidue_exact_one (U : Finset (Fin 4)) :
     Function.Exact (branchLogCechRegularOne K U) (branchLogCechResidueOne K U) := by
   intro x
@@ -163,7 +166,8 @@ theorem branchLogCechResidue_exact_one (U : Finset (Fin 4)) :
   · intro hx
     have hLift (i j : MaximalChart) :=
       (branchLogCechTermResidue_exact K U {i, j} i (by simp) (x i j)).mp
-        (funext fun b => congrFun (congrFun (congrFun hx b) i) j)
+        (funext fun b => congrArg (fun c : ∀ b : U, ToricSectionQuotientCechOne K (hBranchSection K b.val) =>
+          c b i j) hx)
     choose y hy using hLift
     exact ⟨y, funext fun i => funext fun j => hy i j⟩
   · rintro ⟨y, rfl⟩
@@ -197,6 +201,7 @@ def branchLogCechResidueTwo (U : Finset (Fin 4)) :
     funext b i j k
     exact congrFun ((branchLogCechTermResidue K U {i, j, k} i (by simp)).map_smul t (x i j k)) b
 
+set_option maxHeartbeats 4000000 in
 theorem branchLogCechResidue_exact_two (U : Finset (Fin 4)) :
     Function.Exact (branchLogCechRegularTwo K U) (branchLogCechResidueTwo K U) := by
   intro x
@@ -204,7 +209,8 @@ theorem branchLogCechResidue_exact_two (U : Finset (Fin 4)) :
   · intro hx
     have hLift (i j k : MaximalChart) :=
       (branchLogCechTermResidue_exact K U {i, j, k} i (by simp) (x i j k)).mp
-        (funext fun b => congrFun (congrFun (congrFun (congrFun hx b) i) j) k)
+        (funext fun b => congrArg (fun c : ∀ b : U, ToricSectionQuotientCechTwo K (hBranchSection K b.val) =>
+          c b i j k) hx)
     choose y hy using hLift
     exact ⟨y, funext fun i => funext fun j => funext fun k => hy i j k⟩
   · rintro ⟨y, rfl⟩
