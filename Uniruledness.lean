@@ -102,3 +102,4 @@ import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchCubicQuotient
 import Uniruledness.AbelianCover.SplitBranchAlgebra
+import Uniruledness.AbelianCover.ConstantBranchSections
