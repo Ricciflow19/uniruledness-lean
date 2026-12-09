@@ -20,19 +20,25 @@ local instance : IsLocallyNoetherian (toricScheme K) := by
   let _ := toricStructureMap_smooth K
   exact LocallyOfFiniteType.isLocallyNoetherian (toricStructureMap K)
 
-local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
+local instance branchMaximalChart_isOpenImmersion (i : MaximalChart) :
+    IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
 
+set_option backward.isDefEq.respectTransparency false in
 noncomputable def hBranchFunctionFieldValue (i : MaximalChart) (b : Fin 4) :
-    (toricScheme K).functionField :=
-  affineChartFunctionFieldMap (maximalChartInclusion K i) ((hBranchSection K b).onChart i)
+    (toricScheme K).functionField := by
+  let _ := maximalChartInclusion_isOpenImmersion K i
+  exact affineChartFunctionFieldMap (A := CommRingCat.of (ChartRing K (chartFacets i)))
+    (maximalChartInclusion K i) ((hBranchSection K b).onChart i)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem hBranchFunctionFieldValue_first_ne_zero (b : Fin 4) :
     hBranchFunctionFieldValue K 0 b ≠ 0 := by
+  let _ := maximalChartInclusion_isOpenImmersion K 0
   intro h
   apply (hBranchSection_firstChart_prime K b).ne_zero
-  apply affineChartFunctionFieldMap_injective (maximalChartInclusion K 0)
-  simpa only [hBranchFunctionFieldValue, map_zero] using h
+  exact (affineChartFunctionFieldMap_injective (maximalChartInclusion K 0))
+    (by simpa only [hBranchFunctionFieldValue, map_zero] using h)
 
 noncomputable def hBranchRatio (i : Fin 3) : (toricScheme K).functionField :=
   hBranchFunctionFieldValue K 0 i.castSucc / hBranchFunctionFieldValue K 0 3
@@ -48,9 +54,12 @@ noncomputable def hBranchPrimePoint (j : Fin 3) : faceScheme K (chartFacets 0) :
 noncomputable def hBranchGenericPoint (j : Fin 3) : toricScheme K :=
   maximalChartInclusion K 0 (hBranchPrimePoint K j)
 
+set_option maxHeartbeats 1500000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem hBranchFunctionFieldValue_order (b : Fin 4) (j : Fin 3) :
     Scheme.ord (hBranchFunctionFieldValue K 0 b) (hBranchGenericPoint K j) =
       if b = j.castSucc then 1 else 0 := by
+  let _ := maximalChartInclusion_isOpenImmersion K 0
   by_cases h : b = j.castSucc
   · subst b
     rw [if_pos rfl]
@@ -66,7 +75,8 @@ theorem hBranchRatio_order (i j : Fin 3) :
   rw [hBranchRatio, Scheme.ord_div _ (hBranchFunctionFieldValue_first_ne_zero K _)
     (hBranchFunctionFieldValue_first_ne_zero K _), hBranchFunctionFieldValue_order,
     hBranchFunctionFieldValue_order]
-  simp [Fin.castSucc_inj, Ne.symm (Fin.castSucc_ne_last j)]
+  have hLast : (3 : Fin 4) ≠ j.castSucc := (Fin.castSucc_ne_last j).symm
+  simp [Fin.castSucc_inj, hLast]
 
 /-- The explicit sections give the degree-27 extension in the construction. -/
 theorem hBranchRatio_degree27 [CharZero (toricScheme K).functionField]
