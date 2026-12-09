@@ -403,4 +403,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv
           #print axioms Uniruledness.AbelianCover.hBranchUnramifiedProduct_boundary
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundarySplit
+          #print axioms Uniruledness.AbelianCover.affineNormalizationChart_baseChange
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundarySplit_ambient
           LEAN
