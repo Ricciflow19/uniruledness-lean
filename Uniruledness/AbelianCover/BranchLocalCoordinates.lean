@@ -15,6 +15,8 @@ universe u
 variable (k A : Type u) [Field k] [CommRing A] [Algebra k A] [Algebra.Smooth k A]
 variable {F : Type*} [Field F]
 
+set_option maxHeartbeats 1500000 in
+set_option maxRecDepth 4000 in
 /-- Once a unit denominator is chosen, independent differentials of the active
 sections give an étale coordinate list on a principal open. Inactive ratios
 remain units there. -/
