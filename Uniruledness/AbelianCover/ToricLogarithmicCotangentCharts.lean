@@ -55,7 +55,10 @@ theorem maximalChartLogCotangent_apply (i : MaximalChart)
       (chartCoordinateMonomial R i j) • b.coord j := by
     apply b.ext
     intro r
-    rw [show b r = _ from maximalChartCotangentBasis_apply R i r, toricRayCotangent_chartCoordinate]
+    have hr : toricRayCotangent R (chartFacets i) (chartFacet i j) (b r) =
+        if r = j then chartCoordinateMonomial R i r else 0 := by
+      rw [show b r = _ from maximalChartCotangentBasis_apply R i r, toricRayCotangent_chartCoordinate]
+    rw [hr]
     simp only [LinearMap.smul_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply, smul_eq_mul]
     by_cases h : r = j <;> simp [h, eq_comm]
