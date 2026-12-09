@@ -698,4 +698,28 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebraRelabelEquiv_basis
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv_root
           #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_symm_root
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_localization
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_chart_eq
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogRestriction
+          #print axioms Uniruledness.AbelianCover.affineQuasicoherentPresentation
+          #print axioms Uniruledness.AbelianCover.affineQuasicoherentBiprodPresentation
+          #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamilyDZero_injective
+          #print axioms Uniruledness.AbelianCover.negativeHBranchQuotientCechFamily_exact_one
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_exact_zero
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_exact_one
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_injective
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechCyclesEquiv
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.negativeHToricRegularCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.branchEquation_dvd_otherProduct
+          #print axioms Uniruledness.AbelianCover.equationDLog_mul_product
+          #print axioms Uniruledness.AbelianCover.clearEquationDLogRelation
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_isRelPrime
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_gradientIdeal_top
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_coordinates
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_eigen_iff
+          #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
+          #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
           LEAN
