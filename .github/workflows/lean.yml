@@ -612,4 +612,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchEquation_dvd_otherProduct
           #print axioms Uniruledness.AbelianCover.equationDLog_mul_product
           #print axioms Uniruledness.AbelianCover.clearEquationDLogRelation
+          #print axioms Uniruledness.AbelianCover.equationDLogRelation_coefficient_dvd
           LEAN
