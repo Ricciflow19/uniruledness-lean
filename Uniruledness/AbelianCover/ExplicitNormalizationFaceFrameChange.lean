@@ -44,9 +44,6 @@ theorem normalizationFaceSectionEquiv_changeFrame (i j : MaximalChart) (s : FanF
   let y := normalizationFaceSectionEquiv K j s hj hζ x
   let χᵢ := hBranchGenericFiberEquiv K i hζ
   let χⱼ := hBranchGenericFiberEquiv K j hζ
-  have hα : α ∘ c = hBranchFunctionFieldValue K j := by
-    funext a
-    exact DFunLike.congr_fun (hBranchFaceFunctionFieldMap K j s hj) (hBranchChartSections K j a)
   have hv : Units.map α.toMonoidHom v = hBranchGenericTransition K i j :=
     hBranchGenericTransition_face K i j s hi hj
   apply branchAlgebraMap_injective α b (affineChartFunctionFieldMap_injective (toricFaceInclusion K s))
@@ -59,6 +56,18 @@ theorem normalizationFaceSectionEquiv_changeFrame (i j : MaximalChart) (s : FanF
     _ = χⱼ (branchAlgebraMap α c y) := (normalizationFaceSectionEquiv_toField K j s hj hζ x).symm
     _ = χᵢ (branchFrameEquiv (hBranchFunctionFieldValue K j) (hBranchGenericTransition K i j)
         (branchAlgebraMap α c y)) := (hBranchGenericFiberEquiv_frameChange K i j hζ (branchAlgebraMap α c y)).symm
-    _ = _ := by rw [branchFrameEquiv_baseChange α c v y, hα, hv]
+    _ = _ := by
+      rw [branchFrameEquiv_baseChange α c v y]
+      apply congrArg χᵢ
+      apply (branchAlgebraCoordinates (hBranchFunctionFieldValue K i)).injective
+      apply Finsupp.ext
+      intro a
+      change branchAlgebraCoordinates
+          (scaleBranchSections (hBranchFunctionFieldValue K j) (hBranchGenericTransition K i j))
+          (branchFrameEquiv (hBranchFunctionFieldValue K j) (hBranchGenericTransition K i j)
+            (branchAlgebraMap α c y)) a =
+        branchAlgebraCoordinates (scaleBranchSections (α ∘ c) (Units.map α.toMonoidHom v))
+          (branchFrameEquiv (α ∘ c) (Units.map α.toMonoidHom v) (branchAlgebraMap α c y)) a
+      rw [branchFrameEquiv_coordinate, branchFrameEquiv_coordinate, hv]
 
 end Uniruledness.AbelianCover
