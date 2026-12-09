@@ -395,4 +395,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_first
           #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_second
           #print axioms Uniruledness.AbelianCover.branchScrollTripleJacobian_third
+          #print axioms Uniruledness.AbelianCover.activeDifferentials_linearIndependent
+          #print axioms Uniruledness.AbelianCover.activeDifferentials_vecMul
+          #print axioms Uniruledness.AbelianCover.branchScrollActive_first
+          #print axioms Uniruledness.AbelianCover.branchScrollActive_second
+          #print axioms Uniruledness.AbelianCover.branchScrollActive_third
           LEAN
