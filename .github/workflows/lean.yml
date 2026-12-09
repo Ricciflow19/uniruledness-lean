@@ -649,4 +649,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cechResidueKernelHOneEquiv
           #print axioms Uniruledness.AbelianCover.cechPiMap_comp_zero
           #print axioms Uniruledness.AbelianCover.cechPiHOneEquiv
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfExactResidues
           LEAN
