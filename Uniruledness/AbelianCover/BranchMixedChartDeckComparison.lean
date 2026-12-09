@@ -18,8 +18,9 @@ private theorem mixedRootCharacterPair (π : Equiv.Perm (Fin 4)) (g : CoverChara
     (∑ j, (branchCharacterRelabel π).symm (branchCoordinateCharacter i) j * g j) = branchDeckRelabel π g i := by
   have h := (branchCharacterRelabel_deckPairing π ((branchCharacterRelabel π).symm (branchCoordinateCharacter i)) g).symm
   rw [AddEquiv.apply_symm_apply] at h
-  change (∑ j, (Pi.single i 1 : CoverCharacter) j * branchDeckRelabel π g j) = _ at h
-  rw [h, Finset.sum_eq_single i]
+  rw [h]
+  unfold branchCoordinateCharacter
+  rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji
     simp [Pi.single_apply, hji, Ne.symm hji]
