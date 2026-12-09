@@ -48,8 +48,12 @@ theorem hBranchFaceFunctionFieldMap_constant (s : FanFace) (c : K) :
   have hPoly := DFunLike.congr_fun (congrArg CommRingCat.Hom.hom
     (affineChartFunctionFieldMap_restrict (maximalChartInclusion K 0) p (hBranchPolynomialChart K 0) rfl))
     (algebraMap K (ChartRing K (chartFacets 0)) c)
-  rw [RingHom.comp_apply, (restrictChartRing K h).commutes] at hS
-  rw [RingHom.comp_apply, (restrictChartRing K h₀).commutes] at hBase
+  change (affineChartFunctionFieldMap (toricFaceInclusion K u)).hom
+      ((restrictChartRing K h) (algebraMap K (ChartRing K s.val) c)) = _ at hS
+  change (affineChartFunctionFieldMap (toricFaceInclusion K u)).hom
+      ((restrictChartRing K h₀) (algebraMap K (ChartRing K (chartFacets 0)) c)) = _ at hBase
+  rw [(restrictChartRing K h).commutes] at hS
+  rw [(restrictChartRing K h₀).commutes] at hBase
   change (affineChartFunctionFieldMap (hBranchPolynomialChart K 0)).hom
       (maximalChartRingEquiv K 0 (algebraMap K (ChartRing K (chartFacets 0)) c)) = _ at hPoly
   rw [(maximalChartRingEquiv K 0).commutes] at hPoly
@@ -103,9 +107,12 @@ theorem normalizationFaceSectionDeck_basis (i : MaximalChart) (s : FanFace)
     rw [branchAlgebraMap_basis, branchAlgebraMap_basis, map_mul, hConst]
     have hMul : branchBasis (α ∘ b) a (ζ ^ n * α r) =
         ζ ^ n • branchBasis (α ∘ b) a (α r) := by
-      simp [branchBasis, Finsupp.smul_single, smul_eq_mul]
+      apply (branchAlgebraCoordinates (α ∘ b)).injective
+      rw [map_smul]
+      change Finsupp.single a (ζ ^ n * α r) = ζ ^ n • (Finsupp.single a (α r) : CoverCharacter →₀ F)
+      rw [Finsupp.smul_single, smul_eq_mul]
     rw [hMul]
-    exact (χ.map_smul (ζ ^ n) (branchBasis (hBranchFunctionFieldValue K i) a (α r))).trans
+    exact (χ.toLinearEquiv.map_smul (ζ ^ n) (branchBasis (hBranchFunctionFieldValue K i) a (α r))).trans
       (Algebra.smul_def _ _)
   change E y = branchBasis b a (c * r)
   apply branchAlgebraMap_injective α b (affineChartFunctionFieldMap_injective (toricFaceInclusion K s))
