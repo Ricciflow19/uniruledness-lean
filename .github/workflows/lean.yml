@@ -698,4 +698,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebraRelabelEquiv_basis
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv_root
           #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_symm_root
+          #print axioms Uniruledness.AbelianCover.schemePreimage_cechInf
+          #print axioms Uniruledness.AbelianCover.cechPreimageSectionEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.cechPreimageEquiv_comm_zero
+          #print axioms Uniruledness.AbelianCover.cechPreimageEquiv_comm_one
           LEAN
