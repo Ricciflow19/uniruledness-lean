@@ -416,4 +416,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.negativeHLaurentCechTwo_exact
           #print axioms Uniruledness.AbelianCover.toricStructureSection_toTorus_constant
           #print axioms Uniruledness.AbelianCover.branchCharacterAction_frameChange
+          #print axioms Uniruledness.AppendixA.toricCocycle_hasNonzeroSection_iff_effectiveWeilClass
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
           LEAN
