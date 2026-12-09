@@ -21,7 +21,8 @@ theorem moduleShortExact_sections_kernel {S : ShortComplex X.Modules} (hS : S.Sh
       ∀ x : Γ(S.X₂, U), S.g.app U x = 0 → ∃ y : Γ(S.X₁, U), S.f.app U y = x := by
   let F : X.Modules ⥤ AddCommGrpCat :=
     Scheme.Modules.toPresheaf X ⋙ (evaluation _ _).obj (op U)
-  letI : PreservesLimits F := inferInstance
+  letI : PreservesFiniteLimits F :=
+    comp_preservesFiniteLimits (Scheme.Modules.toPresheaf X) ((evaluation _ _).obj (op U))
   letI : Mono S.f := hS.mono_f
   letI : Mono (F.map S.f) := inferInstance
   have hExact : (S.map F).Exact := hS.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance
