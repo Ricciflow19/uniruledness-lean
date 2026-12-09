@@ -51,7 +51,8 @@ def toricRegularCotangentCechDZero (d : InvariantDivisor) :
     abel
   map_smul' r c := by
     funext i j
-    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub, smul_comm]
+    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub]
+    rw [smul_comm (cechChangeFrame R d {i, j} i j (by simp) (by simp) : ChartRing R (cechCommonRays {i, j})) r]
 
 def toricRegularCotangentCechDOne (d : InvariantDivisor) :
     ToricCotangentCechOne R →ₗ[R] ToricCotangentCechTwo R where
@@ -66,7 +67,9 @@ def toricRegularCotangentCechDOne (d : InvariantDivisor) :
     abel
   map_smul' r c := by
     funext i j k
-    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub, smul_add, smul_comm]
+    simp only [Pi.smul_apply, RingHom.id_apply, map_smul, smul_sub, smul_add]
+    rw [smul_comm (cechChangeFrame R d {i, j, k} i j (by simp) (by simp) :
+      ChartRing R (cechCommonRays {i, j, k})) r]
 
 def toricRegularCotangentFrameZero : ToricCotangentCechZero R →ₗ[R] (Fin 3 → ToricCechCochainZero R) where
   toFun c r i := toricStandardLogCotangent R (cechCommonRays {i}) (c i) r
