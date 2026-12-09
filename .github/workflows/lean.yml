@@ -405,4 +405,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchKummerGaloisEquiv
           #print axioms Uniruledness.AbelianCover.hBranchCoverDeckIso_over_base
           #print axioms Uniruledness.AbelianCover.hBranchCoverDeckIso_add
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationDeckHom_injective
+          #print axioms Uniruledness.AbelianCover.hBranchCoverDeckHom_injective
           LEAN

@@ -119,3 +119,5 @@ import Uniruledness.AbelianCover.ExplicitToricKummerFiber
 import Uniruledness.AbelianCover.FieldNormalizationDeck
 import Uniruledness.AbelianCover.PrimeBranchRatios
 import Uniruledness.AbelianCover.ExplicitToricKummerAction
+import Uniruledness.AbelianCover.FieldNormalizationDeckFaithful
+import Uniruledness.AbelianCover.ExplicitToricKummerFaithful
