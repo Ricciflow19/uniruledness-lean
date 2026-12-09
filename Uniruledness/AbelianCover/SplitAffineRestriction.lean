@@ -38,6 +38,33 @@ private def branchRestrictionEquiv (f : R →+* S) (s : Fin 4 → R) (c : Fin 4 
     exact constantBranchAlgebraEquiv c hc hζ
   exact ((branchAlgebraTensorEquiv f s).trans e).trans reindexSheets
 
+section TensorSplitting
+
+variable {T : Type u} [CommRing T] [Algebra R S] [Algebra R T]
+variable {ι : Type u} [Finite ι]
+
+private def tensorSplitIso (e : S ⊗[R] T ≃ₐ[S] (ι → S)) :
+    pullback (Spec.map (CommRingCat.ofHom (algebraMap R S)))
+        (Spec.map (CommRingCat.ofHom (algebraMap R T))) ≅
+      (∐ fun _ : ι => Spec (CommRingCat.of S)) :=
+  (pullbackSpecIso R S T) ≪≫
+    Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op ≪≫
+    (asIso (sigmaSpec fun _ : ι => CommRingCat.of S)).symm
+
+set_option maxHeartbeats 1000000 in
+private theorem tensorSplitIso_component_comp (e : S ⊗[R] T ≃ₐ[S] (ι → S)) (i : ι) :
+    Sigma.ι (fun _ : ι => Spec (CommRingCat.of S)) i ≫
+      (tensorSplitIso e).inv ≫ pullback.fst _ _ = 𝟙 (Spec (CommRingCat.of S)) := by
+  unfold tensorSplitIso
+  simp only [Iso.trans_inv, Iso.symm_inv, asIso_hom, Category.assoc,
+    ι_sigmaSpec_assoc, pullbackSpecIso_inv_fst', Functor.mapIso_inv, Iso.op_inv, Scheme.Spec_map]
+  rw [← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id]
+  congr 1
+  apply CommRingCat.hom_ext
+  exact RingHom.ext fun x => congrFun (e.commutes x) i
+
+end TensorSplitting
+
 /-- After a base change in which all four branch sections become nonzero constants,
 the cover is the coproduct of 27 copies of the new affine base. -/
 def branchRestrictionSplitIso (f : R →+* S) (s : Fin 4 → R) (c : Fin 4 → K)
@@ -47,13 +74,8 @@ def branchRestrictionSplitIso (f : R →+* S) (s : Fin 4 → R) (c : Fin 4 → K
         (Spec.map (CommRingCat.ofHom (algebraMap R (BranchAlgebra s)))) ≅
       (∐ fun _ : ULift.{u} CoverCharacter => Spec (CommRingCat.of S)) := by
   let _ : Algebra R S := f.toAlgebra
-  let e := branchRestrictionEquiv f s c hc heq hζ
-  exact (pullbackSpecIso R S (BranchAlgebra s)) ≪≫
-    Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op ≪≫
-    (asIso (sigmaSpec fun _ : ULift.{u} CoverCharacter => CommRingCat.of S)).symm
+  exact tensorSplitIso (branchRestrictionEquiv f s c hc heq hζ)
 
-set_option maxHeartbeats 1000000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- Each of the 27 components maps isomorphically to the affine base. -/
 theorem branchRestrictionSplitIso_component_comp (f : R →+* S) (s : Fin 4 → R)
     (c : Fin 4 → K) (hc : ∀ i, c i ≠ 0) (heq : f ∘ s = algebraMap K S ∘ c)
@@ -62,28 +84,7 @@ theorem branchRestrictionSplitIso_component_comp (f : R →+* S) (s : Fin 4 → 
       (branchRestrictionSplitIso f s c hc heq hζ).inv ≫ pullback.fst _ _ =
       𝟙 (Spec (CommRingCat.of S)) := by
   let _ : Algebra R S := f.toAlgebra
-  let e := branchRestrictionEquiv f s c hc heq hζ
-  let r (_ : ULift.{u} CoverCharacter) := CommRingCat.of S
-  have hInv : (branchRestrictionSplitIso f s c hc heq hζ).inv =
-      sigmaSpec r ≫ (Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op).inv ≫
-        (pullbackSpecIso R S (BranchAlgebra s)).inv := by
-    unfold branchRestrictionSplitIso
-    simp only [e, r, Iso.trans_inv, Iso.symm_inv, asIso_hom, Category.assoc]
-  have hComponent : Sigma.ι (fun _ : ULift.{u} CoverCharacter => Spec (CommRingCat.of S)) i ≫
-      sigmaSpec r = Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun _ : ULift.{u} CoverCharacter => S) i)) :=
-    ι_sigmaSpec r i
-  have hProjection : (pullbackSpecIso R S (BranchAlgebra s)).inv ≫
-      pullback.fst (Spec.map (CommRingCat.ofHom f))
-        (Spec.map (CommRingCat.ofHom (algebraMap R (BranchAlgebra s)))) =
-      Spec.map (CommRingCat.ofHom (algebraMap S (S ⊗[R] BranchAlgebra s))) :=
-    pullbackSpecIso_inv_fst' R S (BranchAlgebra s)
-  rw [hInv]
-  simp only [Category.assoc, reassoc_of% hComponent, hProjection, Functor.mapIso_inv,
-    Iso.op_inv, Iso.symm_inv, Scheme.Spec_map]
-  rw [← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id]
-  congr 1
-  apply CommRingCat.hom_ext
-  exact RingHom.ext fun x => congrFun (e.commutes x) i
+  exact tensorSplitIso_component_comp (branchRestrictionEquiv f s c hc heq hζ) i
 
 end
 
