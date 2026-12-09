@@ -43,7 +43,7 @@ theorem smoothSchemeAffineGroundSections [Smooth g] (U : X.Opens) (hU : IsAffine
   let e : U ≤ g ⁻¹ᵁ (⊤ : (Spec (CommRingCat.of k)).Opens) := by simp
   have h₀ : (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom.Smooth :=
     RingHom.Smooth.of_bijective (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of k)).inv)
-  have h₁ : (g.appLE ⊤ U e).hom.Smooth := g.smooth_appLE isAffineOpen_top hU e
+  have h₁ : (g.appLE ⊤ U e).hom.Smooth := g.smooth_appLE (isAffineOpen_top (Spec (CommRingCat.of k))) hU e
   exact h₀.comp h₁
 
 end
