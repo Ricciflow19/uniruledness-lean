@@ -722,4 +722,31 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_eigen_iff
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
           #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.toricRegularCharacterCotangentCechHOne_total_finrank
+          #print axioms Uniruledness.AbelianCover.presentationBiprodUnit
+          #print axioms Uniruledness.AbelianCover.quasicoherent_biprod_unit
+          #print axioms Uniruledness.AbelianCover.structureModule_extension_quasicoherent
+          #print axioms Uniruledness.AbelianCover.cechPiMap_comp_zero
+          #print axioms Uniruledness.AbelianCover.cechPiHOneEquiv
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfChain
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfExactResidues
+          #print axioms Uniruledness.AbelianCover.rationalCotangentDeck_fixes_base
+          #print axioms Uniruledness.AbelianCover.rationalCotangentBasis_apply
+          #print axioms Uniruledness.AbelianCover.rationalCotangentDeck_coordinates
+          #print axioms Uniruledness.AbelianCover.toricFunctionFieldCartierFrame_transition
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgEquiv_D
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgEquiv_intertwines
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgEquiv_eigen_iff
+          #print axioms Uniruledness.AbelianCover.equationLogCoefficientCriterion_localization
+          #print axioms Uniruledness.AbelianCover.equationLogCoefficientCriterion_units
+          #print axioms Uniruledness.AbelianCover.branchCharacterRelabel_deckPairing
+          #print axioms Uniruledness.AbelianCover.equationDLogRelation_coefficient_dvd
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogCoefficientCriterion
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogResidue_surjective
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialLogResidue_exact
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_presentation
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_surjective
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
           LEAN
