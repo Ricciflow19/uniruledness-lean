@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.BranchAlgebraGround
 import Uniruledness.AbelianCover.BranchMixedChartDeckComparison
 import Uniruledness.AbelianCover.CotangentAlgebraEquivalences
 import Uniruledness.AbelianCover.CubicRootCoordinateCharacters
@@ -21,7 +22,7 @@ private theorem branchCoordinatePair (g : CoverCharacter) (i : Fin 3) :
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji
-    simp [Pi.single_eq_of_ne (Ne.symm hji)]
+    simp [Pi.single_eq_of_ne hji]
   · simp
 
 /-- Every deck element of the mixed coordinates comes from a unique
@@ -38,6 +39,8 @@ theorem branchDeckRelabel_bijective (π : Equiv.Perm (Fin 4)) :
   exact he
 
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
+
+attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
 set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
