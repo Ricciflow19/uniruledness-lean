@@ -84,8 +84,13 @@ theorem toricBoundaryCechDifferentialOne_comp_zero (d : InvariantDivisor)
     toricBoundaryCechDifferentialOne R d (toricBoundaryCechDifferentialZero R d c) = 0 := by
   funext i j k a
   apply boundarySectionOnTorus_injective R d i _ a.val
-  simp only [toricBoundaryCechDifferentialOne_toTorus, toricBoundaryCechDifferentialZero_toTorus,
-    Pi.zero_apply, map_zero]
+  let b (J : Finset MaximalChart) (hJ : J ⊆ {i, j, k}) : cechCommonRays J :=
+    ⟨a.val, boundaryCechRays_subset hJ a.property⟩
+  rw [toricBoundaryCechDifferentialOne_toTorus R d _ i j k a,
+    toricBoundaryCechDifferentialZero_toTorus R d c j k (b {j, k} (by simp)),
+    toricBoundaryCechDifferentialZero_toTorus R d c i k (b {i, k} (by simp)),
+    toricBoundaryCechDifferentialZero_toTorus R d c i j (b {i, j} (by simp))]
+  simp only [Pi.zero_apply, map_zero]
   abel
 
 end
