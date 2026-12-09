@@ -60,7 +60,7 @@ theorem branchMixedModelEquiv_basis (s : Fin 4 → A) (π : Equiv.Perm (Fin 4))
   rw [AlgEquiv.symm_apply_apply, branchAlgebraRelabelEquiv_basis] at hRelabel
   refine hRelabel.trans ?_
   simp [G, evaluateBranchRadicals, branchBasis, branchEvaluationMonomial, show t 3 = (v : A) from hv,
-    characterDegree_relabel]
+    characterDegree_relabel] <;> exact Algebra.smul_def r _
 
 end
 
