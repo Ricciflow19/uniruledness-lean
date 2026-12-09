@@ -59,6 +59,7 @@ theorem cubicCotangentInCoordinates_determinantIdeal
   rw [cubicCotangentInCoordinates_matrix J r w a b ha hb h, Matrix.det_diagonal]
   have hFilter : Finset.univ.filter (fun i => i ∈ J) = J := by ext i; simp
   rw [← Finset.prod_filter, hFilter]
+  clear h hFilter
   classical
   induction J using Finset.induction_on with
   | empty => simp [Ideal.span_singleton_eq_top]
