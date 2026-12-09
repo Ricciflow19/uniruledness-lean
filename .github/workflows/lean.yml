@@ -559,4 +559,30 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv_monomial
           #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_deck_basis
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_deck
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_matrix
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_determinantIdeal
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartMonomial_eq_product
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartMonomial_transition
+          #print axioms Uniruledness.AbelianCover.diagonalResidueMap_surjective
+          #print axioms Uniruledness.AbelianCover.diagonalResidue_exact
+          #print axioms Uniruledness.AbelianCover.diagonalEquationMap_injective
+          #print axioms Uniruledness.AbelianCover.toricFaceLogCotangent_eq_diagonal
+          #print axioms Uniruledness.AbelianCover.toricFaceCotangentResidue_exact
+          #print axioms Uniruledness.AbelianCover.toricFaceResidue_isZero_of_not_mem
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_D
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_comp
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_id
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_smul
+          #print axioms Uniruledness.AbelianCover.maximalChartInclusion_mem_toricSectionZeroSet_iff
+          #print axioms Uniruledness.AbelianCover.toricSectionZeroSet_isClosed
+          #print axioms Uniruledness.AbelianCover.toricSectionZero_has_chart
+          #print axioms Uniruledness.AbelianCover.hBranchZero_has_chart
+          #print axioms Uniruledness.AbelianCover.mem_toricBoundaryLaurentSpace_iff
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_iff_exists_section
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_finrank
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_naturality
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
+          #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap_constant
+          #print axioms Uniruledness.AbelianCover.normalizationFaceSectionDeck_basis
           LEAN
