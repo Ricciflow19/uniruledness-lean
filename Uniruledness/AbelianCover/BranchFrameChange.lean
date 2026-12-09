@@ -84,6 +84,15 @@ theorem branchFrameEquiv_basis (s : Fin 4 → R) (v : Rˣ) (a : CoverCharacter) 
   rw [branchFrameLinearEquiv_basis]
   simp [frameWeight]
 
+theorem branchFrameEquiv_coordinate (s : Fin 4 → R) (v : Rˣ) (x : BranchAlgebra s)
+    (a : CoverCharacter) :
+    branchAlgebraCoordinates (scaleBranchSections s v) (branchFrameEquiv s v x) a =
+      ((v⁻¹ : Rˣ) : R) ^ characterDegree a * branchAlgebraCoordinates s x a := by
+  change frameCoordinates (scaleBranchSections s v) (branchFrameLinearEquiv s v x) a = _
+  simp only [branchFrameLinearEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
+    LinearEquiv.piCongrRight_apply]
+  rfl
+
 end
 
 end Uniruledness.AbelianCover

@@ -102,3 +102,4 @@ import Uniruledness.AppendixA.WallSectionDegrees
 import Uniruledness.AppendixA.PullbackFactorizations
 import Uniruledness.AbelianCover.BranchAlgebraBaseChange
 import Uniruledness.AbelianCover.BranchFrameChange
+import Uniruledness.AbelianCover.BranchFrameRestriction
