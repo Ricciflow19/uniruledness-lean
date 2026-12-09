@@ -68,7 +68,7 @@ theorem hBranchFunctionFieldValue_order (b : Fin 4) (j : Fin 3) :
   · rw [if_neg h]
     apply affineChartFunctionFieldMap_order_eq_zero (maximalChartInclusion K 0) (hBranchPrimePoint K j)
     intro hMem
-    exact hBranchSection_firstChart_not_dvd K j.castSucc b h.symm (Ideal.mem_span_singleton.mp hMem)
+    exact hBranchSection_firstChart_not_dvd K j.castSucc b (Ne.symm h) (Ideal.mem_span_singleton.mp hMem)
 
 theorem hBranchRatio_order (i j : Fin 3) :
     Scheme.ord (hBranchRatio K i) (hBranchGenericPoint K j) = if i = j then 1 else 0 := by
