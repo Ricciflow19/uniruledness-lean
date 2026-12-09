@@ -26,7 +26,7 @@ theorem normalizationSectionDeck_one (U : X.Opens) :
   let V := (fieldNormalizationMap X L) ⁻¹ᵁ U
   unfold normalizationSectionDeck
   rw [appLE_same_morphism (fieldNormalizationDeckHom_one X L) V V _ le_rfl]
-  simp [Scheme.Hom.appLE]
+  simp [Scheme.Hom.appLE] <;> exact (fieldNormalization X L).presheaf.map_id (op V)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem normalizationSectionDeck_mul (σ τ : L ≃ₐ[X.functionField] L) (U : X.Opens) :
@@ -50,7 +50,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem normalizationSectionsOverBaseDeck_one :
     normalizationSectionsOverBaseDeck K X L f 1 = 𝟙 _ := by
   apply NatTrans.ext
-  intro U
+  funext U
   let F := (commAlgCatEquivUnder (CommRingCat.of K)).inverse
   have h := normalizationSectionDeck_one X L U.unop
   change F.map (Under.homMk (normalizationSectionDeck X L 1 U.unop) _) = 𝟙 _
@@ -65,7 +65,7 @@ theorem normalizationSectionsOverBaseDeck_mul (σ τ : L ≃ₐ[X.functionField]
     normalizationSectionsOverBaseDeck K X L f (σ * τ) =
       normalizationSectionsOverBaseDeck K X L f τ ≫ normalizationSectionsOverBaseDeck K X L f σ := by
   apply NatTrans.ext
-  intro U
+  funext U
   let F := (commAlgCatEquivUnder (CommRingCat.of K)).inverse
   change F.map (Under.homMk (normalizationSectionDeck X L (σ * τ) U.unop) _) =
     F.map (Under.homMk (normalizationSectionDeck X L τ U.unop) _) ≫
@@ -78,7 +78,7 @@ theorem normalizationSectionsOverBaseDeck_mul (σ τ : L ≃ₐ[X.functionField]
 theorem normalizationCotangentOverBaseDeck_one :
     normalizationCotangentOverBaseDeck K X L f 1 = 𝟙 _ := by
   apply NatTrans.ext
-  intro U
+  funext U
   change (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K X L f 1).app U) = _
   simp [normalizationSectionsOverBaseDeck_one]
 
@@ -86,7 +86,7 @@ theorem normalizationCotangentOverBaseDeck_mul (σ τ : L ≃ₐ[X.functionField
     normalizationCotangentOverBaseDeck K X L f (σ * τ) =
       normalizationCotangentOverBaseDeck K X L f τ ≫ normalizationCotangentOverBaseDeck K X L f σ := by
   apply NatTrans.ext
-  intro U
+  funext U
   change (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K X L f (σ * τ)).app U) =
     (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K X L f τ).app U) ≫
       (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K X L f σ).app U)
