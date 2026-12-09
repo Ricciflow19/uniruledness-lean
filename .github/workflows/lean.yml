@@ -609,4 +609,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsGroundNatTrans
           #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentDerivation_universal
           #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheaf
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentPresheaf_obj_eq
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentPresheaf_map_D
           LEAN
