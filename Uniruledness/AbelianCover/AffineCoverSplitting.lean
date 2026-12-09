@@ -45,7 +45,7 @@ theorem affineCover_structureModule_extension_splits
   obtain ⟨x, hx⟩ := hGlobal (1 : Γ(X, ⊤))
   let s := globalSectionHomEquiv N x
   refine ⟨s, (globalSectionHomEquiv (structureModule X)).symm.injective ?_⟩
-  change g.app ⊤ (s.app ⊤ (1 : Γ(X, ⊤))) = 1
+  change g.app ⊤ (s.app ⊤ (1 : Γ(X, ⊤))) = (1 : Γ(X, ⊤))
   have hs : s.app ⊤ (1 : Γ(X, ⊤)) = x := (globalSectionHomEquiv N).left_inv x
   rwa [hs]
 
