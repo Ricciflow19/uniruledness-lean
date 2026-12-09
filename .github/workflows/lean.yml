@@ -423,4 +423,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.relativeCechOne_exact_of_dominatedCollapses
           #print axioms Uniruledness.AbelianCover.relativeCechTwo_exact_of_edgePotentials
           #print axioms Uniruledness.AbelianCover.relativeCechTwo_exact_of_dominatedCollapses
+          #print axioms Uniruledness.AbelianCover.negativeHRelativeCechOne_exact
+          #print axioms Uniruledness.AbelianCover.negativeHRelativeCechTwo_exact
           LEAN
