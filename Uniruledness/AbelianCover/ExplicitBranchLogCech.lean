@@ -60,11 +60,11 @@ def branchLogCechRestriction (U : Finset (Fin 4)) (d : InvariantDivisor)
   letI := branchLogFaceScalarTower K t
   let f := hBranchFaceLogRestriction K s t (cochainFace_inclusion h) i j
     (cochainFace_subset hi) (cochainFace_subset hj) U
-  let c := (cechChangeFrame K d T j i hj (h hi)).val
-  exact
-    { toFun := fun x => c • f x
-      map_add' := fun x y => by rw [map_add, smul_add]
-      map_smul' := fun r x => by rw [RingHom.id_apply, map_smul, smul_comm c r] }
+  let A := ChartRing K t.val
+  let M := hBranchFaceLogModule K t j (cochainFace_subset hj) U
+  let c : A := (cechChangeFrame K d T j i hj (h hi)).val
+  let scale : M →ₗ[A] M := c • LinearMap.id
+  exact (scale.restrictScalars K).comp f
 
 set_option backward.isDefEq.respectTransparency false in
 theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
@@ -75,9 +75,9 @@ theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
   let t := cochainFace T j hj
   letI := branchLogFaceAlgebra K t
   letI := branchLogFaceScalarTower K t
-  change (cechChangeFrame K d T j i hj (h hi)).val • x.val =
-    branchLogFaceFieldMap K t (cechChangeFrame K d T j i hj (h hi)).val • x.val
-  exact (IsScalarTower.algebraMap_smul (L K) _ x.val).symm
+  let c : ChartRing K t.val := (cechChangeFrame K d T j i hj (h hi)).val
+  change c • x.val = branchLogFaceFieldMap K t c • x.val
+  exact (IsScalarTower.algebraMap_smul (L K) c x.val).symm
 
 /-- Write a local twisted form using one frame in the function field,
 so restriction in these coordinates is the identity. -/
