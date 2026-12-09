@@ -20,6 +20,7 @@ def normalizationBaseChartAlgebra (p : X ⟶ Spec (CommRingCat.of k))
     {U : X.Opens} (hU : IsAffineOpen U) : Algebra k Γ(X, U) :=
   (Spec.preimage (hU.fromSpec ≫ p)).hom.toAlgebra
 
+set_option maxHeartbeats 1000000 in
 /-- Local data for the normalized branch model on an affine open. -/
 structure TransverseBranchCoordinates (U : X.Opens) [Nonempty U] [Algebra k Γ(X, U)] where
   sections : Fin 4 → Γ(X, U)
