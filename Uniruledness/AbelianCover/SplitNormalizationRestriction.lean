@@ -49,7 +49,7 @@ theorem branchNormalization_splitRestriction (U : X.Opens) (hU : IsAffineOpen U)
   let e := branchRestrictionSplitIso f s c hc heq hζ
   refine ⟨d ≪≫ e, fun i => ?_⟩
   change Sigma.ι _ i ≫ (e.inv ≫ h₂) ≫ pullback.fst F p = _
-  rw [Category.assoc, Category.assoc, show h₂ ≫ pullback.fst F p = pullback.fst F q from
+  rw [Category.assoc, show h₂ ≫ pullback.fst F p = pullback.fst F q from
     pullback.lift_fst _ _ _]
   exact branchRestrictionSplitIso_component_comp f s c hc heq hζ i
 
