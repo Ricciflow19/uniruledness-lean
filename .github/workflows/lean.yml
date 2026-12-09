@@ -528,4 +528,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
           #print axioms Uniruledness.AbelianCover.normalization_structureModule_HOne
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_structureModule_HOne
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_D
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_comp
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_id
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_naturality
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
           LEAN
