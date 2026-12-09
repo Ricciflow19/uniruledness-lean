@@ -1,3 +1,4 @@
+import Mathlib.GroupTheory.MonoidLocalization.UniqueFactorization
 import Uniruledness.AbelianCover.ExplicitBranchBoundarySplitting
 import Uniruledness.AbelianCover.ExplicitToricKummerFiber
 import Uniruledness.AbelianCover.SplitNormalizationSpecChart
@@ -94,7 +95,9 @@ theorem hBranchNormalization_boundarySplit (i : MaximalChart) (j : Fin 3) (hj : 
     isUnit_of_dvd_unit (map_dvd (algebraMap R S) (Finset.dvd_prod_of_mem r (Finset.mem_univ b)))
       (IsLocalization.Away.algebraMap_isUnit d)
   have hThree : IsUnit (3 : S) := by
-    simpa using (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K S)
+    have h : IsUnit (algebraMap K S (3 : K)) :=
+      (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K S)
+    simpa only [map_ofNat] using h
   have hField : (affineChartFunctionFieldMap f).hom ∘ s = hBranchFunctionFieldValue K i := by
     funext b
     let h := affineChartFunctionFieldMap_restrict j₀ (CommRingCat.ofHom (algebraMap R S)) f rfl
