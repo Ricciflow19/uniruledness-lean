@@ -58,13 +58,13 @@ theorem cubeChartResidueDifferential_mul (B : Finset (Fin 3)) (a : Fin 3 → Fin
   by_cases hj : j ∈ B
   · rw [characterMonomial_eq_away_mul R B a hj]
     by_cases ha : a j = 0
-    · simp [cubeChartResidueDifferential, hj, ha, smul_smul, mul_comm, mul_left_comm]
+    · simp [cubeChartResidueDifferential, hj, ha, smul_smul] <;> congr 1 <;> ring
     · have hpos : 0 < (a j : ℕ) := Nat.pos_of_ne_zero (fun h => ha (Fin.ext h))
       have hexp : 3 + ((a j : ℕ) - 1) = (a j : ℕ) + 2 := by omega
       let w : CubeChartRing R := MvPolynomial.X j
       have hpowers : w ^ 3 * w ^ ((a j : ℕ) - 1) = w ^ (a j : ℕ) * w ^ 2 := by
         rw [← pow_add, ← pow_add, hexp]
-      simp only [hj, ha, true_and, not_false_eq_true, if_true, if_false,
+      simp only [hj, true_and, if_true, if_pos ha, if_neg ha,
         cubeChartResidueDifferential, cubeChartCoordinate, smul_smul]
       congr 1
       change (3 * w ^ 3) * (characterMonomialAway R B a j * w ^ ((a j : ℕ) - 1)) =
