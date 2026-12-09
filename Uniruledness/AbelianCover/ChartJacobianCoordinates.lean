@@ -27,11 +27,8 @@ invertible, the functions are étale coordinates. -/
 theorem chartJacobianOpen_etale (b₀ : Module.Basis (Fin 3) A Ω[A⁄k]) (r : Fin 3 → A) (d : A)
     (hd : (chartJacobian k A b₀ r).det ∣ d) :
     let S := Localization.Away d
-    letI : Algebra k S := ((algebraMap A S).comp (algebraMap k A)).toAlgebra
     Etale (cubeChartCoordinateMap k S (algebraMap A S ∘ r)) := by
   let S := Localization.Away d
-  let _ : Algebra k S := ((algebraMap A S).comp (algebraMap k A)).toAlgebra
-  let _ : IsScalarTower k A S := IsScalarTower.of_algebraMap_eq' rfl
   let _ : Algebra.Etale A S := Algebra.Etale.of_isLocalizationAway d
   let _ : Algebra.Smooth k S := Algebra.Smooth.comp k A S
   let E := KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale k A S
