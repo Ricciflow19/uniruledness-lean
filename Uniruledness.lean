@@ -353,3 +353,4 @@ import Uniruledness.AbelianCover.LogCotangentCoefficientDivisibility
 import Uniruledness.AbelianCover.BranchPolynomialResidueCriterion
 import Uniruledness.AbelianCover.ExplicitBranchPolynomialLogResidues
 import Uniruledness.AbelianCover.SmoothCotangentFractionField
+import Uniruledness.AbelianCover.NormalizationCotangentRationalMap

@@ -751,4 +751,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
           #print axioms Uniruledness.AbelianCover.smoothCotangentFractionField_injective
           #print axioms Uniruledness.AbelianCover.smoothSchemeAffineGroundSections
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_ground
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_injective
           LEAN
