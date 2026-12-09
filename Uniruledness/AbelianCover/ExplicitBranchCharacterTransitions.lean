@@ -148,7 +148,7 @@ def hBranchChartFamilyEquiv : HBranchChartFamily K ≃
       (branchChartCoordinateEquiv K i).symm (fun a => (σ a).onChart i)
     have hx (i : MaximalChart) (a : CoverCharacter) :
         branchAlgebraCoordinates _ (x i) a = (σ a).onChart i := by
-      exact congrFun ((branchChartCoordinateEquiv K i).apply_symm_apply _) a
+      exact congrFun ((branchChartCoordinateEquiv K i).apply_symm_apply (fun b => (σ b).onChart i)) a
     refine ⟨x, fun i j => ?_⟩
     apply (branchAlgebraCoordinates _).injective
     apply Finsupp.ext
