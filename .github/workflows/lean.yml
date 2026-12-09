@@ -776,4 +776,26 @@ jobs:
           #print axioms Uniruledness.AbelianCover.globalSection_lift_of_cechBoundary
           #print axioms Uniruledness.AbelianCover.globalSection_lift_iff_cechBoundary
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_global_sections_surjective_of_acyclicKernel
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_affine_sections_surjective_of_quasicoherentKernel
+          #print axioms Uniruledness.AbelianCover.cubicEigenprojector_eigen
+          #print axioms Uniruledness.AbelianCover.sum_cubicEigenprojector
+          #print axioms Uniruledness.AbelianCover.cubicLinearEigenspacesEquiv
+          #print axioms Uniruledness.AbelianCover.branchMixedModelDeck_eq
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_affine
+          #print axioms Uniruledness.AbelianCover.linearFamilyAssembly_apply
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechFamilyHOneEquiv
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_coordinate_bases
+          #print axioms Uniruledness.AbelianCover.rationalCotangentPullback_injective
+          #print axioms Uniruledness.AbelianCover.rationalCotangentEigenEquiv
+          #print axioms Uniruledness.AbelianCover.moduleCechOneExact_of_surjective_restrictions
+          #print axioms Uniruledness.AbelianCover.injectiveSchemeModule_restrict_surjective
+          #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_rational
+          #print axioms Uniruledness.AbelianCover.toricFunctionFieldCotangentBasis
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterFunction_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCotangent_eigen_iff
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_basis
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_repr
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_eigenspace
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle
           LEAN
