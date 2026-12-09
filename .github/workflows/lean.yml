@@ -614,4 +614,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_localization
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_localization
+          #print axioms Uniruledness.AbelianCover.hBranchSection_toTorus_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchOnFace_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogCotangent_eq
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_chart_eq
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogRestriction
           LEAN

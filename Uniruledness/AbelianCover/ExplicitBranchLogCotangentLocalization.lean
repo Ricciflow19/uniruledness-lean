@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.ExplicitNormalizationFaceDeckAction
+import Uniruledness.AbelianCover.ExplicitBranchFaceLogCotangent
 import Uniruledness.AbelianCover.LogCotangentLocalization
 
 /-!
@@ -85,6 +86,48 @@ theorem hBranchFaceLogModule_localization (s t : FanFace) (h : t.val ⊆ s.val)
     exact (AlgHom.congr_fun (restrictChartRing_comp K hs h) (hBranchChartSections K i b.val)).symm
   exact (equationLogCotangent_localization K A C (L K) (Submonoid.powers (faceMonomial K hs t.val)) q).trans
     (congrArg (equationLogCotangent K C (L K)) he)
+
+set_option maxHeartbeats 2900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Changing the Cartier frame on a face preserves its logarithmic
+differential submodule in the common function field. -/
+theorem hBranchFaceLogModule_chart_eq (s : FanFace) (i j : MaximalChart)
+    (hi : s.val ⊆ chartFacets i) (hj : s.val ⊆ chartFacets j) (U : Finset (Fin 4)) :
+    hBranchFaceLogModule K s i hi U = hBranchFaceLogModule K s j hj U := by
+  let A := ChartRing K s.val
+  letI := branchLogFaceAlgebra K s
+  letI := branchLogFaceScalarTower K s
+  letI := affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
+  let v := divisorTransition K (boundaryDivisor 5) hi hj
+  let q := branchFaceEquations K s j hj U
+  have hq : branchFaceEquations K s i hi U = fun b => (v : A) * q b := by
+    funext b
+    exact (congrFun (hBranchFaceSections_transition K i j s hi hj) b.val).symm
+  change equationLogCotangent K A (L K) (branchFaceEquations K s i hi U) = equationLogCotangent K A (L K) q
+  rw [hq]
+  exact equationLogCotangent_scale K A (L K) q (fun b => hBranchOnFace_ne_zero K b.val j s hj) (fun _ => v)
+
+/-- The affine logarithmic modules restrict by inclusion inside the
+common rational cotangent space, including when the containing chart changes. -/
+def hBranchFaceLogRestriction (s t : FanFace) (h : t.val ⊆ s.val) (i j : MaximalChart)
+    (hi : s.val ⊆ chartFacets i) (hj : t.val ⊆ chartFacets j) (U : Finset (Fin 4)) :
+    letI := branchLogFaceAlgebra K s
+    letI := branchLogFaceAlgebra K t
+    letI := branchLogFaceScalarTower K s
+    letI := branchLogFaceScalarTower K t
+    (hBranchFaceLogModule K s i hi U).restrictScalars K →ₗ[K] (hBranchFaceLogModule K t j hj U).restrictScalars K := by
+  letI := branchLogFaceAlgebra K s
+  letI := branchLogFaceAlgebra K t
+  letI := branchLogFaceScalarTower K s
+  letI := branchLogFaceScalarTower K t
+  have hIncl (x : Ω[L K⁄K]) (hx : x ∈ hBranchFaceLogModule K s i hi U) : x ∈ hBranchFaceLogModule K t j hj U := by
+    rw [← hBranchFaceLogModule_chart_eq K t i j (h.trans hi) hj U,
+      ← hBranchFaceLogModule_localization K s t h i hi U]
+    exact Submodule.subset_span hx
+  exact
+    { toFun := fun x => ⟨x.val, hIncl x.val x.property⟩
+      map_add' := fun _ _ => Subtype.ext rfl
+      map_smul' := fun _ _ => Subtype.ext rfl }
 
 end
 
