@@ -67,7 +67,8 @@ theorem hBranchNormalization_boundaryClosedSheets {ζ : K} (hζ : IsPrimitiveRoo
   let t (c : I) := Sigma.ι F c ≫ e.inv
   let s (c : I) := t c ≫ iA
   have ht (c : I) : t c ≫ pA = 𝟙 A := by
-    rw [t, Category.assoc]
+    change (Sigma.ι F c ≫ e.inv) ≫ pA = 𝟙 A
+    rw [Category.assoc]
     exact he c
   refine ⟨s, ?_, ?_, ?_⟩
   · intro c
@@ -75,7 +76,8 @@ theorem hBranchNormalization_boundaryClosedSheets {ζ : K} (hζ : IsPrimitiveRoo
     let _ : IsClosedImmersion (t c) := IsClosedImmersion.of_comp (t c) pA
     exact inferInstanceAs (IsClosedImmersion (t c ≫ iA))
   · intro c
-    rw [s, Category.assoc, show iA ≫ p = pA ≫ a from pullback.condition.symm, ← Category.assoc,
+    change (t c ≫ iA) ≫ p = a
+    rw [Category.assoc, show iA ≫ p = pA ≫ a from pullback.condition.symm, ← Category.assoc,
       ht, Category.id_comp]
   · intro c c' hcc'
     refine Set.disjoint_iff_forall_ne.mpr ?_
