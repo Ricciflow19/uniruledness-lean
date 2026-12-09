@@ -421,4 +421,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalization
           #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalizationAway
+          #print axioms Uniruledness.AbelianCover.affine_isIntegrallyClosed_of_away
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_away_isIntegrallyClosed
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_isIntegrallyClosed_of_away
+          #print axioms Uniruledness.AbelianCover.transverseBranch_exists_normal_away
           LEAN
