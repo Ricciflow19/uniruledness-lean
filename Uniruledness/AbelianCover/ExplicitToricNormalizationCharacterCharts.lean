@@ -16,6 +16,9 @@ variable (K : Type u) [Field K] [CharZero K]
 
 local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
+local instance maximalChartImmersion (i : MaximalChart) :
+    IsOpenImmersion (maximalChartInclusion K i) := maximalChartInclusion_isOpenImmersion K i
+
 variable [CharZero (toricScheme K).functionField]
 
 set_option maxHeartbeats 2000000 in
@@ -27,7 +30,8 @@ theorem hBranchChartSections_characterNormal (i : MaximalChart)
     IsIntegrallyClosed (BranchAlgebra (hBranchChartSections K i)) := by
   let e := branchAlgebraMapRingEquiv (maximalChartRingEquiv K i).toRingEquiv
     (hBranchChartSections K i)
-  letI : IsIntegrallyClosed (BranchAlgebra (hBranchPolynomialSection K i)) :=
+  letI : IsIntegrallyClosed
+      (BranchAlgebra ((maximalChartRingEquiv K i).toRingEquiv ∘ hBranchChartSections K i)) :=
     hBranchPolynomialChart_characterNormal K i hζ
   exact IsIntegrallyClosed.of_equiv e.symm
 
@@ -39,6 +43,7 @@ theorem hBranchNormalization_has_characterChart (i : MaximalChart)
     {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
     let n := toricKummerCoverMap K (hBranchRatio K)
     let f := maximalChartInclusion K i
+    letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
     let U := f ''ᵁ (⊤ : (faceScheme K (chartFacets i)).Opens)
     ∃ j : (n ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of (BranchAlgebra (hBranchChartSections K i))),
       j.hom ≫ Spec.map (CommRingCat.ofHom
