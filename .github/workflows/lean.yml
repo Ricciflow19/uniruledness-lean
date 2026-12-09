@@ -414,4 +414,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_degree27
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_geometry
           #print axioms Uniruledness.AbelianCover.negativeHGlobalSection_eq_zero
+          #print axioms Uniruledness.AbelianCover.character_eq_zero_of_nonnegative_rayPairings
+          #print axioms Uniruledness.AbelianCover.toricStructureSection_toTorus_constant
           LEAN
