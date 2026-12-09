@@ -43,10 +43,12 @@ theorem branchRatios_exist_etaleCoordinates (f : A →+* F) (z : A) (hz : f z �
   let sB (i : (B : Set (Fin 3))) : A := s i.val.castSucc
   have hZeroB (i : (B : Set (Fin 3))) : f (sB i) = 0 := hZero i.val i.property
   have hIndB : LinearIndependent F (branchDifferentialAt f b ∘ sB) := hInd
-  have hActive := branchDifferentials_ratio_independent f b sB (fun _ => v) hZeroB hIndB
+  have hActive := branchDifferentials_ratio_independent (k := k) f b sB (fun _ => v) hZeroB hIndB
   have hActive' : LinearIndependent F
       (fun i : (B : Set (Fin 3)) => fun j => f (b.repr (D k A (a i)) j)) := by
-    simpa only [a, sB, branchLocalRatio, branchDifferentialAt] using hActive
+    change LinearIndependent F
+      (fun i : (B : Set (Fin 3)) => branchDifferentialAt (k := k) f b (a i))
+    simpa only [a, sB, branchLocalRatio] using hActive
   obtain ⟨r, d, hr, hd, hfd, he⟩ :=
     exists_transverseCoordinateOpen k A f z hz b x a hb B hActive'
   refine ⟨r, d, hd, hfd, ?_, ?_, he⟩
