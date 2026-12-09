@@ -487,4 +487,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchGenericTransition_face
           #print axioms Uniruledness.AbelianCover.toricModuleCechOneExact_of_section_complex
           #print axioms Uniruledness.AbelianCover.branchCharacterLine_moduleCechOneExact
+          #print axioms Uniruledness.AbelianCover.toricRayDerivation_single
+          #print axioms Uniruledness.AbelianCover.toricRayDerivation_restrict
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_D
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_chartCoordinate
           LEAN
