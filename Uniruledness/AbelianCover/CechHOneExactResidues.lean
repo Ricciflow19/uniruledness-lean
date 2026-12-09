@@ -37,25 +37,11 @@ def cechHOneEquivOfExactResidues
     · change e₁ (f₁ x.val) = 0
       rw [← hf₁, LinearMap.mem_ker.mp x.property, map_zero]
     · exact (hExact₁ _).mpr ⟨x.val, rfl⟩)
-  let E : P ≃ₗ[R] Q := LinearEquiv.ofBijective F ⟨?_, ?_⟩
-  · let p₀ := cechOneBoundaries d₀ d₁ hd
-    let q₀ := cechResidueKernelBoundary e₀ e₁ s₀ r₀ r₁ hr₀ he
-    have hBoundaries : p₀.range.map E.toLinearMap = q₀.range := by
-      ext y
-      constructor
-      · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-        let u : r₀.ker := ⟨f₀ x, (hExact₀ _).mpr ⟨x, rfl⟩⟩
-        exact ⟨u, Subtype.ext (hf₀ x).symm⟩
-      · rintro ⟨u, rfl⟩
-        obtain ⟨x, hx⟩ := (hExact₀ u.val).mp (LinearMap.mem_ker.mp u.property)
-        refine ⟨p₀ x, ⟨x, rfl⟩, Subtype.ext ?_⟩
-        change f₁ (d₀ x) = e₀ u.val
-        rw [hf₀, hx]
-    exact (Submodule.Quotient.equiv p₀.range q₀.range E hBoundaries).trans
-      (cechResidueKernelHOneEquiv e₀ e₁ s₀ s₁ r₀ r₁ r₂ he hr₀ hr₁ hSurj hZero hOne)
-  · intro x y h
+  have hInjective : Function.Injective F := by
+    intro x y h
     exact Subtype.ext (hInj₁ (congrArg Subtype.val h))
-  · intro y
+  have hSurjective : Function.Surjective F := by
+    intro y
     obtain ⟨x, hx⟩ := (hExact₁ y.val).mp y.property.2
     have hClosed : x ∈ P := by
       change d₁ x = 0
@@ -63,6 +49,23 @@ def cechHOneEquivOfExactResidues
       rw [hf₁, hx, map_zero]
       exact y.property.1
     exact ⟨⟨x, hClosed⟩, Subtype.ext hx⟩
+
+  let E : P ≃ₗ[R] Q := LinearEquiv.ofBijective F ⟨hInjective, hSurjective⟩
+  let p₀ := cechOneBoundaries d₀ d₁ hd
+  let q₀ := cechResidueKernelBoundary e₀ e₁ s₀ r₀ r₁ hr₀ he
+  have hBoundaries : p₀.range.map E.toLinearMap = q₀.range := by
+    ext y
+    constructor
+    · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+      let u : r₀.ker := ⟨f₀ x, (hExact₀ _).mpr ⟨x, rfl⟩⟩
+      exact ⟨u, Subtype.ext (hf₀ x).symm⟩
+    · rintro ⟨u, rfl⟩
+      obtain ⟨x, hx⟩ := (hExact₀ u.val).mp (LinearMap.mem_ker.mp u.property)
+      refine ⟨p₀ x, ⟨x, rfl⟩, Subtype.ext ?_⟩
+      change f₁ (d₀ x) = e₀ u.val
+      rw [hf₀, hx]
+  exact (Submodule.Quotient.equiv p₀.range q₀.range E hBoundaries).trans
+    (cechResidueKernelHOneEquiv e₀ e₁ s₀ s₁ r₀ r₁ r₂ he hr₀ hr₁ hSurj hZero hOne)
 
 end
 
