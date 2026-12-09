@@ -150,6 +150,31 @@ theorem branchNormalization_mixedChart_determinantIdeal
   exact ⟨e, he, mixedChartCotangent_determinantIdeal K Γ(X, U)
     (branchLocalRatio (s ∘ π) v) r B hr hUnit h3⟩
 
+
+/-- The cube of the local cotangent determinant ideal equals the square
+of the product of the pullback branch ideals. -/
+theorem mixedChartCotangent_cubed_determinantIdeal (a r : Fin 3 → A) (B : Finset (Fin 3))
+    (hr : ∀ i ∈ B, r i = a i) (hUnit : ∀ i ∉ B, IsUnit (a i)) (h3 : IsUnit (3 : A))
+    [Etale (cubeChartCoordinateMap k A r)] :
+    let P := CubicRootAlgebra a
+    ∃ b₀ : Module.Basis (Fin 3) A Ω[A⁄k], ∃ b₁ : Module.Basis (Fin 3) P Ω[P⁄k],
+      Ideal.span ({(LinearMap.toMatrix (b₀.baseChange P) b₁
+        (KaehlerDifferential.mapBaseChange k A P)).det} : Set P) ^ 3 =
+        ∏ j ∈ B, Ideal.span ({algebraMap A P (r j)} : Set P) ^ 2 := by
+  let P := CubicRootAlgebra a
+  obtain ⟨b₀, b₁, h⟩ := mixedChartCotangent_determinantIdeal k A a r B hr hUnit h3
+  refine ⟨b₀, b₁, ?_⟩
+  rw [h, Finset.prod_pow]
+  apply Finset.prod_congr rfl
+  intro j hj
+  let I : Ideal P := Ideal.span {cubicRoot a j}
+  change (I ^ 2) ^ 3 = Ideal.span ({algebraMap A P (r j)} : Set P) ^ 2
+  calc
+    (I ^ 2) ^ 3 = (I ^ 3) ^ 2 := by rw [← pow_mul, ← pow_mul]
+    _ = Ideal.span ({(cubicRoot a j) ^ 3} : Set P) ^ 2 := by
+      simp only [I, Ideal.span_singleton_pow, pow_mul]
+    _ = _ := by rw [cubicRoot_cube, hr j hj]
+
 end
 
 end Uniruledness.AbelianCover
