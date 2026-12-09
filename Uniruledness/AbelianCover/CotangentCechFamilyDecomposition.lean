@@ -84,18 +84,24 @@ def modulePresheafCechFamilyHOneEquiv
   let d₁ (a : ι) := modulePresheafCechDifferentialOne (Q a) U
   have h₀ (x : ∀ a, ModulePresheafCechZero (Q a) U) : E₀ x = ∑ a, (M a).τ₁ (x a) := by
     funext i
-    change modulePresheafFamilyAssembly P Q j (op (({i} : Finset MaximalChart).inf U)) (fun a => x a i) = _
-    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, Finset.sum_apply] <;> rfl
+    let ev : ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechSection P U {i} := LinearMap.proj i
+    change modulePresheafFamilyAssembly P Q j (op (({i} : Finset MaximalChart).inf U))
+      (fun a => x a i) = ev (∑ a, (M a).τ₁ (x a))
+    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   have h₁ (x : ∀ a, ModulePresheafCechOne (Q a) U) : E₁ x = ∑ a, (M a).τ₂ (x a) := by
     funext i k
+    let ev : ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechSection P U {i, k} :=
+      { toFun := fun c => c i k, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
     change modulePresheafFamilyAssembly P Q j (op (({i, k} : Finset MaximalChart).inf U))
-      (fun a => x a i k) = _
-    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, Finset.sum_apply] <;> rfl
+      (fun a => x a i k) = ev (∑ a, (M a).τ₂ (x a))
+    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   have h₂ (x : ∀ a, ModulePresheafCechTwo (Q a) U) : E₂ x = ∑ a, (M a).τ₃ (x a) := by
     funext i k l
+    let ev : ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechSection P U {i, k, l} :=
+      { toFun := fun c => c i k l, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
     change modulePresheafFamilyAssembly P Q j (op (({i, k, l} : Finset MaximalChart).inf U))
-      (fun a => x a i k l) = _
-    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, Finset.sum_apply] <;> rfl
+      (fun a => x a i k l) = ev (∑ a, (M a).τ₃ (x a))
+    simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   let hQ (a : ι) := modulePresheafCech_square (Q a) U
   let comparison := cechHOneEquivOfChain (cechPiMap d₀) (cechPiMap d₁)
     (modulePresheafCechDifferentialZero P U) (modulePresheafCechDifferentialOne P U)
