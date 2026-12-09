@@ -122,3 +122,6 @@ import Uniruledness.AbelianCover.ExplicitComplexKummerCover
 import Uniruledness.AbelianCover.ExplicitComplexKummerGeometry
 import Uniruledness.AbelianCover.NegativeHWeightMasks
 import Uniruledness.AbelianCover.NegativeHBadCechComplex
+import Uniruledness.AbelianCover.CechDominatedPotentials
+import Uniruledness.AbelianCover.RelativeCechOne
+import Uniruledness.AbelianCover.RelativeCechTwo
