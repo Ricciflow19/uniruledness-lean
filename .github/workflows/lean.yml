@@ -606,4 +606,45 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_restrict
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_mul
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_exact
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_surjective
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_one
+          #print axioms Uniruledness.AbelianCover.toricLogCechDZero
+          #print axioms Uniruledness.AbelianCover.toricLogCechDOne
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDZero
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_surjective
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_comm
+          #print axioms Uniruledness.AbelianCover.toricLogCech_exact_one
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_restrict
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_transition
+          #print axioms Uniruledness.AbelianCover.toricSectionCechIdeal_eq
+          #print axioms Uniruledness.AbelianCover.toricSectionCechIdeal_map
+          #print axioms Uniruledness.AbelianCover.toricSectionCechQuotientRes_mk
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_exact
+          #print axioms Uniruledness.AbelianCover.hBranchFaceIdeal_isRadical
+          #print axioms Uniruledness.AbelianCover.hBranchZero_has_principalFaceChart
+          #print axioms Uniruledness.AbelianCover.cubicCotangentInCoordinates_relativeEquiv
+          #print axioms Uniruledness.AbelianCover.mixedChartRelativeCotangent_equiv
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechMap
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechDeck
+          #print axioms Uniruledness.AbelianCover.affineCotangentSheafSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.affineCotangentSheafPrincipalSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_one
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMul_comm_two
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMulTwo_injective
+          #print axioms Uniruledness.AbelianCover.toricCechSectionMulThree_injective
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechZero_closed_iff
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechCyclesEquiv
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechCycles_finrank
+          #print axioms Uniruledness.AbelianCover.toricCotangentFrameCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.negativeHToricCotangentFrameCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundNatTrans
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentDerivation_universal
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheaf
+          #print axioms Uniruledness.AbelianCover.cechResidueKernelHOneEquiv
           LEAN
