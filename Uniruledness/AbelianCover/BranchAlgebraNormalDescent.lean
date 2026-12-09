@@ -34,7 +34,7 @@ theorem branchAlgebra_isIntegrallyClosed_of_away (s : Fin 4 → A) [IsDomain (Br
   intro M hM
   letI : M.IsMaximal := hM
   let p : PrimeSpectrum A :=
-    ⟨M.comap (algebraMap A (BranchAlgebra s)), Ideal.IsPrime.comap _ inferInstance⟩
+    ⟨M.comap (algebraMap A (BranchAlgebra s)), Ideal.IsPrime.comap _⟩
   obtain ⟨f, hf, hfNormal⟩ := hCover p
   exact ⟨algebraMap A (BranchAlgebra s) f, hf, hfNormal⟩
 
