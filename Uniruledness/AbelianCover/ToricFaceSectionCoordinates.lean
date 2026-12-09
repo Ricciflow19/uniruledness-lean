@@ -21,12 +21,15 @@ local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion R s) :=
 noncomputable abbrev toricFaceOpen (s : FanFace) : (toricScheme R).Opens :=
   toricFaceInclusion R s ''ᵁ (⊤ : (faceScheme R s.val).Opens)
 
+set_option maxHeartbeats 2100000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Coordinates in a chosen chart frame restricted to a common face. -/
 noncomputable def toricFaceSectionCoordinate {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i) :
     Γ(M, toricFaceOpen R s) ≃+ ChartRing R s.val :=
   specSectionCoordinateAddEquiv (restrictChartFrame R frames i s hi)
 
+set_option maxHeartbeats 2100000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem toricFaceSectionCoordinate_restrict {M : (toricScheme R).Modules}
     (frames : MaximalChartFrames R M) (i : MaximalChart) (s t : FanFace)
@@ -43,6 +46,7 @@ theorem toricFaceSectionCoordinate_restrict {M : (toricScheme R).Modules}
   exact @specSectionCoordinate_restrict_onImage _ _ _ p _ _ _ _ _ h _
     (restrictChartFrame R frames i t ht) hOpen x
 
+set_option maxHeartbeats 2100000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem toricFaceSectionCoordinate_cartierTransition (d : InvariantDivisor) (s : FanFace)
     (i j : MaximalChart) (hi : s.val ⊆ chartFacets i) (hj : s.val ⊆ chartFacets j)
