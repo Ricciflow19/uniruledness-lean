@@ -566,4 +566,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_squarefree
           #print axioms Uniruledness.AbelianCover.hBranchChartIdeal_isRadical
           #print axioms Uniruledness.AbelianCover.hBranchZero_has_principalChart
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_isRelPrime
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_gradientIdeal_top
           LEAN
