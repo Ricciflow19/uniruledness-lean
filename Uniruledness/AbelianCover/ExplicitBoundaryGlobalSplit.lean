@@ -40,7 +40,7 @@ theorem hBranchBoundaryCover_chartSplit {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
   let f := maximalChartInclusion K i.val
   obtain ⟨j, _, hj⟩ := Finset.mem_image.mp i.property
   let Q := Spec (CommRingCat.of (hBranchBoundaryQuotient K j))
-  let q := Spec.map (CommRingCat.ofHom (hBranchBoundaryRestriction K i.val j)) ≫ f
+  let q := hBranchBoundarySpecMap K i.val j
   obtain ⟨e₀, he₀⟩ := hBranchBoundaryChart_quotient K i.val j hj
   let b : Q ≅ C.X i := e₀ ≪≫ pullbackSymmetry f a
   have hb : b.hom ≫ C.f i ≫ a = q := by

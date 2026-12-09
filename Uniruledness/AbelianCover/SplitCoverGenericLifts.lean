@@ -16,16 +16,17 @@ variable {j : U ⟶ X} {p : Y ⟶ X}
 /-- The inclusion of a labelled local sheet, viewed over the ambient base. -/
 noncomputable def splitCoverChartSheet (e : pullback j p ≅ ∐ fun _ : I => U)
     (i : I) : U ⟶ Y :=
-  Sigma.ι _ i ≫ e.inv ≫ pullback.snd j p
+  Sigma.ι (fun _ : I => U) i ≫ e.inv ≫ pullback.snd j p
 
 @[reassoc]
 theorem splitCoverChartSheet_comp (e : pullback j p ≅ ∐ fun _ : I => U)
     (he : ∀ i : I, Sigma.ι _ i ≫ e.inv ≫ pullback.fst j p = 𝟙 U) (i : I) :
     splitCoverChartSheet e i ≫ p = j := by
-  unfold splitCoverChartSheet
-  simp only [Category.assoc]
-  rw [← pullback.condition, ← Category.assoc _ (pullback.fst j p) j,
-    ← Category.assoc (Sigma.ι _ i), he, Category.id_comp]
+  calc
+    splitCoverChartSheet e i ≫ p =
+        (Sigma.ι (fun _ : I => U) i ≫ e.inv ≫ pullback.fst j p) ≫ j := by
+      simp only [splitCoverChartSheet, Category.assoc, pullback.condition]
+    _ = j := by rw [he, Category.id_comp]
 
 set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -42,9 +43,11 @@ theorem splitCoverGenericLifts_bijective [Unique W]
   let F : I → Scheme.{u} := fun _ => U
   let f (i : I) : W ⟶ pullback j p := dU ≫ Sigma.ι F i ≫ e.inv
   have hF (i : I) : f i ≫ pullback.fst j p = dU := by
-    simp only [f, Category.assoc, he, Category.comp_id]
+    simp only [f, Category.assoc]
+    change dU ≫ (Sigma.ι (fun _ : I => U) i ≫ e.inv ≫ pullback.fst j p) = dU
+    rw [he, Category.comp_id]
   have hS (i : I) : f i ≫ pullback.snd j p = dU ≫ splitCoverChartSheet e i := by
-    simp only [f, splitCoverChartSheet, Category.assoc]
+    simp only [f, F, splitCoverChartSheet, Category.assoc]
   constructor
   · intro i k hik
     have h : f i = f k := by
@@ -67,7 +70,7 @@ theorem splitCoverGenericLifts_bijective [Unique W]
     have hπ : e.inv ≫ pullback.fst j p = π := by
       apply Sigma.hom_ext
       intro i
-      rw [← Category.assoc, he]
+      rw [he]
       simp [π]
     have hProj : (l ≫ e.hom) ≫ π = dU := by
       rw [← hπ, Category.assoc, Iso.hom_inv_id_assoc]
@@ -79,6 +82,8 @@ theorem splitCoverGenericLifts_bijective [Unique W]
       apply (cancel_mono e.hom).mp
       simpa only [f, Category.assoc, Iso.inv_hom_id, Category.comp_id] using hi
     refine ⟨i, Subtype.ext ?_⟩
-    rw [← hS, ← hi', pullback.lift_snd]
+    change dU ≫ splitCoverChartSheet e i = a.val
+    rw [← hS, ← hi']
+    exact pullback.lift_snd ..
 
 end Uniruledness.AbelianCover

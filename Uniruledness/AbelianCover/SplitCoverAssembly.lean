@@ -1,3 +1,4 @@
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 import Uniruledness.AbelianCover.SectionOpenCharts
 import Uniruledness.AbelianCover.SplitCoverGenericLifts
 
@@ -59,16 +60,21 @@ theorem splitCover_of_glued_sheets {X Y : Scheme.{u}} (p : Y ⟶ X)
     let i := C.idx (p y)
     obtain ⟨x, hx⟩ := C.covers (p y)
     have hz : y ∈ Set.range (pullback.snd (C.f i) p) := by
-      rw [Scheme.Pullback.range_snd]
-      exact ⟨x, hx⟩
+      have hy : y ∈ Set.range (pullback.fst p (C.f i)) := by
+        rw [Scheme.Pullback.range_fst]
+        exact ⟨x, hx⟩
+      obtain ⟨z, hz⟩ := hy
+      refine ⟨(pullbackSymmetry p (C.f i)).hom z, ?_⟩
+      rw [← Scheme.Hom.comp_apply, pullbackSymmetry_hom_comp_snd]
+      exact hz
     obtain ⟨z, hz⟩ := hz
     obtain ⟨⟨b, x'⟩, hb⟩ := (sigmaMk (fun _ : I => C.X i)).surjective ((e i).hom z)
-    have hz' : (e i).inv (Sigma.ι _ b x') = z := by
+    have hz' : (e i).inv (Sigma.ι (fun _ : I => C.X i) b x') = z := by
       rw [← sigmaMk_mk, hb, ← Scheme.Hom.comp_apply, Iso.hom_inv_id]
       rfl
     let a := (ε i).symm b
     have hb' : ε i a = b := (ε i).apply_symm_apply b
-    refine ⟨Sigma.ι _ a (C.f i x'), ?_⟩
+    refine ⟨Sigma.ι (fun _ : I => X) a (C.f i x'), ?_⟩
     change (Sigma.ι _ a ≫ T) (C.f i x') = y
     rw [Sigma.ι_comp_desc, ← Scheme.Hom.comp_apply, hε, hb']
     simpa only [splitCoverChartSheet, Scheme.Hom.comp_apply, hz'] using hz

@@ -50,17 +50,21 @@ theorem rayZeroBoundary_isIntegral : IsIntegral (rayBoundary K 0) := by
     let b : Spec (CommRingCat.of Q) ≅ C.X i :=
       e ≪≫ pullbackSymmetry (maximalChartInclusion K i.val) a
     let f := b.hom ≫ C.f i
+    have hbSurj : Function.Surjective b.hom := fun z =>
+      ⟨b.inv z, congrArg (fun g : C.X i ⟶ C.X i => g z) b.inv_hom_id⟩
     have hRange : Set.range f = (U i : Set A) := by
       change Set.range ((C.f i : C.X i → A) ∘ b.hom) = Set.range (C.f i)
-      rw [Set.range_comp, Set.range_eq_univ.mpr (ConcreteCategory.bijective_of_isIso b.hom).surjective,
-        Set.image_univ]
-    have hIrr := (isIrreducible_univ : IsIrreducible (Set.univ : Set (Spec (CommRingCat.of Q)))).image
+      rw [Set.range_comp, Set.range_eq_univ.mpr hbSurj, Set.image_univ]
+    let _ : IrreducibleSpace (Spec (CommRingCat.of Q)) :=
+      inferInstanceAs (IrreducibleSpace (PrimeSpectrum Q))
+    have hIrr := (IrreducibleSpace.isIrreducible_univ (Spec (CommRingCat.of Q))).image
       f f.continuous.continuousOn
     rw [Set.image_univ, hRange] at hIrr
     exact hIrr.2
   have hPre : IsPreirreducible (Set.univ : Set A) :=
     IsPreirreducible.of_subset_iUnion hPair hLocal isOpen_univ hCover
-  have hIrr : IrreducibleSpace A := ⟨⟨hPre⟩, ⟨x⟩⟩
+  let _ : PreirreducibleSpace A := ⟨hPre⟩
+  have hIrr : IrreducibleSpace A := ⟨⟨x⟩⟩
   exact (isIntegral_iff_irreducibleSpace_and_isReduced A).mpr ⟨hIrr, rayBoundary_isReduced K 0⟩
 
 end Uniruledness.AbelianCover
