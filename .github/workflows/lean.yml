@@ -385,4 +385,6 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.cubeChartBranchIdeal_map
           #print axioms Uniruledness.AbelianCover.cubeChartJacobianIdeal
+          #print axioms Uniruledness.AbelianCover.cubeChartCotangentPullback_matrix
+          #print axioms Uniruledness.AbelianCover.cubeChartCotangentPullback_determinantIdeal
           LEAN
