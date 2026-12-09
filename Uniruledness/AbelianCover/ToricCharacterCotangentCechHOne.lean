@@ -19,8 +19,11 @@ theorem toricCharacterCotangentCechHOne_finrank (a : CoverCharacter) :
     Module.finrank K (ToricCharacterCotangentCechHOne K a) = if a = 0 then 3 else 1 := by
   by_cases ha : a = 0
   · subst a
-    have h : (characterDegree (0 : CoverCharacter) : ℤ) = 0 := by decide
-    simpa only [ToricCharacterCotangentCechHOne, h, if_pos rfl] using toricUntwistedCotangentFrameCechHOne_finrank K
+    let H (n : ℕ) := Module.finrank K (ToricCotangentFrameCechHOne K (n : ℤ) (Int.ofNat_nonneg n))
+    have h : characterDegree (0 : CoverCharacter) = 0 := by decide
+    change H (characterDegree 0) = if (0 : CoverCharacter) = 0 then 3 else 1
+    rw [congrArg H h, if_pos rfl]
+    exact toricUntwistedCotangentFrameCechHOne_finrank K
   · rw [if_neg ha]
     have hk : 0 < (characterDegree a : ℤ) := by
       rcases characterDegree_eq_one_or_two a ha with h | h <;> rw [h] <;> decide
@@ -36,7 +39,7 @@ theorem toricCharacterCotangentCechHOne_total_finrank :
     split <;> decide
   rw [Module.finrank_pi_fintype]
   simp_rw [toricCharacterCotangentCechHOne_finrank]
-  have hCard : Fintype.card CoverCharacter = 27 := by decide
+  have hCard : Fintype.card CoverCharacter = 27 := coverCharacter_card
   calc
     _ = ∑ a : CoverCharacter, ((if a = 0 then (2 : ℕ) else 0) + 1) := by
       apply Finset.sum_congr rfl
