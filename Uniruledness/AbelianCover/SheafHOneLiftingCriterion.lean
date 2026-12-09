@@ -13,7 +13,7 @@ universe u v w w'
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{w}] [HasExt.{w'} (Sheaf J AddCommGrpCat.{w})]
 
-private theorem additiveComposite_eq_zero_apply {A B D : Type*}
+private theorem additiveComposite_eq_zero_apply {A B D : Type w}
     [AddCommGroup A] [AddCommGroup B] [AddCommGroup D] (f : A →+ B) (g : B →+ D)
     (h : AddCommGrpCat.ofHom f ≫ AddCommGrpCat.ofHom g = 0) (x : A) : g (f x) = 0 :=
   congrArg (fun k : AddCommGrpCat.of A ⟶ AddCommGrpCat.of D => k.hom x) h
