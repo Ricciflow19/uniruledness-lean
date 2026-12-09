@@ -33,6 +33,10 @@ theorem cubeChartCoordinateMap_etale_of_basis (r : Fin 3 → A)
   have hm : m = e.toLinearMap := by
     apply d'.ext
     intro i
+    have he : e (d' i) = b i :=
+      Module.Basis.equiv_apply d' b (Equiv.refl (Fin 3)) i
+    change m (d' i) = e (d' i)
+    rw [he]
     change m (d.baseChange A i) = b i
     rw [Module.Basis.baseChange_apply, hb]
     change KaehlerDifferential.mapBaseChange k P A ((1 : A) ⊗ₜ[P] d i) = _
