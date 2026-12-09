@@ -31,8 +31,13 @@ theorem negativeHCech_regular_iff_support (K : Type*) [Field K]
     have h := negativeHWeight_regular_on_cechOverlap K k (weightAsRay w) J hi
     rw [weightAsRay_character] at h
     rw [mem_range_sectionOnTorus_iff K _ hFace] at h
-    simpa [AddMonoidAlgebra.coeff_single, Finsupp.support_single_ne_zero (one_ne_zero : (1 : K) ≠ 0)]
-      using h
+    have hOneSupport : (AddMonoidAlgebra.single w (1 : K) : TorusRing K).coeff.support = {w} := by
+      ext m
+      by_cases hm : m = w
+      · subst m
+        simp [Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_single]
+      · simp [Finsupp.mem_support_iff, AddMonoidAlgebra.coeff_single, hm, Ne.symm hm]
+    simpa [hOneSupport, d] using h
   rw [mem_range_sectionOnTorus_iff K _ hFace]
   exact ⟨fun h w hw => (hWeight w).mp (h w hw), fun h w hw => (hWeight w).mpr (h w hw)⟩
 
@@ -66,10 +71,9 @@ theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
     · intro x y z
       exact congrArg (fun f : TorusRing K => f.coeff w) (hb x y z)
     · intro x y hEx
-      apply Finsupp.not_mem_support_iff.mp
-      intro hMem
+      by_contra hCoeff
       exact ((negativeHCech_regular_iff_support K k {x, y} (i := x) (by simp) (b x y)).mp
-        (hReg x y) w hMem) hEx
+        (hReg x y) w (Finsupp.mem_support_iff.mpr hCoeff)) hEx
   choose a hA using hScalar
   let S : Finset Character :=
     (Finset.univ : Finset (MaximalChart × MaximalChart)).biUnion fun xy => (b xy.1 xy.2).coeff.support
@@ -90,9 +94,8 @@ theorem negativeHLaurentCechOne_exact (K : Type*) [Field K]
     by_cases hw : w ∈ S
     · simpa only [hw, ↓reduceIte] using (hA w).2 x y
     · simp only [hw, ↓reduceIte, sub_self]
-      apply Finsupp.not_mem_support_iff.mp
-      intro h
-      exact hw (Finset.mem_biUnion.mpr ⟨(x, y), Finset.mem_univ _, h⟩)
+      by_contra hCoeff
+      exact hw (Finset.mem_biUnion.mpr ⟨(x, y), Finset.mem_univ _, Finsupp.mem_support_iff.mpr hCoeff⟩)
 
 /-- Every regular Laurent-polynomial degree-two cocycle for `-kH`
 has a primitive regular on the pairwise intersections. -/
@@ -113,10 +116,9 @@ theorem negativeHLaurentCechTwo_exact (K : Type*) [Field K]
     · intro u x y z
       simpa using congrArg (fun f : TorusRing K => f.coeff w) (hb u x y z)
     · intro x y z hEx
-      apply Finsupp.not_mem_support_iff.mp
-      intro hMem
+      by_contra hCoeff
       exact ((negativeHCech_regular_iff_support K k {x, y, z} (i := x) (by simp) (b x y z)).mp
-        (hReg x y z) w hMem) hEx
+        (hReg x y z) w (Finsupp.mem_support_iff.mpr hCoeff)) hEx
   choose a hA using hScalar
   let S : Finset Character :=
     (Finset.univ : Finset (MaximalChart × MaximalChart × MaximalChart)).biUnion
@@ -138,8 +140,7 @@ theorem negativeHLaurentCechTwo_exact (K : Type*) [Field K]
     by_cases hw : w ∈ S
     · simpa only [hw, ↓reduceIte] using (hA w).2 x y z
     · simp only [hw, ↓reduceIte, sub_self, zero_add]
-      apply Finsupp.not_mem_support_iff.mp
-      intro h
-      exact hw (Finset.mem_biUnion.mpr ⟨(x, y, z), Finset.mem_univ _, h⟩)
+      by_contra hCoeff
+      exact hw (Finset.mem_biUnion.mpr ⟨(x, y, z), Finset.mem_univ _, Finsupp.mem_support_iff.mpr hCoeff⟩)
 
 end Uniruledness.AbelianCover
