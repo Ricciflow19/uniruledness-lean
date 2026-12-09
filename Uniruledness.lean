@@ -352,3 +352,4 @@ import Uniruledness.AbelianCover.BranchRelabeledDeckPairing
 import Uniruledness.AbelianCover.LogCotangentCoefficientDivisibility
 import Uniruledness.AbelianCover.BranchPolynomialResidueCriterion
 import Uniruledness.AbelianCover.ExplicitBranchPolynomialLogResidues
+import Uniruledness.AbelianCover.InjectiveModuleSectionRestrictions
