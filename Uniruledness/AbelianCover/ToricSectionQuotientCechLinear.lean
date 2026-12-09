@@ -23,8 +23,12 @@ def toricSectionQuotientCechDZeroLinear : ToricSectionQuotientCechZero R σ →�
   map_smul' t x := by
     funext i j
     simp only [toricSectionQuotientCechDZero, Pi.smul_apply, RingHom.id_apply, map_smul,
-      smul_sub, Algebra.smul_def]
-    ac_rfl
+      smul_sub]
+    let B := ToricSectionQuotientRing R σ {i, j} i (by simp)
+    have hMul (a b : B) : a * (t • b) = t • (a * b) := by
+      rw [Algebra.smul_def t b, Algebra.smul_def t (a * b)]
+      ac_rfl
+    rw [hMul]
 
 set_option maxHeartbeats 1800000 in
 def toricSectionQuotientCechDOneLinear : ToricSectionQuotientCechOne R σ →ₗ[R] ToricSectionQuotientCechTwo R σ where
@@ -36,8 +40,12 @@ def toricSectionQuotientCechDOneLinear : ToricSectionQuotientCechOne R σ →ₗ
   map_smul' t x := by
     funext i j k
     simp only [toricSectionQuotientCechDOne, Pi.smul_apply, RingHom.id_apply, map_smul,
-      smul_sub, smul_add, Algebra.smul_def]
-    ac_rfl
+      smul_sub, smul_add]
+    let B := ToricSectionQuotientRing R σ {i, j, k} i (by simp)
+    have hMul (a b : B) : a * (t • b) = t • (a * b) := by
+      rw [Algebra.smul_def t b, Algebra.smul_def t (a * b)]
+      ac_rfl
+    rw [hMul]
 
 variable {ι : Type*}
 
