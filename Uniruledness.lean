@@ -272,3 +272,5 @@ import Uniruledness.AbelianCover.NormalizationStructureHOne
 import Uniruledness.AbelianCover.CotangentAlgebraMaps
 import Uniruledness.AbelianCover.SchemeCotangentPresheaf
 import Uniruledness.AbelianCover.CotangentCechComplex
+import Uniruledness.AbelianCover.NormalizationSectionDeck
+import Uniruledness.AbelianCover.NormalizationCotangentDeck

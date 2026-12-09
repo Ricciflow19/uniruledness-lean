@@ -535,4 +535,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechDifferentialOne_comp_zero
           #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
           #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_smul
+          #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_ground
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsOverBaseDeck
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck
           LEAN
