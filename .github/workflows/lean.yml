@@ -503,4 +503,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricFaceCotangentBasis_apply
           #print axioms Uniruledness.AbelianCover.toricRayCotangent_faceBasis
           #print axioms Uniruledness.AbelianCover.chartCoordinateMonomial_face_isUnit
+          #print axioms Uniruledness.AbelianCover.diagonalResidueMap_surjective
+          #print axioms Uniruledness.AbelianCover.diagonalResidue_exact
+          #print axioms Uniruledness.AbelianCover.diagonalEquationMap_injective
+          #print axioms Uniruledness.AbelianCover.toricFaceLogCotangent_eq_diagonal
+          #print axioms Uniruledness.AbelianCover.toricFaceCotangentResidue_exact
+          #print axioms Uniruledness.AbelianCover.toricFaceResidue_isZero_of_not_mem
           LEAN

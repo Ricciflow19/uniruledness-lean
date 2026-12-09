@@ -253,3 +253,5 @@ import Uniruledness.AbelianCover.ToricLogarithmicDerivations
 import Uniruledness.AbelianCover.ToricLogarithmicCotangentCharts
 import Uniruledness.AbelianCover.ToricCotangentResidueExactness
 import Uniruledness.AbelianCover.ToricFaceCotangentBasis
+import Uniruledness.AbelianCover.DiagonalResidueSequence
+import Uniruledness.AbelianCover.ToricFaceCotangentResidues
