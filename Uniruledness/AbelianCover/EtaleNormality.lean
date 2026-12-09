@@ -21,12 +21,14 @@ private theorem smooth_integrallyClosed_of_fractionTensor (R S K : Type*)
   have hImage (w : S ⊗[R] integralClosure R K) :
       ∃ a : S, algebraMap S T a = g w := by
     induction w with
-    | zero => exact ⟨0, by simp⟩
     | tmul a x =>
       obtain ⟨r, hr⟩ := (isIntegrallyClosed_iff K).mp (inferInstance : IsIntegrallyClosed R) x.property
       refine ⟨r • a, ?_⟩
       have hEval : g (a ⊗ₜ[R] x) = a ⊗ₜ[R] (x : K) := by
-        simp [g, f, TensorProduct.toIntegralClosure]
+        change Algebra.TensorProduct.map (AlgHom.id S S) (integralClosure R K).val
+          (a ⊗ₜ[R] x) = _
+        rw [Algebra.TensorProduct.map_tmul]
+        rfl
       rw [hEval, ← hr, Algebra.TensorProduct.algebraMap_apply]
       change (r • a) ⊗ₜ[R] (1 : K) = a ⊗ₜ[R] algebraMap R K r
       rw [TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
@@ -48,19 +50,20 @@ theorem etale_domain_isIntegrallyClosed (R S : Type*) [CommRing R] [IsDomain R]
     (hInj : Function.Injective (algebraMap R S)) : IsIntegrallyClosed S := by
   let K := FractionRing R
   let T := S ⊗[R] K
-  let M := Algebra.algebraMapSubmonoid S (nonZeroDivisors R)
   let _ : Algebra K T := Algebra.TensorProduct.rightAlgebra
   let _ : IsScalarTower R K T := Algebra.TensorProduct.right_isScalarTower
-  let _ : IsLocalization M T := (Algebra.isLocalization_iff_isPushout (nonZeroDivisors R) K).mpr
-    (inferInstance : Algebra.IsPushout R S K T)
+  let _ : IsLocalization ((nonZeroDivisors R).map (algebraMap R S)) T :=
+    (Algebra.isLocalization_iff_isPushout (nonZeroDivisors R) K).mpr
+      (inferInstance : Algebra.IsPushout R S K T)
   let _ : IsDomain T := IsLocalization.isDomain_of_le_nonZeroDivisors T
     (map_le_nonZeroDivisors_of_injective _ hInj le_rfl)
   let _ : Module.Finite K (K ⊗[R] S) := Module.Finite.of_quasiFinite
-  let e : (K ⊗[R] S) ≃ₐ[K] T := AlgEquiv.ofCommutes
-    (Algebra.TensorProduct.comm R K S).toRingEquiv fun _ => rfl
+  let e : (K ⊗[R] S) ≃ₐ[K] T :=
+    { (Algebra.TensorProduct.comm R K S).toRingEquiv with commutes' := fun _ => rfl }
   let _ : Module.Finite K T := Module.Finite.of_surjective e.toLinearMap e.surjective
   let _ : Field T := fieldOfFiniteDimensional K T
-  let _ : IsFractionRing S T := IsFractionRing.of_semifield_isLocalization M T
+  let _ : IsFractionRing S T :=
+    IsFractionRing.of_semifield_isLocalization ((nonZeroDivisors R).map (algebraMap R S)) T
   exact smooth_integrallyClosed_of_fractionTensor R S K
 
 end Uniruledness.AbelianCover
