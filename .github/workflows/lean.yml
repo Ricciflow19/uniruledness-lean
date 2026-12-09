@@ -433,4 +433,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineAlgebraEquiv_toField
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_restrict
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_injective
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecSectionsEquiv
           LEAN
