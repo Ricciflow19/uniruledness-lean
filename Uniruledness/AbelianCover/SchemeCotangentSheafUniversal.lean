@@ -17,8 +17,9 @@ variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat
 /-- A sheaf-valued relative derivation, viewed on the underlying module
 presheaf with the same structure-ring action. -/
 abbrev SchemeCotangentSheafDerivation (M : X.Modules) :=
-  ((PresheafOfModules.restrictScalars (𝟙 X.ringCatSheaf.obj)).obj
-    ((SheafOfModules.forget X.ringCatSheaf).obj M)).Derivation' (schemeSectionsGroundNatTrans K f)
+  PresheafOfModulesOfCommRing.Derivation'
+    ((PresheafOfModules.restrictScalars (𝟙 X.ringCatSheaf.obj)).obj
+      ((SheafOfModules.forget X.ringCatSheaf).obj M)) (schemeSectionsGroundNatTrans K f)
 
 set_option maxHeartbeats 3600000 in
 set_option backward.isDefEq.respectTransparency false in
