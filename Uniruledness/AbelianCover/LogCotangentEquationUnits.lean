@@ -24,8 +24,8 @@ theorem equationDLog_mul (s t : A) (hs : s ≠ 0) (ht : t ≠ 0) :
     equationDLog K A L (s * t) = equationDLog K A L s + equationDLog K A L t := by
   let x := algebraMap A L s
   let y := algebraMap A L t
-  have hx : x ≠ 0 := (IsFractionRing.injective A L).ne hs
-  have hy : y ≠ 0 := (IsFractionRing.injective A L).ne ht
+  have hx : x ≠ 0 := by simpa only [map_zero] using (IsFractionRing.injective A L).ne hs
+  have hy : y ≠ 0 := by simpa only [map_zero] using (IsFractionRing.injective A L).ne ht
   simp only [equationDLog, map_mul]
   change (x * y)⁻¹ • D K L (x * y) = x⁻¹ • D K L x + y⁻¹ • D K L y
   have h₁ : (x * y)⁻¹ * x = y⁻¹ := by field_simp [hx, hy, mul_ne_zero hx hy]
