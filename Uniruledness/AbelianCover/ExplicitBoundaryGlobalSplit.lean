@@ -46,6 +46,7 @@ theorem hBranchBoundaryCover_chartSplit {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
   have hb : b.hom ≫ C.f i ≫ a = q := by
     change e₀.hom ≫ (pullbackSymmetry f a).hom ≫ pullback.fst a f ≫ a = _
     rw [pullbackSymmetry_hom_comp_fst_assoc, ← pullback.condition, ← Category.assoc, he₀]
+    rfl
   obtain ⟨e, he⟩ := hBranchNormalization_boundarySplit_ambient K i.val j hj hζ hω
   let I := ULift.{u} CoverCharacter
   let F : I → Scheme.{u} := fun _ => Q
