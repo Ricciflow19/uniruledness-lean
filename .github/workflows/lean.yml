@@ -526,4 +526,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.boundaryResidueWeight_iff
           #print axioms Uniruledness.AbelianCover.cubeChartCoordinate_D
           #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
+          #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv_monomial
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_deck_basis
           LEAN
