@@ -104,3 +104,5 @@ import Uniruledness.AbelianCover.BranchScrollDerivative
 import Uniruledness.AbelianCover.BranchFiberJacobian
 import Uniruledness.AbelianCover.BranchFiberRank
 import Uniruledness.AbelianCover.BranchScrollFiberModel
+import Uniruledness.AbelianCover.ActiveDifferentialMinors
+import Uniruledness.AbelianCover.BranchScrollActiveDifferentials
