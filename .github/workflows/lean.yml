@@ -648,4 +648,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheaf
           #print axioms Uniruledness.AbelianCover.cechResidueKernelHOneEquiv
           #print axioms Uniruledness.AbelianCover.cubicRootMonomialBasis_apply
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_basis
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_repr
+          #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_eigenspace
           LEAN

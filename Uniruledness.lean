@@ -309,3 +309,5 @@ import Uniruledness.AbelianCover.ToricCotangentCechHOne
 import Uniruledness.AbelianCover.SchemeRelativeCotangentSheaf
 import Uniruledness.AbelianCover.CechResidueHOneComparison
 import Uniruledness.AbelianCover.CubicRootMonomialBasis
+import Uniruledness.AbelianCover.CubicRootDeckDifferentials
+import Uniruledness.AbelianCover.CubicRootCoordinateCharacters
