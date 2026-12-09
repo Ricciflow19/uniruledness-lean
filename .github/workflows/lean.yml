@@ -528,4 +528,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
           #print axioms Uniruledness.AbelianCover.normalization_structureModule_HOne
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_structureModule_HOne
+          #print axioms Uniruledness.AbelianCover.mem_range_boundarySectionOnTorus_iff
+          #print axioms Uniruledness.AbelianCover.boundaryLaurentSection_negH_iff
+          #print axioms Uniruledness.AbelianCover.boundaryLaurentSection_negH_support_iff
           LEAN
