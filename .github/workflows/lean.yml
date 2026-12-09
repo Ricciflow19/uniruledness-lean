@@ -406,4 +406,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.existsUnique_splitCoverPointLabel
           #print axioms Uniruledness.AbelianCover.splitCoverChartSheet_comp
           #print axioms Uniruledness.AbelianCover.splitCoverGenericLifts_bijective
+          #print axioms Uniruledness.AbelianCover.section_isOpenImmersion_of_charts
+          #print axioms Uniruledness.AbelianCover.glueSections_of_dominant
+          #print axioms Uniruledness.AbelianCover.splitCover_of_glued_sheets
+          #print axioms Uniruledness.AbelianCover.splitCover_of_commonDominantPoint
+          #print axioms Uniruledness.AbelianCover.splitCover_of_integral_openCover
           LEAN
