@@ -41,11 +41,11 @@ theorem branchNormalization_splitRestriction (U : X.Opens) (hU : IsAffineOpen U)
   let h₂ : pullback F q ⟶ pullback F p :=
     pullback.lift (pullback.fst F q) (pullback.snd F q ≫ j.inv) (by
       rw [Category.assoc, hj', pullback.condition])
-  let d : pullback F p ≅ pullback F q where
+  let d : pullback F p ≅ pullback F q := {
     hom := h₁
     inv := h₂
     hom_inv_id := by apply pullback.hom_ext <;> simp [h₁, h₂, Category.assoc]
-    inv_hom_id := by apply pullback.hom_ext <;> simp [h₁, h₂, Category.assoc]
+    inv_hom_id := by apply pullback.hom_ext <;> simp [h₁, h₂, Category.assoc] }
   let e := branchRestrictionSplitIso f s c hc heq hζ
   refine ⟨d ≪≫ e, fun i => ?_⟩
   change Sigma.ι _ i ≫ (e.inv ≫ h₂) ≫ pullback.fst F p = _
