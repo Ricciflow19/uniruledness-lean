@@ -31,10 +31,8 @@ theorem branchNormalization_splitRestriction_of_units (U : X.Opens) (hU : IsAffi
   let A := Γ(X, U)
   let _ : IsFractionRing A X.functionField := functionField_isFractionRing_of_isAffineOpen X U hU
   let _ : IsDomain (BranchAlgebra s) := branchAlgebra_isDomain s χ
-  let _ : Algebra.Etale A (BranchAlgebra s) := branchAlgebra_etale_of_units s hs hThree
   let _ : IsIntegrallyClosed (BranchAlgebra s) :=
-    etale_domain_isIntegrallyClosed A (BranchAlgebra s)
-      (FaithfulSMul.algebraMap_injective A (BranchAlgebra s))
+    branchAlgebra_normal_of_units (A := A) s hs hThree
   exact branchNormalization_splitRestriction X L U hU s χ f c hc heq hζ
 
 end Uniruledness.AbelianCover
