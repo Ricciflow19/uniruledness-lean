@@ -80,4 +80,21 @@ theorem maximalChartLogCotangent_exists_iff (i : MaximalChart)
     funext j
     rw [maximalChartLogCotangent_apply, show (b.repr η) j = a j by simp [η], ha, mul_comm]
 
+/-- Over a domain the regular cotangent module embeds in its logarithmic
+coordinate module. -/
+theorem maximalChartLogCotangent_injective [IsDomain R] (i : MaximalChart) :
+    Function.Injective (maximalChartLogCotangent R i) := by
+  letI := chartRing_isDomain R (chartFacets i)
+  intro η θ h
+  apply (maximalChartCotangentBasis R i).repr.injective
+  apply Finsupp.ext
+  intro j
+  have hx : chartCoordinateMonomial R i j ≠ 0 := by
+    intro hzero
+    have hX := congrArg (maximalChartRingEquiv R i) hzero
+    rw [maximalChartRingEquiv_coordinateMonomial, map_zero] at hX
+    exact MvPolynomial.X_ne_zero j hX
+  apply mul_right_cancel₀ hx
+  rw [← maximalChartLogCotangent_apply, ← maximalChartLogCotangent_apply, h]
+
 end Uniruledness.AbelianCover

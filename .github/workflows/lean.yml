@@ -494,4 +494,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.maximalChartCotangentBasis_apply
           #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_apply
           #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_exists_iff
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_map
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_injective
           LEAN
