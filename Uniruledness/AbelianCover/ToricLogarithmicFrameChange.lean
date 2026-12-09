@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Determinant
 import Uniruledness.AbelianCover.ToricStandardLogResidues
 
 /-!
@@ -47,16 +48,17 @@ noncomputable def toricStandardToChartLogEquiv (i : MaximalChart) (s : Finset (F
   let b := Pi.basisFun A (Fin 3)
   have hMat : LinearMap.toMatrix b b f = (Int.castRingHom A).mapMatrix (chartRayMatrix i) :=
     toricStandardToChartLog_matrix R i s
-  have hDet : IsUnit f.det := by
-    rw [← LinearMap.det_toMatrix b, hMat, ← RingHom.map_det]
+  have hDet : IsUnit (LinearMap.toMatrix b b f).det := by
+    rw [hMat, ← RingHom.map_det]
     exact (chartRayMatrix_det_isUnit i).map (Int.castRingHom A)
-  exact LinearEquiv.ofBijective f ((Module.End.isUnit_iff f).mp (LinearMap.isUnit_iff_isUnit_det.mpr hDet))
+  exact LinearEquiv.ofIsUnitDet hDet
 
 theorem toricStandardToChartLogEquiv_cotangent {i : MaximalChart} {s : Finset (Fin 6)}
     (h : s ⊆ chartFacets i) (η : Ω[ChartRing R s⁄R]) :
     toricStandardToChartLogEquiv R i s (toricStandardLogCotangent R s η) =
       fun j => toricRayCotangent R s (chartFacet i j) η := by
   funext j
+  change toricStandardRayFunctional R s (chartFacet i j) (toricStandardLogCotangent R s η) = _
   exact DFunLike.congr_fun (toricStandardRayFunctional_cotangent R h (chartFacet i j)) η
 
 end Uniruledness.AbelianCover
