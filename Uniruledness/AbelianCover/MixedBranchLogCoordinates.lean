@@ -41,10 +41,12 @@ theorem mixedBranchCharacterLogCotangent_eq (s : Fin 4 → A) (hs : ∀ b, s b �
   let O := (KaehlerDifferential.map K K A F).range
   have hP : O ≤ P := le_sup_left
   have hQ : O ≤ Q := le_sup_left
+  have hPLog : Submodule.span A (Set.range (fun i => equationDLog K A F (q i))) ≤ P := le_sup_right
+  have hQLog : Submodule.span A (Set.range (fun b : T => equationDLog K A F (s b.val))) ≤ Q := le_sup_right
   have hPGen (i : Fin 3) : equationDLog K A F (q i) ∈ P :=
-    le_sup_right (Submodule.subset_span ⟨i, rfl⟩)
+    hPLog (Submodule.subset_span ⟨i, rfl⟩)
   have hQGen (b : T) : equationDLog K A F (s b.val) ∈ Q :=
-    le_sup_right (Submodule.subset_span ⟨b, rfl⟩)
+    hQLog (Submodule.subset_span ⟨b, rfl⟩)
   have hRatio (i : Fin 3) : equationDLog K A F (t i) =
       equationDLog K A F (↑v⁻¹ : A) + equationDLog K A F (s (π i.castSucc)) := by
     change equationDLog K A F ((↑v⁻¹ : A) * s (π i.castSucc)) = _
@@ -59,6 +61,7 @@ theorem mixedBranchCharacterLogCotangent_eq (s : Fin 4 → A) (hs : ∀ b, s b �
   apply le_antisymm
   · refine sup_le hQ (Submodule.span_le.mpr ?_)
     rintro _ ⟨i, rfl⟩
+    change equationDLog K A F (q i) ∈ Q
     by_cases hi : i ∈ I
     · have hm := Finset.mem_filter.mp hi
       have hz : branchResidue a (π i.castSucc) ≠ 0 := by
@@ -70,6 +73,7 @@ theorem mixedBranchCharacterLogCotangent_eq (s : Fin 4 → A) (hs : ∀ b, s b �
       exact Q.zero_mem
   · refine sup_le hP (Submodule.span_le.mpr ?_)
     rintro _ ⟨b, rfl⟩
+    change equationDLog K A F (s b.val) ∈ P
     have hMem (j : Fin 4) : branchResidue a (π j) ≠ 0 → equationDLog K A F (s (π j)) ∈ P := by
       refine Fin.lastCases ?_ (fun i => ?_) j
       · intro _
@@ -86,7 +90,7 @@ theorem mixedBranchCharacterLogCotangent_eq (s : Fin 4 → A) (hs : ∀ b, s b �
             rw [← he]
             exact hPGen i
           · obtain ⟨w, hw⟩ := hUnit i hi
-            rw [← hw]
+            rw [show t i = (w : A) from hw.symm]
             exact hP (equationDLog_unit_mem_regular K A F w)
         have hout := P.sub_mem ht (hP hInv)
         rw [hRatio, add_sub_cancel_left] at hout
