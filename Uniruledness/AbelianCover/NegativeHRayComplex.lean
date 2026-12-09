@@ -56,7 +56,9 @@ private theorem performRayCollapses_sound (n : ℕ) (C : RayFaceComplex) :
       rcases p with ⟨S, T⟩
       have hFree : IsFreeRayPair C S T := by
         unfold findFreeRayPair at h
-        exact of_decide_eq_true (List.find?_some h)
+        have hTest : decide (IsFreeRayPair C (S, T).1 (S, T).2) = true :=
+          List.find?_some (p := fun p : RayFace × RayFace => decide (IsFreeRayPair C p.1 p.2)) h
+        exact of_decide_eq_true hTest
       exact (Relation.ReflTransGen.single ⟨S, T, hFree, rfl⟩).trans (ih _)
 
 set_option maxRecDepth 14000 in
