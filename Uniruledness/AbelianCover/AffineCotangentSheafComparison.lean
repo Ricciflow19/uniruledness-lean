@@ -1,0 +1,130 @@
+import Uniruledness.AbelianCover.AffineCotangentDerivationEquivalence
+import Uniruledness.AbelianCover.AffineCotangentSheaf
+import Mathlib.CategoryTheory.Yoneda
+
+/-!
+# The relative cotangent sheaf on an affine spectrum is tilde of differentials
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory Opposite KaehlerDifferential PresheafOfModulesOfCommRing
+
+universe u
+
+noncomputable section
+
+variable (K : Type u) [CommRing K] (A : CommRingCat.{u}) [Algebra K A]
+
+attribute [local instance] affineModuleSectionsOverCoordinates affineModuleSectionsOverGround
+
+private abbrev C := schemeRelativeCotangentSheaf K (affineStructureMorph K A)
+
+set_option maxHeartbeats 3800000 in
+set_option backward.isDefEq.respectTransparency false in
+private def affineCotangentGlobalModuleEquiv (M : (Spec A).Modules) :
+    Γ(M, ⊤) ≃ₗ[A] ((moduleSpecΓFunctor (R := A)).obj M) where
+  toFun := fun x => x
+  invFun := fun x => x
+  left_inv := fun _ => rfl
+  right_inv := fun _ => rfl
+  map_add' := fun _ _ => rfl
+  map_smul' := fun a x => by
+    letI := affineGroundSectionsAlgebra K A (⊤ : (Spec A).Opens)
+    change algebraMap A (AffineGroundSections K A ⊤) a • x = (Scheme.ΓSpecIso A).inv a • x
+    rw [affineGroundSections_algebraMap_top K A]
+
+set_option maxHeartbeats 4800000 in
+set_option backward.isDefEq.respectTransparency false in
+private def affineCotangentCoordinateHomEquiv (M : (Spec A).Modules) :
+    (Ω[A⁄K] →ₗ[A] Γ(M, ⊤)) ≃
+      (ModuleCat.of A Ω[A⁄K] ⟶ (moduleSpecΓFunctor (R := A)).obj M) where
+  toFun g := ModuleCat.ofHom ((affineCotangentGlobalModuleEquiv K A M).toLinearMap.comp g)
+  invFun g := (affineCotangentGlobalModuleEquiv K A M).symm.toLinearMap.comp g.hom
+  left_inv g := by
+    ext x
+    exact (affineCotangentGlobalModuleEquiv K A M).symm_apply_apply (g x)
+  right_inv g := by
+    apply ModuleCat.hom_ext
+    ext x
+    exact (affineCotangentGlobalModuleEquiv K A M).apply_symm_apply (g x)
+
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+private def affineCotangentHomEquiv (M : (Spec A).Modules) :
+    (C K A ⟶ M) ≃ (affineCotangentSheaf K A ⟶ M) :=
+  (schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M).trans
+    ((schemeAffineCotangentDerivationEquiv K A M).trans
+      (((KaehlerDifferential.linearMapEquivDerivation K A).symm.toEquiv).trans
+        ((affineCotangentCoordinateHomEquiv K A M).trans
+          ((tilde.adjunction (R := A)).homEquiv (ModuleCat.of A Ω[A⁄K]) M).symm)))
+
+set_option maxHeartbeats 5500000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineCotangentHomEquiv_apply_derivative (M : (Spec A).Modules)
+    (g : C K A ⟶ M) (a : A) :
+    ((tilde.adjunction (R := A)).homEquiv (ModuleCat.of A Ω[A⁄K]) M
+      (affineCotangentHomEquiv K A M g)) (D K A a) =
+    (schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M g).d
+      ((Scheme.ΓSpecIso A).inv a) := by
+  unfold affineCotangentHomEquiv
+  simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
+  let d := schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M g
+  let e := schemeAffineCotangentDerivationCoordinates K A M d
+  change e.liftKaehlerDifferential (D K A a) = d.d ((Scheme.ΓSpecIso A).inv a)
+  rw [Derivation.liftKaehlerDifferential_comp_D, schemeAffineCotangentDerivationCoordinates_apply]
+
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem relativeCotangentSheafHomDerivation_comp
+    {M N : (Spec A).Modules} (g : C K A ⟶ M) (p : M ⟶ N)
+    (U : (Spec A).Opens) (x : Γ(Spec A, U)) :
+    (schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) N (g ≫ p)).d x =
+      p.app U ((schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M g).d x) := by
+  let S := (Spec A).ringCatSheaf
+  let J := PresheafOfModules.sheafificationAdjunction (R := S) (𝟙 S.obj)
+  let F := schemeRelativeCotangentPresheaf K (affineStructureMorph K A)
+  have h := J.homEquiv_naturality_right (X := F) g p
+  change ((schemeRelativeCotangentDerivation K (affineStructureMorph K A)).postcomp
+      (J.homEquiv F N (g ≫ p))).d x = _
+  rw [h] <;> rfl
+
+set_option maxHeartbeats 6500000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem affineCotangentHomEquiv_natural {M N : (Spec A).Modules}
+    (g : C K A ⟶ M) (p : M ⟶ N) :
+    affineCotangentHomEquiv K A N (g ≫ p) = affineCotangentHomEquiv K A M g ≫ p := by
+  let J := tilde.adjunction (R := A)
+  let P := ModuleCat.of A Ω[A⁄K]
+  apply (J.homEquiv P N).injective
+  rw [J.homEquiv_naturality_right]
+  apply ModuleCat.hom_ext
+  apply Derivation.liftKaehlerDifferential_unique
+  apply DFunLike.ext
+  intro a
+  change (J.homEquiv P N (affineCotangentHomEquiv K A N (g ≫ p))) (D K A a) =
+    p.app ⊤ ((J.homEquiv P M (affineCotangentHomEquiv K A M g)) (D K A a))
+  rw [affineCotangentHomEquiv_apply_derivative, affineCotangentHomEquiv_apply_derivative,
+    relativeCotangentSheafHomDerivation_comp]
+
+set_option maxHeartbeats 7000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The sheafified module of relative differentials on an affine
+spectrum is its usual quasi-coherent cotangent module. -/
+def schemeAffineCotangentSheafIso :
+    schemeRelativeCotangentSheaf K (affineStructureMorph K A) ≅ affineCotangentSheaf K A := by
+  let E : coyoneda.obj (op (C K A)) ≅ coyoneda.obj (op (affineCotangentSheaf K A)) :=
+    NatIso.ofComponents (fun M => (affineCotangentHomEquiv K A M).toIso)
+      (fun p => by
+        ext g
+        exact affineCotangentHomEquiv_natural K A g p)
+  exact ((coyoneda.fullyFaithful.preimageIso E).unop).symm
+
+instance schemeAffineCotangentSheaf_isQuasicoherent :
+    (schemeRelativeCotangentSheaf K (affineStructureMorph K A)).IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).prop_of_iso
+    (schemeAffineCotangentSheafIso K A).symm inferInstance
+
+end
+
+end Uniruledness.AbelianCover
