@@ -780,4 +780,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheafMap
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundScalarHom_app
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundLinear
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundGlobalSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.moduleHOneGlobalCokernelEquiv
           LEAN
