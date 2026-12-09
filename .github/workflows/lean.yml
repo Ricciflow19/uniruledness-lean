@@ -585,4 +585,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
           #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap_constant
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionDeck_basis
+          #print axioms Uniruledness.AbelianCover.toricStandardRayFunctional_cotangent
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidue_restrict
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialZero_toTorus
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialOne_toTorus
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.cechResidueOnCycles
+          #print axioms Uniruledness.AbelianCover.cechResidueKernelBoundary
+          #print axioms Uniruledness.AbelianCover.cechResidueConnectingEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_ground
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsOverBaseDeck
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck
+          #print axioms Uniruledness.AbelianCover.toricCechZero_exists_section
+          #print axioms Uniruledness.AbelianCover.negativeHCechZero_cocycle_eq_zero
+          #print axioms Uniruledness.AbelianCover.toricTrivialCechZero_closed_iff
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_squarefree
+          #print axioms Uniruledness.AbelianCover.hBranchChartIdeal_isRadical
+          #print axioms Uniruledness.AbelianCover.hBranchZero_has_principalChart
+          #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
+          #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
           LEAN
