@@ -100,4 +100,25 @@ theorem fullExcludedCech_withoutRayZeroFacet_collapses :
   obtain ⟨i, hi⟩ := fullExcludedCech_withoutRayZeroFacet_checked
   exact ⟨i, hi ▸ collapseCechComplex_sound 8 _⟩
 
+
+/-- The additional masks for the trivial line bundle when the first
+coordinate of the weight vanishes. -/
+def zeroHRayMasksAtXZero : List (Finset (Fin 6)) :=
+  [∅, {3}, {4}, {1, 3}, {1, 4}, {1, 3, 4}, {2}, {2, 3}, {2, 4}]
+
+set_option maxRecDepth 18000 in
+set_option maxHeartbeats 14000000 in
+private theorem zeroHRayMasksAtXZero_checked :
+    ∀ B ∈ zeroHRayMasksAtXZero, B ≠ ∅ →
+      ∃ i : MaximalChart, collapseCechComplex 8 (excludedCechFaces B) = {{i}} := by
+  decide
+
+/-- The nonempty extra masks for the trivial line bundle collapse under
+the same dominated-vertex reductions. -/
+theorem zeroHRayMaskAtXZero_collapse (B : Finset (Fin 6)) (hB : B ∈ zeroHRayMasksAtXZero)
+    (hNonempty : B ≠ ∅) :
+    ∃ i : MaximalChart, Relation.ReflTransGen DominatedCechCollapse (excludedCechFaces B) {{i}} := by
+  obtain ⟨i, hi⟩ := zeroHRayMasksAtXZero_checked B hB hNonempty
+  exact ⟨i, hi ▸ collapseCechComplex_sound 8 _⟩
+
 end Uniruledness.AbelianCover

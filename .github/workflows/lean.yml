@@ -427,4 +427,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCechChartOpen_iSup
           #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_restrict
           #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_cartierTransition
+          #print axioms Uniruledness.AbelianCover.toricModuleCechDifferentialZero_coordinate
+          #print axioms Uniruledness.AbelianCover.toricModuleCechDifferentialOne_coordinate
+          #print axioms Uniruledness.AbelianCover.toricModuleCechExactOne_of_frames
+          #print axioms Uniruledness.AbelianCover.negativeHModuleCech_exact_one
+          #print axioms Uniruledness.AbelianCover.branchCharacterModuleCech_exact_one
           LEAN
