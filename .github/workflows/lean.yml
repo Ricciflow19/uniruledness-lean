@@ -723,4 +723,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_mul
           #print axioms Uniruledness.AbelianCover.affineModuleHOne_of_extensions_quasicoherent
           #print axioms Uniruledness.AbelianCover.affineQuasicoherent_moduleHOne_subsingleton
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_global_sections_surjective_of_acyclicKernel
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_affine_sections_surjective_of_quasicoherentKernel
           LEAN

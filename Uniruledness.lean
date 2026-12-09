@@ -341,3 +341,4 @@ import Uniruledness.AbelianCover.AffineModuleHOne
 import Uniruledness.AbelianCover.QuasicoherentBiprodUnit
 import Uniruledness.AbelianCover.QuasicoherentStructureModuleExtensions
 import Uniruledness.AbelianCover.AffineQuasicoherentModuleHOne
+import Uniruledness.AbelianCover.AffineAcyclicKernelSectionLift
