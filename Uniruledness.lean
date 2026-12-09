@@ -338,3 +338,4 @@ import Uniruledness.AbelianCover.BranchPolynomialResidueRegularity
 import Uniruledness.AbelianCover.MixedChartCotangentDeckCoordinates
 import Uniruledness.AbelianCover.MixedChartResidueDifferentials
 import Uniruledness.AbelianCover.AffineModuleHOne
+import Uniruledness.AbelianCover.SchemeCotangentAffineGround
