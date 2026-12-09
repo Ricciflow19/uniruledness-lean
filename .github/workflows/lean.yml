@@ -491,4 +491,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRayDerivation_restrict
           #print axioms Uniruledness.AbelianCover.toricRayCotangent_D
           #print axioms Uniruledness.AbelianCover.toricRayCotangent_chartCoordinate
+          #print axioms Uniruledness.AbelianCover.maximalChartCotangentBasis_apply
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_apply
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_exists_iff
           LEAN
