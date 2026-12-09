@@ -50,7 +50,7 @@ theorem branchPoint_exists_unitDenominator (f : A →+* F)
     ⟨π i.val.castSucc, (hB i.val).mp i.property⟩
   have hρ : Function.Injective ρ := by
     intro i j h
-    exact Subtype.ext (Fin.castSucc_injective (π.injective (congrArg Subtype.val h)))
+    exact Subtype.ext (Fin.castSucc_injective 3 (π.injective (congrArg Subtype.val h)))
   refine ⟨c, g, π, v, B, hg, ?_, ?_, ?_, ?_⟩
   · simpa [s', π] using hv
   · intro i hi
