@@ -701,4 +701,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.rationalCotangentDeck_fixes_base
           #print axioms Uniruledness.AbelianCover.rationalCotangentBasis_apply
           #print axioms Uniruledness.AbelianCover.rationalCotangentDeck_coordinates
+          #print axioms Uniruledness.AbelianCover.galoisEigenfunction_iff_mul_base
+          #print axioms Uniruledness.AbelianCover.rationalCotangentEigen_iff_mul_base
           LEAN

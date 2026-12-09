@@ -327,3 +327,4 @@ import Uniruledness.AbelianCover.ExplicitBranchCechChartComparison
 import Uniruledness.AbelianCover.EquationLogCotangentGenerators
 import Uniruledness.AbelianCover.BranchMixedChartRootCoordinates
 import Uniruledness.AbelianCover.RationalCotangentDeckBasis
+import Uniruledness.AbelianCover.RationalCotangentCharacterEigenspaces
