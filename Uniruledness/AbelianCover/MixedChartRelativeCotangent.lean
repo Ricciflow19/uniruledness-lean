@@ -89,8 +89,10 @@ theorem mixedChartRelativeCotangent_equiv (a r : Fin 3 → A) (J : Finset (Fin 3
     by_cases hj : j ∈ J <;> simp [w, mixedChartAffineCoordinates, hj]
   change Nonempty (Ω[P⁄A] ≃ₗ[P]
     (∀ j : Fin 3, P ⧸ Ideal.span {if j ∈ J then (3 : P) * (cubicRoot a j) ^ 2 else 1}))
-  rw [← congrArg (fun t : Fin 3 → P => ∀ j : Fin 3, P ⧸ Ideal.span {t j}) hDiag]
-  exact ⟨cubicCotangentInCoordinates_relativeEquiv J r w b₀ b₁ hb₀ hb₁ hPower⟩
+  let E := cubicCotangentInCoordinates_relativeEquiv J r w b₀ b₁ hb₀ hb₁ hPower
+  let q (j : Fin 3) := (Ideal.quotientEquivAlgOfEq P
+    (congrArg (fun c : P => Ideal.span {c}) (congrFun hDiag j))).toLinearEquiv
+  exact ⟨E.trans (LinearEquiv.piCongrRight q)⟩
 
 end
 
