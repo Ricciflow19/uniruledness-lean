@@ -298,3 +298,4 @@ import Uniruledness.AbelianCover.ToricLogarithmicFrameChange
 import Uniruledness.AbelianCover.ToricStandardLogResidueExactness
 import Uniruledness.AbelianCover.LogCotangentEquationUnits
 import Uniruledness.AbelianCover.LogCotangentLocalization
+import Uniruledness.AbelianCover.ExplicitBranchLogCotangentLocalization

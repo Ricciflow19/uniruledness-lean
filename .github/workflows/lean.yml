@@ -612,4 +612,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kaehlerDifferential_map_tower
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_le_restrictScalars
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_localization
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule
+          #print axioms Uniruledness.AbelianCover.hBranchFaceLogModule_localization
           LEAN
