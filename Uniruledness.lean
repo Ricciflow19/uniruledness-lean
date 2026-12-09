@@ -376,3 +376,4 @@ import Uniruledness.AbelianCover.MixedChartCharacterRationalForms
 import Uniruledness.AbelianCover.ExplicitKummerRationalCotangentCharacters
 import Uniruledness.AbelianCover.CubicRootCoordinateCharacters
 import Uniruledness.AbelianCover.CechAcyclicMiddleConnecting
+import Uniruledness.AbelianCover.RationalCotangentEigenFieldScalars
