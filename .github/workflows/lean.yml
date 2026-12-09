@@ -528,4 +528,35 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
           #print axioms Uniruledness.AbelianCover.normalization_structureModule_HOne
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_structureModule_HOne
+          #print axioms Uniruledness.AbelianCover.maximalChartCotangentBasis_apply
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_apply
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_exists_iff
+          #print axioms Uniruledness.AbelianCover.maximalChartLogCotangent_injective
+          #print axioms Uniruledness.AbelianCover.boundaryResidueMap_single
+          #print axioms Uniruledness.AbelianCover.boundaryResidueMap_surjective
+          #print axioms Uniruledness.AbelianCover.boundaryResidueMap_ker
+          #print axioms Uniruledness.AbelianCover.boundaryFaceRingQuotientEquiv_mk
+          #print axioms Uniruledness.AbelianCover.boundaryResidueMap_restrict
+          #print axioms Uniruledness.AbelianCover.rayBoundary_has_residueSpecChart
+          #print axioms Uniruledness.AbelianCover.chartCoordinateMonomial_eq_rayEquation
+          #print axioms Uniruledness.AbelianCover.maximalChartCotangentResidue_surjective
+          #print axioms Uniruledness.AbelianCover.maximalChartCotangentResidue_exact
+          #print axioms Uniruledness.AbelianCover.maximalChartCotangentResidue_shortExact
+          #print axioms Uniruledness.AbelianCover.toricFaceCotangentBasis_apply
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_faceBasis
+          #print axioms Uniruledness.AbelianCover.chartCoordinateMonomial_face_isUnit
+          #print axioms Uniruledness.AbelianCover.positiveBoundaryResidueCoefficients_finrank
+          #print axioms Uniruledness.AbelianCover.toricConstantResidueMap_injective
+          #print axioms Uniruledness.AbelianCover.toricConstantResidueQuotient_finrank
+          #print axioms Uniruledness.AbelianCover.mem_range_boundarySectionOnTorus_iff
+          #print axioms Uniruledness.AbelianCover.boundaryLaurentSection_negH_iff
+          #print axioms Uniruledness.AbelianCover.boundaryLaurentSection_negH_support_iff
+          #print axioms Uniruledness.AbelianCover.boundarySectionOnTorus_injective
+          #print axioms Uniruledness.AbelianCover.boundarySectionOnTorus_restrict
+          #print axioms Uniruledness.AbelianCover.boundarySectionOnTorus_transition
+          #print axioms Uniruledness.AbelianCover.ToricBoundarySection.expansion_eq
+          #print axioms Uniruledness.AbelianCover.toricBoundarySection_exists_of_laurent
+          #print axioms Uniruledness.AbelianCover.kummerRadicalGaloisEquiv_monomial
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_deck_basis
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_deck
           LEAN

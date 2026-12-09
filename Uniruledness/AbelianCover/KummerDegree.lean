@@ -134,6 +134,23 @@ private theorem radicalAction_injective
   · intro u v _ _ hu hv
     simp only [map_mul, hu, hv]
 
+include hζ hf ht in
+private theorem radicalAction_monomial (σ : Gal(L/K)) (a : CoverCharacter) :
+    σ (∏ i : Fin 3, t i ^ (a i).val) =
+      (algebraMap K L ζ) ^ (∑ i : Fin 3, a i * radicalAction hζ hf ht (.ofMul σ) i).val *
+        ∏ i : Fin 3, t i ^ (a i).val := by
+  let s := radicalAction hζ hf ht (.ofMul σ)
+  let u := algebraMap K L ζ
+  have hu : IsPrimitiveRoot u 3 := hζ.map_of_injective (algebraMap K L).injective
+  have hσ (i : Fin 3) : σ (t i) = u ^ (s i).val * t i :=
+    radicalExponent_spec hζ hf ht σ i
+  have hProd : (∏ i : Fin 3, u ^ (a i * s i).val) = u ^ (∑ i : Fin 3, a i * s i).val := by
+    rw [Fin.prod_univ_three, Fin.sum_univ_three, cubePower_add hu, cubePower_add hu]
+  change σ (∏ i : Fin 3, t i ^ (a i).val) =
+    u ^ (∑ i : Fin 3, a i * s i).val * ∏ i : Fin 3, t i ^ (a i).val
+  simp only [map_prod, map_pow, hσ, mul_pow, cubePower_pow hu]
+  rw [Finset.prod_mul_distrib, hProd]
+
 private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
     (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0) :
     Function.Surjective (radicalAction hζ hf ht) := by
@@ -161,19 +178,14 @@ private theorem radicalAction_surjective [FiniteDimensional K L] [IsGalois K L]
     change (∑ i : Fin 3, a i * v i) = 0
     simp [ha]
   let y : L := ∏ i : Fin 3, t i ^ (a i).val
-  let u := algebraMap K L ζ
-  have hu : IsPrimitiveRoot u 3 := hζ.map_of_injective (algebraMap K L).injective
   have hFix (σ : Gal(L/K)) : σ y = y := by
     let s := ψ (Additive.ofMul σ)
     have hs : l s = 0 := hKer (show s ∈ U from ⟨Additive.ofMul σ, rfl⟩)
     have hDot : ∑ i : Fin 3, a i * s i = 0 := (linearForm_coordinates l s).symm.trans hs
-    have hσ (i : Fin 3) : σ (t i) = u ^ (s i).val * t i :=
-      radicalExponent_spec hζ hf ht σ i
-    have hProd : (∏ i : Fin 3, u ^ (a i * s i).val) = u ^ (∑ i : Fin 3, a i * s i).val := by
-      rw [Fin.prod_univ_three, Fin.sum_univ_three, cubePower_add hu, cubePower_add hu]
-    change σ (∏ i : Fin 3, t i ^ (a i).val) = ∏ i : Fin 3, t i ^ (a i).val
-    simp only [map_prod, map_pow, hσ, mul_pow, cubePower_pow hu]
-    rw [Finset.prod_mul_distrib, hProd, hDot, ZMod.val_zero, pow_zero, one_mul]
+    calc
+      σ y = (algebraMap K L ζ) ^ (∑ i : Fin 3, a i * s i).val * y :=
+        radicalAction_monomial hζ hf ht σ a
+      _ = y := by rw [hDot, ZMod.val_zero, pow_zero, one_mul]
   obtain ⟨b, hb⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (F := K) y).mpr hFix
   apply ha
   apply hIndependent a b
@@ -194,6 +206,19 @@ noncomputable def kummerRadicalGaloisEquiv [FiniteDimensional K L] [IsGalois K L
     Additive Gal(L/K) ≃+ CoverCharacter :=
   AddEquiv.ofBijective (radicalAction hζ hf ht)
     ⟨radicalAction_injective hζ hf ht hgen, radicalAction_surjective hζ hf ht hIndependent⟩
+
+include hζ hf ht in
+/-- A monomial of the cubic radicals is an eigenvector. Its eigenvalue
+is the pairing of the character and the three Galois coordinates. -/
+theorem kummerRadicalGaloisEquiv_monomial [FiniteDimensional K L] [IsGalois K L]
+    (hgen : IntermediateField.adjoin K (Set.range t) = ⊤)
+    (hIndependent : ∀ (a : CoverCharacter) (b : K), b ^ 3 = ∏ i, f i ^ (a i).val → a = 0)
+    (σ : Gal(L/K)) (a : CoverCharacter) :
+    σ (∏ i : Fin 3, t i ^ (a i).val) =
+      (algebraMap K L ζ) ^
+        (∑ i : Fin 3, a i * kummerRadicalGaloisEquiv hζ hf ht hgen hIndependent (.ofMul σ) i).val *
+        ∏ i : Fin 3, t i ^ (a i).val :=
+  radicalAction_monomial hζ hf ht σ a
 
 include hζ hf ht in
 /-- Three independent cube classes generate a degree-27 extension by their cubic radicals. -/
