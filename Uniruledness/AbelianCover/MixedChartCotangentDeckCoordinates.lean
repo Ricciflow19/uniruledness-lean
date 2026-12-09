@@ -33,17 +33,27 @@ theorem mixedChartCotangentDeck_coordinates
   have hBasis (j : Fin 3) : F (b j) = mixedDifferentialWeight a J t j • b j := by
     rw [hb j, mixedChartRootScale_differential]
     by_cases h : j ∈ J
-    · simp only [mixedDifferentialWeight, if_pos h, IsScalarTower.algebraMap_smul]
-    · simp [mixedDifferentialWeight, h]
+    · simp only [mixedDifferentialWeight, if_pos h]
+      exact (IsScalarTower.algebraMap_smul (CubicRootAlgebra a) (t j) _).symm
+    · simp only [mixedDifferentialWeight, if_neg h]
+      exact (one_smul (CubicRootAlgebra a) _).symm
   have hExpand : (∑ j : Fin 3, b.repr x j • b j) = x := b.sum_repr x
   calc
     b.repr (F x) i = b.repr (F (∑ j : Fin 3, b.repr x j • b j)) i := by rw [hExpand]
     _ = ∑ j : Fin 3, (σ (b.repr x j) * mixedDifferentialWeight a J t j) * Finsupp.single j 1 i := by
-      simp only [map_sum, Finsupp.finset_sum_apply, cotangentOfAlgHom_smul, hBasis, map_smul,
-        Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul, mul_assoc]
+      rw [map_sum, map_sum]
+      change (Finsupp.lapply i) (∑ j : Fin 3, b.repr (F (b.repr x j • b j))) = _
+      rw [map_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      change b.repr (F (b.repr x j • b j)) i = _
+      rw [show F (b.repr x j • b j) = σ (b.repr x j) • F (b j) from
+        cotangentOfAlgHom_smul σ (b.repr x j) (b j), hBasis, map_smul, map_smul,
+        Module.Basis.repr_self]
+      simp only [Finsupp.smul_apply, smul_eq_mul, mul_assoc]
     _ = _ := by
       rw [Finset.sum_eq_single i]
-      · simp
+      · simp [σ]
       · intro j _ hji
         simp [Finsupp.single_apply, hji, Ne.symm hji]
       · simp
