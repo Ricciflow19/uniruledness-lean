@@ -597,4 +597,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_zero
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_one
           #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDZeroLinear
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDOneLinear
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechFamilyDOne_comp_zero
           LEAN

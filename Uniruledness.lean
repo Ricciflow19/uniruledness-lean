@@ -290,3 +290,4 @@ import Uniruledness.AbelianCover.CotangentCechComplex
 import Uniruledness.AbelianCover.ExplicitNormalizationFaceDeckAction
 import Uniruledness.AbelianCover.ToricSectionCechEquations
 import Uniruledness.AbelianCover.ToricSectionQuotientCech
+import Uniruledness.AbelianCover.ToricSectionQuotientCechLinear
