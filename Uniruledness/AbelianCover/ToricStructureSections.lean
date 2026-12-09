@@ -47,7 +47,9 @@ theorem toricStructureSection_toTorus_constant (K : Type*) [CommRing K]
   by_cases hm : m = 0
   · subst m
     simp [AddMonoidAlgebra.coeff_single]
-  · have hn : s.toTorus.coeff m = 0 := Finsupp.not_mem_support_iff.mp fun hs => hm (hSupport hs)
+  · have hn : s.toTorus.coeff m = 0 := by
+      by_contra hCoeff
+      exact hm (hSupport (Finsupp.mem_support_iff.mpr hCoeff))
     simp [AddMonoidAlgebra.coeff_single, hn, hm, Ne.symm hm]
 
 end Uniruledness.AbelianCover
