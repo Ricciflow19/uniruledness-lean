@@ -625,4 +625,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchLogCechRegularTwo_injective
           #print axioms Uniruledness.AbelianCover.branchLogCechResidueZero_surjective
           #print axioms Uniruledness.AbelianCover.branchLogCechTermResidue_restrict
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_one
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOne_finrank
           LEAN
