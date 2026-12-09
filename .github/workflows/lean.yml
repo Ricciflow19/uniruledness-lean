@@ -583,4 +583,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_surjective
           #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_comm
           #print axioms Uniruledness.AbelianCover.toricLogCech_exact_one
+          #print axioms Uniruledness.AbelianCover.mem_toricBoundaryLaurentSpace_iff
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_iff_exists_section
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_finrank
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechZero_closed_iff
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechCyclesEquiv
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechCycles_finrank
           LEAN
