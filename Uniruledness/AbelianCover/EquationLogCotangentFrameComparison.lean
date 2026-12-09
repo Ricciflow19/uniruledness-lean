@@ -47,6 +47,8 @@ theorem equationLogCotangent_eq_fractionalFrame (b : Module.Basis ι A Ω[A⁄K]
   let q (i : ι) := if i ∈ J then r i else 1
   let F := fractionalLogCotangentFrame K A L b q
   let M := equationLogCotangent K A L q
+  have hRegular : (KaehlerDifferential.map K K A L).range ≤ M := le_sup_left
+  have hLog : Submodule.span A (Set.range (fun i => equationDLog K A L (q i))) ≤ M := le_sup_right
   have hq (i : ι) : q i ≠ 0 := by
     by_cases hi : i ∈ J
     · simpa [q, hi] using hr i hi
@@ -72,9 +74,9 @@ theorem equationLogCotangent_eq_fractionalFrame (b : Module.Basis ι A Ω[A⁄K]
       change F (Pi.basisFun A ι i) ∈ M
       by_cases hi : i ∈ J
       · rw [hActive i hi]
-        exact le_sup_right (Submodule.subset_span ⟨i, rfl⟩)
+        exact hLog (Submodule.subset_span ⟨i, rfl⟩)
       · rw [hInactive i hi]
-        exact le_sup_left ⟨b i, rfl⟩
+        exact hRegular ⟨b i, rfl⟩
     rintro _ ⟨x, rfl⟩
     have hx : x ∈ Submodule.span A (Set.range (Pi.basisFun A ι)) := by
       rw [(Pi.basisFun A ι).span_eq]
