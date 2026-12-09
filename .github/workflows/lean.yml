@@ -467,4 +467,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialZero_coordinates
           #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialOne_coordinates
           #print axioms Uniruledness.AbelianCover.normalizationCech_exact_one
+          #print axioms Uniruledness.AbelianCover.pushforward_moduleCechOneExact_iff
+          #print axioms Uniruledness.AbelianCover.normalization_structureModule_moduleCechOneExact
           LEAN
