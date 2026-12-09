@@ -585,4 +585,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
           #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap_constant
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionDeck_basis
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_restrict
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_transition
+          #print axioms Uniruledness.AbelianCover.toricSectionCechIdeal_eq
+          #print axioms Uniruledness.AbelianCover.toricSectionCechIdeal_map
+          #print axioms Uniruledness.AbelianCover.toricSectionCechQuotientRes_mk
+          #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_exact
           LEAN
