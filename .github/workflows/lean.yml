@@ -421,4 +421,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fieldNormalization_smooth_of_transverseCharts
           #print axioms Uniruledness.AbelianCover.branchRestrictionSplitIso_component_comp
           #print axioms Uniruledness.AbelianCover.branchNormalization_splitRestriction
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_etale_of_units
+          #print axioms Uniruledness.AbelianCover.branchNormalization_splitRestriction_of_units
           LEAN
