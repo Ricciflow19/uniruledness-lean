@@ -32,13 +32,23 @@ private abbrev L := (toricScheme K).functionField
 
 local instance branchLogGroundAlgebra : Algebra K (L K) := (hBranchGroundFieldMap K).toAlgebra
 
-private abbrev branchLogFaceAlgebra (s : FanFace) : Algebra (ChartRing K s.val) (L K) :=
-  (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom.toAlgebra
+private abbrev branchLogFaceAlgebra (s : FanFace) : Algebra (ChartRing K s.val) (L K) := by
+  letI : IsOpenImmersion (toricFaceInclusion K s) := toricFaceInclusion_isOpenImmersion K s
+  letI : Nonempty (faceScheme K s.val) := branchLogFaceNonempty K s
+  exact (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom.toAlgebra
 
 private theorem branchLogFaceScalarTower (s : FanFace) :
     letI := branchLogFaceAlgebra K s
-    IsScalarTower K (ChartRing K s.val) (L K) :=
-  IsScalarTower.of_algebraMap_eq (fun x => (hBranchFaceFunctionFieldMap_constant K s x).symm)
+    IsScalarTower K (ChartRing K s.val) (L K) := by
+  letI := branchLogFaceAlgebra K s
+  exact IsScalarTower.of_algebraMap_eq (fun x => (hBranchFaceFunctionFieldMap_constant K s x).symm)
+
+private theorem branchLogFaceIsFractionRing (s : FanFace) :
+    letI := branchLogFaceAlgebra K s
+    IsFractionRing (ChartRing K s.val) (L K) := by
+  letI : IsOpenImmersion (toricFaceInclusion K s) := toricFaceInclusion_isOpenImmersion K s
+  letI : Nonempty (faceScheme K s.val) := branchLogFaceNonempty K s
+  exact affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
 
 variable [CharZero (toricScheme K).functionField]
 
@@ -52,7 +62,7 @@ def hBranchFaceLogModule (s : FanFace) (i : MaximalChart) (hs : s.val ⊆ chartF
     Submodule (ChartRing K s.val) Ω[L K⁄K] := by
   letI := branchLogFaceAlgebra K s
   letI := branchLogFaceScalarTower K s
-  letI := affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
+  letI := branchLogFaceIsFractionRing K s
   exact equationLogCotangent K (ChartRing K s.val) (L K) (branchFaceEquations K s i hs U)
 
 set_option maxHeartbeats 5800000 in
@@ -72,8 +82,8 @@ theorem hBranchFaceLogModule_localization (s t : FanFace) (h : t.val ⊆ s.val)
   letI := branchLogFaceAlgebra K t
   letI := branchLogFaceScalarTower K s
   letI := branchLogFaceScalarTower K t
-  letI := affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
-  letI := affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K t)
+  letI := branchLogFaceIsFractionRing K s
+  letI := branchLogFaceIsFractionRing K t
   letI : IsScalarTower K A C := IsScalarTower.of_algebraMap_eq (fun x => ((restrictChartRing K h).commutes x).symm)
   letI : IsScalarTower A C (L K) := IsScalarTower.of_algebraMap_eq (fun x => by
     exact (RingHom.congr_fun (affineFaceFunctionFieldMap_restriction K t s h) x).symm)
@@ -97,7 +107,7 @@ theorem hBranchFaceLogModule_chart_eq (s : FanFace) (i j : MaximalChart)
   let A := ChartRing K s.val
   letI := branchLogFaceAlgebra K s
   letI := branchLogFaceScalarTower K s
-  letI := affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
+  letI := branchLogFaceIsFractionRing K s
   let v := divisorTransition K (boundaryDivisor 5) hi hj
   let q := branchFaceEquations K s j hj U
   have hq : branchFaceEquations K s i hi U = fun b => (v : A) * q b := by
