@@ -117,7 +117,9 @@ theorem mixedChart_etale (a r : Fin 3 → A) (B : Finset (Fin 3))
   let b (i : InactiveBranch B) := algebraMap A Q (a i)
   let _ : Algebra.Etale Q (MixedChartExtras a r B) :=
     cubicRootAlgebra_etale b (fun i => (hUnit i.val i.property).map (algebraMap A Q))
-      (by simpa using h3.map (algebraMap A Q))
+      (by
+        rw [← map_natCast (algebraMap A Q) 3]
+        exact h3.map (algebraMap A Q))
   exact Algebra.Etale.of_equiv (mixedChartEquiv a r B hr).symm
 
 end
