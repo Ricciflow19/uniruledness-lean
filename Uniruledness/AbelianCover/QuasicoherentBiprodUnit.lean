@@ -33,7 +33,12 @@ def presentationBiprodUnit {M : SheafOfModules.{u} R} (P : M.Presentation) :
   let a := r ≫ coprod.inl ≫ e.inv
   let b := e.hom ≫ p ≫ (biprod.isoCoprod M U).inv
   have hr : r ≫ P.generators.π = 0 := by simp [r]
-  have hab : a ≫ b = 0 := by simp [a, b, p, Category.assoc, ← Category.assoc r, hr]
+  have hP : (coprod.inl : G ⟶ G ⨿ U) ≫ p = P.generators.π ≫ coprod.inl := by simp [p]
+  have hab : a ≫ b = 0 := by
+    calc
+      _ = r ≫ ((coprod.inl : G ⟶ G ⨿ U) ≫ p) ≫ (biprod.isoCoprod M U).inv := by
+        simp only [a, b, Category.assoc, Iso.inv_hom_id_assoc]
+      _ = _ := by rw [hP]; simp only [← Category.assoc, hr, zero_comp]
   refine SheafOfModules.presentationOfIsCokernelFree a b hab ?_
   refine CokernelCofork.IsColimit.ofπ' b hab (fun t ht => ?_)
   let t' := e.inv ≫ t
@@ -67,6 +72,7 @@ theorem quasicoherent_biprod_unit (M : SheafOfModules.{u} R) [M.IsQuasicoherent]
   intro i
   let V := P.X i
   let F := SheafOfModules.overFunctor R V
+  letI : F.IsLeftAdjoint := (SheafOfModules.overPushforwardOverAdj (R := R) V).isLeftAdjoint
   let E : (M ⊞ U).over V ≅ (M.over V) ⊞ SheafOfModules.unit (R.over V) :=
     F.mapIso (biprod.isoCoprod M U) ≪≫ (PreservesColimitPair.iso F M U).symm ≪≫
       (biprod.isoCoprod (F.obj M) (F.obj U)).symm
