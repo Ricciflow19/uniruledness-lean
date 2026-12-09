@@ -52,15 +52,15 @@ theorem exists_basis_completion {K V ι : Type*} [Field K] [AddCommGroup V] [Mod
   refine ⟨q.reindex e.symm, ?_, ?_⟩
   · intro j
     rw [Module.Basis.reindex_apply, Equiv.symm_symm, hAct]
-    change (Module.Basis.mk hT.linearIndependent_restrict hspan) (f j) = v j
-    rw [Module.Basis.mk_apply]
+    exact Module.Basis.mk_apply hT.linearIndependent_restrict hspan (f j)
   · intro i hi
     rcases hCase : (e i).val with j | j
     · exfalso
       exact hInactive i hi ⟨j, Subtype.ext hCase.symm⟩
     · refine ⟨j, ?_⟩
       rw [Module.Basis.reindex_apply, Equiv.symm_symm]
-      change (Module.Basis.mk hT.linearIndependent_restrict hspan) (e i) = b j
-      rw [Module.Basis.mk_apply, hCase]
+      calc
+        q (e i) = w (e i).val := Module.Basis.mk_apply hT.linearIndependent_restrict hspan (e i)
+        _ = b j := by simp [w, hCase]
 
 end Uniruledness.AbelianCover
