@@ -387,4 +387,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubeChartEquation_smooth
           #print axioms Uniruledness.AbelianCover.cubeChartCoordinateMap_etale_of_basis
           #print axioms Uniruledness.AbelianCover.chartJacobianOpen_etale
+          #print axioms Uniruledness.AbelianCover.exists_basis_completion
+          #print axioms Uniruledness.AbelianCover.exists_transverseCoordinateList
+          #print axioms Uniruledness.AbelianCover.exists_transverseCoordinateOpen
           LEAN

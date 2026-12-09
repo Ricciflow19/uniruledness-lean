@@ -104,3 +104,5 @@ import Uniruledness.AbelianCover.CubeChartEquations
 import Uniruledness.AbelianCover.CubeChartEquationSmooth
 import Uniruledness.AbelianCover.EtaleCoordinates
 import Uniruledness.AbelianCover.ChartJacobianCoordinates
+import Uniruledness.AbelianCover.PartialBasisCompletion
+import Uniruledness.AbelianCover.TransverseCoordinates
