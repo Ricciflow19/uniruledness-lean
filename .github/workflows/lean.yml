@@ -504,4 +504,26 @@ jobs:
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_preservesFiniteLimits
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_shortExact
           #print axioms Uniruledness.AbelianCover.structureModule_epi_locally_splits
+          #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_toField
+          #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_changeFrame
+          #print axioms Uniruledness.AbelianCover.normalizationCechSectionEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCechSectionEquiv_changeFrame
+          #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialZero_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCechDifferentialOne_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCech_exact_one
+          #print axioms Uniruledness.AbelianCover.pushforward_moduleCechOneExact_iff
+          #print axioms Uniruledness.AbelianCover.normalization_structureModule_moduleCechOneExact
+          #print axioms Uniruledness.AbelianCover.moduleHOne_subsingleton_of_affineCover
+          #print axioms Uniruledness.AbelianCover.structureModule_isQuasicoherent
+          #print axioms Uniruledness.AbelianCover.structureModule_extension_isQuasicoherent
+          #print axioms Uniruledness.AbelianCover.toricRayDerivation_single
+          #print axioms Uniruledness.AbelianCover.toricRayDerivation_restrict
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_D
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_chartCoordinate
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_map
+          #print axioms Uniruledness.AbelianCover.boundaryRayStar_eq
+          #print axioms Uniruledness.AbelianCover.boundaryResidueWeight_iff
+          #print axioms Uniruledness.AbelianCover.cubeChartCoordinate_D
+          #print axioms Uniruledness.AbelianCover.cubeChartResidueDifferential_mul
           LEAN

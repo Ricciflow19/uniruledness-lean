@@ -34,7 +34,7 @@ private theorem commonRays_subset {J T : Finset MaximalChart} (h : J ⊆ T) :
     cechCommonRays T ⊆ cechCommonRays J :=
   fun a ha => mem_cechCommonRays.mpr (fun i hi => mem_cechCommonRays.mp ha i (h hi))
 
-private theorem cechFaceOpen_eq (J : Finset MaximalChart) (hJ : J.Nonempty) :
+theorem cechFaceOpen_eq (J : Finset MaximalChart) (hJ : J.Nonempty) :
     toricFaceOpen R (cechCommonFace J hJ) = J.inf (toricCechChartOpen R) :=
   (toricFaceInclusion R _).image_top_eq_opensRange.trans (cechCommonFace_opensRange R J hJ)
 
