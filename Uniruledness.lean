@@ -131,3 +131,4 @@ import Uniruledness.AbelianCover.NegativeHWeightOnFace
 import Uniruledness.AbelianCover.NegativeHCechLocalWeights
 import Uniruledness.AbelianCover.NegativeHLaurentCech
 import Uniruledness.AbelianCover.ToricCechComplexInFrames
+import Uniruledness.AbelianCover.ToricCechExactnessInFrames
