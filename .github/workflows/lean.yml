@@ -419,4 +419,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricCocycle_hasNonzeroSection_iff_effectiveWeilClass
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isScalarTower
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalization
+          #print axioms Uniruledness.AbelianCover.branchAlgebraMap_isLocalizationAway
           LEAN
