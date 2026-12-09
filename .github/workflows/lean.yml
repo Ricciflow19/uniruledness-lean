@@ -610,4 +610,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_apply
           #print axioms Uniruledness.AbelianCover.fractionalLogCotangentFrame_injective
           #print axioms Uniruledness.AbelianCover.fractionalLogCotangentFrame_regular
+          #print axioms Uniruledness.AbelianCover.regularToFractionalLogForms_coe
+          #print axioms Uniruledness.AbelianCover.regularToFractionalLogForms_injective
+          #print axioms Uniruledness.AbelianCover.fractionalLogResidue_surjective
+          #print axioms Uniruledness.AbelianCover.fractionalLogResidue_exact
           LEAN
