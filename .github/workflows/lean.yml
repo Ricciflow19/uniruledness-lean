@@ -619,4 +619,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogCoefficientCriterion
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_surjective
           #print axioms Uniruledness.AbelianCover.hBranchFaceLogResidue_exact
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_exact_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_exact_one
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_exact_two
+          #print axioms Uniruledness.AbelianCover.branchLogCechRegularTwo_injective
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidueZero_surjective
           LEAN
