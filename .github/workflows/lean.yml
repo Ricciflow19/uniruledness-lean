@@ -419,4 +419,15 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricCocycle_hasNonzeroSection_iff_effectiveWeilClass
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
+          #print axioms Uniruledness.AbelianCover.zeroHRayMaskAtXZero_collapse
+          #print axioms Uniruledness.AbelianCover.toricTrivialRelativeCechOne_exact
+          #print axioms Uniruledness.AbelianCover.toricTrivialLaurentCechOne_exact
+          #print axioms Uniruledness.AbelianCover.toricCechDifferentialZero_toTorus
+          #print axioms Uniruledness.AbelianCover.toricCechDifferentialOne_toTorus
+          #print axioms Uniruledness.AbelianCover.toricCechDifferentialTwo_toTorus
+          #print axioms Uniruledness.AbelianCover.toricCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricCechDifferentialTwo_comp_one
+          #print axioms Uniruledness.AbelianCover.toricCech_exact_one_of_Laurent
+          #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_one
+          #print axioms Uniruledness.AbelianCover.negativeHCechFrames_exact_two
           LEAN
