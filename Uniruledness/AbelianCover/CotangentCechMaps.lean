@@ -16,10 +16,14 @@ noncomputable section
 variable {K : Type u} [CommRing K] {X : Scheme.{u}}
 variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : MaximalChart → X.Opens)
 
+private abbrev cechComponentMap (J : Finset MaximalChart) :
+    ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J :=
+  (α.app (op (J.inf U))).hom
+
 private theorem modulePresheafCechMap_restrict {J T : Finset MaximalChart} (h : J ⊆ T)
     (x : ModulePresheafCechSection P U J) :
-    modulePresheafCechRes Q U h (α.app (op (J.inf U)) x) =
-      α.app (op (T.inf U)) (modulePresheafCechRes P U h x) := by
+    modulePresheafCechRes Q U h (cechComponentMap α U J x) =
+      cechComponentMap α U T (modulePresheafCechRes P U h x) := by
   let i : op (J.inf U) ⟶ op (T.inf U) :=
     (homOfLE (Finset.le_inf fun _ hi => Finset.inf_le (h hi))).op
   exact congrArg (fun m => m x) (α.naturality i).symm
@@ -30,19 +34,19 @@ set_option backward.isDefEq.respectTransparency false in
 degree two. -/
 def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U where
   τ₁ := ModuleCat.ofHom (show ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechZero Q U from
-    { toFun := fun c i => α.app (op (({i} : Finset MaximalChart).inf U)) (c i)
-      map_add' := fun c b => funext fun i => map_add (α.app _) (c i) (b i)
-      map_smul' := fun r c => funext fun i => (α.app _).hom.map_smul r (c i) })
+    { toFun := fun c i => cechComponentMap α U {i} (c i)
+      map_add' := fun c b => funext fun i => (cechComponentMap α U {i}).map_add (c i) (b i)
+      map_smul' := fun r c => funext fun i => (cechComponentMap α U {i}).map_smul r (c i) })
   τ₂ := ModuleCat.ofHom (show ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechOne Q U from
-    { toFun := fun c i j => α.app (op (({i, j} : Finset MaximalChart).inf U)) (c i j)
-      map_add' := fun c b => funext fun i => funext fun j => map_add (α.app _) (c i j) (b i j)
-      map_smul' := fun r c => funext fun i => funext fun j => (α.app _).hom.map_smul r (c i j) })
+    { toFun := fun c i j => cechComponentMap α U {i, j} (c i j)
+      map_add' := fun c b => funext fun i => funext fun j => (cechComponentMap α U {i, j}).map_add (c i j) (b i j)
+      map_smul' := fun r c => funext fun i => funext fun j => (cechComponentMap α U {i, j}).map_smul r (c i j) })
   τ₃ := ModuleCat.ofHom (show ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechTwo Q U from
-    { toFun := fun c i j k => α.app (op (({i, j, k} : Finset MaximalChart).inf U)) (c i j k)
+    { toFun := fun c i j k => cechComponentMap α U {i, j, k} (c i j k)
       map_add' := fun c b => funext fun i => funext fun j => funext fun k =>
-        map_add (α.app _) (c i j k) (b i j k)
+        (cechComponentMap α U {i, j, k}).map_add (c i j k) (b i j k)
       map_smul' := fun r c => funext fun i => funext fun j => funext fun k =>
-        (α.app _).hom.map_smul r (c i j k) })
+        (cechComponentMap α U {i, j, k}).map_smul r (c i j k) })
   comm₁₂ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -51,9 +55,9 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     let T : Finset MaximalChart := {i, j}
     let hi : ({i} : Finset MaximalChart) ⊆ T := by simp [T]
     let hj : ({j} : Finset MaximalChart) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hj (α.app _ (c j)) -
-      modulePresheafCechRes Q U hi (α.app _ (c i)) =
-        (α.app (op (T.inf U))).hom (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
+    change modulePresheafCechRes Q U hj (cechComponentMap α U {j} (c j)) -
+      modulePresheafCechRes Q U hi (cechComponentMap α U {i} (c i)) =
+        cechComponentMap α U T (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
     rw [map_sub, modulePresheafCechMap_restrict α U hj, modulePresheafCechMap_restrict α U hi]
   comm₂₃ := by
     apply ModuleCat.hom_ext
@@ -64,9 +68,10 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     let hjk : ({j, k} : Finset MaximalChart) ⊆ T := by simp [T]
     let hik : ({i, k} : Finset MaximalChart) ⊆ T := by simp [T]
     let hij : ({i, j} : Finset MaximalChart) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hjk (α.app _ (c j k)) -
-      modulePresheafCechRes Q U hik (α.app _ (c i k)) + modulePresheafCechRes Q U hij (α.app _ (c i j)) =
-        (α.app (op (T.inf U))).hom (modulePresheafCechRes P U hjk (c j k) -
+    change modulePresheafCechRes Q U hjk (cechComponentMap α U {j, k} (c j k)) -
+      modulePresheafCechRes Q U hik (cechComponentMap α U {i, k} (c i k)) +
+      modulePresheafCechRes Q U hij (cechComponentMap α U {i, j} (c i j)) =
+        cechComponentMap α U T (modulePresheafCechRes P U hjk (c j k) -
           modulePresheafCechRes P U hik (c i k) + modulePresheafCechRes P U hij (c i j))
     rw [map_add, map_sub, modulePresheafCechMap_restrict α U hjk, modulePresheafCechMap_restrict α U hik,
       modulePresheafCechMap_restrict α U hij]
