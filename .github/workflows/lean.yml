@@ -655,4 +655,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCharacterDifferential_eq_basisTerm
           #print axioms Uniruledness.AbelianCover.mixedChartCotangentCharacter_exists_expansion
           #print axioms Uniruledness.AbelianCover.mixedChartRegularCharacterImage_iff
+          #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_basis
+          #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogCotangent_eq
+          #print axioms Uniruledness.AbelianCover.mixedChartCharacterLogSpan_eq
+          #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogImage_iff
           LEAN
