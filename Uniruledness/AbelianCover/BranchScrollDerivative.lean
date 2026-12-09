@@ -27,7 +27,7 @@ theorem branchScrollForward_ordinaryTriple (t : K) (i j l : Fin 4)
     branchScrollMinorRate (branchScrollForward t) (branchScrollForwardVelocity t) i j l ≠ 0 := by
   obtain ⟨m₁, m₂, m₃, m₄⟩ := branchScrollForward_minors t
   obtain ⟨s₁, s₂, s₃, s₄⟩ := branchScrollForward_simpleZeros t
-  fin_cases i <;> fin_cases j <;> fin_cases l <;> norm_num at hij hjl
+  fin_cases i <;> fin_cases j <;> fin_cases l <;> norm_num at hij <;> norm_num at hjl
   · exact fun hn => s₁ (m₁.symm.trans h) (by
       simp [branchScrollMinorRate, branchScrollForward, branchScrollForwardVelocity] at hn
       linear_combination hn)
@@ -59,7 +59,7 @@ theorem branchScrollReverse_ordinaryTriple (t : K) (i j l : Fin 4)
     (hij : i < j) (hjl : j < l) (h : branchScrollMinor (branchScrollReverse t) i j l = 0) :
     branchScrollMinorRate (branchScrollReverse t) (branchScrollReverseVelocity t) i j l ≠ 0 := by
   obtain ⟨m₁, m₂, m₃, m₄⟩ := branchScrollReverse_minors t
-  fin_cases i <;> fin_cases j <;> fin_cases l <;> norm_num at hij hjl
+  fin_cases i <;> fin_cases j <;> fin_cases l <;> norm_num at hij <;> norm_num at hjl
   · exact fun hn => branchScrollReverseCubic_simple t 1 1 (by norm_num)
       (by simpa using m₁.symm.trans h) (by
       simp [branchScrollMinorRate, branchScrollReverse, branchScrollReverseVelocity] at hn
