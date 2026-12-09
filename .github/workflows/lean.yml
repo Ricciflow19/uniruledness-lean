@@ -419,4 +419,7 @@ jobs:
           #print axioms Uniruledness.AppendixA.toricCocycle_hasNonzeroSection_iff_effectiveWeilClass
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
+          #print axioms Uniruledness.AbelianCover.specSectionCoordinateAddEquiv_apply
+          #print axioms Uniruledness.AbelianCover.restrictSection_factorization_onImage
+          #print axioms Uniruledness.AbelianCover.specSectionCoordinate_restrict_onImage
           LEAN
