@@ -111,3 +111,6 @@ import Uniruledness.AbelianCover.ExplicitBranchBoundary
 import Uniruledness.AbelianCover.ExplicitBranchChartValues
 import Uniruledness.AbelianCover.ExplicitBranchChartDifferentials
 import Uniruledness.AbelianCover.ExplicitBranchCoordinateChanges
+import Uniruledness.AbelianCover.ExplicitBranchScrollCharts
+import Uniruledness.AbelianCover.BranchScrollPairs
+import Uniruledness.AbelianCover.ExplicitBranchTransversality
