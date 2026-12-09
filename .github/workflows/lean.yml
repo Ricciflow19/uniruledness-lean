@@ -585,4 +585,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentCechComplex
           #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap_constant
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionDeck_basis
+          #print axioms Uniruledness.AbelianCover.cubicCotangentInCoordinates_relativeEquiv
+          #print axioms Uniruledness.AbelianCover.mixedChartRelativeCotangent_equiv
           LEAN
