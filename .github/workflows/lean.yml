@@ -396,4 +396,27 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv
           #print axioms Uniruledness.AbelianCover.branchNormalizationChartIso
           #print axioms Uniruledness.AbelianCover.branchNormalizationCubicChartIso
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineChartIso_comp
+          #print axioms Uniruledness.AbelianCover.branchNormalizationChartIso_comp
+          #print axioms Uniruledness.AbelianCover.branchCarry_relabel
+          #print axioms Uniruledness.AbelianCover.characterDegree_relabel
+          #print axioms Uniruledness.AbelianCover.branchAlgebraRelabelEquiv
+          #print axioms Uniruledness.AbelianCover.branchCubicQuotientAtEquiv
+          #print axioms Uniruledness.AbelianCover.cubeChartEquationIsoPushout
+          #print axioms Uniruledness.AbelianCover.cubeChartEquation_smooth
+          #print axioms Uniruledness.AbelianCover.branchCubicCoordinateEquiv
+          #print axioms Uniruledness.AbelianCover.branchTripleChart_smooth
+          #print axioms Uniruledness.AbelianCover.unitCubic_isStandardEtale
+          #print axioms Uniruledness.AbelianCover.unitCubic_etale
+          #print axioms Uniruledness.AbelianCover.cubicRootAlgebra_etale
+          #print axioms Uniruledness.AbelianCover.mixedChartEquiv
+          #print axioms Uniruledness.AbelianCover.mixedChart_etale
+          #print axioms Uniruledness.AbelianCover.mixedChartToAffineSpace_etale
+          #print axioms Uniruledness.AbelianCover.mixedChart_smooth
+          #print axioms Uniruledness.AbelianCover.etale_domain_isIntegrallyClosed
+          #print axioms Uniruledness.AbelianCover.etale_spectrum_isIntegrallyClosed
+          #print axioms Uniruledness.AbelianCover.branchMixedModel_normal
+          #print axioms Uniruledness.AbelianCover.branchNormalization_hasMixedChart
+          #print axioms Uniruledness.AbelianCover.branchNormalization_mixedChart_smooth
+          #print axioms Uniruledness.AbelianCover.fieldNormalization_smooth_of_transverseCharts
           LEAN
