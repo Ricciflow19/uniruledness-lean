@@ -33,6 +33,6 @@ theorem hBranchSection_map_differential (f : MvPolynomial (Fin 3) K →+* S)
     simp [Finsupp.tsub_apply, Finsupp.single_apply, eq_comm]
   rw [mvPolynomialBasis_repr_apply, hBranchSection_polynomial, hBranchChartGradient, map_sum, map_sum]
   simp only [hExp, MvPolynomial.pderiv_monomial, hSub, hBranchMonomial_map,
-    Finsupp.equivFunOnFinite_symm_apply_toFun, map_mul, map_intCast, map_natCast]
+    Finsupp.equivFunOnFinite_symm_apply_apply, map_mul, map_intCast, map_natCast]
 
 end Uniruledness.AbelianCover
