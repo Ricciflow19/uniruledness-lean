@@ -1,3 +1,4 @@
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Uniruledness.AbelianCover.CubicRootDeckDifferentials
 import Uniruledness.AbelianCover.CubicRootMonomialBasis
 
