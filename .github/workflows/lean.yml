@@ -401,4 +401,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchFunctionFieldValue_ne_zero
           #print axioms Uniruledness.AbelianCover.hBranchRatio_eq_localQuotient
           #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchUnramifiedProduct_boundary
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundarySplit
           LEAN
