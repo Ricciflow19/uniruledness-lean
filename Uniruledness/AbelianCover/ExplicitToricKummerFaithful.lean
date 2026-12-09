@@ -25,11 +25,13 @@ theorem hBranchCoverDeckHom_injective {ζ : (toricScheme K).functionField}
     Function.Injective (fun a : CoverCharacter => (hBranchCoverDeckIso K hζ a).hom) := by
   let X := toricScheme K
   let L := KummerField (hBranchRatio K)
-  let j := maximalChartInclusion K 0
+  let R := ChartRing K (chartFacets 0)
+  let _ : IsDomain R := chartRing_isDomain K (chartFacets 0)
+  let j : Spec (CommRingCat.of R) ⟶ X := maximalChartInclusion K 0
   let _ : IsOpenImmersion j := maximalChartInclusion_isOpenImmersion K 0
   let U := j.opensRange
   let _ : Nonempty U := by
-    obtain ⟨x⟩ : Nonempty (faceScheme K (chartFacets 0)) := inferInstance
+    obtain ⟨x⟩ : Nonempty (Spec (CommRingCat.of R)) := inferInstance
     exact ⟨⟨j x, ⟨x, rfl⟩⟩⟩
   intro a b h
   apply (hBranchKummerGaloisEquiv K hζ).symm.injective
