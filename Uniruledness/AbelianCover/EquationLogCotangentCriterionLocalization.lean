@@ -46,7 +46,8 @@ theorem equationLogCoefficientCriterion_localization (M : Submonoid A) [IsLocali
   have hN (j : ι) : algebraMap A B (n j) = q * c j := by
     have hAj : algebraMap A B (a j) = algebraMap A B (d : A) * c j := by
       simpa only [Algebra.smul_def] using ha j
-    rw [n, map_mul, hAj, ← mul_assoc, mul_comm (algebraMap A B (e : A))]
+    change algebraMap A B ((e : A) * a j) = q * c j
+    rw [map_mul, hAj, ← mul_assoc, mul_comm (algebraMap A B (e : A))]
   have hRel :
       KaehlerDifferential.map K K A L ((d : A) • y) +
         ∑ j, n j • equationDLog K A L (s j) = 0 := by
@@ -92,7 +93,9 @@ theorem equationLogCoefficientCriterion_units (s : ι → B) (hs : ∀ i, s i �
       _ = 0 := h
   obtain ⟨q, hq⟩ := hB (x + ∑ j, c j • y j) c hRel i
   refine ⟨(↑(v i)⁻¹ : B) * q, ?_⟩
-  rw [hq, mul_comm (v i : B), mul_assoc, ← mul_assoc (v i : B), Units.mul_inv, one_mul]
+  rw [hq]
+  change s i * q = ((v i : B) * s i) * ((↑(v i)⁻¹ : B) * q)
+  rw [mul_comm (v i : B) (s i), mul_assoc, ← mul_assoc (v i : B), Units.mul_inv, one_mul]
 
 end
 
