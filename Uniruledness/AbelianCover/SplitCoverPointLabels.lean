@@ -19,12 +19,10 @@ theorem existsUnique_splitCoverPointLabel {W X : Scheme.{u}} [Unique W]
     ∃! i : I, t =
       (t ≫ Sigma.desc (fun _ : I => 𝟙 X)) ≫ Sigma.ι (fun _ : I => X) i := by
   let F : I → Scheme.{u} := fun _ => X
-  let C := Scheme.sigmaOpenCover F
   let w : W := default
   obtain ⟨i, x, hx⟩ : ∃ (i : I) (x : X), Sigma.ι F i x = t w := by
-    let i := C.idx (t w)
-    obtain ⟨x, hx⟩ := C.covers (t w)
-    exact ⟨i, x, hx⟩
+    obtain ⟨⟨i, x⟩, hx⟩ := (sigmaMk F).surjective (t w)
+    exact ⟨i, x, (sigmaMk_mk F i x).symm.trans hx⟩
   have hRange : Set.range t ⊆ Set.range (Sigma.ι F i) := by
     rintro _ ⟨y, rfl⟩
     have hy : y = w := Subsingleton.elim _ _
@@ -42,7 +40,7 @@ theorem existsUnique_splitCoverPointLabel {W X : Scheme.{u}} [Unique W]
     simpa only [Scheme.Hom.comp_apply] using
       congrArg (fun f : W ⟶ ∐ F => f w) (hj.symm.trans hLabel)
   have hSigma : (⟨j, z⟩ : Σ i, F i) = ⟨i, z⟩ :=
-    (Scheme.sigmaMk F).injective (by simpa only [Scheme.sigmaMk_mk] using hz)
+    (sigmaMk F).injective (by simpa only [sigmaMk_mk] using hz)
   exact congrArg Sigma.fst hSigma
 
 end Uniruledness.AbelianCover
