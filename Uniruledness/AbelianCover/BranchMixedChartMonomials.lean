@@ -43,7 +43,7 @@ theorem branchMixedModelEquiv_basis (s : Fin 4 → A) (π : Equiv.Perm (Fin 4))
     have hx : x ∈ Algebra.adjoin A (Set.range (branchRadical t v)) := by
       rw [branchRadicals_adjoin_eq_top t v hv]
       trivial
-    refine Algebra.adjoin_induction (motive := fun x _ => F x = G x) ?_ ?_ ?_ ?_ hx
+    refine Algebra.adjoin_induction (p := fun x _ => F x = G x) ?_ ?_ ?_ ?_ hx
     · rintro _ ⟨i, rfl⟩
       have hInv := branchMixedModelEquiv_symm_root s π v hv i
       change e (ρ.symm (branchRadical t v i)) = G (branchRadical t v i)
