@@ -15,8 +15,17 @@ private abbrev puncturedFullComplex := fullExcludedComplex.erase rayZeroTriangle
 
 private theorem rayZeroTriangle_card : rayZeroTriangle.card = 3 := by decide
 
-private theorem rayZeroTriangle_maximal :
-    ∀ T ∈ fullExcludedComplex, rayZeroTriangle ⊆ T → T = rayZeroTriangle := by decide
+private theorem rayZeroTriangle_unique_star :
+    ∀ a : Fin 6, rayZeroTriangle ⊆ chartsContainingRay a → a = 0 := by decide
+
+private theorem rayZeroTriangle_maximal (T : Finset MaximalChart)
+    (hT : T ∈ fullExcludedComplex) (hSub : rayZeroTriangle ⊆ T) : T = rayZeroTriangle := by
+  rw [fullExcludedComplex, excludedCechFaces, Finset.mem_biUnion] at hT
+  obtain ⟨a, _, hTa⟩ := hT
+  have hSubset := Finset.mem_powerset.mp (Finset.mem_erase.mp hTa).2
+  have ha := rayZeroTriangle_unique_star a (hSub.trans hSubset)
+  subst a
+  exact Finset.Subset.antisymm hSubset hSub
 
 private theorem mem_puncturedFullComplex_iff {S : Finset MaximalChart} (hS : S.card ≤ 2) :
     S ∈ puncturedFullComplex ↔ S ∈ fullExcludedComplex := by
@@ -40,7 +49,7 @@ private theorem pair_card_le_two (x y : MaximalChart) : ({x, y} : Finset Maximal
   · subst y
     simp
   · rw [Finset.card_insert_of_notMem (by simp [h])]
-    decide
+    simp
 
 /-- In relative degree one, every cocycle at a weight of `-kH` has a
 primitive vanishing on the omitted charts. -/
