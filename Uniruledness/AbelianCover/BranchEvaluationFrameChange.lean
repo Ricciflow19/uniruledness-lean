@@ -20,17 +20,16 @@ theorem evaluateBranchRadicals_frameChange
       algebraMap R S (scaleBranchSections s v i.castSucc)) (x : BranchAlgebra s) :
     evaluateBranchRadicals (scaleBranchSections s v) t h' (branchFrameEquiv s v x) =
       evaluateBranchRadicals s t h x := by
-  revert x
-  change ∀ y : CoverCharacter →₀ R,
-    evaluateBranchRadicals (scaleBranchSections s v) t h' (branchFrameEquiv s v y) =
-      evaluateBranchRadicals s t h y
-  intro y
+  let e := evaluateBranchRadicals s t h
+  let e' := (evaluateBranchRadicals (scaleBranchSections s v) t h').comp (branchFrameEquiv s v).toAlgHom
+  let c := (branchAlgebraCoordinates s).symm.toAddMonoidHom
+  let l := e'.toAddMonoidHom.comp c
+  let r := e.toAddMonoidHom.comp c
+  change l (branchAlgebraCoordinates s x) = r (branchAlgebraCoordinates s x)
+  generalize branchAlgebraCoordinates s x = y
   induction y using Finsupp.induction_linear with
-  | zero => simp
-  | add y z hy hz =>
-    change evaluateBranchRadicals (scaleBranchSections s v) t h' (branchFrameEquiv s v (y + z)) =
-      evaluateBranchRadicals s t h (y + z)
-    rw [map_add, map_add, map_add, hy, hz]
+  | zero => simp only [map_zero]
+  | add y z hy hz => simp only [map_add, hy, hz]
   | single a r =>
     change evaluateBranchRadicals (scaleBranchSections s v) t h'
       (branchFrameEquiv s v (branchBasis s a r)) = evaluateBranchRadicals s t h (branchBasis s a r)
