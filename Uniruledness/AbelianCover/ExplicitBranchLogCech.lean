@@ -67,7 +67,7 @@ def branchLogCechRestriction (U : Finset (Fin 4)) (d : InvariantDivisor)
       map_smul' := fun r x => by rw [RingHom.id_apply, map_smul, smul_comm c r] }
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
+theorem branchLogCechRestriction_val (U : Finset (Fin 4)) (d : InvariantDivisor)
     {J T : Finset MaximalChart} (h : J ⊆ T) (i j : MaximalChart) (hi : i ∈ J) (hj : j ∈ T)
     (x : BranchLogCechTerm K U J i hi) :
     (branchLogCechRestriction K U d h i j hi hj x).val =

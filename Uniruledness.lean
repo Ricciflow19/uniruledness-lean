@@ -312,3 +312,4 @@ import Uniruledness.AbelianCover.ExplicitBranchLogCech
 import Uniruledness.AbelianCover.ToricRegularCotangentCech
 import Uniruledness.AbelianCover.ToricSectionQuotientCech
 import Uniruledness.AbelianCover.ExplicitBranchLogCechResidueTerms
+import Uniruledness.AbelianCover.ExplicitBranchLogCechRegularComparison
