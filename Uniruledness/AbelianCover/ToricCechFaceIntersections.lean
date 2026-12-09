@@ -62,7 +62,7 @@ theorem cechCommonFace_opensRange (J : Finset MaximalChart) (hJ : J.Nonempty) :
     · have he : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hn
       subst J
       simp only [Finset.insert_empty, Finset.inf_singleton]
-      rw [show cechCommonFace {i} hJ = maximalFace i from cechCommonFace_singleton i]
-      rfl
+      exact congrArg (fun s : FanFace => (toricFaceInclusion R s).opensRange)
+        (cechCommonFace_singleton i)
 
 end Uniruledness.AbelianCover
