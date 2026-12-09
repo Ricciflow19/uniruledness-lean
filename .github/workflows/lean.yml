@@ -701,4 +701,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicEigenprojector_eigen
           #print axioms Uniruledness.AbelianCover.sum_cubicEigenprojector
           #print axioms Uniruledness.AbelianCover.cubicLinearEigenspacesEquiv
+          #print axioms Uniruledness.AbelianCover.cubicEigenprojector_natural
+          #print axioms Uniruledness.AbelianCover.cubicTripleEigenspacesEquiv
           LEAN
