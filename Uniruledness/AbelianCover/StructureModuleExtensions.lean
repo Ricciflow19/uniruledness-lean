@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Uniruledness.AbelianCover.ModuleOpenRestrictionExact
 import Uniruledness.AbelianCover.StructureModuleLocalSplittings
 import Uniruledness.AppendixA.ToricDescendedLineBundles
@@ -79,7 +79,8 @@ theorem structureModule_extension_isQuasicoherent {X : Scheme.{u}} {N : X.Module
     let b : F.functor.obj A ≅ T.X₃ := C.app (structureModule X)
     let E : F.functor.obj (N.over W) ≅ F.functor.obj (A ⊞ A) :=
       C.app N ≪≫ splitting.isoBinaryBiproduct ≪≫ biprod.mapIso a.symm b.symm ≪≫
-        (F.functor.mapBiprod A A).symm
+        biprod.isoCoprod _ _ ≪≫ PreservesColimitPair.iso F.functor A A ≪≫
+        F.functor.mapIso (biprod.isoCoprod A A).symm
     exact SheafOfModules.Presentation.ofIsIso
       (F.fullyFaithfulFunctor.preimageIso E).inv (twoFreePresentation W)
 
