@@ -33,7 +33,7 @@ theorem boundaryResidueWeight_iff (k : ℤ) (hk : 0 ≤ k) (a : Fin 6) (m : Ray)
   have hUniv : (Finset.univ : Finset (Fin 6)) = {0, 1, 2, 3, 4, 5} := by decide
   rw [boundaryResidueWeight, boundaryRayStar_eq, hUniv]
   fin_cases a <;>
-    norm_num [Finset.forall_mem_insert, Finset.forall_mem_singleton, ray, Ray.dot,
+    norm_num [Finset.forall_mem_insert, Finset.mem_singleton, ray, Ray.dot,
       v0, v1, v2, v3, v4, v5] <;> omega
 
 end Uniruledness.AbelianCover
