@@ -425,4 +425,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebra_away_isIntegrallyClosed
           #print axioms Uniruledness.AbelianCover.branchAlgebra_isIntegrallyClosed_of_away
           #print axioms Uniruledness.AbelianCover.transverseBranch_exists_normal_away
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_characterNormal
+          #print axioms Uniruledness.AbelianCover.hBranchChartSections_characterNormal
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_characterChart
           LEAN
