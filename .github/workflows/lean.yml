@@ -432,4 +432,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricModuleCechExactOne_of_frames
           #print axioms Uniruledness.AbelianCover.negativeHModuleCech_exact_one
           #print axioms Uniruledness.AbelianCover.branchCharacterModuleCech_exact_one
+          #print axioms Uniruledness.AbelianCover.toricModuleCechOneExact_of_section_complex
+          #print axioms Uniruledness.AbelianCover.branchCharacterLine_moduleCechOneExact
           LEAN
