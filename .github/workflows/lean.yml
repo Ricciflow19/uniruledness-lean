@@ -651,4 +651,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_basis
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_repr
           #print axioms Uniruledness.AbelianCover.cubicRootCoordinateScale_eigenspace
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentCharacter_iff
           LEAN
