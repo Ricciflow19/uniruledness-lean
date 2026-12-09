@@ -226,3 +226,4 @@ import Uniruledness.AbelianCover.BranchAlgebraLocalization
 import Uniruledness.AbelianCover.AffineNormalDescent
 import Uniruledness.AbelianCover.BranchAlgebraCoordinateChange
 import Uniruledness.AbelianCover.NormalizationCharacterSpecChart
+import Uniruledness.AbelianCover.ModuleHOneLiftingCriterion

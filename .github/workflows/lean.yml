@@ -443,4 +443,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affine_isIntegrallyClosed_of_away
           #print axioms Uniruledness.AbelianCover.branchAlgebraMapRingEquiv_algebraMap
           #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecChart
+          #print axioms Uniruledness.AbelianCover.moduleHOne_subsingleton_of_globalSection_lifts
           LEAN
