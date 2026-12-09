@@ -50,8 +50,8 @@ theorem toricStandardLogCotangent_matrix (i : MaximalChart) :
   rw [toricRayCotangent_D, Matrix.mul_diagonal]
   change _ = (dualCharacter i k j : A) * chartCoordinateMonomial R i k
   rw [← map_intCast (algebraMap R A), ← Algebra.smul_def]
-  simp [chartCoordinateMonomial, toricRayDerivation_single, rayPairing_standardRay,
-    AddMonoidAlgebra.smul_single']
+  simp only [chartCoordinateMonomial, toricRayDerivation_single, rayPairing_standardRay]
+  exact (AddMonoidAlgebra.smul_single' _ _ _).symm
 
 /-- In the common logarithmic frame, the determinant of the regular
 cotangent basis generates the product of the three toric boundary equations
@@ -69,7 +69,7 @@ theorem toricStandardLogCotangent_determinantIdeal (i : MaximalChart) :
   have hMatrix := toricStandardLogCotangent_matrix R i
   dsimp only at hMatrix ⊢
   rw [hMatrix, Matrix.det_mul, Matrix.det_diagonal]
-  exact Ideal.span_singleton_mul_left_unit hUnit
+  exact Ideal.span_singleton_mul_left_unit hUnit (∏ j, chartCoordinateMonomial R i j)
 
 /-- The local monomial frame for the invariant canonical divisor, expressed
 relative to the common torus logarithmic volume form. -/
