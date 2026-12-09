@@ -37,6 +37,8 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
   have hCard : B.card ≤ 3 := by omega
   by_cases hEmpty : B = ∅
   · subst B
+    let _ : IsEmpty (↥((∅ : Finset (Fin 4)) : Set (Fin 4))) :=
+      ⟨fun i => Finset.not_mem_empty i.val i.property⟩
     exact linearIndependent_empty_type
   obtain ⟨b₀, hb₀⟩ := Finset.nonempty_iff_ne_empty.mpr hEmpty
   have e (b : Fin 4) := hBranchChartValue_standardCharts b p
@@ -106,6 +108,7 @@ theorem hBranchChartGradient_linearIndependent (i : MaximalChart) (p : Fin 3 →
         (fun b hb => (hBranchChartValue_exceptional_forward b p h₂).2.symm.trans (hZero b hb))
         (branchScrollForward_injective _) (branchScrollForward_ordinaryTriple _)
 
+omit [CharZero K] in
 /-- The Kähler differentials of the active sections are independent at any
 field-valued point of any maximal chart. -/
 theorem hBranchSection_point_differentials_independent {L : Type*} [Field L] [CharZero L]
