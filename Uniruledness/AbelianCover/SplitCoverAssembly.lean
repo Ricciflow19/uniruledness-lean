@@ -1,4 +1,4 @@
-import Mathlib.AlgebraicGeometry.Pullbacks
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 import Uniruledness.AbelianCover.SectionOpenCharts
 import Uniruledness.AbelianCover.SplitCoverGenericLifts
 
