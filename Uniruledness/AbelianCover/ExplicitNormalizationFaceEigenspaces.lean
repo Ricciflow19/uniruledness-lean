@@ -17,7 +17,7 @@ private abbrev coverCharacterPair (a g : CoverCharacter) : ZMod 3 := ∑ j : Fin
 
 private theorem coverCharacterPair_single (a : CoverCharacter) (i : Fin 3) :
     coverCharacterPair a (Pi.single i 1) = a i := by
-  change ∑ j : Fin 3, a j * Pi.single i 1 j = a i
+  change ∑ j : Fin 3, a j * (Pi.single i (1 : ZMod 3) : CoverCharacter) j = a i
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji
@@ -72,7 +72,7 @@ theorem normalizationFaceChartDeck_coordinates (g a : CoverCharacter)
   let D := normalizationFaceChartDeck K i s hi hξ g
   let c (a : CoverCharacter) := algebraMap K (ChartRing K s.val) (ξ ^ (coverCharacterPair a g).val)
   let E := branchAlgebraCoordinates b
-  have h (v : CharacterModule (ChartRing K s.val)) : E (D (E.symm v)) a = c a * v a := by
+  have h (v : CoverCharacter →₀ ChartRing K s.val) : E (D (E.symm v)) a = c a * v a := by
     induction v using Finsupp.induction_linear with
     | zero => simp
     | add u v hu hv => simp only [map_add, Finsupp.add_apply, hu, hv, mul_add]
@@ -118,7 +118,7 @@ theorem normalizationFaceChartDeck_eigenspace (a : CoverCharacter)
     rw [normalizationFaceChartDeck_basis]
     apply E.injective
     rw [map_smul]
-    change Finsupp.single a (_ * r) = _ • (Finsupp.single a r : CharacterModule (ChartRing K s.val))
+    change Finsupp.single a (_ * r) = _ • (Finsupp.single a r : CoverCharacter →₀ ChartRing K s.val)
     rw [Finsupp.smul_single, smul_eq_mul]
 
 end
