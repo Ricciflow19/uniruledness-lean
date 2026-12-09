@@ -16,6 +16,7 @@ noncomputable section
 variable {C : Type v} [Category.{w} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
 variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
+set_option maxRecDepth 1024 in
 set_option maxHeartbeats 3700000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Add a free generator and no relations to present a direct sum with
@@ -37,7 +38,7 @@ def presentationBiprodUnit {M : SheafOfModules.{u} R} (P : M.Presentation) :
   refine CokernelCofork.IsColimit.ofπ' b hab (fun t ht => ?_)
   let t' := e.inv ≫ t
   have ht' : r ≫ (coprod.inl ≫ t') = 0 := by simpa only [a, t', Category.assoc] using ht
-  let t₁ := CokernelCofork.ofπ (coprod.inl ≫ t') ht'
+  let t₁ : CokernelCofork r := CokernelCofork.ofπ (coprod.inl ≫ t') ht'
   let z := P.isColimit.desc t₁
   have hz : P.generators.π ≫ z = coprod.inl ≫ t' :=
     P.isColimit.fac t₁ WalkingParallelPair.one
@@ -47,6 +48,10 @@ def presentationBiprodUnit {M : SheafOfModules.{u} R} (P : M.Presentation) :
     · simp [p, Category.assoc, hz]
     · simp [p, Category.assoc]
   simp [b, Category.assoc, hp, t']
+
+variable [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
+variable [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable [HasBinaryProducts C]
 
 set_option maxHeartbeats 3700000 in
 set_option backward.isDefEq.respectTransparency false in
