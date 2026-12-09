@@ -778,4 +778,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheaf
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheafMap
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundScalarHom_app
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundLinear
           LEAN
