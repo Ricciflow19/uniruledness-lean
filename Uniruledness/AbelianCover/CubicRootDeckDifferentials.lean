@@ -70,7 +70,8 @@ theorem mixedChartRootScale_coordinate (a r : Fin 3 → A) (J : Finset (Fin 3)) 
   unfold mixedChartAffineCoordinates
   by_cases hi : i ∈ J
   · simp only [hi, if_true, mixedChartRootScale, AlgHom.restrictScalars_apply, cubicRootScale_root,
-      Function.comp_apply, ← IsScalarTower.algebraMap_apply, Algebra.smul_def]
+      Function.comp_apply, ← IsScalarTower.algebraMap_apply]
+    exact (Algebra.smul_def (t i) (cubicRoot a i)).symm
   · simp only [hi, if_false, mixedChartRootScale, AlgHom.restrictScalars_apply, AlgHom.commutes]
 
 /-- The actual mixed coordinate differential has the same character as
