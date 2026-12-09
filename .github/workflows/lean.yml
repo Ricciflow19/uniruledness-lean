@@ -536,4 +536,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.boundarySectionOnTorus_transition
           #print axioms Uniruledness.AbelianCover.ToricBoundarySection.expansion_eq
           #print axioms Uniruledness.AbelianCover.toricBoundarySection_exists_of_laurent
+          #print axioms Uniruledness.AbelianCover.mem_toricBoundaryLaurentSpace_iff
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_iff_exists_section
+          #print axioms Uniruledness.AbelianCover.toricBoundaryLaurentSpace_finrank
           LEAN

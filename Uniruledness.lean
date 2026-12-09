@@ -272,3 +272,4 @@ import Uniruledness.AbelianCover.NormalizationStructureHOne
 import Uniruledness.AbelianCover.ToricBoundaryResidueRings
 import Uniruledness.AbelianCover.ToricBoundaryLaurentSections
 import Uniruledness.AbelianCover.ToricBoundarySectionsGluing
+import Uniruledness.AbelianCover.ToricBoundarySectionDimensions
