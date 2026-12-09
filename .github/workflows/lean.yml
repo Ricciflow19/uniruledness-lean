@@ -424,4 +424,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.specSectionCoordinate_restrict_onImage
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_restrict
           #print axioms Uniruledness.AbelianCover.toricFaceSectionCoordinate_cartierTransition
+          #print axioms Uniruledness.AbelianCover.toricCechChartOpen_iSup
+          #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_restrict
+          #print axioms Uniruledness.AbelianCover.toricCechSectionCoordinate_cartierTransition
           LEAN
