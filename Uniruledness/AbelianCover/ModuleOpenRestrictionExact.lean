@@ -48,7 +48,7 @@ theorem moduleOpenRestriction_shortExact (f : X ⟶ Y) [IsOpenImmersion f]
   have hf : Mono (F.map S.f) := inferInstance
   have hg : Epi (F.map S.g) := inferInstance
   exact
-    { exact := hS.exact.map_of_mono_of_preservesKernel F inferInstance hf
+    { exact := hS.exact.map_of_mono_of_preservesKernel F hS.mono_f inferInstance
       mono_f := hf
       epi_g := hg }
 
