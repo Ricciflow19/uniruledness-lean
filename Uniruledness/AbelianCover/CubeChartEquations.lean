@@ -16,22 +16,23 @@ universe u
 
 variable {A : Type u} [CommRing A]
 
-private def chartPower {T : Type*} [Monoid T] (B : Finset (Fin 3)) (i : Fin 3) (x : T) : T :=
+/-- Cube a coordinate if it is among the chosen branch coordinates. -/
+def cubeChartPower {T : Type*} [Monoid T] (B : Finset (Fin 3)) (i : Fin 3) (x : T) : T :=
   if i ∈ B then x ^ 3 else x
 
-private theorem map_chartPower {T T' : Type*} [Monoid T] [Monoid T']
+private theorem map_cubeChartPower {T T' : Type*} [Monoid T] [Monoid T']
     {F : Type*} [FunLike F T T'] [MonoidHomClass F T T'] (f : F)
     (B : Finset (Fin 3)) (i : Fin 3) (x : T) :
-    f (chartPower B i x) = chartPower B i (f x) := by
-  by_cases h : i ∈ B <;> simp [chartPower, h]
+    f (cubeChartPower B i x) = cubeChartPower B i (f x) := by
+  by_cases h : i ∈ B <;> simp [cubeChartPower, h]
 
 /-- The chosen coordinates have cubic equations and the remaining coordinates are unchanged. -/
 def cubeChartRelation (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3) : CubeChartRing A :=
-  chartPower B i (MvPolynomial.X i) - MvPolynomial.C (r i)
+  cubeChartPower B i (MvPolynomial.X i) - MvPolynomial.C (r i)
 
 theorem cubeChartRelation_univ (r : Fin 3 → A) (i : Fin 3) :
     cubeChartRelation r Finset.univ i = MvPolynomial.X i ^ 3 - MvPolynomial.C (r i) := by
-  simp [cubeChartRelation, chartPower]
+  simp [cubeChartRelation, cubeChartPower]
 
 abbrev CubeChartEquationAlgebra (r : Fin 3 → A) (B : Finset (Fin 3)) :=
   CubeChartRing A ⧸ Ideal.span (Set.range (cubeChartRelation r B))
@@ -39,8 +40,8 @@ abbrev CubeChartEquationAlgebra (r : Fin 3 → A) (B : Finset (Fin 3)) :=
 private theorem aeval_cubeChartRelation {T : Type u} [CommRing T] [Algebra A T]
     (r : Fin 3 → A) (B : Finset (Fin 3)) (t : Fin 3 → T) (i : Fin 3) :
     MvPolynomial.aeval t (cubeChartRelation r B i) =
-      chartPower B i (t i) - algebraMap A T (r i) := by
-  rw [cubeChartRelation, map_sub, map_chartPower, MvPolynomial.aeval_X, MvPolynomial.aeval_C]
+      cubeChartPower B i (t i) - algebraMap A T (r i) := by
+  rw [cubeChartRelation, map_sub, map_cubeChartPower, MvPolynomial.aeval_X, MvPolynomial.aeval_C]
 
 /-- The image of a variable in the coordinate equation algebra. -/
 def cubeChartRoot (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3) :
@@ -48,7 +49,7 @@ def cubeChartRoot (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3) :
   Ideal.Quotient.mkₐ A _ (MvPolynomial.X i)
 
 theorem cubeChartRoot_equation (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3) :
-    chartPower B i (cubeChartRoot r B i) = algebraMap A (CubeChartEquationAlgebra r B) (r i) := by
+    cubeChartPower B i (cubeChartRoot r B i) = algebraMap A (CubeChartEquationAlgebra r B) (r i) := by
   let q : CubeChartRing A →ₐ[A] CubeChartEquationAlgebra r B := Ideal.Quotient.mkₐ A _
   have hq : q = MvPolynomial.aeval (cubeChartRoot r B) := MvPolynomial.aeval_unique q
   have he : q (cubeChartRelation r B i) = 0 :=
@@ -59,7 +60,7 @@ theorem cubeChartRoot_equation (r : Fin 3 → A) (B : Finset (Fin 3)) (i : Fin 3
 /-- The map from the coordinate equation algebra determined by a solution. -/
 def cubeChartEquationLift {T : Type u} [CommRing T] [Algebra A T]
     (r : Fin 3 → A) (B : Finset (Fin 3)) (t : Fin 3 → T)
-    (ht : ∀ i, chartPower B i (t i) = algebraMap A T (r i)) :
+    (ht : ∀ i, cubeChartPower B i (t i) = algebraMap A T (r i)) :
     CubeChartEquationAlgebra r B →ₐ[A] T :=
   Ideal.Quotient.liftₐ _ (MvPolynomial.aeval t) fun _ hp => by
     have h : Ideal.span (Set.range (cubeChartRelation r B)) ≤
@@ -74,7 +75,7 @@ def cubeChartEquationLift {T : Type u} [CommRing T] [Algebra A T]
 @[simp]
 theorem cubeChartEquationLift_root {T : Type u} [CommRing T] [Algebra A T]
     (r : Fin 3 → A) (B : Finset (Fin 3)) (t : Fin 3 → T)
-    (ht : ∀ i, chartPower B i (t i) = algebraMap A T (r i)) (i : Fin 3) :
+    (ht : ∀ i, cubeChartPower B i (t i) = algebraMap A T (r i)) (i : Fin 3) :
     cubeChartEquationLift r B t ht (cubeChartRoot r B i) = t i := by
   change ((cubeChartEquationLift r B t ht).comp (Ideal.Quotient.mkₐ A _)) (MvPolynomial.X i) = _
   rw [cubeChartEquationLift, Ideal.Quotient.liftₐ_comp, MvPolynomial.aeval_X]
@@ -114,13 +115,13 @@ def cubeChartEquationIsoPushout (r : Fin 3 → A) (B : Finset (Fin 3)) :
   let _ : Algebra k T := (iA.hom.comp (algebraMap k A)).toAlgebra
   let _ : IsScalarTower k A T := IsScalarTower.of_algebraMap_eq' rfl
   let t : Fin 3 → T := fun i => iP (MvPolynomial.X i)
-  have hc (i : Fin 3) : c (MvPolynomial.X i) = chartPower B i (MvPolynomial.X i) :=
+  have hc (i : Fin 3) : c (MvPolynomial.X i) = cubeChartPower B i (MvPolynomial.X i) :=
     MvPolynomial.aeval_X _ _
   have hv (i : Fin 3) : v (MvPolynomial.X i) = r i := MvPolynomial.aeval_X _ _
-  have ht (i : Fin 3) : chartPower B i (t i) = algebraMap A T (r i) := by
+  have ht (i : Fin 3) : cubeChartPower B i (t i) = algebraMap A T (r i) := by
     have h := congrArg (fun j : P ⟶ T => j (MvPolynomial.X i)) (pushout.condition (f := v) (g := c))
     change iA (v (MvPolynomial.X i)) = iP (c (MvPolynomial.X i)) at h
-    rw [hv, hc, map_chartPower] at h
+    rw [hv, hc, map_cubeChartPower] at h
     exact h.symm
   let f : CubeChartEquationAlgebra r B →ₐ[A] T := cubeChartEquationLift r B t ht
   let j : CubeChartRing k →ₐ[k] T :=
@@ -142,7 +143,7 @@ def cubeChartEquationIsoPushout (r : Fin 3 → A) (B : Finset (Fin 3)) :
       (MvPolynomial.aeval r : CubeChartRing k →ₐ[k] A) = w.comp (cubeChartAlgHom k B) := by
     ext i
     change algebraMap A Q (v (MvPolynomial.X i)) = w (c (MvPolynomial.X i))
-    rw [hv, hc, map_chartPower, MvPolynomial.aeval_X]
+    rw [hv, hc, map_cubeChartPower, MvPolynomial.aeval_X]
     exact (cubeChartRoot_equation r B i).symm
   have hSquare : v ≫ aQ = c ≫ wQ :=
     CommRingCat.hom_ext (RingHom.ext (fun p => AlgHom.congr_fun hw p))

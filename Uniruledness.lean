@@ -105,3 +105,7 @@ import Uniruledness.AbelianCover.CubeChartEquationSmooth
 import Uniruledness.AbelianCover.BranchAlgebra
 import Uniruledness.AbelianCover.BranchCubicQuotient
 import Uniruledness.AbelianCover.BranchTripleChart
+import Uniruledness.AbelianCover.UnitCubicEtale
+import Uniruledness.AbelianCover.CubicRootEtale
+import Uniruledness.AbelianCover.MixedBranchChart
+import Uniruledness.AbelianCover.MixedBranchSmooth
