@@ -385,4 +385,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchScrollReverse_minors_at_zero
           #print axioms Uniruledness.AbelianCover.branchScrollForward_simpleZeros
           #print axioms Uniruledness.AbelianCover.branchScrollForward_no_fourfold
+          #print axioms Uniruledness.AbelianCover.branchScrollForward_injective
+          #print axioms Uniruledness.AbelianCover.branchScrollReverse_on_overlap
+          #print axioms Uniruledness.AbelianCover.branchScrollReverse_injective
           LEAN
