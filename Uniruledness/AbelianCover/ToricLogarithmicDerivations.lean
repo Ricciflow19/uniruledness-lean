@@ -45,9 +45,9 @@ private noncomputable def characterWeightDerivation {M : Type*} [AddCommMonoid M
         abel
       | single b t =>
         simp only [smul_eq_mul, AddMonoidAlgebra.single_mul_single, characterWeightLinear_single,
-          map_add, Int.cast_add, ← AddMonoidAlgebra.single_add]
-        congr 1
-        ring)
+          map_add, Int.cast_add]
+        rw [add_comm b a, ← AddMonoidAlgebra.single_add]
+        congr 1 <;> ring)
 
 /-- The derivation paired with an invariant ray on an affine face.
 Its value on a monomial is the ray pairing times that monomial. -/
@@ -82,6 +82,36 @@ noncomputable def toricRayCotangent (s : Finset (Fin 6)) (ρ : Fin 6) :
 theorem toricRayCotangent_D (s : Finset (Fin 6)) (ρ : Fin 6) (x : ChartRing R s) :
     toricRayCotangent R s ρ (D R (ChartRing R s) x) = toricRayDerivation R s ρ x :=
   Derivation.liftKaehlerDifferential_comp_D _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Logarithmic coefficients of Kähler differentials restrict coefficientwise
+along the actual algebra map of a face inclusion. -/
+theorem toricRayCotangent_map {s t : Finset (Fin 6)} (h : t ⊆ s) (ρ : Fin 6)
+    (η : Ω[ChartRing R s⁄R]) :
+    let f := restrictChartRing R h
+    letI : Algebra (ChartRing R s) (ChartRing R t) := f.toRingHom.toAlgebra
+    letI : IsScalarTower R (ChartRing R s) (ChartRing R t) :=
+      IsScalarTower.of_algebraMap_eq (fun r => (f.commutes r).symm)
+    toricRayCotangent R t ρ (KaehlerDifferential.map R R (ChartRing R s) (ChartRing R t) η) =
+      f (toricRayCotangent R s ρ η) := by
+  let A := ChartRing R s
+  let C := ChartRing R t
+  let f : A →ₐ[R] C := restrictChartRing R h
+  letI : Algebra A C := f.toRingHom.toAlgebra
+  letI : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq (fun r => (f.commutes r).symm)
+  let g : Ω[A⁄R] →ₗ[A] C :=
+    ((toricRayCotangent R t ρ).restrictScalars A).comp (KaehlerDifferential.map R R A C)
+  let g' : Ω[A⁄R] →ₗ[A] C :=
+    (Algebra.linearMap A C).comp (toricRayCotangent R s ρ)
+  have hmap : g = g' := by
+    apply Derivation.liftKaehlerDifferential_unique
+    apply DFunLike.ext
+    intro x
+    change toricRayCotangent R t ρ (KaehlerDifferential.map R R A C (D R A x)) =
+      f (toricRayCotangent R s ρ (D R A x))
+    rw [KaehlerDifferential.map_D, toricRayCotangent_D, toricRayCotangent_D]
+    exact toricRayDerivation_restrict R h ρ x
+  exact DFunLike.congr_fun hmap η
 
 /-- On a maximal chart, differentiation of the (r)-th coordinate has
 logarithmic component equal to that coordinate at its own ray. -/
