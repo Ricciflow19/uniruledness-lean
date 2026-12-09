@@ -66,7 +66,7 @@ theorem branchScrollReverse_injective (v : K) : Function.Injective (branchScroll
   intro i j h
   by_cases hv : v = 0
   · subst v
-    fin_cases i <;> fin_cases j <;> norm_num [branchScrollReverse] at h ⊢
+    fin_cases i <;> fin_cases j <;> norm_num [branchScrollReverse] at h <;> decide
   · apply branchScrollForward_injective v⁻¹
     rw [branchScrollReverse_on_overlap v hv i, branchScrollReverse_on_overlap v hv j] at h
     apply Prod.ext
