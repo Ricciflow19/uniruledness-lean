@@ -414,4 +414,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_degree27
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_geometry
           #print axioms Uniruledness.AbelianCover.negativeHBadRays_mem_masks
+          #print axioms Uniruledness.AbelianCover.mem_excludedCechFaces
+          #print axioms Uniruledness.AbelianCover.negativeHExcludedCech_collapses
+          #print axioms Uniruledness.AbelianCover.fullExcludedCech_withoutRayZeroFacet_collapses
           LEAN
