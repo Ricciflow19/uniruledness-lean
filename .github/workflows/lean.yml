@@ -610,4 +610,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicRootScaleEquiv
           #print axioms Uniruledness.AbelianCover.mixedChartRootScale_coordinate
           #print axioms Uniruledness.AbelianCover.mixedChartRootScale_differential
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_coordinates
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangentDeck_eigen_iff
           LEAN
