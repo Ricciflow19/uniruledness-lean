@@ -219,3 +219,5 @@ import Uniruledness.AbelianCover.BranchCharacterAction
 import Uniruledness.AbelianCover.ExplicitBoundaryClosedSheets
 import Uniruledness.AbelianCover.ModuleCechLifting
 import Uniruledness.AbelianCover.ModuleShortExactSections
+import Uniruledness.AbelianCover.AffineQuasicoherentSectionLifts
+import Uniruledness.AbelianCover.AffineCoverSplitting

@@ -422,4 +422,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.globalSection_lifts_of_cechOne
           #print axioms Uniruledness.AbelianCover.moduleShortExact_sections_kernel
           #print axioms Uniruledness.AbelianCover.moduleShortExact_global_sections_surjective
+          #print axioms Uniruledness.AbelianCover.affineChartQuasicoherent_epi_surjective_sections
+          #print axioms Uniruledness.AbelianCover.affineCover_structureModule_extension_splits
           LEAN
