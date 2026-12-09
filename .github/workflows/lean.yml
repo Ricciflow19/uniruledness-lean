@@ -779,4 +779,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheaf
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheafMap
           #print axioms Uniruledness.AbelianCover.schemeModuleGroundCech_exact_one
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle
+          #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle
           LEAN

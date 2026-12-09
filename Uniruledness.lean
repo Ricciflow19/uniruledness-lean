@@ -365,3 +365,5 @@ import Uniruledness.AbelianCover.ExplicitBranchLogCech
 import Uniruledness.AbelianCover.DeckAugmentationDecomposition
 import Uniruledness.AbelianCover.SchemeModuleGroundPresheaf
 import Uniruledness.AbelianCover.SchemeModuleGroundCechExact
+import Uniruledness.AbelianCover.CechAcyclicMiddleConnecting
+import Uniruledness.AbelianCover.SchemeModuleCechAcyclicMiddle
