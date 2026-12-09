@@ -164,7 +164,7 @@ theorem mixedChartCotangent_cubed_determinantIdeal (a r : Fin 3 → A) (B : Fins
   let P := CubicRootAlgebra a
   obtain ⟨b₀, b₁, h⟩ := mixedChartCotangent_determinantIdeal k A a r B hr hUnit h3
   refine ⟨b₀, b₁, ?_⟩
-  rw [h, Finset.prod_pow]
+  rw [h, ← Finset.prod_pow]
   apply Finset.prod_congr rfl
   intro j hj
   let I : Ideal P := Ideal.span {cubicRoot a j}
