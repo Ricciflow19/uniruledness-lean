@@ -563,4 +563,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionZeroSet_isClosed
           #print axioms Uniruledness.AbelianCover.toricSectionZero_has_chart
           #print axioms Uniruledness.AbelianCover.hBranchZero_has_chart
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_squarefree
+          #print axioms Uniruledness.AbelianCover.hBranchChartIdeal_isRadical
+          #print axioms Uniruledness.AbelianCover.hBranchZero_has_principalChart
           LEAN
