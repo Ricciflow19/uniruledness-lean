@@ -610,4 +610,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationDLog_unit_mem_regular
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_scale
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_hom_ext
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_presentation
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_surjective
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
           LEAN
