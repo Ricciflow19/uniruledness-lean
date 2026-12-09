@@ -30,9 +30,12 @@ theorem branchNormalization_has_characterSectionsEquiv (U : X.Opens) (hU : IsAff
   letI : Algebra C L := (branchAlgebraToField s χ).toAlgebra
   letI : IsFractionRing C L := branchAlgebra_isFractionRing s χ
   letI : Module.Finite A C := branchAlgebra_moduleFinite s
+  letI : Algebra A Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) :=
+    ((fieldNormalizationMap X L).app U).hom.toAlgebra
   let h := branchAlgebraToField_isScalarTower s χ
   let e := (fieldNormalizationAffineAlgebraEquiv X L U hU C h).toRingEquiv
-  exact ⟨e, fieldNormalizationAffineAlgebraEquiv_toField X L U hU C h⟩
+  refine ⟨e, fun x => ?_⟩
+  exact fieldNormalizationAffineAlgebraEquiv_toField X L U hU C h x
 
 theorem branchAlgebraMap_comp_apply {A B D : Type u} [CommRing A] [CommRing B] [CommRing D]
     (f : A →+* B) (g : B →+* D) (s : Fin 4 → A) (x : BranchAlgebra s) :
@@ -41,7 +44,12 @@ theorem branchAlgebraMap_comp_apply {A B D : Type u} [CommRing A] [CommRing B] [
     Finsupp.mapRange (g.comp f) (g.comp f).map_zero x
   apply Finsupp.ext
   intro a
-  simp only [Finsupp.mapRange_apply, RingHom.comp_apply]
+  let z : CoverCharacter →₀ A := x
+  calc
+    _ = g (Finsupp.mapRange f f.map_zero z a) := Finsupp.mapRange_apply
+    _ = g (f (z a)) := congrArg g Finsupp.mapRange_apply
+    _ = (g.comp f) (z a) := rfl
+    _ = _ := Finsupp.mapRange_apply.symm
 
 set_option maxHeartbeats 2000000 in
 set_option backward.isDefEq.respectTransparency false in
