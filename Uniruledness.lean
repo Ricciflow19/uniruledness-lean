@@ -309,3 +309,4 @@ import Uniruledness.AbelianCover.ToricCotangentCechHOne
 import Uniruledness.AbelianCover.SchemeRelativeCotangentSheaf
 import Uniruledness.AbelianCover.CechResidueHOneComparison
 import Uniruledness.AbelianCover.QuasicoherentBiprodUnit
+import Uniruledness.AbelianCover.QuasicoherentStructureModuleExtensions

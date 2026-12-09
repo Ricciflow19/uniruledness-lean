@@ -649,4 +649,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cechResidueKernelHOneEquiv
           #print axioms Uniruledness.AbelianCover.presentationBiprodUnit
           #print axioms Uniruledness.AbelianCover.quasicoherent_biprod_unit
+          #print axioms Uniruledness.AbelianCover.structureModule_extension_quasicoherent
           LEAN
