@@ -32,27 +32,34 @@ private abbrev L := (toricScheme K).functionField
 
 local instance branchLogGroundAlgebra : Algebra K (L K) := (hBranchGroundFieldMap K).toAlgebra
 
-private abbrev branchLogFaceAlgebra (s : FanFace) : Algebra (ChartRing K s.val) (L K) := by
-  letI : IsOpenImmersion (toricFaceInclusion K s) := toricFaceInclusion_isOpenImmersion K s
-  letI : Nonempty (faceScheme K s.val) := branchLogFaceNonempty K s
-  exact (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom.toAlgebra
+/-- The specified embedding of a toric face ring in the common function field. -/
+noncomputable def branchLogFaceFieldMap (s : FanFace) : ChartRing K s.val →+* L K :=
+  (@affineChartFunctionFieldMap (toricScheme K) (branchLogBaseIntegral K)
+    (CommRingCat.of (ChartRing K s.val)) (toricFaceInclusion K s)
+    (branchLogFaceImmersion K s) (branchLogFaceNonempty K s)).hom
 
-private theorem branchLogFaceScalarTower (s : FanFace) :
+abbrev branchLogFaceAlgebra (s : FanFace) : Algebra (ChartRing K s.val) (L K) :=
+  (branchLogFaceFieldMap K s).toAlgebra
+
+theorem branchLogFaceScalarTower (s : FanFace) :
     letI := branchLogFaceAlgebra K s
     IsScalarTower K (ChartRing K s.val) (L K) := by
   letI := branchLogFaceAlgebra K s
-  exact IsScalarTower.of_algebraMap_eq (fun x => (hBranchFaceFunctionFieldMap_constant K s x).symm)
+  apply IsScalarTower.of_algebraMap_eq
+  intro x
+  change hBranchGroundFieldMap K x = branchLogFaceFieldMap K s (algebraMap K (ChartRing K s.val) x)
+  exact (hBranchFaceFunctionFieldMap_constant K s x).symm
 
-private theorem branchLogFaceIsFractionRing (s : FanFace) :
+theorem branchLogFaceIsFractionRing (s : FanFace) :
     letI := branchLogFaceAlgebra K s
-    IsFractionRing (ChartRing K s.val) (L K) := by
-  letI : IsOpenImmersion (toricFaceInclusion K s) := toricFaceInclusion_isOpenImmersion K s
-  letI : Nonempty (faceScheme K s.val) := branchLogFaceNonempty K s
-  exact affineChartFunctionFieldMap_isFractionRing (toricFaceInclusion K s)
+    IsFractionRing (ChartRing K s.val) (L K) :=
+  @affineChartFunctionFieldMap_isFractionRing (toricScheme K) (branchLogBaseIntegral K)
+    (CommRingCat.of (ChartRing K s.val)) (toricFaceInclusion K s)
+    (branchLogFaceImmersion K s) (branchLogFaceNonempty K s)
 
 variable [CharZero (toricScheme K).functionField]
 
-private def branchFaceEquations (s : FanFace) (i : MaximalChart) (hs : s.val ⊆ chartFacets i) (U : Finset (Fin 4)) :
+def branchFaceEquations (s : FanFace) (i : MaximalChart) (hs : s.val ⊆ chartFacets i) (U : Finset (Fin 4)) :
     U → ChartRing K s.val := fun b => restrictChartRing K hs (hBranchChartSections K i b.val)
 
 /-- The logarithmic differential module of the chosen branches, viewed
@@ -86,6 +93,7 @@ theorem hBranchFaceLogModule_localization (s t : FanFace) (h : t.val ⊆ s.val)
   letI := branchLogFaceIsFractionRing K t
   letI : IsScalarTower K A C := IsScalarTower.of_algebraMap_eq (fun x => ((restrictChartRing K h).commutes x).symm)
   letI : IsScalarTower A C (L K) := IsScalarTower.of_algebraMap_eq (fun x => by
+    change branchLogFaceFieldMap K s x = branchLogFaceFieldMap K t (restrictChartRing K h x)
     exact (RingHom.congr_fun (affineFaceFunctionFieldMap_restriction K t s h) x).symm)
   letI : IsLocalization.Away (faceMonomial K hs t.val) C := faceIsLocalization K hs h
   let q := branchFaceEquations K s i hs U
@@ -117,6 +125,7 @@ theorem hBranchFaceLogModule_chart_eq (s : FanFace) (i j : MaximalChart)
   rw [hq]
   exact equationLogCotangent_scale K A (L K) q (fun b => hBranchOnFace_ne_zero K b.val j s hj) (fun _ => v)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The affine logarithmic modules restrict by inclusion inside the
 common rational cotangent space, including when the containing chart changes. -/
 def hBranchFaceLogRestriction (s t : FanFace) (h : t.val ⊆ s.val) (i j : MaximalChart)
