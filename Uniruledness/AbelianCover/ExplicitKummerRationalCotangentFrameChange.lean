@@ -24,7 +24,10 @@ local instance rationalKummerFrameBaseAlgebra : Algebra K (F K) := (hBranchGroun
 local instance rationalKummerFrameCoverAlgebra : Algebra K (L K) :=
   ((algebraMap (F K) (L K)).comp (hBranchGroundFieldMap K)).toAlgebra
 
-local instance rationalKummerFrameTower : IsScalarTower K (F K) (L K) := IsScalarTower.of_algebraMap_eq' rfl
+local instance rationalKummerFrameTower : IsScalarTower K (F K) (L K) := by
+  apply IsScalarTower.of_algebraMap_eq
+  intro t
+  rfl
 
 variable [CharZero (F K)]
 
