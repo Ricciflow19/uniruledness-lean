@@ -171,6 +171,24 @@ theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functio
     congrArg (fun g : Γ(fieldNormalization X L, V) ⟶ CommRingCat.of L => g x) hd)
 
 set_option backward.isDefEq.respectTransparency false in
+theorem extensionToNormalization_eq_specMap (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    extensionToNormalization X L = Spec.map (normalizationSectionsToField X L U) ≫
+      (hU.preimage (fieldNormalizationMap X L)).fromSpec := by
+  let f := extensionToNormalization X L
+  let hV := hU.preimage (fieldNormalizationMap X L)
+  let G := Spec (CommRingCat.of L)
+  let e := Scheme.ΓSpecIso (CommRingCat.of L)
+  have h := IsAffineOpen.SpecMap_appLE_fromSpec f hV (isAffineOpen_top G)
+    (normalizationGeneric_preimage_top X L U)
+  rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv] at h
+  calc
+    f = Spec.map e.hom ≫ (Spec.map e.inv ≫ f) := by
+      rw [← Category.assoc, ← Spec.map_comp, e.inv_hom_id, Spec.map_id, Category.id_comp]
+    _ = _ := by
+      rw [← h, ← Category.assoc, ← Spec.map_comp]
+      rfl
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Any finite normal affine model in the extension field gives the normalization ring. -/
 noncomputable def fieldNormalizationAffineAlgebraEquiv (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
     (C : Type u) [CommRing C] [IsDomain C] [Algebra Γ(X, U) C] [Algebra C L]

@@ -420,4 +420,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchNormalization_mixedChart_smooth
           #print axioms Uniruledness.AbelianCover.fieldNormalization_smooth_of_transverseCharts
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isFractionRing
+          #print axioms Uniruledness.AbelianCover.extensionToNormalization_eq_specMap
           LEAN
