@@ -31,7 +31,9 @@ theorem section_isOpenImmersion_of_charts {X Y : Scheme.{u}}
         · rintro ⟨x, hx, rfl⟩
           let i := C.idx x
           obtain ⟨z, hz⟩ := C.covers x
-          exact Set.mem_iUnion.mpr ⟨i, z, hz.symm ▸ hx, congrArg s hz⟩
+          refine Set.mem_iUnion.mpr ⟨i, z, ?_, congrArg s hz⟩
+          change C.f i z ∈ U
+          rwa [show C.f i z = x from hz]
         · intro hy
           obtain ⟨i, z, hz, rfl⟩ := Set.mem_iUnion.mp hy
           exact ⟨C.f i z, hz, rfl⟩
@@ -42,11 +44,12 @@ theorem section_isOpenImmersion_of_charts {X Y : Scheme.{u}}
       exact (C.f i ≫ s).isOpenEmbedding.isOpenMap _ (hU.preimage (C.f i).continuous)
   · intro x
     let i := C.idx x
-    obtain ⟨z, rfl⟩ := C.covers x
+    obtain ⟨z, hz⟩ := C.covers x
     let _ : IsOpenImmersion (C.f i ≫ s) := hC i
     have h : IsIso ((C.f i ≫ s).stalkMap z) := inferInstance
     rw [Scheme.Hom.stalkMap_comp] at h
     let _ : IsIso (s.stalkMap (C.f i z) ≫ (C.f i).stalkMap z) := h
-    exact IsIso.of_isIso_comp_right (s.stalkMap (C.f i z)) ((C.f i).stalkMap z)
+    have hIso := IsIso.of_isIso_comp_right (s.stalkMap (C.f i z)) ((C.f i).stalkMap z)
+    rwa [show C.f i z = x from hz] at hIso
 
 end Uniruledness.AbelianCover
