@@ -50,7 +50,8 @@ theorem cubeChartCotangentPullback_matrix (B : Finset (Fin 3)) :
   let b := KaehlerDifferential.mvPolynomialBasis R (Fin 3)
   change LinearMap.toMatrix ((cubeChartSourceBasis R).baseChange Q) b
     (KaehlerDifferential.mapBaseChange R P Q) = _
-  ext i j
+  apply Matrix.ext
+  intro i j
   rw [LinearMap.toMatrix_apply, Module.Basis.baseChange_apply,
     KaehlerDifferential.mapBaseChange_tmul, one_smul]
   change b.repr (KaehlerDifferential.map R R P Q (cubeChartSourceBasis R j)) i = _
@@ -74,7 +75,10 @@ theorem cubeChartCotangentPullback_determinantIdeal (B : Finset (Fin 3)) (hThree
       (KaehlerDifferential.mvPolynomialBasis R (Fin 3))
       (KaehlerDifferential.mapBaseChange R P Q)).det} : Set Q) =
       ∏ i ∈ B, (Ideal.span ({MvPolynomial.X i} : Set Q)) ^ 2 := by
-  rw [cubeChartCotangentPullback_matrix]
+  dsimp only
+  have h := cubeChartCotangentPullback_matrix R B
+  dsimp only at h
+  rw [h]
   exact cubeChartJacobianIdeal R B hThree
 
 end
