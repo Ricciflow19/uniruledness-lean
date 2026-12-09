@@ -126,3 +126,7 @@ import Uniruledness.AbelianCover.CechDominatedPotentials
 import Uniruledness.AbelianCover.RelativeCechOne
 import Uniruledness.AbelianCover.RelativeCechTwo
 import Uniruledness.AbelianCover.NegativeHRelativeCechVanishing
+import Uniruledness.AbelianCover.ToricCechFaceIntersections
+import Uniruledness.AbelianCover.NegativeHWeightOnFace
+import Uniruledness.AbelianCover.NegativeHCechLocalWeights
+import Uniruledness.AbelianCover.NegativeHLaurentCech
