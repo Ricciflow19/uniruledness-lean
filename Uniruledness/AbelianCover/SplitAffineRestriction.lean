@@ -68,10 +68,18 @@ theorem branchRestrictionSplitIso_component_comp (f : R →+* S) (s : Fin 4 → 
       sigmaSpec r ≫ (Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.symm.op).inv ≫
         (pullbackSpecIso R S (BranchAlgebra s)).inv := by
     unfold branchRestrictionSplitIso
-    simp only [Iso.trans_inv, Iso.symm_inv, asIso_hom, Category.assoc]
+    simp only [e, r, Iso.trans_inv, Iso.symm_inv, asIso_hom, Category.assoc]
+  have hComponent : Sigma.ι (fun _ : ULift.{u} CoverCharacter => Spec (CommRingCat.of S)) i ≫
+      sigmaSpec r = Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun _ : ULift.{u} CoverCharacter => S) i)) :=
+    ι_sigmaSpec r i
+  have hProjection : (pullbackSpecIso R S (BranchAlgebra s)).inv ≫
+      pullback.fst (Spec.map (CommRingCat.ofHom f))
+        (Spec.map (CommRingCat.ofHom (algebraMap R (BranchAlgebra s)))) =
+      Spec.map (CommRingCat.ofHom (algebraMap S (S ⊗[R] BranchAlgebra s))) :=
+    pullbackSpecIso_inv_fst' R S (BranchAlgebra s)
   rw [hInv]
-  simp only [Category.assoc, ι_sigmaSpec_assoc, pullbackSpecIso_inv_fst',
-    Functor.mapIso_inv, Iso.op_inv, Iso.symm_inv, Scheme.Spec_map]
+  simp only [Category.assoc, reassoc_of% hComponent, hProjection, Functor.mapIso_inv,
+    Iso.op_inv, Iso.symm_inv, Scheme.Spec_map]
   rw [← Spec.map_comp, ← Spec.map_comp, ← Spec.map_id]
   congr 1
   apply CommRingCat.hom_ext
