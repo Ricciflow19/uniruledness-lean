@@ -1,4 +1,5 @@
 import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Uniruledness.AbelianCover.SplitBranchAlgebra
 
 /-!
@@ -29,7 +30,9 @@ noncomputable def constantBranchAlgebraEquiv (s : Fin 4 → K) (hs : ∀ i, s i 
     have hPower : (ζ ^ j.val) ^ 3 = 1 := by
       rw [← pow_mul, mul_comm j.val, pow_mul, hζ.pow_eq_one, one_pow]
     change (algebraMap K R (t i j)) ^ 3 * algebraMap K R (s 3) = algebraMap K R _
-    rw [← map_pow, ← map_mul, t, mul_pow, hPower, mul_one, ha]
+    rw [← map_pow, ← map_mul]
+    change algebraMap K R ((a i * ζ ^ j.val) ^ 3 * s 3) = _
+    rw [mul_pow, hPower, mul_one, ha]
     rw [show v i * s 3 = s i.castSucc from div_mul_cancel₀ _ (hs 3)]
   have hUnit (i : Fin 3) (j j' : ZMod 3) (hne : j ≠ j') :
       IsUnit (root i j - root i j') := by
