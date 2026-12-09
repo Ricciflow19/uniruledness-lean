@@ -37,10 +37,10 @@ to a kernel cocycle by taking the differential of any degree-zero lift.
 The two indicated quotients remove precisely the ambiguity of the lift. -/
 noncomputable def cechResidueConnectingEquiv (hCom : ∀ x, r₁ (d₀ x) = e₀ (r₀ x))
     (hExact : Function.Exact d₀ d₁) (hRes : Function.Surjective r₀) :
-    e₀.ker ⧸ (cechResidueOnCycles d₀ e₀ r₀ r₁ hCom).range ≃ₗ[R]
-      cechResidueKernelCycles d₁ r₁ ⧸
+    (↥e₀.ker ⧸ (cechResidueOnCycles d₀ e₀ r₀ r₁ hCom).range) ≃ₗ[R]
+      (↥(cechResidueKernelCycles d₁ r₁) ⧸
         (cechResidueKernelBoundary d₀ d₁ e₀ r₀ r₁ hCom
-          (fun x => (hExact (d₀ x)).mpr ⟨x, rfl⟩)).range := by
+          (fun x => (hExact (d₀ x)).mpr ⟨x, rfl⟩)).range) := by
   let hComp (x : A₀) : d₁ (d₀ x) = 0 := (hExact (d₀ x)).mpr ⟨x, rfl⟩
   let T := (r₁.comp d₀).ker
   let f₀ : T →ₗ[R] e₀.ker := (r₀.domRestrict T).codRestrict e₀.ker (fun x => by
