@@ -1,5 +1,5 @@
 import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 /-!
 # Complete a finite independent family with vectors from a given basis
@@ -38,9 +38,9 @@ theorem exists_basis_completion {K V ι : Type*} [Field K] [AddCommGroup V] [Mod
   have hF := Fintype.card_congr (Equiv.Set.sumCompl (Set.range f))
   have hA := Fintype.card_congr a
   have hB : Fintype.card T = Fintype.card ι :=
-    (Module.finrank_eq_card_basis q).symm.trans (Module.finrank_eq_card_basis b)
+    Fintype.card_congr (q.indexEquiv b)
   rw [Fintype.card_sum] at hJ hF
-  let c : (Jᶜ : Set ι) ≃ (Set.range f)ᶜ := Fintype.equivOfCardEq (by omega)
+  let c : ↥Jᶜ ≃ ↥((Set.range f)ᶜ) := Fintype.equivOfCardEq (by omega)
   let e : ι ≃ T := (Equiv.Set.sumCompl J).symm.trans
     ((Equiv.sumCongr a c).trans (Equiv.Set.sumCompl (Set.range f)))
   have hAct (j : J) : e j.val = f j := by
@@ -53,7 +53,7 @@ theorem exists_basis_completion {K V ι : Type*} [Field K] [AddCommGroup V] [Mod
   · intro j
     rw [Module.Basis.reindex_apply, Equiv.symm_symm, hAct]
     change q (f j) = v j
-    rw [Module.Basis.mk_apply]
+    rw [q, Module.Basis.mk_apply]
     rfl
   · intro i hi
     rcases hCase : (e i).val with j | j
@@ -62,7 +62,7 @@ theorem exists_basis_completion {K V ι : Type*} [Field K] [AddCommGroup V] [Mod
     · refine ⟨j, ?_⟩
       rw [Module.Basis.reindex_apply, Equiv.symm_symm]
       change q (e i) = b j
-      rw [Module.Basis.mk_apply, hCase]
+      rw [q, Module.Basis.mk_apply, hCase]
       rfl
 
 end Uniruledness.AbelianCover
