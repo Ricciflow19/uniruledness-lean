@@ -407,4 +407,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.rayZeroBoundary_isIntegral
           #print axioms Uniruledness.AbelianCover.hBranchBoundaryCover_chartSplit
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryGlobalSplit
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
           LEAN

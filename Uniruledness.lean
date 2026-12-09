@@ -128,3 +128,4 @@ import Uniruledness.AbelianCover.SectionOpenCharts
 import Uniruledness.AbelianCover.SplitCoverAssembly
 import Uniruledness.AbelianCover.SplitCoverOverIntegralBase
 import Uniruledness.AbelianCover.ExplicitBoundaryGlobalSplit
+import Uniruledness.AbelianCover.ExplicitBoundaryClosedSheets
