@@ -43,7 +43,8 @@ theorem mixedChartCharacterDifferential_rational (a r : Fin 3 → A) (J : Finset
         exact hn i hi.1
       · exact one_ne_zero
   have hv : φ v = b := by
-    by_cases hi : i ∈ J <;> by_cases hc : c i = 0 <;> simp [v, b, u, hi, hc]
+    have h3 : φ (3 : P) = (3 : L) := map_ofNat φ 3
+    by_cases hi : i ∈ J <;> by_cases hc : c i = 0 <;> simp [v, b, u, hi, hc, h3]
   have hPull := congrArg (cotangentOfAlgHom φ) (mixedChartCharacterDifferential_mul (K := K) a r J hr c i)
   change cotangentOfAlgHom φ (v • mixedChartCharacterDifferential (K := K) a r J c i) =
     cotangentOfAlgHom φ (mixedChartCharacterMonomial a c • D K P (algebraMap A P (r i))) at hPull
