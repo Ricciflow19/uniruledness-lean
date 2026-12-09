@@ -51,7 +51,7 @@ theorem splitCover_of_integral_openCover {X Y : Scheme.{u}} [IsIntegral X]
     ∃ E : Y ≅ ∐ fun _ : I => X, ∀ a : I, Sigma.ι _ a ≫ E.inv ≫ p = 𝟙 X := by
   let x := genericPoint X
   let d := X.fromSpecResidueField x
-  have hx (w : Spec (X.residueField x)) : d w = x := Scheme.fromSpecResidueField_apply _ _ _
+  have hx (w : Spec (X.residueField x)) : d w = x := Scheme.fromSpecResidueField_apply x w
   have hRange : Set.range d = {x} := by
     ext y
     constructor
