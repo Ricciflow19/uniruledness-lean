@@ -14,9 +14,9 @@ universe u
 
 variable (K : Type u) [Field K] [CharZero K]
 
-local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance faceNormalBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
-local instance (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
+local instance faceNormalMaximalImmersion (i : MaximalChart) : IsOpenImmersion (maximalChartInclusion K i) :=
   maximalChartInclusion_isOpenImmersion K i
 
 variable [CharZero (toricScheme K).functionField]
