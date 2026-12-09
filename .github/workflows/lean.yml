@@ -504,4 +504,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_preservesFiniteLimits
           #print axioms Uniruledness.AbelianCover.moduleOpenRestriction_shortExact
           #print axioms Uniruledness.AbelianCover.structureModule_epi_locally_splits
+          #print axioms Uniruledness.AbelianCover.boundaryRayStar_eq
+          #print axioms Uniruledness.AbelianCover.boundaryResidueWeight_iff
           LEAN
