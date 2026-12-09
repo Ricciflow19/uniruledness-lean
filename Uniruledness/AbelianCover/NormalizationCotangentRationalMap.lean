@@ -44,6 +44,8 @@ theorem normalizationSectionsToField_ground (U : X.Opens) [Nonempty U] :
     Category.assoc, Scheme.Hom.appLE_comp_appLE_assoc]
   rw [normalizationRational_appLE_eq hComp]
 
+set_option maxHeartbeats 5200000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- View the section-to-field map as an algebra map over the given ground ring. -/
 def normalizationSectionFieldAlgHom (U : X.Opens) [Nonempty U] :
     letI := normalizationFieldGroundAlgebra K X L f
@@ -51,8 +53,14 @@ def normalizationSectionFieldAlgHom (U : X.Opens) [Nonempty U] :
   letI := normalizationFieldGroundAlgebra K X L f
   exact
     { toRingHom := (normalizationSectionsToField X L U).hom
-      commutes' t := ConcreteCategory.congr_hom (normalizationSectionsToField_ground K X L f U) t }
+      commutes' t := by
+        change normalizationSectionsToField X L U
+          (schemeSectionsGroundHom K (fieldNormalizationMap X L ≫ f)
+            ((fieldNormalizationMap X L) ⁻¹ᵁ U) t) = normalizationFieldGroundHom K X L f t
+        exact ConcreteCategory.congr_hom (normalizationSectionsToField_ground K X L f U) t }
 
+set_option maxHeartbeats 3200000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Map actual affine section-ring Kähler differentials into the
 cotangent module of the common extension field. -/
 def normalizationCotangentRationalMap (U : X.Opens) [Nonempty U] :
