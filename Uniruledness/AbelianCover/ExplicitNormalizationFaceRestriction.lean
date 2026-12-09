@@ -35,6 +35,7 @@ noncomputable def normalizationFaceSectionEquiv (i : MaximalChart) (s : FanFace)
       BranchAlgebra (restrictChartRing K hi ∘ hBranchChartSections K i) :=
   (hBranchNormalization_has_faceSections K i s hi hζ).choose
 
+set_option backward.isDefEq.respectTransparency false in
 theorem normalizationFaceSectionEquiv_toField (i : MaximalChart) (s : FanFace)
     (hi : s.val ⊆ chartFacets i) {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3)
     (x : Γ(toricKummerCover K (hBranchRatio K),
