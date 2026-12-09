@@ -385,4 +385,5 @@ jobs:
           #print axioms Uniruledness.AppendixA.hLineBundle_exists_boundaryZeroSection
           #print axioms Uniruledness.AbelianCover.unitCubic_isStandardEtale
           #print axioms Uniruledness.AbelianCover.unitCubic_etale
+          #print axioms Uniruledness.AbelianCover.cubicRootAlgebra_etale
           LEAN
