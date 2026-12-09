@@ -32,7 +32,8 @@ theorem hBranchFaceIdeal_isRadical (b : Fin 4) (i : MaximalChart) (s : FanFace)
   letI : Algebra A B := p.toRingHom.toAlgebra
   letI : IsLocalization.Away f B := faceIsLocalization K Finset.Subset.rfl hi
   have hMap : I.map p.toRingHom = J := by
-    simp only [I, J, Ideal.map_span, Set.image_singleton, AlgHom.coe_toRingHom]
+    simp only [I, J, Ideal.map_span, Set.image_singleton]
+    rfl
   have hRad := IsLocalization.map_radical (Submonoid.powers f) B I
   change I.radical.map p.toRingHom = (I.map p.toRingHom).radical at hRad
   rw [(hBranchChartIdeal_isRadical K i b).radical, hMap] at hRad
@@ -67,7 +68,9 @@ theorem hBranchZero_has_principalFaceChart (b : Fin 4) (i : MaximalChart) (s : F
   rw [show f = faceMap K hi ≫ maximalChartInclusion K i from
     (faceMap_comp_maximalChartInclusion K s i hi).symm, Scheme.Hom.comp_apply,
     maximalChartInclusion_mem_toricSectionZeroSet_iff]
-  change PrimeSpectrum.comap (restrictChartRing K hi).toRingHom x ∈ PrimeSpectrum.zeroLocus {σ.onChart i} ↔ _
+  let y : PrimeSpectrum (ChartRing K s.val) := x
+  change PrimeSpectrum.comap (restrictChartRing K hi).toRingHom y ∈ PrimeSpectrum.zeroLocus {σ.onChart i} ↔
+    y ∈ PrimeSpectrum.zeroLocus {restrictChartRing K hi (σ.onChart i)}
   simp only [PrimeSpectrum.mem_zeroLocus, Set.singleton_subset_iff] <;> rfl
 
 end Uniruledness.AbelianCover
