@@ -34,7 +34,7 @@ theorem branchNormalization_has_characterSectionsEquiv (U : X.Opens) (hU : IsAff
   let e := (fieldNormalizationAffineAlgebraEquiv X L U hU C h).toRingEquiv
   exact ⟨e, fieldNormalizationAffineAlgebraEquiv_toField X L U hU C h⟩
 
-private theorem branchAlgebraMap_comp_apply {A B D : Type u} [CommRing A] [CommRing B] [CommRing D]
+theorem branchAlgebraMap_comp_apply {A B D : Type u} [CommRing A] [CommRing B] [CommRing D]
     (f : A →+* B) (g : B →+* D) (s : Fin 4 → A) (x : BranchAlgebra s) :
     branchAlgebraMap g (f ∘ s) (branchAlgebraMap f s x) = branchAlgebraMap (g.comp f) s x := by
   change Finsupp.mapRange g g.map_zero (Finsupp.mapRange f f.map_zero x) =

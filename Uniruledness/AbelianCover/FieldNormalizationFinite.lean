@@ -143,6 +143,9 @@ private theorem normalizationSectionsToField_factorization (U : X.Opens) (hU : I
         (extensionGenericCoordinates X L U).hom := by
   let f := extensionGenericMap X L
   letI := (f.app U).hom.toAlgebra
+  change normalizationSectionsToField X L U = (f.normalizationObjIso hU).hom ≫
+    CommRingCat.ofHom (integralClosure Γ(X, U) Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)).val.toRingHom ≫
+      (extensionGenericCoordinates X L U).hom
   rw [← Category.assoc, f.normalizationObjIso_hom_val hU]
   simp only [normalizationSectionsToField, extensionGenericCoordinates, Scheme.Hom.appLE,
     Iso.trans_hom, Functor.mapIso_hom, Iso.op_hom, eqToIso.hom, Category.assoc, ← Functor.map_comp_assoc]
