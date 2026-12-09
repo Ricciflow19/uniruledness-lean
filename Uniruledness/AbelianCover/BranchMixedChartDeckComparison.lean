@@ -17,7 +17,8 @@ variable {A : Type*} [CommRing A]
 private theorem mixedRootCharacterPair (π : Equiv.Perm (Fin 4)) (g : CoverCharacter) (i : Fin 3) :
     (∑ j, (branchCharacterRelabel π).symm (branchCoordinateCharacter i) j * g j) = branchDeckRelabel π g i := by
   have h := (branchCharacterRelabel_deckPairing π ((branchCharacterRelabel π).symm (branchCoordinateCharacter i)) g).symm
-  rw [AddEquiv.apply_symm_apply, branchCoordinateCharacter] at h
+  rw [AddEquiv.apply_symm_apply] at h
+  change (∑ j, (Pi.single i 1 : CoverCharacter) j * branchDeckRelabel π g j) = _ at h
   rw [h, Finset.sum_eq_single i]
   · simp
   · intro j _ hji
@@ -58,7 +59,8 @@ theorem branchMixedModelDeck_eq (s : Fin 4 → A) (π : Equiv.Perm (Fin 4)) (v :
     rw [Finsupp.smul_single, smul_eq_mul]
   rw [hCoord, hD, show (∑ j, c j * g j) = branchDeckRelabel π g i from mixedRootCharacterPair π g i]
   change E (branchBasis s c (t * (↑v⁻¹ : A))) = algebraMap A (CubicRootAlgebra b) t * cubicRoot b i
-  rw [hMul, map_smul, ← hCoord, AlgEquiv.apply_symm_apply, Algebra.smul_def]
+  rw [hMul, map_smul, ← hCoord, AlgEquiv.apply_symm_apply]
+  exact Algebra.smul_def t (cubicRoot b i)
 
 end
 
