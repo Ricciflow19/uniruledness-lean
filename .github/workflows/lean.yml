@@ -420,4 +420,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
           #print axioms Uniruledness.AbelianCover.globalSection_lifts_of_cechOne
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_sections_kernel
+          #print axioms Uniruledness.AbelianCover.moduleShortExact_global_sections_surjective
           LEAN
