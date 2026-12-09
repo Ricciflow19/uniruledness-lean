@@ -1,0 +1,52 @@
+import Uniruledness.AbelianCover.ExplicitToricKummerSmooth
+import Uniruledness.AbelianCover.TransverseBranchNormality
+
+/-!
+# Normality of the explicit character algebras on the maximal toric charts
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry Uniruledness.AppendixA
+
+universe u
+
+variable (K : Type u) [Field K] [CharZero K]
+
+local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+
+variable [CharZero (toricScheme K).functionField]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Over every maximal toric chart, the explicit free character algebra is normal. -/
+theorem hBranchPolynomialChart_characterNormal (i : MaximalChart)
+    {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    IsIntegrallyClosed (BranchAlgebra (hBranchPolynomialSection K i)) := by
+  let A := MvPolynomial (Fin 3) K
+  let s := hBranchPolynomialSection K i
+  let j := hBranchPolynomialChart K i
+  let f := (affineChartFunctionFieldMap j).hom
+  have hF : f ∘ s = hBranchFunctionFieldValue K i :=
+    funext (hBranchPolynomialSection_functionField K i)
+  let χ : BranchAlgebra (f ∘ s) ≃ₐ[(toricScheme K).functionField] KummerField (hBranchRatio K) := by
+    rw [hF]
+    exact hBranchGenericFiberEquiv K i hζ
+  letI : IsDomain (BranchAlgebra s) := Function.Injective.isDomain
+    (χ.toRingHom.comp (branchAlgebraMap f s))
+    (χ.injective.comp (branchAlgebraMap_injective f s (affineChartFunctionFieldMap_injective j)))
+  apply branchAlgebra_isIntegrallyClosed_of_away
+  intro p
+  let F := affinePointField p
+  let g : A →+* F := affinePointFieldMap p
+  let gₖ := g.comp (algebraMap K A)
+  letI : CharZero F := ⟨fun m n h =>
+    Nat.cast_injective (R := K) (gₖ.injective (by simpa only [map_natCast] using h))⟩
+  obtain ⟨z, hz, hNormal⟩ := transverseBranch_exists_normal_away g
+    (mvPolynomialBasis K (Fin 3)) (MvPolynomial.X : Fin 3 → A) (mvPolynomialBasis_apply K (Fin 3))
+    s (hBranchPolynomialSections_span_eq_top K i) (hBranchPolynomialSections_differentials K g i)
+  refine ⟨z, ?_, hNormal⟩
+  have hzOpen := (affineFieldPoint_mem_basicOpen g z).mpr hz
+  rw [affineFieldPoint_pointFieldMap p] at hzOpen
+  exact hzOpen
+
+end Uniruledness.AbelianCover
