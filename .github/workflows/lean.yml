@@ -407,4 +407,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchChartGradient_standardCharts
           #print axioms Uniruledness.AbelianCover.hBranchChartGradient_exceptional_forward
           #print axioms Uniruledness.AbelianCover.hBranchChartGradient_exceptional_reverse
+          #print axioms Uniruledness.AbelianCover.hBranchSection_span_eq_top
+          #print axioms Uniruledness.AbelianCover.hBranchChartGradient_linearIndependent
+          #print axioms Uniruledness.AbelianCover.hBranchSection_point_differentials_independent
           LEAN
