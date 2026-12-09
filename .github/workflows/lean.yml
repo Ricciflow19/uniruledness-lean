@@ -749,4 +749,31 @@ jobs:
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_presentation
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_surjective
           #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_exact
+          #print axioms Uniruledness.AbelianCover.unitDLog_mul
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_unitDLog
+          #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_closed
+          #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_principal
+          #print axioms Uniruledness.AbelianCover.derivation_compAlgebraMap_injective_of_isLocalization
+          #print axioms Uniruledness.AbelianCover.derivationEquivOfIsLocalization
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCharacterPresheaf
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCharacterCech
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCharacterCechInclusion
+          #print axioms Uniruledness.AbelianCover.equationResidueRestriction_mk
+          #print axioms Uniruledness.AbelianCover.equationLogCotangentResidue_restrict
+          #print axioms Uniruledness.AbelianCover.affineQuasicoherent_moduleHOne_subsingleton
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafHomEquivDerivation
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafUniversalDerivation
+          #print axioms Uniruledness.AbelianCover.galoisEigenfunction_iff_mul_base
+          #print axioms Uniruledness.AbelianCover.rationalCotangentEigen_iff_mul_base
+          #print axioms Uniruledness.AbelianCover.cubicRootMonomialBasis_apply
+          #print axioms Uniruledness.AbelianCover.schemePreimage_cechInf
+          #print axioms Uniruledness.AbelianCover.cechPreimageSectionEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.cechPreimageEquiv_comm_zero
+          #print axioms Uniruledness.AbelianCover.cechPreimageEquiv_comm_one
+          #print axioms Uniruledness.AbelianCover.branchLogCechToField_restrict
+          #print axioms Uniruledness.AbelianCover.branchLogCechDZero_toField
+          #print axioms Uniruledness.AbelianCover.branchLogCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.globalSection_lift_of_cechBoundary
+          #print axioms Uniruledness.AbelianCover.globalSection_lift_iff_cechBoundary
+          #print axioms Uniruledness.AbelianCover.exceptionalAugmentation_eq_zero_of_deck_invariant
           LEAN
