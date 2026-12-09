@@ -46,24 +46,24 @@ private def restrictCechFace {J T : Finset MaximalChart} (h : J ⊆ T) :
 def toricCechDifferentialZero (d : InvariantDivisor) (c : ToricCechCochainZero R) :
     ToricCechCochainOne R := fun i j =>
   (cechChangeFrame R d {i, j} i j (by simp) (by simp) : ChartRing R (cechCommonRays {i, j})) *
-    restrictCechFace R (show {j} ⊆ {i, j} by simp) (c j) -
-    restrictCechFace R (show {i} ⊆ {i, j} by simp) (c i)
+    restrictCechFace R (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp) (c j) -
+    restrictCechFace R (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp) (c i)
 
 def toricCechDifferentialOne (d : InvariantDivisor) (c : ToricCechCochainOne R) :
     ToricCechCochainTwo R := fun i j k =>
   (cechChangeFrame R d {i, j, k} i j (by simp) (by simp) : ChartRing R (cechCommonRays {i, j, k})) *
-    restrictCechFace R (show {j, k} ⊆ {i, j, k} by simp) (c j k) -
-    restrictCechFace R (show {i, k} ⊆ {i, j, k} by simp) (c i k) +
-    restrictCechFace R (show {i, j} ⊆ {i, j, k} by simp) (c i j)
+    restrictCechFace R (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) (c j k) -
+    restrictCechFace R (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) (c i k) +
+    restrictCechFace R (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp) (c i j)
 
 def toricCechDifferentialTwo (d : InvariantDivisor) (c : ToricCechCochainTwo R) :
     ToricCechCochainThree R := fun i j k l =>
   (cechChangeFrame R d {i, j, k, l} i j (by simp) (by simp) :
       ChartRing R (cechCommonRays {i, j, k, l})) *
-    restrictCechFace R (show {j, k, l} ⊆ {i, j, k, l} by simp) (c j k l) -
-    restrictCechFace R (show {i, k, l} ⊆ {i, j, k, l} by simp) (c i k l) +
-    restrictCechFace R (show {i, j, l} ⊆ {i, j, k, l} by simp) (c i j l) -
-    restrictCechFace R (show {i, j, k} ⊆ {i, j, k, l} by simp) (c i j k)
+    restrictCechFace R (show ({j, k, l} : Finset MaximalChart) ⊆ {i, j, k, l} by simp) (c j k l) -
+    restrictCechFace R (show ({i, k, l} : Finset MaximalChart) ⊆ {i, j, k, l} by simp) (c i k l) +
+    restrictCechFace R (show ({i, j, l} : Finset MaximalChart) ⊆ {i, j, k, l} by simp) (c i j l) -
+    restrictCechFace R (show ({i, j, k} : Finset MaximalChart) ⊆ {i, j, k, l} by simp) (c i j k)
 
 /-- In Laurent coordinates, the first frame differential is the usual
 alternating restriction differential. -/
