@@ -62,8 +62,9 @@ theorem branchScrollActive_first (x y : K) (hCard : B.card ≤ 3)
       · exact hZero l hl
     rw [← branchScrollTripleJacobian_first _ _ _ _ _ _ _ hRows] at h
     convert h using 1
-    rw [Matrix.det_fin_three]
-    simp [branchScrollGradFirst, branchFiberDet, branchScrollF, branchScrollG] <;> ring
+    exact (Matrix.det_fin_three (fun q j' : Fin 3 => branchScrollGradFirst a da x y
+      (![i, j, l] q) j')).trans (by
+        simp [branchScrollGradFirst, branchFiberDet, branchScrollF, branchScrollG] <;> ring)
 
 theorem branchScrollActive_second (u y : K) (hCard : B.card ≤ 3)
     (hZero : ∀ b ∈ B, branchScrollValue a u 1 y b = 0) (hDistinct : Function.Injective a)
@@ -87,8 +88,9 @@ theorem branchScrollActive_second (u y : K) (hCard : B.card ≤ 3)
       · exact hZero l hl
     rw [← branchScrollTripleJacobian_second _ _ _ _ _ _ _ hRows] at h
     convert h using 1
-    rw [Matrix.det_fin_three]
-    simp [branchScrollGradSecond, branchFiberDet, branchScrollF, branchScrollG] <;> ring
+    exact (Matrix.det_fin_three (fun q j' : Fin 3 => branchScrollGradSecond a da y
+      (![i, j, l] q) j')).trans (by
+        simp [branchScrollGradSecond, branchFiberDet, branchScrollF, branchScrollG] <;> ring)
 
 theorem branchScrollActive_third (u x : K) (hCard : B.card ≤ 3)
     (hZero : ∀ b ∈ B, branchScrollValue a u x 1 b = 0) (hDistinct : Function.Injective a)
@@ -112,7 +114,8 @@ theorem branchScrollActive_third (u x : K) (hCard : B.card ≤ 3)
       · exact hZero l hl
     rw [← branchScrollTripleJacobian_third _ _ _ _ _ _ _ hRows] at h
     convert h using 1
-    rw [Matrix.det_fin_three]
-    simp [branchScrollGradThird, branchFiberDet, branchScrollF, branchScrollG] <;> ring
+    exact (Matrix.det_fin_three (fun q j' : Fin 3 => branchScrollGradThird a da x
+      (![i, j, l] q) j')).trans (by
+        simp [branchScrollGradThird, branchFiberDet, branchScrollF, branchScrollG] <;> ring)
 
 end Uniruledness.AbelianCover
