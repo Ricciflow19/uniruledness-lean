@@ -583,4 +583,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_surjective
           #print axioms Uniruledness.AbelianCover.toricLogResidueCechRZero_comm
           #print axioms Uniruledness.AbelianCover.toricLogCech_exact_one
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_D
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_comp
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_id
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHom_smul
+          #print axioms Uniruledness.AbelianCover.toricStandardLogCotangent_restrict
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentFrame_comm_one
           LEAN
