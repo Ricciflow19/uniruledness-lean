@@ -236,3 +236,4 @@ import Uniruledness.AbelianCover.ExplicitKummerFiberFrameChange
 import Uniruledness.AbelianCover.ToricFaceSectionCoordinates
 import Uniruledness.AbelianCover.SheafHOneLiftingCriterion
 import Uniruledness.AbelianCover.ModuleEpimorphismStalkLifts
+import Uniruledness.AbelianCover.StructureModuleLocalSplittings
