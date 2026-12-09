@@ -599,4 +599,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.negativeHToricCotangentFrameCechHOne_finrank
           #print axioms Uniruledness.AbelianCover.toricCechGlobalLogResidues_zero_injective
           #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentFrameCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.toricCharacterCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.toricCharacterCotangentCechHOne_total_finrank
           LEAN
