@@ -16,8 +16,7 @@ variable {A : Type*} [CommRing A]
 private def cubicUnitDenominator (a : Fin 3 → A) : Fin 4 → A := Fin.lastCases 1 a
 
 private theorem cubicUnitDenominator_last (a : Fin 3 → A) : cubicUnitDenominator a 3 = 1 := by
-  change Fin.lastCases (1 : A) a (Fin.last 3) = 1
-  simp
+  first | rfl | rw [← show Fin.last 3 = (3 : Fin 4) by decide, cubicUnitDenominator, Fin.lastCases_last]
 
 private theorem cubicUnitDenominator_castSucc (a : Fin 3 → A) (i : Fin 3) :
     cubicUnitDenominator a i.castSucc = a i := by
@@ -73,7 +72,7 @@ theorem cubicRootMonomialBasis_apply (a : Fin 3 → A) (c : CoverCharacter) :
     cubicRootMonomialBasis a c = ∏ i, cubicRoot a i ^ (c i).val := by
   let s := cubicUnitDenominator a
   change evaluateBranchRadicals s (cubicRoot a) (cubicRoot_unitDenominator_cube a) (branchBasis s c 1) = _
-  simp [evaluateBranchRadicals, branchBasis, branchEvaluationMonomial, cubicUnitDenominator_last]
+  simp [evaluateBranchRadicals, branchBasis, branchEvaluationMonomial, show s 3 = 1 from cubicUnitDenominator_last a]
 
 end
 
