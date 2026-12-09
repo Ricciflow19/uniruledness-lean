@@ -132,6 +132,27 @@ def cubicDeckEigenspacesEquiv {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     ((LinearEquiv.piCongrLeft K (fun b => cubicTripleEigenspace T ξ b) cubicCharacterFinEquiv).symm.trans
       (LinearEquiv.piCongrRight fun a => LinearEquiv.ofEq _ _ (hSub a)))
 
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Summing the inclusions of the 27 character spaces recovers the
+original representation, with a unique tuple of summands. -/
+theorem cubicDeckEigenspaces_assembly_bijective {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+    Function.Bijective (fun v : ∀ a : CoverCharacter, cubicDeckEigenspace D ξ a =>
+      ∑ a, (v a).val) := by
+  let E := cubicDeckEigenspacesEquiv D hZero hAdd hξ
+  have hApply (v : ∀ a : CoverCharacter, cubicDeckEigenspace D ξ a) : E.symm v = ∑ a, (v a).val := by
+    have tripleApply (T : Fin 3 → V →ₗ[K] V) (hT : ∀ i x, T i (T i (T i x)) = x)
+        (hComm : ∀ i j x, T i (T j x) = T j (T i x))
+        (w : ∀ b : Fin 3 → Fin 3, cubicTripleEigenspace T ξ b) :
+        (cubicTripleEigenspacesEquiv T hT hComm hξ).symm w = ∑ b, (w b).val := rfl
+    change (cubicDeckEigenspacesEquiv D hZero hAdd hξ).symm v = _
+    unfold cubicDeckEigenspacesEquiv
+    simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_symm, tripleApply]
+    exact Fintype.sum_equiv cubicCharacterFinEquiv.symm _ _ (fun _ => rfl)
+  rw [show (fun v : ∀ a, cubicDeckEigenspace D ξ a => ∑ a, (v a).val) = E.symm from
+    funext (fun v => (hApply v).symm)]
+  exact E.symm.bijective
+
 end
 
 end Uniruledness.AbelianCover
