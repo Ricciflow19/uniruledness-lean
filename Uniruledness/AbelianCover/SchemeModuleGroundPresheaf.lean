@@ -16,7 +16,8 @@ noncomputable section
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
 
 private abbrev schemeModuleGroundSections (M : X.Modules) (U : X.Opensᵒᵖ) : ModuleCat.{u} K :=
-  (ModuleCat.restrictScalars (schemeSectionsGroundHom K f U.unop).hom).obj (M.val.obj U)
+  letI : Module K Γ(M, U.unop) := Module.compHom _ (schemeSectionsGroundHom K f U.unop).hom
+  ModuleCat.of K Γ(M, U.unop)
 
 set_option maxHeartbeats 4600000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -53,7 +54,10 @@ set_option backward.isDefEq.respectTransparency false in
 presheaves over the common coefficient ring. -/
 def schemeModuleGroundPresheafMap {M N : X.Modules} (p : M ⟶ N) :
     schemeModuleGroundPresheaf K f M ⟶ schemeModuleGroundPresheaf K f N where
-  app U := (ModuleCat.restrictScalars (schemeSectionsGroundHom K f U.unop).hom).map (p.app U.unop)
+  app U := ModuleCat.ofHom
+    { toFun := fun x => p.app U.unop x
+      map_add' := fun x y => (p.app U.unop).hom.map_add x y
+      map_smul' := fun r x => p.app_smul (schemeSectionsGroundHom K f U.unop r) x }
   naturality U V i := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
