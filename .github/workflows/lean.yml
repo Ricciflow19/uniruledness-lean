@@ -429,4 +429,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchChartSections_characterNormal
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_characterChart
           #print axioms Uniruledness.AbelianCover.hBranchFace_characterNormal
+          #print axioms Uniruledness.AbelianCover.hBranchFaceFunctionFieldMap
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_faceSections
           LEAN
