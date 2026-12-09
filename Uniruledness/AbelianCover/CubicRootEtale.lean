@@ -89,7 +89,7 @@ theorem cubicRootAlgebra_etale [Fintype ι] (b : ι → R) (hb : ∀ i, IsUnit (
     change MvPolynomial.pderiv i (cubicRootRelation b j) = Matrix.diagonal d i j
     by_cases h : i = j
     · subst j
-      simp [cubicRootRelation, d, MvPolynomial.pderiv_pow]
+      simp [cubicRootRelation, d]
     · simp [cubicRootRelation, Matrix.diagonal_apply, h, MvPolynomial.pderiv_pow,
         MvPolynomial.pderiv_X_of_ne (Ne.symm h)]
   have hJ : IsUnit P.jacobian := by
@@ -98,7 +98,7 @@ theorem cubicRootAlgebra_etale [Fintype ι] (b : ι → R) (hb : ∀ i, IsUnit (
     change IsUnit (MvPolynomial.aeval (q ∘ MvPolynomial.X) (∏ i, d i))
     have hEval : MvPolynomial.aeval (q ∘ MvPolynomial.X) = q := (MvPolynomial.aeval_unique q).symm
     rw [hEval, map_prod]
-    apply IsUnit.prod
+    refine Finset.prod_induction (fun i => q (d i)) IsUnit (fun _ _ ha hb => ha.mul hb) isUnit_one ?_
     intro i _
     have hr : IsUnit (cubicRoot b i) := by
       apply (isUnit_pow_iff (by decide : (3 : ℕ) ≠ 0)).mp
