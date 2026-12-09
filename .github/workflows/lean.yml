@@ -417,4 +417,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mem_excludedCechFaces
           #print axioms Uniruledness.AbelianCover.negativeHExcludedCech_collapses
           #print axioms Uniruledness.AbelianCover.fullExcludedCech_withoutRayZeroFacet_collapses
+          #print axioms Uniruledness.AbelianCover.excludedCechFaces_closedUnderFaces
+          #print axioms Uniruledness.AbelianCover.cechEdgePotential_of_dominatedCollapses
+          #print axioms Uniruledness.AbelianCover.cechVertexConstant_of_dominatedCollapses
+          #print axioms Uniruledness.AbelianCover.relativeCechOne_exact_of_dominatedCollapses
+          #print axioms Uniruledness.AbelianCover.relativeCechTwo_exact_of_edgePotentials
+          #print axioms Uniruledness.AbelianCover.relativeCechTwo_exact_of_dominatedCollapses
           LEAN
