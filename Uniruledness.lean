@@ -125,3 +125,4 @@ import Uniruledness.AbelianCover.NegativeHBadCechComplex
 import Uniruledness.AbelianCover.CechDominatedPotentials
 import Uniruledness.AbelianCover.RelativeCechOne
 import Uniruledness.AbelianCover.RelativeCechTwo
+import Uniruledness.AbelianCover.NegativeHRelativeCechVanishing
