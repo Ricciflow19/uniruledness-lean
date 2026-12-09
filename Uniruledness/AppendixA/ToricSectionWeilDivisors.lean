@@ -61,7 +61,7 @@ private theorem toricFace_apply_restrict (i : MaximalChart) (s : FanFace)
     (toricScheme K).functionField => k a) h
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem sectionCoordinates_compatible_in_functionField {c : ToricUnitCocycle K}
+theorem sectionCoordinates_compatible_in_functionField {c : ToricUnitCocycle K}
     (σ : c.Section) (i j : MaximalChart) :
     affineChartFunctionFieldMap (toricFaceInclusion K (overlapFace i j)) (c.unit i j) *
         affineChartFunctionFieldMap (maximalChartInclusion K j) (σ.onChart j) =
