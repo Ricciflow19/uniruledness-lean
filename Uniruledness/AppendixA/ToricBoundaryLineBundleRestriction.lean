@@ -36,7 +36,8 @@ private theorem boundaryZeroChart_hasRay (i : MaximalChart)
   rw [chartRayZero_eq_empty_of_notMem K Finset.Subset.rfl hn] at hlocal
   exact hlocal
 
-private noncomputable def boundaryZeroChartCover : (rayBoundary K 0).OpenCover where
+/-- The maximal charts meeting the ray-zero boundary cover that boundary. -/
+noncomputable def boundaryZeroChartCover : (rayBoundary K 0).OpenCover where
   I₀ := {i : MaximalChart // 0 ∈ chartFacets i}
   X i := ((maximalChartCover K).pullback₁ (rayBoundaryInclusion K 0)).X i.val
   f i := ((maximalChartCover K).pullback₁ (rayBoundaryInclusion K 0)).f i.val
