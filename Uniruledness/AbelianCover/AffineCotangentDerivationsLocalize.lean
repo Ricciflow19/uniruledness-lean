@@ -26,7 +26,6 @@ theorem derivation_compAlgebraMap_injective_of_isLocalization (S : Submonoid A) 
   have hKer : Submodule.span B (Set.range (KaehlerDifferential.map K K A B ∘ D K A)) ≤ f.ker := by
     apply Submodule.span_le.mpr
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.mem_ker]
     change d.liftKaehlerDifferential (KaehlerDifferential.map K K A B (D K A x)) -
       e.liftKaehlerDifferential (KaehlerDifferential.map K K A B (D K A x)) = 0
     rw [map_D, Derivation.liftKaehlerDifferential_comp_D, Derivation.liftKaehlerDifferential_comp_D]
