@@ -779,4 +779,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.submodule_mem_of_principal_cover
           #print axioms Uniruledness.AbelianCover.submodule_eq_of_principal_cover
           #print axioms Uniruledness.AbelianCover.submodule_span_localizationAway_mem_iff
+          #print axioms Uniruledness.AbelianCover.kaehlerDifferential_range_localization
+          #print axioms Uniruledness.AbelianCover.kaehlerDifferential_range_away_mem_iff
+          #print axioms Uniruledness.AbelianCover.equationLogCotangent_away_mem_iff
           LEAN
