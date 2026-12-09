@@ -420,4 +420,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryCover_etale
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryClosedSheets
           #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals_frameChange
+          #print axioms Uniruledness.AbelianCover.branchAlgebraKummerFiberEquiv_frameChange
+          #print axioms Uniruledness.AbelianCover.hBranchFunctionFieldValue_transition
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberEquiv_frameChange
           LEAN
