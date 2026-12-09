@@ -99,7 +99,7 @@ theorem toricLogCech_exact_one (k : ℤ) (hk : 0 ≤ k) :
       · subst k
         simp only [neg_zero] at hClosed ⊢
         exact toricTrivialCechFrames_exact_one K (v r) hClosed
-      · exact negativeHCechFrames_exact_one K k (lt_of_le_of_ne hk h.symm) (v r) hClosed
+      · exact negativeHCechFrames_exact_one K k (lt_of_le_of_ne hk (fun he => h he.symm)) (v r) hClosed
     choose a ha using hPrimitive
     exact ⟨a, funext fun r => funext fun i => funext fun j => ha r i j⟩
   · rintro ⟨a, rfl⟩
