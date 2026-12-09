@@ -568,4 +568,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricStandardToChartLogEquiv_cotangent
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_exact
           #print axioms Uniruledness.AbelianCover.toricStandardLogResidueFamily_surjective
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialZero_toTorus
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialOne_toTorus
+          #print axioms Uniruledness.AbelianCover.toricBoundaryCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_restrict
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_mul
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_exact
+          #print axioms Uniruledness.AbelianCover.toricLogResidueOnFace_surjective
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricLogResidueCech_comm_one
           LEAN
