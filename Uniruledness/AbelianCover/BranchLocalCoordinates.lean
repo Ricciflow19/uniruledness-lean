@@ -40,12 +40,15 @@ theorem branchRatios_exist_etaleCoordinates (f : A →+* F) (z : A) (hz : f z �
        (∀ i ∉ B, IsUnit (branchLocalRatio (g ∘ s) w i)) ∧
        Etale (cubeChartCoordinateMap k S (g ∘ r))) := by
   let a : Fin 3 → A := branchLocalRatio s v
-  have hActive : LinearIndependent F
-      (fun i : (B : Set (Fin 3)) => branchDifferentialAt f b (a i)) :=
-    branchDifferentials_ratio_independent f b (fun i => s i.val.castSucc) (fun _ => v)
-      (fun i => hZero i.val i.property) hInd
+  let sB (i : (B : Set (Fin 3))) : A := s i.val.castSucc
+  have hZeroB (i : (B : Set (Fin 3))) : f (sB i) = 0 := hZero i.val i.property
+  have hIndB : LinearIndependent F (branchDifferentialAt f b ∘ sB) := hInd
+  have hActive := branchDifferentials_ratio_independent f b sB (fun _ => v) hZeroB hIndB
+  have hActive' : LinearIndependent F
+      (fun i : (B : Set (Fin 3)) => fun j => f (b.repr (D k A (a i)) j)) := by
+    simpa only [a, sB, branchLocalRatio, branchDifferentialAt] using hActive
   obtain ⟨r, d, hr, hd, hfd, he⟩ :=
-    exists_transverseCoordinateOpen k A f z hz b x a hb B hActive
+    exists_transverseCoordinateOpen k A f z hz b x a hb B hActive'
   refine ⟨r, d, hd, hfd, ?_, ?_, he⟩
   · intro i hi
     let g := algebraMap A (Localization.Away d)
