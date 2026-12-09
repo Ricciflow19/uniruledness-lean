@@ -76,8 +76,12 @@ def cubicTripleEigenspacesEquiv (T : Fin 3 → V →ₗ[K] V) (hT : ∀ i x, T i
       ξ ^ (a i : ℕ) • P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))
     fin_cases i
     · exact hEigen 0 _ _
-    · rw [hMove 1 0, hEigen 1, map_smul]
-    · rw [hMove 2 0, hMove 2 1, hEigen 2, map_smul, map_smul]
+    · change T 1 (P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))) =
+        ξ ^ (a 1 : ℕ) • P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))
+      rw [hMove 1 0, hEigen 1, map_smul]
+    · change T 2 (P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))) =
+        ξ ^ (a 2 : ℕ) • P 0 (a 0) (P 1 (a 1) (P 2 (a 2) x))
+      rw [hMove 2 0, hMove 2 1, hEigen 2, map_smul, map_smul]
   have hDiag (a b : Fin 3 → Fin 3) (x : cubicTripleEigenspace T ξ b) :
       Q a x.val = if a = b then x.val else 0 := by
     have hx (i : Fin 3) : T i x.val = ξ ^ (b i : ℕ) • x.val :=
