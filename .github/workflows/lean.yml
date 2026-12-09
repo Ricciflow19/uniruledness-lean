@@ -592,4 +592,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricSectionCechIdeal_map
           #print axioms Uniruledness.AbelianCover.toricSectionCechQuotientRes_mk
           #print axioms Uniruledness.AbelianCover.toricSectionCechEquation_exact
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProjZero_surjective
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProjOne_surjective
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_zero
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechProj_comm_one
+          #print axioms Uniruledness.AbelianCover.toricSectionQuotientCechDOne_comp_zero
           LEAN
