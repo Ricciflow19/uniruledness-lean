@@ -539,4 +539,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_ground
           #print axioms Uniruledness.AbelianCover.normalizationSectionsOverBaseDeck
           #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechMap
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechDeck
           LEAN
