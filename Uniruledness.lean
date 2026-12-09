@@ -118,3 +118,4 @@ import Uniruledness.AbelianCover.BranchKummerFiber
 import Uniruledness.AbelianCover.ExplicitToricKummerFiber
 import Uniruledness.AbelianCover.ExplicitToricNormalizationBoundary
 import Uniruledness.AbelianCover.SplitCoverPointLabels
+import Uniruledness.AbelianCover.SplitCoverGenericLifts

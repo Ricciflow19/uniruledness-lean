@@ -404,4 +404,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchUnramifiedProduct_boundary
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundarySplit
           #print axioms Uniruledness.AbelianCover.existsUnique_splitCoverPointLabel
+          #print axioms Uniruledness.AbelianCover.splitCoverChartSheet_comp
+          #print axioms Uniruledness.AbelianCover.splitCoverGenericLifts_bijective
           LEAN
