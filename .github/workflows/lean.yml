@@ -698,4 +698,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchAlgebraRelabelEquiv_basis
           #print axioms Uniruledness.AbelianCover.branchCubicQuotientEquiv_root
           #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_symm_root
+          #print axioms Uniruledness.AbelianCover.derivation_compAlgebraMap_injective_of_isLocalization
+          #print axioms Uniruledness.AbelianCover.derivationEquivOfIsLocalization
           LEAN
