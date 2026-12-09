@@ -40,10 +40,10 @@ theorem affineNormalizationChart_baseChange {X Y : Scheme.{u}} [IsIntegral X]
     rw [Spec.map_comp_assoc, hBase]
   let p' := p ∣_ U
   let p'' := p' ≫ hU.isoSpec.hom
-  have hTop : IsPullback (pullback.fst q p'') (pullback.snd q p'') p' (q ≫ hU.isoSpec.inv) :=
+  have hTop : IsPullback (pullback.fst q p'') (pullback.snd q p'') (q ≫ hU.isoSpec.inv) p' :=
     (IsPullback.of_hasPullback q p'').of_iso (Iso.refl _) (Iso.refl _)
       (Iso.refl _) hU.isoSpec.symm (by simp) (by simp) (by simp [p'']) (by simp)
-  have hWhole := hTop.paste_vert (isPullback_morphismRestrict p U)
+  have hWhole := (hTop.flip.paste_vert (isPullback_morphismRestrict p U)).flip
   rw [hQ] at hWhole
   exact ⟨hWhole.isoPullback, hWhole.isoPullback_hom_fst⟩
 
@@ -75,8 +75,11 @@ theorem hBranchNormalization_boundarySplit_ambient (i : MaximalChart) (j : Fin 3
   let A := hBranchUnramifiedRing K i
   let d := hBranchUnramifiedProduct K i
   let _ : IsOpenImmersion f := hBranchUnramifiedChart_isOpenImmersion K i
+  have hg : IsUnit (g' d) := by
+    rw [hBranchUnramifiedProduct_boundary K i j hj]
+    exact isUnit_one
   have heq : g.comp (algebraMap R A) = g' :=
-    RingHom.ext (IsLocalization.Away.lift_eq d _)
+    RingHom.ext (IsLocalization.Away.lift_eq d hg)
   have hQ : Spec.map (CommRingCat.ofHom g) ≫ f = Spec.map (CommRingCat.ofHom g') ≫ j₀ := by
     change Spec.map (CommRingCat.ofHom g) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ j₀ = _
