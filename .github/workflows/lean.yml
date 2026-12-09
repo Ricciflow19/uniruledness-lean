@@ -423,4 +423,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchNormalization_splitRestriction
           #print axioms Uniruledness.AbelianCover.branchAlgebra_etale_of_units
           #print axioms Uniruledness.AbelianCover.branchNormalization_splitRestriction_of_units
+          #print axioms Uniruledness.AbelianCover.branchNormalization_splitRestriction_on_specChart
           LEAN
