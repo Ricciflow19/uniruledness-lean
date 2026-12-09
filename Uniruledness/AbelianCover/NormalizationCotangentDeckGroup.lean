@@ -52,8 +52,12 @@ theorem normalizationSectionsOverBaseDeck_one :
   apply NatTrans.ext
   funext U
   let F := (commAlgCatEquivUnder (CommRingCat.of K)).inverse
+  let A : Under (CommRingCat.of K) := Under.mk (schemeSectionsGroundHom K (fieldNormalizationMap X L ≫ f)
+    ((fieldNormalizationMap X L) ⁻¹ᵁ U.unop))
+  let μ (σ : L ≃ₐ[X.functionField] L) : A ⟶ A := Under.homMk (normalizationSectionDeck X L σ U.unop)
+    (normalizationSectionDeck_ground K X L f σ U.unop)
   have h := normalizationSectionDeck_one X L U.unop
-  change F.map (Under.homMk (normalizationSectionDeck X L 1 U.unop) _) = 𝟙 _
+  change F.map (μ 1) = 𝟙 (F.obj A)
   rw [← F.map_id]
   apply congrArg F.map
   apply Under.UnderMorphism.ext
@@ -67,9 +71,11 @@ theorem normalizationSectionsOverBaseDeck_mul (σ τ : L ≃ₐ[X.functionField]
   apply NatTrans.ext
   funext U
   let F := (commAlgCatEquivUnder (CommRingCat.of K)).inverse
-  change F.map (Under.homMk (normalizationSectionDeck X L (σ * τ) U.unop) _) =
-    F.map (Under.homMk (normalizationSectionDeck X L τ U.unop) _) ≫
-      F.map (Under.homMk (normalizationSectionDeck X L σ U.unop) _)
+  let A : Under (CommRingCat.of K) := Under.mk (schemeSectionsGroundHom K (fieldNormalizationMap X L ≫ f)
+    ((fieldNormalizationMap X L) ⁻¹ᵁ U.unop))
+  let μ (σ : L ≃ₐ[X.functionField] L) : A ⟶ A := Under.homMk (normalizationSectionDeck X L σ U.unop)
+    (normalizationSectionDeck_ground K X L f σ U.unop)
+  change F.map (μ (σ * τ)) = F.map (μ τ) ≫ F.map (μ σ)
   rw [← F.map_comp]
   apply congrArg F.map
   apply Under.UnderMorphism.ext
