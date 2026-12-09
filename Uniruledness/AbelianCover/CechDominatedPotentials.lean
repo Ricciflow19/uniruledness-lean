@@ -55,7 +55,11 @@ private theorem edgePotential_of_dominatedRemoval {M : Type*} [AddCommGroup M]
   · by_cases hy : y = v
     · subst y
       have hvx : {v, x} ∈ C := by simpa only [Finset.pair_comm] using hxy
-      have hT : {v, x, v} ∈ C := by simpa [Finset.insert_comm] using hvx
+      have hSet : ({v, x, v} : Finset MaximalChart) = {v, x} := by
+        ext i
+        simp only [Finset.mem_insert, Finset.mem_singleton]
+        tauto
+      have hT : {v, x, v} ∈ C := hSet.symm ▸ hvx
       have hReverse := hc v x v hT
       calc
         c x v = (c v x + c x v) - c v x := by abel
