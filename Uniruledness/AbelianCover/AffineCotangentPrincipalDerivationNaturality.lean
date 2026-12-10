@@ -54,6 +54,7 @@ theorem affinePrincipalDerivation_naturality (d : Derivation K A Γ(M, ⊤))
   letI : IsScalarTower K C Q := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   letI : IsScalarTower B C Q := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   letI : IsScalarTower A C Q := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+  letI : IsScalarTower K A Q := affineModuleSectionsCoordinateTower K A M V
   letI : IsScalarTower K B Q := IsScalarTower.of_algebraMap_smul (fun k y => by
     change algebraMap B C (algebraMap K B k) • y = algebraMap K C k • y
     rw [← IsScalarTower.algebraMap_apply K B C])

@@ -51,7 +51,7 @@ local instance (U : (Spec A).Opens) :
     IsScalarTower K (AffineGroundSections K A U) Γ(M, U) :=
   IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
 
-local instance (U : (Spec A).Opens) : IsScalarTower K A Γ(M, U) := by
+local instance affineModuleSectionsCoordinateTower (U : (Spec A).Opens) : IsScalarTower K A Γ(M, U) := by
   constructor
   intro k a x
   let B := AffineGroundSections K A U
