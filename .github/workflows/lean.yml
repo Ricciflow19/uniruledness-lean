@@ -845,4 +845,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentCechClassEquiv
           #print axioms Uniruledness.AbelianCover.toricCartierChernClass_coordinates
           #print axioms Uniruledness.AbelianCover.toricCartierChernClass_integralCoordinates
+          #print axioms Uniruledness.AbelianCover.toricCartierChernBasis
+          #print axioms Uniruledness.AbelianCover.toricCartierChernBasis_apply
           LEAN
