@@ -55,6 +55,46 @@ theorem modulePresheafCechHOneMap_apply_mk (x : (modulePresheafCechDifferentialO
       Submodule.Quotient.mk (modulePresheafCechCyclesOneMap F x) :=
   rfl
 
+set_option maxHeartbeats 3400000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The map on first cohomology is determined by the degree-one
+component of the cochain map. -/
+theorem modulePresheafCechHOneMap_eq_of_one_eq
+    (G : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q V)
+    (h : F.τ₂ = G.τ₂) :
+    modulePresheafCechHOneMap F = modulePresheafCechHOneMap G := by
+  apply LinearMap.ext
+  intro z
+  let b := cechOneBoundaries (modulePresheafCechDifferentialZero P U)
+    (modulePresheafCechDifferentialOne P U) (modulePresheafCech_square P U)
+  obtain ⟨x, rfl⟩ := b.range.mkQ_surjective z
+  change modulePresheafCechHOneMap F (Submodule.Quotient.mk x) =
+    modulePresheafCechHOneMap G (Submodule.Quotient.mk x)
+  rw [modulePresheafCechHOneMap_apply_mk, modulePresheafCechHOneMap_apply_mk]
+  apply congrArg Submodule.Quotient.mk
+  apply Subtype.ext
+  exact congrArg (fun a => a x.val) h
+
+set_option maxHeartbeats 4000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Composition of cochain maps gives composition on first Čech cohomology. -/
+theorem modulePresheafCechHOneMap_comp
+    {Z : Scheme.{u}} {S : Z.Opensᵒᵖ ⥤ ModuleCat.{u} K}
+    {L : Type} [DecidableEq L] {W : L → Z.Opens}
+    (G : modulePresheafCechComplex Q V ⟶ modulePresheafCechComplex S W) :
+    modulePresheafCechHOneMap (F ≫ G) = (modulePresheafCechHOneMap G).comp (modulePresheafCechHOneMap F) := by
+  apply LinearMap.ext
+  intro z
+  let b := cechOneBoundaries (modulePresheafCechDifferentialZero P U)
+    (modulePresheafCechDifferentialOne P U) (modulePresheafCech_square P U)
+  obtain ⟨x, rfl⟩ := b.range.mkQ_surjective z
+  change modulePresheafCechHOneMap (F ≫ G) (Submodule.Quotient.mk x) =
+    modulePresheafCechHOneMap G (modulePresheafCechHOneMap F (Submodule.Quotient.mk x))
+  simp only [modulePresheafCechHOneMap_apply_mk]
+  apply congrArg Submodule.Quotient.mk
+  apply Subtype.ext
+  rfl
+
 end
 
 end Uniruledness.AbelianCover
