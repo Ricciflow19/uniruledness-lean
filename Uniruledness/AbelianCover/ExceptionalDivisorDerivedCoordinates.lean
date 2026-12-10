@@ -69,7 +69,7 @@ theorem hBranchNormalization_exceptionalDivisorDerivedCoordinates
     rw [hL]
     by_cases hij : j = i
     · subst j
-      simpa using hPair (e i) (e i)
+      simpa [classes] using hPair (e i) (e i)
     · have hij' : e i ≠ e j := fun h => hij (e.injective h).symm
       simpa only [classes, Function.comp_apply, hij, hij', ite_false] using hPair (e i) (e j)
   let E := normalizationDerivedWallCoordinateEquiv K U hA hU hξ curves hC hImm classes hP
