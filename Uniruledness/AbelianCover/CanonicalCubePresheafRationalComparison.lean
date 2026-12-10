@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.CanonicalCubeRationalRange
+import Uniruledness.AbelianCover.NormalizationCanonicalCubeRationalMap
 import Uniruledness.AbelianCover.SchemeCanonicalCubeRestriction
 
 /-!
