@@ -137,7 +137,7 @@ def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
 an affine cover of the kernel. -/
 theorem schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift {S : ShortComplex X.Modules}
     (hS : S.ShortExact) (hMiddle : ModuleCechOneExact U S.X₂)
-    (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U))) :
+    (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U)))
     (z : (d₀ K f U S.X₃).ker) (y : ModulePresheafCechZero (P K f S.X₂) U)
     (v : (d₁ K f U S.X₁).ker) (hy : zeroMap K f U S.g y = z.val)
     (hv : oneMap K f U S.f v.val = d₀ K f U S.X₂ y) :
