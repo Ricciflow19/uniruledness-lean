@@ -9,7 +9,9 @@ namespace Uniruledness.AbelianCover
 
 open scoped BigOperators
 
-variable {K : Type*} [Field K] [CharZero K]
+section Ring
+
+variable {K : Type*} [CommRing K]
 
 /-- Signed maximal minors of the four branch linear forms. -/
 def branchScrollDiagonalCoefficients (a : Fin 4 → K × K) : Fin 4 → K :=
@@ -20,6 +22,10 @@ theorem branchScrollValue_diagonalRelation (a : Fin 4 → K × K) (u x y : K) :
     ∑ i, branchScrollDiagonalCoefficients a i * branchScrollValue a u x y i = 0 := by
   simp [Fin.sum_univ_four, branchScrollDiagonalCoefficients, branchScrollMinor, branchScrollValue]
   ring
+
+end Ring
+
+variable {K : Type*} [Field K] [CharZero K]
 
 def branchScrollRecoverX (a : Fin 4 → K × K) (v : Fin 4 → K) : K :=
   ((v 1 - v 0) * ((a 2).2 - (a 0).2) - (v 2 - v 0) * ((a 1).2 - (a 0).2)) /
