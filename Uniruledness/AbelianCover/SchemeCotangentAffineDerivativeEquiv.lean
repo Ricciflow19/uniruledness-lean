@@ -67,8 +67,8 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
       rw [h, ← ConcreteCategory.comp_apply, ← M.presheaf.map_comp,
         show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
     have heval : E (D K A a) = M.presheaf.map p (R.hom.app ⊤ z) := by
-      simpa only [Scheme.Modules.restrictAppIso, Iso.refl_hom, ConcreteCategory.id_apply] using
-        hE (D K A a)
+      have hId (w : Γ(M.restrict j, ⊤)) : (M.restrictAppIso j ⊤).hom w = w := rfl
+      simpa only [hId] using hE (D K A a)
     exact heval.trans ((congrArg (M.presheaf.map p) hValue).trans hRestrict)
   exact ⟨E, hD⟩
 
