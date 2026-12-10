@@ -1,0 +1,72 @@
+import Uniruledness.AbelianCover.BranchAlgebraCharacterAction
+import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
+
+/-!
+# The action on branch coordinates agrees with its action in the generic field
+-/
+
+namespace Uniruledness.AbelianCover
+
+open KaehlerDifferential
+open scoped BigOperators
+
+universe u
+
+noncomputable section
+
+variable {K A F L : Type u} [Field K] [CommRing A] [Field F] [Field L]
+variable [Algebra K A] [Algebra K F] [Algebra K L] [Algebra A F] [Algebra F L]
+variable [IsScalarTower K A F] [IsScalarTower K F L]
+
+attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
+
+set_option maxHeartbeats 4200000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem branchAlgebraAlgHom_ext_basis (s : Fin 4 → A)
+    {p q : BranchAlgebra s →ₐ[K] L}
+    (h : ∀ a r, p (branchBasis s a r) = q (branchBasis s a r)) : p = q := by
+  apply AlgHom.ext
+  intro x
+  let b := branchAlgebraCoordinates s
+  have hb (z : CharacterModule A) : p (b.symm z) = q (b.symm z) := by
+    induction z using Finsupp.induction_linear with
+    | zero => simp
+    | add z w hz hw => simp only [map_add, hz, hw]
+    | single a r => exact h a r
+  exact (b.symm_apply_apply x) ▸ hb (b x)
+
+set_option maxHeartbeats 4500000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem branchBasis_coeff_mul (s : Fin 4 → F) (a : CoverCharacter) (c r : F) :
+    branchBasis s a (c * r) = c • branchBasis s a r := by
+  apply (branchAlgebraCoordinates s).injective
+  rw [map_smul]
+  change Finsupp.single a (c * r) = c • (Finsupp.single a r : CharacterModule F)
+  rw [Finsupp.smul_single, smul_eq_mul]
+
+set_option maxHeartbeats 6800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A generic field operator acting by the prescribed weights on the
+generic basis intertwines the deck action of every affine branch model. -/
+theorem branchGenericAlgHom_intertwines (s : Fin 4 → A)
+    (e : BranchAlgebra (algebraMap A F ∘ s) ≃ₐ[F] L)
+    {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g : CoverCharacter) (σ : L ≃ₐ[F] L)
+    (hσ : ∀ a r, σ (e (branchBasis (algebraMap A F ∘ s) a r)) =
+      algebraMap F L (algebraMap K F (ξ ^ (∑ i : Fin 3, a i * g i).val)) *
+        e (branchBasis (algebraMap A F ∘ s) a r)) :
+    let p := branchGenericAlgHom (K := K) s e
+    p.comp ((branchAlgebraCharacterAction s hξ g).restrictScalars K) =
+      (σ.restrictScalars K).toAlgHom.comp p := by
+  let p := branchGenericAlgHom (K := K) s e
+  apply branchAlgebraAlgHom_ext_basis s
+  intro a r
+  change p (branchAlgebraCharacterAction s hξ g (branchBasis s a r)) = σ (p (branchBasis s a r))
+  rw [branchAlgebraCharacterAction_basis, branchGenericAlgHom_basis, branchGenericAlgHom_basis,
+    map_mul, ← IsScalarTower.algebraMap_apply K A F, branchBasis_coeff_mul, hσ]
+  simpa only [Algebra.smul_def] using e.toLinearEquiv.map_smul
+    (algebraMap K F (ξ ^ (∑ i : Fin 3, a i * g i).val))
+    (branchBasis (algebraMap A F ∘ s) a (algebraMap A F r))
+
+end
+
+end Uniruledness.AbelianCover
