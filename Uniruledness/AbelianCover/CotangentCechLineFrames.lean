@@ -72,7 +72,7 @@ private theorem openModuleFrameSection_restrict {V W : Y.Opens} (h : V ≤ W) :
     (Y.presheaf.map i).hom.map_one
   have he := ConcreteCategory.congr_hom (e.inv.mapPresheaf.naturality i) (1 : Γ(Y, W))
   change (M.restrict j).presheaf.map i (e.inv.app W (1 : Γ(Y, W))) = e.inv.app V (1 : Γ(Y, V))
-  simpa only [ConcreteCategory.comp_apply, hOne] using he.symm
+  simpa only [ConcreteCategory.comp_apply, Scheme.Modules.mapPresheaf_app, hOne] using he.symm
 
 set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -86,13 +86,15 @@ private theorem openModuleFrameSection_isGenerator (V : Y.Opens) :
   have hC (a : Γ(X, j ''ᵁ V)) :
       F (e.inv.app V (r a)) = a • openModuleFrameSection M j e V := by
     have h := Scheme.Modules.Hom.app_smul e.inv (r a) (1 : Γ(Y, V))
-    change e.inv.app V (r a * 1) = r a • e.inv.app V (1 : Γ(Y, V)) at h
+    change e.inv.app V (r a * (1 : Γ(Y, V))) = r a • e.inv.app V (1 : Γ(Y, V)) at h
     rw [mul_one] at h
     rw [h]
     exact (M.smul_restrictAppIso_hom_apply j V (r a) (e.inv.app V (1 : Γ(Y, V)))).trans
       (congrArg (· • openModuleFrameSection M j e V) ((j.appIso V).hom_inv_id_apply a))
-  simpa only [Function.comp_apply, hC] using
-    (ConcreteCategory.bijective_of_isIso F).comp (hE.comp (ConcreteCategory.bijective_of_isIso r))
+  have hFun : (fun a : Γ(X, j ''ᵁ V) => a • openModuleFrameSection M j e V) =
+      (fun a => F (e.inv.app V (r a))) := funext fun a => (hC a).symm
+  rw [hFun]
+  exact (ConcreteCategory.bijective_of_isIso F).comp (hE.comp (ConcreteCategory.bijective_of_isIso r))
 
 end OpenFrame
 
@@ -128,7 +130,7 @@ def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ struc
     rfl
   have hCoeff (a : Γ(X, V)) : X.presheaf.map q (X.presheaf.map r a) = a := by
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp,
-      show r ≫ q = 𝟙 (op V) from Subsingleton.elim _ _, Functor.map_id, ConcreteCategory.id_apply]
+      show r ≫ q = 𝟙 (op V) from Subsingleton.elim _ _, X.presheaf.map_id, ConcreteCategory.id_apply]
   have hEval (a : Γ(X, V)) :
       M.presheaf.map q (X.presheaf.map r a • v) =
         a • moduleSectionRestriction M h (M.presheaf.map p s) := by
@@ -137,10 +139,12 @@ def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ struc
       X.presheaf.map q (X.presheaf.map r a) • M.presheaf.map q v at hSmul
     rw [hCoeff, ← hSection] at hSmul
     exact hSmul
-  simpa only [Function.comp_apply, hEval] using
-    (ConcreteCategory.bijective_of_isIso (M.presheaf.map q)).comp
-      ((openModuleFrameSection_isGenerator M j e V').comp
-        (ConcreteCategory.bijective_of_isIso (X.presheaf.map r)))
+  have hFun : (fun a : Γ(X, V) => a • moduleSectionRestriction M h (M.presheaf.map p s)) =
+      (fun a => M.presheaf.map q (X.presheaf.map r a • v)) := funext fun a => (hEval a).symm
+  rw [hFun]
+  exact (ConcreteCategory.bijective_of_isIso (M.presheaf.map q)).comp
+    ((openModuleFrameSection_isGenerator M j e V').comp
+      (ConcreteCategory.bijective_of_isIso (X.presheaf.map r)))
 
 variable {I : Type v} [DecidableEq I] (U : I → X.Opens)
 variable (E : ∀ i, SchemeLineFrame M (U i))
@@ -170,18 +174,18 @@ set_option maxHeartbeats 3700000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem lineFrameTransition_restrict_smul (i j : I) {T : Finset I}
     (h : ({i, j} : Finset I) ⊆ T) :
-    (cechSectionUnitRes (A K f) U h (lineFrameTransition M U E K f i j) : Γ(X, T.inf U)) •
+    ((cechSectionUnitRes (A K f) U h (lineFrameTransition M U E K f i j)).val : Γ(X, T.inf U)) •
         frameGenerator M U E i T (h (by simp)) =
       frameGenerator M U E j T (h (by simp)) := by
   let S : Finset I := {i, j}
   let e : T.inf U ≤ S.inf U := Finset.le_inf fun _ hr => Finset.inf_le (h hr)
-  let a := (lineFrameTransition M U E K f i j : Γ(X, S.inf U))
+  let a := ((lineFrameTransition M U E K f i j).val : Γ(X, S.inf U))
   let x := frameGenerator M U E i S (by simp [S])
   let y := frameGenerator M U E j S (by simp [S])
   have hxy : a • x = y :=
     generatorTransition_smul (A := Γ(X, S.inf U)) x y
-      ((E i).isGenerator _ (chartIntersection_le U (by simp [S])))
-      ((E j).isGenerator _ (chartIntersection_le U (by simp [S])))
+      ((E i).isGenerator _ (chartIntersection_le U (J := S) (i := i) (by simp [S])))
+      ((E j).isGenerator _ (chartIntersection_le U (J := S) (i := j) (by simp [S])))
   have hMap := congrArg (moduleSectionRestriction M e) hxy
   change M.val.map (homOfLE e).op (a • x) = moduleSectionRestriction M e y at hMap
   rw [M.val.map_smul] at hMap
@@ -203,12 +207,12 @@ def schemeLineFrameTransitions : CechUnitTransitions (A K f) U where
     have hb := lineFrameTransition_restrict_smul M U E K f j k (T := T) (by simp [T])
     have hd := lineFrameTransition_restrict_smul M U E K f i k (T := T) (by simp [T])
     apply Units.ext
-    change (a : Γ(X, T.inf U)) * (b : Γ(X, T.inf U)) = d
+    change (a.val : Γ(X, T.inf U)) * (b.val : Γ(X, T.inf U)) = d.val
     apply ((E i).isGenerator (T.inf U) (chartIntersection_le U (by simp [T]))).injective
-    change ((a : Γ(X, T.inf U)) * b) • frameGenerator M U E i T (by simp [T]) =
-      (d : Γ(X, T.inf U)) • frameGenerator M U E i T (by simp [T])
-    rw [mul_comm (a : Γ(X, T.inf U)), mul_smul]
-    exact (congrArg ((b : Γ(X, T.inf U)) • ·) ha).trans (hb.trans hd.symm)
+    change ((a.val : Γ(X, T.inf U)) * b.val) • frameGenerator M U E i T (by simp [T]) =
+      (d.val : Γ(X, T.inf U)) • frameGenerator M U E i T (by simp [T])
+    rw [mul_comm (a.val : Γ(X, T.inf U)), mul_smul]
+    exact (congrArg ((b.val : Γ(X, T.inf U)) • ·) ha).trans (hb.trans hd.symm)
 
 /-- The first cotangent Čech class of a line module with given local frames. -/
 def schemeLineFrameChernClass (V : MaximalChart → X.Opens) (F : ∀ i, SchemeLineFrame M (V i)) :
