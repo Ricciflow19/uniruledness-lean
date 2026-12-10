@@ -56,9 +56,15 @@ theorem canonicalPairing_eq_coordinateQuadratic
     intro i _
     ring
   change B (b + a) (b + a) = canonicalCoverQuadratic x y z u
-  rw [map_add, LinearMap.add_apply, map_add, map_add, hSymm a b, hBase, hba, haa]
-  unfold canonicalCoverQuadratic
-  ring
+  calc
+    B (b + a) (b + a) = (B b + B a) (b + a) :=
+      congrArg (fun l : V →ₗ[ℝ] ℝ => l (b + a)) (B.map_add b a)
+    _ = B b b + B b a + (B a b + B a a) := by
+      rw [LinearMap.add_apply, (B b).map_add, (B a).map_add]
+    _ = _ := by
+      rw [hSymm a b, hBase, hba, haa]
+      unfold canonicalCoverQuadratic
+      ring
 
 /-- Positivity of the canonical pairing for classes with positive base
 coordinates and exceptional coefficients summing to zero. -/
