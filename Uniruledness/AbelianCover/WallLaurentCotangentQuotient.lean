@@ -26,7 +26,7 @@ def wallLaurentCotangentRight : Submodule K (LaurentPolynomial K) :=
 /-- Read the coefficient of the logarithmic differential in the
 Laurent coordinate frame. -/
 def wallLaurentPoleCoefficient : LaurentPolynomial K →ₗ[K] K :=
-  Finsupp.lapply (-1 : ℤ)
+  (Finsupp.lapply (-1 : ℤ)).comp (AddMonoidAlgebra.coeffLinearEquiv K).toLinearMap
 
 set_option maxHeartbeats 3900000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -40,20 +40,22 @@ theorem wallLaurentPoleCoefficient_ker :
   let R := wallLaurentCotangentRight K
   have hMonomial (n : ℤ) (hn : n ≠ -1) : T n ∈ (wallLaurentPoleCoefficient K).ker := by
     rw [LinearMap.mem_ker]
-    change Finsupp.single n (1 : K) (-1 : ℤ) = 0
-    simp [Finsupp.single_apply, hn]
+    change (T n : LaurentPolynomial K).coeff (-1 : ℤ) = 0
+    simp only [T_apply, if_neg hn]
   apply le_antisymm
   · intro p hp
     have hp' : p.coeff (-1 : ℤ) = 0 := hp
     have hSum : (∑ n ∈ p.coeff.support, p.coeff n • (T n : LaurentPolynomial K)) = p := by
-      change (∑ n ∈ p.coeff.support, p.coeff n • Finsupp.single n (1 : K)) = p.coeff
-      simp only [Finsupp.smul_single, smul_eq_mul, mul_one]
+      apply AddMonoidAlgebra.ext
+      rw [AddMonoidAlgebra.coeff_sum]
+      simp only [T, AddMonoidAlgebra.smul_single', smul_eq_mul, mul_one,
+        AddMonoidAlgebra.coeff_single]
       exact Finsupp.sum_single p.coeff
     rw [← hSum]
     refine Submodule.sum_mem _ (fun n hn => Submodule.smul_mem _ _ ?_)
     have hne : n ≠ -1 := by
       intro he
-      exact (Finsupp.mem_support_iff.mp hn) (he ▸ hp')
+      exact (Finsupp.mem_support_iff.mp hn) (by simpa only [he] using hp')
     by_cases hPos : 0 ≤ n
     · have hN : (n.toNat : ℤ) = n := Int.toNat_of_nonneg hPos
       exact (le_sup_left : L ≤ L ⊔ R) (Submodule.subset_span ⟨n.toNat, by rw [hN]⟩)
@@ -77,7 +79,9 @@ def wallLaurentCotangentQuotientEquiv :
   rw [← wallLaurentPoleCoefficient_ker]
   refine (wallLaurentPoleCoefficient K).quotKerEquivOfSurjective ?_
   intro a
-  exact ⟨Finsupp.single (-1 : ℤ) a, Finsupp.single_eq_same⟩
+  refine ⟨AddMonoidAlgebra.single (-1 : ℤ) a, ?_⟩
+  change (AddMonoidAlgebra.single (-1 : ℤ) a).coeff (-1 : ℤ) = a
+  rw [AddMonoidAlgebra.coeff_single, Finsupp.single_eq_same]
 
 end
 
