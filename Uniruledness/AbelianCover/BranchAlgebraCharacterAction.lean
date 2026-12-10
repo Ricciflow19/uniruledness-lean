@@ -62,9 +62,10 @@ def branchAlgebraCharacterAction (s : Fin 4 → A) {ξ : K} (hξ : IsPrimitiveRo
       map_zero' := e.map_zero
       map_add' := e.map_add
       map_mul' := branchAlgebra_map_mul_of_basis s s e.toAddMonoidHom (fun a b r q => by
-        simp only [e, LinearMap.coe_toAddMonoidHom, branchBasis_mul, branchDeckLinear_basis,
+        change e (branchBasis s a r * branchBasis s b q) = e (branchBasis s a r) * e (branchBasis s b q)
+        simp only [e, branchBasis_mul, branchDeckLinear_basis,
           branchAlgebraCharacterWeight_add hξ]
-        congr 1
+        apply congrArg (branchBasis s (a + b))
         ring)
       map_one' := by
         change e (branchBasis s 0 1) = branchBasis s 0 1
