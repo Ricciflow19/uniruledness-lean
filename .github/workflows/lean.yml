@@ -966,4 +966,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentCoordinate_DLog
           #print axioms Uniruledness.AbelianCover.wallLaurent_D_T
           #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_left_range
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_right_range
           LEAN
