@@ -41,6 +41,7 @@ theorem hBranchNormalization_boundaryAffineQuotient (i : MaximalChart) (a : Fin 
   let p := toricKummerCoverMap K (hBranchRatio K)
   let b := rayBoundaryInclusion K a
   let f := maximalChartInclusion K i
+  letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
   let g := CommRingCat.ofHom (algebraMap A B)
   let U := f ''ᵁ (⊤ : (faceScheme K (chartFacets i)).Opens)
   obtain ⟨j, hj⟩ := hBranchNormalization_has_characterChart K i hζ
@@ -79,6 +80,7 @@ theorem hBranchChart_rayEquation_mul_injective (i : MaximalChart) (a : Fin 6) :
   letI : IsDomain A := chartRing_isDomain K (chartFacets i)
   have hr : r ≠ 0 := AddMonoidAlgebra.single_ne_zero.mpr one_ne_zero
   let c := branchAlgebraCoordinates (hBranchChartSections K i)
+  change Function.Injective (fun x : B => x * algebraMap A B r)
   intro x y h
   apply c.injective
   apply smul_right_injective _ hr
