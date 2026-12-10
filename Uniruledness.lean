@@ -323,3 +323,4 @@ import Uniruledness.AbelianCover.MixedChartCharacterLogSpan
 import Uniruledness.AbelianCover.MixedChartCotangentBases
 import Uniruledness.AbelianCover.MixedBranchCharacterLogImage
 import Uniruledness.AbelianCover.MixedBranchRationalWeightLattice
+import Uniruledness.AbelianCover.ExplicitBranchPolynomialCharacterLattice
