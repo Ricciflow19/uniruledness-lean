@@ -932,4 +932,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheaf_isQuasicoherent
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso_inv_derivative
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheaf_isQuasicoherent_of_cover
+          #print axioms Uniruledness.AbelianCover.toricBoundaryAffinePullback_quotient
+          #print axioms Uniruledness.AbelianCover.toricBoundaryAffinePullback_ideal
+          #print axioms Uniruledness.AbelianCover.mixedBranchGenericCotangent_injective
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_cubed_determinant_associated
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_intertwines
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_fourBranches_cubed_determinant_associated
+          #print axioms Uniruledness.AbelianCover.principalRationalLattice_eq_of_associated
           LEAN
