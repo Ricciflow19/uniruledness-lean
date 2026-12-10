@@ -78,9 +78,15 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
     let B := ChartRing K s.val
     letI := branchLogFaceAlgebra K s
     letI := hBranchFaceCoverFieldAlgebra K s
+    letI : SMul B (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
     letI := branchLogFaceScalarTower K s
     letI := branchLogFaceIsFractionRing K s
-    letI : IsScalarTower B (F K) (L K) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+    letI : IsScalarTower B (F K) (L K) :=
+      IsScalarTower.of_algebraMap_eq (R := B) (S := F K) (A := L K) (fun _ => rfl)
+    letI : IsScalarTower K B (L K) :=
+      IsScalarTower.of_algebraMap_eq (R := K) (S := B) (A := L K) (fun z => by
+        change algebraMap K (L K) z = algebraMap (F K) (L K) (algebraMap B (F K) (algebraMap K B z))
+        rw [← IsScalarTower.algebraMap_apply K B (F K), ← IsScalarTower.algebraMap_apply K (F K) (L K)])
     let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     let b := faceBranches K i s hi
     let p := normalizationFaceBranchAlgHom K i s hi hζ
@@ -96,26 +102,30 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
   let L₀ := L K
   letI := hBranchPolynomialFieldAlgebra K i
   letI := hBranchPolynomialCoverFieldAlgebra K i
+  letI : SMul A₀ L₀ := (hBranchPolynomialCoverFieldAlgebra K i).toSMul
   letI := hBranchPolynomialFieldScalarTower K i
   letI := hBranchPolynomialField_isFractionRing K i
   letI := branchLogFaceAlgebra K s
   letI := hBranchFaceCoverFieldAlgebra K s
+  letI : SMul B L₀ := (hBranchFaceCoverFieldAlgebra K s).toSMul
   letI := branchLogFaceScalarTower K s
   letI := branchLogFaceIsFractionRing K s
-  letI : IsScalarTower A₀ F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  letI : IsScalarTower B F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  letI : IsScalarTower K A₀ L₀ := IsScalarTower.of_algebraMap_eq (fun z => by
-    change algebraMap K L₀ z = algebraMap F₀ L₀ (algebraMap A₀ F₀ (algebraMap K A₀ z))
-    rw [← IsScalarTower.algebraMap_apply K A₀ F₀, ← IsScalarTower.algebraMap_apply K F₀ L₀])
-  letI : IsScalarTower K B L₀ := IsScalarTower.of_algebraMap_eq (fun z => by
+  letI : IsScalarTower A₀ F₀ L₀ :=
+    IsScalarTower.of_algebraMap_eq (R := A₀) (S := F₀) (A := L₀) (fun _ => rfl)
+  letI : IsScalarTower B F₀ L₀ :=
+    IsScalarTower.of_algebraMap_eq (R := B) (S := F₀) (A := L₀) (fun _ => rfl)
+  letI := hBranchPolynomialCoverFieldScalarTower K i
+  letI : IsScalarTower K B L₀ := IsScalarTower.of_algebraMap_eq (R := K) (S := B) (A := L₀) (fun z => by
     change algebraMap K L₀ z = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap K B z))
     rw [← IsScalarTower.algebraMap_apply K B F₀, ← IsScalarTower.algebraMap_apply K F₀ L₀])
   let l := hBranchPolynomialToFace K i s hi
   letI : Algebra A₀ B := l.toRingHom.toAlgebra
-  letI : IsScalarTower K A₀ B := IsScalarTower.of_algebraMap_eq (fun z => (l.commutes z).symm)
-  letI : IsScalarTower A₀ B F₀ := IsScalarTower.of_algebraMap_eq (fun z =>
+  letI : SMul A₀ B := l.toRingHom.toAlgebra.toSMul
+  letI : IsScalarTower K A₀ B :=
+    IsScalarTower.of_algebraMap_eq (R := K) (S := A₀) (A := B) (fun z => (l.commutes z).symm)
+  letI : IsScalarTower A₀ B F₀ := IsScalarTower.of_algebraMap_eq (R := A₀) (S := B) (A := F₀) (fun z =>
     (hBranchPolynomialToFace_functionField K i s hi z).symm)
-  letI : IsScalarTower A₀ B L₀ := IsScalarTower.of_algebraMap_eq (fun z => by
+  letI : IsScalarTower A₀ B L₀ := IsScalarTower.of_algebraMap_eq (R := A₀) (S := B) (A := L₀) (fun z => by
     change algebraMap F₀ L₀ (algebraMap A₀ F₀ z) = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap A₀ B z))
     rw [← IsScalarTower.algebraMap_apply A₀ B F₀])
   let r := hBranchPolynomialFaceDenominator K i s
