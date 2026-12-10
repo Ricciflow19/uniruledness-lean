@@ -1351,4 +1351,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchScrollGenericCubicSplits
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_point_of_diagonalCubic
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_genericSecantPoint
+          #print axioms Uniruledness.AbelianCover.normalizationWeilCyclePushforward_cartierPullback
+          #print axioms Uniruledness.AbelianCover.normalizationEffectiveWeilFunctional_nonneg
+          #print axioms Uniruledness.AbelianCover.normalizationEffectiveWeilFunctional_canonicalCorrection
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_notMem_realEffectiveWeilCone
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_notMem_closure_realEffectiveWeilCone
           LEAN
