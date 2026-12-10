@@ -1209,4 +1209,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRationalLogCotangent_onFace
           #print axioms Uniruledness.AbelianCover.toricRationalLogarithmicVolume_ne_zero
           #print axioms Uniruledness.AbelianCover.toricRationalRegularVolume_eq
+          #print axioms Uniruledness.AbelianCover.toricBranchCorrectedVolume_eq_common
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_transition
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_ne_zero
           LEAN
