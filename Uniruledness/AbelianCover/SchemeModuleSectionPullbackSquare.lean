@@ -18,6 +18,19 @@ variable {X Y : Scheme.{u}}
 def schemeModuleSectionChangeOpen {M : X.Modules} {U V : X.Opens} (h : U = V) (s : Γ(M, U)) : Γ(M, V) :=
   M.presheaf.map (eqToHom (congrArg op h)) s
 
+theorem schemeModuleSectionChangeOpen_trans {M : X.Modules} {U V W : X.Opens}
+    (h₁ : U = V) (h₂ : V = W) (s : Γ(M, U)) :
+    schemeModuleSectionChangeOpen h₂ (schemeModuleSectionChangeOpen h₁ s) =
+      schemeModuleSectionChangeOpen (h₁.trans h₂) s := by
+  cases h₁
+  cases h₂
+  simp [schemeModuleSectionChangeOpen]
+
+theorem schemeModuleSectionChangeOpen_one {U V : X.Opens} (h : U = V) :
+    schemeModuleSectionChangeOpen (M := structureModule X) h (1 : Γ(X, U)) = (1 : Γ(X, V)) := by
+  cases h
+  simp [schemeModuleSectionChangeOpen]
+
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeModuleSectionChangeOpen_natural {M N : X.Modules} (φ : M ⟶ N)
     {U V : X.Opens} (h : U = V) (s : Γ(M, U)) :
@@ -33,6 +46,13 @@ theorem schemeModuleSectionPullback_congr {p q : Y ⟶ X} (h : p = q) (M : X.Mod
       schemeModuleSectionPullback q M s := by
   cases h
   simp [schemeModuleSectionChangeOpen, Scheme.Modules.pullbackCongr]
+
+theorem schemeModuleSectionPullback_changeOpen (p : Y ⟶ X) (M : X.Modules)
+    {U V : X.Opens} (h : U = V) (s : Γ(M, U)) :
+    schemeModuleSectionChangeOpen (congrArg (fun W : X.Opens => p ⁻¹ᵁ W) h) (schemeModuleSectionPullback p M s) =
+      schemeModuleSectionPullback p M (schemeModuleSectionChangeOpen h s) := by
+  cases h
+  simp [schemeModuleSectionChangeOpen]
 
 variable {X' Y' : Scheme.{u}} (p : Y ⟶ X) (q : Y' ⟶ X')
 variable (i : X' ⟶ X) (j : Y' ⟶ Y) [IsOpenImmersion i] [IsOpenImmersion j] (h : j ≫ p = q ≫ i)

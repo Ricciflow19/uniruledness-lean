@@ -61,7 +61,7 @@ theorem schemeModuleSectionPullback_comp {Z : Scheme.{u}} (q : Z ⟶ Y)
     rw [← hm]
     exact unit_conjugateEquiv (ap.comp aq) adj α M
   have e := congrArg (fun φ => φ.app U s) h
-  simp only [Adjunction.comp_unit_app, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+  simp only [β, P, Adjunction.comp_unit_app, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
     Scheme.Modules.pushforward_map_app, Scheme.Modules.pushforwardComp_hom_app_app,
     ConcreteCategory.id_apply] at e
   exact e.symm
@@ -92,8 +92,8 @@ theorem schemeModuleSectionPullback_structureModule {U : X.Opens} (a : Γ(X, U))
       (adj.homEquiv_unit O (structureModule Y) (pullbackStructureModuleIso p).hom).symm,
       pullbackStructureModuleIso_hom, Equiv.apply_symm_apply]
   have he := congrArg (fun m => m.app U a) h
-  rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, pushforwardUnitMap_app] at he
-  exact he
+  rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply] at he
+  exact he.trans (pushforwardUnitMap_app p U a)
 
 set_option maxHeartbeats 4700000 in
 set_option backward.isDefEq.respectTransparency false in
