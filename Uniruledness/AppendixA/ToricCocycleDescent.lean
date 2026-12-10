@@ -379,7 +379,8 @@ noncomputable def cocycleGluedModuleChartFrames (c : ToricUnitCocycle R) :
   letI := cocycleGluedModuleChartMap_isIso R c i
   exact asIso (cocycleGluedModuleChartMap R c i)
 
-private theorem toricUnitCocycle_ext {c d : ToricUnitCocycle R}
+/-- A toric unit cocycle is determined by its transition units. -/
+theorem toricUnitCocycle_ext {c d : ToricUnitCocycle R}
     (h : ∀ i j, c.unit i j = d.unit i j) : c = d := by
   have hu : c.unit = d.unit := funext fun i => funext (h i)
   cases c
