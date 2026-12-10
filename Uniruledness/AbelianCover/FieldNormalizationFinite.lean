@@ -203,6 +203,33 @@ theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functio
     congrArg (fun g : Γ(fieldNormalization X L, V) ⟶ CommRingCat.of L => g x) hd)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- The actual affine normalization ring is the integral closure of
+the base affine ring under its generic evaluation map. -/
+theorem normalizationSectionsToField_isIntegralClosure [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    letI := (normalizationSectionsToField X L U).hom.toAlgebra
+    IsIntegralClosure Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) Γ(X, U) L := by
+  let f := extensionGenericMap X L
+  let V := (fieldNormalizationMap X L) ⁻¹ᵁ U
+  let B := Γ(fieldNormalization X L, V)
+  letI := (f.app U).hom.toAlgebra
+  letI : Algebra Γ(X, U) L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  letI : Algebra B L := (normalizationSectionsToField X L U).hom.toAlgebra
+  letI : IsFractionRing B L := normalizationSectionsToField_isFractionRing X L U hU
+  let e : B ≃+* integralClosure Γ(X, U) L := (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.trans
+    (extensionIntegralClosureEquiv X L U).toRingEquiv
+  have he (x : B) : algebraMap B L x = (e x : L) :=
+    ConcreteCategory.congr_hom (normalizationSectionsToField_factorization X L U hU) x
+  refine ⟨IsFractionRing.injective B L, fun {x} => ⟨?_, ?_⟩⟩
+  · intro hx
+    let y : integralClosure Γ(X, U) L := ⟨x, hx⟩
+    exact ⟨e.symm y, (he _).trans (congrArg Subtype.val (e.apply_symm_apply y))⟩
+  · rintro ⟨y, rfl⟩
+    rw [he]
+    exact (e y).property
+
+set_option backward.isDefEq.respectTransparency false in
 theorem extensionToNormalization_eq_specMap (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
     extensionToNormalization X L = Spec.map (normalizationSectionsToField X L U) ≫
       (hU.preimage (fieldNormalizationMap X L)).fromSpec := by

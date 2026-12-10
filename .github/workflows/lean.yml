@@ -1263,4 +1263,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineTrivializationOfSubopen_pullback_sectionValue
           #print axioms Uniruledness.AbelianCover.toricCocycleLineFrame_pullback_transition
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_product_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalPowers_chartCoefficients_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_section_eq_zero
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_card_rationalPoints
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_card_closedPoints
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_fixedBoundaryIntersection_card_points
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_fixedBoundaryIntersection_card_closedPoints
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_isReduced_iff
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_etale_unramifiedChart
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_isReduced_iff
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isIntegralClosure
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isFractionRing
           LEAN
