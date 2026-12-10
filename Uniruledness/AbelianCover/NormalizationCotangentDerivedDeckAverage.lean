@@ -66,8 +66,9 @@ theorem normalizationCotangentDerivedDeckAverage_of_fixed {ξ : K} (hξ : IsPrim
   intro hx
   rw [normalizationCotangentDerivedDeckAverage_apply]
   simp_rw [hx]
-  rw [Finset.sum_const, Finset.card_univ, coverCharacter_card, ← Nat.cast_smul_eq_nsmul K,
-    smul_smul, inv_mul_cancel₀ (by norm_num : (27 : K) ≠ 0), one_smul]
+  rw [Finset.sum_const, Finset.card_univ, coverCharacter_card, ← Nat.cast_smul_eq_nsmul K, smul_smul]
+  have h : (27 : K)⁻¹ * ((27 : ℕ) : K) = 1 := by norm_num
+  rw [h, one_smul]
 
 /-- The range of the average consists precisely of the fixed
 algebraic cotangent cohomology classes. -/
