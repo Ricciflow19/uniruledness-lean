@@ -901,4 +901,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_three
           #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_span_kernel
           #print axioms Uniruledness.AbelianCover.canonicalWallDegree_with_even_ramification_mod_two
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundGlobalSectionsEquiv
+          #print axioms Uniruledness.AbelianCover.moduleHOneGlobalCokernelEquiv
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundScalarHom_app
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundLinear
+          #print axioms Uniruledness.AbelianCover.mixedBranchRationalWeightLattice_iff
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterLogCechHOneOfRanges
+          #print axioms Uniruledness.AbelianCover.toricCartierChernLogLift_residue
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_algebraMap
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_basis
+          #print axioms Uniruledness.AbelianCover.affineCoverCechDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.schemeModuleCechGlobalSectionsEquiv_natural
+          #print axioms Uniruledness.AbelianCover.closedImmersion_ker_sup_eq_top_of_disjoint
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetIdeals
+          #print axioms Uniruledness.AbelianCover.comaximalIdealSheaves_prod_eq_iInf
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalPreimageIdeal_product
           LEAN
