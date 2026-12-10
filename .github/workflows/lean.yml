@@ -1100,4 +1100,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementHOne
           #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle_apply_lift
           #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift
+          #print axioms Uniruledness.AbelianCover.closedImmersionIdeal_hasLocalFrames_of_near_range
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_finiteAffineRefinement_trivializes
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegreesWithSheetFrames
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallSimultaneousFrames
           LEAN

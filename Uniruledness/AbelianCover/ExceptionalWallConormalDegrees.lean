@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.ClosedSubschemeIdealOffSupport
+import Uniruledness.AbelianCover.ExceptionalSheetLocallyPrincipal
 import Uniruledness.AbelianCover.ExceptionalWallCrossIdeals
 import Uniruledness.AbelianCover.ExceptionalWallIdealSelfComparison
 import Uniruledness.AbelianCover.LiftedWallDegrees
@@ -29,15 +30,18 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The negative degrees of the exceptional defining ideal lines on
 the lifted wall curves form the diagonal intersection matrix with
 diagonal entries minus two. -/
-theorem hBranchNormalization_exceptionalWallConormalDegrees {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+theorem hBranchNormalization_exceptionalWallConormalDegreesWithSheetFrames
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
     let Z := toricKummerCover K (hBranchRatio K)
     let p := toricKummerCoverMap K (hBranchRatio K)
     ∃ (s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z))
       (c : ULift.{u} CoverCharacter → (wallCurve K 0 ⟶ Z)),
       (∀ g, IsClosedImmersion (s g)) ∧
+      (∀ g, s g ≫ p = rayBoundaryInclusion K 0) ∧
       (∀ g, IsClosedImmersion (c g)) ∧
       (∀ g, c g ≫ p = wallCurveInclusion K 0) ∧
+      (∀ g, HasLocalFrames (closedSubschemeIdealModule (s g).ker)) ∧
       ∀ g h, let M := (Scheme.Modules.pullback (c g)).obj (closedSubschemeIdealModule (s h).ker)
         ∃ E : WallAffineFrames K M, -wallLineBundleDegree K E = if g = h then -2 else 0 := by
   let p := toricKummerCoverMap K (hBranchRatio K)
@@ -57,7 +61,12 @@ theorem hBranchNormalization_exceptionalWallConormalDegrees {ζ : K} (hζ : IsPr
     change (j ≫ s g) ≫ _ = _
     rw [Category.assoc, hBase g]
     exact wallCurveRayBoundaryMap_comp K 0 0 hRay
-  refine ⟨s, c, hs, hc, hp, ?_⟩
+  have hFrames (g : ULift.{u} CoverCharacter) : HasLocalFrames (closedSubschemeIdealModule (s g).ker) := by
+    letI : IsClosedImmersion (s g) := hs g
+    obtain ⟨U, hU, hEq⟩ := hLocal g
+    exact closedImmersionIdeal_hasLocalFrames_of_near_range (s g) I
+      (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U hU hEq
+  refine ⟨s, c, hs, hBase, hc, hp, hFrames, ?_⟩
   intro g h
   by_cases hgh : g = h
   · subst h
@@ -82,6 +91,22 @@ theorem hBranchNormalization_exceptionalWallConormalDegrees {ζ : K} (hζ : IsPr
     let E := fun i : Fin 2 => pullbackFrame (wallAffineChart K 0 i) φ
     have hDegree : wallLineBundleDegree K E = 0 := wallLineBundleDegree_eq_zero_of_isoUnit K φ E
     exact ⟨E, by simp only [hDegree, neg_zero, if_neg hgh]⟩
+
+/-- The negative degrees of the exceptional ideals on the lifted
+walls form the diagonal intersection matrix. -/
+theorem hBranchNormalization_exceptionalWallConormalDegrees {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    ∃ (s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z))
+      (c : ULift.{u} CoverCharacter → (wallCurve K 0 ⟶ Z)),
+      (∀ g, IsClosedImmersion (s g)) ∧
+      (∀ g, IsClosedImmersion (c g)) ∧
+      (∀ g, c g ≫ p = wallCurveInclusion K 0) ∧
+      ∀ g h, let M := (Scheme.Modules.pullback (c g)).obj (closedSubschemeIdealModule (s h).ker)
+        ∃ E : WallAffineFrames K M, -wallLineBundleDegree K E = if g = h then -2 else 0 := by
+  obtain ⟨s, c, hs, _, hc, hp, _, hd⟩ := hBranchNormalization_exceptionalWallConormalDegreesWithSheetFrames K hζ hω
+  exact ⟨s, c, hs, hc, hp, hd⟩
 
 end
 

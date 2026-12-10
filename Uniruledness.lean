@@ -565,3 +565,4 @@ import Uniruledness.AbelianCover.SchemeAffineSectionEvaluationFunctoriality
 import Uniruledness.AbelianCover.LiftedWallAffineSectionEvaluation
 import Uniruledness.AbelianCover.LiftedWallCotangentCechTrace
 import Uniruledness.AbelianCover.CotangentCechCoverRefinement
+import Uniruledness.AbelianCover.ExceptionalWallSimultaneousFrames
