@@ -1,0 +1,56 @@
+import Mathlib.AlgebraicGeometry.Modules.Tilde
+import Uniruledness.AbelianCover.SchemeCotangentAffineOpenGround
+
+/-!
+# Coordinate-linear sections on the spectrum of an affine open
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry CategoryTheory Opposite
+
+universe u
+
+noncomputable section
+
+set_option maxHeartbeats 6600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting to the spectrum of an affine open identifies global
+sections with the original sections, over the coordinate ring. -/
+def affineOpenModuleSectionEquiv {X : Scheme.{u}} {U : X.Opens}
+    (hU : IsAffineOpen U) (M : X.Modules) :
+    ((moduleSpecΓFunctor (R := Γ(X, U))).obj (M.restrict hU.fromSpec)) ≃ₗ[Γ(X, U)] Γ(M, U) := by
+  let A := Γ(X, U)
+  let j := hU.fromSpec
+  let W := j ''ᵁ (⊤ : (Spec A).Opens)
+  let hW : W = U := j.image_top_eq_opensRange.trans hU.opensRange_fromSpec
+  let p : op W ⟶ op U := (eqToHom hW.symm).op
+  let q : op U ⟶ op W := (eqToHom hW).op
+  let e : Γ(M.restrict j, ⊤) ≅ Γ(M, U) :=
+    M.restrictAppIso j ⊤ ≪≫ M.presheaf.mapIso (eqToIso (congrArg op hW))
+  refine
+    { toFun := fun x => e.hom x
+      invFun := fun x => e.inv x
+      left_inv := fun x => e.hom_inv_id_apply x
+      right_inv := fun x => e.inv_hom_id_apply x
+      map_add' := fun x y => e.hom.hom.map_add x y
+      map_smul' := ?_ }
+  intro a x
+  have hEq : X.presheaf.map q ≫ (j.appIso ⊤).hom = (Scheme.ΓSpecIso A).inv :=
+    schemeCotangentAffineOpen_appIso_top hU
+  have ha := ConcreteCategory.congr_hom hEq a
+  change (j.appIso ⊤).hom (X.presheaf.map q a) = (Scheme.ΓSpecIso A).inv a at ha
+  have ha' : (j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) = X.presheaf.map q a := by
+    rw [← ha, (j.appIso ⊤).hom_inv_id_apply]
+  change M.presheaf.map p ((j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) • x) =
+    a • M.presheaf.map p x
+  rw [ha']
+  have h := M.val.map_smul p (X.presheaf.map q a) x
+  change M.presheaf.map p (X.presheaf.map q a • x) =
+    X.presheaf.map p (X.presheaf.map q a) • M.presheaf.map p x at h
+  rw [h, ← ConcreteCategory.comp_apply, ← X.presheaf.map_comp,
+    show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, X.presheaf.map_id, ConcreteCategory.id_apply]
+
+end
+
+end Uniruledness.AbelianCover

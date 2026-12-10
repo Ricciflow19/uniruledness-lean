@@ -789,4 +789,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentDerivationEquiv
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso
           #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheaf_isQuasicoherent
+          #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso_inv_derivative
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentToSheafSections_affine_bijective
           LEAN
