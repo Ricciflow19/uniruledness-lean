@@ -34,7 +34,7 @@ private theorem affineNormalizationNorm_exists (x : B X L U) :
   letI : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
   letI : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
   exact (isIntegrallyClosed_iff F).mp inferInstance
-    (Algebra.isIntegral_norm (normalizationSectionsToField_isIntegral X L U hU x))
+    (Algebra.isIntegral_norm (R := A) F (L := L) (normalizationSectionsToField_isIntegral X L U hU x))
 
 /-- The field norm of a regular section descends to a regular section
 on a normal affine open of the base. -/
@@ -99,8 +99,12 @@ theorem affineNormalizationNorm_ne_zero {x : B X L U} (hx : x ≠ 0) :
     affineNormalizationNorm X L U hU x ≠ 0 := by
   letI := (normalizationSectionsToField X L U).hom.toAlgebra
   letI : IsFractionRing (B X L U) L := normalizationSectionsToField_isFractionRing X L U hU
-  have hx' : normalizationSectionsToField X L U x ≠ 0 :=
-    (IsFractionRing.injective (B X L U) L).ne (by simpa using hx)
+  have hx' : normalizationSectionsToField X L U x ≠ 0 := by
+    intro h
+    apply hx
+    apply IsFractionRing.injective (B X L U) L
+    change normalizationSectionsToField X L U x = normalizationSectionsToField X L U 0
+    exact h.trans (normalizationSectionsToField X L U).hom.map_zero.symm
   intro eq
   have h := affineNormalizationNorm_toField X L U hU x
   rw [eq] at h
