@@ -843,4 +843,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricConstantBoundaryCycles_logResidue
           #print axioms Uniruledness.AbelianCover.toricConstantBoundaryResidueQuotientEquiv
           #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentCechClassEquiv
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_coordinates
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_integralCoordinates
           LEAN
