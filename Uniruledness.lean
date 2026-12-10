@@ -683,3 +683,4 @@ import Uniruledness.AbelianCover.AffineOpenResidueDegree
 import Uniruledness.AbelianCover.PrimeWeightedPrincipalOrder
 import Uniruledness.AbelianCover.BranchScrollChartCubicInverse
 import Uniruledness.AbelianCover.PrimeFractionOrder
+import Uniruledness.AbelianCover.FermatSecantAffineMorphism
