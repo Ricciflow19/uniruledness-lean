@@ -16,7 +16,8 @@ noncomputable section
 variable {X Y : Scheme.{u}}
 
 theorem preimage_ι_self_eq_top (U : X.Opens) : U.ι ⁻¹ᵁ U = ⊤ := by
-  rw [← U.ι_image_top, U.ι.preimage_image_eq]
+  exact (congrArg (fun W : X.Opens => U.ι ⁻¹ᵁ W) U.ι_image_top).symm.trans
+    (U.ι.preimage_image_eq ⊤)
 
 set_option maxHeartbeats 5200000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -35,8 +36,9 @@ theorem schemeModuleSectionRestrictOpen_top (M : X.Modules) (U : X.Opens) (s : �
     exact Subsingleton.elim _ _
   change (M.restrict U.ι).presheaf.map (eqToHom (congrArg op (preimage_ι_self_eq_top U)))
       (M.presheaf.map a s) = _
-  rw [h, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
-  rfl
+  rw [h]
+  exact (ConcreteCategory.congr_hom (M.presheaf.map_comp a b) s).symm.trans
+    (congrArg (fun j => M.presheaf.map j s) (Subsingleton.elim (a ≫ b) (eqToHom U.ι_image_top).op))
 
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeLineFrameOfTrivialization_generator_top (M : X.Modules) (U : X.Opens)
@@ -61,6 +63,7 @@ def schemeLineFramePullback (U : X.Opens) (E : M.restrict U.ι ≅ structureModu
     SchemeLineFrame ((Scheme.Modules.pullback p).obj M) (p ⁻¹ᵁ U) :=
   schemeLineFrameOfTrivialization _ (p ⁻¹ᵁ U) (schemeLineTrivializationPullback p M U E)
 
+set_option maxRecDepth 2048 in
 set_option maxHeartbeats 9700000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The generator attached to the pulled-back trivialization is
@@ -98,7 +101,7 @@ theorem schemeLineFramePullback_sectionValue (U : X.Opens)
         (schemeModuleSectionChangeOpen (congrArg (fun W : U.toScheme.Opens => q ⁻¹ᵁ W) hU)
           (schemeModuleSectionPullback q (M.restrict i) a)) from
       (schemeModuleSectionChangeOpen_trans _ _ _).symm,
-      schemeModuleSectionPullback_changeOpen, ha, schemeModuleSectionPullback_trivialization,
+      schemeModuleSectionPullback_changeOpen q (M.restrict i) hU a, ha, schemeModuleSectionPullback_trivialization,
       schemeModuleSectionChangeOpen_natural, schemeModuleSectionChangeOpen_one]
   have hs := schemeModuleSectionPullback_restrictSquare p q i j h M s
   have hsTop := congrArg (schemeModuleSectionChangeOpen hT) hs
