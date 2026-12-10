@@ -39,7 +39,9 @@ theorem toricCartierChernLogLift_residue (d : InvariantDivisor) (i : MaximalChar
     (fun r => algebraMap K (ChartRing K (cechCommonRays {i}))
       (-(rayPairing (![0, 2, 3] r) m : K))) = _
   rw [toricStandardLogResidue_constant K a.property, hNeg]
-  rw [toricConstantResidueMap_negCharacter, divisorLocalCharacter_pairing d i (by simpa using a.property)]
+  have ha : a.val ∈ chartFacets i :=
+    mem_cechCommonRays.mp a.property i (Finset.mem_singleton_self i)
+  rw [toricConstantResidueMap_negCharacter, divisorLocalCharacter_pairing d i ha]
 
 end
 
