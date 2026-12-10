@@ -785,4 +785,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchRationalCotangentAway_mem_iff
           #print axioms Uniruledness.AbelianCover.branchRegularRationalLattice_away
           #print axioms Uniruledness.AbelianCover.branchCharacterLocalDenominators_iff
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_algebraMap
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_basis
           LEAN
