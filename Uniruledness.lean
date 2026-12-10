@@ -674,3 +674,4 @@ import Uniruledness.AbelianCover.ReducedRamificationCoordinates
 import Uniruledness.AbelianCover.LocalizedCodimensionOnePrimes
 import Uniruledness.AbelianCover.LocalizedResidueDegree
 import Uniruledness.AbelianCover.AffineFiberPrimesOver
+import Uniruledness.AbelianCover.FermatTwoParameterSecants
