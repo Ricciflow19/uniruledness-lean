@@ -54,6 +54,7 @@ private def schemeExteriorPowerPresheafMap
         exact f.map_smulₛₗ r v }
 
 set_option maxHeartbeats 4800000 in
+set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
 set_option backward.isDefEq.respectTransparency false in
 /-- Exterior powers of sections, with the semilinear restriction induced
 by each map of section rings. -/
@@ -69,11 +70,10 @@ def schemeExteriorPowerPresheaf (M : PresheafOfModulesOfCommRing.{u} X.presheaf)
       ext1 x
       change schemeExteriorPowerPresheafSemilinearMap M n (𝟙 U)
         (exteriorPower.ιMulti (X.presheaf.obj U) n x) = exteriorPower.ιMulti (X.presheaf.obj U) n x
-      rw [schemeExteriorPowerPresheafSemilinearMap_wedge]
+      refine (schemeExteriorPowerPresheafSemilinearMap_wedge M n (𝟙 U) x).trans ?_
       apply congrArg (exteriorPower.ιMulti (X.presheaf.obj U) n)
       funext k
-      change M.map (𝟙 U) (x k) = x k
-      rw [PresheafOfModules.map_id] <;> rfl)
+      exact ConcreteCategory.congr_hom (M.map_id U) (x k))
     (by
       intro U V W f g
       apply ModuleCat.hom_ext
@@ -83,10 +83,16 @@ def schemeExteriorPowerPresheaf (M : PresheafOfModulesOfCommRing.{u} X.presheaf)
           (exteriorPower.ιMulti (X.presheaf.obj U) n x) =
         schemeExteriorPowerPresheafSemilinearMap M n g
           (schemeExteriorPowerPresheafSemilinearMap M n f (exteriorPower.ιMulti (X.presheaf.obj U) n x))
-      simp only [schemeExteriorPowerPresheafSemilinearMap_wedge]
-      apply congrArg (exteriorPower.ιMulti (X.presheaf.obj W) n)
-      funext k
-      exact M.map_comp_apply f g (x k))
+      let y : Fin n → M.obj V := fun k => M.map f (x k)
+      calc
+        _ = exteriorPower.ιMulti (X.presheaf.obj W) n (fun k => M.map (f ≫ g) (x k)) :=
+          schemeExteriorPowerPresheafSemilinearMap_wedge M n (f ≫ g) x
+        _ = exteriorPower.ιMulti (X.presheaf.obj W) n (fun k => M.map g (y k)) :=
+          congrArg (exteriorPower.ιMulti (X.presheaf.obj W) n) (funext fun k => M.map_comp_apply f g (x k))
+        _ = schemeExteriorPowerPresheafSemilinearMap M n g (exteriorPower.ιMulti (X.presheaf.obj V) n y) :=
+          (schemeExteriorPowerPresheafSemilinearMap_wedge M n g y).symm
+        _ = _ := congrArg (schemeExteriorPowerPresheafSemilinearMap M n g)
+          (schemeExteriorPowerPresheafSemilinearMap_wedge M n f x).symm)
 
 theorem schemeExteriorPowerPresheaf_map_wedge
     (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ)
