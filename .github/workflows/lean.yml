@@ -1078,4 +1078,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricFaceSectionAlgEquiv
           #print axioms Uniruledness.AbelianCover.toricFaceCotangentPullbackGeneric
           #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_pullback
+          #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_finrank
+          #print axioms Uniruledness.AbelianCover.complexNormalizationCotangentDerivedHOne_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback_face_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentCechPullbackEquiv
+          #print axioms Uniruledness.AbelianCover.toricBaseCotangentCechHOne_finrank
           LEAN

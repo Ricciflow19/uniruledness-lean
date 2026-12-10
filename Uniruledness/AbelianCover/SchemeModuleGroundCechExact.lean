@@ -15,7 +15,8 @@ universe u
 noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
-variable (M : X.Modules) (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable (M : X.Modules) (U : Index → X.Opens)
 
 private abbrev P := schemeModuleGroundPresheaf K f M
 
@@ -33,11 +34,11 @@ private theorem groundSectionChangeOpen_restrict {V V' W W' : X.Opens}
   subst W'
   simp [groundSectionChangeOpen] <;> rfl
  
-private theorem pairInf_eq (i j : MaximalChart) : ({i, j} : Finset MaximalChart).inf U = U i ⊓ U j := by
+private theorem pairInf_eq (i j : Index) : ({i, j} : Finset Index).inf U = U i ⊓ U j := by
   simp
  
-private theorem tripleInf_eq (i j k : MaximalChart) :
-    ({i, j, k} : Finset MaximalChart).inf U = U i ⊓ U j ⊓ U k := by
+private theorem tripleInf_eq (i j k : Index) :
+    ({i, j, k} : Finset Index).inf U = U i ⊓ U j ⊓ U k := by
   simp [inf_assoc]
 
 set_option maxHeartbeats 6800000 in
@@ -50,25 +51,25 @@ theorem schemeModuleGroundCech_exact_one (h : ModuleCechOneExact U M) :
   intro x
   constructor
   · intro hx
-    let b (i j : MaximalChart) : Γ(M, U i ⊓ U j) :=
+    let b (i j : Index) : Γ(M, U i ⊓ U j) :=
       groundSectionChangeOpen K f M (pairInf_eq U i j) (x i j)
-    have her {J T : Finset MaximalChart} (hJT : J ⊆ T) {V W : X.Opens}
+    have her {J T : Finset Index} (hJT : J ⊆ T) {V W : X.Opens}
         (eV : T.inf U = V) (eW : J.inf U = W) (e : V ≤ W)
         (y : ModulePresheafCechSection (P K f M) U J) :
         groundSectionChangeOpen K f M eV (modulePresheafCechRes (P K f M) U hJT y) =
           moduleRes M e (groundSectionChangeOpen K f M eW y) :=
       groundSectionChangeOpen_restrict K f M eV eW
         (Finset.le_inf fun _ hi => Finset.inf_le (hJT hi)) e y
-    have hb (i j k : MaximalChart) :
+    have hb (i j k : Index) :
         moduleRes M (show U i ⊓ U j ⊓ U k ≤ U i ⊓ U k from
           le_inf (inf_le_left.trans inf_le_left) inf_le_right) (b i k) =
           moduleRes M inf_le_left (b i j) +
             moduleRes M (show U i ⊓ U j ⊓ U k ≤ U j ⊓ U k from
               le_inf (inf_le_left.trans inf_le_right) inf_le_right) (b j k) := by
-      let T : Finset MaximalChart := {i, j, k}
-      let p : ({i, k} : Finset MaximalChart) ⊆ T := by simp [T]
-      let q : ({i, j} : Finset MaximalChart) ⊆ T := by simp [T]
-      let r : ({j, k} : Finset MaximalChart) ⊆ T := by simp [T]
+      let T : Finset Index := {i, j, k}
+      let p : ({i, k} : Finset Index) ⊆ T := by simp [T]
+      let q : ({i, j} : Finset Index) ⊆ T := by simp [T]
+      let r : ({j, k} : Finset Index) ⊆ T := by simp [T]
       let v := modulePresheafCechRes (P K f M) U p (x i k)
       let w := modulePresheafCechRes (P K f M) U q (x i j)
       let t := modulePresheafCechRes (P K f M) U r (x j k)
@@ -86,13 +87,13 @@ theorem schemeModuleGroundCech_exact_one (h : ModuleCechOneExact U M) :
           (le_inf (inf_le_left.trans inf_le_right) inf_le_right)] at H
       exact H
     obtain ⟨a, ha⟩ := h b hb
-    let e (i : MaximalChart) : ({i} : Finset MaximalChart).inf U = U i := by simp
+    let e (i : Index) : ({i} : Finset Index).inf U = U i := by simp
     let a' : ModulePresheafCechZero (P K f M) U :=
       fun i => (groundSectionChangeOpen K f M (e i)).symm (a i)
     refine ⟨a', ?_⟩
     funext i j
-    let p : ({i} : Finset MaximalChart) ⊆ {i, j} := by simp
-    let q : ({j} : Finset MaximalChart) ⊆ {i, j} := by simp
+    let p : ({i} : Finset Index) ⊆ {i, j} := by simp
+    let q : ({j} : Finset Index) ⊆ {i, j} := by simp
     change modulePresheafCechRes (P K f M) U q (a' j) -
       modulePresheafCechRes (P K f M) U p (a' i) = x i j
     apply (groundSectionChangeOpen K f M (pairInf_eq U i j)).injective

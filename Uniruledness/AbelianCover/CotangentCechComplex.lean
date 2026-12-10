@@ -16,23 +16,24 @@ universe u
 noncomputable section
 
 variable {K : Type u} [CommRing K] {X : Scheme.{u}}
-variable (P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K) (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable (P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K) (U : Index → X.Opens)
 
-private theorem moduleCechOpen_le {J T : Finset MaximalChart} (h : J ⊆ T) :
+private theorem moduleCechOpen_le {J T : Finset Index} (h : J ⊆ T) :
     T.inf U ≤ J.inf U :=
   Finset.le_inf fun i hi => Finset.inf_le (h hi)
 
-abbrev ModulePresheafCechSection (J : Finset MaximalChart) := P.obj (op (J.inf U))
+abbrev ModulePresheafCechSection (J : Finset Index) := P.obj (op (J.inf U))
 
-abbrev ModulePresheafCechZero := ∀ i : MaximalChart, ModulePresheafCechSection P U {i}
-abbrev ModulePresheafCechOne := ∀ i j : MaximalChart, ModulePresheafCechSection P U {i, j}
-abbrev ModulePresheafCechTwo := ∀ i j k : MaximalChart, ModulePresheafCechSection P U {i, j, k}
+abbrev ModulePresheafCechZero := ∀ i : Index, ModulePresheafCechSection P U {i}
+abbrev ModulePresheafCechOne := ∀ i j : Index, ModulePresheafCechSection P U {i, j}
+abbrev ModulePresheafCechTwo := ∀ i j k : Index, ModulePresheafCechSection P U {i, j, k}
 
-def modulePresheafCechRes {J T : Finset MaximalChart} (h : J ⊆ T) :
+def modulePresheafCechRes {J T : Finset Index} (h : J ⊆ T) :
     ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection P U T :=
   (P.map (homOfLE (moduleCechOpen_le U h)).op).hom
 
-private theorem modulePresheafCechRes_comp {J T V : Finset MaximalChart} (h : J ⊆ T) (g : T ⊆ V)
+private theorem modulePresheafCechRes_comp {J T V : Finset Index} (h : J ⊆ T) (g : T ⊆ V)
     (x : ModulePresheafCechSection P U J) :
     modulePresheafCechRes P U g (modulePresheafCechRes P U h x) =
       modulePresheafCechRes P U (h.trans g) x := by
@@ -43,29 +44,29 @@ private theorem modulePresheafCechRes_comp {J T V : Finset MaximalChart} (h : J 
 def modulePresheafCechDifferentialZero :
     ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechOne P U :=
   LinearMap.pi fun i => LinearMap.pi fun j =>
-    (modulePresheafCechRes P U (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp)).comp
+    (modulePresheafCechRes P U (show ({j} : Finset Index) ⊆ {i, j} by simp)).comp
         (LinearMap.proj j) -
-      (modulePresheafCechRes P U (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp)).comp
+      (modulePresheafCechRes P U (show ({i} : Finset Index) ⊆ {i, j} by simp)).comp
         (LinearMap.proj i)
 
-private def modulePresheafCechOneEval (i j : MaximalChart) :
+private def modulePresheafCechOneEval (i j : Index) :
     ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechSection P U {i, j} where
   toFun c := c i j
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem modulePresheafCechOneEval_apply (i j : MaximalChart)
+private theorem modulePresheafCechOneEval_apply (i j : Index)
     (c : ModulePresheafCechOne P U) :
     modulePresheafCechOneEval P U i j c = c i j := rfl
 
 def modulePresheafCechDifferentialOne :
     ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechTwo P U :=
   LinearMap.pi fun i => LinearMap.pi fun j => LinearMap.pi fun k =>
-    (modulePresheafCechRes P U (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
+    (modulePresheafCechRes P U (show ({j, k} : Finset Index) ⊆ {i, j, k} by simp)).comp
         (modulePresheafCechOneEval P U j k) -
-      (modulePresheafCechRes P U (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
+      (modulePresheafCechRes P U (show ({i, k} : Finset Index) ⊆ {i, j, k} by simp)).comp
         (modulePresheafCechOneEval P U i k) +
-      (modulePresheafCechRes P U (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp)).comp
+      (modulePresheafCechRes P U (show ({i, j} : Finset Index) ⊆ {i, j, k} by simp)).comp
         (modulePresheafCechOneEval P U i j)
 
 set_option maxHeartbeats 2200000 in

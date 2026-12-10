@@ -14,17 +14,18 @@ universe u
 noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
-variable (M : X.Modules) (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable (M : X.Modules) (U : Index → X.Opens)
 
 private abbrev P := schemeModuleGroundPresheaf K f M
-private abbrev FirstOpen (i : MaximalChart) := ({i} : Finset MaximalChart).inf U
-private abbrev SecondOpen (i j : MaximalChart) := ({i, j} : Finset MaximalChart).inf U
+private abbrev FirstOpen (i : Index) := ({i} : Finset Index).inf U
+private abbrev SecondOpen (i j : Index) := ({i, j} : Finset Index).inf U
 
-private theorem pairOfFirst_eq (i j : MaximalChart) :
+private theorem pairOfFirst_eq (i j : Index) :
     FirstOpen U i ⊓ FirstOpen U j = SecondOpen U i j := by simp
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem restriction_pair_apply (i j : MaximalChart) (h : j ∈ ({i, j} : Finset MaximalChart))
+private theorem restriction_pair_apply (i j : Index) (h : j ∈ ({i, j} : Finset Index))
     (x : ModulePresheafCechSection (P K f M) U {j}) :
     moduleRes M (pairOfFirst_eq U i j).le
       (modulePresheafCechRes (P K f M) U (Finset.singleton_subset_iff.mpr h) x) =
@@ -36,15 +37,15 @@ private theorem restriction_pair_apply (i j : MaximalChart) (h : j ∈ ({i, j} :
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem restriction_pair_apply_left (i j : MaximalChart)
+private theorem restriction_pair_apply_left (i j : Index)
     (x : ModulePresheafCechSection (P K f M) U {i}) :
     moduleRes M (pairOfFirst_eq U i j).le
       (modulePresheafCechRes (P K f M) U
-        (show ({i} : Finset MaximalChart) ⊆ {i, j} from by simp) x) =
+        (show ({i} : Finset Index) ⊆ {i, j} from by simp) x) =
         moduleRes M inf_le_left x := by
   change M.presheaf.map (homOfLE (pairOfFirst_eq U i j).le).op
     (M.presheaf.map (homOfLE (Finset.le_inf fun _ h' =>
-      Finset.inf_le ((show ({i} : Finset MaximalChart) ⊆ {i, j} from by simp) h'))).op x) = _
+      Finset.inf_le ((show ({i} : Finset Index) ⊆ {i, j} from by simp) h'))).op x) = _
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
   rfl
 
@@ -56,8 +57,8 @@ private theorem groundCechZero_compatible (x : ModulePresheafCechZero (P K f M) 
   constructor
   · intro h i j
     have h' := congrArg (fun c : ModulePresheafCechOne (P K f M) U => c i j) h
-    let hi : ({i} : Finset MaximalChart) ⊆ {i, j} := by simp
-    let hj : ({j} : Finset MaximalChart) ⊆ {i, j} := by simp
+    let hi : ({i} : Finset Index) ⊆ {i, j} := by simp
+    let hj : ({j} : Finset Index) ⊆ {i, j} := by simp
     change modulePresheafCechRes (P K f M) U hj (x j) -
       modulePresheafCechRes (P K f M) U hi (x i) = 0 at h'
     have e := congrArg (moduleRes M (pairOfFirst_eq U i j).le) (sub_eq_zero.mp h')
@@ -65,8 +66,8 @@ private theorem groundCechZero_compatible (x : ModulePresheafCechZero (P K f M) 
     exact e.symm
   · intro h
     funext i j
-    let hi : ({i} : Finset MaximalChart) ⊆ {i, j} := by simp
-    let hj : ({j} : Finset MaximalChart) ⊆ {i, j} := by simp
+    let hi : ({i} : Finset Index) ⊆ {i, j} := by simp
+    let hj : ({j} : Finset Index) ⊆ {i, j} := by simp
     change modulePresheafCechRes (P K f M) U hj (x j) -
       modulePresheafCechRes (P K f M) U hi (x i) = 0
     apply sub_eq_zero.mpr

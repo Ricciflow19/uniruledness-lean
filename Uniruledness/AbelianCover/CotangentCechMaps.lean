@@ -14,13 +14,14 @@ universe u
 noncomputable section
 
 variable {K : Type u} [CommRing K] {X : Scheme.{u}}
-variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : Index → X.Opens)
 
-private abbrev cechComponentMap (J : Finset MaximalChart) :
+private abbrev cechComponentMap (J : Finset Index) :
     ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J :=
   (α.app (op (J.inf U))).hom
 
-private theorem modulePresheafCechMap_restrict {J T : Finset MaximalChart} (h : J ⊆ T)
+private theorem modulePresheafCechMap_restrict {J T : Finset Index} (h : J ⊆ T)
     (x : ModulePresheafCechSection P U J) :
     modulePresheafCechRes Q U h (cechComponentMap α U J x) =
       cechComponentMap α U T (modulePresheafCechRes P U h x) := by
@@ -52,9 +53,9 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     apply LinearMap.ext
     intro c
     funext i j
-    let T : Finset MaximalChart := {i, j}
-    let hi : ({i} : Finset MaximalChart) ⊆ T := by simp [T]
-    let hj : ({j} : Finset MaximalChart) ⊆ T := by simp [T]
+    let T : Finset Index := {i, j}
+    let hi : ({i} : Finset Index) ⊆ T := by simp [T]
+    let hj : ({j} : Finset Index) ⊆ T := by simp [T]
     change modulePresheafCechRes Q U hj (cechComponentMap α U {j} (c j)) -
       modulePresheafCechRes Q U hi (cechComponentMap α U {i} (c i)) =
         cechComponentMap α U T (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
@@ -64,10 +65,10 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     apply LinearMap.ext
     intro c
     funext i j k
-    let T : Finset MaximalChart := {i, j, k}
-    let hjk : ({j, k} : Finset MaximalChart) ⊆ T := by simp [T]
-    let hik : ({i, k} : Finset MaximalChart) ⊆ T := by simp [T]
-    let hij : ({i, j} : Finset MaximalChart) ⊆ T := by simp [T]
+    let T : Finset Index := {i, j, k}
+    let hjk : ({j, k} : Finset Index) ⊆ T := by simp [T]
+    let hik : ({i, k} : Finset Index) ⊆ T := by simp [T]
+    let hij : ({i, j} : Finset Index) ⊆ T := by simp [T]
     change modulePresheafCechRes Q U hjk (cechComponentMap α U {j, k} (c j k)) -
       modulePresheafCechRes Q U hik (cechComponentMap α U {i, k} (c i k)) +
       modulePresheafCechRes Q U hij (cechComponentMap α U {i, j} (c i j)) =
