@@ -77,6 +77,17 @@ theorem modulePresheafFamilyProjection_comp_inclusion (a : A) :
   rw [← hz, E.symm_apply_apply]
   simp [z]
 
+set_option maxHeartbeats 6600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Reassembling the projected sections gives the original section. -/
+theorem modulePresheafFamilyProjection_reassemble (U : X.Opensᵒᵖ) (x : P.obj U) :
+    (∑ a, (j a).app U ((modulePresheafFamilyProjection P Q j h a).app U x)) = x := by
+  let E := sectionAssemblyEquiv P Q j h U
+  change (∑ a, (j a).app U (E.symm x a)) = x
+  have hE := E.apply_symm_apply x
+  change modulePresheafFamilyAssembly P Q j U (E.symm x) = x at hE
+  simpa only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply] using hE
+
 end
 
 end Uniruledness.AbelianCover
