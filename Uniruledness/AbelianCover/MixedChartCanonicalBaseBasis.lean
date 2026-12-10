@@ -19,7 +19,8 @@ private theorem determinant_associated_of_source_bases
     (b b' : Basis (Fin n) R M) (c : Basis (Fin n) R N) (p : M →ₗ[R] N) :
     Associated (LinearMap.toMatrix b c p).det (LinearMap.toMatrix b' c p).det := by
   let f := c.det.compLinearMap p
-  have hEval := DFunLike.congr_fun (f.eq_smul_basis_det b) b'
+  have hEval := congrArg (fun q : M [⋀^Fin n]→ₗ[R] R => q (fun i => b' i))
+    (f.eq_smul_basis_det b)
   change c.det (p ∘ b') = c.det (p ∘ b) * b.det b' at hEval
   have hDet (d : Basis (Fin n) R M) : c.det (p ∘ d) = (LinearMap.toMatrix d c p).det := by
     rw [Basis.det_apply]
