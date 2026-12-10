@@ -803,4 +803,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_mul
           #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_one
           #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_mul
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialField_isFractionRing
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialFieldMap_constant
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialGenericFiberEquiv
           LEAN
