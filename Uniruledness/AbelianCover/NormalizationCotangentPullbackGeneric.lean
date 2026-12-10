@@ -73,7 +73,8 @@ theorem normalizationCotangentPullback_toField (U : X.Opens) [Nonempty U]
     intro a
     exact ConcreteCategory.congr_hom (normalizationSectionPullback_toField X L U) a
   change cotangentOfAlgHom h (cotangentOfAlgHom g x) = _
-  rw [← LinearMap.comp_apply, ← cotangentOfAlgHom_comp, e]
+  exact DFunLike.congr_fun ((cotangentOfAlgHom_comp g h).symm.trans
+    (congrArg cotangentOfAlgHom e)) x
 
 end
 
