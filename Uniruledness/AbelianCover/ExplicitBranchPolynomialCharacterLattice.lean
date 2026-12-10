@@ -1,7 +1,7 @@
 import Uniruledness.AbelianCover.BranchCharacterRationalDescent
 import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
 import Uniruledness.AbelianCover.BranchGenericCotangentDeckAction
-import Uniruledness.AbelianCover.ExplicitBranchPolynomialFractionField
+import Uniruledness.AbelianCover.ExplicitBranchPolynomialGenericEvaluation
 import Uniruledness.AbelianCover.ExplicitBranchPrincipalEtaleCover
 import Uniruledness.AbelianCover.ExplicitKummerGenericEquationFrames
 import Uniruledness.AbelianCover.MixedBranchGenericCotangentEmbedding
@@ -50,33 +50,7 @@ local instance polynomialLatticeGroundTower : IsScalarTower K (F K) (L K) :=
 
 attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
-/-- The embedding of the polynomial coefficients into the cover field. -/
-abbrev hBranchPolynomialCoverFieldAlgebra (i : MaximalChart) : Algebra (A K) (L K) :=
-  ((algebraMap (F K) (L K)).comp (hBranchPolynomialFieldMap K i)).toAlgebra
-
-/-- The fixed Kummer frame read in the polynomial chart's equations. -/
-def hBranchPolynomialFrameGenericEquiv (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
-    letI := hBranchPolynomialFieldAlgebra K i
-    BranchAlgebra (algebraMap (A K) (F K) ∘ hBranchPolynomialSection K i) ≃ₐ[F K] L K :=
-  hBranchGenericFiberAtEquations K i _ (funext (hBranchPolynomialSection_functionField K i)) hζ
-
-/-- Evaluate the branch algebra of a polynomial chart in the generic field. -/
-def hBranchPolynomialFrameGenericMap (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
-    BranchAlgebra (hBranchPolynomialSection K i) →ₐ[K] L K := by
-  letI := hBranchPolynomialFieldAlgebra K i
-  letI := hBranchPolynomialFieldScalarTower K i
-  exact branchGenericAlgHom (K := K) (hBranchPolynomialSection K i) (hBranchPolynomialFrameGenericEquiv K i hζ)
-
-theorem hBranchPolynomialFrameGenericMap_coeff (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
-    (x : A K) :
-    letI := hBranchPolynomialCoverFieldAlgebra K i
-    hBranchPolynomialFrameGenericMap K i hζ (algebraMap (A K) (BranchAlgebra (hBranchPolynomialSection K i)) x) =
-      algebraMap (A K) (L K) x := by
-  letI := hBranchPolynomialFieldAlgebra K i
-  letI := hBranchPolynomialFieldScalarTower K i
-  exact branchGenericAlgHom_algebraMap (K := K) _ (hBranchPolynomialFrameGenericEquiv K i hζ) x
-
-set_option maxHeartbeats 3800000 in
+set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On a maximal polynomial chart of the explicit toric cover, regular
 forms of a specified rational weight are the corresponding character
@@ -87,9 +61,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
     letI := hBranchPolynomialCoverFieldAlgebra K i
     letI := hBranchPolynomialFieldScalarTower K i
     letI : IsScalarTower (A K) (F K) (L K) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-    letI : IsScalarTower K (A K) (L K) := IsScalarTower.of_algebraMap_eq (fun k => by
-      change algebraMap K (L K) k = algebraMap (F K) (L K) (algebraMap (A K) (F K) (algebraMap K (A K) k))
-      rw [← IsScalarTower.algebraMap_apply K (A K) (F K), ← IsScalarTower.algebraMap_apply K (F K) (L K)])
+    letI := hBranchPolynomialCoverFieldScalarTower K i
     letI := hBranchPolynomialField_isFractionRing K i
     let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     let s := hBranchPolynomialSection K i
@@ -107,9 +79,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI := hBranchPolynomialCoverFieldAlgebra K i
   letI := hBranchPolynomialFieldScalarTower K i
   letI : IsScalarTower A₀ F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  letI : IsScalarTower K A₀ L₀ := IsScalarTower.of_algebraMap_eq (fun k => by
-    change algebraMap K L₀ k = algebraMap F₀ L₀ (algebraMap A₀ F₀ (algebraMap K A₀ k))
-    rw [← IsScalarTower.algebraMap_apply K A₀ F₀, ← IsScalarTower.algebraMap_apply K F₀ L₀])
+  letI := hBranchPolynomialCoverFieldScalarTower K i
   letI := hBranchPolynomialField_isFractionRing K i
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let s := hBranchPolynomialSection K i
