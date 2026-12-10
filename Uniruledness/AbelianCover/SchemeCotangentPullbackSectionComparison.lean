@@ -41,8 +41,9 @@ theorem schemeCotangentSheafPullback_sectionComparison (U : X.Opens)
   have hApp (a : A) : r a = j.app U a := by
     change j.appLE U V le_rfl a = j.app U a
     rw [Scheme.Hom.appLE_eq_app]
-  change g.app U (u x) = v (cotangentOfAlgHom r x)
-  have hx : x ∈ Submodule.span A (Set.range (D K A)) := by
+  let x₀ : Ω[A⁄K] := x
+  change g.app U (u x₀) = v (cotangentOfAlgHom r x₀)
+  have hx : x₀ ∈ Submodule.span A (Set.range (D K A)) := by
     rw [span_range_derivation]
     trivial
   refine Submodule.span_induction (p := fun y _ => g.app U (u y) = v (cotangentOfAlgHom r y))
