@@ -1045,4 +1045,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_wedges
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_comp
           #print axioms Uniruledness.AbelianCover.complexNormalizationPreimageCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_chart
+          #print axioms Uniruledness.AbelianCover.schemeAffineChartSectionAlgEquiv
+          #print axioms Uniruledness.AbelianCover.branchAlgebraCharacterAction_radical
+          #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals_comp_characterAction
+          #print axioms Uniruledness.AbelianCover.splitBranchAlgebraEquiv_characterAction
+          #print axioms Uniruledness.AbelianCover.constantBranchAlgebraEquiv_characterAction
+          #print axioms Uniruledness.AbelianCover.branchAlgebraAlgHom_ext_basis
+          #print axioms Uniruledness.AbelianCover.branchAlgebraBaseChange_characterAction
+          #print axioms Uniruledness.AbelianCover.normalizationSectionPullback_toField
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentPullback_toField
+          #print axioms Uniruledness.AbelianCover.normalizationSectionPullback_deck
+          #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback
+          #print axioms Uniruledness.AbelianCover.schemeExteriorPowerPresheaf_map_wedge
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCube
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_closed
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_frameChange
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_frameChange
           LEAN

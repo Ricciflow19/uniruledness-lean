@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.NormalizationCotangentRationalMap
-import Uniruledness.AbelianCover.SchemeCotangentAffineGround
+import Uniruledness.AbelianCover.SchemeAffineChartSectionAlgebra
 import Uniruledness.AbelianCover.ExplicitComplexKummerCover
 
 /-!
@@ -46,21 +46,8 @@ theorem normalizationFieldGroundHom_chart (A : CommRingCat.{u}) [Algebra K A] [N
     exact (Scheme.germ_stalkClosedPointTo c U hc).symm.trans
       (Scheme.germ_stalkClosedPointTo_Spec_fromSpecStalk (CommRingCat.ofHom (algebraMap X.functionField L)) U hc)
   have hU : schemeSectionsGroundHom K f U =
-      CommRingCat.ofHom (algebraMap K A) ≫ (affineChartCoordinates j).hom := by
-    apply (cancel_mono (j.appIso ⊤).hom).mp
-    have hComp : schemeSectionsGroundHom K f U ≫ (j.appIso ⊤).hom =
-        schemeSectionsGroundHom K (j ≫ f) ⊤ := by
-      rw [Scheme.Hom.appIso_hom']
-      unfold schemeSectionsGroundHom
-      change ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ f.appLE ⊤ (j ''ᵁ ⊤) _) ≫
-          j.appLE (j ''ᵁ ⊤) ⊤ _ = _
-      rw [Category.assoc, Scheme.Hom.appLE_comp_appLE]
-    rw [hComp, hj, schemeSectionsGroundHom_affine]
-    have hId : (homOfLE (le_top : (⊤ : (Spec A).Opens) ≤ ⊤)).op = 𝟙 (op (⊤ : (Spec A).Opens)) :=
-      Subsingleton.elim _ _
-    simp only [affineChartCoordinates, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Iso.inv_hom_id_assoc, hId, Functor.map_id, Category.comp_id]
-    rw [(Spec A).presheaf.map_id, (j.appIso ⊤).inv_hom_id, Category.comp_id]
+      CommRingCat.ofHom (algebraMap K A) ≫ (affineChartCoordinates j).hom :=
+    schemeSectionsGroundHom_chart K f A j hj
   have hGround : normalizationFieldGroundHom K X L f =
       schemeSectionsGroundHom K f U ≫ c.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (CommRingCat.of L)).hom := by
     simp only [normalizationFieldGroundHom, schemeSectionsGroundHom, Category.assoc,

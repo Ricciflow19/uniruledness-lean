@@ -21,8 +21,9 @@ attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
 set_option maxHeartbeats 400000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem branchAlgebraAlgHom_ext_basis (s : Fin 4 → A)
-    {p q : BranchAlgebra s →ₐ[K] L}
+/-- Ground algebra maps agreeing on the character coordinates agree everywhere. -/
+theorem branchAlgebraAlgHom_ext_basis {T : Type u} [CommRing T] [Algebra K T] (s : Fin 4 → A)
+    {p q : BranchAlgebra s →ₐ[K] T}
     (h : ∀ a r, p (branchBasis s a r) = q (branchBasis s a r)) : p = q := by
   apply AlgHom.ext
   intro x
