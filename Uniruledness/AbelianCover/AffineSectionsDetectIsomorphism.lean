@@ -47,9 +47,8 @@ theorem schemeModule_isIso_of_affine_sections {X : Scheme.{u}} {M N : X.Modules}
   let F : TopCat.Sheaf AddCommGrpCat (TopCat.of X) := ⟨M.presheaf, M.isSheaf⟩
   let G : TopCat.Sheaf AddCommGrpCat (TopCat.of X) := ⟨N.presheaf, N.isSheaf⟩
   let α : F ⟶ G := ⟨(Scheme.Modules.toPresheaf X).map f⟩
-  letI (x : X) : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α.1) := by
-    apply isIso_of_reflects_iso _ (forget AddCommGrpCat)
-    refine (isIso_iff_bijective _).mpr ⟨?_, ?_⟩
+  have hBij (x : X) : Function.Bijective ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α.1) := by
+    constructor
     · intro s t hst
       obtain ⟨U, hxU, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq F.presheaf s
       obtain ⟨V, hxV, b, rfl⟩ := TopCat.Presheaf.exists_germ_eq F.presheaf t
@@ -73,6 +72,10 @@ theorem schemeModule_isIso_of_affine_sections {X : Scheme.{u}} {M N : X.Modules}
           (F.presheaf.germ U x hxU a) = G.presheaf.germ U x hxU b
       rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
       exact congrArg (fun z => G.presheaf.germ U x hxU z) ha
+  letI (x : X) : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α.1) := by
+    let t := (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α.1
+    letI : IsIso ((forget AddCommGrpCat.{u}).map t) := (isIso_iff_bijective _).mpr (hBij x)
+    exact isIso_of_reflects_iso t (forget AddCommGrpCat.{u})
   letI : IsIso α := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso α
   haveI : IsIso ((Scheme.Modules.toPresheaf X).map f) :=
     Functor.map_isIso (TopCat.Sheaf.forget _ _) α
