@@ -10,6 +10,8 @@ open AlgebraicGeometry CategoryTheory LaurentPolynomial Uniruledness.AppendixA
 
 universe u
 
+noncomputable section
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem pullbackFactorization_unit_frame {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k) :
@@ -19,7 +21,10 @@ private theorem pullbackFactorization_unit_frame {X Y Z : Scheme.{u}}
   change (Iso.refl _ ≪≫ (Scheme.Modules.pullbackComp f g).symm.app (structureModule Z)) ≪≫
     ((Scheme.Modules.pullback f).mapIso (pullbackStructureModuleIso g) ≪≫
       pullbackStructureModuleIso f) = pullbackStructureModuleIso (f ≫ g)
-  rw [Iso.refl_trans, ← pullbackStructureModuleIso_comp, ← Iso.trans_assoc, Iso.symm_self_id, Iso.refl_trans]
+  rw [Iso.refl_trans, ← pullbackStructureModuleIso_comp, ← Iso.trans_assoc]
+  let e := (Scheme.Modules.pullbackComp f g).app (structureModule Z)
+  change (e.symm ≪≫ e) ≪≫ pullbackStructureModuleIso (f ≫ g) = pullbackStructureModuleIso (f ≫ g)
+  rw [Iso.symm_self_id, Iso.refl_trans]
 
 set_option maxHeartbeats 3600000 in
 set_option backward.isDefEq.respectTransparency false in
