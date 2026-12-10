@@ -51,11 +51,13 @@ private def affineCotangentCoordinateHomEquiv (M : (Spec A).Modules) :
     exact ModuleCat.ofHom (Y := N) ((affineCotangentGlobalModuleEquiv K A M).toLinearMap.comp g)
   invFun g := (affineCotangentGlobalModuleEquiv K A M).symm.toLinearMap.comp g.hom
   left_inv g := by
-    ext x
+    apply LinearMap.ext
+    intro x
     exact (affineCotangentGlobalModuleEquiv K A M).symm_apply_apply (g x)
   right_inv g := by
     apply ModuleCat.hom_ext
-    ext x
+    apply LinearMap.ext
+    intro x
     exact (affineCotangentGlobalModuleEquiv K A M).apply_symm_apply (g x)
 
 set_option maxHeartbeats 6000000 in
@@ -76,12 +78,16 @@ private theorem affineCotangentHomEquiv_apply_derivative (M : (Spec A).Modules)
       (affineCotangentHomEquiv K A M g)) (D K A a) =
     (schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M g).d
       ((Scheme.ΓSpecIso A).inv a) := by
-  unfold affineCotangentHomEquiv
-  simp only [Equiv.trans_apply, Equiv.apply_symm_apply]
   let d := schemeCotangentSheafHomEquivDerivation K (affineStructureMorph K A) M g
   let e := schemeAffineCotangentDerivationCoordinates K A M d
-  change e.liftKaehlerDifferential (D K A a) = d.d ((Scheme.ΓSpecIso A).inv a)
-  rw [Derivation.liftKaehlerDifferential_comp_D, schemeAffineCotangentDerivationCoordinates_apply]
+  let Φ := (tilde.adjunction (R := A)).homEquiv (ModuleCat.of A Ω[A⁄K]) M
+  let ψ := affineCotangentCoordinateHomEquiv K A M e.liftKaehlerDifferential
+  change (Φ (Φ.symm ψ)) (D K A a) = d.d ((Scheme.ΓSpecIso A).inv a)
+  calc
+    _ = ψ (D K A a) := ConcreteCategory.congr_hom (Φ.apply_symm_apply ψ) _
+    _ = e.liftKaehlerDifferential (D K A a) := rfl
+    _ = _ := (e.liftKaehlerDifferential_comp_D a).trans
+      (schemeAffineCotangentDerivationCoordinates_apply K A M d a)
 
 set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
