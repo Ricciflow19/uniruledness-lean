@@ -7,7 +7,6 @@ import Uniruledness.AbelianCover.BranchGenericCotangentEvaluation
 
 namespace Uniruledness.AbelianCover
 
-open KaehlerDifferential
 open scoped BigOperators
 
 universe u
@@ -75,7 +74,8 @@ theorem branchGenericAlgHom_intertwines (s : Fin 4 → A)
     _ = e (branchBasis t a (cF * algebraMap A F r)) := congrArg (e ∘ branchBasis t a) hCoeff
     _ = e (cF • w) := congrArg e (branchBasis_coeff_mul t a cF (algebraMap A F r))
     _ = algebraMap F L cF * e w := by
-      simpa only [Algebra.smul_def] using e.toLinearEquiv.map_smul cF w
+      change e (algebraMap F (BranchAlgebra (algebraMap A F ∘ s)) cF * w) = _
+      exact (e.map_mul _ _).trans (congrArg (fun z : L => z * e w) (e.commutes cF))
     _ = σ (e w) := (hσ a (algebraMap A F r)).symm
     _ = _ := congrArg σ (branchGenericAlgHom_basis (K := K) s e a r).symm
 
