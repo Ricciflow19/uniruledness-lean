@@ -695,3 +695,4 @@ import Uniruledness.AbelianCover.BranchProjectiveIncidence
 import Uniruledness.AbelianCover.FermatSecantAffineMorphism
 import Uniruledness.AbelianCover.NormalizationWeilPrincipalPushforward
 import Uniruledness.AbelianCover.SecantNormalizedInverse
+import Uniruledness.AbelianCover.BranchIncidenceCoefficientMap
