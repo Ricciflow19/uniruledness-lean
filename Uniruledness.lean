@@ -701,3 +701,4 @@ import Uniruledness.AbelianCover.NormalizationEffectiveWeilFunctional
 import Uniruledness.AbelianCover.BranchIncidenceRelabeling
 import Uniruledness.AbelianCover.BranchScrollRingRecovery
 import Uniruledness.AbelianCover.FermatSecantDominance
+import Uniruledness.AbelianCover.NormalizationGenericFiberDominance
