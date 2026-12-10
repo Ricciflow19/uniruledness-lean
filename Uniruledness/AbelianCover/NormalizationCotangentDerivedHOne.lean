@@ -35,6 +35,15 @@ theorem normalizationCotangentDerivedHOne_finrank {ξ : K} (hξ : IsPrimitiveRoo
   (normalizationCotangentDerivedHOneEquiv K).finrank_eq.symm.trans
     (normalizationPreimageCotangentCechHOne_finrank K hξ)
 
+/-- The dimension of the algebraic cotangent sheaf cohomology on the
+explicit complex threefold. -/
+theorem complexNormalizationCotangentDerivedHOne_finrank :
+    letI := hBranchToricFunctionField_charZero ℂ
+    letI := schemeModuleGroundLinear ℂ (p ℂ)
+    Module.finrank ℂ (moduleHOne (Q ℂ)) = 29 := by
+  letI := hBranchToricFunctionField_charZero ℂ
+  exact normalizationCotangentDerivedHOne_finrank ℂ (Complex.isPrimitiveRoot_exp 3 (by decide))
+
 end
 
 end Uniruledness.AbelianCover

@@ -41,6 +41,7 @@ def schemeAffineCotangentDerivationCoordinates
   letI : Module B Γ(M, U) := (M.val.obj (op U)).isModule
   letI : IsScalarTower A B Γ(M, U) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   letI : IsScalarTower K B Γ(M, U) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+  letI : IsScalarTower K A Γ(M, U) := affineModuleSectionsCoordinateTower K A M U
   let d₀ : Derivation K B Γ(M, U) := d.app (op U)
   exact d₀.compAlgebraMap A
 

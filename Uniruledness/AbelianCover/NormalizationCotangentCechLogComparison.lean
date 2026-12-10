@@ -26,6 +26,14 @@ theorem normalizationPreimageCotangentCechHOne_finrank {ξ : K} (hξ : IsPrimiti
   normalizationPreimageCotangentCechHOne_finrank_of_log K hξ
     (normalizationCharacterLogCechHOneEquiv K hξ)
 
+/-- The corresponding first cotangent Čech group of the complex cover
+has dimension 29 over the complex numbers. -/
+theorem complexNormalizationPreimageCotangentCechHOne_finrank :
+    letI := hBranchToricFunctionField_charZero ℂ
+    Module.finrank ℂ (NormalizationPreimageCotangentCechHOne ℂ) = 29 := by
+  letI := hBranchToricFunctionField_charZero ℂ
+  exact normalizationPreimageCotangentCechHOne_finrank ℂ (Complex.isPrimitiveRoot_exp 3 (by decide))
+
 end
 
 end Uniruledness.AbelianCover
