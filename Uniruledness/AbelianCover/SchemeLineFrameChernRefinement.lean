@@ -68,13 +68,17 @@ theorem schemeLineFrameChernClass_refinement :
     modulePresheafCechRefinementHOne (schemeCotangentPresheaf K f) U V ρ hρ
       (schemeLineFrameChernClass M K f U E) =
       schemeLineFrameChernClass M K f V (refinedFrame U V ρ hρ M E) := by
-  unfold schemeLineFrameChernClass
-  rw [cotangentCechUnitClass_refinement]
-  unfold cotangentCechUnitClass
-  apply congrArg Submodule.Quotient.mk
-  apply Subtype.ext
-  funext j k
-  exact congrArg (unitDLog K) (schemeLineFrameTransitions_refinement_unit K f U V ρ hρ M E j k).symm
+  let c := schemeLineFrameTransitions M U E K f
+  let d := schemeLineFrameTransitions M V (refinedFrame U V ρ hρ M E) K f
+  calc
+    _ = cotangentCechUnitClass (A K f) V (cechUnitTransitionsRefinement (A K f) U V ρ hρ c) :=
+      cotangentCechUnitClass_refinement (A K f) U V ρ hρ c
+    _ = cotangentCechUnitClass (A K f) V d := by
+      unfold cotangentCechUnitClass
+      apply congrArg Submodule.Quotient.mk
+      apply Subtype.ext
+      funext j k
+      exact congrArg (unitDLog K) (schemeLineFrameTransitions_refinement_unit K f U V ρ hρ M E j k).symm
 
 end
 
