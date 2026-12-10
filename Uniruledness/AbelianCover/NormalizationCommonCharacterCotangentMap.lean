@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.NormalizationFieldGroundComparison
 import Uniruledness.AbelianCover.ExplicitKummerRationalCotangentCommonFrame
+import Uniruledness.AbelianCover.RationalCotangentEigenLinearEquiv
 
 /-!
 # The common character frame with the actual normalization ground map
