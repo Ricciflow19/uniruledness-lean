@@ -87,7 +87,7 @@ theorem mixedBranchCharacterLogImage_iff (s : Fin 4 → A) (hs : ∀ j, s j ≠ 
   have he : η ∈ Submodule.span A
       (Set.range (fun i => cotangentOfAlgHom φ (mixedChartCharacterDifferential (K := K) b r J c' i))) ↔
         η ∈ M.map (z • p) := by
-    rw [mixedChartCharacterLogSpan_eq b r J hr hNonzero c' b₀ hb₀ φ hφ]
+    rw [mixedChartCharacterLogSpan_eq (F := F) b r J hr hNonzero c' b₀ hb₀ φ hφ]
     have hI : (J.filter fun i => c' i ≠ 0) = J.filter (fun i => c i ≠ 0) := by
       ext i
       simp only [Finset.mem_filter]
