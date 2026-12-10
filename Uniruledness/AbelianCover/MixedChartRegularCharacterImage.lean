@@ -33,11 +33,10 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
       η ∈ Submodule.span A (Set.range (fun i =>
         cotangentOfAlgHom φ (mixedChartCharacterDifferential (K := K) a r J
           (fun j => ⟨(c j).val, ZMod.val_lt _⟩) i))) := by
-  let P := CubicRootAlgebra a
   let F := cotangentOfAlgHom φ
   let D' (i : Fin 3) := cotangentOfAlgHom ((cubicRootCoordinateScale a hξ i).restrictScalars K)
-  let w (i : Fin 3) := algebraMap K P (ξ ^ (c i).val)
-  let E (x : Ω[P⁄K]) : Prop := ∀ i, D' i x = w i • x
+  let w (i : Fin 3) := algebraMap K (CubicRootAlgebra a) (ξ ^ (c i).val)
+  let E (x : Ω[CubicRootAlgebra a⁄K]) : Prop := ∀ i, D' i x = w i • x
   let g (i : Fin 3) := mixedChartCharacterDifferential (K := K) a r J
     (fun j => ⟨(c j).val, ZMod.val_lt _⟩) i
   have hGen (i : Fin 3) : E (g i) := by
@@ -50,30 +49,48 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
     by_cases hij : i = j
     · subst j
       exact ⟨1, by simp⟩
-    · exact ⟨0, by simp [Finsupp.single_apply, hij, Ne.symm hij]⟩
-  have hF (t : A) (x : Ω[P⁄K]) : F (t • x) = t • F x := by
+    · exact ⟨0, by simp [Ne.symm hij]⟩
+  have hAP (t : A) (x : Ω[CubicRootAlgebra a⁄K]) :
+      algebraMap A (CubicRootAlgebra a) t • x = t • x :=
+    IsScalarTower.algebraMap_smul (CubicRootAlgebra a) t x
+  have hF (t : A) (x : Ω[CubicRootAlgebra a⁄K]) : F (t • x) = t • F x := by
     calc
-      _ = F (algebraMap A P t • x) := by rw [IsScalarTower.algebraMap_smul P]
-      _ = φ (algebraMap A P t) • F x := cotangentOfAlgHom_smul φ _ _
-      _ = _ := by rw [hφ, IsScalarTower.algebraMap_smul L]
-  have hD (i : Fin 3) (t : A) (x : Ω[P⁄K]) : D' i (t • x) = t • D' i x := by
+      _ = F (algebraMap A (CubicRootAlgebra a) t • x) := congrArg F (hAP t x).symm
+      _ = φ (algebraMap A (CubicRootAlgebra a) t) • F x := cotangentOfAlgHom_smul φ _ _
+      _ = _ := by rw [hφ]; exact IsScalarTower.algebraMap_smul L t (F x)
+  have hD (i : Fin 3) (t : A) (x : Ω[CubicRootAlgebra a⁄K]) :
+      D' i (t • x) = t • D' i x := by
     let p := cubicRootCoordinateScale a hξ i
     calc
-      _ = D' i (algebraMap A P t • x) := by rw [IsScalarTower.algebraMap_smul P]
-      _ = p (algebraMap A P t) • D' i x := cotangentOfAlgHom_smul (p.restrictScalars K) _ _
-      _ = _ := by rw [p.commutes, IsScalarTower.algebraMap_smul P]
+      _ = D' i (algebraMap A (CubicRootAlgebra a) t • x) := congrArg (D' i) (hAP t x).symm
+      _ = p (algebraMap A (CubicRootAlgebra a) t) • D' i x :=
+        cotangentOfAlgHom_smul (p.restrictScalars K) _ _
+      _ = _ := by rw [p.commutes]; exact hAP t (D' i x)
+  have hComm (i : Fin 3) (t : A) (x : Ω[CubicRootAlgebra a⁄K]) :
+      t • (w i • x) = w i • (t • x) := by
+    let t' := algebraMap A (CubicRootAlgebra a) t
+    calc
+      t • (w i • x) = t' • (w i • x) := (hAP t (w i • x)).symm
+      _ = (t' * w i) • x := (mul_smul t' (w i) x).symm
+      _ = (w i * t') • x := congrArg (fun z : CubicRootAlgebra a => z • x) (mul_comm t' (w i))
+      _ = w i • (t' • x) := mul_smul (w i) t' x
+      _ = w i • (t • x) := congrArg (fun y : Ω[CubicRootAlgebra a⁄K] => w i • y) (hAP t x)
   let W : Submodule A Ω[L⁄K] :=
     { carrier := {y | ∃ x, E x ∧ F x = y}
       zero_mem' := ⟨0, fun _ => by simp, F.map_zero⟩
       add_mem' := by
         rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
-        exact ⟨x + y, fun i => by rw [map_add, hx i, hy i, smul_add], F.map_add x y⟩
+        exact ⟨x + y, fun i => by
+          rw [map_add, hx i, hy i]
+          exact (smul_add (w i) x y).symm, F.map_add x y⟩
       smul_mem' := by
         rintro t _ ⟨x, hx, rfl⟩
-        exact ⟨t • x, fun i => by rw [hD, hx i, smul_comm], hF t x⟩ }
+        exact ⟨t • x, fun i => by rw [hD, hx i]; exact hComm i t x, hF t x⟩ }
   change η ∈ W ↔ η ∈ Submodule.span A (Set.range (F ∘ g))
   constructor
-  · rintro ⟨x, hx, rfl⟩
+  · intro hη
+    change ∃ x, E x ∧ F x = η at hη
+    obtain ⟨x, hx, rfl⟩ := hη
     obtain ⟨z, hz⟩ := mixedChartCotangentCharacter_exists_expansion a r J hξ b hb c x hx
     change x = ∑ i, z i • g i at hz
     rw [hz, map_sum]
@@ -81,7 +98,12 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
     intro i _
     rw [hF]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  · exact Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact ⟨g i, hGen i, rfl⟩)
+  · intro hη
+    have hSpan : Submodule.span A (Set.range (F ∘ g)) ≤ W := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨i, rfl⟩
+      exact ⟨g i, hGen i, rfl⟩
+    exact hSpan hη
 
 end
 
