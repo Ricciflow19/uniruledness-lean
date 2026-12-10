@@ -1214,4 +1214,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentRealCoordinateForm_finrank
           #print axioms Uniruledness.AbelianCover.branchAlgebra_specFiber
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber
+          #print axioms Uniruledness.AbelianCover.inertiaRelation_surjective_of_wall
+          #print axioms Uniruledness.AbelianCover.inertiaRelationQuotient_subsingleton
           LEAN
