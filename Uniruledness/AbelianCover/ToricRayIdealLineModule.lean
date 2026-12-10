@@ -81,7 +81,7 @@ theorem toricRayIdealChartFrames_cocycle (a : Fin 6) :
   let p := (Scheme.Modules.restrictFunctor k).map (kernel.ι (pushforwardUnitMap I.subschemeι)) ≫
     (Scheme.Modules.restrictUnitIso k).hom
   letI : IsIntegral X := faceScheme_isIntegral K s.val
-  let uΓ := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom u
+  let uΓ : (Γ(X, ⊤))ˣ := Units.map (Scheme.ΓSpecIso A).inv.hom.toMonoidHom u
   have h₀ : structureModuleHomScalar X (e₀.inv ≫ p) = (Scheme.ΓSpecIso A).inv (rayEquation K hi a) := by
     simpa only [e₀, F, p, Category.assoc] using toricRayIdealFaceFrame_scalar K a i s hi
   have h₁ : structureModuleHomScalar X (e₁.inv ≫ p) = (Scheme.ΓSpecIso A).inv (rayEquation K hj a) := by
@@ -95,14 +95,15 @@ theorem toricRayIdealChartFrames_cocycle (a : Fin 6) :
   have hR : Function.Injective fun b : Γ(X, ⊤) => b * structureModuleHomScalar X (e₀.inv ≫ p) :=
     fun _ _ he => mul_right_cancel₀ hr he
   have hMul : structureModuleHomScalar X (e₁.inv ≫ p) =
-      (uΓ : Γ(X, ⊤)) * structureModuleHomScalar X (e₀.inv ≫ p) := by
+      (↑uΓ : Γ(X, ⊤)) * structureModuleHomScalar X (e₀.inv ≫ p) := by
     rw [h₀, h₁]
     change (Scheme.ΓSpecIso A).inv (rayEquation K hj a) =
       (Scheme.ΓSpecIso A).inv (u : A) * (Scheme.ΓSpecIso A).inv (rayEquation K hi a)
     rw [← map_mul, toricRayIdealCartierTransition]
   have hU := structureModuleFrameTransition_of_scalar p e₀ e₁ uΓ hR hMul
-  change specStructureModuleIsoUnit (e₁.symm ≪≫ e₀) = u
-  rw [specStructureModuleIsoUnit, hU]
+  change Units.map (Scheme.ΓSpecIso A).hom.hom.toMonoidHom
+    (structureModuleIsoUnit X (e₁.symm ≪≫ e₀)) = u
+  rw [hU]
   apply Units.ext
   exact (Scheme.ΓSpecIso A).inv_hom_id_apply (u : A)
 
