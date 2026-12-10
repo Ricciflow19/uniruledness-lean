@@ -1168,4 +1168,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_id
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_zero
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_add
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isIntegral
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_toField
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
           LEAN

@@ -595,3 +595,4 @@ import Uniruledness.AbelianCover.SchemeModuleSectionPullbackSquare
 import Uniruledness.AbelianCover.CotangentCechFamilyProjection
 import Uniruledness.AbelianCover.NormalizationInvariantDerivedPullback
 import Uniruledness.AbelianCover.NormalizationCotangentDerivedDeckAction
+import Uniruledness.AbelianCover.AffineNormalizationNorm
