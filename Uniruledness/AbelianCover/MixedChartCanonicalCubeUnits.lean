@@ -55,7 +55,7 @@ theorem mixedChartCotangent_cubed_determinant_associated (a r : Fin 3 → A) (J 
   have hSpan : I j = 1 := by
     rw [Ideal.one_eq_top]
     exact Ideal.span_singleton_eq_top.mpr ((hUnit j hj).map (algebraMap A P))
-  rw [hSpan, one_pow]
+  exact (congrArg (fun L : Ideal P => L ^ (2 : ℕ)) hSpan).trans (one_pow 2)
 
 set_option maxHeartbeats 6300000 in
 set_option backward.isDefEq.respectTransparency false in
