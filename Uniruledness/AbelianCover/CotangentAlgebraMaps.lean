@@ -37,6 +37,31 @@ theorem cotangentOfAlgHom_smul (f : A →ₐ[K] B) (a : A) (x : Ω[A⁄K]) :
   rw [IsScalarTower.algebraMap_smul B]
   exact F.map_smul a x
 
+section
+
+variable [Algebra A B] [IsScalarTower K A B]
+
+set_option backward.isDefEq.respectTransparency false in
+theorem cotangentOfAlgebraMap_apply (x : Ω[A⁄K]) :
+    cotangentOfAlgHom (IsScalarTower.toAlgHom K A B) x = KaehlerDifferential.map K K A B x := by
+  let a := IsScalarTower.toAlgHom K A B
+  let E : Ω[A⁄K] →ₗ[A] Ω[B⁄K] :=
+    { toFun := cotangentOfAlgHom a
+      map_add' := map_add (cotangentOfAlgHom a)
+      map_smul' := fun r y => by
+        rw [RingHom.id_apply, cotangentOfAlgHom_smul]
+        exact IsScalarTower.algebraMap_smul B r ((cotangentOfAlgHom a) y) }
+  have he : E = KaehlerDifferential.map K K A B := by
+    apply Derivation.liftKaehlerDifferential_unique
+    apply DFunLike.ext
+    intro y
+    change E (D K A y) = KaehlerDifferential.map K K A B (D K A y)
+    rw [show E (D K A y) = cotangentOfAlgHom a (D K A y) from rfl, cotangentOfAlgHom_D, map_D]
+    rfl
+  exact DFunLike.congr_fun he x
+
+end
+
 set_option backward.isDefEq.respectTransparency false in
 theorem cotangentOfAlgHom_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) :
     cotangentOfAlgHom (g.comp f) = (cotangentOfAlgHom g).comp (cotangentOfAlgHom f) := by
