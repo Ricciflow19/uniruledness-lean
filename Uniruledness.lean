@@ -531,3 +531,4 @@ import Uniruledness.AbelianCover.NormalizationCotangentCechLogComparison
 import Uniruledness.AbelianCover.FractionCanonicalCubeMap
 import Uniruledness.AbelianCover.MixedCanonicalCubeMap
 import Uniruledness.AbelianCover.RelativeCanonicalCubeAlgebraMaps
+import Uniruledness.AbelianCover.ExceptionalSheetAffineFrames
