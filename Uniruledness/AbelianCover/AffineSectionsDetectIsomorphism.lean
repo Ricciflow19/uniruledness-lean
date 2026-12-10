@@ -35,7 +35,9 @@ theorem schemeModule_hom_ext_affine_sections {X : Scheme.{u}} {M N : X.Modules}
   have hg : g.app V (M.presheaf.map i x) = N.presheaf.map i (g.app U.unop x) :=
     ConcreteCategory.congr_hom (g.mapPresheaf.naturality i) x
   have hh := (hf.symm.trans (h ⟨V, hV⟩ (M.presheaf.map i x))).trans hg
-  simpa only [TopCat.Presheaf.germ_res_apply'] using congrArg (fun t => G.presheaf.germ V z hzV t) hh
+  exact ((G.presheaf.germ_res_apply (homOfLE hVU) z hzV (f.app U.unop x)).symm.trans
+    (congrArg (fun t => G.presheaf.germ V z hzV t) hh)).trans
+    (G.presheaf.germ_res_apply (homOfLE hVU) z hzV (g.app U.unop x))
 
 set_option maxHeartbeats 4400000 in
 set_option backward.isDefEq.respectTransparency false in
