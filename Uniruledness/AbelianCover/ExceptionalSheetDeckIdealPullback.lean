@@ -19,7 +19,8 @@ local instance exceptionalDeckIdealIntegral : IsIntegral (toricScheme K) := tori
 
 variable [CharZero (toricScheme K).functionField]
 
-set_option maxHeartbeats 6500000 in
+set_option maxRecDepth 2048 in
+set_option maxHeartbeats 18000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Pulling back the ideal module of the image exceptional sheet
 gives the ideal module of its original sheet. -/
@@ -38,8 +39,10 @@ def hBranchExceptionalSheetDeckIdealPullback {ξ : K} (hξ : IsPrimitiveRoot ξ 
   have h : (S j).val ≫ d.inv = (S i).val := by
     rw [show (S j).val = (S i).val ≫ d.hom from hBranchExceptionalSheetDeckPerm_apply K hξ hω g i,
       Category.assoc, d.hom_inv_id, Category.comp_id]
-  exact closedSubschemeIdealModulePullbackIso d (S j).val ≪≫
-    eqToIso (congrArg (fun q => closedSubschemeIdealModule q.ker) h)
+  have hKer : ((S j).val ≫ d.inv).ker = (S i).val.ker := congrArg Scheme.Hom.ker h
+  let E : closedSubschemeIdealModule ((S j).val ≫ d.inv).ker ≅ closedSubschemeIdealModule (S i).val.ker :=
+    eqToIso (congrArg closedSubschemeIdealModule hKer)
+  exact closedSubschemeIdealModulePullbackIso d (S j).val ≪≫ E
 
 end
 
