@@ -858,4 +858,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRayIdealChartFrames_scalar
           #print axioms Uniruledness.AbelianCover.toricRayIdealChartFrames_cocycle
           #print axioms Uniruledness.AbelianCover.toricRayIdeal_lineModuleIso
+          #print axioms Uniruledness.AbelianCover.pullbackSquare_structureMap_scalar_associated
+          #print axioms Uniruledness.AbelianCover.closedSubschemePrincipalIdealOpenFrame_scalar
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealPullback
           LEAN
