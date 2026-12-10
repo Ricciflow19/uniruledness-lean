@@ -1382,4 +1382,10 @@ jobs:
           #print axioms Uniruledness.AppendixA.polynomialQuotientVertexEval_surjective
           #print axioms Uniruledness.AppendixA.projectiveFourthChartRingEquiv
           #print axioms Uniruledness.AppendixA.projectiveFourthChartIso
+          #print axioms Uniruledness.AbelianCover.rationalPlaneFieldMap_injective
+          #print axioms Uniruledness.AbelianCover.injective_algHom_liftAway
+          #print axioms Uniruledness.AbelianCover.rationalLine_spread
+          #print axioms Uniruledness.AbelianCover.dominantOpenFamily_product
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_has_projectiveEmbedding_of_isUnit
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_projectiveEmbedding
           LEAN
