@@ -26,14 +26,14 @@ private abbrev M := schemeRelativeCotangentSheaf K (f K)
 private abbrev P := normalizationCotangentPresheafOnBase K
 private abbrev U := toricCechChartOpen K
 
-private def normalizationCotangentDerivedToBaseIndexed :
+def normalizationCotangentDerivedToBaseIndexed :
     letI := schemeModuleGroundLinear K (f K)
     moduleHOne (M K) ≃ₗ[K] ModulePresheafCechHOne (P K) (U K) := by
   letI := schemeModuleGroundLinear K (f K)
   exact (normalizationCotangentDerivedHOneEquiv K).symm.trans
     (normalizationPreimageCotangentCechHOneEquiv K).symm
 
-private def normalizationCotangentCechDeckMap {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g : CoverCharacter) :
+def normalizationCotangentCechDeckMap {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g : CoverCharacter) :
     ModulePresheafCechHOne (P K) (U K) →ₗ[K] ModulePresheafCechHOne (P K) (U K) :=
   modulePresheafCechHOneMap (modulePresheafCechMap (normalizationCotangentCharacterDeck K hξ g) (U K))
 
