@@ -313,6 +313,18 @@ private theorem coordinateCharacter_double_factor (i : Fin 3) :
   fin_cases i <;>
     simp [branchFactor, Fin.prod_univ_four, coordinateCharacter_double_carry, Fin.castSucc, Fin.castLE]
 
+/-- The coordinate basis element has cube given by the corresponding
+branch equation times the square of the fourth branch equation. -/
+theorem branchCoordinateBasis_cube (i : Fin 3) :
+    branchBasis s (branchCoordinateCharacter i) 1 ^ 3 =
+      algebraMap R (BranchAlgebra s) (s i.castSucc * s 3 ^ 2) := by
+  change branchBasis s (branchCoordinateCharacter i) 1 ^ 3 =
+    branchBasis s 0 (s i.castSucc * s 3 ^ 2)
+  simp only [pow_succ, pow_zero, one_mul, mul_one, branchBasis_mul, coordinateCharacter_self_factor,
+    coordinateCharacter_double_factor, coordinateCharacter_three_zero]
+  congr 1
+  ring
+
 /-- The local radicals satisfy the equations for the three ratios with denominator the fourth branch section. -/
 theorem branchRadical_cube_mul (u : Rˣ) (hu : s 3 = (u : R)) (i : Fin 3) :
     branchRadical s u i ^ 3 * algebraMap R (BranchAlgebra s) (s 3) =

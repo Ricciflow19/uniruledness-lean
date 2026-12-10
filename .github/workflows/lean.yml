@@ -1085,4 +1085,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback_face_bijective
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentCechPullbackEquiv
           #print axioms Uniruledness.AbelianCover.toricBaseCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryBranchEvaluation_constants
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryBranchEvaluation_fixed
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryDeckAction_free
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetDeckPerm_fixed_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetOrbitEquiv_translate
+          #print axioms Uniruledness.AbelianCover.specMap_comp_affineGround
+          #print axioms Uniruledness.AbelianCover.liftedWallSectionEvaluation_restrict
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentTrace_coboundary
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace_unitClass
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementRes_restrict
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinement
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementHOne
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle_apply_lift
+          #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift
           LEAN
