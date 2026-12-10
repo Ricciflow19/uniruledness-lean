@@ -32,7 +32,7 @@ theorem branchAlgebraCharacterAction_radical (s : Fin 4 → A) (u : Aˣ)
   rw [branchRadical, branchAlgebraCharacterAction_basis, hSum, Algebra.smul_def]
   change branchBasis s (branchCoordinateCharacter i) (algebraMap K A (ξ ^ (g i).val) * ↑u⁻¹) =
     branchBasis s 0 (algebraMap K A (ξ ^ (g i).val)) * branchBasis s (branchCoordinateCharacter i) ↑u⁻¹
-  rw [branchBasis_mul, zero_add, branchFactor_zero_left, mul_one]
+  simp
 
 set_option maxHeartbeats 4700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -51,8 +51,7 @@ theorem evaluateBranchRadicals_comp_characterAction (s : Fin 4 → A) (u : Aˣ)
   apply AlgHom.ext
   intro x
   have hx : x ∈ Algebra.adjoin A (Set.range (branchRadical s u)) := by
-    rw [branchRadicals_adjoin_eq_top s u hu]
-    exact Subalgebra.mem_top
+    simp [branchRadicals_adjoin_eq_top s u hu]
   refine Algebra.adjoin_induction (p := fun x _ => F x = G x) ?_ ?_ ?_ ?_ hx
   · rintro _ ⟨i, rfl⟩
     change evaluateBranchRadicals s t ht (branchAlgebraCharacterAction s hξ g (branchRadical s u i)) =
