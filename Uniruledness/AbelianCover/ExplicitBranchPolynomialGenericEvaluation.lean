@@ -75,11 +75,13 @@ same inclusion as the base function field. -/
 theorem hBranchPolynomialCoverFieldScalarTower (i : MaximalChart) :
     letI := hBranchPolynomialFieldAlgebra K i
     letI := hBranchPolynomialCoverFieldAlgebra K i
+    letI : SMul (A K) (L K) := (hBranchPolynomialCoverFieldAlgebra K i).toSMul
     IsScalarTower K (A K) (L K) := by
   letI := hBranchPolynomialFieldAlgebra K i
   letI := hBranchPolynomialCoverFieldAlgebra K i
+  letI : SMul (A K) (L K) := (hBranchPolynomialCoverFieldAlgebra K i).toSMul
   letI := hBranchPolynomialFieldScalarTower K i
-  apply IsScalarTower.of_algebraMap_eq
+  refine IsScalarTower.of_algebraMap_eq (R := K) (S := A K) (A := L K) ?_
   intro k
   change algebraMap K (L K) k = algebraMap (F K) (L K) (algebraMap (A K) (F K) (algebraMap K (A K) k))
   rw [← IsScalarTower.algebraMap_apply K (A K) (F K), ← IsScalarTower.algebraMap_apply K (F K) (L K)]
