@@ -16,6 +16,8 @@ variable (K : Type*) [Field K]
 local notation "P" => Polynomial K
 local notation "A" => LaurentPolynomial K
 
+set_option maxHeartbeats 1800000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem polynomialCotangent_mem_span_D_X (x : Ω[P⁄K]) :
     x ∈ Submodule.span P {D K P Polynomial.X} := by
   let S := Submodule.span P ({D K P Polynomial.X} : Set Ω[P⁄K])
@@ -28,8 +30,9 @@ theorem polynomialCotangent_mem_span_D_X (x : Ω[P⁄K]) :
     | monomial n a =>
       have hc : D K P (Polynomial.C a) = 0 := Derivation.map_algebraMap _ _
       rw [← Polynomial.C_mul_X_pow_eq_monomial, Derivation.leibniz, hc, smul_zero, add_zero,
-        Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul P, smul_smul]
-      exact S.smul_mem _ (S.smul_mem _ hX)
+        Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul P]
+      exact S.smul_mem (Polynomial.C a)
+        (S.smul_mem (n : P) (S.smul_mem ((Polynomial.X : P) ^ (n - 1)) hX))
   have hGenerator : Submodule.span P (Set.range (D K P)) ≤ S :=
     Submodule.span_le.mpr (by rintro _ ⟨p, rfl⟩; exact hD p)
   rw [KaehlerDifferential.span_range_derivation] at hGenerator
@@ -82,6 +85,7 @@ theorem wallLaurentRestrictedCotangent_range (f : P →ₐ[K] A) {t : ℤ}
   · rintro _ ⟨x, rfl⟩
     obtain ⟨p, hp⟩ := Submodule.mem_span_singleton.mp (polynomialCotangent_mem_span_D_X K x)
     rw [← hp]
+    clear hp x
     induction p using Polynomial.induction_on' with
     | add p q hp hq =>
       rw [add_smul, map_add]
