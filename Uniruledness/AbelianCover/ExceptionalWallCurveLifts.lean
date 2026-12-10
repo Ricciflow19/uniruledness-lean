@@ -17,11 +17,16 @@ variable (K : Type u) [Field K]
 
 private theorem wallCurveRayBoundary_kernel (w : WallIndex) (a : Fin 6) (ha : a ∈ wallRays w) :
     (rayBoundaryInclusion K a).ker ≤ (wallCurveInclusion K w).ker := by
-  unfold rayBoundaryInclusion wallCurveInclusion rayBoundaryIdeal
-  rw [Scheme.IdealSheafData.ker_subschemeι, Scheme.IdealSheafData.ker_subschemeι]
-  apply Scheme.IdealSheafData.vanishingIdeal_antimono
-  intro x hx
-  exact hx a ha
+  let I := rayBoundaryIdeal K a
+  let J := Scheme.IdealSheafData.vanishingIdeal (wallCurveSupport K w)
+  have h : I ≤ J := by
+    apply Scheme.IdealSheafData.vanishingIdeal_antimono
+    intro x hx
+    exact hx a ha
+  calc
+    (rayBoundaryInclusion K a).ker = I := Scheme.IdealSheafData.ker_subschemeι I
+    _ ≤ J := h
+    _ = (wallCurveInclusion K w).ker := (Scheme.IdealSheafData.ker_subschemeι J).symm
 
 local instance (a : Fin 6) : IsClosedImmersion (rayBoundaryInclusion K a) :=
   rayBoundaryInclusion_isClosedImmersion K a
