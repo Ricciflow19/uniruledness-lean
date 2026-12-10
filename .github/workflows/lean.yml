@@ -856,4 +856,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affinePrincipalQuotient_topIdeal
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotientOverChart
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealFrame
+          #print axioms Uniruledness.AbelianCover.hasLocalFrames_of_chartImmersions
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdeal_hasLocalFrames
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames
           LEAN
