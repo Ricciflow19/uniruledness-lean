@@ -55,7 +55,9 @@ theorem canonicalWallDegree_with_even_ramification_mod_two (r : Fin 4 → ℤ) :
   have hTwo : (2 : ZMod 2) = 0 := by decide
   have hNeg : (-1 : ZMod 2) = 1 := by decide
   norm_num [divisorModuleOnWall_degree_pairing, wallNumericalClass_eq_curveClass, h,
-    canonicalDivisorCoordinates, Ray.dot, hTwo, hNeg]
+    canonicalDivisorCoordinates, Ray.dot]
+  change (-1 : ZMod 2) + 2 * ∑ i, (r i : ZMod 2) = 1
+  rw [hTwo, zero_mul, add_zero, hNeg]
 
 end
 
