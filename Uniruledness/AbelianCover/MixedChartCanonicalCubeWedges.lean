@@ -20,7 +20,7 @@ private def tensorCube {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] 
 
 private theorem tensorCube_smul {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (r : R) (x : M) : tensorCube (R := R) (r • x) = r ^ 3 • tensorCube (R := R) x := by
-  simp only [tensorCube, TensorProduct.smul_tmul_smul, pow_succ, pow_one, mul_assoc]
+  simp only [tensorCube, TensorProduct.smul_tmul_smul, pow_succ, pow_zero, one_mul, mul_assoc]
 
 variable (K A : Type u) [Field K] [CommRing A] [Algebra K A]
 
