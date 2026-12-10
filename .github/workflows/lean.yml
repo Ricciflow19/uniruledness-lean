@@ -1177,4 +1177,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFramePullback_sectionValue
           #print axioms Uniruledness.AbelianCover.coverCoordinateEquiv_of_constant_wall_pairings
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTraceOfGround_chernClass
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_reassemble
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedDeckAverage_characterInclusion
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedPullback_range_eq_average
           LEAN
