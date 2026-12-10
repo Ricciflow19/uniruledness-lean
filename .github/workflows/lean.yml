@@ -1028,4 +1028,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
+          #print axioms Uniruledness.AbelianCover.toricFaceSectionAlgEquiv
+          #print axioms Uniruledness.AbelianCover.toricFaceCotangentPullbackGeneric
           LEAN
