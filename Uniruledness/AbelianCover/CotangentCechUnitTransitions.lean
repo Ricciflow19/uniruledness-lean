@@ -114,7 +114,7 @@ theorem cotangentCechUnitClass_frameChange (c c' : CechUnitTransitions A V)
         c.unit i j * cechSectionUnitRes A V (T := {i, j}) (by simp) (a j)) :
     cotangentCechUnitClass A V c' = cotangentCechUnitClass A V c := by
   unfold cotangentCechUnitClass
-  apply Submodule.Quotient.eq.mpr
+  apply (Submodule.Quotient.eq _).mpr
   refine ⟨fun i => unitDLog K (a i), Subtype.ext ?_⟩
   exact (cotangentCechUnitCochain_frameChange A V c c' a h).symm
 
