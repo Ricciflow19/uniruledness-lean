@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.CotangentCechUnitTransitions
-import Uniruledness.AbelianCover.SchemeAffineSectionEvaluation
+import Uniruledness.AbelianCover.SchemeAffineSectionEvaluationFunctoriality
 import Uniruledness.AbelianCover.ToricWallChernTrace
 import Uniruledness.AppendixA.WallCurveProper
 
@@ -9,7 +9,7 @@ import Uniruledness.AppendixA.WallCurveProper
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory Opposite Uniruledness.AppendixA
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Uniruledness.AppendixA
 
 universe u
 
@@ -17,12 +17,12 @@ noncomputable section
 
 variable (K : Type u) [Field K] (w : WallIndex)
 
+local instance wallAffineCechChart_immersion (e : Fin 2) : IsOpenImmersion (wallAffineChart K w e) :=
+  wallAffineChart_isOpenImmersion K w e
+
 /-- The two affine opens of the wall curve, in the chosen wall coordinates. -/
 def wallAffineCechOpen (e : Fin 2) : (wallCurve K w).Opens :=
   (wallAffineChart K w e).opensRange
-
-local instance wallAffineCechChart_immersion (e : Fin 2) : IsOpenImmersion (wallAffineChart K w e) :=
-  wallAffineChart_isOpenImmersion K w e
 
 theorem wallAffineCechOpen_isAffine (e : Fin 2) : IsAffineOpen (wallAffineCechOpen K w e) :=
   isAffineOpen_opensRange (wallAffineChart K w e)
@@ -31,7 +31,10 @@ theorem wallAffineCechOpen_iSup : iSup (wallAffineCechOpen K w) = ⊤ := by
   apply top_unique
   intro x _
   obtain ⟨i, y, rfl⟩ := wallAffineCharts_jointlySurjective K w x
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, y, rfl⟩
+  apply TopologicalSpace.Opens.mem_iSup.mpr
+  refine ⟨i, ?_⟩
+  change wallAffineChart K w i y ∈ Set.range (wallAffineChart K w i)
+  exact ⟨y, rfl⟩
 
 private abbrev A := schemeSectionsOver K (wallStructureMap K w)
 private abbrev P := schemeCotangentPresheaf K (wallStructureMap K w)
@@ -44,12 +47,14 @@ private theorem wallChart_target (e : Fin 2) :
     ⊤ ≤ (wallAffineChart K w e) ⁻¹ᵁ (({e} : Finset (Fin 2)).inf (wallAffineCechOpen K w)) := by
   rw [Finset.inf_singleton]
   intro x _
+  change wallAffineChart K w e x ∈ Set.range (wallAffineChart K w e)
   exact ⟨x, rfl⟩
 
 private theorem wallLaurent_target :
     ⊤ ≤ wallLaurentCurveMap K w ⁻¹ᵁ overlap K w := by
   have h (e : Fin 2) : ⊤ ≤ wallLaurentCurveMap K w ⁻¹ᵁ wallAffineCechOpen K w e := by
     intro x _
+    change wallLaurentCurveMap K w x ∈ Set.range (wallAffineChart K w e)
     have hx := congrArg (fun g : Spec (CommRingCat.of (LaurentPolynomial K)) ⟶ wallCurve K w => g x)
       (wallLaurentProjection_comp_affineChart K w e)
     exact ⟨wallLaurentProjection K e x, hx⟩
@@ -61,8 +66,9 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem wallLaurent_ground :
     wallLaurentCurveMap K w ≫ wallStructureMap K w =
       Spec.map (CommRingCat.ofHom (algebraMap K (LaurentPolynomial K))) := by
-  rw [← wallLaurentProjection_comp_affineChart K w 0, Category.assoc,
-    wallAffineChart_comp_structureMap, wallLaurentProjection_eq_specMap]
+  have h : wallAffineChart K w 0 ≫ wallStructureMap K w =
+      Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K))) := wallAffineChart_comp_structureMap K w 0
+  rw [← wallLaurentProjection_comp_affineChart K w 0, Category.assoc, h, wallLaurentProjection_eq_specMap]
   exact specMap_comp_affineGround K (wallLaurentAffineEvaluation K 0)
 
 private def wallAffineCechEvaluation (e : Fin 2) :
@@ -74,6 +80,56 @@ private def wallAffineCechEvaluation (e : Fin 2) :
 def wallLaurentCechEvaluation : (A K w).obj (op (overlap K w)) →ₐ[K] LaurentPolynomial K :=
   schemeAffineSectionEvaluation K (wallStructureMap K w) (wallLaurentCurveMap K w) _
     (wallLaurent_target K w) (wallLaurent_ground K w)
+
+theorem wallLaurentCechEvaluation_apply (a : Γ(wallCurve K w, overlap K w)) :
+    wallLaurentCechEvaluation K w a =
+      (Scheme.ΓSpecIso (CommRingCat.of (LaurentPolynomial K))).hom
+        ((wallLaurentCurveMap K w).appLE (overlap K w) ⊤ (wallLaurent_target K w) a) :=
+  rfl
+
+local instance wallLaurentCechImmersion : IsOpenImmersion (wallLaurentCurveMap K w) := by
+  letI : IsOpenImmersion (wallLaurentLeft K) := wallLaurentLeft_isOpenImmersion K
+  unfold wallLaurentCurveMap
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+theorem wallLaurentCurveMap_opensRange_eq :
+    (wallLaurentCurveMap K w).opensRange = overlap K w := by
+  let a := wallAffineChart K w 0
+  let b := wallAffineChart K w 1
+  let e := wallLaurentPullbackIso K w
+  have h : e.hom ≫ (pullback.fst a b ≫ a) = wallLaurentCurveMap K w := by
+    rw [← Category.assoc]
+    exact congrArg (· ≫ a) (wallLaurentPullbackIso_hom_fst K w)
+  rw [← h, Scheme.Hom.opensRange_comp_of_isIso]
+  apply TopologicalSpace.Opens.ext
+  rw [show overlap K w = wallAffineCechOpen K w 0 ⊓ wallAffineCechOpen K w 1 by simp [overlap, pair]]
+  exact IsOpenImmersion.range_pullback_to_base_of_left a b
+
+set_option maxHeartbeats 4900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The Laurent evaluation is the coordinate isomorphism of the
+actual intersection of the two wall opens. -/
+theorem wallLaurentCechEvaluation_bijective : Function.Bijective (wallLaurentCechEvaluation K w) := by
+  let q := wallLaurentCurveMap K w
+  have hU : overlap K w = q ''ᵁ (⊤ : (Spec (CommRingCat.of (LaurentPolynomial K))).Opens) :=
+    (wallLaurentCurveMap_opensRange_eq K w).symm.trans q.image_top_eq_opensRange.symm
+  have hEval (U : (wallCurve K w).Opens) (h : U = q ''ᵁ ⊤) (hTop : ⊤ ≤ q ⁻¹ᵁ U) :
+      Function.Bijective (schemeAffineSectionEvaluation K (wallStructureMap K w) q U hTop
+        (wallLaurent_ground K w)) := by
+    subst U
+    let e := affineChartCoordinates q
+    let E := schemeAffineSectionEvaluation K (wallStructureMap K w) q (q ''ᵁ ⊤) hTop
+      (wallLaurent_ground K w)
+    have hComp (x : LaurentPolynomial K) : E (e.hom x) = x :=
+      schemeAffineSectionEvaluation_chart K (wallStructureMap K w) q hTop (wallLaurent_ground K w) x
+    have hs := (ConcreteCategory.bijective_of_isIso e.hom).surjective
+    refine ⟨?_, fun x => ⟨e.hom x, hComp x⟩⟩
+    intro x y hxy
+    obtain ⟨a, rfl⟩ := hs x
+    obtain ⟨b, rfl⟩ := hs y
+    exact congrArg e.hom ((hComp a).symm.trans (hxy.trans (hComp b)))
+  exact hEval _ hU (wallLaurent_target K w)
 
 set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in
