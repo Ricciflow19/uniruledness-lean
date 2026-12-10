@@ -855,4 +855,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_affine_sections
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleRestrictIso
+          #print axioms Uniruledness.AbelianCover.closedSubschemeUnitIdeal_isIso
+          #print axioms Uniruledness.AbelianCover.pullbackClosedSubschemeIdealIsoUnit
+          #print axioms Uniruledness.AbelianCover.wallLineBundleDegree_eq_zero_of_isoUnit
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealCrossDegree
           LEAN
