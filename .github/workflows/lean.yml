@@ -1132,4 +1132,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneCharacterEquiv
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_character_finrank
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneTrivialCharacterEquiv
+          #print axioms Uniruledness.AbelianCover.modulePresheafFamilyProjection_comp_inclusion
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechHOnePullback_injective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOnePullback_injective
           LEAN
