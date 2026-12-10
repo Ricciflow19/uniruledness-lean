@@ -53,10 +53,8 @@ def closedSubschemeIdealModuleSections (I : X.IdealSheafData) (U : X.affineOpens
   · intro x y h
     exact hInjective (congrArg (fun z : I.ideal U => z.val) h)
   · intro x
-    have hx : j.app U.val x.val = 0 := by
-      have hm := x.property
-      rw [hIdeal] at hm
-      exact hm
+    have hx : j.app U.val x.val = 0 :=
+      (congrArg (fun J : Ideal Γ(X, U.val) => x.val ∈ J) hIdeal).mp x.property
     have hZero : T.g x.val = 0 := (pushforwardUnitMap_app j U.val x.val).trans hx
     obtain ⟨y, hy⟩ := T.moduleCat_exact_iff.mp hT x.val hZero
     exact ⟨y, Subtype.ext hy⟩
@@ -81,8 +79,8 @@ def closedSubschemeIdealModuleSectionsPrincipal (I : X.IdealSheafData)
     · intro a b h
       exact hRegular (congrArg (fun z : I.ideal U => z.val) h)
     · intro z
-      have hz := z.property
-      rw [hIdeal] at hz
+      have hz : z.val ∈ Ideal.span {r} :=
+        (congrArg (fun J : Ideal R => z.val ∈ J) hIdeal).mp z.property
       obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.mp hz
       exact ⟨a, Subtype.ext ((mul_comm a r).trans ha.symm)⟩
   exact (closedSubschemeIdealModuleSections I U).trans (LinearEquiv.ofBijective l hBij).symm
