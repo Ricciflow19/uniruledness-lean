@@ -52,9 +52,11 @@ theorem comaximalIdealSheaves_prod_eq_iInf {Z : Scheme.{u}} {ι : Type*} [Fintyp
 
 set_option maxHeartbeats 7000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem closedSplitUnion_kernel_prod {Z : Scheme.{u}} {ι : Type u} [Fintype ι]
+theorem closedSplitUnion_sheetData {Z : Scheme.{u}} {ι : Type u}
     (X : ι → Scheme.{u}) (q : (∐ X) ⟶ Z) [IsClosedImmersion q] :
-    (∏ i, (Sigma.ι X i ≫ q).ker) = q.ker := by
+    (∀ i, IsClosedImmersion (Sigma.ι X i ≫ q)) ∧
+    Pairwise (fun i j => Disjoint (Set.range (Sigma.ι X i ≫ q))
+      (Set.range (Sigma.ι X j ≫ q))) := by
   have hClosed (i : ι) : IsClosedImmersion (Sigma.ι X i) := by
     letI : IsOpenImmersion (Sigma.ι X i) :=
       inferInstanceAs (IsOpenImmersion ((sigmaOpenCover X).f i))
@@ -63,18 +65,30 @@ private theorem closedSplitUnion_kernel_prod {Z : Scheme.{u}} {ι : Type u} [Fin
       funext fun x => (sigmaMk_mk X i x).symm
     rw [h, Set.range_comp]
     exact (sigmaMk X).isClosedMap _ isClosed_range_sigmaMk
+  have hSummand (i : ι) : IsClosedImmersion (Sigma.ι X i ≫ q) := by
+    letI := hClosed i
+    infer_instance
+  refine ⟨hSummand, ?_⟩
+  intro i j hij
+  apply Set.disjoint_iff_forall_ne.mpr
+  rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ he
+  have he' : Sigma.ι X i x = Sigma.ι X j y := q.isClosedEmbedding.injective he
+  have hSigma : (⟨i, x⟩ : Σ n, X n) = ⟨j, y⟩ :=
+    (sigmaMk X).injective (by simpa only [sigmaMk_mk] using he')
+  exact hij (congrArg Sigma.fst hSigma)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem closedSplitUnion_kernel_prod {Z : Scheme.{u}} {ι : Type u} [Fintype ι]
+    (X : ι → Scheme.{u}) (q : (∐ X) ⟶ Z) [IsClosedImmersion q] :
+    (∏ i, (Sigma.ι X i ≫ q).ker) = q.ker := by
+  obtain ⟨hClosed, hDisjoint⟩ := closedSplitUnion_sheetData X q
   let I (i : ι) := (Sigma.ι X i ≫ q).ker
   have hComax : Pairwise (fun i j => I i ⊔ I j = ⊤) := by
     intro i j hij
     letI := hClosed i
     letI := hClosed j
-    refine closedImmersion_ker_sup_eq_top_of_disjoint (Sigma.ι X i ≫ q) (Sigma.ι X j ≫ q)
-      (Set.disjoint_iff_forall_ne.mpr ?_)
-    rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ he
-    have he' : Sigma.ι X i x = Sigma.ι X j y := q.isClosedEmbedding.injective he
-    have hSigma : (⟨i, x⟩ : Σ n, X n) = ⟨j, y⟩ :=
-      (sigmaMk X).injective (by simpa only [sigmaMk_mk] using he')
-    exact hij (congrArg Sigma.fst hSigma)
+    exact closedImmersion_ker_sup_eq_top_of_disjoint (Sigma.ι X i ≫ q) (Sigma.ι X j ≫ q)
+      (hDisjoint hij)
   exact (comaximalIdealSheaves_prod_eq_iInf I hComax).trans
     (q.iInf_ker_openCover_map_comp (sigmaOpenCover X))
 

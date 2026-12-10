@@ -406,3 +406,4 @@ import Uniruledness.AbelianCover.SchemeCotangentDerivationImmersionEquiv
 import Uniruledness.AbelianCover.BranchAlgebraCharacterAction
 import Uniruledness.AbelianCover.BranchLogCechComparisonFromRanges
 import Uniruledness.AbelianCover.ExceptionalSheetIdeals
+import Uniruledness.AbelianCover.ExceptionalSheetRestriction
