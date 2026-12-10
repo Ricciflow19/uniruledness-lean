@@ -1045,4 +1045,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_wedges
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_comp
           #print axioms Uniruledness.AbelianCover.complexNormalizationPreimageCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.branchCoordinateBasis_cube
+          #print axioms Uniruledness.AbelianCover.branchEvaluation_characterAction_fixed_eq_zero
           LEAN
