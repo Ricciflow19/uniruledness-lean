@@ -46,7 +46,7 @@ def schemeAffineSectionEvaluation (g : Spec (CommRingCat.of A) ⟶ X) (U : X.Ope
     rw [schemeSectionsGroundHom_affine K (CommRingCat.of A)]
     have hId : (homOfLE (le_top : (⊤ : (Spec (CommRingCat.of A)).Opens) ≤ ⊤)).op =
         𝟙 (op (⊤ : (Spec (CommRingCat.of A)).Opens)) := Subsingleton.elim _ _
-    rw [hId, Functor.map_id]
+    rw [hId, (Spec (CommRingCat.of A)).presheaf.map_id]
     simp only [Category.comp_id, Category.assoc, e, Iso.inv_hom_id]
   exact ConcreteCategory.congr_hom h k
 
