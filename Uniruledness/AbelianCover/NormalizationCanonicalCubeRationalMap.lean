@@ -78,7 +78,10 @@ theorem normalizationCanonicalCubeRationalMap_injective [FiniteDimensional X.fun
   letI : Nonempty V := by
     obtain ⟨y⟩ : Nonempty U := inferInstance
     obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L y.val
-    exact ⟨⟨x, hx.symm ▸ y.property⟩⟩
+    refine ⟨⟨x, ?_⟩⟩
+    change fieldNormalizationMap X L x ∈ U
+    rw [hx]
+    exact y.property
   letI : IsDomain A := inferInstanceAs (IsDomain Γ(N, V))
   letI := normalizationFieldGroundAlgebra K X L f
   let q := normalizationSectionFieldAlgHom K X L f U
