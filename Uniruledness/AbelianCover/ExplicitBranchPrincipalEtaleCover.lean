@@ -18,7 +18,7 @@ variable (K : Type u) [Field K] [CharZero K]
 /-- Denominators of principal localizations admitting mixed branch coordinates
 for the four equations of the explicit cover. -/
 def hBranchPrincipalEtaleDenominators (i : MaximalChart) : Set (MvPolynomial (Fin 3) K) :=
-  {q | ∃ (c : MvPolynomial (Fin 3) K) (d : Localization.Away c),
+  {q | q ≠ 0 ∧ ∃ (c : MvPolynomial (Fin 3) K) (d : Localization.Away c),
     let S := Localization.Away c
     let T := Localization.Away d
     let p := (algebraMap S T).comp (algebraMap (MvPolynomial (Fin 3) K) S)
@@ -51,7 +51,8 @@ theorem hBranchPrincipalEtaleDenominators_span_top (i : MaximalChart) :
       (mvPolynomialBasis K (Fin 3)) MvPolynomial.X (mvPolynomialBasis_apply K (Fin 3))
       (hBranchPolynomialSection K i) (hBranchPolynomialSections_span_eq_top K i)
       (hBranchPolynomialSections_differentials K f i)
-  have hMem : q ∈ hBranchPrincipalEtaleDenominators K i := ⟨c, d, hLoc, hCoords⟩
+  have hq₀ : q ≠ 0 := fun e => hq (by rw [e, map_zero])
+  have hMem : q ∈ hBranchPrincipalEtaleDenominators K i := ⟨hq₀, c, d, hLoc, hCoords⟩
   exact hq (Ideal.Quotient.eq_zero_iff_mem.mpr (hLe (Ideal.subset_span hMem)))
 
 end
