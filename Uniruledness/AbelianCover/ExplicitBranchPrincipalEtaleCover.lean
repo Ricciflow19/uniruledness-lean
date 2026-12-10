@@ -7,7 +7,7 @@ import Uniruledness.AbelianCover.ExplicitToricKummerSmooth
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry KaehlerDifferential
+open AlgebraicGeometry KaehlerDifferential Uniruledness.AppendixA
 
 universe u
 
@@ -29,6 +29,10 @@ def hBranchPrincipalEtaleDenominators (i : MaximalChart) : Set (MvPolynomial (Fi
         (∀ j ∈ J, r j = branchLocalRatio (s ∘ π) v j) ∧
         (∀ j ∉ J, IsUnit (branchLocalRatio (s ∘ π) v j)) ∧
         Etale (cubeChartCoordinateMap K T r)}
+
+local instance principalEtaleBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+
+variable [CharZero (toricScheme K).functionField]
 
 set_option maxHeartbeats 5400000 in
 set_option backward.isDefEq.respectTransparency false in

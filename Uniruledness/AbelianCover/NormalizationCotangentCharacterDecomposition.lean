@@ -31,7 +31,8 @@ private theorem normalizationCotangentCharacterDeck_zero {ξ : K} (hξ : IsPrimi
   change normalizationCotangentOverBaseDeck K (toricScheme K) (L K) (toricStructureMap K)
     (E.symm 0).toMul = _
   rw [map_zero]
-  exact normalizationCotangentOverBaseDeck_one K (toricScheme K) (L K) (toricStructureMap K)
+  exact normalizationCotangentOverBaseDeck_one (K := K) (X := toricScheme K) (L := L K)
+    (f := toricStructureMap K)
 
 private theorem normalizationCotangentCharacterDeck_add {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
     (g h : CoverCharacter) :
@@ -42,8 +43,8 @@ private theorem normalizationCotangentCharacterDeck_add {ξ : K} (hξ : IsPrimit
   change normalizationCotangentOverBaseDeck K (toricScheme K) (L K) (toricStructureMap K)
     (E.symm (g + h)).toMul = _
   rw [map_add]
-  exact normalizationCotangentOverBaseDeck_mul K (toricScheme K) (L K) (toricStructureMap K)
-    (E.symm g).toMul (E.symm h).toMul
+  exact normalizationCotangentOverBaseDeck_mul (K := K) (X := toricScheme K) (L := L K)
+    (f := toricStructureMap K) (E.symm g).toMul (E.symm h).toMul
 
 /-- The character spaces assemble naturally by their inclusions into the
 actual cotangent presheaf. -/
@@ -73,7 +74,7 @@ theorem normalizationCotangentCharacterAssembly_bijective {ξ : K} (hξ : IsPrim
       (∀ a : CoverCharacter, cubicDeckEigenspace D ξ a) → V) =
       fun v => ∑ a, (v a).val := by
     funext v
-    simp only [LinearMap.coe_mk, linearFamilyAssembly_apply, Submodule.subtype_apply]
+    simp only [linearFamilyAssembly_apply, Submodule.subtype_apply]
   rw [hAssembly]
   exact cubicDeckEigenspaces_assembly_bijective D hZero hAdd hξ
 
