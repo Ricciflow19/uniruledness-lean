@@ -1128,4 +1128,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_apply_mk
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_refinement
           #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv_refinement
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_range_of_basis
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_range_of_basis
           LEAN
