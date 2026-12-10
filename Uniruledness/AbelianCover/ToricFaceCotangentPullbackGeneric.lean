@@ -52,14 +52,19 @@ local instance facePullbackGroundTower : IsScalarTower K (F K) (L K) :=
   IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
     (normalizationFieldGroundHom_explicitKummer K)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The coordinate algebra of a toric face is the actual ring of
 sections on its image, over the coefficient field. -/
 def toricFaceSectionAlgEquiv (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i) :
-    ChartRing K s.val ≃ₐ[K] (schemeSectionsOver K (f K)).obj (op (toricFaceOpen K s)) :=
-  schemeAffineChartSectionAlgEquiv K (f K) (CommRingCat.of (ChartRing K s.val)) (toricFaceInclusion K s)
-    (by
-      rw [← faceMap_comp_maximalChartInclusion K s i hi, Category.assoc,
-        maximalChartInclusion_comp_structureMap, faceMap_comp_structureMap] <;> rfl)
+    ChartRing K s.val ≃ₐ[K] (schemeSectionsOver K (f K)).obj (op (toricFaceOpen K s)) := by
+  let j : Spec (CommRingCat.of (ChartRing K s.val)) ⟶ X K := toricFaceInclusion K s
+  letI : IsOpenImmersion j := facePullbackImmersion K s
+  have hj : toricFaceInclusion K s ≫ toricStructureMap K = faceStructureMap K s.val := calc
+    _ = (faceMap K hi ≫ maximalChartInclusion K i) ≫ toricStructureMap K :=
+      congrArg (fun b : faceScheme K s.val ⟶ X K => b ≫ toricStructureMap K)
+        (faceMap_comp_maximalChartInclusion K s i hi).symm
+    _ = _ := by rw [Category.assoc, maximalChartInclusion_comp_structureMap, faceMap_comp_structureMap]
+  exact schemeAffineChartSectionAlgEquiv K (f K) (CommRingCat.of (ChartRing K s.val)) j hj
 
 set_option maxHeartbeats 5300000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -84,12 +89,20 @@ theorem toricFaceCotangentPullbackGeneric (i : MaximalChart) (s : FanFace) (hi :
   have he : q.comp e.toAlgHom = b.comp a := by
     apply AlgHom.ext
     intro z
+    change algebraMap (F K) (L K)
+        ((X K).germToFunctionField U ((affineChartCoordinates (toricFaceInclusion K s)).hom z)) =
+      algebraMap (F K) (L K) (branchLogFaceFieldMap K s z)
     rfl
   rw [normalizationCotangentPullback_toField]
-  change cotangentOfAlgHom q (cotangentOfAlgHom e.toAlgHom x) =
-    cotangentOfAlgHom b (cotangentOfAlgHom a x)
-  exact DFunLike.congr_fun ((cotangentOfAlgHom_comp e.toAlgHom q).symm.trans
-    ((congrArg cotangentOfAlgHom he).trans (cotangentOfAlgHom_comp a b))) x
+  have hMap := (cotangentOfAlgHom_comp e.toAlgHom q).symm.trans
+    ((congrArg cotangentOfAlgHom he).trans (cotangentOfAlgHom_comp a b))
+  calc
+    _ = cotangentOfAlgHom b (cotangentOfAlgHom a x) :=
+      DFunLike.congr_fun hMap x
+    _ = _ :=
+      (congrArg (cotangentOfAlgHom b) (cotangentOfAlgebraMap_apply (A := B) (B := F K) x)).trans
+        (cotangentOfAlgebraMap_apply (A := F K) (B := L K)
+          (KaehlerDifferential.map K K B (F K) x))
 
 end
 
