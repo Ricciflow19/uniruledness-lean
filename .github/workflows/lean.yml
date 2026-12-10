@@ -1257,4 +1257,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChart_smoothOfRelativeDimension
           #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smoothOfRelativeDimension
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_product_smoothOfRelativeDimension
           LEAN
