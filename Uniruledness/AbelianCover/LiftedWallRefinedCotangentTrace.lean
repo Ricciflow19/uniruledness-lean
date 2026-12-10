@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.CotangentCechPreimagePullback
 import Uniruledness.AbelianCover.CotangentCechCoverRefinement
 import Uniruledness.AbelianCover.LiftedWallCotangentCechTrace
 import Uniruledness.AbelianCover.LiftedWallCoverRefinement
+import Uniruledness.AbelianCover.SchemeAffineSectionEvaluationFunctoriality
 
 /-!
 # Restricting lifted wall traces to the two standard affine charts
@@ -152,8 +153,10 @@ theorem liftedWallCotangentCechTrace_eq_refinedPullback
     (modulePresheafCechRefinementHOne P' (V K w p c) (wallAffineCechOpen K w) (wallChart w) h
       (modulePresheafCechHOneMap F (Submodule.Quotient.mk z))) =
       liftedWallCotangentCechTrace K p w c hc (Submodule.Quotient.mk z)
-  simp only [modulePresheafCechHOneMap_apply_mk, modulePresheafCechRefinementHOne_apply_mk,
-    wallAffineCotangentCechTraceOfGround_mk]
+  simp only [modulePresheafCechHOneMap_apply_mk, modulePresheafCechRefinementHOne_apply_mk]
+  let z' := modulePresheafCechRefinementCyclesOne P' (V K w p c) (wallAffineCechOpen K w) (wallChart w) h
+    (modulePresheafCechCyclesOneMap F z)
+  refine (wallAffineCotangentCechTraceOfGround_mk K w (g K w p c) hg z').trans ?_
   let q := ((schemeSectionsOverPullback K (f K p) c).app (op ((T w).inf (U K p)))).hom
   let r := ((B K w p c).map (eqToHom (congrArg op (schemePreimage_cechInf c (U K p) (T w))))).hom
   let s := ((B K w p c).map (homOfLE (wallOverlap_le_liftPreimage K w p c hc)).op).hom
@@ -163,12 +166,16 @@ theorem liftedWallCotangentCechTrace_eq_refinedPullback
     (cotangentOfAlgHom e (cotangentOfAlgHom s (cotangentOfAlgHom r (cotangentOfAlgHom q a)))) =
     wallLaurentCotangentTrace K (cotangentOfAlgHom (liftedWallLaurentSectionEvaluation K p w c hc) a)
   have he := wallOverlapRefinedPullback_evaluation K w p c hc
-  have h₁ := DFunLike.congr_fun (cotangentOfAlgHom_comp q r) a
-  have h₂ := DFunLike.congr_fun (cotangentOfAlgHom_comp (r.comp q) s) a
-  have h₃ := DFunLike.congr_fun (cotangentOfAlgHom_comp (s.comp (r.comp q)) e) a
-  change cotangentOfAlgHom (e.comp (s.comp (r.comp q))) a = _ at h₃
-  rw [← h₁, ← h₂, ← h₃]
-  exact congrArg (wallLaurentCotangentTrace K) (DFunLike.congr_fun (congrArg cotangentOfAlgHom he) a)
+  apply congrArg (wallLaurentCotangentTrace K)
+  calc
+    _ = cotangentOfAlgHom e (cotangentOfAlgHom s (cotangentOfAlgHom (r.comp q) a)) :=
+      congrArg (fun y => cotangentOfAlgHom e (cotangentOfAlgHom s y))
+        (DFunLike.congr_fun (cotangentOfAlgHom_comp q r) a).symm
+    _ = cotangentOfAlgHom e (cotangentOfAlgHom (s.comp (r.comp q)) a) :=
+      congrArg (cotangentOfAlgHom e) (DFunLike.congr_fun (cotangentOfAlgHom_comp (r.comp q) s) a).symm
+    _ = cotangentOfAlgHom (e.comp (s.comp (r.comp q))) a :=
+      (DFunLike.congr_fun (cotangentOfAlgHom_comp (s.comp (r.comp q)) e) a).symm
+    _ = _ := DFunLike.congr_fun (congrArg cotangentOfAlgHom he) a
 
 end
 
