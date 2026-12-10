@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.CotangentCechUnitTransitions
-import Uniruledness.AbelianCover.SchemeAffineSectionEvaluation
+import Uniruledness.AbelianCover.SchemeAffineSectionEvaluationFunctoriality
 import Uniruledness.AbelianCover.ToricWallChernTrace
 import Uniruledness.AppendixA.WallCurveProper
 
@@ -9,7 +9,7 @@ import Uniruledness.AppendixA.WallCurveProper
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory Opposite Uniruledness.AppendixA
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Uniruledness.AppendixA
 
 universe u
 
@@ -74,6 +74,56 @@ private def wallAffineCechEvaluation (e : Fin 2) :
 def wallLaurentCechEvaluation : (A K w).obj (op (overlap K w)) →ₐ[K] LaurentPolynomial K :=
   schemeAffineSectionEvaluation K (wallStructureMap K w) (wallLaurentCurveMap K w) _
     (wallLaurent_target K w) (wallLaurent_ground K w)
+
+theorem wallLaurentCechEvaluation_apply (a : Γ(wallCurve K w, overlap K w)) :
+    wallLaurentCechEvaluation K w a =
+      (Scheme.ΓSpecIso (CommRingCat.of (LaurentPolynomial K))).hom
+        ((wallLaurentCurveMap K w).appLE (overlap K w) ⊤ (wallLaurent_target K w) a) :=
+  rfl
+
+local instance wallLaurentCechImmersion : IsOpenImmersion (wallLaurentCurveMap K w) := by
+  letI : IsOpenImmersion (wallLaurentLeft K) := wallLaurentLeft_isOpenImmersion K
+  unfold wallLaurentCurveMap
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+theorem wallLaurentCurveMap_opensRange_eq :
+    (wallLaurentCurveMap K w).opensRange = overlap K w := by
+  let a := wallAffineChart K w 0
+  let b := wallAffineChart K w 1
+  let e := wallLaurentPullbackIso K w
+  have h : e.hom ≫ (pullback.fst a b ≫ a) = wallLaurentCurveMap K w := by
+    rw [← Category.assoc]
+    exact congrArg (· ≫ a) (wallLaurentPullbackIso_hom_fst K w)
+  rw [← h, Scheme.Hom.opensRange_comp_of_isIso]
+  apply TopologicalSpace.Opens.ext
+  rw [show overlap K w = wallAffineCechOpen K w 0 ⊓ wallAffineCechOpen K w 1 by simp [overlap, pair]]
+  exact IsOpenImmersion.range_pullback_to_base_of_left a b
+
+set_option maxHeartbeats 4900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The Laurent evaluation is the coordinate isomorphism of the
+actual intersection of the two wall opens. -/
+theorem wallLaurentCechEvaluation_bijective : Function.Bijective (wallLaurentCechEvaluation K w) := by
+  let q := wallLaurentCurveMap K w
+  have hU : overlap K w = q ''ᵁ (⊤ : (Spec (CommRingCat.of (LaurentPolynomial K))).Opens) :=
+    (wallLaurentCurveMap_opensRange_eq K w).symm.trans q.image_top_eq_opensRange.symm
+  have hEval (U : (wallCurve K w).Opens) (h : U = q ''ᵁ ⊤) (hTop : ⊤ ≤ q ⁻¹ᵁ U) :
+      Function.Bijective (schemeAffineSectionEvaluation K (wallStructureMap K w) q U hTop
+        (wallLaurent_ground K w)) := by
+    subst U
+    let e := affineChartCoordinates q
+    let E := schemeAffineSectionEvaluation K (wallStructureMap K w) q (q ''ᵁ ⊤) hTop
+      (wallLaurent_ground K w)
+    have hComp (x : LaurentPolynomial K) : E (e.hom x) = x :=
+      schemeAffineSectionEvaluation_chart K (wallStructureMap K w) q hTop (wallLaurent_ground K w) x
+    have hs := (ConcreteCategory.bijective_of_isIso e.hom).surjective
+    refine ⟨?_, fun x => ⟨e.hom x, hComp x⟩⟩
+    intro x y hxy
+    obtain ⟨a, rfl⟩ := hs x
+    obtain ⟨b, rfl⟩ := hs y
+    exact congrArg e.hom ((hComp a).symm.trans (hxy.trans (hComp b)))
+  exact hEval _ hU (wallLaurent_target K w)
 
 set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in

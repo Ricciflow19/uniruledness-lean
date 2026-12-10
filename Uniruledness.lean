@@ -568,3 +568,4 @@ import Uniruledness.AbelianCover.CotangentCechCoverRefinement
 import Uniruledness.AbelianCover.SeparatedAffineCoverIntersections
 import Uniruledness.AbelianCover.WallAffineCotangentCechTrace
 import Uniruledness.AbelianCover.WallDerivedCotangentTrace
+import Uniruledness.AbelianCover.WallChernClassDegree

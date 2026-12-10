@@ -1103,4 +1103,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallAffineCotangentCechTrace_unitClass
           #print axioms Uniruledness.AbelianCover.wallAffineCotangentDerivedHOneEquiv
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTrace_compare
+          #print axioms Uniruledness.AbelianCover.wallLaurentCechEvaluation_bijective
+          #print axioms Uniruledness.AbelianCover.wallAffineCechLineFrames_transition
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentChernClass_degree
+          #print axioms Uniruledness.AbelianCover.wallDerivedCotangentChernClass_degree
           LEAN
