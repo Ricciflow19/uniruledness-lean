@@ -97,6 +97,9 @@ theorem schemeModuleCechCoverConnecting_refinement (hS : S.ShortExact)
     have h := modulePresheafCechRefinement_natural_one U V ρ hρ (schemeModuleGroundPresheafMap K f S.f) v.val
     exact h.symm.trans ((congrArg (fun x => (R S.X₂).τ₂ x) hv).trans
       (ConcreteCategory.congr_hom (R S.X₂).comm₁₂ y).symm)
+  change modulePresheafCechRefinementHOne (P K f S.X₁) U V ρ hρ
+      (schemeModuleCechCoverConnecting K f U hU hS hMiddleU hLiftU (Submodule.Quotient.mk z)) =
+    schemeModuleCechCoverConnecting K f V hV hS hMiddleV hLiftV (Submodule.Quotient.mk z)
   rw [schemeModuleCechCoverConnecting_apply_lift K f U hU hS hMiddleU hLiftU z y v hy hv,
     schemeModuleCechCoverConnecting_apply_lift K f V hV hS hMiddleV hLiftV z y' v' hy' hv']
   exact modulePresheafCechRefinementHOne_apply_mk (P K f S.X₁) U V ρ hρ v
