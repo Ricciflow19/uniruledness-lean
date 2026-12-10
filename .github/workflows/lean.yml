@@ -955,4 +955,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.affinePrincipalQuotient_topIdeal
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotientOverChart
+          #print axioms Uniruledness.AbelianCover.fractionCotangent_topExterior
+          #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeLattice_eq
+          #print axioms Uniruledness.AbelianCover.schemeModule_isIso_of_affine_sections
+          #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_affine_sections
           LEAN
