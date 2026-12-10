@@ -12,6 +12,8 @@ open AlgebraicGeometry CategoryTheory Uniruledness.AppendixA
 
 universe u
 
+noncomputable section
+
 variable (K : Type u) [Field K] [CharZero K] [IsAlgClosed K]
 
 local instance exceptionalWallIdealDegreeIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
