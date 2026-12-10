@@ -994,4 +994,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isDomain
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isScalarTower
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isFractionRing
+          #print axioms Uniruledness.AbelianCover.hBranchFaceCharacterRationalLattice
+          #print axioms Uniruledness.AbelianCover.normalizationFaceCharacterRationalMap_log_iff
           LEAN
