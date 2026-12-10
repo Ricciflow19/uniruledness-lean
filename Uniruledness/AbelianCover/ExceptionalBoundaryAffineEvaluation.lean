@@ -70,12 +70,14 @@ private theorem chart_target : (⊤ : (Spec (CommRingCat.of (R K i))).Opens) ≤
   letI : IsOpenImmersion (j₀ K i) := maximalChartInclusion_isOpenImmersion K i
   exact ((j₀ K i).preimage_image_eq ⊤).ge
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem liftChart_target : ⊤ ≤ (exceptionalBoundaryLiftChart K i j hj s) ⁻¹ᵁ V K i := by
   rw [show V K i = p K ⁻¹ᵁ U K i from rfl, ← Scheme.Hom.comp_preimage,
     exceptionalBoundaryLiftChart_comp K i j hj s, Scheme.Hom.comp_preimage]
   simpa using (Spec.map (CommRingCat.ofHom (boundaryGroundRestriction K i j).toRingHom)).preimage_mono
     (chart_target K i)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem liftChart_ground :
     exceptionalBoundaryLiftChart K i j hj s ≫ (p K ≫ f K) =
       Spec.map (CommRingCat.ofHom (algebraMap K (Q K j))) := by
@@ -144,7 +146,8 @@ theorem exceptionalBoundaryBranchEvaluation_constants {ζ : (toricScheme K).func
     (E.symm (algebraMap (R K i) (BranchAlgebra (b K i)) r)) = 1
   rw [← hPull, E.symm_apply_apply, exceptionalBoundarySectionEvaluation_base K i j hj s r]
   change hBranchBoundaryRestriction K i j (restrictChartRing K Finset.Subset.rfl (hBranchChartSections K i l)) = 1
-  simpa only [restrictChartRing_id, AlgHom.id_apply] using hBranchBoundaryRestriction_eq_one K i j hj l
+  rw [restrictChartRing_id, AlgHom.id_apply]
+  exact hBranchBoundaryRestriction_eq_one K i j hj l
 
 set_option maxHeartbeats 6900000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -183,7 +186,7 @@ theorem exceptionalBoundaryBranchEvaluation_fixed {ξ : K} (hξ : IsPrimitiveRoo
         (liftChart_ground K i j hj s) z
     exact schemeAffineSectionEvaluation_fixed K (p K ≫ f K) D.hom q hq V₀ hV
       (liftChart_target K i j hj s) (liftChart_ground K i j hj s) z
-  have hEv : ev.comp (χ.restrictScalars K).toAlgHom = ev := by
+  have hEv : ev.comp (χ.restrictScalars K) = ev := by
     apply branchAlgebraAlgHom_ext_basis (b K i)
     intro a r
     let y := branchBasis (b K i) a r
