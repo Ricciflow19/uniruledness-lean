@@ -1206,4 +1206,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_mapIso
           #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_eq_of_iso
           #print axioms Uniruledness.AbelianCover.notMem_closure_of_canonical_effective_descent
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_transverse_neighbourhood
+          #print axioms ExplicitBranchTransverseChart.normalizationCotangentBasis
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineCotangentBasis_cover
           LEAN
