@@ -1052,4 +1052,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization
           #print axioms Uniruledness.AbelianCover.SchemeLineFrame.restrict
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_frameChange
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfOpenImmersionTrivialization_restrict_factorization
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfOpenImmersionTrivialization_changeCoefficient
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameTransitions_unit_smul
           LEAN

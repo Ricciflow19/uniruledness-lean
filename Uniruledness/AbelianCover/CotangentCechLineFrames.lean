@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.CotangentCechUnitTransitions
+import Uniruledness.AppendixA.FrameFactorizations
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
@@ -39,10 +40,11 @@ end
 
 variable {X : Scheme.{u}} (M : X.Modules)
 
-private def moduleSectionRestriction {U V : X.Opens} (h : V ≤ U) (x : Γ(M, U)) : Γ(M, V) :=
+/-- Restrict a module section along an inclusion of opens. -/
+def moduleSectionRestriction {U V : X.Opens} (h : V ≤ U) (x : Γ(M, U)) : Γ(M, V) :=
   M.presheaf.map (homOfLE h).op x
 
-private theorem moduleSectionRestriction_comp {U V W : X.Opens} (h : V ≤ U) (g : W ≤ V) (x : Γ(M, U)) :
+theorem moduleSectionRestriction_comp {U V W : X.Opens} (h : V ≤ U) (g : W ≤ V) (x : Γ(M, U)) :
     moduleSectionRestriction M g (moduleSectionRestriction M h x) =
       moduleSectionRestriction M (g.trans h) x := by
   unfold moduleSectionRestriction
@@ -159,6 +161,85 @@ def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ struc
     SchemeLineFrame M U :=
   U.opensRange_ι ▸ schemeLineFrameOfOpenImmersionTrivialization M U.ι e
 
+set_option maxHeartbeats 6700000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem schemeLineFrameOfOpenImmersionTrivialization_restrict_factorization
+    {Y Z : Scheme.{u}} (g : Z ⟶ Y) (j : Y ⟶ X) (q : Z ⟶ X)
+    [IsOpenImmersion g] [IsOpenImmersion j] [IsOpenImmersion q] (h : g ≫ j = q)
+    (E : M.restrict j ≅ structureModule Y) (hRange : q.opensRange ≤ j.opensRange) :
+    moduleSectionRestriction M hRange (schemeLineFrameOfOpenImmersionTrivialization M j E).sectionValue =
+      (schemeLineFrameOfOpenImmersionTrivialization M q
+        (restrictionFactorization g j q h M ≪≫ restrictFrame g E)).sectionValue := by
+  let A := restrictionFactorization g j q h M
+  let B := restrictFrame g E
+  let D := A ≪≫ B
+  let W := g ''ᵁ (⊤ : Z.Opens)
+  let s := openModuleFrameSection M j E ⊤
+  let t := openModuleFrameSection M q D ⊤
+  have hFrame : A.hom.app ⊤ (D.inv.app ⊤ (1 : Γ(Z, ⊤))) = E.inv.app W (1 : Γ(Y, W)) := by
+    have he : D.inv ≫ A.hom = B.inv := by simp [D]
+    change (D.inv ≫ A.hom).app ⊤ (1 : Γ(Z, ⊤)) = _
+    rw [he]
+    change E.inv.app W ((g.appIso ⊤).inv (1 : Γ(Z, ⊤))) = E.inv.app W 1
+    rw [map_one]
+  have he : j ''ᵁ W = q ''ᵁ (⊤ : Z.Opens) := by simp [W, ← h]
+  have hTransport :
+      M.presheaf.map (eqToHom he).op t = openModuleFrameSection M j E W := by
+    have hApp := restrictionFactorization_hom_app g j q h M (⊤ : Z.Opens)
+    change A.hom.app ⊤ = _ at hApp
+    rw [← hApp]
+    exact hFrame
+  have hRestrict := openModuleFrameSection_restrict M j E (V := W) (W := ⊤) le_top
+  let r : op (j ''ᵁ W) ⟶ op q.opensRange :=
+    (eqToHom (he.trans q.image_top_eq_opensRange).symm).op
+  have hComp := congrArg (fun x => M.presheaf.map r x) (hTransport.trans hRestrict.symm)
+  change M.presheaf.map r (M.presheaf.map (eqToHom he).op t) =
+    M.presheaf.map r (M.presheaf.map (homOfLE (j.image_mono (le_top : W ≤ ⊤))).op s) at hComp
+  change M.presheaf.map (homOfLE hRange).op
+      (M.presheaf.map (eqToHom j.image_top_eq_opensRange.symm).op s) =
+    M.presheaf.map (eqToHom q.image_top_eq_opensRange.symm).op t
+  simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp] at hComp ⊢
+  exact hComp.symm
+
+set_option maxHeartbeats 6500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The section coefficient between two geometric frames is the
+scalar of their change of trivialization on the chart. -/
+theorem schemeLineFrameOfOpenImmersionTrivialization_changeCoefficient
+    {Y : Scheme.{u}} (q : Y ⟶ X) [IsOpenImmersion q]
+    (E F : M.restrict q ≅ structureModule Y) (a : Γ(X, q.opensRange))
+    (ha : a • (schemeLineFrameOfOpenImmersionTrivialization M q E).sectionValue =
+      (schemeLineFrameOfOpenImmersionTrivialization M q F).sectionValue) :
+    (q.appIso ⊤).hom (X.presheaf.map (eqToHom q.image_top_eq_opensRange).op a) =
+      (F.inv ≫ E.hom).app ⊤ (1 : Γ(Y, ⊤)) := by
+  let W := q ''ᵁ (⊤ : Y.Opens)
+  let j : op W ⟶ op q.opensRange := (eqToHom q.image_top_eq_opensRange.symm).op
+  let k : op q.opensRange ⟶ op W := (eqToHom q.image_top_eq_opensRange).op
+  let s := openModuleFrameSection M q E ⊤
+  let t := openModuleFrameSection M q F ⊤
+  let b : Γ(X, W) := X.presheaf.map k a
+  have hBack (x : Γ(M, W)) : M.presheaf.map k (M.presheaf.map j x) = x := by
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp,
+      show j ≫ k = 𝟙 (op W) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
+  change a • M.presheaf.map j s = M.presheaf.map j t at ha
+  have hb := congrArg (fun x => M.presheaf.map k x) ha
+  change M.val.map k (a • M.presheaf.map j s) = M.presheaf.map k (M.presheaf.map j t) at hb
+  rw [M.val.map_smul] at hb
+  change b • M.presheaf.map k (M.presheaf.map j s) = M.presheaf.map k (M.presheaf.map j t) at hb
+  rw [hBack, hBack] at hb
+  let B := (M.restrictAppIso q ⊤).hom
+  have hb' : (q.appIso ⊤).hom b • E.inv.app ⊤ (1 : Γ(Y, ⊤)) = F.inv.app ⊤ (1 : Γ(Y, ⊤)) := by
+    apply (ConcreteCategory.bijective_of_isIso B).injective
+    exact (M.smul_restrictAppIso_hom_apply q ⊤ ((q.appIso ⊤).hom b) (E.inv.app ⊤ (1 : Γ(Y, ⊤)))).trans
+      ((congrArg (· • s) ((q.appIso ⊤).hom_inv_id_apply b)).trans hb)
+  have hOne : E.hom.app ⊤ (E.inv.app ⊤ (1 : Γ(Y, ⊤))) = (1 : Γ(Y, ⊤)) :=
+    congrArg (fun m : structureModule Y ⟶ structureModule Y => m.app ⊤ (1 : Γ(Y, ⊤))) E.inv_hom_id
+  have hc := congrArg (E.hom.app ⊤) hb'
+  rw [Scheme.Modules.Hom.app_smul, hOne] at hc
+  change (q.appIso ⊤).hom b * (1 : Γ(Y, ⊤)) = _ at hc
+  rw [mul_one] at hc
+  exact hc
+
 variable {I : Type v} [DecidableEq I] (U : I → X.Opens)
 variable (E : ∀ i, SchemeLineFrame M (U i))
 
@@ -238,6 +319,17 @@ def schemeLineFrameTransitions : CechUnitTransitions (A K f) U where
       z • frameGenerator M U E i T (by simp [T])
     rw [mul_comm x y, mul_smul]
     exact (congrArg (y • ·) ha).trans (hb.trans hd.symm)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The transition unit transports the first frame to the second
+on their common overlap. -/
+theorem schemeLineFrameTransitions_unit_smul (i j : I) :
+    let T : Finset I := {i, j}
+    let a : Γ(X, T.inf U) := (schemeLineFrameTransitions M U E K f).unit i j |>.val
+    a • moduleSectionRestriction M (chartIntersection_le U (J := T) (i := i) (by simp [T])) (E i).sectionValue =
+      moduleSectionRestriction M (chartIntersection_le U (J := T) (i := j) (by simp [T])) (E j).sectionValue :=
+  generatorTransition_smul _ _ ((E i).isGenerator _ (chartIntersection_le U (J := {i, j}) (i := i) (by simp)))
+    ((E j).isGenerator _ (chartIntersection_le U (J := {i, j}) (i := j) (by simp)))
 
 /-- The first cotangent Čech class of a line module with given local frames. -/
 def schemeLineFrameChernClass {Index : Type} [DecidableEq Index]
