@@ -17,23 +17,20 @@ noncomputable section
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
 
 private def affineCotangentTransportToMorph (A : CommRingCat.{u}) [Algebra K A]
-    (g : Spec A ⟶ Spec ↧K) (h : g = affineStructureMorph K A) :
-    affineCotangentSheaf K A ≅ schemeRelativeCotangentSheaf K g :=
-  (schemeAffineCotangentSheafIso K A).symm ≪≫
-    eqToIso (congrArg (schemeRelativeCotangentSheaf K) h.symm)
+    (g : Spec A ⟶ Spec ↧K) (h : affineStructureMorph K A = g) :
+    affineCotangentSheaf K A ≅ schemeRelativeCotangentSheaf K g := by
+  cases h
+  exact (schemeAffineCotangentSheafIso K A).symm
 
-set_option maxHeartbeats 350000 in
+set_option maxHeartbeats 1800000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineCotangentTransportToMorph_derivative
     (A : CommRingCat.{u}) [Algebra K A] (g : Spec A ⟶ Spec ↧K)
-    (h : g = affineStructureMorph K A) (a : A) :
+    (h : affineStructureMorph K A = g) (a : A) :
     (affineCotangentTransportToMorph K A g h).hom.app ⊤
         (affineCotangentSheafSectionsEquiv K A (D K A a)) =
       (schemeCotangentSheafUniversalDerivation K g).d ((Scheme.ΓSpecIso A).inv a) := by
-  subst g
-  change ((schemeAffineCotangentSheafIso K A).inv ≫ 𝟙 _).app ⊤
-      (affineCotangentSheafSectionsEquiv K A (D K A a)) = _
-  rw [Category.comp_id]
+  cases h
   exact schemeAffineCotangentSheafIso_inv_derivative K A a
 
 set_option backward.isDefEq.respectTransparency false in
@@ -49,9 +46,9 @@ def schemeAffineOpenCotangentRestrictionIso {U : X.Opens} (hU : IsAffineOpen U) 
   letI : IsOpenImmersion j := inferInstanceAs (IsOpenImmersion hU.fromSpec)
   let i := schemeRelativeCotangentSheafRestrictIso K f j
   have h := schemeCotangentAffineOpen_fromSpec_comp K f hU
-  exact affineCotangentTransportToMorph K A (j ≫ f) h ≪≫ i.symm
+  exact affineCotangentTransportToMorph K A (j ≫ f) h.symm ≪≫ i.symm
 
-set_option maxHeartbeats 650000 in
+set_option maxHeartbeats 3100000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeAffineOpenCotangentRestrictionIso_derivative {U : X.Opens} (hU : IsAffineOpen U)
     (a : Γ(X, U)) :
@@ -71,13 +68,13 @@ theorem schemeAffineOpenCotangentRestrictionIso_derivative {U : X.Opens} (hU : I
   have h : j ≫ f = g := schemeCotangentAffineOpen_fromSpec_comp K f hU
   let U₀ : (Spec A).Opens := ⊤
   let E : affineCotangentSheaf K A ≅ M.restrict j := schemeAffineOpenCotangentRestrictionIso K f hU
-  let J := affineCotangentTransportToMorph K A (j ≫ f) h
+  let J := affineCotangentTransportToMorph K A (j ≫ f) h.symm
   let b : Γ(Spec A, U₀) := (Scheme.ΓSpecIso A).inv a
   let z : Γ(affineCotangentSheaf K A, U₀) := affineCotangentSheafSectionsEquiv K A (D K A a)
   let y : Γ(M.restrict j, U₀) := (schemeCotangentSheafUniversalDerivation K f).d ((j.appIso U₀).inv b)
   have hTransform :
       J.hom.app U₀ z = (schemeCotangentSheafUniversalDerivation K (j ≫ f)).d b :=
-    affineCotangentTransportToMorph_derivative K A (j ≫ f) h a
+    affineCotangentTransportToMorph_derivative K A (j ≫ f) h.symm a
   have hDer : i.hom.app U₀ y = (schemeCotangentSheafUniversalDerivation K (j ≫ f)).d b :=
     schemeRelativeCotangentSheafRestrictIso_derivative K f j U₀ b
   change E.hom.app U₀ z = y
