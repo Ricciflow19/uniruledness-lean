@@ -29,7 +29,7 @@ theorem schemeModuleSectionChangeOpen_trans {M : X.Modules} {U V W : X.Opens}
 theorem schemeModuleSectionChangeOpen_one {U V : X.Opens} (h : U = V) :
     schemeModuleSectionChangeOpen (M := structureModule X) h (1 : Γ(X, U)) = (1 : Γ(X, V)) := by
   cases h
-  simp [schemeModuleSectionChangeOpen]
+  simp [schemeModuleSectionChangeOpen] <;> rfl
 
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeModuleSectionChangeOpen_natural {M N : X.Modules} (φ : M ⟶ N)
