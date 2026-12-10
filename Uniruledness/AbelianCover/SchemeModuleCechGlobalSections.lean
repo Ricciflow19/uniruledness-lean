@@ -91,7 +91,10 @@ sections, as a module over the coefficient ring. -/
 def schemeModuleCechGlobalSectionsEquiv (hU : iSup U = ⊤) :
     ((P K f M).obj (op ⊤)) ≃ₗ[K] (modulePresheafCechDifferentialZero (P K f M) U).ker := by
   let V := FirstOpen U
-  have hV : iSup V = ⊤ := by simpa [V, FirstOpen] using hU
+  have hVU : V = U := by
+    funext i
+    simp only [V, FirstOpen, Finset.inf_singleton]
+  have hV : iSup V = ⊤ := (congrArg iSup hVU).trans hU
   let E := globalSectionsEquivCover M V hV
   let q := groundCechGlobalRestriction K f M U
   have hq (x : (P K f M).obj (op ⊤)) : q x ∈ (modulePresheafCechDifferentialZero (P K f M) U).ker :=
@@ -99,11 +102,18 @@ def schemeModuleCechGlobalSectionsEquiv (hU : iSup U = ⊤) :
   refine LinearEquiv.ofBijective (q.codRestrict _ hq) ⟨?_, ?_⟩
   · intro x y h
     apply E.injective
-    exact Subtype.ext (congrArg Subtype.val h)
+    apply Subtype.ext
+    change q x = q y
+    exact congrArg (fun z : (modulePresheafCechDifferentialZero (P K f M) U).ker => z.val) h
   · intro x
     let a : {y : ∀ i, Γ(M, V i) // TopCat.Presheaf.IsCompatible M.presheaf V y} :=
       ⟨x.val, (groundCechZero_compatible K f M U x.val).mp x.property⟩
-    exact ⟨E.symm a, Subtype.ext (congrArg Subtype.val (E.apply_symm_apply a))⟩
+    refine ⟨E.symm a, ?_⟩
+    apply Subtype.ext
+    change q (E.symm a) = x.val
+    exact congrArg
+      (fun z : {y : ∀ i, Γ(M, V i) // TopCat.Presheaf.IsCompatible M.presheaf V y} => z.val)
+      (E.apply_symm_apply a)
 
 set_option maxHeartbeats 4300000 in
 set_option backward.isDefEq.respectTransparency false in
