@@ -1028,4 +1028,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_closed
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_frameChange
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_frameChange
           LEAN
