@@ -367,3 +367,4 @@ import Uniruledness.AbelianCover.ModulePrincipalCoverDescent
 import Uniruledness.AbelianCover.CotangentRationalLocalization
 import Uniruledness.AbelianCover.BranchRationalCotangentLocalization
 import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
+import Uniruledness.AbelianCover.MixedBranchGenericCotangentEmbedding
