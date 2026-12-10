@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.CotangentCechPreimageComparison
-import Uniruledness.AbelianCover.SchemeAffineSectionEvaluation
+import Uniruledness.AbelianCover.SchemeAffineSectionEvaluationFunctoriality
+import Uniruledness.AbelianCover.SchemeCotangentPresheafPullback
 import Uniruledness.AbelianCover.ToricWallCechAlgebraMaps
 import Uniruledness.AppendixA.WallLineBundleDegree
 
@@ -93,6 +94,58 @@ def liftedWallLaurentSectionEvaluation :
       LaurentPolynomial K :=
   schemeAffineSectionEvaluation K (p ≫ toricStructureMap K) (wLaurent K w c) _
     (wallLaurentInside K p w c hc) (wallLaurentOverGround K p w c hc)
+
+/-- Pull back the section algebra of the two base charts' overlap
+to the actual overlap of their preimages. -/
+def liftedWallBaseSectionPullback :
+    (schemeSectionsOver K (toricStructureMap K)).obj (op ((wallPair w).inf (toricCechChartOpen K))) →ₐ[K]
+      (schemeSectionsOver K (p ≫ toricStructureMap K)).obj (op ((wallPair w).inf (coverOpens K p))) :=
+  let e := eqToHom (congrArg op (schemePreimage_cechInf p (toricCechChartOpen K) (wallPair w)))
+  ((schemeSectionsOver K (p ≫ toricStructureMap K)).map e).hom.comp
+    ((schemeSectionsOverPullback K (toricStructureMap K) p).app
+      (op ((wallPair w).inf (toricCechChartOpen K)))).hom
+
+set_option maxHeartbeats 5600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- All lifts evaluate a section pulled back from the base identically
+on their Laurent overlaps. -/
+theorem liftedWallLaurentSectionEvaluation_baseIndependent
+    (c' : wallCurve K w ⟶ Z) (hc' : c' ≫ p = wallCurveInclusion K w) :
+    (liftedWallLaurentSectionEvaluation K p w c hc).comp (liftedWallBaseSectionPullback K p w) =
+      (liftedWallLaurentSectionEvaluation K p w c' hc').comp (liftedWallBaseSectionPullback K p w) := by
+  let U := (wallPair w).inf (toricCechChartOpen K)
+  let V := (wallPair w).inf (coverOpens K p)
+  let hV : p ⁻¹ᵁ U = V := schemePreimage_cechInf p (toricCechChartOpen K) (wallPair w)
+  let C := wLaurent K w c
+  let C' := wLaurent K w c'
+  let f := toricStructureMap K
+  have hC : ⊤ ≤ (C ≫ p) ⁻¹ᵁ U := by
+    rw [Scheme.Hom.comp_preimage, hV]
+    exact wallLaurentInside K p w c hc
+  have hC' : ⊤ ≤ (C' ≫ p) ⁻¹ᵁ U := by
+    rw [Scheme.Hom.comp_preimage, hV]
+    exact wallLaurentInside K p w c' hc'
+  have he : C ≫ p = C' ≫ p := by
+    change (wallLaurentCurveMap K w ≫ c) ≫ p = (wallLaurentCurveMap K w ≫ c') ≫ p
+    simp only [Category.assoc, hc, hc']
+  apply AlgHom.ext
+  intro x
+  let e := eqToHom (congrArg op hV)
+  change schemeAffineSectionEvaluation K (p ≫ f) C V (wallLaurentInside K p w c hc)
+      (wallLaurentOverGround K p w c hc) (Z.presheaf.map e (p.appLE U (p ⁻¹ᵁ U) le_rfl x)) =
+    schemeAffineSectionEvaluation K (p ≫ f) C' V (wallLaurentInside K p w c' hc')
+      (wallLaurentOverGround K p w c' hc') (Z.presheaf.map e (p.appLE U (p ⁻¹ᵁ U) le_rfl x))
+  simp only [Scheme.Hom.appLE_eq_app]
+  let E := (Scheme.ΓSpecIso (CommRingCat.of (LaurentPolynomial K))).hom
+  calc
+    _ = E ((C ≫ p).appLE U ⊤ hC x) :=
+      schemeAffineSectionEvaluation_app_of_eq_open K f p C hV (wallLaurentInside K p w c hc)
+        hC (wallLaurentOverGround K p w c hc) x
+    _ = E ((C' ≫ p).appLE U ⊤ hC' x) :=
+      congrArg (fun a => E (a x)) (affineAppLE_congr he U hC hC')
+    _ = _ :=
+      (schemeAffineSectionEvaluation_app_of_eq_open K f p C' hV (wallLaurentInside K p w c' hc')
+        hC' (wallLaurentOverGround K p w c' hc') x).symm
 
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in

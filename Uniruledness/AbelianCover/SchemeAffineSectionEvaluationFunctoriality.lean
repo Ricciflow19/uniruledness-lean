@@ -38,11 +38,33 @@ theorem schemeAffineSectionEvaluation_app (j : Y ⟶ X) (q : Spec (CommRingCat.o
     ((q ≫ j).appLE U ⊤ h' ≫ E.hom) x
   rw [← ConcreteCategory.comp_apply, ← Category.assoc, he]
 
-private theorem affineAppLE_congr {T : Scheme.{u}} {q q' : T ⟶ X} (h : q = q')
+theorem affineAppLE_congr {T : Scheme.{u}} {q q' : T ⟶ X} (h : q = q')
     (U : X.Opens) (hq : ⊤ ≤ q ⁻¹ᵁ U) (hq' : ⊤ ≤ q' ⁻¹ᵁ U) :
     q.appLE U ⊤ hq = q'.appLE U ⊤ hq' := by
   subst q'
   rfl
+
+set_option maxHeartbeats 3600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation of a pulled-back section depends on the composite
+affine map, also when the preimage open is presented by an equal open. -/
+theorem schemeAffineSectionEvaluation_app_of_eq_open
+    (j : Y ⟶ X) (q : Spec (CommRingCat.of A) ⟶ Y) {U : X.Opens} {V : Y.Opens}
+    (hV : j ⁻¹ᵁ U = V) (hq : ⊤ ≤ q ⁻¹ᵁ V)
+    (hComp : ⊤ ≤ (q ≫ j) ⁻¹ᵁ U)
+    (hGround : q ≫ (j ≫ f) = ground K (A := A)) (x : Γ(X, U)) :
+    schemeAffineSectionEvaluation K (j ≫ f) q V hq hGround
+      (Y.presheaf.map (eqToHom (congrArg op hV)) (j.app U x)) =
+      (Scheme.ΓSpecIso (CommRingCat.of A)).hom ((q ≫ j).appLE U ⊤ hComp x) := by
+  let h := hV.symm.le
+  let r : op (j ⁻¹ᵁ U) ⟶ op V := (homOfLE h).op
+  let E := (Scheme.ΓSpecIso (CommRingCat.of A)).hom
+  have he : j.app U ≫ Y.presheaf.map r ≫ q.appLE V ⊤ hq = (q ≫ j).appLE U ⊤ hComp := by
+    change j.app U ≫ Y.presheaf.map (homOfLE h).op ≫ q.appLE V ⊤ hq = _
+    rw [Scheme.Hom.map_appLE, ← Scheme.Hom.appLE_eq_app j]
+    exact Scheme.Hom.appLE_comp_appLE q j U (j ⁻¹ᵁ U) ⊤ le_rfl (hq.trans (q.preimage_mono h))
+  change E (q.appLE V ⊤ hq (Y.presheaf.map r (j.app U x))) = _
+  exact congrArg (fun a => E (a x)) he
 
 set_option maxHeartbeats 2800000 in
 set_option backward.isDefEq.respectTransparency false in

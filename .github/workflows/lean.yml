@@ -1136,4 +1136,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTrace_compare
           #print axioms Uniruledness.AbelianCover.wallLaurentCechEvaluation_bijective
           #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization_sectionValue
+          #print axioms Uniruledness.AbelianCover.schemeAffineSectionEvaluation_app_of_eq_open
+          #print axioms Uniruledness.AbelianCover.liftedWallLaurentSectionEvaluation_baseIndependent
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace_baseIndependent
           LEAN
