@@ -20,18 +20,37 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Scalar multiplication of a sheaf morphism by a coefficient of the
 ground ring, defined by its action on sections. -/
 def schemeModuleGroundScalarHom {M N : X.Modules} (r : K) (p : M ⟶ N) : M ⟶ N :=
-  ⟨{ app := fun U => ModuleCat.ofHom ((schemeSectionsGroundHom K f U.unop r) • (p.val.app U).hom)
+  ⟨{ app := fun U => by
+       let B := Γ(X, U.unop)
+       let P := M.val.obj U
+       let Q := N.val.obj U
+       letI : Module B P := P.isModule
+       letI : Module B Q := Q.isModule
+       let b : B := schemeSectionsGroundHom K f U.unop r
+       let pU : P →ₗ[B] Q := (p.val.app U).hom
+       exact ModuleCat.ofHom (b • pU)
      naturality := by
        intro U V i
        apply ModuleCat.hom_ext
        apply LinearMap.ext
        intro x
+       let B := Γ(X, U.unop)
+       let C := Γ(X, V.unop)
+       let P := N.val.obj U
+       let Q := N.val.obj V
+       letI : Module B P := P.isModule
+       letI : Module C Q := Q.isModule
+       let a : B := schemeSectionsGroundHom K f U.unop r
+       let b : C := schemeSectionsGroundHom K f V.unop r
+       let y : P := p.val.app U x
+       let z : Q := N.val.map i y
        have h := PresheafOfModules.naturality_apply p.val i x
        have hr := ConcreteCategory.congr_hom (schemeSectionsGroundHom_naturality K f i) r
-       change schemeSectionsGroundHom K f V.unop r • p.val.app V (M.val.map i x) =
-         N.val.map i (schemeSectionsGroundHom K f U.unop r • p.val.app U x)
-       rw [N.val.map_smul, h]
-       exact congrArg (fun t => t • N.val.map i (p.val.app U x)) hr.symm }⟩
+       have hs := N.val.map_smul i a y
+       change (N.presheaf.map i (a • y) : Q) = (X.presheaf.map i a : C) • z at hs
+       change b • (p.val.app V (M.val.map i x) : Q) = (N.presheaf.map i (a • y) : Q)
+       rw [hs, h]
+       exact congrArg (fun t : C => t • z) hr.symm }⟩
 
 @[simp]
 theorem schemeModuleGroundScalarHom_app {M N : X.Modules} (r : K) (p : M ⟶ N)
