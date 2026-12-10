@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.CotangentCechMaps
+import Uniruledness.AbelianCover.CotangentCechFamilyDecomposition
 import Uniruledness.AbelianCover.ExplicitBranchLogCechHOne
 
 /-!
