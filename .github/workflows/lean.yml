@@ -1219,4 +1219,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
+          #print axioms Uniruledness.AbelianCover.schemeModule_sheafification_isIso_of_basis
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCube_trivializationOfPresheafFrame
+          #print axioms Uniruledness.AbelianCover.affineCanonicalCubeTrivialization
           LEAN
