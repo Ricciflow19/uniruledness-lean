@@ -149,7 +149,19 @@ theorem cubicDeckEigenspaces_assembly_bijective {ξ : K} (hξ : IsPrimitiveRoot 
     change (cubicDeckEigenspacesEquiv D hZero hAdd hξ).symm v = _
     unfold cubicDeckEigenspacesEquiv
     simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.symm_symm, tripleApply]
-    exact Fintype.sum_equiv cubicCharacterFinEquiv.symm _ _ (fun _ => rfl)
+    apply Fintype.sum_equiv cubicCharacterFinEquiv.symm
+    intro b
+    obtain ⟨a, rfl⟩ := cubicCharacterFinEquiv.surjective b
+    let T (i : Fin 3) := D (deckCoordinate i)
+    let P (b : Fin 3 → Fin 3) := cubicTripleEigenspace T ξ b
+    have hEval (x : ∀ a, P (cubicCharacterFinEquiv a)) :
+        (LinearEquiv.piCongrLeft K (fun b => ↥(P b)) cubicCharacterFinEquiv) x
+          (cubicCharacterFinEquiv a) = x a := by
+      change Equiv.piCongrLeft (fun b => ↥(P b)) cubicCharacterFinEquiv x
+        (cubicCharacterFinEquiv a) = x a
+      exact Equiv.piCongrLeft_apply_apply _ _ _ _
+    rw [hEval, LinearEquiv.piCongrRight_symm, LinearEquiv.piCongrRight_apply,
+      LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply, Equiv.symm_apply_apply]
   rw [show (fun v : ∀ a, cubicDeckEigenspace D ξ a => ∑ a, (v a).val) = E.symm from
     funext (fun v => (hApply v).symm)]
   exact E.symm.bijective
