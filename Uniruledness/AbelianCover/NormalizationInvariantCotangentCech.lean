@@ -38,7 +38,7 @@ theorem toricBaseCotangentCechHOne_finrank {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
     Module.finrank K
       (ModulePresheafCechHOne (schemeCotangentPresheaf K (toricStructureMap K)) (toricCechChartOpen K)) = 3 := by
   let E := (normalizationInvariantCotangentCechPullbackEquiv K hξ).trans (normalizationCharacterLogCechHOneEquiv K hξ 0)
-  exact E.finrank_eq.trans (by simpa only [if_pos rfl] using branchCharacterLogCechHOne_finrank K 0)
+  exact E.finrank_eq.trans (by simpa only [if_pos rfl, ite_true] using branchCharacterLogCechHOne_finrank K 0)
 
 end
 
