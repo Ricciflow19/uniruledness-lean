@@ -38,8 +38,8 @@ local instance polynomialLatticeGroundCover : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (toricStructureMap K)
 
 local instance polynomialLatticeGroundTower : IsScalarTower K (F K) (L K) :=
-  IsScalarTower.of_algebraMap_eq (fun c =>
-    DFunLike.congr_fun (normalizationFieldGroundHom_explicitKummer K) c)
+  IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
+    (normalizationFieldGroundHom_explicitKummer K)
 
 attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
