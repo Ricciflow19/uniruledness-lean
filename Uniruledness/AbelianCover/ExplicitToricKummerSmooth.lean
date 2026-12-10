@@ -46,13 +46,50 @@ theorem hBranchPolynomialSections_differentials {F : Type u} [Field F] [CharZero
   have h := hBranchSection_point_differentials_independent f i B (fun j hj => (hb j).mp hj)
   exact (linearIndependent_equiv E).mpr h
 
-set_option maxHeartbeats 3500000 in
+set_option maxRecDepth 2048 in
+set_option maxHeartbeats 6500000 in
 set_option backward.isDefEq.respectTransparency false in
-theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
+/-- A transverse affine neighbourhood in one of the original toric
+charts, including the section and differential data used by the cubic model. -/
+structure ExplicitBranchTransverseChart (i : MaximalChart) where
+  ring : CommRingCat.{u}
+  ground : Algebra K ring
+  chart : Spec ring ⟶ toricScheme K
+  chartOpenImmersion : IsOpenImmersion chart
+  sourceNonempty : Nonempty (Spec ring)
+  overGround : letI := ground
+    chart ≫ toricStructureMap K = Spec.map (CommRingCat.ofHom (algebraMap K ring))
+  polyRestriction : CommRingCat.of (MvPolynomial (Fin 3) K) ⟶ ring
+  polyRestriction_comp : Spec.map polyRestriction ≫ hBranchPolynomialChart K i = chart
+  branchSections : Fin 4 → ring
+  branchSections_eq : branchSections = polyRestriction.hom ∘ hBranchPolynomialSection K i
+  genericFiber : letI := chartOpenImmersion
+    letI := sourceNonempty
+    BranchAlgebra ((affineChartFunctionFieldMap chart).hom ∘ branchSections) ≃ₐ[(toricScheme K).functionField]
+      KummerField (hBranchRatio K)
+  perm : Equiv.Perm (Fin 4)
+  denominator : ringˣ
+  denominator_eq : branchSections (perm 3) = (denominator : ring)
+  coordinates : Fin 3 → ring
+  active : Finset (Fin 3)
+  coordinate_eq : ∀ j ∈ active, coordinates j = branchLocalRatio (branchSections ∘ perm) denominator j
+  unit_off_active : ∀ j ∉ active, IsUnit (branchLocalRatio (branchSections ∘ perm) denominator j)
+  three_isUnit : IsUnit (3 : ring)
+  etaleCoordinates : letI := ground
+    Etale (cubeChartCoordinateMap K ring coordinates)
+  cotangentFrame : letI := ground
+    Module.Basis (Fin 3) ring Ω[ring⁄K]
+  cotangentFrame_eq : letI := ground
+    ∀ j, cotangentFrame j = D K ring (polyRestriction.hom (MvPolynomial.X j))
+
+set_option maxHeartbeats 6500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Every point of the original chart has a transverse neighbourhood
+with the actual localized branch equations and a base cotangent frame. -/
+theorem hBranchNormalization_transverse_neighbourhood (i : MaximalChart)
     (p : Spec (CommRingCat.of (MvPolynomial (Fin 3) K))) {ζ : (toricScheme K).functionField}
     (hζ : IsPrimitiveRoot ζ 3) :
-    ∃ U : (toricScheme K).Opens, hBranchPolynomialChart K i p ∈ U ∧
-      Smooth ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
+    ∃ C : ExplicitBranchTransverseChart K i, hBranchPolynomialChart K i p ∈ C.chart ''ᵁ ⊤ := by
   let X := toricScheme K
   let L := KummerField (hBranchRatio K)
   let A := MvPolynomial (Fin 3) K
@@ -85,7 +122,6 @@ theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
   let j' := π₂ ≫ π₁ ≫ j
   let q := affineFieldPoint g'
   let _ : Nonempty (Spec (CommRingCat.of T)) := ⟨q⟩
-  let U := j' ''ᵁ ⊤
   have hPoint : j' q = j p := by
     change j (π₁ (π₂ q)) = j p
     unfold π₁ π₂ principalOpenInclusion q
@@ -117,9 +153,49 @@ theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
     have h : IsUnit (algebraMap K T (3 : K)) :=
       (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K T)
     simpa only [map_ofNat] using h
-  refine ⟨U, ⟨q, trivial, hPoint⟩, ?_⟩
-  exact branchNormalization_smooth_on_specChart K X L (toricStructureMap K) T j' hMap σ hχ
-    π vT hvT rT B hr hu h3
+  letI : Algebra.Etale S T := Algebra.Etale.of_isLocalizationAway d
+  refine ⟨{
+    ring := CommRingCat.of T
+    ground := inferInstance
+    chart := j'
+    chartOpenImmersion := inferInstance
+    sourceNonempty := ⟨q⟩
+    overGround := hMap
+    polyRestriction := φ
+    polyRestriction_comp := hj'
+    branchSections := σ
+    branchSections_eq := rfl
+    genericFiber := hχ
+    perm := π
+    denominator := vT
+    denominator_eq := hvT
+    coordinates := rT
+    active := B
+    coordinate_eq := hr
+    unit_off_active := hu
+    three_isUnit := h3
+    etaleCoordinates := he
+    cotangentFrame := branchDifferentialBasis (S := T) b'
+    cotangentFrame_eq := branchDifferentialBasis_apply (S := T) b' x' hb'
+  }, ⟨q, trivial, hPoint⟩⟩
+
+set_option maxHeartbeats 7000000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
+    (p : Spec (CommRingCat.of (MvPolynomial (Fin 3) K))) {ζ : (toricScheme K).functionField}
+    (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ U : (toricScheme K).Opens, hBranchPolynomialChart K i p ∈ U ∧
+      Smooth ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
+  obtain ⟨C, hC⟩ := hBranchNormalization_transverse_neighbourhood K i p hζ
+  letI := C.ground
+  letI := C.chartOpenImmersion
+  letI := C.sourceNonempty
+  letI := C.etaleCoordinates
+  exact ⟨C.chart ''ᵁ ⊤, hC,
+    branchNormalization_smooth_on_specChart K (toricScheme K) (KummerField (hBranchRatio K))
+      (toricStructureMap K) C.ring C.chart C.overGround C.branchSections C.genericFiber
+      C.perm C.denominator C.denominator_eq C.coordinates C.active C.coordinate_eq
+      C.unit_off_active C.three_isUnit⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The constructed degree-27 normalization is smooth over the ground field. -/
