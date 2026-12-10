@@ -57,7 +57,7 @@ def schemeCotangentPresheafPullback :
 
 /-- Pullback on each term of the finite-intersection cotangent complex
 is the pullback of differentials along the corresponding section map. -/
-def schemeCotangentPresheafCechPullback (U : MaximalChart → X.Opens) :=
+def schemeCotangentPresheafCechPullback {I : Type} [DecidableEq I] (U : I → X.Opens) :=
   modulePresheafCechMap (schemeCotangentPresheafPullback K f p) U
 
 end

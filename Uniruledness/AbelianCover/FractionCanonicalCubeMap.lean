@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.ExteriorPowerSemilinear
 import Uniruledness.AbelianCover.FractionCanonicalLattice
+import Uniruledness.AbelianCover.RelativeCanonicalCubeAlgebraMaps
 import Uniruledness.AbelianCover.TopExteriorPowerCubeBasis
 
 /-!
@@ -38,6 +39,24 @@ def fractionCanonicalCubeMap (n : ℕ) :
   let p := exteriorPowerSemilinearMap n (fractionCotangentSemilinearMap K A L)
   let q := TensorProduct.map p (TensorProduct.map p p)
   exact { toFun := q, map_add' := q.map_add, map_smul' := fun r x => q.map_smulₛₗ r x }
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The fraction-field map of canonical cubes is the functorial map
+induced by the coordinate algebra inclusion. -/
+theorem fractionCanonicalCubeMap_apply_algebraMap (n : ℕ) (x : topCube K A n) :
+    fractionCanonicalCubeMap K A L n x =
+      canonicalCubeOfAlgHom n (IsScalarTower.toAlgHom K A L) x := by
+  let p := fractionCotangentSemilinearMap K A L
+  let q := cotangentOfAlgHomSemilinear (IsScalarTower.toAlgHom K A L)
+  have h : p = q := by
+    apply LinearMap.ext
+    intro y
+    exact (cotangentOfAlgebraMap_apply (A := A) (B := L) y).symm
+  change TensorProduct.map (exteriorPowerSemilinearMap n p)
+      (TensorProduct.map (exteriorPowerSemilinearMap n p) (exteriorPowerSemilinearMap n p)) x =
+    TensorProduct.map (exteriorPowerSemilinearMap n q)
+      (TensorProduct.map (exteriorPowerSemilinearMap n q) (exteriorPowerSemilinearMap n q)) x
+  rw [h]
 
 theorem fractionCanonicalCubeMap_basis_one {n : ℕ} (b : Basis (Fin n) A Ω[A⁄K]) :
     fractionCanonicalCubeMap K A L n (topExteriorPowerCubeEquiv b 1) =

@@ -13,10 +13,11 @@ universe u
 noncomputable section
 
 variable {K : Type u} [CommRing K] {X Y : Scheme.{u}}
-variable (p : Y ⟶ X) (P : Y.Opensᵒᵖ ⥤ ModuleCat.{u} K) (U : MaximalChart → X.Opens)
+variable {I : Type} [DecidableEq I]
+variable (p : Y ⟶ X) (P : Y.Opensᵒᵖ ⥤ ModuleCat.{u} K) (U : I → X.Opens)
 
 /-- Taking preimages commutes with all finite intersections of the cover. -/
-theorem schemePreimage_cechInf (J : Finset MaximalChart) :
+theorem schemePreimage_cechInf (J : Finset I) :
     p ⁻¹ᵁ J.inf U = J.inf (fun i => p ⁻¹ᵁ U i) := by
   induction J using Finset.induction_on with
   | empty => rfl
@@ -31,14 +32,14 @@ private abbrev preimageCover := fun i => p ⁻¹ᵁ U i
 
 /-- The two descriptions of the sections on a Čech intersection
 are canonically isomorphic by the preimage-intersection identity. -/
-def cechPreimageSectionEquiv (J : Finset MaximalChart) :
+def cechPreimageSectionEquiv (J : Finset I) :
     ModulePresheafCechSection (onBase p P) U J ≃ₗ[K]
       ModulePresheafCechSection P (preimageCover p U) J :=
   (P.mapIso (eqToIso (congrArg op (schemePreimage_cechInf p U J)))).toLinearEquiv
 
 set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency false in
-theorem cechPreimageSectionEquiv_restrict {J T : Finset MaximalChart} (h : J ⊆ T)
+theorem cechPreimageSectionEquiv_restrict {J T : Finset I} (h : J ⊆ T)
     (x : ModulePresheafCechSection (onBase p P) U J) :
     cechPreimageSectionEquiv p P U T (modulePresheafCechRes (onBase p P) U h x) =
       modulePresheafCechRes P (preimageCover p U) h (cechPreimageSectionEquiv p P U J x) := by
@@ -82,10 +83,10 @@ theorem cechPreimageEquiv_comm_one (x : ModulePresheafCechOne (onBase p P) U) :
     cechPreimageEquivTwo p P U (modulePresheafCechDifferentialOne (onBase p P) U x) =
       modulePresheafCechDifferentialOne P (preimageCover p U) (cechPreimageEquivOne p P U x) := by
   funext i j k
-  let T : Finset MaximalChart := {i, j, k}
-  let hjk : ({j, k} : Finset MaximalChart) ⊆ T := by simp [T]
-  let hik : ({i, k} : Finset MaximalChart) ⊆ T := by simp [T]
-  let hij : ({i, j} : Finset MaximalChart) ⊆ T := by simp [T]
+  let T : Finset I := {i, j, k}
+  let hjk : ({j, k} : Finset I) ⊆ T := by simp [T]
+  let hik : ({i, k} : Finset I) ⊆ T := by simp [T]
+  let hij : ({i, j} : Finset I) ⊆ T := by simp [T]
   change cechPreimageSectionEquiv p P U T
       (modulePresheafCechRes (onBase p P) U hjk (x j k) -
         modulePresheafCechRes (onBase p P) U hik (x i k) +

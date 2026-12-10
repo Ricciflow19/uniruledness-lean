@@ -55,6 +55,14 @@ structure SchemeLineFrame (U : X.Opens) where
   isGenerator (V : X.Opens) (h : V ≤ U) :
     Function.Bijective (fun a : Γ(X, V) => a • moduleSectionRestriction M h sectionValue)
 
+/-- A local frame restricts to a frame on any smaller open. -/
+def SchemeLineFrame.restrict {U V : X.Opens} (E : SchemeLineFrame M U) (h : V ≤ U) :
+    SchemeLineFrame M V where
+  sectionValue := moduleSectionRestriction M h E.sectionValue
+  isGenerator W e := by
+    rw [moduleSectionRestriction_comp]
+    exact E.isGenerator W (e.trans h)
+
 section OpenFrame
 
 variable {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
@@ -102,11 +110,11 @@ set_option maxHeartbeats 5700000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A geometric trivialization yields the local section generator
 used to form the transition cocycle. -/
-def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ structureModule U.toScheme) :
-    SchemeLineFrame M U := by
-  let j := U.ι
-  let W := j ''ᵁ (⊤ : U.toScheme.Opens)
-  let hW : W = U := U.ι_image_top
+def schemeLineFrameOfOpenImmersionTrivialization {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+    (e : M.restrict j ≅ structureModule Y) : SchemeLineFrame M j.opensRange := by
+  let U := j.opensRange
+  let W := j ''ᵁ (⊤ : Y.Opens)
+  let hW : W = U := j.image_top_eq_opensRange
   let p : op W ⟶ op U := (eqToHom hW.symm).op
   let s := openModuleFrameSection M j e ⊤
   refine ⟨M.presheaf.map p s, fun V h => ?_⟩
@@ -114,7 +122,7 @@ def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ struc
   let T := j ''ᵁ V'
   have hT : T = V := by
     change j ''ᵁ j ⁻¹ᵁ V = V
-    rw [j.image_preimage_eq_opensRange_inf, U.opensRange_ι, inf_eq_right.mpr h]
+    rw [j.image_preimage_eq_opensRange_inf, inf_eq_right.mpr h]
   let q : op T ⟶ op V := (eqToHom hT.symm).op
   let r : op V ⟶ op T := (eqToHom hT).op
   letI : IsIso q := by dsimp [q]; infer_instance
@@ -145,6 +153,11 @@ def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ struc
   exact (ConcreteCategory.bijective_of_isIso (M.presheaf.map q)).comp
     ((openModuleFrameSection_isGenerator M j e V').comp
       (ConcreteCategory.bijective_of_isIso (X.presheaf.map r)))
+
+/-- A trivialization on an open gives a section framing the module there. -/
+def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ structureModule U.toScheme) :
+    SchemeLineFrame M U :=
+  U.opensRange_ι ▸ schemeLineFrameOfOpenImmersionTrivialization M U.ι e
 
 variable {I : Type v} [DecidableEq I] (U : I → X.Opens)
 variable (E : ∀ i, SchemeLineFrame M (U i))
@@ -231,6 +244,82 @@ def schemeLineFrameChernClass {Index : Type} [DecidableEq Index]
     (V : Index → X.Opens) (F : ∀ i, SchemeLineFrame M (V i)) :
     ModulePresheafCechHOne (schemeCotangentPresheaf K f) V :=
   cotangentCechUnitClass (schemeSectionsOver K f) V (schemeLineFrameTransitions M V F K f)
+
+section FrameChange
+
+variable (F : ∀ i, SchemeLineFrame M (U i))
+
+set_option backward.isDefEq.respectTransparency false in
+private def lineFrameChangeUnit (i : I) : CechSectionUnit (A K f) U {i} := by
+  let S : Finset I := {i}
+  have hi : i ∈ S := by simp [S]
+  change Γ(X, S.inf U)ˣ
+  exact generatorTransition (A := Γ(X, S.inf U)) (frameGenerator M U E i S hi)
+    (frameGenerator M U F i S hi)
+    ((E i).isGenerator (S.inf U) (chartIntersection_le U hi))
+    ((F i).isGenerator (S.inf U) (chartIntersection_le U hi))
+
+set_option maxHeartbeats 4700000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem lineFrameChangeUnit_restrict_smul (i : I) {T : Finset I} (h : ({i} : Finset I) ⊆ T) :
+    lineFrameCoefficient U K f (cechSectionUnitRes (A K f) U h (lineFrameChangeUnit M U E K f F i)) •
+        frameGenerator M U E i T (h (by simp)) =
+      frameGenerator M U F i T (h (by simp)) := by
+  let S : Finset I := {i}
+  let e : T.inf U ≤ S.inf U := Finset.le_inf fun _ hr => Finset.inf_le (h hr)
+  let a := lineFrameCoefficient U K f (lineFrameChangeUnit M U E K f F i)
+  let x := frameGenerator M U E i S (by simp [S])
+  let y := frameGenerator M U F i S (by simp [S])
+  have hxy : a • x = y :=
+    generatorTransition_smul (A := Γ(X, S.inf U)) x y
+      ((E i).isGenerator _ (chartIntersection_le U (J := S) (i := i) (by simp [S])))
+      ((F i).isGenerator _ (chartIntersection_le U (J := S) (i := i) (by simp [S])))
+  have hMap := congrArg (moduleSectionRestriction M e) hxy
+  change M.val.map (homOfLE e).op (a • x) = moduleSectionRestriction M e y at hMap
+  rw [M.val.map_smul] at hMap
+  change X.presheaf.map (homOfLE e).op a • moduleSectionRestriction M e x =
+    moduleSectionRestriction M e y at hMap
+  have hCoeff : (X.presheaf.map (homOfLE e).op a : Γ(X, T.inf U)) =
+      lineFrameCoefficient U K f (cechSectionUnitRes (A K f) U h (lineFrameChangeUnit M U E K f F i)) :=
+    rfl
+  rw [hCoeff] at hMap
+  simpa only [x, y, frameGenerator, moduleSectionRestriction_comp] using hMap
+
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Two families of frames on the same cover give the same first
+cotangent Čech class. -/
+theorem schemeLineFrameChernClass_frameChange {Index : Type} [DecidableEq Index]
+    (V : Index → X.Opens) (E' F' : ∀ i, SchemeLineFrame M (V i)) :
+    schemeLineFrameChernClass M K f V F' = schemeLineFrameChernClass M K f V E' := by
+  apply cotangentCechUnitClass_frameChange (A K f) V _ _ (lineFrameChangeUnit M V E' K f F')
+  intro i j
+  let T : Finset Index := {i, j}
+  let hi : i ∈ T := by simp [T]
+  let hj : j ∈ T := by simp [T]
+  let a := lineFrameCoefficient V K f (cechSectionUnitRes (A K f) V (T := T)
+    (Finset.singleton_subset_iff.mpr hi) (lineFrameChangeUnit M V E' K f F' i))
+  let b := lineFrameCoefficient V K f (cechSectionUnitRes (A K f) V (T := T)
+    (Finset.singleton_subset_iff.mpr hj) (lineFrameChangeUnit M V E' K f F' j))
+  let x := lineFrameCoefficient V K f (lineFrameTransition M V E' K f i j)
+  let y := lineFrameCoefficient V K f (lineFrameTransition M V F' K f i j)
+  apply Units.ext
+  change y * a = x * b
+  apply ((E' i).isGenerator (T.inf V) (chartIntersection_le V hi)).injective
+  change (y * a) • frameGenerator M V E' i T hi = (x * b) • frameGenerator M V E' i T hi
+  rw [mul_comm x b, mul_smul, mul_smul]
+  have ha := lineFrameChangeUnit_restrict_smul M V E' K f F' i (Finset.singleton_subset_iff.mpr hi)
+  have hb := lineFrameChangeUnit_restrict_smul M V E' K f F' j (Finset.singleton_subset_iff.mpr hj)
+  have hx : x • frameGenerator M V E' i T hi = frameGenerator M V E' j T hj := by
+    exact generatorTransition_smul _ _ ((E' i).isGenerator _ (chartIntersection_le V hi))
+      ((E' j).isGenerator _ (chartIntersection_le V hj))
+  have hy : y • frameGenerator M V F' i T hi = frameGenerator M V F' j T hj := by
+    exact generatorTransition_smul _ _ ((F' i).isGenerator _ (chartIntersection_le V hi))
+      ((F' j).isGenerator _ (chartIntersection_le V hj))
+  exact (congrArg (y • ·) ha).trans (hy.trans
+    ((congrArg (b • ·) hx).trans hb).symm)
+
+end FrameChange
 
 end
 
