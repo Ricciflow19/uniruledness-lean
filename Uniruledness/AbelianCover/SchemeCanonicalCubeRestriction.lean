@@ -108,13 +108,13 @@ theorem schemeCanonicalCubePresheaf_map_apply (n : ℕ) {U V : X.Opensᵒᵖ} (j
       intro y
       change (M.map j).hom (exteriorPower.ιMulti A n y) =
         b (exteriorPower.ιMulti A n y)
+      let z : Fin n → Ω[B⁄K] := fun i => (P.map j).hom (y i)
+      let w := exteriorPower.ιMulti B n (M := Ω[B⁄K])
+      have hz : z = cotangentOfAlgHom r ∘ y :=
+        funext fun i => schemeRelativeCotangentPresheaf_map_apply K f j (y i)
       calc
-        _ = exteriorPower.ιMulti B n (fun i => (P.map j (y i) : Ω[B⁄K])) :=
-          schemeExteriorPowerPresheaf_map_wedge P n j y
-        _ = exteriorPower.ιMulti B n (cotangentOfAlgHom r ∘ y) :=
-          congrArg (exteriorPower.ιMulti B n)
-            (funext fun i => show (P.map j (y i) : Ω[B⁄K]) = cotangentOfAlgHom r (y i) from
-              schemeRelativeCotangentPresheaf_map_apply K f j (y i))
+        _ = w z := schemeExteriorPowerPresheaf_map_wedge P n j y
+        _ = w (cotangentOfAlgHom r ∘ y) := congrArg w hz
         _ = _ := (exteriorPowerSemilinearMap_wedge n (cotangentOfAlgHomSemilinear r) y).symm
     exact DFunLike.congr_fun h y
   have hPair (y : W ⊗[A] W) :
