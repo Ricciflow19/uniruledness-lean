@@ -34,7 +34,7 @@ induces an isomorphism for every Cartier twist. -/
 def emptyBranchLogCechHOneEquiv (d : InvariantDivisor) :
     ToricRegularCotangentCechHOne K d ≃ₗ[K] BranchLogCechHOne K ∅ d := by
   let U : Finset (Fin 4) := ∅
-  letI : IsEmpty (U : Type) := ⟨fun b => by simpa [U] using b.property⟩
+  letI : IsEmpty (U : Type) := ⟨fun b => Finset.notMem_empty b.val b.property⟩
   let s (b : U) : ToricSection K (boundaryDivisor 5) := hBranchSection K b.val
   let d₀ := toricSectionQuotientCechFamilyDZero K d s
   let d₁ := toricSectionQuotientCechFamilyDOne K d s
