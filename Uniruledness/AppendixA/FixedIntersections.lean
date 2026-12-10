@@ -9,15 +9,16 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-private noncomputable def originEvaluation (i : MaximalChart) : ChartRing R (chartFacets i) →ₐ[R] R :=
+/-- The coefficient-ring point at the origin of a maximal toric chart. -/
+noncomputable def maximalChartOriginEvaluation (i : MaximalChart) : ChartRing R (chartFacets i) →ₐ[R] R :=
   (MvPolynomial.aeval (fun _ : Fin 3 => (0 : R))).comp (maximalChartRingEquiv R i).toAlgHom
 
-private theorem originEvaluation_surjective (i : MaximalChart) : Function.Surjective (originEvaluation R i) := by
+private theorem originEvaluation_surjective (i : MaximalChart) : Function.Surjective (maximalChartOriginEvaluation R i) := by
   intro r
-  exact ⟨algebraMap R _ r, (originEvaluation R i).commutes r⟩
+  exact ⟨algebraMap R _ r, (maximalChartOriginEvaluation R i).commutes r⟩
 
 private theorem originEvaluation_ker (i : MaximalChart) :
-    RingHom.ker (originEvaluation R i).toRingHom = boundaryChartIdeal R (chartFacets i) i := by
+    RingHom.ker (maximalChartOriginEvaluation R i).toRingHom = boundaryChartIdeal R (chartFacets i) i := by
   classical
   let e := maximalChartRingEquiv R i
   let φ : MvPolynomial (Fin 3) R →ₐ[R] R := MvPolynomial.aeval fun _ => 0
@@ -64,12 +65,15 @@ private theorem maximalIntersection_snd_isIso (i : MaximalChart) :
   obtain rfl := (maximalChart_subset_iff i j).mp hj
   exact ⟨y, hy⟩
 
-/-- The intersection of the three boundary rays of a maximal cone is one point over the base. -/
-theorem maximalBoundaryIntersection_spec [IsDomain R] (i : MaximalChart) :
+/-- The intersection of the three boundary rays is the origin of the
+maximal affine chart, as a scheme over the coefficient ring. -/
+theorem maximalBoundaryIntersection_spec_with_origin [IsDomain R] (i : MaximalChart) :
     ∃ e : boundaryIntersection R (chartFacets i) ≅ Spec (CommRingCat.of R),
-      boundaryIntersectionInclusion R (chartFacets i) ≫ toricStructureMap R = e.hom := by
+      boundaryIntersectionInclusion R (chartFacets i) ≫ toricStructureMap R = e.hom ∧
+      e.inv ≫ boundaryIntersectionInclusion R (chartFacets i) =
+        Spec.map (CommRingCat.ofHom (maximalChartOriginEvaluation R i).toRingHom) ≫ maximalChartInclusion R i := by
   let A := ChartRing R (chartFacets i)
-  let φ := originEvaluation R i
+  let φ := maximalChartOriginEvaluation R i
   let J : Ideal A := RingHom.ker φ.toRingHom
   let f := maximalChartInclusion R i
   let g := boundaryIntersectionInclusion R (chartFacets i)
@@ -95,8 +99,7 @@ theorem maximalBoundaryIntersection_spec [IsDomain R] (i : MaximalChart) :
       Spec.map (CommRingCat.ofHom (algebraMap R A)) = Spec.map (CommRingCat.ofHom d.symm.toRingHom)
     exact (Spec.map_comp _ _).symm.trans ((congrArg Spec.map (CommRingCat.ofHom_comp _ _)).symm.trans
       (congrArg (fun k : R →+* (A ⧸ J) => Spec.map (CommRingCat.ofHom k)) h))
-  refine ⟨(asIso q).symm ≪≫ b ≪≫ dS.symm, ?_⟩
-  change g ≫ toricStructureMap R = inv q ≫ b.hom ≫ dS.inv
+  let e := (asIso q).symm ≪≫ b ≪≫ dS.symm
   have hq : q ≫ g ≫ toricStructureMap R = b.hom ≫ dS.inv := by
     calc
       _ = p ≫ f ≫ toricStructureMap R := by
@@ -108,7 +111,26 @@ theorem maximalBoundaryIntersection_spec [IsDomain R] (i : MaximalChart) :
         exact (congrArg (fun k : pullback f g ⟶ faceScheme R (chartFacets i) =>
           k ≫ faceStructureMap R (chartFacets i)) hb').trans
           ((Category.assoc b.hom m _).trans (congrArg (fun k => b.hom ≫ k) hm))
-  rw [← hq, IsIso.inv_hom_id_assoc]
+  have hGround : g ≫ toricStructureMap R = e.hom := by
+    change g ≫ toricStructureMap R = inv q ≫ b.hom ≫ dS.inv
+    rw [← hq, IsIso.inv_hom_id_assoc]
+  have hOrigin : dS.hom ≫ m = Spec.map (CommRingCat.ofHom φ.toRingHom) := by
+    change Spec.map (CommRingCat.ofHom d.toRingHom) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) = _
+    rw [← Spec.map_comp]
+    apply congrArg Spec.map
+    exact CommRingCat.hom_ext (RingHom.ext fun _ => rfl)
+  refine ⟨e, hGround, ?_⟩
+  have hb' : pullback.fst f g = b.hom ≫ m := hb
+  change dS.hom ≫ b.inv ≫ q ≫ g = _
+  rw [← pullback.condition, hb', b.inv_hom_id_assoc, ← Category.assoc, hOrigin]
+
+/-- The intersection of the three boundary rays of a maximal cone is one point over the base. -/
+theorem maximalBoundaryIntersection_spec [IsDomain R] (i : MaximalChart) :
+    ∃ e : boundaryIntersection R (chartFacets i) ≅ Spec (CommRingCat.of R),
+      boundaryIntersectionInclusion R (chartFacets i) ≫ toricStructureMap R = e.hom := by
+  obtain ⟨e, hGround, _⟩ := maximalBoundaryIntersection_spec_with_origin R i
+  exact ⟨e, hGround⟩
 
 theorem boundaryIntersection_spec_of_chartFacets_eq [IsDomain R] {A : Finset (Fin 6)} (i : MaximalChart)
     (h : chartFacets i = A) :
