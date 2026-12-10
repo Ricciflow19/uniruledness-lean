@@ -1063,4 +1063,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_closed
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_frameChange
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_frameChange
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf_obj_eq
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_restrict
           LEAN
