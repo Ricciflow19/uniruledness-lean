@@ -1200,4 +1200,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.liftedWall_ground_eq
           #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace_eq_refinedPullback
           #print axioms Uniruledness.AbelianCover.liftedWallDerivedCotangentTrace_compare
+          #print axioms Uniruledness.AbelianCover.derivedCotangentGroundEquiv_chernClass
+          #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_pullbacks_eq_of_iso
           LEAN
