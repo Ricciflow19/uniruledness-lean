@@ -34,6 +34,9 @@ theorem topExteriorPower_map_basis {n : ℕ} (b : Basis (Fin n) R M)
     a (p ∘ b) = d (p ∘ b) := congrArg (fun f => f (p ∘ b)) h
     _ = (LinearMap.toMatrix b c p).det • a c := by
       change c.det (p ∘ b) • a c = _
-      rw [Basis.det_apply] <;> rfl
+      have hMatrix : c.toMatrix (p ∘ b) = LinearMap.toMatrix b c p := by
+        ext i j
+        rw [Basis.toMatrix_apply, LinearMap.toMatrix_apply, Function.comp_apply]
+      rw [Basis.det_apply, hMatrix]
 
 end Uniruledness.AbelianCover
