@@ -85,7 +85,7 @@ theorem branchCharacterLocalDenominators_iff {ι : Type*}
   apply rationalCharacterLattice_denominator_iff r (branchRegularRationalLattice s p hp)
     (E.restrictScalars B) (equationLogCotangent K A F t) h _ x
   rw [branchRegularRationalLattice_away r hAB s p q hp hq hCompat,
-    equationLogCotangent_localization K A B F t (Submonoid.powers r)]
+    equationLogCotangent_localization K A B F (Submonoid.powers r) t]
   exact hLocal
 
 set_option maxHeartbeats 7300000 in
@@ -115,7 +115,7 @@ theorem branchCharacterRationalLattice_away {ι : Type*}
     Submodule.span B ((equationLogCotangent K A F t).map (h.restrictScalars A) : Set Ω[L⁄K]) at he
   rw [submodule_span_away_inf_restrictScalars r, submodule_span_map_restrictScalars,
     branchRegularRationalLattice_away r hAB s p q hp hq hCompat,
-    equationLogCotangent_localization K A B F t (Submonoid.powers r)] at he
+    equationLogCotangent_localization K A B F (Submonoid.powers r) t] at he
   exact he
 
 end
