@@ -42,7 +42,9 @@ private theorem derivationFromPushforward_left (M : Y.Modules)
   let i : op (j ⁻¹ᵁ U) ⟶ op V := (eqToHom (j.preimage_image_eq V).symm).op
   let y := j.app U ((j.appIso V).inv x)
   change M.presheaf.map i (d.d y) = d.d x
-  rw [← d.d_map i y]
+  have hd := d.d_map i y
+  change d.d (Y.presheaf.map i y) = M.presheaf.map i (d.d y) at hd
+  rw [← hd]
   have h := ConcreteCategory.congr_hom (j.appIso_hom V) ((j.appIso V).inv x)
   change (j.appIso V).hom ((j.appIso V).inv x) = Y.presheaf.map i y at h
   rw [← h, (j.appIso V).inv_hom_id_apply]
@@ -65,7 +67,9 @@ private theorem derivationFromPushforward_right (M : Y.Modules)
   change M.presheaf.map q (d.d ((j.appIso V).inv (j.app U x))) = d.d x
   have h := ConcreteCategory.congr_hom (j.app_appIso_inv U) x
   change (j.appIso V).inv (j.app U x) = X.presheaf.map i x at h
-  rw [h, d.d_map i x]
+  have hd := d.d_map i x
+  change d.d (X.presheaf.map i x) = M.presheaf.map i' (d.d x) at hd
+  rw [h, hd]
   change M.presheaf.map q (M.presheaf.map i' (d.d x)) = d.d x
   have hId : i' ≫ q = 𝟙 (op V) := Subsingleton.elim _ _
   rw [← ConcreteCategory.comp_apply, ← M.presheaf.map_comp, hId,

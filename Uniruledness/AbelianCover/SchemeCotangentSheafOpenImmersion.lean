@@ -108,6 +108,42 @@ def schemeRelativeCotangentSheafRestrictIso :
         exact restrictedCotangentSheafHomEquiv_natural K f j g p)
   exact (coyoneda.fullyFaithful.preimageIso E).unop
 
+set_option maxHeartbeats 8200000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The restriction isomorphism carries the restricted universal
+derivative to the universal derivative on the open subscheme. -/
+theorem schemeRelativeCotangentSheafRestrictIso_derivative (U : Y.Opens) (x : Γ(Y, U)) :
+    (schemeRelativeCotangentSheafRestrictIso K f j).hom.app U
+      ((schemeCotangentSheafUniversalDerivation K f).d ((j.appIso U).inv x)) =
+      (schemeCotangentSheafUniversalDerivation K (j ≫ f)).d x := by
+  let J := Scheme.Modules.restrictAdjunction j
+  let C₀ := C K f
+  let C₁ := G K f j
+  let d₀ := schemeCotangentSheafUniversalDerivation K f
+  let d₁ := schemeCotangentSheafUniversalDerivation K (j ≫ f)
+  let e := schemeCotangentSheafHomEquivDerivation K f ((Scheme.Modules.pushforward j).obj C₁)
+  let g := e.symm (schemeCotangentDerivationPushforward K f j C₁ d₁)
+  let U' := j ''ᵁ U
+  let i : op (j ⁻¹ᵁ U') ⟶ op U := (eqToHom (j.preimage_image_eq U).symm).op
+  let z := (j.appIso U).inv x
+  have hIso : (schemeRelativeCotangentSheafRestrictIso K f j).hom = (J.homEquiv C₀ C₁).symm g := rfl
+  have hD : schemeCotangentDerivationPostcomp K f g d₀ =
+      schemeCotangentDerivationPushforward K f j C₁ d₁ := by
+    have h := schemeCotangentSheafHomEquivDerivation_natural K f (𝟙 C₀) g
+    rw [Category.id_comp] at h
+    exact h.symm.trans (Equiv.apply_symm_apply e _)
+  have hEval : g.app U' (d₀.d z) = d₁.d (j.app U' z) :=
+    PresheafOfModulesOfCommRing.Derivation.congr_d hD z
+  rw [hIso, Adjunction.homEquiv_counit]
+  change C₁.presheaf.map i (g.app U' (d₀.d z)) = d₁.d x
+  have hd := d₁.d_map i (j.app U' z)
+  change d₁.d (Y.presheaf.map i (j.app U' z)) = C₁.presheaf.map i (d₁.d (j.app U' z)) at hd
+  rw [hEval, ← hd]
+  have h := ConcreteCategory.congr_hom (j.appIso_hom U) z
+  change (j.appIso U).hom z = Y.presheaf.map i (j.app U' z) at h
+  rw [← h]
+  exact congrArg (fun a => d₁.d a) ((j.appIso U).inv_hom_id_apply x)
+
 end
 
 end Uniruledness.AbelianCover
