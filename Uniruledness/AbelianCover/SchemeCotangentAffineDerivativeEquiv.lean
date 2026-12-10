@@ -16,16 +16,16 @@ noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
 
-set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 160000 in
 private theorem universalCotangentDerivation_transport {Y : Scheme.{u}} {g g' : Y ⟶ Spec ↧K}
     (h : g = g') (U : Y.Opens) (x : Γ(Y, U)) :
     (eqToHom (congrArg (schemeRelativeCotangentSheaf K) h)).app U
         ((schemeCotangentSheafUniversalDerivation K g).d x) =
       (schemeCotangentSheafUniversalDerivation K g').d x := by
-  subst g'
-  rfl
+  cases h
+  simp only [eqToHom_refl, Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply]
 
-set_option maxHeartbeats 700000 in
+set_option maxHeartbeats 240000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine section equivalence sends the differential of each
 coordinate-ring section to its universal sheaf derivative. -/
@@ -97,7 +97,10 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
       change y = M.presheaf.map q (d.d a) at h
       rw [h, ← ConcreteCategory.comp_apply, ← M.presheaf.map_comp,
         show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
-    exact (hE (D K A a)).trans ((congrArg (M.presheaf.map p) hValue).trans hRestrict)
+    have heval : E (D K A a) = M.presheaf.map p (R.hom.app ⊤ z) := by
+      simpa only [Scheme.Modules.restrictAppIso, Iso.refl_hom, ConcreteCategory.id_apply] using
+        hE (D K A a)
+    exact heval.trans ((congrArg (M.presheaf.map p) hValue).trans hRestrict)
   exact ⟨E, hD⟩
 
 end
