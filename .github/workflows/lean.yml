@@ -1313,4 +1313,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.relativePrincipalMultiplicity_eq_finsum_primesOver
           #print axioms Uniruledness.AbelianCover.hBranchChartZero_diagonalCubic_of_radicals
           #print axioms Uniruledness.AbelianCover.fractionOrder_atPrime_eq_counts
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedPullback_range_eq_average
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationFunctionFieldEquiv_eq
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationFunctionFieldEquiv_stalkMap
+          #print axioms Uniruledness.AbelianCover.relativePrincipalMultiplicity_sub_eq_finsum_primesOver
+          #print axioms Uniruledness.AbelianCover.dedekindPrimeOrder_eq_counts
+          #print axioms Uniruledness.AbelianCover.norm_order_eq_finsum_localOrders
+          #print axioms Uniruledness.AbelianCover.dvrFractionOrder_eq_of_compatible_equiv
+          #print axioms Uniruledness.AbelianCover.toricWeilClassOfCoordinates_effective_iff
+          #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_nonneg
+          #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_threeL
           LEAN

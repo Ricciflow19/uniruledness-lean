@@ -31,7 +31,7 @@ def normalizationCotangentDerivedDeckAverage {ξ : K} (hξ : IsPrimitiveRoot ξ 
   letI := schemeModuleGroundLinear K (f K)
   exact (27 : K)⁻¹ • ∑ g : CoverCharacter, normalizationCotangentDerivedDeckMap K hξ g
 
-private theorem normalizationCotangentDerivedDeckAverage_apply {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (x : W K) :
+theorem normalizationCotangentDerivedDeckAverage_apply {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (x : W K) :
     letI := schemeModuleGroundLinear K (f K)
     normalizationCotangentDerivedDeckAverage K hξ x =
       (27 : K)⁻¹ • ∑ g : CoverCharacter, normalizationCotangentDerivedDeckMap K hξ g x := by
@@ -53,6 +53,24 @@ theorem normalizationCotangentDerivedDeckAverage_fixed {ξ : K} (hξ : IsPrimiti
   simp only [normalizationCotangentDerivedDeckAverage_apply]
   change D g ((27 : K)⁻¹ • ∑ j, D j x) = (27 : K)⁻¹ • ∑ j, D j x
   rw [map_smul, map_sum]
+  simp_rw [h]
+  rw [hSum]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Averaging is unchanged if the class is first moved by a deck transformation. -/
+theorem normalizationCotangentDerivedDeckAverage_deck {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
+    (x : W K) (g : CoverCharacter) :
+    letI := schemeModuleGroundLinear K (f K)
+    normalizationCotangentDerivedDeckAverage K hξ (normalizationCotangentDerivedDeckMap K hξ g x) =
+      normalizationCotangentDerivedDeckAverage K hξ x := by
+  letI := schemeModuleGroundLinear K (f K)
+  let D := normalizationCotangentDerivedDeckMap K hξ
+  have h (j : CoverCharacter) : D j (D g x) = D (j + g) x :=
+    (DFunLike.congr_fun (normalizationCotangentDerivedDeckMap_add K hξ j g) x).symm
+  have hSum : (∑ j : CoverCharacter, D (j + g) x) = ∑ j : CoverCharacter, D j x :=
+    Equiv.sum_comp (Equiv.addRight g) (fun j => D j x)
+  simp only [normalizationCotangentDerivedDeckAverage_apply]
+  change (27 : K)⁻¹ • ∑ j, D j (D g x) = (27 : K)⁻¹ • ∑ j, D j x
   simp_rw [h]
   rw [hSum]
 

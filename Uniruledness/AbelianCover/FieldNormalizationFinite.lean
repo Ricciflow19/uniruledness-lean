@@ -86,38 +86,6 @@ theorem fieldNormalizationMap_finite_app [FiniteDimensional X.functionField L]
   exact (RingHom.Finite.of_surjective _
     (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.symm.surjective).comp hFinite
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The function field of the relative normalization is the given finite extension. -/
-noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.functionField L]
-    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
-    (fieldNormalization X L).functionField ≃+* L := by
-  let f := extensionGenericMap X L
-  let N := fieldNormalization X L
-  let n := fieldNormalizationMap X L
-  let V := n ⁻¹ᵁ U
-  let F := X.functionField
-  let A := Γ(X, U)
-  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
-  let _ : Algebra A B := (f.app U).hom.toAlgebra
-  let _ : Algebra A L := ((algebraMap F L).comp (X.germToFunctionField U).hom).toAlgebra
-  let _ : IsScalarTower A F L := IsScalarTower.of_algebraMap_eq' rfl
-  let _ : IsFractionRing A F := functionField_isFractionRing_of_isAffineOpen X U hU
-  let C := integralClosure A L
-  let e : Γ(N, V) ≃+* C := ((f.normalizationObjIso hU).commRingCatIsoToRingEquiv).trans
-    (extensionIntegralClosureEquiv X L U).toRingEquiv
-  let _ : Nonempty V := by
-    obtain ⟨u⟩ := (inferInstance : Nonempty U)
-    obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L u.val
-    refine ⟨⟨x, ?_⟩⟩
-    change fieldNormalizationMap X L x ∈ U
-    exact hx.symm ▸ u.property
-  let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
-  let _ : Algebra Γ(N, V) L := ((algebraMap C L).comp e.toRingHom).toAlgebra
-  let _ : IsFractionRing Γ(N, V) L := IsFractionRing.of_ringEquiv_left e (fun _ => rfl)
-  let _ : IsFractionRing Γ(N, V) N.functionField :=
-    functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
-  exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).toRingEquiv
-
 private theorem normalizationGeneric_preimage_top (U : X.Opens) [Nonempty U] :
     (⊤ : (Spec (CommRingCat.of L)).Opens) ≤
       (extensionToNormalization X L) ⁻¹ᵁ ((fieldNormalizationMap X L) ⁻¹ᵁ U) := by
@@ -226,6 +194,54 @@ theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functio
   let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
   exact IsFractionRing.of_ringEquiv_left e (fun x =>
     congrArg (fun g : Γ(fieldNormalization X L, V) ⟶ CommRingCat.of L => g x) hd)
+
+/-- The inverse image of a nonempty open under normalization is nonempty. -/
+theorem fieldNormalization_preimage_nonempty (U : X.Opens) [Nonempty U] :
+    Nonempty ((fieldNormalizationMap X L) ⁻¹ᵁ U) := by
+  obtain ⟨u⟩ := (inferInstance : Nonempty U)
+  obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L u.val
+  refine ⟨⟨x, ?_⟩⟩
+  change fieldNormalizationMap X L x ∈ U
+  exact hx.symm ▸ u.property
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The function field of the relative normalization is the given
+finite extension, via the actual evaluation of affine sections. -/
+noncomputable def fieldNormalizationFunctionFieldEquiv [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    (fieldNormalization X L).functionField ≃+* L := by
+  let N := fieldNormalization X L
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  letI : Nonempty V := fieldNormalization_preimage_nonempty X L U
+  letI : Algebra Γ(N, V) L := (normalizationSectionsToField X L U).hom.toAlgebra
+  letI : IsFractionRing Γ(N, V) L := normalizationSectionsToField_isFractionRing X L U hU
+  letI : IsFractionRing Γ(N, V) N.functionField :=
+    functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
+  exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).toRingEquiv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The function-field identification takes the germ of a section
+to the actual value of that section in the specified extension field. -/
+theorem fieldNormalizationFunctionFieldEquiv_germ [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    let N := fieldNormalization X L
+    let V := (fieldNormalizationMap X L) ⁻¹ᵁ U
+    letI : Nonempty V := fieldNormalization_preimage_nonempty X L U
+    ∀ b : Γ(N, V), fieldNormalizationFunctionFieldEquiv X L U hU (N.germToFunctionField V b) =
+      normalizationSectionsToField X L U b := by
+  let N := fieldNormalization X L
+  let n := fieldNormalizationMap X L
+  let V := n ⁻¹ᵁ U
+  letI : Nonempty V := fieldNormalization_preimage_nonempty X L U
+  letI : Algebra Γ(N, V) L := (normalizationSectionsToField X L U).hom.toAlgebra
+  letI : IsFractionRing Γ(N, V) L := normalizationSectionsToField_isFractionRing X L U hU
+  letI : IsFractionRing Γ(N, V) N.functionField :=
+    functionField_isFractionRing_of_isAffineOpen N V (hU.preimage n)
+  change ∀ b : Γ(N, V), fieldNormalizationFunctionFieldEquiv X L U hU
+    (N.germToFunctionField V b) = normalizationSectionsToField X L U b
+  intro b
+  exact (IsLocalization.algEquiv (nonZeroDivisors Γ(N, V)) N.functionField L).commutes b
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual affine normalization ring is the integral closure of

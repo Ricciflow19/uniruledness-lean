@@ -52,6 +52,14 @@ theorem affineOpenStalk_isLocalization :
   exact IsLocalization.isLocalization_of_algEquiv p.asIdeal.primeCompl
     (affineOpenStalkAlgEquivLocalization hU p).symm
 
+set_option backward.isDefEq.respectTransparency false in
+theorem affineOpenStalk_isLocalization_of_point_eq {x : X} (hx : x ∈ U) (h : hU.fromSpec p = x) :
+    letI := p.isPrime
+    letI := (X.presheaf.germ U x hx).hom.toAlgebra
+    IsLocalization.AtPrime (X.presheaf.stalk x) p.asIdeal := by
+  subst x
+  exact affineOpenStalk_isLocalization hU p
+
 end
 
 end Uniruledness.AbelianCover
