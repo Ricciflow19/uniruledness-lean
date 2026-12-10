@@ -58,6 +58,35 @@ theorem relativePrincipalMultiplicity_eq_finsum_primesOver (x : S) (hx : x ≠ 0
   intro P hP
   rw [Set.indicator_of_mem (hT hP)] <;> rfl
 
+private theorem principalWeightedMultiplicity_indicator_finite (E : Set (Ideal S)) (a : S) :
+    (Function.support (E.indicator (principalWeightedMultiplicity R S a))).Finite := by
+  apply (Finset.finite_toSet (normalizedFactors (Ideal.span {a} : Ideal S)).toFinset).subset
+  intro P hP
+  apply principalWeightedMultiplicity_support R S a
+  intro h
+  apply hP
+  simp [h]
+
+/-- The difference of the two principal multiplicities is the
+weighted sum of the differences at points of the closed fiber. -/
+theorem relativePrincipalMultiplicity_sub_eq_finsum_primesOver (a b : S) (ha : a ≠ 0) (hb : b ≠ 0) :
+    (relativePrincipalMultiplicity R S a : ℤ) - relativePrincipalMultiplicity R S b =
+      ∑ᶠ P ∈ (maximalIdeal R).primesOver S,
+        (((normalizedFactors (Ideal.span {a})).count P : ℤ) -
+          (normalizedFactors (Ideal.span {b})).count P) * P.inertiaDeg R := by
+  let E := (maximalIdeal R).primesOver S
+  change (relativePrincipalMultiplicity R S a : ℤ) - relativePrincipalMultiplicity R S b =
+    ∑ᶠ P ∈ E, (((normalizedFactors (Ideal.span {a})).count P : ℤ) -
+      (normalizedFactors (Ideal.span {b})).count P) * P.inertiaDeg R
+  rw [relativePrincipalMultiplicity_eq_finsum_primesOver R S a ha,
+    relativePrincipalMultiplicity_eq_finsum_primesOver R S b hb]
+  simp only [finsum_mem_def]
+  rw [← finsum_sub_distrib (principalWeightedMultiplicity_indicator_finite R S E a)
+    (principalWeightedMultiplicity_indicator_finite R S E b)]
+  apply finsum_congr
+  intro P
+  by_cases hP : P ∈ E <;> simp [hP, principalWeightedMultiplicity, sub_mul]
+
 end
 
 end Uniruledness.AbelianCover
