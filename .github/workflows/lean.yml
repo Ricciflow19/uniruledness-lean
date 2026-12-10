@@ -838,4 +838,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_eigen_iff
           #print axioms Uniruledness.AbelianCover.toricRayCotangent_unitDLog_characterUnit
           #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_logBoundary
+          #print axioms Uniruledness.AbelianCover.toricCartierChernLogLift_residue
           LEAN

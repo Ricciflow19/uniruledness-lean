@@ -52,7 +52,9 @@ private theorem constantLogCycles_bijective : Function.Bijective (constantLogCyc
     choose v hv using hEach
     exact ⟨v, Subtype.ext (funext fun r => funext fun i => (hv r i).symm)⟩
 
-private theorem toricStandardLogResidue_constant {s : Finset (Fin 6)} {a : Fin 6} (ha : a ∈ s)
+/-- A constant logarithmic vector has the constant residue given by the
+primitive ray pairing. -/
+theorem toricStandardLogResidue_constant {s : Finset (Fin 6)} {a : Fin 6} (ha : a ∈ s)
     (v : Fin 3 → K) :
     toricStandardLogResidue K ha (fun r => algebraMap K (ChartRing K s) (v r)) =
       algebraMap K (BoundaryFaceRing K s a) (toricConstantResidueMap K v a) := by
