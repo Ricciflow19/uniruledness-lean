@@ -1100,4 +1100,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementHOne
           #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle_apply_lift
           #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentCechTrace_unitClass
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTrace_compare
           LEAN

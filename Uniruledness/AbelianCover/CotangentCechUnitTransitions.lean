@@ -33,9 +33,9 @@ structure CechUnitTransitions where
       cechSectionUnitRes A U (T := {i, j, k}) (by simp) (unit j k) =
     cechSectionUnitRes A U (T := {i, j, k}) (by simp) (unit i k)
 
-variable (V : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index] (V : Index → X.Opens)
 
-private theorem cechRes_unitDLog {J T : Finset MaximalChart} (h : J ⊆ T) (x : CechSectionUnit A V J) :
+private theorem cechRes_unitDLog {J T : Finset Index} (h : J ⊆ T) (x : CechSectionUnit A V J) :
     modulePresheafCechRes (A ⋙ cotangentModuleFunctor K) V h (unitDLog K x) =
       unitDLog K (cechSectionUnitRes A V h x) :=
   cotangentOfAlgHom_unitDLog K _ x
@@ -52,7 +52,7 @@ theorem cotangentCechUnitCochain_closed (c : CechUnitTransitions A V) :
     modulePresheafCechDifferentialOne (A ⋙ cotangentModuleFunctor K) V
       (cotangentCechUnitCochain A V c) = 0 := by
   funext i j k
-  let T : Finset MaximalChart := {i, j, k}
+  let T : Finset Index := {i, j, k}
   let x := cechSectionUnitRes A V (T := T) (by simp [T]) (c.unit i j)
   let y := cechSectionUnitRes A V (T := T) (by simp [T]) (c.unit j k)
   let z := cechSectionUnitRes A V (T := T) (by simp [T]) (c.unit i k)
@@ -75,7 +75,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Changing local frames changes the differential cocycle by the
 ordinary Čech coboundary of the logarithmic frame-change units. -/
 theorem cotangentCechUnitCochain_frameChange (c c' : CechUnitTransitions A V)
-    (a : ∀ i : MaximalChart, CechSectionUnit A V {i})
+    (a : ∀ i : Index, CechSectionUnit A V {i})
     (h : ∀ i j,
       c'.unit i j * cechSectionUnitRes A V (T := {i, j}) (by simp) (a i) =
         c.unit i j * cechSectionUnitRes A V (T := {i, j}) (by simp) (a j)) :
@@ -108,7 +108,7 @@ def cotangentCechUnitClass (c : CechUnitTransitions A V) :
 set_option maxHeartbeats 2550000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem cotangentCechUnitClass_frameChange (c c' : CechUnitTransitions A V)
-    (a : ∀ i : MaximalChart, CechSectionUnit A V {i})
+    (a : ∀ i : Index, CechSectionUnit A V {i})
     (h : ∀ i j,
       c'.unit i j * cechSectionUnitRes A V (T := {i, j}) (by simp) (a i) =
         c.unit i j * cechSectionUnitRes A V (T := {i, j}) (by simp) (a j)) :
