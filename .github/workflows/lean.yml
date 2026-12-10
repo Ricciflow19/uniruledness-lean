@@ -836,4 +836,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_deck
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_deck
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_eigen_iff
+          #print axioms Uniruledness.AbelianCover.kaehlerDifferential_range_localization
+          #print axioms Uniruledness.AbelianCover.kaehlerDifferential_range_away_mem_iff
+          #print axioms Uniruledness.AbelianCover.equationLogCotangent_away_mem_iff
+          #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_chart
+          #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_explicitKummer
+          #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationOpenImmersionEquiv
+          #print axioms Uniruledness.AbelianCover.branchAlgebraCharacterAction_basis
+          #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
           LEAN
