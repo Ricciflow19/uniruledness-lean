@@ -850,4 +850,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.topExteriorPower_map_basis
           #print axioms Uniruledness.AbelianCover.topExteriorPowerEquiv
           #print axioms Uniruledness.AbelianCover.topExteriorPowerEquiv_apply_one
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerCubeEquiv
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerCubeEquiv_apply_one
           LEAN
