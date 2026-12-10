@@ -661,4 +661,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogImage_iff
           #print axioms Uniruledness.AbelianCover.mixedBranchRationalWeightLattice_iff
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialCharacterRationalLattice
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterCechLog_range_eq
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterLogCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationPreimageCotangentCechHOne_finrank
           LEAN
