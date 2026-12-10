@@ -803,4 +803,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationSectionDeck_mul
           #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_one
           #print axioms Uniruledness.AbelianCover.normalizationCotangentOverBaseDeck_mul
+          #print axioms Uniruledness.AbelianCover.branchLogCechTermResidue_restrict
+          #print axioms Uniruledness.AbelianCover.branchLogCechRegular_comm_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechRegular_comm_one
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_zero
+          #print axioms Uniruledness.AbelianCover.branchLogCechResidue_comm_one
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeLogCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.cubicTripleEigenspacesEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_ground
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_injective
+          #print axioms Uniruledness.AbelianCover.derivation_restrict_compatible_of_isLocalization
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterTransition_eq
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCharacterFunction_reframe
+          #print axioms Uniruledness.AbelianCover.hBranchGenericCotangent_reframe
           LEAN
