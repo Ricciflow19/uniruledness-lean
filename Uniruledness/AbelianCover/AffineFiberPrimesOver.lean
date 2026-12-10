@@ -16,7 +16,8 @@ noncomputable section
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens}
 variable (hU : IsAffineOpen U) (hV : IsAffineOpen (f ⁻¹ᵁ U))
 
-private theorem affineFiber_chartSquare :
+/-- The spectra of the affine section rings give the original map on the open charts. -/
+theorem affineFiber_chartSquare :
     Spec.map (f.app U) ≫ hU.fromSpec = hV.fromSpec ≫ f := by
   rw [Scheme.Hom.app_eq_appLE]
   exact hU.SpecMap_appLE_fromSpec f hV le_rfl
