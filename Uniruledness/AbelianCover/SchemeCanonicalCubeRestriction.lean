@@ -69,14 +69,21 @@ theorem schemeCanonicalCubePresheaf_map_wedgeTensor (n : ℕ) {U V : X.Opensᵒ�
   let P := schemeRelativeCotangentPresheaf K f
   let M := schemeExteriorPowerPresheaf P n
   let w (v : Fin n → P.obj U) := exteriorPower.ιMulti (X.presheaf.obj U) n v
-  change ((tensorObj M (tensorObj M M)).map j).hom (w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)) = _
-  have h₁ := tensorObj_map_tmul (M₁ := M) (M₂ := tensorObj M M) j (w x)
-    (w y ⊗ₜ[X.presheaf.obj U] w z)
-  have h₂ := tensorObj_map_tmul (M₁ := M) (M₂ := M) j (w y) (w z)
-  have hx := schemeExteriorPowerPresheaf_map_wedge P n j x
-  have hy := schemeExteriorPowerPresheaf_map_wedge P n j y
-  have hz := schemeExteriorPowerPresheaf_map_wedge P n j z
-  rw [h₁, h₂, hx, hy, hz] <;> rfl
+  let a (v : Fin n → P.obj U) : M.obj V := (M.map j).hom (w v)
+  let b (v : Fin n → P.obj U) : M.obj V :=
+    exteriorPower.ιMulti (X.presheaf.obj V) n (fun k => (P.map j (v k) : P.obj V))
+  have h (v : Fin n → P.obj U) : a v = b v := schemeExteriorPowerPresheaf_map_wedge P n j v
+  change ((tensorObj M (tensorObj M M)).map j).hom (w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)) =
+    b x ⊗ₜ[X.presheaf.obj V] (b y ⊗ₜ[X.presheaf.obj V] b z)
+  let yz : (tensorObj M M).obj V := ((tensorObj M M).map j).hom (w y ⊗ₜ[X.presheaf.obj U] w z)
+  calc
+    _ = a x ⊗ₜ[X.presheaf.obj V] yz :=
+      tensorObj_map_tmul (M₁ := M) (M₂ := tensorObj M M) j (w x) (w y ⊗ₜ[X.presheaf.obj U] w z)
+    _ = a x ⊗ₜ[X.presheaf.obj V] (a y ⊗ₜ[X.presheaf.obj V] a z) :=
+      congrArg (fun (t : (tensorObj M M).obj V) => a x ⊗ₜ[X.presheaf.obj V] t)
+        (tensorObj_map_tmul (M₁ := M) (M₂ := M) j (w y) (w z))
+    _ = _ := congrArg₂ (fun (u : M.obj V) (v : (tensorObj M M).obj V) => u ⊗ₜ[X.presheaf.obj V] v) (h x)
+      (congrArg₂ (fun u v : M.obj V => u ⊗ₜ[X.presheaf.obj V] v) (h y) (h z))
 
 set_option maxHeartbeats 8700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -102,11 +109,12 @@ theorem schemeCanonicalCubePresheaf_map_apply (n : ℕ) {U V : X.Opensᵒᵖ} (j
       change (M.map j).hom (exteriorPower.ιMulti A n y) =
         b (exteriorPower.ιMulti A n y)
       calc
-        _ = exteriorPower.ιMulti B n (fun i => P.map j (y i)) :=
+        _ = exteriorPower.ιMulti B n (fun i => (P.map j (y i) : Ω[B⁄K])) :=
           schemeExteriorPowerPresheaf_map_wedge P n j y
         _ = exteriorPower.ιMulti B n (cotangentOfAlgHom r ∘ y) :=
           congrArg (exteriorPower.ιMulti B n)
-            (funext fun i => schemeRelativeCotangentPresheaf_map_apply K f j (y i))
+            (funext fun i => show (P.map j (y i) : Ω[B⁄K]) = cotangentOfAlgHom r (y i) from
+              schemeRelativeCotangentPresheaf_map_apply K f j (y i))
         _ = _ := (exteriorPowerSemilinearMap_wedge n (cotangentOfAlgHomSemilinear r) y).symm
     exact DFunLike.congr_fun h y
   have hPair (y : W ⊗[A] W) :
