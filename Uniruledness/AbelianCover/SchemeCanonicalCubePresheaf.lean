@@ -17,13 +17,30 @@ noncomputable section
 
 variable {X : Scheme.{u}}
 
+private abbrev schemeSectionExteriorPower
+    (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ) (U : X.Opensᵒᵖ) :=
+  ⋀[X.presheaf.obj U]^n (M.obj U)
+
+private abbrev schemeExteriorPowerPresheafSemilinearMap
+    (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ)
+    {U V : X.Opensᵒᵖ} (j : U ⟶ V) :
+    schemeSectionExteriorPower M n U →ₛₗ[(X.presheaf.map j).hom] schemeSectionExteriorPower M n V :=
+  exteriorPowerSemilinearMap (R := X.presheaf.obj U) (S := X.presheaf.obj V) n (M.restrictₛₗ j)
+
+private theorem schemeExteriorPowerPresheafSemilinearMap_wedge
+    (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ)
+    {U V : X.Opensᵒᵖ} (j : U ⟶ V) (x : Fin n → M.obj U) :
+    schemeExteriorPowerPresheafSemilinearMap M n j (exteriorPower.ιMulti (X.presheaf.obj U) n x) =
+      exteriorPower.ιMulti (X.presheaf.obj V) n (fun k => M.map j (x k)) :=
+  exteriorPowerSemilinearMap_wedge (R := X.presheaf.obj U) (S := X.presheaf.obj V) n (M.restrictₛₗ j) x
+
 private def schemeExteriorPowerPresheafMap
     (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ)
     {U V : X.Opensᵒᵖ} (j : U ⟶ V) :
-    ModuleCat.of (X.presheaf.obj U) (⋀[X.presheaf.obj U]^n M.obj U) ⟶
+    ModuleCat.of (X.presheaf.obj U) (schemeSectionExteriorPower M n U) ⟶
       (ModuleCat.restrictScalars (X.presheaf.map j).hom).obj
-        (ModuleCat.of (X.presheaf.obj V) (⋀[X.presheaf.obj V]^n M.obj V)) := by
-  let f := exteriorPowerSemilinearMap n (M.restrictₛₗ j)
+        (ModuleCat.of (X.presheaf.obj V) (schemeSectionExteriorPower M n V)) := by
+  let f := schemeExteriorPowerPresheafSemilinearMap M n j
   exact ModuleCat.ofHom
     { toFun := f
       map_add' := f.map_add
@@ -36,16 +53,16 @@ by each map of section rings. -/
 def schemeExteriorPowerPresheaf (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ) :
     PresheafOfModulesOfCommRing.{u} X.presheaf :=
   PresheafOfModulesOfCommRing.mk
-    (fun U => ModuleCat.of (X.presheaf.obj U) (⋀[X.presheaf.obj U]^n M.obj U))
+    (fun U => ModuleCat.of (X.presheaf.obj U) (schemeSectionExteriorPower M n U))
     (schemeExteriorPowerPresheafMap M n)
     (by
       intro U
       apply ModuleCat.hom_ext
       apply exteriorPower.linearMap_ext
       ext1 x
-      change exteriorPowerSemilinearMap n (M.restrictₛₗ (𝟙 U))
+      change schemeExteriorPowerPresheafSemilinearMap M n (𝟙 U)
         (exteriorPower.ιMulti (X.presheaf.obj U) n x) = exteriorPower.ιMulti (X.presheaf.obj U) n x
-      rw [exteriorPowerSemilinearMap_wedge]
+      rw [schemeExteriorPowerPresheafSemilinearMap_wedge]
       apply congrArg (exteriorPower.ιMulti (X.presheaf.obj U) n)
       funext k
       change M.map (𝟙 U) (x k) = x k
@@ -55,11 +72,11 @@ def schemeExteriorPowerPresheaf (M : PresheafOfModulesOfCommRing.{u} X.presheaf)
       apply ModuleCat.hom_ext
       apply exteriorPower.linearMap_ext
       ext1 x
-      change exteriorPowerSemilinearMap n (M.restrictₛₗ (f ≫ g))
+      change schemeExteriorPowerPresheafSemilinearMap M n (f ≫ g)
           (exteriorPower.ιMulti (X.presheaf.obj U) n x) =
-        exteriorPowerSemilinearMap n (M.restrictₛₗ g)
-          (exteriorPowerSemilinearMap n (M.restrictₛₗ f) (exteriorPower.ιMulti (X.presheaf.obj U) n x))
-      simp only [exteriorPowerSemilinearMap_wedge]
+        schemeExteriorPowerPresheafSemilinearMap M n g
+          (schemeExteriorPowerPresheafSemilinearMap M n f (exteriorPower.ιMulti (X.presheaf.obj U) n x))
+      simp only [schemeExteriorPowerPresheafSemilinearMap_wedge]
       apply congrArg (exteriorPower.ιMulti (X.presheaf.obj W) n)
       funext k
       exact M.map_comp_apply f g (x k))
@@ -70,14 +87,15 @@ theorem schemeExteriorPowerPresheaf_map_wedge
     ((schemeExteriorPowerPresheaf M n).map j).hom
         (exteriorPower.ιMulti (X.presheaf.obj U) n x) =
       exteriorPower.ιMulti (X.presheaf.obj V) n (fun k => M.map j (x k)) :=
-  exteriorPowerSemilinearMap_wedge n (M.restrictₛₗ j) x
+  schemeExteriorPowerPresheafSemilinearMap_wedge M n j x
 
 variable (K : Type u) [CommRing K] (f : X ⟶ Spec (CommRingCat.of K))
 
 /-- The tensor cube of top relative differentials, prior to sheafification. -/
 def schemeCanonicalCubePresheaf (n : ℕ) : PresheafOfModulesOfCommRing.{u} X.presheaf :=
   let M := schemeExteriorPowerPresheaf (schemeRelativeCotangentPresheaf K f) n
-  tensorObj M (tensorObj M M)
+  PresheafOfModulesOfCommRing.Monoidal.tensorObj M
+    (PresheafOfModulesOfCommRing.Monoidal.tensorObj M M)
 
 /-- Sheafification of the cube of top relative differentials. -/
 def schemeCanonicalCube (n : ℕ) : X.Modules :=
