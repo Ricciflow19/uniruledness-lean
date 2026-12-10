@@ -955,4 +955,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.wallLineBundleDegree_eq_zero_of_isoUnit
           LEAN
