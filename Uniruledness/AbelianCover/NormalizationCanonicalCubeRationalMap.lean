@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.FractionCanonicalCubeMap
 import Uniruledness.AbelianCover.NormalizationCotangentRationalMap
 import Uniruledness.AbelianCover.RelativeCanonicalCubeAlgebraMaps
 import Uniruledness.AbelianCover.SchemeCanonicalCubePresheaf
@@ -62,6 +63,36 @@ theorem normalizationCanonicalCubeRationalMap_restrict (n : ℕ)
   calc
     _ = canonicalCubeOfAlgHom n (q.comp r) x := (DFunLike.congr_fun (canonicalCubeOfAlgHom_comp n r q) x).symm
     _ = _ := congrArg (fun a => canonicalCubeOfAlgHom n a x) he
+
+set_option maxHeartbeats 5400000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On an affine normalization open with a differential basis, the
+relative canonical cube embeds into the cube over the common field. -/
+theorem normalizationCanonicalCubeRationalMap_injective [FiniteDimensional X.functionField L]
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) {n : ℕ}
+    (b : Module.Basis (Fin n) (Sections K X L f U) Ω[Sections K X L f U⁄K]) :
+    Function.Injective (normalizationCanonicalCubeRationalMap K X L f n U) := by
+  let N := fieldNormalization X L
+  let V := (fieldNormalizationMap X L) ⁻¹ᵁ U
+  let A := Sections K X L f U
+  letI : Nonempty V := by
+    obtain ⟨y⟩ : Nonempty U := inferInstance
+    obtain ⟨x, hx⟩ := fieldNormalizationMap_surjective X L y.val
+    exact ⟨⟨x, hx.symm ▸ y.property⟩⟩
+  letI : IsDomain A := inferInstanceAs (IsDomain Γ(N, V))
+  letI := normalizationFieldGroundAlgebra K X L f
+  let q := normalizationSectionFieldAlgHom K X L f U
+  letI : Algebra A L := q.toRingHom.toAlgebra
+  letI : IsScalarTower K A L := IsScalarTower.of_algebraMap_eq (fun a => (q.commutes a).symm)
+  letI : IsFractionRing A L := normalizationSectionsToField_isFractionRing X L U hU
+  have hAlg : IsScalarTower.toAlgHom K A L = q := AlgHom.ext fun _ => rfl
+  have hMap (x : RelativeCanonicalCube K A n) :
+      fractionCanonicalCubeMap K A L n x = normalizationCanonicalCubeRationalMap K X L f n U x :=
+    (fractionCanonicalCubeMap_apply_algebraMap K A L n x).trans
+      (congrArg (fun f => canonicalCubeOfAlgHom n f x) hAlg)
+  intro x y h
+  apply (fractionCanonicalCubeMap_injective_range K A L b).1
+  exact (hMap x).trans (h.trans (hMap y).symm)
 
 end
 
