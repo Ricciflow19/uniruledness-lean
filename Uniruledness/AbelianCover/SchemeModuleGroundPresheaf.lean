@@ -19,8 +19,6 @@ variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat
 def schemeModuleGroundAction (M : X.Modules) (U : X.Opens) : Module K Γ(M, U) :=
   Module.compHom _ (schemeSectionsGroundHom K f U).hom
 
-attribute [local instance] schemeModuleGroundAction
-
 private abbrev schemeModuleGroundSections (M : X.Modules) (U : X.Opensᵒᵖ) : ModuleCat.{u} K :=
   letI := schemeModuleGroundAction K f M U.unop
   ModuleCat.of K Γ(M, U.unop)
@@ -42,7 +40,9 @@ def schemeModuleGroundPresheaf (M : X.Modules) : X.Opensᵒᵖ ⥤ ModuleCat.{u}
           let b := schemeSectionsGroundHom K f V.unop
           change M.val.map i (a r • x) = b r • M.val.map i x
           rw [M.val.map_smul]
-          exact congrArg (fun t => t • M.val.map i x)
+          let y : Γ(M, V.unop) := M.val.map i x
+          change X.presheaf.map i (a r) • y = b r • y
+          exact congrArg (fun t : Γ(X, V.unop) => t • y)
             (ConcreteCategory.congr_hom (schemeSectionsGroundHom_naturality K f i) r) }
   map_id U := by
     apply ConcreteCategory.hom_ext
