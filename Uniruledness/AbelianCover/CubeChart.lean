@@ -42,9 +42,14 @@ theorem cubeChartMorphism_comp_structureMap (B : Finset (Fin 3)) :
   apply CommRingCat.hom_ext
   exact RingHom.ext (cubeChartAlgHom R B).commutes
 
+theorem cubeChartStructureMap_smoothOfRelativeDimension : SmoothOfRelativeDimension 3 (cubeChartStructureMap R) := by
+  apply (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 3)).mpr
+  apply RingHom.locally_of (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := 3))
+  exact (RingHom.isStandardSmoothOfRelativeDimension_algebraMap 3).mpr inferInstance
+
 theorem cubeChartStructureMap_smooth : Smooth (cubeChartStructureMap R) := by
-  apply (HasRingHomProperty.Spec_iff (P := @Smooth)).mpr
-  exact RingHom.smooth_algebraMap.mpr inferInstance
+  letI := cubeChartStructureMap_smoothOfRelativeDimension R
+  exact SmoothOfRelativeDimension.smooth 3 _
 
 /-- The cubic model over an étale chart is smooth over the base ring. -/
 theorem cubeChartPullback_smooth {U : Scheme.{u}}
