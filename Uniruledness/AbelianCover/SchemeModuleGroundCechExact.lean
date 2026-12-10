@@ -62,7 +62,7 @@ theorem schemeModuleGroundCech_exact_one (h : ModuleCechOneExact U M) :
     have hb (i j k : MaximalChart) :
         moduleRes M (show U i ⊓ U j ⊓ U k ≤ U i ⊓ U k from
           le_inf (inf_le_left.trans inf_le_left) inf_le_right) (b i k) =
-          moduleRes M inf_le_left (b i j)
+          moduleRes M inf_le_left (b i j) +
             moduleRes M (show U i ⊓ U j ⊓ U k ≤ U j ⊓ U k from
               le_inf (inf_le_left.trans inf_le_right) inf_le_right) (b j k) := by
       let T : Finset MaximalChart := {i, j, k}
