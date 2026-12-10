@@ -114,9 +114,13 @@ theorem hBranchNormalization_boundaryIdealPullback (a : Fin 6)
   have h₁ := closedSubschemePrincipalIdealOpenFrame_scalar j J sΓ hS hsΓ
   have hApp : (Spec.map c).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv r) = sΓ :=
     (congrArg (fun t : CommRingCat.of A ⟶ Γ(T, ⊤) => t r) (Scheme.ΓSpecIso_inv_naturality c)).symm
-  rw [h₀, hApp, ← h₁] at hF
+  rw [h₀] at hF
+  let u := structureModuleHomScalar T (F.inv ≫ G.map μ ≫ w.hom)
+  have hF' : Associated ((Spec.map c).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv r)) u := hF
+  have hAligned : Associated (structureModuleHomScalar T (D.inv ≫ G.map qJ ≫ w.hom)) u :=
+    Eq.mp (congrArg (fun x : Γ(T, ⊤) => Associated x u) (hApp.trans h₁.symm)) hF'
   obtain ⟨dI, hdI⟩ := structureModuleMaps_isoOf_associated
-    (G.map μ ≫ w.hom) (G.map qJ ≫ w.hom) F D hF
+    (G.map μ ≫ w.hom) (G.map qJ ≫ w.hom) F D hAligned
   refine ⟨dI, (cancel_mono w.hom).mp ?_⟩
   simpa only [Category.assoc] using hdI
 
