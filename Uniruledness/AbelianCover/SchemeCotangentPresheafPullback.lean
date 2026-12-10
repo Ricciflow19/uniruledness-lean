@@ -52,8 +52,8 @@ def schemeCotangentPresheafPullback :
       (TopologicalSpace.Opens.map p.base).op ⋙ schemeCotangentPresheaf K (p ≫ f) where
   app U := (cotangentModuleFunctor K).map ((schemeSectionsOverPullback K f p).app U)
   naturality U V i := by
-    simp only [schemeCotangentPresheaf, Functor.comp_map, ← Functor.map_comp]
-    exact congrArg ((cotangentModuleFunctor K).map) ((schemeSectionsOverPullback K f p).naturality i)
+    have h := congrArg ((cotangentModuleFunctor K).map) ((schemeSectionsOverPullback K f p).naturality i)
+    simpa only [schemeCotangentPresheaf, sectionsOverPreimages, Functor.comp_map, Functor.map_comp] using h
 
 /-- Pullback on each term of the finite-intersection cotangent complex
 is the pullback of differentials along the corresponding section map. -/
