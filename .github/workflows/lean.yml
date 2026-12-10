@@ -961,4 +961,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeLattice_eq
           #print axioms Uniruledness.AbelianCover.schemeModule_isIso_of_affine_sections
           #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_affine_sections
+          #print axioms Uniruledness.AbelianCover.unitDLog_zpow
+          #print axioms Uniruledness.AbelianCover.laurentUnit_dlog_eq_order
           LEAN
