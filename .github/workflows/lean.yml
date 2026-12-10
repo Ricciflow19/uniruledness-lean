@@ -849,4 +849,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallLifts
           #print axioms Uniruledness.AbelianCover.affineQuotientPullbackIso
           #print axioms Uniruledness.AbelianCover.affineQuotientPullbackIso_hom_fst
+          #print axioms Uniruledness.AbelianCover.toricBoundaryAffinePullback_quotient
+          #print axioms Uniruledness.AbelianCover.toricBoundaryAffinePullback_ideal
           LEAN
