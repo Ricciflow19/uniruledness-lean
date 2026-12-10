@@ -1229,4 +1229,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIntersection_ker
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_split
           #print axioms Uniruledness.AbelianCover.cotangentBasisOfAlgEquiv_apply
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedPullback_range_eq_average
           LEAN
