@@ -523,3 +523,4 @@ import Uniruledness.AbelianCover.ExceptionalSheetConormalModules
 import Uniruledness.AbelianCover.ExteriorPowerSemilinear
 import Uniruledness.AbelianCover.WallCotangentRestrictionRanges
 import Uniruledness.AbelianCover.SchemeCotangentPresheafPullback
+import Uniruledness.AbelianCover.SchemeAffineSectionEvaluation
