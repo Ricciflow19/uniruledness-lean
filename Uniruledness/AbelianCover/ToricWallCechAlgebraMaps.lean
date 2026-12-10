@@ -96,8 +96,7 @@ theorem toricWallLaurentCechEvaluation_transition (d : InvariantDivisor) (w : Wa
   let h₂ := wallRays_subset_cechPair w
   change Units.map (wallOverlapEvaluation K w).toMonoidHom
     (Units.map (restrictChartRing K h₂).toMonoidHom (divisorTransition K d h₀ h₁)) = _
-  rw [divisorTransition_restrict]
-  rfl
+  rw [divisorTransition_restrict] <;> rfl
 
 end
 

@@ -58,12 +58,12 @@ theorem wallLaurentPoleCoefficient_ker :
       exact (Finsupp.mem_support_iff.mp hn) (by simpa only [he] using hp')
     by_cases hPos : 0 ≤ n
     · have hN : (n.toNat : ℤ) = n := Int.toNat_of_nonneg hPos
-      exact (le_sup_left : L ≤ L ⊔ R) (Submodule.subset_span ⟨n.toNat, by rw [hN]⟩)
+      exact (le_sup_left : L ≤ L ⊔ R) (Submodule.subset_span ⟨n.toNat, congrArg T hN⟩)
     · let m := (-n - 2).toNat
       have hN : -(m : ℤ) - 2 = n := by
         dsimp [m]
         omega
-      exact (le_sup_right : R ≤ L ⊔ R) (Submodule.subset_span ⟨m, by rw [hN]⟩)
+      exact (le_sup_right : R ≤ L ⊔ R) (Submodule.subset_span ⟨m, congrArg T hN⟩)
   · apply sup_le
     · apply Submodule.span_le.mpr
       rintro _ ⟨n, rfl⟩

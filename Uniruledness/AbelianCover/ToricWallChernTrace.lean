@@ -38,9 +38,16 @@ private theorem toricWallRestriction_trace_zero (w : WallIndex) (e : Fin 2)
     (x : ToricCotangentCechSection K {wallChart w e}) :
     wallLaurentCotangentTrace K (cotangentOfAlgHom (toricWallLaurentCechEvaluation K w)
       (toricRegularCotangentRes K (Finset.singleton_subset_iff.mpr (wallCechChart_mem_pair w e)) x)) = 0 := by
-  rw [toricRegularCotangentRes, ← LinearMap.comp_apply, ← cotangentOfAlgHom_comp,
-    toricWallAffineCechEvaluation_restrict, cotangentOfAlgHom_comp, LinearMap.comp_apply]
-  exact affineWallRestriction_trace_zero K e _
+  let r := restrictCechFace K (Finset.singleton_subset_iff.mpr (wallCechChart_mem_pair w e))
+  let p := toricWallLaurentCechEvaluation K w
+  let q := toricWallAffineCechEvaluation K w e
+  let a := wallLaurentAffineEvaluation K e
+  have h : (cotangentOfAlgHom p).comp (cotangentOfAlgHom r) =
+      (cotangentOfAlgHom a).comp (cotangentOfAlgHom q) := by
+    rw [← cotangentOfAlgHom_comp, toricWallAffineCechEvaluation_restrict, cotangentOfAlgHom_comp]
+  change wallLaurentCotangentTrace K (((cotangentOfAlgHom p).comp (cotangentOfAlgHom r)) x) = 0
+  rw [h]
+  exact affineWallRestriction_trace_zero K e (cotangentOfAlgHom q x)
 
 set_option maxHeartbeats 4800000 in
 set_option backward.isDefEq.respectTransparency false in
