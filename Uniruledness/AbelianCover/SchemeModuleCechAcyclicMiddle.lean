@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.SchemeModuleGroundCechExact
 import Uniruledness.AbelianCover.CechAcyclicMiddleConnecting
-import Uniruledness.AbelianCover.CotangentCechMaps
+import Uniruledness.AbelianCover.CotangentCechFamilyDecomposition
 import Uniruledness.AbelianCover.ModuleShortExactSections
 
 /-!
