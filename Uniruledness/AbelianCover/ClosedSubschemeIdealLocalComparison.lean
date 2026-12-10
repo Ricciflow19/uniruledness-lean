@@ -56,8 +56,8 @@ def closedSubschemeIdealIsoOfOpenCover {X : Scheme.{u}} (C : X.OpenCover) (I : X
     letI : PreservesFiniteLimits F := moduleOpenRestriction_preservesFiniteLimits (C.f i)
     obtain ⟨d, hd⟩ := h i
     change F.map (p ≫ j) = F.map 0
-    rw [Functor.map_comp, ← hd, Category.assoc, ← Functor.map_comp,
-      kernel.condition, F.map_zero, comp_zero]
+    rw [Functor.map_comp, ← hd, Category.assoc, ← Functor.map_comp, kernel.condition]
+    simp only [Functor.map_zero, comp_zero]
   let l : M ⟶ closedSubschemeIdealModule I := kernel.lift j p hp
   have hIso : IsIso l := by
     apply schemeModule_isIso_of_openCover C
