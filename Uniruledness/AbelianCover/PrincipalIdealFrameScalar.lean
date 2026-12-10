@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.ClosedSubschemeIdealOpenRestriction
 import Uniruledness.AbelianCover.ClosedSubschemePrincipalIdealFrame
 
 /-!
@@ -47,6 +48,26 @@ theorem closedSubschemePrincipalIdealSectionIso_scalar (I : X.IdealSheafData) (r
     Subsingleton.elim _ _
   rw [hTop, M.presheaf.map_id, ConcreteCategory.id_apply]
   exact closedSubschemeIdealModuleEquation_val I U r hMem
+
+/-- The frame on an affine open where the restricted defining ideal has
+a regular principal equation. -/
+def closedSubschemePrincipalIdealOpenFrame {Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
+    (I : Y.IdealSheafData) (r : Γ(X, ⊤))
+    (hR : (I.comap f).ideal ⟨⊤, isAffineOpen_top X⟩ = Ideal.span {r}) (hr : r ≠ 0) :
+    (closedSubschemeIdealModule I).restrict f ≅ structureModule X :=
+  closedSubschemeIdealModuleRestrictIso f I ≪≫
+    (closedSubschemePrincipalIdealSectionIso (I.comap f) r hR hr).symm
+
+set_option backward.isDefEq.respectTransparency false in
+theorem closedSubschemePrincipalIdealOpenFrame_scalar {Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsOpenImmersion f] (I : Y.IdealSheafData) (r : Γ(X, ⊤))
+    (hR : (I.comap f).ideal ⟨⊤, isAffineOpen_top X⟩ = Ideal.span {r}) (hr : r ≠ 0) :
+    structureModuleHomScalar X ((closedSubschemePrincipalIdealOpenFrame f I r hR hr).inv ≫
+      (Scheme.Modules.restrictFunctor f).map (kernel.ι (pushforwardUnitMap I.subschemeι)) ≫
+        (Scheme.Modules.restrictUnitIso f).hom) = r := by
+  simp only [closedSubschemePrincipalIdealOpenFrame, Iso.trans_inv, Iso.symm_inv, Category.assoc]
+  rw [← closedSubschemeIdealModuleRestrictIso_hom_ι, Iso.inv_hom_id_assoc]
+  exact closedSubschemePrincipalIdealSectionIso_scalar _ _ _ _
 
 end
 

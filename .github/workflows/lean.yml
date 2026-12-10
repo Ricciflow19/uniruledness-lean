@@ -1006,4 +1006,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.laurentUnit_dlog_eq_order
           #print axioms Uniruledness.AbelianCover.toricWallAffineCechEvaluation_restrict
           #print axioms Uniruledness.AbelianCover.toricWallLaurentCechEvaluation_transition
+          #print axioms Uniruledness.AbelianCover.wallLaurentPoleCoefficient_ker
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangentQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.schemeModuleIsoOfLocalComparison
+          #print axioms Uniruledness.AbelianCover.pullbackSquare_structureMap_scalar_associated
+          #print axioms Uniruledness.AbelianCover.closedSubschemePrincipalIdealOpenFrame_scalar
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealPullback
           LEAN
