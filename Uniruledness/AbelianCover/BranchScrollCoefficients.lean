@@ -16,7 +16,9 @@ namespace Uniruledness.AbelianCover
 
 open Matrix
 
-variable {K : Type*} [Field K] [CharZero K]
+section Ring
+
+variable {K : Type*} [CommRing K]
 
 def branchScrollForward (t : K) : Fin 4 → K × K :=
   ![⟨0, 0⟩, ⟨t ^ 2 + 1, t⟩, ⟨1, t + 1⟩, ⟨t ^ 2 + 2, 2 * t + 3⟩]
@@ -41,6 +43,10 @@ theorem branchScrollReverse_minors_at_zero :
     branchScrollMinor (branchScrollReverse (0 : K)) 0 2 3 = -1 ∧
     branchScrollMinor (branchScrollReverse (0 : K)) 1 2 3 = -1 := by
   norm_num [branchScrollMinor, branchScrollReverse]
+
+end Ring
+
+variable {K : Type*} [Field K] [CharZero K]
 
 private theorem branchScrollCubic_simple (t a b : K) (hb : b ≠ 0)
     (hDisc : 27 * b + 4 * a ^ 3 ≠ 0) (h : t ^ 3 + a * t ^ 2 + b = 0) :
