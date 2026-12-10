@@ -134,7 +134,7 @@ set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Constant wall pairings of pullbacks separate them from the
 exceptional combinations whose coefficient sum is zero. -/
-def coverCoordinateEquiv_of_constant_wall_pairings
+noncomputable def coverCoordinateEquiv_of_constant_wall_pairings
     [CharZero F] [FiniteDimensional F V] [FiniteDimensional F W]
     (pullback : V →ₗ[F] W) (A : CoverCharacter → W) (pairing : CoverCharacter → W →ₗ[F] F)
     (hPullback : Function.Injective pullback)
