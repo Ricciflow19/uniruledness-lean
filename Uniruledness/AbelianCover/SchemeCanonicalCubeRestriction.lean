@@ -70,8 +70,13 @@ theorem schemeCanonicalCubePresheaf_map_wedgeTensor (n : ℕ) {U V : X.Opensᵒ�
   let M := schemeExteriorPowerPresheaf P n
   let w (v : Fin n → P.obj U) := exteriorPower.ιMulti (X.presheaf.obj U) n v
   change ((tensorObj M (tensorObj M M)).map j).hom (w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)) = _
-  rw [tensorObj_map_tmul, tensorObj_map_tmul, schemeExteriorPowerPresheaf_map_wedge,
-    schemeExteriorPowerPresheaf_map_wedge, schemeExteriorPowerPresheaf_map_wedge] <;> rfl
+  have h₁ := tensorObj_map_tmul (M₁ := M) (M₂ := tensorObj M M) j (w x)
+    (w y ⊗ₜ[X.presheaf.obj U] w z)
+  have h₂ := tensorObj_map_tmul (M₁ := M) (M₂ := M) j (w y) (w z)
+  have hx := schemeExteriorPowerPresheaf_map_wedge P n j x
+  have hy := schemeExteriorPowerPresheaf_map_wedge P n j y
+  have hz := schemeExteriorPowerPresheaf_map_wedge P n j z
+  rw [h₁, h₂, hx, hy, hz] <;> rfl
 
 set_option maxHeartbeats 8700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -96,21 +101,29 @@ theorem schemeCanonicalCubePresheaf_map_apply (n : ℕ) {U V : X.Opensᵒᵖ} (j
       intro y
       change (M.map j).hom (exteriorPower.ιMulti A n y) =
         b (exteriorPower.ιMulti A n y)
-      rw [schemeExteriorPowerPresheaf_map_wedge, exteriorPowerSemilinearMap_wedge]
-      apply congrArg (exteriorPower.ιMulti B n)
-      funext i
-      exact schemeRelativeCotangentPresheaf_map_apply K f j (y i)
+      calc
+        _ = exteriorPower.ιMulti B n (fun i => P.map j (y i)) :=
+          schemeExteriorPowerPresheaf_map_wedge P n j y
+        _ = exteriorPower.ιMulti B n (cotangentOfAlgHom r ∘ y) :=
+          congrArg (exteriorPower.ιMulti B n)
+            (funext fun i => schemeRelativeCotangentPresheaf_map_apply K f j (y i))
+        _ = _ := (exteriorPowerSemilinearMap_wedge n (cotangentOfAlgHomSemilinear r) y).symm
     exact DFunLike.congr_fun h y
   have hPair (y : W ⊗[A] W) :
       ((tensorObj M M).map j).hom y = TensorProduct.map b b y := by
     induction y using TensorProduct.induction_on with
     | zero => simp only [map_zero]
-    | tmul y z => rw [tensorObj_map_tmul, TensorProduct.map_tmul, hb, hb]
+    | tmul y z =>
+      exact (tensorObj_map_tmul (M₁ := M) (M₂ := M) j y z).trans
+        ((congrArg₂ (fun v w : W' => v ⊗ₜ[B] w) (hb y) (hb z)).trans (TensorProduct.map_tmul b b y z).symm)
     | add y z hy hz => simp only [map_add, hy, hz]
   change ((tensorObj M (tensorObj M M)).map j).hom x = TensorProduct.map b (TensorProduct.map b b) x
   induction x using TensorProduct.induction_on with
   | zero => simp only [map_zero]
-  | tmul y z => rw [tensorObj_map_tmul, TensorProduct.map_tmul, hb, hPair]
+  | tmul y z =>
+    exact (tensorObj_map_tmul (M₁ := M) (M₂ := tensorObj M M) j y z).trans
+      ((congrArg₂ (fun (v : W') (w : W' ⊗[B] W') => v ⊗ₜ[B] w) (hb y) (hPair z)).trans
+        (TensorProduct.map_tmul b (TensorProduct.map b b) y z).symm)
   | add y z hy hz => simp only [map_add, hy, hz]
 
 end
