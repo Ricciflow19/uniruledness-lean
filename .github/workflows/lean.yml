@@ -1019,4 +1019,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegrees
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetConormalModules
+          #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_wedge
+          #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_id
+          #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_comp
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_left_range
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_right_range
+          #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
+          #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
+          #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
           LEAN
