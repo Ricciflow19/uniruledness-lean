@@ -1274,4 +1274,31 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_isReduced_iff
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isIntegralClosure
           #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_isFractionRing
+          #print axioms Uniruledness.AbelianCover.toricStalk_isDiscreteValuationRing
+          #print axioms Uniruledness.AbelianCover.toricCodimensionOneIntegralClosure
+          #print axioms Uniruledness.AbelianCover.isIntegralClosure_of_localizedAlgebra
+          #print axioms Uniruledness.AbelianCover.order_atPrime_eq_count_normalizedFactors
+          #print axioms Uniruledness.AbelianCover.fractionNorm_order_eq_weightedPrimeCounts_of_div
+          #print axioms Uniruledness.AbelianCover.cubicSecantThird_scale
+          #print axioms Uniruledness.AbelianCover.fermatCubic_secant_nonzero_fourth
+          #print axioms Uniruledness.AbelianCover.diagonalCubic_recovered_by_secants
+          #print axioms Uniruledness.AbelianCover.weilClassPushforward_mk
+          #print axioms Uniruledness.AbelianCover.weilClassPushforward_hasEffectiveRepresentative
+          #print axioms Uniruledness.AbelianCover.normalizationStructureGlobalSections_surjective
+          #print axioms Uniruledness.AbelianCover.cubicPoint_fixedByScale_iff
+          #print axioms Uniruledness.AbelianCover.branchAlgebraPoint_deck_fixed_iff
+          #print axioms Uniruledness.AbelianCover.branchAlgebraPoint_stabilizer_eq_inertia
+          #print axioms Uniruledness.AbelianCover.etaleAlgebra_isReduced_of_isDomain
+          #print axioms Uniruledness.AbelianCover.affineEtale_primeQuotient_isReduced
+          #print axioms Uniruledness.AbelianCover.mixedChart_activeRoot_reducedIdeal
+          #print axioms Uniruledness.AbelianCover.localizedPrimesOverEquiv
+          #print axioms Uniruledness.AbelianCover.localizedPrimesOverLocalRingEquiv
+          #print axioms Uniruledness.AbelianCover.localization_inertiaDeg_eq_one
+          #print axioms Uniruledness.AbelianCover.localizedPrimesOverEquiv_inertiaDeg
+          #print axioms Uniruledness.AbelianCover.affineFiberPrimesOverEquiv
+          #print axioms Uniruledness.AbelianCover.affineFiberPrimesOverEquiv_fiberι
+          #print axioms Uniruledness.AbelianCover.cubicSecantThird_on_cubic
+          #print axioms Uniruledness.AbelianCover.fermatCubic_recovered_by_secants
+          #print axioms Uniruledness.AbelianCover.branchScrollValue_recover
+          #print axioms Uniruledness.AbelianCover.hBranchChartZero_radicals_of_diagonalCubic
           LEAN

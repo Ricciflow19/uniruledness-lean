@@ -1,4 +1,5 @@
 import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
+import Uniruledness.AppendixA.PrincipalWeilDivisors
 
 /-!
 # Pushforward of effective Weil cycles
@@ -86,6 +87,45 @@ theorem weilCyclePushforward_nonneg (D : WeilCycles X) (hD : ∀ x, 0 ≤ D.val 
   by_cases hx : x ∈ p ⁻¹' {y}
   · simpa only [Set.indicator_of_mem hx] using mul_nonneg (hD x) (Int.natCast_nonneg _)
   · simp [Set.indicator_of_notMem hx]
+
+variable [IsIntegral X] [IsNoetherian X] [IsIntegral Y] [IsNoetherian Y]
+
+open Uniruledness.AppendixA
+
+private abbrev principal (W : Scheme.{u}) [IsIntegral W] [IsNoetherian W] :=
+  principalWeilDivisor (X := W)
+
+/-- Cycle pushforward descends to Weil classes once the field norm
+comparison shows that principal cycles remain principal. -/
+def weilClassPushforward
+    (hPrincipal : ∀ a : Additive X.functionFieldˣ,
+      ∃ b : Additive Y.functionFieldˣ, principal Y b = weilCyclePushforward p (principal X a)) :
+    WeilDivisorClassGroup (X := X) →+ WeilDivisorClassGroup (X := Y) :=
+  QuotientAddGroup.map (principal X).range (principal Y).range (weilCyclePushforward p) (by
+    rintro _ ⟨a, rfl⟩
+    exact hPrincipal a)
+
+/-- The induced class of a pushed cycle is represented by that cycle. -/
+theorem weilClassPushforward_mk
+    (hPrincipal : ∀ a : Additive X.functionFieldˣ,
+      ∃ b : Additive Y.functionFieldˣ, principal Y b = weilCyclePushforward p (principal X a))
+    (D : WeilCycles X) :
+    weilClassPushforward p hPrincipal (QuotientAddGroup.mk' (principal X).range D) =
+      QuotientAddGroup.mk' (principal Y).range (weilCyclePushforward p D) :=
+  rfl
+
+/-- A descended Weil class pushforward preserves the existence of an
+effective representative. -/
+theorem weilClassPushforward_hasEffectiveRepresentative
+    (hPrincipal : ∀ a : Additive X.functionFieldˣ,
+      ∃ b : Additive Y.functionFieldˣ, principal Y b = weilCyclePushforward p (principal X a))
+    (c : WeilDivisorClassGroup (X := X))
+    (hc : ∃ D : WeilCycles X, (∀ x, 0 ≤ D.val x) ∧ QuotientAddGroup.mk' (principal X).range D = c) :
+    ∃ D : WeilCycles Y, (∀ y, 0 ≤ D.val y) ∧
+      QuotientAddGroup.mk' (principal Y).range D = weilClassPushforward p hPrincipal c := by
+  obtain ⟨D, hD, rfl⟩ := hc
+  exact ⟨weilCyclePushforward p D, weilCyclePushforward_nonneg p D hD,
+    (weilClassPushforward_mk p hPrincipal D).symm⟩
 
 end
 
