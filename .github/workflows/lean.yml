@@ -1229,4 +1229,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIntersection_ker
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_split
           #print axioms Uniruledness.AbelianCover.cotangentBasisOfAlgEquiv_apply
+          #print axioms Uniruledness.AbelianCover.inertiaRelation_surjective_of_wall
+          #print axioms Uniruledness.AbelianCover.inertiaRelationQuotient_subsingleton
+          #print axioms Uniruledness.AbelianCover.weilCyclePushforward
+          #print axioms Uniruledness.AbelianCover.weilCyclePushforward_nonneg
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_range_comp_equiv
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_localization_frame
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_localization_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCube_transition_of_rational
+          #print axioms Uniruledness.AbelianCover.toricRationalLogarithmicVolume_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricRationalRegularVolume_eq
+          #print axioms Uniruledness.AppendixA.maximalBoundaryIntersection_spec_with_origin
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_maximalBoundaryIntersection_length
           LEAN

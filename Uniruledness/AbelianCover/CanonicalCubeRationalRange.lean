@@ -15,6 +15,32 @@ noncomputable section
 
 variable {K A L : Type*} [CommRing K] [CommRing A] [CommRing L] [Algebra K A] [Algebra K L]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- An isomorphism of source rings leaves the image of the canonical
+cube in the common target unchanged. -/
+theorem canonicalCubeOfAlgHom_range_comp_equiv {B : Type*} [CommRing B] [Algebra K B]
+    (n : ℕ) (e : A ≃ₐ[K] B) (q : B →ₐ[K] L) :
+    Set.range (canonicalCubeOfAlgHom n (q.comp e.toAlgHom)) =
+      Set.range (canonicalCubeOfAlgHom n q) := by
+  have hComp (x : RelativeCanonicalCube K A n) :=
+    DFunLike.congr_fun (canonicalCubeOfAlgHom_comp n e.toAlgHom q) x
+  have hInv (y : RelativeCanonicalCube K B n) :
+      canonicalCubeOfAlgHom n e.toAlgHom (canonicalCubeOfAlgHom n e.symm.toAlgHom y) = y := by
+    have he : e.toAlgHom.comp e.symm.toAlgHom = AlgHom.id K B := AlgHom.ext e.apply_symm_apply
+    calc
+      _ = canonicalCubeOfAlgHom n (e.toAlgHom.comp e.symm.toAlgHom) y :=
+        (DFunLike.congr_fun (canonicalCubeOfAlgHom_comp n e.symm.toAlgHom e.toAlgHom) y).symm
+      _ = canonicalCubeOfAlgHom n (AlgHom.id K B) y :=
+        congrArg (fun q' : B →ₐ[K] B => canonicalCubeOfAlgHom n q' y) he
+      _ = y := DFunLike.congr_fun (canonicalCubeOfAlgHom_id (K := K) (A := B) n) y
+  ext z
+  constructor
+  · rintro ⟨x, rfl⟩
+    exact ⟨canonicalCubeOfAlgHom n e.toAlgHom x, (hComp x).symm⟩
+  · rintro ⟨y, rfl⟩
+    refine ⟨canonicalCubeOfAlgHom n e.symm.toAlgHom y, ?_⟩
+    exact (hComp _).trans (congrArg (canonicalCubeOfAlgHom n q) (hInv y))
+
 set_option maxHeartbeats 4500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Under an algebra map, the image of the cube of a framed top
