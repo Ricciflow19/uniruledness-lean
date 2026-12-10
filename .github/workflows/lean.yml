@@ -783,4 +783,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kaehlerDifferential_range_away_mem_iff
           #print axioms Uniruledness.AbelianCover.equationLogCotangent_away_mem_iff
           #print axioms Uniruledness.AbelianCover.branchRationalCotangentAway_mem_iff
+          #print axioms Uniruledness.AbelianCover.branchRegularRationalLattice_away
+          #print axioms Uniruledness.AbelianCover.branchCharacterLocalDenominators_iff
           LEAN
