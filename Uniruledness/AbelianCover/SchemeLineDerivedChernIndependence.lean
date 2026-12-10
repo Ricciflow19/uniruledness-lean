@@ -33,9 +33,12 @@ theorem schemeLineFrameDerivedChernClass_refinement (M : X.Modules)
     schemeLineFrameDerivedChernClass K f M U hAU hU E =
       schemeLineFrameDerivedChernClass K f M V hAV hV (fun j => (E (ρ j)).restrict M (hρ j)) := by
   letI := schemeModuleGroundLinear K f
-  unfold schemeLineFrameDerivedChernClass
-  rw [← schemeLineFrameChernClass_refinement K f U V ρ hρ M E]
-  exact (affineCoverCotangentCechDerivedHOneEquiv_refinement K f U V ρ hρ hAU hAV hU hV _).symm
+  let c := schemeLineFrameChernClass M K f U E
+  let C := affineCoverCotangentCechDerivedHOneEquiv K f V hAV hV
+  calc
+    _ = C (modulePresheafCechRefinementHOne (schemeCotangentPresheaf K f) U V ρ hρ c) :=
+      (affineCoverCotangentCechDerivedHOneEquiv_refinement K f U V ρ hρ hAU hAV hU hV c).symm
+    _ = _ := congrArg C (schemeLineFrameChernClass_refinement K f U V ρ hρ M E)
 
 set_option maxHeartbeats 6800000 in
 set_option backward.isDefEq.respectTransparency false in

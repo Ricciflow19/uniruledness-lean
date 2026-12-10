@@ -25,9 +25,9 @@ local instance wallChernLaurentImmersion : IsOpenImmersion (wallLaurentCurveMap 
   infer_instance
 
 local instance wallChernProjectionImmersion (e : Fin 2) : IsOpenImmersion (wallLaurentProjection K e) := by
-  letI : IsOpenImmersion (wallLaurentProjection K e ≫ wallAffineChart K w e) :=
-    (wallLaurentProjection_comp_affineChart K w e).symm ▸ inferInstanceAs (IsOpenImmersion (wallLaurentCurveMap K w))
-  exact IsOpenImmersion.of_comp (wallLaurentProjection K e) (wallAffineChart K w e)
+  letI : IsOpenImmersion (wallLaurentProjection K e ≫ wallAffineChart K 0 e) :=
+    (wallLaurentProjection_comp_affineChart K 0 e).symm ▸ inferInstanceAs (IsOpenImmersion (wallLaurentCurveMap K 0))
+  exact IsOpenImmersion.of_comp (wallLaurentProjection K e) (wallAffineChart K 0 e)
 
 /-- The geometric affine wall trivializations give section frames on
 the two actual affine opens. -/
@@ -89,12 +89,13 @@ theorem wallAffineCechLineFrames_transition (E : WallAffineFrames K M) :
     let V := q ''ᵁ (⊤ : (Spec (CommRingCat.of (LaurentPolynomial K))).Opens)
     have hV : V ≤ q.opensRange := q.image_top_eq_opensRange.le
     change (q.appIso ⊤).hom (X.presheaf.map (homOfLE hV).op (X.presheaf.map r a)) = _
-    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, Category.assoc,
+    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
       Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE, Scheme.Hom.map_appLE]
   rw [hFrames]
   apply Units.ext
   change wallLaurentCechEvaluation K w a =
-    (Scheme.ΓSpecIso (CommRingCat.of (LaurentPolynomial K))).hom (((D 1).inv ≫ (D 0).hom).app ⊤ 1)
+    (Scheme.ΓSpecIso (CommRingCat.of (LaurentPolynomial K))).hom
+      (((D 1).inv ≫ (D 0).hom).app ⊤ (1 : Γ(Spec (CommRingCat.of (LaurentPolynomial K)), ⊤)))
   rw [wallLaurentCechEvaluation_apply, ← hMap, hCoeff]
 
 /-- The actual geometric wall Chern class has trace equal to the wall degree. -/
