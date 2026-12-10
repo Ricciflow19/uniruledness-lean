@@ -1089,4 +1089,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModuleCechGlobalSectionsEquiv_refinement
           #print axioms Uniruledness.AbelianCover.schemeModuleCechCoverConnecting_apply_lift
           #print axioms Uniruledness.AbelianCover.schemeModuleCechCoverConnecting_refinement
+          #print axioms Uniruledness.AbelianCover.affineCoverCechDerivedHOneEquiv_refinement
           LEAN
