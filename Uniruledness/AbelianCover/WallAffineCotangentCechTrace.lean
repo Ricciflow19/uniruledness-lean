@@ -17,12 +17,12 @@ noncomputable section
 
 variable (K : Type u) [Field K] (w : WallIndex)
 
+local instance wallAffineCechChart_immersion (e : Fin 2) : IsOpenImmersion (wallAffineChart K w e) :=
+  wallAffineChart_isOpenImmersion K w e
+
 /-- The two affine opens of the wall curve, in the chosen wall coordinates. -/
 def wallAffineCechOpen (e : Fin 2) : (wallCurve K w).Opens :=
   (wallAffineChart K w e).opensRange
-
-local instance wallAffineCechChart_immersion (e : Fin 2) : IsOpenImmersion (wallAffineChart K w e) :=
-  wallAffineChart_isOpenImmersion K w e
 
 theorem wallAffineCechOpen_isAffine (e : Fin 2) : IsAffineOpen (wallAffineCechOpen K w e) :=
   isAffineOpen_opensRange (wallAffineChart K w e)
@@ -31,7 +31,10 @@ theorem wallAffineCechOpen_iSup : iSup (wallAffineCechOpen K w) = ⊤ := by
   apply top_unique
   intro x _
   obtain ⟨i, y, rfl⟩ := wallAffineCharts_jointlySurjective K w x
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, y, rfl⟩
+  apply TopologicalSpace.Opens.mem_iSup.mpr
+  refine ⟨i, ?_⟩
+  change wallAffineChart K w i y ∈ Set.range (wallAffineChart K w i)
+  exact ⟨y, rfl⟩
 
 private abbrev A := schemeSectionsOver K (wallStructureMap K w)
 private abbrev P := schemeCotangentPresheaf K (wallStructureMap K w)
@@ -44,12 +47,14 @@ private theorem wallChart_target (e : Fin 2) :
     ⊤ ≤ (wallAffineChart K w e) ⁻¹ᵁ (({e} : Finset (Fin 2)).inf (wallAffineCechOpen K w)) := by
   rw [Finset.inf_singleton]
   intro x _
+  change wallAffineChart K w e x ∈ Set.range (wallAffineChart K w e)
   exact ⟨x, rfl⟩
 
 private theorem wallLaurent_target :
     ⊤ ≤ wallLaurentCurveMap K w ⁻¹ᵁ overlap K w := by
   have h (e : Fin 2) : ⊤ ≤ wallLaurentCurveMap K w ⁻¹ᵁ wallAffineCechOpen K w e := by
     intro x _
+    change wallLaurentCurveMap K w x ∈ Set.range (wallAffineChart K w e)
     have hx := congrArg (fun g : Spec (CommRingCat.of (LaurentPolynomial K)) ⟶ wallCurve K w => g x)
       (wallLaurentProjection_comp_affineChart K w e)
     exact ⟨wallLaurentProjection K e x, hx⟩
@@ -61,8 +66,9 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem wallLaurent_ground :
     wallLaurentCurveMap K w ≫ wallStructureMap K w =
       Spec.map (CommRingCat.ofHom (algebraMap K (LaurentPolynomial K))) := by
-  rw [← wallLaurentProjection_comp_affineChart K w 0, Category.assoc,
-    wallAffineChart_comp_structureMap, wallLaurentProjection_eq_specMap]
+  have h : wallAffineChart K w 0 ≫ wallStructureMap K w =
+      Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K))) := wallAffineChart_comp_structureMap K w 0
+  rw [← wallLaurentProjection_comp_affineChart K w 0, Category.assoc, h, wallLaurentProjection_eq_specMap]
   exact specMap_comp_affineGround K (wallLaurentAffineEvaluation K 0)
 
 private def wallAffineCechEvaluation (e : Fin 2) :
