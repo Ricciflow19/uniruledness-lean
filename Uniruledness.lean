@@ -652,3 +652,6 @@ import Uniruledness.AbelianCover.SchemeLineFrameRestrictChart
 import Uniruledness.AbelianCover.SchemeModuleLocalMapGluing
 import Uniruledness.AbelianCover.ToricLineFrameSectionTransitions
 import Uniruledness.AbelianCover.ComplexCoverProductDimension
+import Uniruledness.AbelianCover.LocalNormOrder
+import Uniruledness.AbelianCover.DedekindLocalizationOrder
+import Uniruledness.AbelianCover.IntegralClosureLocalization
