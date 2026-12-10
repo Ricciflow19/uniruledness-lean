@@ -844,4 +844,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationOpenImmersionEquiv
           #print axioms Uniruledness.AbelianCover.branchAlgebraCharacterAction_basis
           #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
+          #print axioms Uniruledness.AbelianCover.canonicalCubeBaseDivisor_coordinates
+          #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_common
           LEAN
