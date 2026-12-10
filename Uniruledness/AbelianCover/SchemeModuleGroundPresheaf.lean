@@ -38,12 +38,12 @@ def schemeModuleGroundPresheaf (M : X.Modules) : X.Opensᵒᵖ ⥤ ModuleCat.{u}
         map_smul' := fun r x => by
           let a := schemeSectionsGroundHom K f U.unop
           let b := schemeSectionsGroundHom K f V.unop
-          change M.val.map i (a r • x) = b r • M.val.map i x
-          rw [M.val.map_smul]
           let y : Γ(M, V.unop) := M.val.map i x
-          change X.presheaf.map i (a r) • y = b r • y
-          exact congrArg (fun t : Γ(X, V.unop) => t • y)
-            (ConcreteCategory.congr_hom (schemeSectionsGroundHom_naturality K f i) r) }
+          have hy := M.val.map_smul i (a r) x
+          change M.presheaf.map i (a r • x) = X.presheaf.map i (a r) • y at hy
+          change M.presheaf.map i (a r • x) = b r • y
+          exact hy.trans (congrArg (fun t : Γ(X, V.unop) => t • y)
+            (ConcreteCategory.congr_hom (schemeSectionsGroundHom_naturality K f i) r)) }
   map_id U := by
     apply ConcreteCategory.hom_ext
     intro x
