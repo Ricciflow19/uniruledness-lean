@@ -1088,4 +1088,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentPresheaf_map_apply
           #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf_map_wedgeTensor
           #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf_map_apply
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubePresheaf_eval_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubePresheaf_eval_injective
           LEAN
