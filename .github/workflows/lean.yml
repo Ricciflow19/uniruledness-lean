@@ -1214,4 +1214,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentRealCoordinateForm_finrank
           #print axioms Uniruledness.AbelianCover.branchAlgebra_specFiber
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber
+          #print axioms Uniruledness.AbelianCover.toricRationalLogCotangent_onFace
+          #print axioms Uniruledness.AbelianCover.exceptionalChernClassSheets_pairwiseDisjoint
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
           LEAN
