@@ -589,3 +589,4 @@ import Uniruledness.AbelianCover.WallChernClassDegree
 import Uniruledness.AbelianCover.SchemeLineFrameChernRefinement
 import Uniruledness.AbelianCover.SchemeLineDerivedChernIndependence
 import Uniruledness.AbelianCover.LiftedWallDerivedTraceComparison
+import Uniruledness.AbelianCover.NormalizationDerivedWallCoordinateSplitting

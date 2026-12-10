@@ -1156,4 +1156,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass_eq_of_covers
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTraceOfGround_chernClass
           #print axioms Uniruledness.AbelianCover.liftedWallDerivedCotangentTrace_compare
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedLiftedWallPairing_base
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedWallCoordinateEquiv
           LEAN
