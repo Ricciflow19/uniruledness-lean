@@ -966,4 +966,27 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCanonicalChartFunction_common
           #print axioms Uniruledness.AbelianCover.toricCanonicalChartFunction_cubed_branch_correction
           #print axioms Uniruledness.AbelianCover.wallLineBundleDegree_eq_zero_of_isoUnit
+          #print axioms Uniruledness.AbelianCover.toricRayIdealCartierTransition
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_apply
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_deck_basis
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_basis_one
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialFrameGenericMap
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialFrameGenericMap_coeff
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialCoverFieldScalarTower
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleRestrictIso
+          #print axioms Uniruledness.AbelianCover.closedSubschemePrincipalIdeal_isIso
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealFrame
+          #print axioms Uniruledness.AbelianCover.hasLocalFrames_of_chartImmersions
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdeal_hasLocalFrames
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames
+          #print axioms Uniruledness.AbelianCover.pullbackClosedSubschemeIdealIsoOfOpenEquality
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealSelfComparison
+          #print axioms Uniruledness.AbelianCover.pulledBackNegativeExceptionalBoundary_liftedWallDegree
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealDiagonalDegree
+          #print axioms Uniruledness.AbelianCover.closedSubschemeUnitIdeal_isIso
+          #print axioms Uniruledness.AbelianCover.pullbackClosedSubschemeIdealIsoUnit
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealCrossDegree
+          #print axioms Uniruledness.AbelianCover.structureModuleFrameTransition_of_scalar
+          #print axioms Uniruledness.AbelianCover.structureModuleHomScalar_restrict_open
+          #print axioms Uniruledness.AbelianCover.restrictionFactorization_frame_scalar
           LEAN

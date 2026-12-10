@@ -47,6 +47,17 @@ theorem pulledBackExceptionalBoundary_liftedWallDegree
     wallNumericalClass_eq_curveClass]
   decide
 
+/-- The negative of the ray-zero boundary has degree two on every
+lift of the exceptional wall curve. -/
+theorem pulledBackNegativeExceptionalBoundary_liftedWallDegree
+    (j : wallCurve K 0 ⟶ Z) (hj : j ≫ p = wallCurveInclusion K 0)
+    (E : WallAffineFrames K ((Scheme.Modules.pullback j).obj
+      ((Scheme.Modules.pullback p).obj (cocycleGluedModule K (divisorUnitCocycle K (-boundaryDivisor 0)))))) :
+    wallLineBundleDegree K E = 2 := by
+  rw [pulledBackDivisor_liftedWallDegree K p (-boundaryDivisor 0) 0 j hj E,
+    wallNumericalClass_eq_curveClass]
+  decide
+
 end
 
 end Uniruledness.AbelianCover
