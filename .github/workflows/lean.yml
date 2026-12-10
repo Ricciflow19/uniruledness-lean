@@ -963,4 +963,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_affine_sections
           #print axioms Uniruledness.AbelianCover.unitDLog_zpow
           #print axioms Uniruledness.AbelianCover.laurentUnit_dlog_eq_order
+          #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentCoordinate_DLog
+          #print axioms Uniruledness.AbelianCover.wallLaurent_D_T
+          #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
           LEAN
