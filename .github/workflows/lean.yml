@@ -844,4 +844,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationOpenImmersionEquiv
           #print axioms Uniruledness.AbelianCover.branchAlgebraCharacterAction_basis
           #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
+          #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_three
+          #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_span_kernel
+          #print axioms Uniruledness.AbelianCover.canonicalWallDegree_with_even_ramification_mod_two
           LEAN
