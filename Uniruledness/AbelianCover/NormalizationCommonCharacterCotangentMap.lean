@@ -30,6 +30,12 @@ variable [CharZero (F K)]
 local instance commonActualCoverAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (f K)
 
+local instance (priority := 10000) : SMul K (L K) :=
+  (commonActualCoverAlgebra K).toSMul
+
+local instance (priority := 10000) : SMul (F K) (L K) :=
+  (inferInstance : Algebra (F K) (L K)).toSMul
+
 local instance commonActualCoverTower : IsScalarTower K (F K) (L K) :=
   IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
     (normalizationFieldGroundHom_explicitKummer K)
