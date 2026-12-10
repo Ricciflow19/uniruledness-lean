@@ -24,7 +24,7 @@ theorem toricRayCotangent_unitDLog_characterUnit {s : Finset (Fin 6)}
   have hu : toricRayDerivation K s a (u : ChartRing K s) =
       algebraMap K (ChartRing K s) (rayPairing a m : K) * (u : ChartRing K s) := by
     rw [← Algebra.smul_def, show (u : ChartRing K s) = _ from characterUnit_val K m hm,
-      toricRayDerivation_single, AddMonoidAlgebra.smul_single', smul_eq_mul, mul_one]
+      toricRayDerivation_single, AddMonoidAlgebra.smul_single'] <;> rfl
   change toricRayCotangent K s a (unitDLog K u) = _
   rw [unitDLog, map_smul, toricRayCotangent_D, hu, map_intCast, smul_eq_mul]
   calc
@@ -59,7 +59,6 @@ theorem toricCartierChernCochain_logBoundary (d : InvariantDivisor) :
     toricRegularCotangentFrameOne K (toricCartierChernCochain K d) =
       toricLogCechDZero K 0 (toricCartierChernLogLift K d) := by
   funext r i j
-  let a := standardLogRay r
   let U := ({i, j} : Finset MaximalChart)
   let hᵢ : ({i} : Finset MaximalChart) ⊆ U := by simp [U]
   let hⱼ : ({j} : Finset MaximalChart) ⊆ U := by simp [U]
@@ -71,9 +70,7 @@ theorem toricCartierChernCochain_logBoundary (d : InvariantDivisor) :
   rw [toricStandardLogCotangent_coordinate, toricChernZeroFrame, Units.val_one, one_mul]
   unfold cechChangeFrame divisorTransition
   rw [toricRayCotangent_unitDLog_characterUnit]
-  simp only [toricCartierChernLogLift, (restrictCechFace K hⱼ).commutes,
-    (restrictCechFace K hᵢ).commutes, map_neg, map_intCast, map_sub]
-  abel
+  simp only [toricCartierChernLogLift, map_neg, map_intCast, map_sub, Int.cast_sub] <;> abel
 
 end
 
