@@ -1207,4 +1207,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_eq_of_iso
           #print axioms Uniruledness.AbelianCover.notMem_closure_of_canonical_effective_descent
           #print axioms Uniruledness.AbelianCover.toricRationalLogCotangent_onFace
+          #print axioms Uniruledness.AbelianCover.toricBranchCorrectedVolume_eq_common
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_transition
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_ne_zero
           LEAN
