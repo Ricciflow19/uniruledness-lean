@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.AffineCotangentDerivationEquivalence
 import Uniruledness.AbelianCover.AffineCotangentSheaf
-import Mathlib.CategoryTheory.Yoneda
+import Uniruledness.AbelianCover.RepresentableHomEquiv
 
 /-!
 # The relative cotangent sheaf on an affine spectrum is tilde of differentials
@@ -112,13 +112,23 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The sheafified module of relative differentials on an affine
 spectrum is its usual quasi-coherent cotangent module. -/
 def schemeAffineCotangentSheafIso :
-    schemeRelativeCotangentSheaf K (affineStructureMorph K A) ≅ affineCotangentSheaf K A := by
-  let E : coyoneda.obj (op (C K A)) ≅ coyoneda.obj (op (affineCotangentSheaf K A)) :=
-    NatIso.ofComponents (fun M => (affineCotangentHomEquiv K A M).toIso)
-      (fun p => by
-        ext g
-        exact affineCotangentHomEquiv_natural K A g p)
-  exact ((coyoneda.fullyFaithful.preimageIso E).unop).symm
+    schemeRelativeCotangentSheaf K (affineStructureMorph K A) ≅ affineCotangentSheaf K A :=
+  (representableHomEquivIso (affineCotangentHomEquiv K A)
+    (fun g p => affineCotangentHomEquiv_natural K A g p)).symm
+
+set_option maxHeartbeats 6100000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine comparison identifies the derivative of a coordinate
+function with its image under the universal sheaf derivation. -/
+theorem schemeAffineCotangentSheafIso_inv_derivative (a : A) :
+    (schemeAffineCotangentSheafIso K A).inv.app ⊤
+      (affineCotangentSheafSectionsEquiv K A (D K A a)) =
+      (schemeCotangentSheafUniversalDerivation K (affineStructureMorph K A)).d ((Scheme.ΓSpecIso A).inv a) := by
+  have h : (schemeAffineCotangentSheafIso K A).inv =
+      affineCotangentHomEquiv K A (C K A) (𝟙 _) := rfl
+  have he := affineCotangentHomEquiv_apply_derivative K A (C K A) (𝟙 _) a
+  rw [← h, Adjunction.homEquiv_unit] at he
+  exact he
 
 instance schemeAffineCotangentSheaf_isQuasicoherent :
     (schemeRelativeCotangentSheaf K (affineStructureMorph K A)).IsQuasicoherent :=

@@ -22,14 +22,20 @@ local instance (U : (Spec A).Opens) : IsScalarTower K A (AffineGroundSections K 
   affineGroundSectionsTower K A U
 
 /-- Restrict the module action on sections to the coordinate ring. -/
-def affineModuleSectionsOverCoordinates (U : (Spec A).Opens) : Module A Γ(M, U) :=
-  Module.compHom _ (algebraMap A ((Spec.structureSheaf A).presheaf.obj (op U)))
+abbrev affineModuleSectionsOverCoordinates (U : (Spec A).Opens) : Module A Γ(M, U) := by
+  let B := ((Spec.structureSheaf A).presheaf.obj (op U))
+  let N := Γ(M, U)
+  letI : Module B N := (M.val.obj (op U)).isModule
+  exact Module.compHom N (algebraMap A B)
 
 attribute [local instance] affineModuleSectionsOverCoordinates
 
 /-- Restrict the module action on sections to the ground ring. -/
-def affineModuleSectionsOverGround (U : (Spec A).Opens) : Module K Γ(M, U) :=
-  Module.compHom _ (algebraMap K (AffineGroundSections K A U))
+abbrev affineModuleSectionsOverGround (U : (Spec A).Opens) : Module K Γ(M, U) := by
+  let B := AffineGroundSections K A U
+  let N := Γ(M, U)
+  letI : Module B N := (M.val.obj (op U)).isModule
+  exact Module.compHom N (algebraMap K B)
 
 attribute [local instance] affineModuleSectionsOverGround
 
@@ -79,9 +85,18 @@ def affineModuleRestrictionOverCoordinates {U V : (Spec A).Opens} (i : V ⟶ U) 
   toFun := fun x => M.presheaf.map i.op x
   map_add' := (M.presheaf.map i.op).hom.map_add
   map_smul' a x := by
-    change M.val.map i.op (algebraMap A (AffineGroundSections K A U) a • x) =
-      algebraMap A (AffineGroundSections K A V) a • M.val.map i.op x
-    rw [M.val.map_smul, affineGroundSectionsMap_algebraMap K A i]
+    let B := AffineGroundSections K A U
+    let C := AffineGroundSections K A V
+    let P := Γ(M, U)
+    let Q := Γ(M, V)
+    letI : Module B P := (M.val.obj (op U)).isModule
+    letI : Module C Q := (M.val.obj (op V)).isModule
+    let y : Q := M.val.map i.op x
+    change (M.presheaf.map i.op (algebraMap A B a • (x : P)) : Q) = algebraMap A C a • y
+    have h := M.val.map_smul i.op (algebraMap A B a) x
+    change (M.presheaf.map i.op (algebraMap A B a • (x : P)) : Q) =
+      ((Spec A).presheaf.map i.op (algebraMap A B a) : C) • y at h
+    exact h.trans (congrArg (fun t : C => t • y) (affineGroundSectionsMap_algebraMap K A i a))
 
 set_option maxHeartbeats 4100000 in
 set_option backward.isDefEq.respectTransparency false in
