@@ -757,4 +757,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_chart
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_explicitKummer
           #print axioms Uniruledness.AbelianCover.normalizationRationalWeightLattice_mem_iff
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterRationalMap_mem_iff
           LEAN

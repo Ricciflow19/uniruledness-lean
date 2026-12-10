@@ -357,3 +357,4 @@ import Uniruledness.AbelianCover.NormalizationCotangentRationalMap
 import Uniruledness.AbelianCover.SchemeCotangentAffineGround
 import Uniruledness.AbelianCover.NormalizationFieldGroundComparison
 import Uniruledness.AbelianCover.NormalizationRationalWeightLattices
+import Uniruledness.AbelianCover.NormalizationCharacterRationalImage
