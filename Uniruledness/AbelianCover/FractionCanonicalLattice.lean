@@ -31,9 +31,10 @@ theorem fractionCotangent_topExterior {M : Type*} [AddCommGroup M] [Module A M]
   let v (j : Fin n) := KaehlerDifferential.map K K A L (p (b j))
   let q := C.constr L v
   have hq : q ∘ C = v := funext fun j => C.constr_basis L v j
-  have hMatrix : LinearMap.toMatrix C C q = (LinearMap.toMatrix b c p).map (algebraMap A L) := by
+  have hMatrix : LinearMap.toMatrix C C q = (algebraMap A L).mapMatrix (LinearMap.toMatrix b c p) := by
     ext i j
-    rw [LinearMap.toMatrix_apply, Matrix.map_apply, LinearMap.toMatrix_apply]
+    change LinearMap.toMatrix C C q i j = algebraMap A L (LinearMap.toMatrix b c p i j)
+    rw [LinearMap.toMatrix_apply, LinearMap.toMatrix_apply]
     change C.repr (q (C j)) i = algebraMap A L (c.repr (p (b j)) i)
     rw [show q (C j) = v j from congrFun hq j]
     exact fractionCotangentBasis_repr_map K A L c i (p (b j))
@@ -77,7 +78,7 @@ theorem fractionCanonicalCubeLattice_eq {M : Type*} [AddCommGroup M] [Module A M
     fractionCotangent_topExterior K A L b c p
   have hCube : cube x = algebraMap A L d • cube y := by
     rw [hxy]
-    simp only [cube, d, TensorProduct.smul_tmul_smul, map_pow, pow_succ, pow_zero, one_mul, mul_assoc]
+    simp only [cube, d, TensorProduct.smul_tmul_smul, map_mul, pow_succ, pow_zero, one_mul, mul_assoc]
   have hDivide : (algebraMap A L d)⁻¹ • cube x = cube y := by
     rw [hCube, ← mul_smul, inv_mul_cancel₀ hd, one_smul]
   change Submodule.span A ({cube y} : Set V) = Submodule.span A {((algebraMap A L e)⁻¹) • cube x}
