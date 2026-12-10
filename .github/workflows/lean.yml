@@ -1028,4 +1028,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
+          #print axioms Uniruledness.AbelianCover.schemeSectionsGroundHom_chart
+          #print axioms Uniruledness.AbelianCover.schemeAffineChartSectionAlgEquiv
           LEAN
