@@ -49,7 +49,7 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
     by_cases hij : i = j
     · subst j
       exact ⟨1, by simp⟩
-    · exact ⟨0, by simp [Finsupp.single_apply, hij, Ne.symm hij]⟩
+    · exact ⟨0, by simp [Ne.symm hij]⟩
   have hAP (t : A) (x : Ω[CubicRootAlgebra a⁄K]) :
       algebraMap A (CubicRootAlgebra a) t • x = t • x :=
     IsScalarTower.algebraMap_smul (CubicRootAlgebra a) t x
@@ -68,7 +68,13 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
       _ = _ := by rw [p.commutes]; exact hAP t (D' i x)
   have hComm (i : Fin 3) (t : A) (x : Ω[CubicRootAlgebra a⁄K]) :
       t • (w i • x) = w i • (t • x) := by
-    rw [← hAP t (w i • x), ← hAP t x, ← mul_smul, ← mul_smul, mul_comm]
+    let t' := algebraMap A (CubicRootAlgebra a) t
+    calc
+      t • (w i • x) = t' • (w i • x) := (hAP t (w i • x)).symm
+      _ = (t' * w i) • x := (mul_smul t' (w i) x).symm
+      _ = (w i * t') • x := congrArg (fun z : CubicRootAlgebra a => z • x) (mul_comm t' (w i))
+      _ = w i • (t' • x) := mul_smul (w i) t' x
+      _ = w i • (t • x) := congrArg (fun y : Ω[CubicRootAlgebra a⁄K] => w i • y) (hAP t x)
   let W : Submodule A Ω[L⁄K] :=
     { carrier := {y | ∃ x, E x ∧ F x = y}
       zero_mem' := ⟨0, fun _ => by simp, F.map_zero⟩
@@ -92,11 +98,12 @@ theorem mixedChartRegularCharacterImage_iff (a r : Fin 3 → A) (J : Finset (Fin
     intro i _
     rw [hF]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  · refine Submodule.span_le.mpr ?_
-    intro y hy
-    change y ∈ Set.range (F ∘ g) at hy
-    obtain ⟨i, rfl⟩ := hy
-    exact ⟨g i, hGen i, rfl⟩
+  · intro hη
+    have hSpan : Submodule.span A (Set.range (F ∘ g)) ≤ W := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨i, rfl⟩
+      exact ⟨g i, hGen i, rfl⟩
+    exact hSpan hη
 
 end
 
