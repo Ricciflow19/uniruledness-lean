@@ -40,6 +40,45 @@ theorem schemeModuleSectionPullback_natural {N : X.Modules} (φ : M ⟶ N) {U : 
   let adj := Scheme.Modules.pullbackPushforwardAdjunction p
   exact congrArg (fun ψ => ψ.app U s) (adj.unit.naturality φ)
 
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Pullback of sections commutes with the composition isomorphism
+of the pullback functors. -/
+theorem schemeModuleSectionPullback_comp {Z : Scheme.{u}} (q : Z ⟶ Y)
+    {U : X.Opens} (s : Γ(M, U)) :
+    ((Scheme.Modules.pullbackComp q p).inv.app M).app ((q ≫ p) ⁻¹ᵁ U)
+      (schemeModuleSectionPullback (q ≫ p) M s) =
+      schemeModuleSectionPullback q ((Scheme.Modules.pullback p).obj M) (schemeModuleSectionPullback p M s) := by
+  let ap := Scheme.Modules.pullbackPushforwardAdjunction p
+  let aq := Scheme.Modules.pullbackPushforwardAdjunction q
+  let adj := Scheme.Modules.pullbackPushforwardAdjunction (q ≫ p)
+  let L := Scheme.Modules.pullback p ⋙ Scheme.Modules.pullback q
+  let P := Scheme.Modules.pushforward (q ≫ p)
+  let α := (Scheme.Modules.pullbackComp q p).inv
+  let β := (Scheme.Modules.pushforwardComp q p).hom
+  have hm : conjugateEquiv (ap.comp aq) adj α = β := Scheme.Modules.conjugateEquiv_pullbackComp_inv q p
+  have h : (ap.comp aq).unit.app M ≫ β.app (L.obj M) = adj.unit.app M ≫ P.map (α.app M) := by
+    rw [← hm]
+    exact unit_conjugateEquiv (ap.comp aq) adj α M
+  have e := congrArg (fun φ => φ.app U s) h
+  simp only [Adjunction.comp_unit_app, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+    Scheme.Modules.pushforward_map_app, Scheme.Modules.pushforwardComp_hom_app_app,
+    ConcreteCategory.id_apply] at e
+  exact e.symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For an open immersion, pullback of sections is restriction,
+under the canonical comparison of the two functors. -/
+theorem schemeModuleSectionPullback_openImmersion [IsOpenImmersion p]
+    {U : X.Opens} (s : Γ(M, U)) :
+    ((Scheme.Modules.restrictFunctorIsoPullback p).hom.app M).app (p ⁻¹ᵁ U)
+      (moduleRes M (p.image_preimage_le U) s) =
+      schemeModuleSectionPullback p M s := by
+  let r := Scheme.Modules.restrictAdjunction p
+  let adj := Scheme.Modules.pullbackPushforwardAdjunction p
+  have h := Adjunction.unit_leftAdjointUniq_hom_app r adj M
+  exact congrArg (fun φ => φ.app U s) h
+
 set_option backward.isDefEq.respectTransparency false in
 /-- On the structure module, the adjunction unit is pullback of functions. -/
 theorem schemeModuleSectionPullback_structureModule {U : X.Opens} (a : Γ(X, U)) :

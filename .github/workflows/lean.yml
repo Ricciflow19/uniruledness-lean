@@ -1113,4 +1113,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_smul
           #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_structureModule
           #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_trivialization
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_comp
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_openImmersion
+          #print axioms Uniruledness.AbelianCover.schemeModulePullbackRestrictSquareIso
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_restrictSquare
           LEAN

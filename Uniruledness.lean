@@ -571,3 +571,4 @@ import Uniruledness.AbelianCover.SchemeLineDerivedChernClass
 import Uniruledness.AbelianCover.ExceptionalSheetDerivedChernClasses
 import Uniruledness.AbelianCover.CotangentCechUnitRefinement
 import Uniruledness.AbelianCover.SchemeModuleSectionPullback
+import Uniruledness.AbelianCover.SchemeModuleSectionPullbackSquare
