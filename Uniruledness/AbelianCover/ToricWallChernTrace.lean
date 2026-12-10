@@ -23,7 +23,8 @@ private def toricWallCotangentTraceOnCochains (w : WallIndex) :
   map_add' x y := by simp only [Pi.add_apply, map_add]
   map_smul' a x := by simp only [Pi.smul_apply, map_smul, RingHom.id_apply]
 
-private theorem affineWallRestriction_trace_zero (e : Fin 2) (x : Ω[Polynomial K⁄K]) :
+/-- A differential regular on either affine wall chart contributes zero trace. -/
+theorem wallLaurentAffineEvaluation_trace_zero (e : Fin 2) (x : Ω[Polynomial K⁄K]) :
     wallLaurentCotangentTrace K (cotangentOfAlgHom (wallLaurentAffineEvaluation K e) x) = 0 := by
   apply LinearMap.mem_ker.mp
   rw [wallLaurentCotangentTrace_ker]
@@ -47,7 +48,7 @@ private theorem toricWallRestriction_trace_zero (w : WallIndex) (e : Fin 2)
     rw [← cotangentOfAlgHom_comp, toricWallAffineCechEvaluation_restrict, cotangentOfAlgHom_comp]
   change wallLaurentCotangentTrace K (((cotangentOfAlgHom p).comp (cotangentOfAlgHom r)) x) = 0
   rw [h]
-  exact affineWallRestriction_trace_zero K e (cotangentOfAlgHom q x)
+  exact wallLaurentAffineEvaluation_trace_zero K e (cotangentOfAlgHom q x)
 
 set_option maxHeartbeats 4800000 in
 set_option backward.isDefEq.respectTransparency false in
