@@ -1247,4 +1247,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCanonicalPowers_regularRationalCoefficient_eq_zero
           #print axioms Uniruledness.AbelianCover.hBranchChartOriginValue
           #print axioms Uniruledness.AbelianCover.hBranchFixedIntersectionFiber_nonzero_cubeZero
+          #print axioms Uniruledness.AbelianCover.toricBranchCorrectedVolume_eq_common
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_transition
+          #print axioms Uniruledness.AbelianCover.toricCoverCanonicalCubeFrame_ne_zero
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.normalizationCotangentBasis
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentBasis_basicOpen
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentBasis_refine_open
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_fixedBoundaryIntersection_not_isReduced
           LEAN
