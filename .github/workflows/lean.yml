@@ -1085,4 +1085,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback_face_bijective
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentCechPullbackEquiv
           #print axioms Uniruledness.AbelianCover.toricBaseCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.isAffineOpen_finsetInf_of_separated
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetDerivedChernClasses
           LEAN
