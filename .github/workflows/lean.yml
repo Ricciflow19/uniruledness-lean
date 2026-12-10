@@ -955,4 +955,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.structureModuleFrameTransition_of_scalar
+          #print axioms Uniruledness.AbelianCover.structureModuleHomScalar_restrict_open
+          #print axioms Uniruledness.AbelianCover.restrictionFactorization_frame_scalar
           LEAN
