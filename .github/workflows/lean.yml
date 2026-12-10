@@ -1168,4 +1168,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_id
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_zero
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_add
+          #print axioms Uniruledness.AbelianCover.schemeAffineSectionEvaluation_app_of_eq_open
+          #print axioms Uniruledness.AbelianCover.liftedWallLaurentSectionEvaluation_baseIndependent
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace_baseIndependent
+          #print axioms Uniruledness.AbelianCover.affineCoverCotangentDerivedHOnePullback_eq_of_covers
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization_generator_top
+          #print axioms Uniruledness.AbelianCover.schemeLineTrivializationPullback
+          #print axioms Uniruledness.AbelianCover.schemeLineFramePullback_sectionValue
+          #print axioms Uniruledness.AbelianCover.coverCoordinateEquiv_of_constant_wall_pairings
+          #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTraceOfGround_chernClass
           LEAN
