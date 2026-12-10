@@ -151,6 +151,23 @@ private theorem normalizationSectionsToField_factorization (U : X.Opens) (hU : I
     Iso.trans_hom, Functor.mapIso_hom, Iso.op_hom, eqToIso.hom, Category.assoc, ← Functor.map_comp_assoc]
   congr 2
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Regular functions on a normalization affine open are integral over the
+base section ring when evaluated in the extension field. -/
+theorem normalizationSectionsToField_isIntegral (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    (x : Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U)) :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    IsIntegral Γ(X, U) (normalizationSectionsToField X L U x) := by
+  let f := extensionGenericMap X L
+  letI := (f.app U).hom.toAlgebra
+  letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  let y := (f.normalizationObjIso hU).hom x
+  let z := extensionIntegralClosureEquiv X L U y
+  have hz : normalizationSectionsToField X L U x = (z : L) :=
+    ConcreteCategory.congr_hom (normalizationSectionsToField_factorization X L U hU) x
+  rw [hz]
+  exact z.property
+
 set_option maxHeartbeats 1800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual map on affine normalization coordinates is the localization
