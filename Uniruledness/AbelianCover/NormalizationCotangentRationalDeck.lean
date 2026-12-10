@@ -35,7 +35,18 @@ theorem normalizationFieldGroundHom_deck (σ : L ≃ₐ[X.functionField] L)
   have hD : g ≫ D = g := normalizationSectionDeck_ground K X L f σ U
   rw [← hg, Category.assoc, ← hd, ← Category.assoc, hD]
 
-set_option maxHeartbeats 5000000 in
+set_option maxHeartbeats 4200000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem normalizationFieldDeck_commutes_ground (σ : L ≃ₐ[X.functionField] L)
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) (t : K) :
+    σ.toRingHom ((normalizationFieldGroundHom K X L f).hom t) =
+      (normalizationFieldGroundHom K X L f).hom t := by
+  let p := (normalizationFieldGroundHom K X L f).hom
+  have hp : σ.toRingHom.comp p = p :=
+    CommRingCat.hom_ext_iff.mp (normalizationFieldGroundHom_deck K X L f σ U hU)
+  exact RingHom.congr_fun hp t
+
+set_option maxHeartbeats 7800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The field deck operator considered as an endomorphism over the
 ground ring of the normalization. -/
@@ -46,9 +57,7 @@ def normalizationFieldDeckAlgHom (σ : L ≃ₐ[X.functionField] L)
   letI := normalizationFieldGroundAlgebra K X L f
   exact
     { toRingHom := σ.toRingHom
-      commutes' t := by
-        change σ (normalizationFieldGroundHom K X L f t) = normalizationFieldGroundHom K X L f t
-        exact ConcreteCategory.congr_hom (normalizationFieldGroundHom_deck K X L f σ U hU) t }
+      commutes' := normalizationFieldDeck_commutes_ground K X L f σ U hU }
 
 set_option maxHeartbeats 5900000 in
 set_option backward.isDefEq.respectTransparency false in
