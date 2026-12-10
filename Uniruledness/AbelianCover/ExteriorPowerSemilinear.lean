@@ -67,7 +67,9 @@ theorem exteriorPowerSemilinearMap_wedge (n : ℕ) (f : M →ₛₗ[σ] N) (x : 
   unfold exteriorPowerSemilinearMap
   exact exteriorPower.alternatingMapLinearEquiv_apply_ιMulti _ _
 
-private theorem exteriorPowerSemilinearMap_ext (n : ℕ)
+/-- A semilinear map between exterior powers is determined by its
+values on the decomposable wedges. -/
+theorem exteriorPowerSemilinearMap_ext (n : ℕ)
     {f g : (⋀[R]^n M) →ₛₗ[σ] (⋀[S]^n N)}
     (h : ∀ x : Fin n → M, f (exteriorPower.ιMulti R n x) = g (exteriorPower.ιMulti R n x)) :
     f = g := by
