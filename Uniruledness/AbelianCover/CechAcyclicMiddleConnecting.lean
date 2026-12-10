@@ -23,12 +23,9 @@ def cechZeroCyclesMap (e₀ : B₀ →ₗ[R] B₁) (s₀ : C₀ →ₗ[R] C₁)
     change s₀ (r₀ x.val) = 0
     rw [← hr, LinearMap.mem_ker.mp x.property, map_zero])
 
-set_option maxHeartbeats 7200000 in
+set_option maxHeartbeats 7700000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- If the middle complex is exact at degree one, differences of local
-lifts identify the first cohomology of the kernel with the quotient of
-zero-cocycles of the right complex by those coming from the middle. -/
-def cechHOneEquivOfAcyclicMiddle
+private def cechHOneEquivOfAcyclicMiddleWithLift
     (d₀ : A₀ →ₗ[R] A₁) (d₁ : A₁ →ₗ[R] A₂) (e₀ : B₀ →ₗ[R] B₁) (e₁ : B₁ →ₗ[R] B₂)
     (s₀ : C₀ →ₗ[R] C₁) (f₀ : A₀ →ₗ[R] B₀) (f₁ : A₁ →ₗ[R] B₁) (f₂ : A₂ →ₗ[R] B₂)
     (r₀ : B₀ →ₗ[R] C₀) (r₁ : B₁ →ₗ[R] C₁)
@@ -38,7 +35,11 @@ def cechHOneEquivOfAcyclicMiddle
     (hi₁ : Function.Injective f₁) (hi₂ : Function.Injective f₂)
     (hx₀ : Function.Exact f₀ r₀) (hx₁ : Function.Exact f₁ r₁)
     (hSurj : Function.Surjective r₀) (hMiddle : Function.Exact e₀ e₁) :
-    (↥s₀.ker ⧸ (cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range) ≃ₗ[R] CechHOne d₀ d₁ hd := by
+    {E : (↥s₀.ker ⧸ (cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range) ≃ₗ[R] CechHOne d₀ d₁ hd //
+    ∀ (z : s₀.ker) (y : B₀) (v : d₁.ker),
+      r₀ y = z.val → f₁ v.val = e₀ y →
+      E ((cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range.mkQ z) =
+        (cechOneBoundaries d₀ d₁ hd).range.mkQ v} := by
   let boundary := cechOneBoundaries d₀ d₁ hd
   let p := boundary.range
   let J := cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀
@@ -100,7 +101,7 @@ def cechHOneEquivOfAcyclicMiddle
     have hw₀ : r₀ (f₀ w) = 0 := (hx₀ _).mpr ⟨w, rfl⟩
     rw [show b = x z - f₀ w from rfl, map_sub, (hx z).1, hw₀, sub_zero]
   let Δ := J.range.liftQ δ hRange
-  refine LinearEquiv.ofBijective Δ ⟨?_, ?_⟩
+  refine ⟨LinearEquiv.ofBijective Δ ⟨?_, ?_⟩, ?_⟩
   · apply (injective_iff_map_eq_zero Δ).mpr
     intro x hx
     obtain ⟨z, rfl⟩ := J.range.mkQ_surjective x
@@ -115,6 +116,45 @@ def cechHOneEquivOfAcyclicMiddle
       exact (hx₁ _).mpr ⟨v.val, rfl⟩
     let z : s₀.ker := ⟨r₀ b, hz⟩
     exact ⟨J.range.mkQ z, hChoice z b v rfl hb.symm⟩
+  · intro z y v hy hv
+    change p.mkQ (u z) = p.mkQ v
+    exact hChoice z y v hy hv
+
+set_option maxHeartbeats 7200000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- If the middle complex is exact at degree one, differences of local
+lifts identify the first cohomology of the kernel with the quotient of
+zero-cocycles of the right complex by those coming from the middle. -/
+def cechHOneEquivOfAcyclicMiddle
+    (d₀ : A₀ →ₗ[R] A₁) (d₁ : A₁ →ₗ[R] A₂) (e₀ : B₀ →ₗ[R] B₁) (e₁ : B₁ →ₗ[R] B₂)
+    (s₀ : C₀ →ₗ[R] C₁) (f₀ : A₀ →ₗ[R] B₀) (f₁ : A₁ →ₗ[R] B₁) (f₂ : A₂ →ₗ[R] B₂)
+    (r₀ : B₀ →ₗ[R] C₀) (r₁ : B₁ →ₗ[R] C₁)
+    (hd : ∀ x, d₁ (d₀ x) = 0)
+    (hf₀ : ∀ x, f₁ (d₀ x) = e₀ (f₀ x)) (hf₁ : ∀ x, f₂ (d₁ x) = e₁ (f₁ x))
+    (hr₀ : ∀ x, r₁ (e₀ x) = s₀ (r₀ x))
+    (hi₁ : Function.Injective f₁) (hi₂ : Function.Injective f₂)
+    (hx₀ : Function.Exact f₀ r₀) (hx₁ : Function.Exact f₁ r₁)
+    (hSurj : Function.Surjective r₀) (hMiddle : Function.Exact e₀ e₁) :
+    (↥s₀.ker ⧸ (cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range) ≃ₗ[R] CechHOne d₀ d₁ hd :=
+  (cechHOneEquivOfAcyclicMiddleWithLift d₀ d₁ e₀ e₁ s₀ f₀ f₁ f₂ r₀ r₁ hd hf₀ hf₁ hr₀ hi₁ hi₂ hx₀ hx₁ hSurj hMiddle).val
+
+/-- The connecting class is represented by any lift of the given
+zero-cocycle and the resulting differential in the kernel. -/
+theorem cechHOneEquivOfAcyclicMiddle_apply_lift
+    (d₀ : A₀ →ₗ[R] A₁) (d₁ : A₁ →ₗ[R] A₂) (e₀ : B₀ →ₗ[R] B₁) (e₁ : B₁ →ₗ[R] B₂)
+    (s₀ : C₀ →ₗ[R] C₁) (f₀ : A₀ →ₗ[R] B₀) (f₁ : A₁ →ₗ[R] B₁) (f₂ : A₂ →ₗ[R] B₂)
+    (r₀ : B₀ →ₗ[R] C₀) (r₁ : B₁ →ₗ[R] C₁)
+    (hd : ∀ x, d₁ (d₀ x) = 0)
+    (hf₀ : ∀ x, f₁ (d₀ x) = e₀ (f₀ x)) (hf₁ : ∀ x, f₂ (d₁ x) = e₁ (f₁ x))
+    (hr₀ : ∀ x, r₁ (e₀ x) = s₀ (r₀ x))
+    (hi₁ : Function.Injective f₁) (hi₂ : Function.Injective f₂)
+    (hx₀ : Function.Exact f₀ r₀) (hx₁ : Function.Exact f₁ r₁)
+    (hSurj : Function.Surjective r₀) (hMiddle : Function.Exact e₀ e₁)
+    (z : s₀.ker) (y : B₀) (v : d₁.ker) (hy : r₀ y = z.val) (hv : f₁ v.val = e₀ y) :
+    cechHOneEquivOfAcyclicMiddle d₀ d₁ e₀ e₁ s₀ f₀ f₁ f₂ r₀ r₁ hd hf₀ hf₁ hr₀ hi₁ hi₂ hx₀ hx₁ hSurj hMiddle
+        ((cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range.mkQ z) =
+      (cechOneBoundaries d₀ d₁ hd).range.mkQ v :=
+  (cechHOneEquivOfAcyclicMiddleWithLift d₀ d₁ e₀ e₁ s₀ f₀ f₁ f₂ r₀ r₁ hd hf₀ hf₁ hr₀ hi₁ hi₂ hx₀ hx₁ hSurj hMiddle).property z y v hy hv
 
 end
 
