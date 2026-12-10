@@ -622,3 +622,4 @@ import Uniruledness.AbelianCover.ExplicitNormalizationAffineFibers
 import Uniruledness.AbelianCover.ToricRationalLogCotangent
 import Uniruledness.AbelianCover.ExceptionalChernClassSheetsDisjoint
 import Uniruledness.AbelianCover.AffineNormalizationNorm
+import Uniruledness.AbelianCover.NormalizationFixedIntersectionBranchValues
