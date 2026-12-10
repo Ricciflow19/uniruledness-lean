@@ -71,7 +71,7 @@ theorem hBranchNormalization_exceptionalWallConormalDegrees {ζ : K} (hζ : IsPr
     let E := fun i : Fin 2 => (Scheme.Modules.pullback (wallAffineChart K 0 i)).mapIso φ ≪≫ F i
     have hDegree : wallLineBundleDegree K E = 2 := (wallLineBundleDegree_of_iso K φ E F).trans
       (pulledBackNegativeExceptionalBoundary_liftedWallDegree K p (c g) (hp g) F)
-    exact ⟨E, by simp only [hDegree, if_pos rfl]⟩
+    exact ⟨E, by simp [hDegree]⟩
   · letI : IsClosedImmersion (s h) := hs h
     have hOff : (s h).ker.comap (c g) = ⊤ := by
       apply closedImmersion_ker_comap_eq_top_of_disjoint (c g) (s h)
