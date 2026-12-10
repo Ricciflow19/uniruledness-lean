@@ -101,10 +101,17 @@ theorem wallLaurentCurveMap_opensRange_eq :
   have h : e.hom ≫ (pullback.fst a b ≫ a) = wallLaurentCurveMap K w := by
     rw [← Category.assoc]
     exact congrArg (· ≫ a) (wallLaurentPullbackIso_hom_fst K w)
-  rw [← h, Scheme.Hom.opensRange_comp_of_isIso]
   apply TopologicalSpace.Opens.ext
-  rw [show overlap K w = wallAffineCechOpen K w 0 ⊓ wallAffineCechOpen K w 1 by simp [overlap, pair]]
-  exact IsOpenImmersion.range_pullback_to_base_of_left a b
+  change Set.range (wallLaurentCurveMap K w) = (overlap K w : Set (wallCurve K w))
+  calc
+    _ = Set.range (e.hom ≫ (pullback.fst a b ≫ a)) :=
+      congrArg (fun f : Spec (CommRingCat.of (LaurentPolynomial K)) ⟶ wallCurve K w => Set.range f) h.symm
+    _ = Set.range (pullback.fst a b ≫ a) :=
+      congrArg (fun U : (wallCurve K w).Opens => (U : Set (wallCurve K w)))
+        (Scheme.Hom.opensRange_comp_of_isIso e.hom (pullback.fst a b ≫ a))
+    _ = Set.range a ∩ Set.range b := IsOpenImmersion.range_pullback_to_base_of_left a b
+    _ = _ := by
+      rw [show overlap K w = wallAffineCechOpen K w 0 ⊓ wallAffineCechOpen K w 1 by simp [overlap, pair]] <;> rfl
 
 set_option maxHeartbeats 4900000 in
 set_option backward.isDefEq.respectTransparency false in
