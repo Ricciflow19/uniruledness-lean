@@ -36,6 +36,7 @@ def toricRayIdealChartFrames (a : Fin 6) :
   let b := rayBoundaryInclusion K a
   let r := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a
   let s : Γ(X, ⊤) := (Scheme.ΓSpecIso R).inv r
+  letI : IsAffine X := inferInstanceAs (IsAffine (Spec R))
   letI : IsIntegral X := faceScheme_isIntegral K (chartFacets i)
   have hJ : J = (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {r})))).ker := by
     obtain ⟨e, he⟩ := rayBoundary_pullback_chart K a i
@@ -65,10 +66,14 @@ theorem toricRayIdealChartFrames_scalar (a : Fin 6) (i : MaximalChart) :
       ((toricRayIdealChartFrames K a i).inv ≫
         (Scheme.Modules.restrictFunctor f).map (kernel.ι (pushforwardUnitMap I.subschemeι)) ≫
           (Scheme.Modules.restrictUnitIso f).hom) = (Scheme.ΓSpecIso R).inv r := by
+  let X := faceScheme K (chartFacets i)
+  let R := CommRingCat.of (ChartRing K (chartFacets i))
+  letI : IsAffine X := inferInstanceAs (IsAffine (Spec R))
+  letI : IsIntegral X := faceScheme_isIntegral K (chartFacets i)
   dsimp only
   simp only [toricRayIdealChartFrames, Iso.trans_inv, Iso.symm_inv, Category.assoc]
   rw [← closedSubschemeIdealModuleRestrictIso_hom_ι, Iso.inv_hom_id_assoc]
-  exact closedSubschemePrincipalIdealSectionIso_scalar _ _ _ _
+  exact closedSubschemePrincipalIdealSectionIso_scalar (X := X) _ _ _ _
 
 end
 
