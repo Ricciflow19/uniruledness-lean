@@ -1028,4 +1028,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangentTrace_dlog
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangentTrace_ker
+          #print axioms Uniruledness.AbelianCover.wallCotangentAffineCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.wallLineBundle_cotangentTrace_degree
+          #print axioms Uniruledness.AbelianCover.toricWallCotangentCechTrace
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_wall_trace
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallChernTrace
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterCechLog_range_eq
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterLogCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationPreimageCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_basis_one
+          #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_injective_range
+          #print axioms Uniruledness.AbelianCover.mixedCanonicalCubeMap_injective_range
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHomSemilinear_comp
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_wedges
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_comp
+          #print axioms Uniruledness.AbelianCover.complexNormalizationPreimageCotangentCechHOne_finrank
           LEAN
