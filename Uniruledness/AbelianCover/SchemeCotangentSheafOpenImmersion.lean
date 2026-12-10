@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.SchemeCotangentDerivationImmersionEquiv
-import Mathlib.CategoryTheory.Yoneda
+import Uniruledness.AbelianCover.RepresentableHomEquiv
 
 /-!
 # Relative cotangent sheaves restrict along open immersions
@@ -81,8 +81,8 @@ private theorem restrictedCotangentSheafHomEquiv_natural {M N : Y.Modules}
       (schemeCotangentSheafHomEquivDerivation K f ((Scheme.Modules.pushforward j).obj M')).symm
         (schemeCotangentDerivationPushforward K f j M'
           (schemeCotangentSheafHomEquivDerivation K (j ≫ f) M' g')) := by
-    unfold restrictedCotangentSheafHomEquiv
-    simp only [Equiv.trans_apply, Equiv.apply_symm_apply] <;> rfl
+    change (J.homEquiv C₀ M') ((J.homEquiv C₀ M').symm _) = _
+    exact Equiv.apply_symm_apply (J.homEquiv C₀ M') _
   rw [h₀, h₀]
   change eN (eN.symm (schemeCotangentDerivationPushforward K f j N
     (schemeCotangentSheafHomEquivDerivation K (j ≫ f) N (g ≫ p)))) =
@@ -100,13 +100,9 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Restriction of the relative cotangent sheaf along an open immersion
 is the relative cotangent sheaf of the restricted structural morphism. -/
 def schemeRelativeCotangentSheafRestrictIso :
-    (schemeRelativeCotangentSheaf K f).restrict j ≅ schemeRelativeCotangentSheaf K (j ≫ f) := by
-  let E : coyoneda.obj (op (G K f j)) ≅ coyoneda.obj (op ((C K f).restrict j)) :=
-    NatIso.ofComponents (fun M => (restrictedCotangentSheafHomEquiv K f j M).toIso)
-      (fun p => by
-        ext g
-        exact restrictedCotangentSheafHomEquiv_natural K f j g p)
-  exact (coyoneda.fullyFaithful.preimageIso E).unop
+    (schemeRelativeCotangentSheaf K f).restrict j ≅ schemeRelativeCotangentSheaf K (j ≫ f) :=
+  representableHomEquivIso (restrictedCotangentSheafHomEquiv K f j)
+    (fun g p => restrictedCotangentSheafHomEquiv_natural K f j g p)
 
 set_option maxHeartbeats 8200000 in
 set_option backward.isDefEq.respectTransparency false in
