@@ -30,7 +30,7 @@ variable [CharZero (F K)]
 local instance characterRationalGround : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (f K)
 
-private theorem characterCechInter_affine (J : Finset MaximalChart) (hJ : J.Nonempty) :
+theorem toricCechIntersection_isAffine (J : Finset MaximalChart) (hJ : J.Nonempty) :
     IsAffineOpen (J.inf (U K)) := by
   let s := cechCommonFace J hJ
   rw [← cechFaceOpen_eq K J hJ, toricFaceOpen, Scheme.Hom.image_top_eq_opensRange]
@@ -73,7 +73,7 @@ theorem normalizationCharacterCechRationalMap_injective {ξ : K} (hξ : IsPrimit
   letI : Smooth (fieldNormalizationMap (X K) (L K) ≫ f K) :=
     hBranchToricKummerCover_smooth K hζ
   exact (normalizationCotangentRationalMap_injective K (X K) (L K) (f K) _
-    (characterCechInter_affine K J hJ)).comp Subtype.val_injective
+    (toricCechIntersection_isAffine K J hJ)).comp Subtype.val_injective
 
 set_option maxHeartbeats 6100000 in
 set_option backward.isDefEq.respectTransparency false in

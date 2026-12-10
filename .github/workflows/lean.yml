@@ -664,4 +664,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCharacterCechLog_range_eq
           #print axioms Uniruledness.AbelianCover.normalizationCharacterLogCechHOneEquiv
           #print axioms Uniruledness.AbelianCover.normalizationPreimageCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_finrank
           LEAN
