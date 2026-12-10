@@ -10,6 +10,8 @@ open AlgebraicGeometry CategoryTheory Uniruledness.AppendixA
 
 universe u
 
+noncomputable section
+
 set_option backward.isDefEq.respectTransparency false in
 /-- On structure modules, pulling back an endomorphism pulls back its
 defining scalar. -/
@@ -88,11 +90,18 @@ theorem pullbackFactorization_structureMap {X Y Z : Scheme.{u}}
   have hUnit : U.hom ≫ F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom =
       (pullbackStructureModuleIso k).hom := by
     simpa only [pullbackFactorization, pullbackFrame, Iso.trans_hom, Functor.mapIso_hom,
-      Functor.mapIso_refl, Functor.map_id, Category.id_comp, Category.assoc] using
+      Functor.mapIso_refl, Iso.refl_hom, Functor.map_id, Category.id_comp, Category.assoc] using
       congrArg Iso.hom (pullbackFrame_onFactorization f g k h (Iso.refl (structureModule Z)))
   change E.hom ≫ F.map (G.map p ≫ (pullbackStructureModuleIso g).hom) ≫
     (pullbackStructureModuleIso f).hom = H.map p ≫ (pullbackStructureModuleIso k).hom
-  rw [Functor.map_comp, ← Category.assoc (E.hom), ← hNat, Category.assoc, hUnit]
+  rw [Functor.map_comp]
+  calc
+    E.hom ≫ (F.map (G.map p) ≫ F.map (pullbackStructureModuleIso g).hom) ≫
+        (pullbackStructureModuleIso f).hom =
+      (E.hom ≫ F.map (G.map p)) ≫ F.map (pullbackStructureModuleIso g).hom ≫
+        (pullbackStructureModuleIso f).hom := by simp only [Category.assoc]
+    _ = H.map p ≫ (pullbackStructureModuleIso k).hom := by
+      rw [← hNat, Category.assoc, hUnit]
 
 end
 
