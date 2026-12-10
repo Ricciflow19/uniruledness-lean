@@ -89,8 +89,10 @@ theorem mixedBranchRationalWeightLattice_iff (s : Fin 4 → A) (hs : ∀ j, s j 
       change cotangentOfAlgHom ((σ g).restrictScalars K).toAlgHom
           (y • KaehlerDifferential.map K K F L ω) =
         w g • (y • KaehlerDifferential.map K K F L ω)
-      rw [cotangentOfAlgHom_smul, rationalCotangentDeck_fixes_base,
-        show σ g y = algebraMap K L (w g) * y from hY g,
+      rw [cotangentOfAlgHom_smul, rationalCotangentDeck_fixes_base]
+      change (σ g) y • KaehlerDifferential.map K K F L ω =
+        w g • (y • KaehlerDifferential.map K K F L ω)
+      rw [show σ g y = algebraMap K L (w g) * y from hY g,
         mul_smul, IsScalarTower.algebraMap_smul L]
 
 end

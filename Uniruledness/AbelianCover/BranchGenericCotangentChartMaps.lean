@@ -66,11 +66,15 @@ theorem branchGenericAlgHom_baseChange (s : Fin 4 → A)
   let g := algebraMap A B
   let h := algebraMap B F
   let t := g ∘ s
+  let ht : h ∘ t = algebraMap A F ∘ s :=
+    funext fun b => (IsScalarTower.algebraMap_apply A B F (s b)).symm
+  let e' : BranchAlgebra (h ∘ t) ≃ₐ[F] L :=
+    cast (congrArg (fun z => BranchAlgebra z ≃ₐ[F] L) ht.symm) e
   have hh : h.comp g = algebraMap A F := (IsScalarTower.algebraMap_eq A B F).symm
   apply AlgHom.ext
   intro x
-  change _ = e (branchAlgebraMap (algebraMap A F) s x)
-  dsimp only [branchGenericAlgHom, branchAlgebraBaseChangeAlgHom, AlgHom.comp_apply, AlgHom.coe_mk]
+  change e' (branchAlgebraMap h t (branchAlgebraMap g s x)) =
+    e (branchAlgebraMap (algebraMap A F) s x)
   rw [branchAlgebraMap_comp_apply g h s]
   have hEval (m : A →+* F) (he : m = algebraMap A F) :
       (cast (congrArg (fun z => BranchAlgebra z ≃ₐ[F] L)
