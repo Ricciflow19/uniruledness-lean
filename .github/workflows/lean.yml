@@ -989,4 +989,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.structureModuleFrameTransition_of_scalar
           #print axioms Uniruledness.AbelianCover.structureModuleHomScalar_restrict_open
           #print axioms Uniruledness.AbelianCover.restrictionFactorization_frame_scalar
+          #print axioms Uniruledness.AbelianCover.schemeModuleIsoOfLocalComparison
           LEAN
