@@ -102,6 +102,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   obtain ⟨hq₀, c, d, hLoc, hCoord⟩ := hq
   let S := Localization.Away c
   let B := Localization.Away d
+  letI : SMul A₀ B := (inferInstance : Algebra A₀ B).toSMul
   letI : IsLocalization.Away q B := hLoc
   let hAB := principalAway_algebraMap_injective (B := B) q hq₀
   letI : Algebra B F₀ := (principalAwayToFractionField (B := B) (F := F₀) q hq₀).toAlgebra
@@ -112,7 +113,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI : IsScalarTower B F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   letI : IsScalarTower A₀ B F₀ := IsScalarTower.of_algebraMap_eq (fun z =>
     (principalAwayToFractionField_algebraMap (B := B) (F := F₀) q hq₀ z).symm)
-  letI : IsScalarTower A₀ B L₀ := IsScalarTower.of_algebraMap_eq (fun z => by
+  letI : IsScalarTower A₀ B L₀ := IsScalarTower.of_algebraMap_eq (R := A₀) (S := B) (A := L₀) (fun z => by
     change algebraMap F₀ L₀ (algebraMap A₀ F₀ z) = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap A₀ B z))
     rw [← IsScalarTower.algebraMap_apply A₀ B F₀])
   letI : IsScalarTower K A₀ B := IsScalarTower.of_algebraMap_eq (fun k => by
