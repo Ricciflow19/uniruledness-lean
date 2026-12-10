@@ -863,4 +863,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealPullback
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegrees
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallChernTrace
           LEAN
