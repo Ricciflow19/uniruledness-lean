@@ -52,6 +52,11 @@ def affineOpenModuleSectionEquiv {X : Scheme.{u}} {U : X.Opens}
   change (j.appIso ⊤).hom (X.presheaf.map q a) = (Scheme.ΓSpecIso A).inv a at ha
   have ha' : (j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) = X.presheaf.map q a := by
     rw [← ha, (j.appIso ⊤).hom_inv_id_apply]
+  have he (z : S) : (e.hom z : P) = M.presheaf.map p (F z) := by
+    change ((M.restrictAppIso j T).hom ≫ M.presheaf.map (eqToIso (congrArg op hW)).hom) z = _
+    rw [show (eqToIso (congrArg op hW)).hom = p from Subsingleton.elim _ _,
+      ConcreteCategory.comp_apply]
+  simp only [RingHom.id_apply, he]
   change (M.presheaf.map p (F (a • x')) : P) = a • (M.presheaf.map p y : P)
   have hTop : T.leTop.op = 𝟙 (op T) := Subsingleton.elim _ _
   have hScalar : (F (a • x') : N) = (j.appIso T).inv ((Scheme.ΓSpecIso A).inv a) • y := by
