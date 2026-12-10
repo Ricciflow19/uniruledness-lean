@@ -148,7 +148,8 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
       branchRegularRationalLattice c q'' hb = branchRegularRationalLattice b q
         (normalizationFaceBranchAlgHom_coeff K i s hi hζ) := by
     subst c
-    have hEq : q'' = q := AlgHom.ext fun z => hcq z
+    have hEq : q'' = q := AlgHom.ext fun z =>
+      (hcq z).trans (normalizationFaceBranchAlgHom_apply K i s hi hζ z).symm
     subst q''
     rfl
   rw [hTrans a₁ ha₁ q' hqEval hq'] at h
