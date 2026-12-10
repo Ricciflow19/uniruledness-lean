@@ -1257,4 +1257,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChart_smoothOfRelativeDimension
           #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smoothOfRelativeDimension
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryTripleIntersection
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCorrection_liftedWallDegrees
+          #print axioms Uniruledness.AbelianCover.schemeLineModuleIsoOfLocallyMatchedFrames
+          #print axioms Uniruledness.AbelianCover.schemeLineTrivializationOfSubopen_pullback_sectionValue
+          #print axioms Uniruledness.AbelianCover.toricCocycleLineFrame_pullback_transition
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_product_smoothOfRelativeDimension
           LEAN
