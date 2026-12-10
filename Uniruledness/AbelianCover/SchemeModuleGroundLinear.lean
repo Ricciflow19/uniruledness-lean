@@ -70,8 +70,11 @@ def schemeModuleGroundLinear : Linear K X.Modules where
   homModule M N :=
     { smul := schemeModuleGroundScalarHom K f
       one_smul := fun p => schemeModuleGroundHom_ext fun U x => by
+        change (schemeModuleGroundScalarHom K f 1 p).app U x = p.app U x
         simp only [schemeModuleGroundScalarHom_app, map_one, one_smul]
       mul_smul := fun a b p => schemeModuleGroundHom_ext fun U x => by
+        change (schemeModuleGroundScalarHom K f (a * b) p).app U x =
+          (schemeModuleGroundScalarHom K f a (schemeModuleGroundScalarHom K f b p)).app U x
         simp only [schemeModuleGroundScalarHom_app, map_mul, mul_smul]
       smul_zero := fun a => schemeModuleGroundHom_ext fun U x => by
         change schemeSectionsGroundHom K f U a • (0 : Γ(N, U)) = 0
@@ -80,9 +83,13 @@ def schemeModuleGroundLinear : Linear K X.Modules where
         change schemeSectionsGroundHom K f U 0 • p.app U x = 0
         rw [map_zero, zero_smul]
       smul_add := fun a p q => schemeModuleGroundHom_ext fun U x => by
+        change (schemeModuleGroundScalarHom K f a (p + q)).app U x =
+          (schemeModuleGroundScalarHom K f a p + schemeModuleGroundScalarHom K f a q).app U x
         simp only [schemeModuleGroundScalarHom_app, Scheme.Modules.Hom.add_app,
           AddCommGrpCat.hom_add_apply, smul_add]
       add_smul := fun a b p => schemeModuleGroundHom_ext fun U x => by
+        change (schemeModuleGroundScalarHom K f (a + b) p).app U x =
+          (schemeModuleGroundScalarHom K f a p + schemeModuleGroundScalarHom K f b p).app U x
         simp only [schemeModuleGroundScalarHom_app, Scheme.Modules.Hom.add_app,
           AddCommGrpCat.hom_add_apply, map_add, add_smul] }
   smul_comp _ _ _ a p q := schemeModuleGroundHom_ext fun U x => by

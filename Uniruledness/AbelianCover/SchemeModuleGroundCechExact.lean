@@ -31,7 +31,7 @@ private theorem groundSectionChangeOpen_restrict {V V' W W' : X.Opens}
       moduleRes M e' (groundSectionChangeOpen K f M hW x) := by
   subst V'
   subst W'
-  simp [groundSectionChangeOpen, schemeModuleGroundPresheaf]
+  simp [groundSectionChangeOpen] <;> rfl
  
 private theorem pairInf_eq (i j : MaximalChart) : ({i, j} : Finset MaximalChart).inf U = U i ⊓ U j := by
   simp
