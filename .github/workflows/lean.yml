@@ -801,4 +801,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationPushforward
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationRestrict
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationOpenImmersionEquiv
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafHomEquivDerivation_natural
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheafRestrictIso
           LEAN
