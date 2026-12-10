@@ -55,6 +55,7 @@ theorem normalizationFaceBranchAlgHom_coeff (i : MaximalChart) (s : FanFace)
   letI := hBranchFaceCoverFieldAlgebra K s
   let p := branchLogFaceFieldMap K s
   let χ := hBranchGenericFiberEquiv K i hζ
+  rw [normalizationFaceBranchAlgHom_apply]
   change χ (branchAlgebraMap p _ (algebraMap (ChartRing K s.val) _ x)) =
     algebraMap (F K) (L K) (p x)
   rw [branchAlgebraMap_algebraMap, χ.commutes]
