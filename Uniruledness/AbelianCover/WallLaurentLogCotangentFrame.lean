@@ -78,7 +78,7 @@ def wallLaurentLogCotangentEquiv : Ω[A⁄K] ≃ₗ[A] A := by
       rw [Derivation.leibniz, hC, smul_zero, add_zero, wallLaurent_D_T, smul_smul,
         ← mul_assoc, map_mul, map_intCast, mul_comm (C a)]
   have hl : Function.LeftInverse q p := fun x => by
-    change (q.comp p) x = LinearMap.id x
+    change (q.comp p) x = (LinearMap.id : Ω[A⁄K] →ₗ[A] Ω[A⁄K]) x
     exact DFunLike.congr_fun hLeft x
   exact LinearEquiv.ofBijective p ⟨hl.injective, fun a => ⟨q a, hRight a⟩⟩
 
