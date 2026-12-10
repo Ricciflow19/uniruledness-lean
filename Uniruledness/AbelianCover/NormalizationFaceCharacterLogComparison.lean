@@ -72,16 +72,16 @@ private theorem faceLogSupport_eq (i : MaximalChart) (s : FanFace)
   letI := branchLogFaceIsFractionRing K s
   let b := restrictChartRing K hi ∘ hBranchChartSections K i
   have hRange : Set.range (fun j : {j : Fin 4 // branchResidue a j ≠ 0} => equationDLog K B (F K) (b j.val)) =
-      Set.range (fun j : branchCharacterLogSupport a => equationDLog K B (F K) (b j.val)) := by
+      Set.range (fun j : branchCharacterLogSupport a => equationDLog K B (F K)
+        (branchFaceEquations K s i hi (branchCharacterLogSupport a) j)) := by
     ext z
     constructor
     · rintro ⟨j, rfl⟩
       exact ⟨⟨j.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.property⟩⟩, rfl⟩
     · rintro ⟨j, rfl⟩
       exact ⟨⟨j.val, (Finset.mem_filter.mp j.property).2⟩, rfl⟩
-  change (KaehlerDifferential.map K K B (F K)).range ⊔ Submodule.span B _ =
-    (KaehlerDifferential.map K K B (F K)).range ⊔ Submodule.span B _
-  rw [hRange]
+  exact congrArg (fun T : Set Ω[F K⁄K] => (KaehlerDifferential.map K K B (F K)).range ⊔ Submodule.span B T)
+    hRange
 
 set_option maxHeartbeats 7400000 in
 set_option backward.isDefEq.respectTransparency false in
