@@ -15,7 +15,7 @@ noncomputable section
 
 variable (K : Type u) [Field K] [CharZero K]
 
-local instance normalizationLogComparisonIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance normalizationCotangentCechLogIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
