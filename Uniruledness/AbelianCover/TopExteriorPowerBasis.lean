@@ -17,10 +17,10 @@ the coefficient ring. -/
 def topExteriorPowerEquiv {n : ℕ} (b : Basis (Fin n) R M) : R ≃ₗ[R] ⋀[R]^n M := by
   let w := exteriorPower.ιMulti R n b
   let d : ⋀[R]^n M →ₗ[R] R := exteriorPower.alternatingMapLinearEquiv b.det
-  let l : R →ₗ[R] ⋀[R]^n M where
-    toFun a := a • w
-    map_add' a z := add_smul a z w
-    map_smul' a z := mul_smul a z w
+  let l : R →ₗ[R] ⋀[R]^n M :=
+    { toFun := fun a => a • w
+      map_add' := fun a z => add_smul a z w
+      map_smul' := fun a z => mul_smul a z w }
   have hValue : d w = 1 :=
     (exteriorPower.alternatingMapLinearEquiv_apply_ιMulti b.det b).trans b.det_self
   have hLeft : Function.LeftInverse d l := by
