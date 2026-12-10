@@ -847,4 +847,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeBaseDivisor_coordinates
           #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_common
           #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_transition
+          #print axioms Uniruledness.AbelianCover.topExteriorPower_map_basis
           LEAN
