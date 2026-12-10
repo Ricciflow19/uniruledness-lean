@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.NormalizationDerivedWallCoordinateSplitting
+import Uniruledness.AbelianCover.ExceptionalDivisorDerivedCoordinateBasis
 import Uniruledness.AbelianCover.SchemeLineChernPullback
 import Uniruledness.AbelianCover.SchemeLineFrameRestrictChart
 import Uniruledness.AbelianCover.LiftedWallDegrees
@@ -10,6 +11,7 @@ import Uniruledness.AbelianCover.LiftedWallDegrees
 namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Abelian TopologicalSpace Uniruledness.AppendixA
+open scoped BigOperators
 
 universe u
 
@@ -109,6 +111,79 @@ theorem normalizationDerivedLiftedWallPairing_toricDivisor
     wallDerivedCotangentTraceOfGround_chernClass K w (c ≫ g K) (liftedWall_ground_eq K w (p K) c hc)
       N' W' hC' hW' (fun i => schemeLineFramePullback c N (W i) (F i)) D
   rw [ht, pulledBackDivisor_liftedWallDegree K (p K) d w c hc D]
+
+set_option maxRecDepth 2048 in
+set_option maxHeartbeats 11500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The base Chern representative of a Cartier divisor has its
+geometric coordinates in the actual algebraic cotangent group. -/
+theorem toricBaseDivisorCoordinateEquiv_toricDivisorDerivedChern
+    {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (d : InvariantDivisor) :
+    letI := schemeModuleGroundLinear K (f K)
+    toricBaseDivisorCoordinateEquiv K hξ (toricDivisorDerivedChern K d) =
+      ![((classCoordinates d).x : K), ((classCoordinates d).y : K), ((classCoordinates d).z : K)] := by
+  letI := schemeModuleGroundLinear K (f K)
+  let t := divisorUnitCocycle K d
+  let b : ToricLineBundle K := ⟨M K d, inferInstance, cocycleGluedModule_hasLocalFrames K t⟩
+  have hb : b.coordinates = classCoordinates d :=
+    (cocycleGluedModule_lineBundleCoordinates K t).trans (ToricUnitCocycle.coordinates_divisor d)
+  change toricDerivedWallCoordinates K (U K) (hA K) (hU K) (toricDivisorDerivedChern K d) = _
+  have h := toricDerivedWallCoordinates_chernClass K (U K) (hA K) (hU K) b (E K d)
+  change toricDerivedWallCoordinates K (U K) (hA K) (hU K) (toricDivisorDerivedChern K d) = _ at h
+  rw [h, hb]
+
+private def coordinateRay (i : Fin 3) : Ray := ![⟨1, 0, 0⟩, ⟨0, 1, 0⟩, ⟨0, 0, 1⟩] i
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 14000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A lifted coordinate wall reads its base coordinate on every
+pulled-back cotangent class, extending the Cartier generator calculation. -/
+theorem normalizationDerivedLiftedWallPairing_baseCoordinate
+    {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
+    {I : Type} [DecidableEq I] [Fintype I] (V : I → (Z K).Opens)
+    (hB : ∀ T : Finset I, T.Nonempty → IsAffineOpen (T.inf V)) (hV : iSup V = ⊤)
+    (i : Fin 3) (c : wallCurve K (toricCoordinateWall i) ⟶ Z K) [IsAffineHom c]
+    (hc : c ≫ p K = wallCurveInclusion K (toricCoordinateWall i)) (v : Fin 3 → K) :
+    letI := schemeModuleGroundLinear K (f K)
+    letI := schemeModuleGroundLinear K (g K)
+    normalizationDerivedLiftedWallPairing K V hB hV (toricCoordinateWall i) c hc
+      (normalizationDerivedBasePullback K ((toricBaseDivisorCoordinateEquiv K hξ).symm v)) = v i := by
+  letI := schemeModuleGroundLinear K (f K)
+  letI := schemeModuleGroundLinear K (g K)
+  let F := toricBaseDivisorCoordinateEquiv K hξ
+  let P := normalizationDerivedBasePullback K
+  let T := normalizationDerivedLiftedWallPairing K V hB hV (toricCoordinateWall i) c hc
+  let d (j : Fin 3) := liftCoordinates (coordinateRay j)
+  let a (j : Fin 3) := toricDivisorDerivedChern K (d j)
+  have ha (j : Fin 3) : F (a j) = Pi.single j (1 : K) := by
+    change toricBaseDivisorCoordinateEquiv K hξ (toricDivisorDerivedChern K (d j)) = _
+    rw [toricBaseDivisorCoordinateEquiv_toricDivisorDerivedChern]
+    simp only [d, classCoordinates_lift]
+    funext k
+    fin_cases j <;> fin_cases k <;> simp [coordinateRay, Pi.single, Function.update]
+  have hT (j : Fin 3) : T (P (a j)) = (Pi.single j (1 : K) : Fin 3 → K) i := by
+    change normalizationDerivedLiftedWallPairing K V hB hV (toricCoordinateWall i) c hc
+      (normalizationDerivedBasePullback K (toricDivisorDerivedChern K (d j))) = _
+    rw [normalizationDerivedLiftedWallPairing_toricDivisor, wallNumericalClass_eq_curveClass]
+    simp only [d, classCoordinates_lift]
+    fin_cases j <;> fin_cases i <;> norm_num [coordinateRay, toricCoordinateWall,
+      indexedWallRelation, Ray.dot, Pi.single, Function.update] <;> decide
+  have hSum (k : Fin 3) : (∑ j, v j * (Pi.single j (1 : K) : Fin 3 → K) k) = v k := by
+    rw [Finset.sum_eq_single k]
+    · simp
+    · intro j _ hj
+      simp [Pi.single_eq_of_ne, Ne.symm hj]
+    · simp
+  have hv : F.symm v = ∑ j, v j • a j := by
+    apply F.injective
+    rw [F.apply_symm_apply, map_sum]
+    funext k
+    simp only [map_smul, ha, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    exact (hSum k).symm
+  change T (P (F.symm v)) = v i
+  rw [hv, map_sum, map_sum]
+  simpa only [map_smul, hT, smul_eq_mul] using hSum i
 
 end
 
