@@ -74,7 +74,7 @@ theorem normalizationCharacterCechLog_range_eq {ξ : K} (hξ : IsPrimitiveRoot �
   change (normalizationCharacterRationalMap K hξ a V).range = (p.comp q).range
   rw [normalizationCharacterRationalMap_range_congr K hξ a hV.symm]
   ext x
-  rw [normalizationFaceCharacterRationalMap_log_iff K i s hs hξ a x]
+  refine (normalizationFaceCharacterRationalMap_log_iff K i s hs hξ a x).trans ?_
   constructor
   · rintro ⟨ω, hω, eω⟩
     refine ⟨⟨ω, hω⟩, ?_⟩

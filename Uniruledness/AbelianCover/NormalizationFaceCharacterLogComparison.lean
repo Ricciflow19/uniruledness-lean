@@ -116,10 +116,10 @@ exactly of the chart character multiplier times the logarithmic forms. -/
 theorem normalizationFaceCharacterRationalMap_log_iff (i : MaximalChart) (s : FanFace)
     (hi : s.val ⊆ chartFacets i) {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter)
     (x : Ω[L K⁄K]) :
-    let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     x ∈ (normalizationCharacterRationalMap K hξ a (toricFaceOpen K s)).range ↔
       ∃ ω ∈ hBranchFaceLogModule K s i hi (branchCharacterLogSupport a),
-        hBranchGenericCharacterFunction K i hζ a • KaehlerDifferential.map K K (F K) (L K) ω = x := by
+        hBranchGenericCharacterFunction K i (hξ.map_of_injective (hBranchGroundFieldMap K).injective) a •
+          KaehlerDifferential.map K K (F K) (L K) ω = x := by
   let B := ChartRing K s.val
   letI := branchLogFaceAlgebra K s
   letI := hBranchFaceCoverFieldAlgebra K s
