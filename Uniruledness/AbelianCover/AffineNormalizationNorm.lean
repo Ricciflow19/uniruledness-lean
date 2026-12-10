@@ -22,6 +22,7 @@ private abbrev B (U : X.Opens) := Γ(fieldNormalization X L, (p X L) ⁻¹ᵁ U)
 
 variable (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] [IsIntegrallyClosed Γ(X, U)]
 
+include hU in
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineNormalizationNorm_exists (x : B X L U) :
     ∃ y : Γ(X, U), X.germToFunctionField U y =
