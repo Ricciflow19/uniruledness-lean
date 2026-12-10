@@ -850,4 +850,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalPreimageIdeal_product
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestriction
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSections
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSections_val
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           LEAN
