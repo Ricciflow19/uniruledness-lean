@@ -34,7 +34,10 @@ theorem branchAlgebra_specFiber (q : R →+* F) (s : Fin 4 → R) :
   refine ⟨e, ?_⟩
   simp only [e, Iso.trans_inv, Functor.mapIso_inv, Iso.op_inv, Iso.symm_hom, Category.assoc,
     Scheme.Spec_map, pullbackSpecIso_inv_fst']
-  rw [← Spec.map_comp]
+  change Spec.map (CommRingCat.ofHom E.toRingHom) ≫ (pullbackSpecIso R F T).inv ≫
+    pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap R F)))
+      (Spec.map (CommRingCat.ofHom (algebraMap R T))) = _
+  rw [pullbackSpecIso_inv_fst', ← Spec.map_comp]
   apply congrArg Spec.map
   apply CommRingCat.hom_ext
   exact RingHom.ext E.commutes
@@ -65,6 +68,8 @@ theorem hBranchNormalization_affineFiber (i : MaximalChart)
   let s := hBranchChartSections K i
   let p := toricKummerCoverMap K (hBranchRatio K)
   let f := maximalChartInclusion K i
+  letI : IsAffine (faceScheme K (chartFacets i)) :=
+    inferInstanceAs (IsAffine (Spec (CommRingCat.of (ChartRing K (chartFacets i)))))
   let U := f ''ᵁ ⊤
   have hU : IsAffineOpen U := by
     change IsAffineOpen (f ''ᵁ ⊤)
@@ -94,8 +99,8 @@ theorem hBranchNormalization_affineFiber (i : MaximalChart)
   refine ⟨b.symm ≪≫ hSquare.isoPullback ≪≫ c, ?_, branchAlgebra_finrank _⟩
   change c.inv ≫ hSquare.isoPullback.inv ≫ b.hom ≫ pullback.fst (v ≫ f) p = _
   let H := hSquare.isoPullback
-  have hFst : H.hom ≫ pullback.fst v r = pullback.fst v' p' := by
-    simpa using hSquare.isoPullback_hom_fst
+  have hFst : H.hom ≫ pullback.fst v r = pullback.fst v' p' :=
+    hSquare.isoPullback_hom_fst
   have hInv : H.inv ≫ pullback.fst v' p' = pullback.fst v r := by
     rw [← hFst, H.inv_hom_id_assoc]
   rw [hb, hInv]
