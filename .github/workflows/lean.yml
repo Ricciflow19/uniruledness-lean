@@ -997,4 +997,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
           #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
+          #print axioms Uniruledness.AbelianCover.normalizationSectionPullback_deck
+          #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback
           LEAN
