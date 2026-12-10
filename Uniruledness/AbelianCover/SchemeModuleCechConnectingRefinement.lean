@@ -27,6 +27,7 @@ variable (hLift : ∀ i : I, Function.Surjective (S.g.app (({i} : Finset I).inf 
 
 set_option maxHeartbeats 5500000 in
 set_option backward.isDefEq.respectTransparency false in
+include hS hLift in
 private theorem schemeModuleCechCover_exists_lift (z : (P K f S.X₃).obj (op ⊤)) :
     ∃ (y : ModulePresheafCechZero (P K f S.X₂) U)
       (v : (modulePresheafCechDifferentialOne (P K f S.X₁) U).ker),
