@@ -890,4 +890,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.pulledBackDivisor_liftedWallDegree
           #print axioms Uniruledness.AbelianCover.pulledBackExceptionalBoundary_liftedWallDegree
           #print axioms Uniruledness.AbelianCover.branchCharacterRationalLattice_away
+          #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_basis
+          #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogCotangent_eq
+          #print axioms Uniruledness.AbelianCover.mixedChartRegularCharacterImage_iff
+          #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogImage_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRationalWeightLattice_mem_iff
+          #print axioms Uniruledness.AbelianCover.mixedBranchAlgebra_smooth
+          #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_transition
+          #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle
+          #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_three
+          #print axioms Uniruledness.AbelianCover.branchInertiaFromWall_span_kernel
+          #print axioms Uniruledness.AbelianCover.canonicalWallDegree_with_even_ramification_mod_two
           LEAN
