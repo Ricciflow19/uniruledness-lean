@@ -27,8 +27,10 @@ private abbrev P := CubicRootAlgebra (branchLocalRatio (s ∘ π) v)
 
 /-- Evaluate the cubic coordinate model in the same field as the
 generic character algebra. -/
-def mixedBranchGenericAlgHom : P s π v →ₐ[K] L :=
-  (branchGenericAlgHom (K := K) s e).comp ((branchMixedModelEquiv s π v hv).symm.restrictScalars K)
+def mixedBranchGenericAlgHom : P s π v →ₐ[K] L := by
+  letI : IsScalarTower K A (BranchAlgebra s) := branchAlgebraGround_tower (K := K) s
+  let E : BranchAlgebra s ≃ₐ[K] P s π v := (branchMixedModelEquiv s π v hv).restrictScalars K
+  exact (branchGenericAlgHom (K := K) s e).comp E.symm
 
 theorem mixedBranchGenericAlgHom_coeff (a : A) :
     mixedBranchGenericAlgHom (K := K) s e π v hv (algebraMap A (P s π v) a) =
