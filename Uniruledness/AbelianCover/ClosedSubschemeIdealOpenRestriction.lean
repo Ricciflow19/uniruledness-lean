@@ -33,10 +33,14 @@ private theorem restrictedIdealInclusion_apply (U : X.Opens)
 set_option backward.isDefEq.respectTransparency false in
 private theorem restrictedIdealInclusion_mem (U : X.affineOpens)
     (x : Γ((closedSubschemeIdealModule I).restrict f, U.val)) :
-    (restrictedIdealInclusion f I).app U.val x ∈ (I.comap f).ideal U := by
-  rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, Ideal.mem_comap,
-    restrictedIdealInclusion_apply, (f.appIso U.val).hom_inv_id_apply]
+    let a : Γ(X, U.val) := (restrictedIdealInclusion f I).app U.val x
+    a ∈ (I.comap f).ideal U := by
+  let a : Γ(X, U.val) := (restrictedIdealInclusion f I).app U.val x
+  change a ∈ (I.comap f).ideal U
+  rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, Ideal.mem_comap]
   let V : Y.affineOpens := ⟨f ''ᵁ U.val, U.2.image_of_isOpenImmersion f⟩
+  change (f.appIso U.val).inv ((restrictedIdealInclusion f I).app U.val x) ∈ I.ideal V
+  rw [restrictedIdealInclusion_apply, (f.appIso U.val).hom_inv_id_apply]
   change (kernel.ι (pushforwardUnitMap I.subschemeι)).app V.val _ ∈ I.ideal V
   rw [← closedSubschemeIdealModuleSections_val I V]
   exact Subtype.property _
@@ -92,10 +96,10 @@ def closedSubschemeIdealModuleRestrictIso :
     apply schemeModule_hom_ext_affine_sections
     intro U x
     have h : J.subschemeι.app U.val (α.app U.val x) = 0 := by
-      rw [← RingHom.mem_ker, J.ker_subschemeι U]
+      rw [← RingHom.mem_ker, J.ker_subschemeι_app U]
       exact restrictedIdealInclusion_mem f I U x
-    simpa only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, pushforwardUnitMap_app,
-      Scheme.Modules.Hom.zero_app, zero_apply] using h
+    rw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, Scheme.Modules.Hom.zero_app]
+    exact (pushforwardUnitMap_app J.subschemeι U.val (α.app U.val x)).trans h
   let l : M ⟶ closedSubschemeIdealModule J := kernel.lift j α hZero
   have hIso : IsIso l := by
     apply schemeModule_isIso_of_affine_sections
@@ -116,6 +120,16 @@ def closedSubschemeIdealModuleRestrictIso :
       obtain ⟨x, hx⟩ := hEq.surjective (E y)
       exact ⟨x, E.injective hx⟩
   exact asIso l
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The open restriction comparison respects the inclusions into the
+structure modules. -/
+theorem closedSubschemeIdealModuleRestrictIso_hom_ι :
+    (closedSubschemeIdealModuleRestrictIso f I).hom ≫
+      kernel.ι (pushforwardUnitMap (I.comap f).subschemeι) =
+      (Scheme.Modules.restrictFunctor f).map (kernel.ι (pushforwardUnitMap I.subschemeι)) ≫
+        (Scheme.Modules.restrictUnitIso f).hom := by
+  simp only [closedSubschemeIdealModuleRestrictIso, asIso_hom, kernel.lift_ι, restrictedIdealInclusion]
 
 end
 
