@@ -28,8 +28,10 @@ theorem schemeCotangentSheafPullback_sectionComparison (U : X.Opens)
       (schemeRelativeCotangentToSheafSections K (j ≫ f)).app (op (j ⁻¹ᵁ U))
         ((schemeCotangentPresheafPullback K f j).app (op U) x) := by
   let V := j ⁻¹ᵁ U
-  let A := (schemeSectionsOver K f).obj (op U)
-  let B := (schemeSectionsOver K (j ≫ f)).obj (op V)
+  let A := Γ(X, U)
+  let B := Γ(Y, V)
+  letI : Algebra K A := (schemeSectionsGroundHom K f U).hom.toAlgebra
+  letI : Algebra K B := (schemeSectionsGroundHom K (j ≫ f) V).hom.toAlgebra
   let M := schemeRelativeCotangentSheaf K f
   let N := schemeRelativeCotangentSheaf K (j ≫ f)
   let d := schemeCotangentSheafUniversalDerivation K f
@@ -42,7 +44,9 @@ theorem schemeCotangentSheafPullback_sectionComparison (U : X.Opens)
     change j.appLE U V le_rfl a = j.app U a
     rw [Scheme.Hom.appLE_eq_app]
   have hEq (y : Ω[A⁄K]) : g.app U (u y) = v (cotangentOfAlgHom r y) := by
-    have hx : y ∈ Submodule.span A (Set.range (D K A)) := by
+    let S : Submodule A Ω[A⁄K] := Submodule.span A (Set.range (D K A))
+    have hx : y ∈ S := by
+      change y ∈ (Submodule.span A (Set.range (D K A)) : Submodule A Ω[A⁄K])
       rw [span_range_derivation]
       trivial
     refine Submodule.span_induction (p := fun y _ => g.app U (u y) = v (cotangentOfAlgHom r y))
