@@ -857,4 +857,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleRestrictIso
           #print axioms Uniruledness.AbelianCover.pullbackClosedSubschemeIdealIsoOfOpenEquality
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealSelfComparison
+          #print axioms Uniruledness.AbelianCover.pulledBackNegativeExceptionalBoundary_liftedWallDegree
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallIdealDiagonalDegree
           LEAN
