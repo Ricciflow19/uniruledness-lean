@@ -994,4 +994,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isDomain
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isScalarTower
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isFractionRing
+          #print axioms Uniruledness.AbelianCover.schemeSectionsOverPullback
+          #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafPullback
+          #print axioms Uniruledness.AbelianCover.schemeCotangentPresheafCechPullback
           LEAN
