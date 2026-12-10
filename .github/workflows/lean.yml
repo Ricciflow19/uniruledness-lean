@@ -1337,4 +1337,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatAffineSecantPolynomial_equation
           #print axioms Uniruledness.AbelianCover.fermatAffineSecantPolynomial_fourth_ne_zero
           #print axioms Uniruledness.AbelianCover.fermatSecantAffineChartHom
+          #print axioms Uniruledness.AbelianCover.normalizationWeilCyclePushforward_principal
+          #print axioms Uniruledness.AbelianCover.normalizationWeilClassPushforward
+          #print axioms Uniruledness.AbelianCover.toricBaseDivisorCoordinateEquiv_toricDivisorDerivedChern
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedLiftedWallPairing_baseCoordinate
+          #print axioms Uniruledness.AbelianCover.fermatSecantDecomposition_ratios_smul
+          #print axioms Uniruledness.AbelianCover.branchScrollAffineSecant_normalizedInverse
           LEAN
