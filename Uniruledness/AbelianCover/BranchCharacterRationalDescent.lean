@@ -88,6 +88,36 @@ theorem branchCharacterLocalDenominators_iff {ι : Type*}
     equationLogCotangent_localization K A B F t (Submonoid.powers r)]
   exact hLocal
 
+set_option maxHeartbeats 7300000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Once the regular and logarithmic character lattices agree on an
+affine chart, the same equality holds on every principal restriction. -/
+theorem branchCharacterRationalLattice_away {ι : Type*}
+    (s : Fin 4 → A) (t : ι → A) (y : L) (E : Submodule F Ω[L⁄K])
+    (p : BranchAlgebra s →ₐ[K] L)
+    (hp : ∀ a : A, p (algebraMap A (BranchAlgebra s) a) = algebraMap A L a)
+    (r : A) [IsLocalization.Away r B] (hAB : Function.Injective (algebraMap A B))
+    (q : BranchAlgebra (algebraMap A B ∘ s) →ₐ[K] L)
+    (hq : ∀ b : B, q (algebraMap B (BranchAlgebra (algebraMap A B ∘ s)) b) = algebraMap B L b)
+    (hCompat : q.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) s) = p)
+    (hAffine :
+      branchRegularRationalLattice s p hp ⊓ E.restrictScalars A =
+        (equationLogCotangent K A F t).map
+          (y • (KaehlerDifferential.map K K F L).restrictScalars A)) :
+    branchRegularRationalLattice (algebraMap A B ∘ s) q hq ⊓ E.restrictScalars B =
+      (equationLogCotangent K B F (algebraMap A B ∘ t)).map
+        (y • (KaehlerDifferential.map K K F L).restrictScalars B) := by
+  let h : Ω[F⁄K] →ₗ[B] Ω[L⁄K] := y • (KaehlerDifferential.map K K F L).restrictScalars B
+  have he := congrArg (fun M : Submodule A Ω[L⁄K] => Submodule.span B (M : Set Ω[L⁄K])) hAffine
+  change Submodule.span B
+      ((branchRegularRationalLattice s p hp ⊓ (E.restrictScalars B).restrictScalars A : Submodule A Ω[L⁄K]) :
+        Set Ω[L⁄K]) =
+    Submodule.span B ((equationLogCotangent K A F t).map (h.restrictScalars A) : Set Ω[L⁄K]) at he
+  rw [submodule_span_away_inf_restrictScalars r, submodule_span_map_restrictScalars,
+    branchRegularRationalLattice_away r hAB s p q hp hq hCompat,
+    equationLogCotangent_localization K A B F t (Submonoid.powers r)] at he
+  exact he
+
 end
 
 end Uniruledness.AbelianCover
