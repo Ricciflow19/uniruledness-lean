@@ -1216,4 +1216,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_transverse_neighbourhood
           #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smooth
+          #print axioms ExplicitBranchTransverseChart.mixedSectionFieldEquiv
+          #print axioms ExplicitBranchTransverseChart.canonicalCubeRange_common
+          #print axioms ExplicitBranchTransverseChart.canonicalCubeFrame
           LEAN
