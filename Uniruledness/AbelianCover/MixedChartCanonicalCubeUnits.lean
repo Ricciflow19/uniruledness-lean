@@ -52,10 +52,9 @@ theorem mixedChartCotangent_cubed_determinant_associated (a r : Fin 3 → A) (J 
   rw [hJ]
   apply Finset.prod_subset (Finset.subset_univ J)
   intro j _ hj
-  have hSpan : I j = 1 := by
-    rw [Ideal.one_eq_top]
-    exact Ideal.span_singleton_eq_top.mpr ((hUnit j hj).map (algebraMap A P))
-  exact (congrArg (fun L : Ideal P => L ^ (2 : ℕ)) hSpan).trans (one_pow 2)
+  have hSpan : I j = ⊤ :=
+    Ideal.span_singleton_eq_top.mpr ((hUnit j hj).map (algebraMap A P))
+  exact ((Ideal.pow_eq_top_iff (n := 2)).mpr (Or.inl hSpan)).trans Ideal.one_eq_top.symm
 
 set_option maxHeartbeats 6300000 in
 set_option backward.isDefEq.respectTransparency false in
