@@ -53,7 +53,7 @@ theorem branchPoint_exists_principalEtaleRefinement (f : A →+* F)
   let a := (IsLocalization.Away.sec c d).1
   let q := c * a
   have hLoc : IsLocalization.Away q T :=
-    IsLocalization.Away.mul_of_associated S c a d (IsLocalization.Away.associated_sec_fst c d)
+    IsLocalization.Away.mul_of_associated (S := S) c a d (IsLocalization.Away.associated_sec_fst c d)
   have hEval (t : A) : g (algebraMap A S t) = f t := DFunLike.congr_fun hg t
   have hc : f c ≠ 0 := by
     rw [← hEval]
