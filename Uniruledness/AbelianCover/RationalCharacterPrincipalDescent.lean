@@ -51,7 +51,7 @@ theorem rationalCharacterLattice_denominator_iff {B : Type*} [CommRing B] [Algeb
       ∃ n : ℕ, r ^ n • x ∈ N.map (p.restrictScalars A) := by
   have hm := submodule_span_localizationAway_mem_iff
     (B := B) (M ⊓ E.restrictScalars A) r x
-  rw [submodule_span_away_inf_restrictScalars, h, ← submodule_span_map_restrictScalars] at hm
+  rw [submodule_span_away_inf_restrictScalars r M E, h, ← submodule_span_map_restrictScalars] at hm
   exact hm.symm.trans (submodule_span_localizationAway_mem_iff (B := B) _ r x)
 
 end Uniruledness.AbelianCover
