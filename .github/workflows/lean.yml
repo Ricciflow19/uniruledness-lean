@@ -806,4 +806,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialField_isFractionRing
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialFieldMap_constant
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialGenericFiberEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_isLocalization
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_functionField
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_section
           LEAN
