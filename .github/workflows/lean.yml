@@ -878,4 +878,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRayCotangent_unitDLog_characterUnit
           #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_logBoundary
           #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheafRestrictIso_derivative
+          #print axioms Uniruledness.AbelianCover.branchRegularRationalLattice_away
+          #print axioms Uniruledness.AbelianCover.branchCharacterLocalDenominators_iff
+          #print axioms Uniruledness.AbelianCover.cechResidueConnectingEquiv_apply_lift
+          #print axioms Uniruledness.AbelianCover.canonicalCubeBaseDivisor_coordinates
+          #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_common
+          #print axioms Uniruledness.AbelianCover.wallCurveRayBoundaryMap_comp
+          #print axioms Uniruledness.AbelianCover.wallCurveRayBoundaryMap_isClosedImmersion
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallLifts
+          #print axioms Uniruledness.AbelianCover.pulledBackDivisor_liftedWallFrames
+          #print axioms Uniruledness.AbelianCover.pulledBackDivisor_liftedWallDegree
+          #print axioms Uniruledness.AbelianCover.pulledBackExceptionalBoundary_liftedWallDegree
+          #print axioms Uniruledness.AbelianCover.branchCharacterRationalLattice_away
           LEAN
