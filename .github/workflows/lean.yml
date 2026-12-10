@@ -1154,4 +1154,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_refinement
           #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass_refinement
           #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass_eq_of_covers
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_comp
+          #print axioms Uniruledness.AbelianCover.schemeCotangentCechHOnePullback_refinement
+          #print axioms Uniruledness.AbelianCover.affineCoverCotangentDerivedHOnePullback_refinement
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPullback_sectionComparison
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_comp
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_openImmersion
+          #print axioms Uniruledness.AbelianCover.schemeModulePullbackRestrictSquareIso
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_restrictSquare
+          #print axioms Uniruledness.AbelianCover.modulePresheafFamilyProjection_comp_inclusion
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechHOnePullback_injective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOnePullback_injective
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_id
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_add
           LEAN

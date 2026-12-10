@@ -24,7 +24,7 @@ variable [CharZero (toricScheme K).functionField]
 
 private abbrev L := KummerField (hBranchRatio K)
 
-private theorem normalizationCotangentCharacterDeck_zero {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+theorem normalizationCotangentCharacterDeck_zero {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     normalizationCotangentCharacterDeck K hξ 0 = 𝟙 _ := by
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let E := hBranchKummerGaloisEquiv K hζ
@@ -34,7 +34,7 @@ private theorem normalizationCotangentCharacterDeck_zero {ξ : K} (hξ : IsPrimi
   exact normalizationCotangentOverBaseDeck_one (K := K) (X := toricScheme K) (L := L K)
     (f := toricStructureMap K)
 
-private theorem normalizationCotangentCharacterDeck_add {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
+theorem normalizationCotangentCharacterDeck_add {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
     (g h : CoverCharacter) :
     normalizationCotangentCharacterDeck K hξ (g + h) =
       normalizationCotangentCharacterDeck K hξ h ≫ normalizationCotangentCharacterDeck K hξ g := by
