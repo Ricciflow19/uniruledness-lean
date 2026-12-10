@@ -74,6 +74,26 @@ theorem affineNormalizationNorm_restrict (V : X.Opens) (hV : IsAffineOpen V)
     (ConcreteCategory.congr_hom (normalizationSectionsToField_restrict X L U V h) x).symm
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A base coefficient contributes its degree-th power to the norm. -/
+theorem affineNormalizationNorm_pullback (x : Γ(X, U)) :
+    affineNormalizationNorm X L U hU ((p X L).app U x) =
+      x ^ Module.finrank X.functionField L := by
+  apply X.germToFunctionField_injective U
+  have h := ConcreteCategory.congr_hom (normalizationSectionPullback_toField X L U) x
+  change normalizationSectionsToField X L U ((p X L).appLE U ((p X L) ⁻¹ᵁ U) le_rfl x) =
+    algebraMap X.functionField L (X.germToFunctionField U x) at h
+  rw [Scheme.Hom.appLE_eq_app] at h
+  rw [affineNormalizationNorm_toField, h, Algebra.norm_algebraMap]
+  exact ((X.germToFunctionField U).hom.map_pow _ _).symm
+
+/-- Norm multiplies the scaling coefficient of a section by its degree
+power. This is the rule for descending transitions of a pulled-back line. -/
+theorem affineNormalizationNorm_mul_pullback (a : Γ(X, U)) (x : B X L U) :
+    affineNormalizationNorm X L U hU ((p X L).app U a * x) =
+      a ^ Module.finrank X.functionField L * affineNormalizationNorm X L U hU x := by
+  rw [affineNormalizationNorm_mul, affineNormalizationNorm_pullback]
+
+set_option backward.isDefEq.respectTransparency false in
 theorem affineNormalizationNorm_ne_zero {x : B X L U} (hx : x ≠ 0) :
     affineNormalizationNorm X L U hU x ≠ 0 := by
   letI := (normalizationSectionsToField X L U).hom.toAlgebra
