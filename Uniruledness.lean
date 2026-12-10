@@ -599,3 +599,4 @@ import Uniruledness.AbelianCover.LiftedWallCotangentTraceBasePullback
 import Uniruledness.AbelianCover.AffineCoverCotangentDerivedPullbackIndependence
 import Uniruledness.AbelianCover.SchemeLineFramePullback
 import Uniruledness.AbelianCover.WallChernTraceAnyAffineCover
+import Uniruledness.AbelianCover.BranchInertiaRelationQuotient
