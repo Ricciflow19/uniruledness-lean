@@ -44,9 +44,11 @@ set_option maxHeartbeats 6500000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeCotangentDerivationSectionMap_smul (U : X.Opensᵒᵖ)
     (a : (schemeSectionsOver K f).obj U) (x : Ω[((schemeSectionsOver K f).obj U)⁄K]) :
-    letI : Module ((schemeSectionsOver K f).obj U) Γ(M, U.unop) := (M.val.obj U).isModule
-    (schemeCotangentDerivationSectionMap K f M d U (a • x) : Γ(M, U.unop)) =
-      a • (schemeCotangentDerivationSectionMap K f M d U x : Γ(M, U.unop)) := by
+    let B := (schemeSectionsOver K f).obj U
+    let N := Γ(M, U.unop)
+    letI : Module B N := (M.val.obj U).isModule
+    let s : Ω[B⁄K] → N := fun z => schemeCotangentDerivationSectionMap K f M d U z
+    s (a • x) = @SMul.smul B N (inferInstanceAs (SMul B N)) a (s x) := by
   let B := (schemeSectionsOver K f).obj U
   letI : Module B Γ(M, U.unop) := (M.val.obj U).isModule
   letI : Module K Γ(M, U.unop) := schemeModuleGroundAction K f M U.unop
@@ -89,18 +91,20 @@ theorem schemeCotangentDerivationSectionMap_natural {U V : X.Opensᵒᵖ}
     let P := Γ(M, V.unop)
     letI : Module A N := (M.val.obj U).isModule
     letI : Module B P := (M.val.obj V).isModule
+    let su : A → N → N := @SMul.smul A N (inferInstanceAs (SMul A N))
+    let sv : B → P → P := @SMul.smul B P (inferInstanceAs (SMul B P))
     have hq : q (a • b) = r a • q b := cotangentOfAlgHom_smul r a b
-    have hu : (u (a • b) : N) = a • (u b : N) :=
+    have hu : (u (a • b) : N) = su a (u b) :=
       schemeCotangentDerivationSectionMap_smul K f M d U a b
-    have hv : (v (r a • q b) : P) = r a • (v (q b) : P) :=
+    have hv : (v (r a • q b) : P) = sv (r a) (v (q b)) :=
       schemeCotangentDerivationSectionMap_smul K f M d V (r a) (q b)
-    have hm : (M.presheaf.map i (a • (u b : N)) : P) = r a • (M.presheaf.map i (u b) : P) :=
+    have hm : (M.presheaf.map i (su a (u b)) : P) = sv (r a) (M.presheaf.map i (u b)) :=
       M.val.map_smul i a (u b)
     calc
       (v (q (a • b)) : P) = v (r a • q b) := congrArg (fun z : Ω[B⁄K] => (v z : P)) hq
-      _ = r a • (v (q b) : P) := hv
-      _ = r a • (M.presheaf.map i (u b) : P) := congrArg (fun z : P => r a • z) hb
-      _ = M.presheaf.map i (a • (u b : N)) := hm.symm
+      _ = sv (r a) (v (q b)) := hv
+      _ = sv (r a) (M.presheaf.map i (u b)) := congrArg (sv (r a)) hb
+      _ = M.presheaf.map i (su a (u b)) := hm.symm
       _ = _ := congrArg (M.presheaf.map i) hu.symm
 
 /-- The canonical morphism from the cotangent presheaf to the sections

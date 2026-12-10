@@ -39,18 +39,25 @@ def affineOpenModuleSectionEquiv {X : Scheme.{u}} {U : X.Opens}
   let B := Γ(X, W)
   let N := Γ(M, W)
   let P := Γ(M, U)
+  let T : (Spec A).Opens := ⊤
+  let S := Γ(M.restrict j, T)
+  let x' : S := x
+  let F := (M.restrictAppIso j T).hom
   letI : Module B N := (M.val.obj (op W)).isModule
   letI : Module A P := (M.val.obj (op U)).isModule
-  let y : N := x
+  let y : N := F x'
   have hEq : X.presheaf.map q ≫ (j.appIso ⊤).hom = (Scheme.ΓSpecIso A).inv :=
     schemeCotangentAffineOpen_appIso_top hU
   have ha := ConcreteCategory.congr_hom hEq a
   change (j.appIso ⊤).hom (X.presheaf.map q a) = (Scheme.ΓSpecIso A).inv a at ha
   have ha' : (j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) = X.presheaf.map q a := by
     rw [← ha, (j.appIso ⊤).hom_inv_id_apply]
-  change (M.presheaf.map p ((j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) • y) : P) =
-    a • (M.presheaf.map p y : P)
-  rw [ha']
+  change (M.presheaf.map p (F (a • x')) : P) = a • (M.presheaf.map p y : P)
+  have hTop : T.leTop.op = 𝟙 (op T) := Subsingleton.elim _ _
+  have hScalar : (F (a • x') : N) = (j.appIso T).inv ((Scheme.ΓSpecIso A).inv a) • y := by
+    rw [Scheme.Modules.smul_Spec_def, hTop, (Spec A).presheaf.map_id, ConcreteCategory.id_apply]
+    exact M.smul_restrictAppIso_hom_apply j T _ x'
+  rw [hScalar, ha']
   have h := M.val.map_smul p (X.presheaf.map q a) y
   change (M.presheaf.map p (X.presheaf.map q a • y) : P) =
     X.presheaf.map p (X.presheaf.map q a) • (M.presheaf.map p y : P) at h
