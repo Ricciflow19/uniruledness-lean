@@ -62,15 +62,14 @@ def branchScrollGenericCubicRatios (i : Fin 3) : RatFunc K :=
 
 set_option maxHeartbeats 6500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Scaling by three cubic radicals puts the generic diagonal equation
-in Fermat form after a finite extension of the rational function field. -/
-theorem branchScrollGenericCubicSplits {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+/-- Three radicals in the finite splitting field rescale the coefficients
+of the generic diagonal cubic. The last rescaling constant is one. -/
+theorem branchScrollGenericCubicCoefficientRoots {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     let F := RatFunc K
     let L := KummerField (branchScrollGenericCubicRatios K)
     let c := branchScrollGenericDiagonalCoefficients K
-    ∃ r : Fin 4 → L, (∀ i, r i ≠ 0) ∧
-      ∀ w : Fin 4 → L, fermatCubic (fun i => r i * w i) = 0 ↔
-        ∑ i, algebraMap F L (c i) * w i ^ 3 = 0 := by
+    ∃ r : Fin 4 → L, (∀ i, r i ≠ 0) ∧ r 3 = 1 ∧
+      ∀ i, r i ^ 3 * algebraMap F L (c 3) = algebraMap F L (c i) := by
   let F := RatFunc K
   let L := KummerField (branchScrollGenericCubicRatios K)
   let c := branchScrollGenericDiagonalCoefficients K
@@ -91,6 +90,24 @@ theorem branchScrollGenericCubicSplits {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     have he := hScale i
     rw [h, zero_pow (by decide : 3 ≠ 0), zero_mul] at he
     exact branchScrollGenericDiagonalCoefficients_ne_zero K i ((algebraMap F L).injective (he.symm.trans (map_zero _).symm))
+  exact ⟨r, hNonzero, Fin.lastCases_last, hScale⟩
+
+set_option maxHeartbeats 6500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Scaling by three cubic radicals puts the generic diagonal equation
+in Fermat form after a finite extension of the rational function field. -/
+theorem branchScrollGenericCubicSplits {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+    let F := RatFunc K
+    let L := KummerField (branchScrollGenericCubicRatios K)
+    let c := branchScrollGenericDiagonalCoefficients K
+    ∃ r : Fin 4 → L, (∀ i, r i ≠ 0) ∧
+      ∀ w : Fin 4 → L, fermatCubic (fun i => r i * w i) = 0 ↔
+        ∑ i, algebraMap F L (c i) * w i ^ 3 = 0 := by
+  let F := RatFunc K
+  let L := KummerField (branchScrollGenericCubicRatios K)
+  let c := branchScrollGenericDiagonalCoefficients K
+  have hc₃ : c 3 ≠ 0 := branchScrollGenericDiagonalCoefficients_ne_zero K 3
+  obtain ⟨r, hNonzero, _, hScale⟩ := branchScrollGenericCubicCoefficientRoots K hξ
   refine ⟨r, hNonzero, fun w => ?_⟩
   have hEq : fermatCubic (fun i => r i * w i) * algebraMap F L (c 3) =
       ∑ i, algebraMap F L (c i) * w i ^ 3 := by
