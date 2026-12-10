@@ -1206,4 +1206,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_mapIso
           #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_eq_of_iso
           #print axioms Uniruledness.AbelianCover.notMem_closure_of_canonical_effective_descent
+          #print axioms Uniruledness.AbelianCover.inertiaRelation_surjective_of_wall
+          #print axioms Uniruledness.AbelianCover.inertiaRelationQuotient_subsingleton
           LEAN
