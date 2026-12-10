@@ -989,4 +989,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.structureModuleFrameTransition_of_scalar
           #print axioms Uniruledness.AbelianCover.structureModuleHomScalar_restrict_open
           #print axioms Uniruledness.AbelianCover.restrictionFactorization_frame_scalar
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialCharacterRationalLattice
+          #print axioms Uniruledness.AbelianCover.mixedBranchGenericAlgHom_coeff
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isDomain
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isScalarTower
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isFractionRing
           LEAN
