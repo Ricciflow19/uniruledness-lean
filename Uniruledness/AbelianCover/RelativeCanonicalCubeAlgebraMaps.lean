@@ -34,7 +34,7 @@ theorem cotangentOfAlgHomSemilinear_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C)
     letI : RingHomCompTriple f.toRingHom g.toRingHom (g.comp f).toRingHom := ⟨rfl⟩
     cotangentOfAlgHomSemilinear (g.comp f) =
       (cotangentOfAlgHomSemilinear g).comp (cotangentOfAlgHomSemilinear f) := by
-  intro
+  letI : RingHomCompTriple f.toRingHom g.toRingHom (g.comp f).toRingHom := ⟨rfl⟩
   apply LinearMap.ext
   intro x
   exact DFunLike.congr_fun (cotangentOfAlgHom_comp f g) x
@@ -62,13 +62,17 @@ theorem canonicalCubeOfAlgHom_wedges (n : ℕ) (f : A →ₐ[K] B)
 @[simp]
 theorem canonicalCubeOfAlgHom_id (n : ℕ) :
     canonicalCubeOfAlgHom n (AlgHom.id K A) = (LinearMap.id : RelativeCanonicalCube K A n →ₗ[A] _) := by
-  simp only [canonicalCubeOfAlgHom, cotangentOfAlgHomSemilinear_id, exteriorPowerSemilinearMap_id,
-    TensorProduct.map_id]
+  let p := exteriorPowerSemilinearMap n (LinearMap.id : Ω[A⁄K] →ₗ[A] Ω[A⁄K])
+  have hp : p = LinearMap.id := exteriorPowerSemilinearMap_id (R := A) (M := Ω[A⁄K]) n
+  calc
+    _ = TensorProduct.map p (TensorProduct.map p p) := by
+      rw [canonicalCubeOfAlgHom, cotangentOfAlgHomSemilinear_id] <;> rfl
+    _ = _ := by simp only [hp, TensorProduct.map_id]
 
 theorem canonicalCubeOfAlgHom_comp (n : ℕ) (f : A →ₐ[K] B) (g : B →ₐ[K] C) :
     letI : RingHomCompTriple f.toRingHom g.toRingHom (g.comp f).toRingHom := ⟨rfl⟩
     canonicalCubeOfAlgHom n (g.comp f) = (canonicalCubeOfAlgHom n g).comp (canonicalCubeOfAlgHom n f) := by
-  intro
+  letI : RingHomCompTriple f.toRingHom g.toRingHom (g.comp f).toRingHom := ⟨rfl⟩
   simp only [canonicalCubeOfAlgHom, cotangentOfAlgHomSemilinear_comp, exteriorPowerSemilinearMap_comp,
     TensorProduct.map_comp]
 
