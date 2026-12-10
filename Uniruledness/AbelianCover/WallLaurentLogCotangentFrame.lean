@@ -70,8 +70,8 @@ def wallLaurentLogCotangentEquiv : Ω[A⁄K] ≃ₗ[A] A := by
     | add x y hx hy => simp only [map_add, hx, hy]
     | single n a =>
       change p (D K A (AddMonoidAlgebra.single n a)) • wallLaurentDLog K = _
-      rw [wallLaurentLogCotangentCoordinate_D_single, single_eq_C_mul_T n ((n : K) * a),
-        single_eq_C_mul_T n a]
+      rw [wallLaurentLogCotangentCoordinate_D_single, single_eq_C_mul_T ((n : K) * a) n,
+        single_eq_C_mul_T a n]
       have hC : D K A (C a) = 0 := by
         rw [LaurentPolynomial.C_eq_algebraMap, Derivation.map_algebraMap]
       rw [Derivation.leibniz, hC, smul_zero, add_zero, wallLaurent_D_T, smul_smul,
