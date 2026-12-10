@@ -35,6 +35,8 @@ theorem normalizationFieldGroundHom_deck (σ : L ≃ₐ[X.functionField] L)
   have hD : g ≫ D = g := normalizationSectionDeck_ground K X L f σ U
   rw [← hg, Category.assoc, ← hd, ← Category.assoc, hD]
 
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- The field deck operator considered as an endomorphism over the
 ground ring of the normalization. -/
 def normalizationFieldDeckAlgHom (σ : L ≃ₐ[X.functionField] L)
@@ -44,8 +46,9 @@ def normalizationFieldDeckAlgHom (σ : L ≃ₐ[X.functionField] L)
   letI := normalizationFieldGroundAlgebra K X L f
   exact
     { toRingHom := σ.toRingHom
-      commutes' t := ConcreteCategory.congr_hom
-        (normalizationFieldGroundHom_deck K X L f σ U hU) t }
+      commutes' t := by
+        change σ (normalizationFieldGroundHom K X L f t) = normalizationFieldGroundHom K X L f t
+        exact ConcreteCategory.congr_hom (normalizationFieldGroundHom_deck K X L f σ U hU) t }
 
 set_option maxHeartbeats 5900000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -70,6 +73,23 @@ theorem normalizationCotangentRationalMap_deck (σ : L ≃ₐ[X.functionField] L
     exact ConcreteCategory.congr_hom (normalizationSectionsToField_deck X L σ U hU) r
   change cotangentOfAlgHom p (cotangentOfAlgHom D x) = cotangentOfAlgHom d (cotangentOfAlgHom p x)
   rw [← LinearMap.comp_apply, ← cotangentOfAlgHom_comp, h, cotangentOfAlgHom_comp] <;> rfl
+
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On a smooth affine normalization open, a regular form satisfies
+the weight equation exactly when its rational image does. -/
+theorem normalizationCotangentRationalMap_eigen_iff [FiniteDimensional X.functionField L]
+    [Smooth (fieldNormalizationMap X L ≫ f)] (σ : L ≃ₐ[X.functionField] L)
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) (w : K)
+    (x : (normalizationSectionsOverBase K X L f ⋙ cotangentModuleFunctor K).obj (op U)) :
+    letI := normalizationFieldGroundAlgebra K X L f
+    ((normalizationCotangentOverBaseDeck K X L f σ).app (op U) x = w • x) ↔
+      cotangentOfAlgHom (normalizationFieldDeckAlgHom K X L f σ U hU)
+        (normalizationCotangentRationalMap K X L f U x) = w • normalizationCotangentRationalMap K X L f U x := by
+  letI := normalizationFieldGroundAlgebra K X L f
+  rw [← normalizationCotangentRationalMap_deck K X L f σ U hU x,
+    ← (normalizationCotangentRationalMap K X L f U).map_smul]
+  exact (normalizationCotangentRationalMap_injective K X L f U hU).eq_iff.symm
 
 end
 
