@@ -152,6 +152,31 @@ private theorem normalizationSectionsToField_factorization (U : X.Opens) (hU : I
   congr 2
 
 set_option backward.isDefEq.respectTransparency false in
+/-- The generic evaluation on normalization sections extends the
+natural map on base sections to the extension field. -/
+theorem normalizationSectionsToField_comp_app (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    (fieldNormalizationMap X L).app U ≫ normalizationSectionsToField X L U =
+      X.germToFunctionField U ≫ CommRingCat.ofHom (algebraMap X.functionField L) := by
+  let f := extensionGenericMap X L
+  let A := Γ(X, U)
+  let B := Γ(Spec (CommRingCat.of L), f ⁻¹ᵁ U)
+  letI : Algebra A B := (f.app U).hom.toAlgebra
+  let e := f.normalizationObjIso hU
+  let v := CommRingCat.ofHom (integralClosure A B).val.toRingHom
+  let d := extensionGenericCoordinates X L U
+  have he : (fieldNormalizationMap X L).app U ≫ e.hom =
+      CommRingCat.ofHom (algebraMap A (integralClosure A B)) := by
+    change f.fromNormalization.app U ≫ e.hom = _
+    rw [f.fromNormalization_app hU, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hv : CommRingCat.ofHom (algebraMap A (integralClosure A B)) ≫ v = f.app U := rfl
+  rw [normalizationSectionsToField_factorization X L U hU]
+  calc
+    _ = ((fieldNormalizationMap X L).app U ≫ e.hom) ≫ v ≫ d.hom := by
+      simp only [Category.assoc, e, v, d, A, B, f]
+    _ = f.app U ≫ d.hom := by rw [he, ← Category.assoc, hv]
+    _ = _ := extensionGenericCoordinates_compat X L U
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Regular functions on a normalization affine open are integral over the
 base section ring when evaluated in the extension field. -/
 theorem normalizationSectionsToField_isIntegral (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
@@ -201,6 +226,33 @@ theorem normalizationSectionsToField_isFractionRing [FiniteDimensional X.functio
   let _ : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension F L
   exact IsFractionRing.of_ringEquiv_left e (fun x =>
     congrArg (fun g : Γ(fieldNormalization X L, V) ⟶ CommRingCat.of L => g x) hd)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual affine normalization ring is the integral closure of
+the base affine ring under its generic evaluation map. -/
+theorem normalizationSectionsToField_isIntegralClosure [FiniteDimensional X.functionField L]
+    (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
+    letI := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+    letI := (normalizationSectionsToField X L U).hom.toAlgebra
+    IsIntegralClosure Γ(fieldNormalization X L, (fieldNormalizationMap X L) ⁻¹ᵁ U) Γ(X, U) L := by
+  let f := extensionGenericMap X L
+  let V := (fieldNormalizationMap X L) ⁻¹ᵁ U
+  let B := Γ(fieldNormalization X L, V)
+  letI := (f.app U).hom.toAlgebra
+  letI : Algebra Γ(X, U) L := ((algebraMap X.functionField L).comp (X.germToFunctionField U).hom).toAlgebra
+  letI : Algebra B L := (normalizationSectionsToField X L U).hom.toAlgebra
+  letI : IsFractionRing B L := normalizationSectionsToField_isFractionRing X L U hU
+  let e : B ≃+* integralClosure Γ(X, U) L := (f.normalizationObjIso hU).commRingCatIsoToRingEquiv.trans
+    (extensionIntegralClosureEquiv X L U).toRingEquiv
+  have he (x : B) : algebraMap B L x = (e x : L) :=
+    ConcreteCategory.congr_hom (normalizationSectionsToField_factorization X L U hU) x
+  refine ⟨IsFractionRing.injective B L, fun {x} => ⟨?_, ?_⟩⟩
+  · intro hx
+    let y : integralClosure Γ(X, U) L := ⟨x, hx⟩
+    exact ⟨e.symm y, (he _).trans (congrArg Subtype.val (e.apply_symm_apply y))⟩
+  · rintro ⟨y, rfl⟩
+    rw [he]
+    exact (e y).property
 
 set_option backward.isDefEq.respectTransparency false in
 theorem extensionToNormalization_eq_specMap (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U] :
