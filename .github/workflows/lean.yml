@@ -1219,4 +1219,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedPullback_range_eq_average
           LEAN
