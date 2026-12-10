@@ -45,6 +45,25 @@ theorem characterAugmentation_finrank : Module.finrank F (characterAugmentation 
 
 variable {F} {V W : Type*} [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
 
+/-- Vectors paired diagonally by linear functionals, with nonzero
+diagonal, form a linearly independent family. -/
+theorem linearIndependent_of_diagonal_functionals {I : Type*} [Fintype I] [DecidableEq I]
+    (a : I → W) (l : I → W →ₗ[F] F) (d : I → F) (hd : ∀ i, d i ≠ 0)
+    (hPair : ∀ i j, l i (a j) = if i = j then d i else 0) :
+    LinearIndependent F a := by
+  rw [Fintype.linearIndependent_iff]
+  intro u hu i
+  have h := congrArg (l i) hu
+  simp only [map_sum, map_smul, hPair, smul_eq_mul, map_zero] at h
+  have hSum : (∑ j, u j * (if i = j then d i else 0)) = u i * d i := by
+    rw [Finset.sum_eq_single i]
+    · simp
+    · intro j _ hj
+      simp [Ne.symm hj]
+    · simp
+  rw [hSum] at h
+  exact (mul_eq_zero.mp h).resolve_right (hd i)
+
 /-- The sum of the exceptional classes with the prescribed augmentation coefficients. -/
 noncomputable def exceptionalCombination (A : CoverCharacter → W) : characterAugmentation F →ₗ[F] W where
   toFun u := ∑ i, u.val i • A i
