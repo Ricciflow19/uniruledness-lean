@@ -1193,4 +1193,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinates_chernClass
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinates_surjective
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinatesEquiv
+          #print axioms Uniruledness.AbelianCover.cotangentModuleEquivOfAlgEquiv
+          #print axioms Uniruledness.AbelianCover.cotangentBasisOfAlgEquiv
+          #print axioms Uniruledness.AbelianCover.cotangentBasisOfAlgEquiv_apply
           LEAN
