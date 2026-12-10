@@ -121,7 +121,6 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let a₀ := hBranchPolynomialSection K i
   let p := hBranchPolynomialFrameGenericMap K i hζ
-  let e := hBranchPolynomialFrameGenericEquiv K i hζ
   let a₁ := algebraMap A₀ B ∘ a₀
   let b := faceBranches K i s hi
   let q := normalizationFaceBranchAlgHom K i s hi hζ
@@ -133,10 +132,12 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
   let e' := hBranchGenericFiberAtEquations K i (algebraMap B F₀ ∘ a₁) (hAB.trans hA) hζ
   let q' := branchGenericAlgHom (K := K) a₁ e'
   have hComp : q'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) a₀) = p := by
-    have he : cast (congrArg (fun z => BranchAlgebra z ≃ₐ[F₀] L₀) hAB.symm) e = e' :=
-      hBranchGenericFiberAtEquations_change K i hAB.symm hA hζ
-    simpa only [q', p, hBranchPolynomialFrameGenericMap, he] using
-      (branchGenericAlgHom_baseChange (K := K) (B := B) a₀ e)
+    apply branchGenericAlgHom_baseChange (F := F₀) a₀
+      (fun z => hBranchGenericFiberEquiv K i hζ z) p q'
+    · intro z
+      exact hBranchGenericFiberAtEquations_apply K i _ hA hζ _
+    · intro z
+      exact hBranchGenericFiberAtEquations_apply K i _ (hAB.trans hA) hζ _
   have hq' (z : B) : q' (algebraMap B (BranchAlgebra a₁) z) = algebraMap B L₀ z :=
     branchGenericAlgHom_algebraMap (K := K) a₁ e' z
   let y := hBranchGenericCharacterFunction K i hζ a
