@@ -49,6 +49,7 @@ theorem toricBoundaryAffinePullback_ideal (K : Type u) [Field K]
     let r := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a
     (Ideal.span ({r} : Set (ChartRing K (chartFacets i)))).map g.hom =
       Ideal.span ({g r} : Set B) := by
+  dsimp only
   rw [Ideal.map_span, Set.image_singleton] <;> rfl
 
 end Uniruledness.AbelianCover
