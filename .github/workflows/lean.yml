@@ -1048,4 +1048,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementRes_restrict
           #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinement
           #print axioms Uniruledness.AbelianCover.modulePresheafCechRefinementHOne
+          #print axioms Uniruledness.AbelianCover.cechUnitTransitionsRefinement
+          #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_refinement
           LEAN
