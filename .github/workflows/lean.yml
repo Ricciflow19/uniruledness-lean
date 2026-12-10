@@ -1121,4 +1121,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_restrict
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_apply_algebraMap
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_injective
+          #print axioms Uniruledness.AbelianCover.closedImmersionIdeal_hasLocalFrames_of_near_range
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_finiteAffineRefinement_trivializes
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegreesWithSheetFrames
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallSimultaneousFrames
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_apply_mk
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_refinement
+          #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv_refinement
           LEAN

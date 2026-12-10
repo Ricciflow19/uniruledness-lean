@@ -54,6 +54,17 @@ theorem closedSubschemeIdeal_hasLocalFrames_of_near_support {X : Scheme.{u}}
       eqToIso (congrArg closedSubschemeIdealModule hV) ≪≫
       asIso (kernel.ι (pushforwardUnitMap (⊤ : V.toScheme.IdealSheafData).subschemeι))
 
+/-- An ideal line near the image of a closed immersion gives local
+frames of its defining ideal. -/
+theorem closedImmersionIdeal_hasLocalFrames_of_near_range {X Y : Scheme.{u}}
+    (s : Y ⟶ X) [IsClosedImmersion s] (J : X.IdealSheafData)
+    (hJ : HasLocalFrames (closedSubschemeIdealModule J)) (U : X.Opens)
+    (hU : Set.range s ⊆ U) (hEq : s.ker.comap U.ι = J.comap U.ι) :
+    HasLocalFrames (closedSubschemeIdealModule s.ker) := by
+  apply closedSubschemeIdeal_hasLocalFrames_of_near_support s.ker J hJ U _ hEq
+  rw [Scheme.Hom.support_ker, s.isClosedEmbedding.isClosed_range.closure_eq]
+  exact hU
+
 variable (K : Type u) [Field K] [CharZero K] [IsAlgClosed K]
 
 local instance exceptionalSheetLocallyPrincipalIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
@@ -75,13 +86,9 @@ theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames {ζ : K} (hζ 
   refine ⟨s, hs, hp, ?_⟩
   intro g
   letI : IsClosedImmersion (s g) := hs g
-  have hSupport :
-      (((s g).ker.support : Set (toricKummerCover K (hBranchRatio K)))) = Set.range (s g) := by
-    rw [Scheme.Hom.support_ker, (s g).isClosedEmbedding.isClosed_range.closure_eq]
   obtain ⟨U, hU, hEq⟩ := hI g
-  apply closedSubschemeIdeal_hasLocalFrames_of_near_support _ _
-    (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U _ hEq
-  rwa [hSupport]
+  exact closedImmersionIdeal_hasLocalFrames_of_near_range (s g) _
+    (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U hU hEq
 
 end
 
