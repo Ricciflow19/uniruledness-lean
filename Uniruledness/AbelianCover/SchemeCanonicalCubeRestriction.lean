@@ -51,7 +51,7 @@ of the actual canonical cube presheaf. -/
 def schemeCanonicalCubeWedgeTensor (n : ℕ) (U : X.Opensᵒᵖ)
     (x y z : Fin n → (schemeRelativeCotangentPresheaf K f).obj U) :
     (schemeCanonicalCubePresheaf K f n).obj U :=
-  let w := exteriorPower.ιMulti (X.presheaf.obj U) n
+  let w (v : Fin n → P.obj U) := exteriorPower.ιMulti (X.presheaf.obj U) n v
   w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)
 
 set_option maxHeartbeats 4400000 in
@@ -91,8 +91,8 @@ theorem schemeCanonicalCubePresheaf_map_apply (n : ℕ) {U V : X.Opensᵒᵖ} (j
   have hb (y : W) : ((M.map j).hom y : W') = b y := by
     let a := M.restrictₛₗ j
     have h : a = b := by
-      apply exteriorPower.linearMap_ext
-      ext1 y
+      apply exteriorPowerSemilinearMap_ext n
+      intro y
       change (M.map j).hom (exteriorPower.ιMulti A n y) =
         b (exteriorPower.ιMulti A n y)
       rw [schemeExteriorPowerPresheaf_map_wedge, exteriorPowerSemilinearMap_wedge]
