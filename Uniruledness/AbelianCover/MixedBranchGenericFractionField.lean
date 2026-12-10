@@ -32,9 +32,11 @@ def mixedBranchGenericAlgHom : P s π v →ₐ[K] L where
   commutes' k := by
     change branchGenericAlgHom (K := K) s e
       ((branchMixedModelEquiv s π v hv).symm (algebraMap K (P s π v) k)) = _
-    rw [IsScalarTower.algebraMap_apply K A (P s π v), AlgEquiv.commutes,
-      branchGenericAlgHom_algebraMap, ← IsScalarTower.algebraMap_apply K A F,
-      ← IsScalarTower.algebraMap_apply K F L]
+    rw [IsScalarTower.algebraMap_apply K A (P s π v), AlgEquiv.commutes]
+    calc
+      _ = algebraMap F L (algebraMap A F (algebraMap K A k)) :=
+        branchGenericAlgHom_algebraMap (K := K) s e (algebraMap K A k)
+      _ = _ := by rw [← IsScalarTower.algebraMap_apply K A F, ← IsScalarTower.algebraMap_apply K F L]
 
 theorem mixedBranchGenericAlgHom_coeff (a : A) :
     mixedBranchGenericAlgHom (K := K) s e π v hv (algebraMap A (P s π v) a) =
@@ -48,13 +50,21 @@ theorem mixedBranchGenericAlgHom_injective :
     Function.Injective (mixedBranchGenericAlgHom (K := K) s e π v hv) :=
   (branchAlgebraToField_injective s e).comp (branchMixedModelEquiv s π v hv).symm.injective
 
+include e hv in
 theorem mixedBranchGeneric_isDomain : IsDomain (P s π v) :=
-  Function.Injective.isDomain _ (mixedBranchGenericAlgHom_injective (K := K) s e π v hv)
+  Function.Injective.isDomain
+    ((branchAlgebraToField s e).comp (branchMixedModelEquiv s π v hv).symm.toRingHom)
+    ((branchAlgebraToField_injective s e).comp (branchMixedModelEquiv s π v hv).symm.injective)
 
 theorem mixedBranchGeneric_isScalarTower :
     letI := (mixedBranchGenericAlgHom (K := K) s e π v hv).toRingHom.toAlgebra
-    IsScalarTower K (P s π v) L :=
-  IsScalarTower.of_algebraMap_eq (fun k => ((mixedBranchGenericAlgHom (K := K) s e π v hv).commutes k).symm)
+    IsScalarTower K (P s π v) L := by
+  let g := mixedBranchGenericAlgHom (K := K) s e π v hv
+  letI : Algebra (P s π v) L := g.toRingHom.toAlgebra
+  letI : SMul K (P s π v) := (inferInstance : Algebra K (P s π v)).toSMul
+  change IsScalarTower K (P s π v) L
+  exact IsScalarTower.of_algebraMap_eq (R := K) (S := P s π v) (A := L)
+    (fun k => (g.commutes k).symm)
 
 set_option maxHeartbeats 2300000 in
 set_option backward.isDefEq.respectTransparency false in
