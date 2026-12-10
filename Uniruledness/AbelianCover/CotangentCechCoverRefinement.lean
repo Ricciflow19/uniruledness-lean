@@ -124,6 +124,19 @@ def modulePresheafCechRefinement :
 
 set_option maxHeartbeats 4400000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Refinement takes 1-cocycles to 1-cocycles. -/
+def modulePresheafCechRefinementCyclesOne :
+    (modulePresheafCechDifferentialOne P U).ker →ₗ[K] (modulePresheafCechDifferentialOne P V).ker := by
+  let F := modulePresheafCechRefinement P U V φ h
+  let d := modulePresheafCechDifferentialOne P U
+  let e := modulePresheafCechDifferentialOne P V
+  refine (F.τ₂.hom.domRestrict d.ker).codRestrict e.ker fun x => ?_
+  have hx : d x.val = 0 := x.property
+  have he : e (F.τ₂.hom x.val) = F.τ₃.hom (d x.val) := ConcreteCategory.congr_hom F.comm₂₃ x.val
+  exact he.trans ((congrArg F.τ₃.hom hx).trans (map_zero _))
+
+set_option maxHeartbeats 4400000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- The refinement map descends to the first Čech group. -/
 def modulePresheafCechRefinementHOne :
     ModulePresheafCechHOne P U →ₗ[K] ModulePresheafCechHOne P V := by
@@ -134,12 +147,7 @@ def modulePresheafCechRefinementHOne :
   let e₁ := modulePresheafCechDifferentialOne P V
   let bU := cechOneBoundaries d₀ d₁ (modulePresheafCech_square P U)
   let bV := cechOneBoundaries e₀ e₁ (modulePresheafCech_square P V)
-  let A : d₁.ker →ₗ[K] e₁.ker :=
-    (F.τ₂.hom.domRestrict d₁.ker).codRestrict e₁.ker fun x => by
-      apply LinearMap.mem_ker.mpr
-      have he : e₁ (F.τ₂ x.val) = F.τ₃ (d₁ x.val) := ConcreteCategory.congr_hom F.comm₂₃ x.val
-      change e₁ (F.τ₂ x.val) = 0
-      rw [he, LinearMap.mem_ker.mp x.property, map_zero]
+  let A := modulePresheafCechRefinementCyclesOne P U V φ h
   refine bU.range.liftQ (bV.range.mkQ.comp A) ?_
   rintro _ ⟨x, rfl⟩
   apply LinearMap.mem_ker.mpr
@@ -147,6 +155,13 @@ def modulePresheafCechRefinementHOne :
   apply (Submodule.Quotient.mk_eq_zero _).mpr
   refine ⟨F.τ₁ x, Subtype.ext ?_⟩
   exact ConcreteCategory.congr_hom F.comm₁₂ x
+
+/-- The map on representatives is given by restricting the 1-cocycle. -/
+theorem modulePresheafCechRefinementHOne_apply_mk
+    (x : (modulePresheafCechDifferentialOne P U).ker) :
+    modulePresheafCechRefinementHOne P U V φ h (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (modulePresheafCechRefinementCyclesOne P U V φ h x) :=
+  rfl
 
 end
 
