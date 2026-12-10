@@ -65,7 +65,9 @@ private theorem baseCotangentPullback_deck {ξ : K} (hξ : IsPrimitiveRoot ξ 3)
       (cotangentModuleFunctor K).map ((normalizationSectionsOverBaseDeck K (X K) (L K) (f K) σ).app U) =
     (cotangentModuleFunctor K).map ((schemeSectionsOverPullback K (f K) (p K)).app U)
   simp only [← Functor.map_comp, schemeSectionsOverPullback, normalizationSectionsOverBaseDeck]
-  congr 1
+  apply congrArg (cotangentModuleFunctor K).map
+  rw [← Functor.map_comp]
+  apply congrArg (commAlgCatEquivUnder (CommRingCat.of K)).inverse.map
   apply Under.UnderMorphism.ext
   exact normalizationSectionPullback_deck (X K) (L K) σ U.unop
 
