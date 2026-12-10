@@ -25,9 +25,9 @@ private abbrev topCube (S : Type u) [CommRing S] [Algebra K S] (n : ℕ) :=
 private def fractionCotangentSemilinearMap : Ω[A⁄K] →ₛₗ[algebraMap A L] Ω[L⁄K] :=
   { toFun := KaehlerDifferential.map K K A L
     map_add' := (KaehlerDifferential.map K K A L).map_add
-    map_smul' := fun r x => by
-      rw [← IsScalarTower.algebraMap_smul L]
-      exact (KaehlerDifferential.map K K A L).map_smul r x }
+    map_smul' := fun r x =>
+      ((KaehlerDifferential.map K K A L).map_smul r x).trans
+        (IsScalarTower.algebraMap_smul L r (KaehlerDifferential.map K K A L x)).symm }
 
 /-- Map the tensor cube of the top wedge into the fraction field,
 viewed as a module over the affine coordinate ring. -/
