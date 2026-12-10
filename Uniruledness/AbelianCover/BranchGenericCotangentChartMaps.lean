@@ -23,7 +23,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The two generic images agree after base change of the branch
 coefficients, in the same character frame. -/
 theorem branchGenericAlgHom_baseChange (s : Fin 4 → A)
-    (χ : CharacterModule F → L) (p : BranchAlgebra s →ₐ[K] L)
+    (χ : (CoverCharacter →₀ F) → L) (p : BranchAlgebra s →ₐ[K] L)
     (q : BranchAlgebra (algebraMap A B ∘ s) →ₐ[K] L)
     (hp : ∀ x, p x = χ (branchAlgebraCoordinates _
       (branchAlgebraMap (algebraMap A F) s x)))

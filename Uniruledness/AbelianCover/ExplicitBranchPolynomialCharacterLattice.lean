@@ -150,7 +150,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
     funext (hBranchPolynomialSection_functionField K i)
   let e' := hBranchGenericFiberAtEquations K i (algebraMap B F₀ ∘ b) (hABF.trans hF) hζ
   let p' := branchGenericAlgHom (K := K) b e'
-  let χ (z : CharacterModule F₀) := hBranchGenericFiberEquiv K i hζ
+  let χ (z : CoverCharacter →₀ F₀) := hBranchGenericFiberEquiv K i hζ
     ((branchAlgebraCoordinates (hBranchFunctionFieldValue K i)).symm z)
   have hCompat : p'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) s) = p := by
     apply branchGenericAlgHom_baseChange (F := F₀) s χ p p'

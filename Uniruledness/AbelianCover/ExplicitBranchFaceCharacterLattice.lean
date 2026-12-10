@@ -133,7 +133,7 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
     funext fun j => (IsScalarTower.algebraMap_apply A₀ B F₀ (a₀ j)).symm
   let e' := hBranchGenericFiberAtEquations K i (algebraMap B F₀ ∘ a₁) (hAB.trans hA) hζ
   let q' := branchGenericAlgHom (K := K) a₁ e'
-  let χ (z : CharacterModule F₀) := hBranchGenericFiberEquiv K i hζ
+  let χ (z : CoverCharacter →₀ F₀) := hBranchGenericFiberEquiv K i hζ
     ((branchAlgebraCoordinates (hBranchFunctionFieldValue K i)).symm z)
   have hComp : q'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) a₀) = p := by
     apply branchGenericAlgHom_baseChange (F := F₀) a₀ χ p q'
