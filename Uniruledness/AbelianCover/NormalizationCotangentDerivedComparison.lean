@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.AffineCoverCotangentCechDerivedHOne
+import Uniruledness.AbelianCover.NormalizationCharacterCechRationalMap
 import Uniruledness.AbelianCover.NormalizationCotangentCechDimensionReduction
 
 /-!
