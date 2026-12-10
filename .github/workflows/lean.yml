@@ -955,4 +955,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.mixedBranchGenericAlgHom_coeff
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isDomain
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isScalarTower
+          #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isFractionRing
           LEAN
