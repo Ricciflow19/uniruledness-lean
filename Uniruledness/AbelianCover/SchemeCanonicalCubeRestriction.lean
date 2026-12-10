@@ -51,7 +51,8 @@ of the actual canonical cube presheaf. -/
 def schemeCanonicalCubeWedgeTensor (n : ℕ) (U : X.Opensᵒᵖ)
     (x y z : Fin n → (schemeRelativeCotangentPresheaf K f).obj U) :
     (schemeCanonicalCubePresheaf K f n).obj U :=
-  let w (v : Fin n → P.obj U) := exteriorPower.ιMulti (X.presheaf.obj U) n v
+  let w (v : Fin n → (schemeRelativeCotangentPresheaf K f).obj U) :=
+    exteriorPower.ιMulti (X.presheaf.obj U) n v
   w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)
 
 set_option maxHeartbeats 4400000 in
@@ -67,7 +68,7 @@ theorem schemeCanonicalCubePresheaf_map_wedgeTensor (n : ℕ) {U V : X.Opensᵒ�
         (fun k => (schemeRelativeCotangentPresheaf K f).map j (z k)) := by
   let P := schemeRelativeCotangentPresheaf K f
   let M := schemeExteriorPowerPresheaf P n
-  let w := exteriorPower.ιMulti (X.presheaf.obj U) n
+  let w (v : Fin n → P.obj U) := exteriorPower.ιMulti (X.presheaf.obj U) n v
   change ((tensorObj M (tensorObj M M)).map j).hom (w x ⊗ₜ[X.presheaf.obj U] (w y ⊗ₜ[X.presheaf.obj U] w z)) = _
   rw [tensorObj_map_tmul, tensorObj_map_tmul, schemeExteriorPowerPresheaf_map_wedge,
     schemeExteriorPowerPresheaf_map_wedge, schemeExteriorPowerPresheaf_map_wedge] <;> rfl
@@ -89,7 +90,7 @@ theorem schemeCanonicalCubePresheaf_map_apply (n : ℕ) {U V : X.Opensᵒᵖ} (j
   let W' := ⋀[B]^n Ω[B⁄K]
   let b := exteriorPowerSemilinearMap n (cotangentOfAlgHomSemilinear r)
   have hb (y : W) : ((M.map j).hom y : W') = b y := by
-    let a := M.restrictₛₗ j
+    let a : W →ₛₗ[r.toRingHom] W' := M.restrictₛₗ j
     have h : a = b := by
       apply exteriorPowerSemilinearMap_ext n
       intro y
