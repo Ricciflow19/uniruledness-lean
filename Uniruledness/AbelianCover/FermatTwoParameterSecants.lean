@@ -12,7 +12,8 @@ def fermatAffineSecant {K : Type*} [CommRing K] (ξ a b : K) : Fin 4 → K :=
 
 variable {K : Type*} [Field K] [CharZero K]
 
-private theorem fermatAffineSecant_decomposition {ξ : K} (hξ : ξ ≠ 1) (a b : K) :
+/-- The coefficients of the two lines in the affine secant formula. -/
+theorem fermatAffineSecant_decomposition {ξ : K} (hξ : ξ ≠ 1) (a b : K) :
     let p := fermatFirstLine (1 : K) a
     let q := fermatSecondLine ξ (1 : K) b
     let l := cubicSecantLeft p q
