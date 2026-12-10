@@ -41,21 +41,19 @@ theorem mixedChartCotangent_cubed_determinant_associated (a r : Fin 3 → A) (J 
   let P := CubicRootAlgebra a
   obtain ⟨b₀, b₁, h⟩ := mixedChartCotangent_cubed_determinantIdeal K A a r J hr hUnit h3
   refine ⟨b₀, b₁, Ideal.span_singleton_eq_span_singleton.mp ?_⟩
-  rw [← Ideal.span_singleton_pow, h, ← Ideal.span_singleton_pow, span_singleton_finset_prod,
-    Finset.prod_pow]
+  rw [← Ideal.span_singleton_pow, h, ← Ideal.span_singleton_pow, span_singleton_finset_prod]
   let I (j : Fin 3) : Ideal P := Ideal.span {algebraMap A P (a j)}
-  have hJ : (∏ j ∈ J, Ideal.span ({algebraMap A P (r j)} : Set P) ^ 2) =
-      ∏ j ∈ J, I j ^ 2 := by
+  have hJ : (∏ j ∈ J, Ideal.span ({algebraMap A P (r j)} : Set P)) =
+      ∏ j ∈ J, I j := by
     apply Finset.prod_congr rfl
     intro j hj
     rw [hr j hj]
   rw [hJ]
+  apply congrArg (fun I : Ideal P => I ^ 2)
   apply Finset.prod_subset (Finset.subset_univ J)
   intro j _ hj
-  have hSpan : I j = 1 := by
-    rw [Ideal.one_eq_top]
-    exact Ideal.span_singleton_eq_top.mpr ((hUnit j hj).map (algebraMap A P))
-  rw [hSpan, one_pow]
+  rw [Ideal.one_eq_top]
+  exact Ideal.span_singleton_eq_top.mpr ((hUnit j hj).map (algebraMap A P))
 
 set_option maxHeartbeats 6300000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -111,7 +109,7 @@ theorem principalRationalLattice_eq_of_associated {R F V : Type*}
       (↑u⁻¹ : R) • ((algebraMap R F d)⁻¹ • x) := by
     rw [← hu, map_mul, mul_inv_rev, ← hw, mul_smul, IsScalarTower.algebraMap_smul F]
   rw [hScale]
-  exact (Submodule.span_singleton_smul_eq u⁻¹.isUnit _).symm
+  exact (Submodule.span_singleton_smul_eq (u⁻¹).isUnit _).symm
 
 end
 
