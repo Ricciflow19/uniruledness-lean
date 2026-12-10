@@ -19,7 +19,7 @@ private def tensorCube {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] 
   x ⊗ₜ[R] (x ⊗ₜ[R] x)
 
 private theorem tensorCube_smul {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (r : R) (x : M) : tensorCube (r • x) = r ^ 3 • tensorCube x := by
+    (r : R) (x : M) : tensorCube (R := R) (r • x) = r ^ 3 • tensorCube (R := R) x := by
   simp only [tensorCube, TensorProduct.smul_tmul_smul, pow_succ, pow_one, mul_assoc]
 
 variable (K A : Type u) [Field K] [CommRing A] [Algebra K A]
@@ -36,10 +36,10 @@ theorem mixedChartCanonicalCube_wedge (s : Fin 4 → A) (π : Equiv.Perm (Fin 4)
     [Etale (cubeChartCoordinateMap K A r)] :
     let P := CubicRootAlgebra (branchLocalRatio (s ∘ π) v)
     ∃ b₀ : Module.Basis (Fin 3) A Ω[A⁄K], ∃ b₁ : Module.Basis (Fin 3) P Ω[P⁄K], ∃ u : Pˣ,
-      tensorCube (exteriorPower.map 3 (KaehlerDifferential.mapBaseChange K A P)
+      tensorCube (R := P) (exteriorPower.map 3 (KaehlerDifferential.mapBaseChange K A P)
         (exteriorPower.ιMulti P 3 (b₀.baseChange P))) =
         (((∏ j : Fin 4, algebraMap A P (s j)) ^ 2) * (u : P)) •
-          tensorCube (exteriorPower.ιMulti P 3 b₁) := by
+          tensorCube (R := P) (exteriorPower.ιMulti P 3 b₁) := by
   let P := CubicRootAlgebra (branchLocalRatio (s ∘ π) v)
   obtain ⟨b₀, b₁, u, hu⟩ :=
     mixedChartCotangent_fourBranches_cubed_determinant_associated K A s π v hv r J hr hUnit h3
