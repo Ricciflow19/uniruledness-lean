@@ -51,19 +51,36 @@ private abbrev evalZero (z : ModulePresheafCechZero P U) (j : J) : ModulePreshea
 private abbrev evalOne (z : ModulePresheafCechOne P U) (j k : J) : ModulePresheafCechSection P V {j, k} :=
   modulePresheafCechRefinementRes P U V φ h (by simp) (z (φ j) (φ k))
 
+private abbrev evalTwo (z : ModulePresheafCechTwo P U) (j k l : J) : ModulePresheafCechSection P V {j, k, l} :=
+  modulePresheafCechRefinementRes P U V φ h (by simp) (z (φ j) (φ k) (φ l))
+
 set_option maxHeartbeats 4400000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Refinement of a cover induces a cochain map through degree two. -/
 def modulePresheafCechRefinement :
     modulePresheafCechComplex P U ⟶ modulePresheafCechComplex P V where
-  τ₁ := ModuleCat.ofHom <| LinearMap.pi fun j =>
-    (modulePresheafCechRefinementRes P U V φ h (by simp)).comp (LinearMap.proj (φ j))
-  τ₂ := ModuleCat.ofHom <| LinearMap.pi fun j => LinearMap.pi fun k =>
-    (modulePresheafCechRefinementRes P U V φ h (by simp)).comp
-      ((LinearMap.proj (φ k)).comp (LinearMap.proj (φ j)))
-  τ₃ := ModuleCat.ofHom <| LinearMap.pi fun j => LinearMap.pi fun k => LinearMap.pi fun l =>
-    (modulePresheafCechRefinementRes P U V φ h (by simp)).comp
-      ((LinearMap.proj (φ l)).comp ((LinearMap.proj (φ k)).comp (LinearMap.proj (φ j))))
+  τ₁ := ModuleCat.ofHom (show ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechZero P V from
+    { toFun := evalZero P U V φ h
+      map_add' := fun x y => funext fun j => map_add
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j}) (T := {j}) (by simp)) (x (φ j)) (y (φ j))
+      map_smul' := fun a x => funext fun j => map_smul
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j}) (T := {j}) (by simp)) a (x (φ j)) })
+  τ₂ := ModuleCat.ofHom (show ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechOne P V from
+    { toFun := evalOne P U V φ h
+      map_add' := fun x y => funext fun j => funext fun k => map_add
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j, φ k}) (T := {j, k}) (by simp))
+        (x (φ j) (φ k)) (y (φ j) (φ k))
+      map_smul' := fun a x => funext fun j => funext fun k => map_smul
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j, φ k}) (T := {j, k}) (by simp))
+        a (x (φ j) (φ k)) })
+  τ₃ := ModuleCat.ofHom (show ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechTwo P V from
+    { toFun := evalTwo P U V φ h
+      map_add' := fun x y => funext fun j => funext fun k => funext fun l => map_add
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j, φ k, φ l}) (T := {j, k, l}) (by simp))
+        (x (φ j) (φ k) (φ l)) (y (φ j) (φ k) (φ l))
+      map_smul' := fun a x => funext fun j => funext fun k => funext fun l => map_smul
+        (modulePresheafCechRefinementRes P U V φ h (S := {φ j, φ k, φ l}) (T := {j, k, l}) (by simp))
+        a (x (φ j) (φ k) (φ l)) })
   comm₁₂ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
