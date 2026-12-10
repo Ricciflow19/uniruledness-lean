@@ -21,13 +21,14 @@ def principalAwayToFractionField (r : A) [IsLocalization.Away r B] (hr : r ≠ 0
     (fun h => hr (IsFractionRing.injective A F (h.trans (map_zero _).symm))))
 
 theorem principalAwayToFractionField_algebraMap (r : A) [IsLocalization.Away r B] (hr : r ≠ 0) (a : A) :
-    principalAwayToFractionField (B := B) (F := F) r hr (algebraMap A B a) = algebraMap A F a :=
-  DFunLike.congr_fun (IsLocalization.Away.lift_comp r _) a
+    principalAwayToFractionField (B := B) (F := F) r hr (algebraMap A B a) = algebraMap A F a := by
+  unfold principalAwayToFractionField
+  exact IsLocalization.Away.lift_eq (S := B) r _ a
 
 set_option backward.isDefEq.respectTransparency false in
 theorem principalAway_algebraMap_injective (r : A) [IsLocalization.Away r B] (hr : r ≠ 0) :
     Function.Injective (algebraMap A B) := by
-  apply IsLocalization.injective B
+  apply IsLocalization.injective (M := Submonoid.powers r) B
   intro x hx
   obtain ⟨n, rfl⟩ := hx
   exact mem_nonZeroDivisors_iff_ne_zero.mpr (pow_ne_zero _ hr)

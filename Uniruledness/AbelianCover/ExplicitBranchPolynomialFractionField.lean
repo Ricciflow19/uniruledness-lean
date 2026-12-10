@@ -47,6 +47,7 @@ theorem hBranchPolynomialFieldMap_constant (i : MaximalChart) (c : K) :
   letI : IsOpenImmersion (Spec.map p) := inferInstanceAs (IsOpenImmersion I.hom)
   letI : IsOpenImmersion (maximalChartInclusion K i) := maximalChartInclusion_isOpenImmersion K i
   let s := maximalFace i
+  letI : IsOpenImmersion (toricFaceInclusion K s) := toricFaceInclusion_isOpenImmersion K s
   have h := ConcreteCategory.congr_hom
     (affineChartFunctionFieldMap_restrict (maximalChartInclusion K i) p (hBranchPolynomialChart K i) rfl)
     (algebraMap K (ChartRing K (chartFacets i)) c)
@@ -58,8 +59,9 @@ theorem hBranchPolynomialFieldMap_constant (i : MaximalChart) (c : K) :
 
 theorem hBranchPolynomialFieldScalarTower (i : MaximalChart) :
     letI := hBranchPolynomialFieldAlgebra K i
-    IsScalarTower K (A K) (F K) :=
-  IsScalarTower.of_algebraMap_eq (fun c => (hBranchPolynomialFieldMap_constant K i c).symm)
+    IsScalarTower K (A K) (F K) := by
+  letI := hBranchPolynomialFieldAlgebra K i
+  exact IsScalarTower.of_algebraMap_eq (fun c => (hBranchPolynomialFieldMap_constant K i c).symm)
 
 variable [CharZero (F K)]
 
