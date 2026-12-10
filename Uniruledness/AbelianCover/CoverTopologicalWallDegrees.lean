@@ -52,8 +52,10 @@ theorem canonicalWallDegree_with_even_ramification_mod_two (r : Fin 4 → ℤ) :
     ((wallLineBundleDegree K (divisorWallAffineFrame K (fun _ => -1) 0) + 2 * ∑ i, r i : ℤ) :
       ZMod 2) = 1 := by
   have h : (indexedWallRelation 0).curveClass = ⟨1, 0, 0⟩ := by decide
+  have hTwo : (2 : ZMod 2) = 0 := by decide
+  have hNeg : (-1 : ZMod 2) = 1 := by decide
   norm_num [divisorModuleOnWall_degree_pairing, wallNumericalClass_eq_curveClass, h,
-    canonicalDivisorCoordinates, Ray.dot]
+    canonicalDivisorCoordinates, Ray.dot, hTwo, hNeg]
 
 end
 
