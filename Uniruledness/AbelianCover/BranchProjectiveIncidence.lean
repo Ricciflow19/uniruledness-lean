@@ -82,7 +82,7 @@ theorem branchIncidenceEquation_dehomogenize (s : Fin 4 → R) (ij : Fin 4 × Fi
       branchIncidenceAffineEquation s ij := by
   simp [branchIncidenceEquation, branchIncidenceAffineEquation, mul_comm]
 
-private theorem branchIncidenceAffineEquation_last (s : Fin 4 → R) (i : Fin 3) :
+theorem branchIncidenceAffineEquation_last (s : Fin 4 → R) (i : Fin 3) :
     branchIncidenceAffineEquation s (3, i.castSucc) = branchCubicRelation s i := by
   simp only [branchIncidenceAffineEquation, branchIncidenceAffineCoordinate_last, one_pow, one_mul,
     branchCubicRelation]
