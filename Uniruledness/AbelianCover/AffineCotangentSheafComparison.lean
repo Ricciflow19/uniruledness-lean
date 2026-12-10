@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.AffineCotangentDerivationEquivalence
 import Uniruledness.AbelianCover.AffineCotangentSheaf
-import Mathlib.CategoryTheory.Yoneda
+import Uniruledness.AbelianCover.RepresentableHomEquiv
 
 /-!
 # The relative cotangent sheaf on an affine spectrum is tilde of differentials
@@ -112,13 +112,9 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The sheafified module of relative differentials on an affine
 spectrum is its usual quasi-coherent cotangent module. -/
 def schemeAffineCotangentSheafIso :
-    schemeRelativeCotangentSheaf K (affineStructureMorph K A) ≅ affineCotangentSheaf K A := by
-  let E : coyoneda.obj (op (C K A)) ≅ coyoneda.obj (op (affineCotangentSheaf K A)) :=
-    NatIso.ofComponents (fun M => (affineCotangentHomEquiv K A M).toIso)
-      (fun p => by
-        ext g
-        exact affineCotangentHomEquiv_natural K A g p)
-  exact ((coyoneda.fullyFaithful.preimageIso E).unop).symm
+    schemeRelativeCotangentSheaf K (affineStructureMorph K A) ≅ affineCotangentSheaf K A :=
+  (representableHomEquivIso (affineCotangentHomEquiv K A)
+    (fun g p => affineCotangentHomEquiv_natural K A g p)).symm
 
 set_option maxHeartbeats 6100000 in
 set_option backward.isDefEq.respectTransparency false in
