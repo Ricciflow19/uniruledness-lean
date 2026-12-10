@@ -1121,4 +1121,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_restrict
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_apply_algebraMap
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_injective
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization_generator_top
+          #print axioms Uniruledness.AbelianCover.schemeLineTrivializationPullback
+          #print axioms Uniruledness.AbelianCover.schemeLineFramePullback_sectionValue
           LEAN
