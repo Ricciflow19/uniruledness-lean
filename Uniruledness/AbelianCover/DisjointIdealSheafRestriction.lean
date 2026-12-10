@@ -34,7 +34,7 @@ theorem disjointIdealSheaf_exists_openRestriction {Z : Scheme.{u}}
   let U : Z.Opens := ⟨⋂ j, V j, isOpen_iInter_of_finite
     (fun j => (I j.val).support.isClosed.isOpen_compl)⟩
   have hOff (j : ι) (hj : j ≠ c) : (I j).comap U.ι = ⊤ := by
-    apply Scheme.IdealSheafData.support_eq_bot_iff.mp
+    apply (Scheme.IdealSheafData.support_eq_bot_iff _).mp
     apply Closeds.ext
     rw [Scheme.IdealSheafData.support_comap]
     ext x
