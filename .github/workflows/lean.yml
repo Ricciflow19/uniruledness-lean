@@ -940,4 +940,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_intertwines
           #print axioms Uniruledness.AbelianCover.mixedChartCotangent_fourBranches_cubed_determinant_associated
           #print axioms Uniruledness.AbelianCover.principalRationalLattice_eq_of_associated
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSections
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerEquiv
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerEquiv_apply_one
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallCrossIdeals
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSectionsPrincipal
           LEAN
