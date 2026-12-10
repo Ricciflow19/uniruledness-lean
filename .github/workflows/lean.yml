@@ -24,4 +24,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechDifferentialOne_comp_zero
           #print axioms Uniruledness.AbelianCover.affineCoverCechDerivedHOneEquiv
           #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.cechHOneEquivOfAcyclicMiddle_apply_lift
+          #print axioms Uniruledness.AbelianCover.schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift
           LEAN

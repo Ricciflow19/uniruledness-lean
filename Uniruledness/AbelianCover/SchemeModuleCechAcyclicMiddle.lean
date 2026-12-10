@@ -53,16 +53,19 @@ def schemeModuleCechZeroCyclesMap {M N : X.Modules} (p : M ⟶ N) :
   cechZeroCyclesMap (d₀ K f U M) (d₀ K f U N) (zeroMap K f U p) (oneMap K f U p)
     (zeroMap_comm K f U p)
 
-set_option maxHeartbeats 7000000 in
+set_option maxHeartbeats 7800000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- If the middle sheaf is Čech-acyclic, the first Čech group of the
-kernel is the cokernel of the map on zero-cocycles of the other two
-sheaves, provided the quotient sections lift on the cover. -/
-def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
+private def schemeModuleCechHOneEquivOfAcyclicMiddleWithLift {S : ShortComplex X.Modules}
     (hS : S.ShortExact) (hMiddle : ModuleCechOneExact U S.X₂)
     (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U))) :
-    (↥(d₀ K f U S.X₃).ker ⧸ (schemeModuleCechZeroCyclesMap K f U S.g).range) ≃ₗ[K]
-      CechHOne (d₀ K f U S.X₁) (d₁ K f U S.X₁) (modulePresheafCech_square (P K f S.X₁) U) := by
+    {E : (↥(d₀ K f U S.X₃).ker ⧸ (schemeModuleCechZeroCyclesMap K f U S.g).range) ≃ₗ[K]
+      CechHOne (d₀ K f U S.X₁) (d₁ K f U S.X₁) (modulePresheafCech_square (P K f S.X₁) U) //
+    ∀ (z : (d₀ K f U S.X₃).ker) (y : ModulePresheafCechZero (P K f S.X₂) U)
+      (v : (d₁ K f U S.X₁).ker), zeroMap K f U S.g y = z.val →
+        oneMap K f U S.f v.val = d₀ K f U S.X₂ y →
+        E ((schemeModuleCechZeroCyclesMap K f U S.g).range.mkQ z) =
+          (cechOneBoundaries (d₀ K f U S.X₁) (d₁ K f U S.X₁)
+            (modulePresheafCech_square (P K f S.X₁) U)).range.mkQ v} := by
   have hi₁ : Function.Injective (oneMap K f U S.f) := by
     intro a b h
     funext i j
@@ -105,11 +108,44 @@ def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
     intro x
     choose y hy using fun i => hLift i (x i)
     exact ⟨y, funext hy⟩
-  exact cechHOneEquivOfAcyclicMiddle (d₀ K f U S.X₁) (d₁ K f U S.X₁) (d₀ K f U S.X₂) (d₁ K f U S.X₂)
+  let E := cechHOneEquivOfAcyclicMiddle (d₀ K f U S.X₁) (d₁ K f U S.X₁) (d₀ K f U S.X₂) (d₁ K f U S.X₂)
     (d₀ K f U S.X₃) (zeroMap K f U S.f) (oneMap K f U S.f) (twoMap K f U S.f)
     (zeroMap K f U S.g) (oneMap K f U S.g) (modulePresheafCech_square (P K f S.X₁) U)
     (zeroMap_comm K f U S.f) (oneMap_comm K f U S.f) (zeroMap_comm K f U S.g) hi₁ hi₂ hx₀ hx₁ hSurj
     (schemeModuleGroundCech_exact_one K f S.X₂ U hMiddle)
+  refine ⟨E, ?_⟩
+  intro z y v hy hv
+  exact cechHOneEquivOfAcyclicMiddle_apply_lift (d₀ K f U S.X₁) (d₁ K f U S.X₁) (d₀ K f U S.X₂) (d₁ K f U S.X₂)
+    (d₀ K f U S.X₃) (zeroMap K f U S.f) (oneMap K f U S.f) (twoMap K f U S.f)
+    (zeroMap K f U S.g) (oneMap K f U S.g) (modulePresheafCech_square (P K f S.X₁) U)
+    (zeroMap_comm K f U S.f) (oneMap_comm K f U S.f) (zeroMap_comm K f U S.g) hi₁ hi₂ hx₀ hx₁ hSurj
+    (schemeModuleGroundCech_exact_one K f S.X₂ U hMiddle) z y v hy hv
+
+set_option maxHeartbeats 7000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- If the middle sheaf is Čech-acyclic, the first Čech group of the
+kernel is the cokernel of the map on zero-cocycles of the other two
+sheaves, provided the quotient sections lift on the cover. -/
+def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
+    (hS : S.ShortExact) (hMiddle : ModuleCechOneExact U S.X₂)
+    (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U))) :
+    (↥(d₀ K f U S.X₃).ker ⧸ (schemeModuleCechZeroCyclesMap K f U S.g).range) ≃ₗ[K]
+      CechHOne (d₀ K f U S.X₁) (d₁ K f U S.X₁) (modulePresheafCech_square (P K f S.X₁) U) :=
+  (schemeModuleCechHOneEquivOfAcyclicMiddleWithLift K f U hS hMiddle hLift).val
+
+/-- A compatible zero-cochain lift computes the connecting class for
+an affine cover of the kernel. -/
+theorem schemeModuleCechHOneEquivOfAcyclicMiddle_apply_lift {S : ShortComplex X.Modules}
+    (hS : S.ShortExact) (hMiddle : ModuleCechOneExact U S.X₂)
+    (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U))) :
+    (z : (d₀ K f U S.X₃).ker) (y : ModulePresheafCechZero (P K f S.X₂) U)
+    (v : (d₁ K f U S.X₁).ker) (hy : zeroMap K f U S.g y = z.val)
+    (hv : oneMap K f U S.f v.val = d₀ K f U S.X₂ y) :
+    schemeModuleCechHOneEquivOfAcyclicMiddle K f U hS hMiddle hLift
+        ((schemeModuleCechZeroCyclesMap K f U S.g).range.mkQ z) =
+      (cechOneBoundaries (d₀ K f U S.X₁) (d₁ K f U S.X₁)
+        (modulePresheafCech_square (P K f S.X₁) U)).range.mkQ v :=
+  (schemeModuleCechHOneEquivOfAcyclicMiddleWithLift K f U hS hMiddle hLift).property z y v hy hv
 
 end
 
