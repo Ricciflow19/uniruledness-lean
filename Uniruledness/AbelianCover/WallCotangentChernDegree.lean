@@ -33,15 +33,17 @@ private theorem wallLaurentCotangentCoefficient_bijective :
 def wallLaurentCotangentTrace : Ω[A⁄K] →ₗ[K] K :=
   (wallLaurentPoleCoefficient K).comp (wallLaurentCotangentCoefficient K)
 
+private theorem wallLaurentCotangentTrace_DLog :
+    wallLaurentCotangentTrace K (wallLaurentDLog K) = 1 := by
+  change (wallLaurentLogCotangentCoordinate K (wallLaurentDLog K) * T (-1)).coeff (-1 : ℤ) = 1
+  rw [wallLaurentLogCotangentCoordinate_DLog, one_mul, T_apply, if_pos rfl]
+
 theorem wallLaurentCotangentTrace_dlog (u : Aˣ) :
     wallLaurentCotangentTrace K (unitDLog K u) = (orderAtChartOrigin K (u : A) : K) := by
-  have h : wallLaurentCotangentTrace K (wallLaurentDLog K) = 1 := by
-    change (wallLaurentLogCotangentCoordinate K (wallLaurentDLog K) * T (-1)).coeff (-1 : ℤ) = 1
-    rw [wallLaurentLogCotangentCoordinate_DLog, one_mul, T_apply, if_pos rfl]
   rw [laurentUnit_dlog_eq_order]
   change wallLaurentCotangentTrace K
     (orderAtChartOrigin K (u : A) • wallLaurentDLog K) = _
-  rw [map_zsmul, h, zsmul_one]
+  rw [map_zsmul, wallLaurentCotangentTrace_DLog, zsmul_one]
 
 /-- The coboundaries in the two-chart affine cotangent complex. -/
 def wallLaurentCotangentBoundaries : Submodule K Ω[A⁄K] :=
@@ -80,7 +82,7 @@ def wallCotangentAffineCechHOneEquiv :
   refine (wallLaurentCotangentTrace K).quotKerEquivOfSurjective ?_
   intro a
   refine ⟨a • wallLaurentDLog K, ?_⟩
-  simp [wallLaurentCotangentTrace_dlog, wallLaurentDLog, orderAtChartOrigin_T]
+  simp only [map_smul, wallLaurentCotangentTrace_DLog, smul_eq_mul, mul_one]
 
 /-- The logarithmic differential of the Laurent transition of a wall
 line has trace equal to the degree of that line. -/
