@@ -76,6 +76,8 @@ theorem normalizationRationalWeightLattice_mem_iff {ξ : K} (hξ : IsPrimitiveRo
     have hUse := h (J (.ofMul σ))
     change cotangentOfAlgHom ((J.symm (J (.ofMul σ))).toMul.restrictScalars K).toAlgHom x = _ at hUse
     rw [J.symm_apply_apply] at hUse
+    change cotangentOfAlgHom (σ.restrictScalars K).toAlgHom x =
+      ξ ^ (∑ j : Fin 3, a j * J (.ofMul σ) j).val • x at hUse
     simpa only [IsScalarTower.algebraMap_smul (L K)] using hUse
 
 end
