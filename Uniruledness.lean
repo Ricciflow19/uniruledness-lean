@@ -539,3 +539,4 @@ import Uniruledness.AbelianCover.NormalizationCotangentPullbackGeneric
 import Uniruledness.AbelianCover.NormalizationInvariantCotangentPullback
 import Uniruledness.AbelianCover.SchemeCanonicalCubePresheaf
 import Uniruledness.AbelianCover.CotangentCechUnitTransitions
+import Uniruledness.AbelianCover.ExceptionalSheetDeckFreeness

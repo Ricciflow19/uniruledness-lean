@@ -1063,4 +1063,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_closed
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_frameChange
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_frameChange
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryBranchEvaluation_constants
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryBranchEvaluation_fixed
+          #print axioms Uniruledness.AbelianCover.exceptionalBoundaryDeckAction_free
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetDeckPerm_fixed_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetOrbitEquiv_translate
           LEAN
