@@ -924,4 +924,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFaceBranchAlgHom_injective
           #print axioms Uniruledness.AbelianCover.normalizationFaceCotangentCoordinates_rational
           #print axioms Uniruledness.AbelianCover.topExteriorPower_map_basis
+          #print axioms Uniruledness.AbelianCover.affineQuotientPullbackIso
+          #print axioms Uniruledness.AbelianCover.affineQuotientPullbackIso_hom_fst
+          #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_baseChange
+          #print axioms Uniruledness.AbelianCover.toricCartierChernBasis
+          #print axioms Uniruledness.AbelianCover.toricCartierChernBasis_apply
+          #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso
+          #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheaf_isQuasicoherent
+          #print axioms Uniruledness.AbelianCover.schemeAffineCotangentSheafIso_inv_derivative
           LEAN
