@@ -1219,4 +1219,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricCartierSection_exists_norm
+          #print axioms Uniruledness.AbelianCover.toricCanonicalPowers_regularRationalCoefficient_eq_zero
           LEAN
