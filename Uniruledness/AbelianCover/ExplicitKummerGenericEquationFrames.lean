@@ -37,6 +37,13 @@ theorem hBranchGenericFiberAtEquations_change (i : MaximalChart) {s t : Fin 4 �
   subst t
   rfl
 
+theorem hBranchGenericFiberAtEquations_apply (i : MaximalChart) (s : Fin 4 → F K)
+    (hs : s = hBranchFunctionFieldValue K i) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
+    (x : BranchAlgebra s) :
+    hBranchGenericFiberAtEquations K i s hs hζ x = hBranchGenericFiberEquiv K i hζ x := by
+  subst s
+  rfl
+
 set_option maxHeartbeats 4100000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The same explicit deck weights hold in every presentation of

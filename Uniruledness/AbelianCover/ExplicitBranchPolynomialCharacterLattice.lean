@@ -47,25 +47,27 @@ attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 abbrev hBranchPolynomialCoverFieldAlgebra (i : MaximalChart) : Algebra (A K) (L K) :=
   ((algebraMap (F K) (L K)).comp (hBranchPolynomialFieldMap K i)).toAlgebra
 
-private def polynomialFrameGenericEquiv (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
+/-- The fixed Kummer frame read in the polynomial chart's equations. -/
+def hBranchPolynomialFrameGenericEquiv (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
     letI := hBranchPolynomialFieldAlgebra K i
     BranchAlgebra (algebraMap (A K) (F K) ∘ hBranchPolynomialSection K i) ≃ₐ[F K] L K :=
   hBranchGenericFiberAtEquations K i _ (funext (hBranchPolynomialSection_functionField K i)) hζ
 
-private def polynomialFrameGenericMap (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
+/-- Evaluate the branch algebra of a polynomial chart in the generic field. -/
+def hBranchPolynomialFrameGenericMap (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
     BranchAlgebra (hBranchPolynomialSection K i) →ₐ[K] L K := by
   letI := hBranchPolynomialFieldAlgebra K i
   letI := hBranchPolynomialFieldScalarTower K i
-  exact branchGenericAlgHom (K := K) (hBranchPolynomialSection K i) (polynomialFrameGenericEquiv K i hζ)
+  exact branchGenericAlgHom (K := K) (hBranchPolynomialSection K i) (hBranchPolynomialFrameGenericEquiv K i hζ)
 
-private theorem polynomialFrameGenericMap_coeff (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
+theorem hBranchPolynomialFrameGenericMap_coeff (i : MaximalChart) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
     (x : A K) :
     letI := hBranchPolynomialCoverFieldAlgebra K i
-    polynomialFrameGenericMap K i hζ (algebraMap (A K) (BranchAlgebra (hBranchPolynomialSection K i)) x) =
+    hBranchPolynomialFrameGenericMap K i hζ (algebraMap (A K) (BranchAlgebra (hBranchPolynomialSection K i)) x) =
       algebraMap (A K) (L K) x := by
   letI := hBranchPolynomialFieldAlgebra K i
   letI := hBranchPolynomialFieldScalarTower K i
-  exact branchGenericAlgHom_algebraMap (K := K) _ (polynomialFrameGenericEquiv K i hζ) x
+  exact branchGenericAlgHom_algebraMap (K := K) _ (hBranchPolynomialFrameGenericEquiv K i hζ) x
 
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -81,10 +83,10 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
     letI := hBranchPolynomialField_isFractionRing K i
     let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     let s := hBranchPolynomialSection K i
-    let p := polynomialFrameGenericMap K i hζ
+    let p := hBranchPolynomialFrameGenericMap K i hζ
     let E := normalizationRationalWeightLattice K hξ a
     let t := fun b : {b : Fin 4 // branchResidue a b ≠ 0} => s b.val
-    branchRegularRationalLattice s p (polynomialFrameGenericMap_coeff K i hζ) ⊓ E.restrictScalars (A K) =
+    branchRegularRationalLattice s p (hBranchPolynomialFrameGenericMap_coeff K i hζ) ⊓ E.restrictScalars (A K) =
       (equationLogCotangent K (A K) (F K) t).map
         (hBranchGenericCharacterFunction K i hζ a •
           (KaehlerDifferential.map K K (F K) (L K)).restrictScalars (A K)) := by
@@ -101,8 +103,8 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI := hBranchPolynomialField_isFractionRing K i
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let s := hBranchPolynomialSection K i
-  let e := polynomialFrameGenericEquiv K i hζ
-  let p := polynomialFrameGenericMap K i hζ
+  let e := hBranchPolynomialFrameGenericEquiv K i hζ
+  let p := hBranchPolynomialFrameGenericMap K i hζ
   let E := normalizationRationalWeightLattice K hξ a
   let t := fun b : {b : Fin 4 // branchResidue a b ≠ 0} => s b.val
   let y := hBranchGenericCharacterFunction K i hζ a
@@ -145,11 +147,11 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   have hCompat : p'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) s) = p := by
     have he : cast (congrArg (fun z => BranchAlgebra z ≃ₐ[F₀] L₀) hABF.symm) e = e' :=
       hBranchGenericFiberAtEquations_change K i hABF.symm hF hζ
-    simpa only [p', p, polynomialFrameGenericMap, he] using
+    simpa only [p', p, hBranchPolynomialFrameGenericMap, he] using
       (branchGenericAlgHom_baseChange (K := K) (B := B) s e)
   have hp' (b₀ : B) : p' (algebraMap B (BranchAlgebra b) b₀) = algebraMap B L₀ b₀ :=
     branchGenericAlgHom_algebraMap (K := K) b e' b₀
-  apply branchCharacterLocalDenominators_iff s t y E p (polynomialFrameGenericMap_coeff K i hζ)
+  apply branchCharacterLocalDenominators_iff s t y E p (hBranchPolynomialFrameGenericMap_coeff K i hζ)
     q hAB p' hp' hCompat _ x
   have hMap : algebraMap A₀ B = (algebraMap S B).comp (algebraMap A₀ S) :=
     IsScalarTower.algebraMap_eq A₀ S B
