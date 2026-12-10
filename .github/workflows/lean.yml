@@ -961,4 +961,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeLattice_eq
           #print axioms Uniruledness.AbelianCover.schemeModule_isIso_of_affine_sections
           #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_affine_sections
+          #print axioms Uniruledness.AbelianCover.mixedCanonicalFractionLattice_eq
+          #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_face_span
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartFunction_common
+          #print axioms Uniruledness.AbelianCover.toricCanonicalChartFunction_cubed_branch_correction
+          #print axioms Uniruledness.AbelianCover.wallLineBundleDegree_eq_zero_of_isoUnit
           LEAN
