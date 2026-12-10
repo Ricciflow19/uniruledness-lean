@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
-import Uniruledness.AbelianCover.NormalizationMixedChart
+import Uniruledness.AbelianCover.MixedBranchAlgebraSmoothness
 import Uniruledness.AbelianCover.SmoothCotangentFractionField
 
 /-!
@@ -20,7 +20,7 @@ variable [Algebra F L] [IsScalarTower K A F] [IsScalarTower K F L] [IsFractionRi
 
 attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
-set_option maxHeartbeats 7600000 in
+set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- For the mixed smooth branch model the affine cotangent
 map to the specified generic field is injective. -/
@@ -33,22 +33,15 @@ theorem mixedBranchGenericCotangent_injective (s : Fin 4 → A)
     [Etale (cubeChartCoordinateMap K A r)] :
     Function.Injective (cotangentOfAlgHom (branchGenericAlgHom (K := K) s e)) := by
   let B := BranchAlgebra s
-  let b := branchLocalRatio (s ∘ π) v
-  let P := CubicRootAlgebra b
   let β := branchGenericAlgHom (K := K) s e
   letI : IsDomain B := branchAlgebra_isDomain s e
-  letI : Algebra B L := β.toRingHom.toAlgebra
+  letI : Algebra B L := (branchAlgebraToField s e).toAlgebra
   letI : IsScalarTower K B L := IsScalarTower.of_algebraMap_eq (fun k => (β.commutes k).symm)
   letI : IsFractionRing B L := branchAlgebra_isFractionRing s e
-  have h₃ : IsUnit (3 : A) := by
-    have h : IsUnit (algebraMap K A (3 : K)) :=
-      (isUnit_iff_ne_zero.mpr (by norm_num : (3 : K) ≠ 0)).map (algebraMap K A)
-    simpa only [map_ofNat] using h
-  letI : Algebra.Smooth K P := RingHom.smooth_algebraMap.mp
-    ((HasRingHomProperty.Spec_iff (P := @Smooth)).mp (mixedChart_smooth K A b r J hr hUnit h₃))
-  let E := (branchMixedModelEquiv s π v hv).restrictScalars K
-  letI : Algebra.Smooth K B := Algebra.Smooth.of_equiv E.symm
-  exact smoothCotangentFractionField_injective K B L
+  letI : Algebra.Smooth K B := mixedBranchAlgebra_smooth s π v hv r J hr hUnit
+  intro x y h
+  apply smoothCotangentFractionField_injective K B L
+  exact h
 
 end
 
