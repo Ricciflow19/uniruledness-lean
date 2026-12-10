@@ -18,6 +18,9 @@ variable (K : Type u) [CommRing K] (A : CommRingCat.{u}) [Algebra K A]
 
 attribute [local instance] affineModuleSectionsOverCoordinates affineModuleSectionsOverGround
 
+local instance affineCotangentGlobalCoordinateTower (M : (Spec A).Modules) :
+    IsScalarTower K A Γ(M, ⊤) := affineModuleSectionsCoordinateTower K A M ⊤
+
 private abbrev C := schemeRelativeCotangentSheaf K (affineStructureMorph K A)
 
 set_option maxHeartbeats 3800000 in
@@ -30,8 +33,11 @@ private def affineCotangentGlobalModuleEquiv (M : (Spec A).Modules) :
   right_inv := fun _ => rfl
   map_add' := fun _ _ => rfl
   map_smul' := fun a x => by
-    letI := affineGroundSectionsAlgebra K A (⊤ : (Spec A).Opens)
-    change algebraMap A (AffineGroundSections K A ⊤) a • x = (Scheme.ΓSpecIso A).inv a • x
+    let B := AffineGroundSections K A ⊤
+    let N := Γ(M, ⊤)
+    letI : Algebra A B := affineGroundSectionsAlgebra K A ⊤
+    letI : Module B N := (M.val.obj (op ⊤)).isModule
+    change (algebraMap A B a) • (x : N) = ((Scheme.ΓSpecIso A).inv a : B) • x
     rw [affineGroundSections_algebraMap_top K A]
 
 set_option maxHeartbeats 4800000 in
@@ -39,7 +45,10 @@ set_option backward.isDefEq.respectTransparency false in
 private def affineCotangentCoordinateHomEquiv (M : (Spec A).Modules) :
     (Ω[A⁄K] →ₗ[A] Γ(M, ⊤)) ≃
       (ModuleCat.of A Ω[A⁄K] ⟶ (moduleSpecΓFunctor (R := A)).obj M) where
-  toFun g := ModuleCat.ofHom ((affineCotangentGlobalModuleEquiv K A M).toLinearMap.comp g)
+  toFun g := by
+    let N := (moduleSpecΓFunctor (R := A)).obj M
+    letI : Module A N := N.isModule
+    exact ModuleCat.ofHom (Y := N) ((affineCotangentGlobalModuleEquiv K A M).toLinearMap.comp g)
   invFun g := (affineCotangentGlobalModuleEquiv K A M).symm.toLinearMap.comp g.hom
   left_inv g := by
     ext x
@@ -96,6 +105,9 @@ private theorem affineCotangentHomEquiv_natural {M N : (Spec A).Modules}
     affineCotangentHomEquiv K A N (g ≫ p) = affineCotangentHomEquiv K A M g ≫ p := by
   let J := tilde.adjunction (R := A)
   let P := ModuleCat.of A Ω[A⁄K]
+  let Q := (moduleSpecΓFunctor (R := A)).obj N
+  letI : Module K Q := Module.compHom Q (algebraMap K A)
+  letI : IsScalarTower K A Q := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   apply (J.homEquiv P N).injective
   rw [J.homEquiv_naturality_right]
   apply ModuleCat.hom_ext
