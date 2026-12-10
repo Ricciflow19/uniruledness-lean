@@ -41,7 +41,8 @@ theorem mixedChartCotangent_cubed_determinant_associated (a r : Fin 3 → A) (J 
   let P := CubicRootAlgebra a
   obtain ⟨b₀, b₁, h⟩ := mixedChartCotangent_cubed_determinantIdeal K A a r J hr hUnit h3
   refine ⟨b₀, b₁, Ideal.span_singleton_eq_span_singleton.mp ?_⟩
-  rw [← Ideal.span_singleton_pow, h, ← Ideal.span_singleton_pow, span_singleton_finset_prod]
+  rw [← Ideal.span_singleton_pow, h, ← Ideal.span_singleton_pow, span_singleton_finset_prod,
+    ← Finset.prod_pow]
   let I (j : Fin 3) : Ideal P := Ideal.span {algebraMap A P (a j)}
   have hJ : (∏ j ∈ J, Ideal.span ({algebraMap A P (r j)} : Set P)) =
       ∏ j ∈ J, I j := by
