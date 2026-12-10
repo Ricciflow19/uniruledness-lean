@@ -159,6 +159,10 @@ variable (K : Type u) [Field K] (f : X ⟶ Spec (CommRingCat.of K))
 
 private abbrev A := schemeSectionsOver K f
 
+private def lineFrameCoefficient {T : Finset I} (t : CechSectionUnit (A K f) U T) :
+    Γ(X, T.inf U) :=
+  t.val
+
 set_option backward.isDefEq.respectTransparency false in
 private def lineFrameTransition (i j : I) : CechSectionUnit (A K f) U {i, j} := by
   let T : Finset I := {i, j}
@@ -174,12 +178,12 @@ set_option maxHeartbeats 3700000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem lineFrameTransition_restrict_smul (i j : I) {T : Finset I}
     (h : ({i, j} : Finset I) ⊆ T) :
-    ((cechSectionUnitRes (A K f) U h (lineFrameTransition M U E K f i j)).val : Γ(X, T.inf U)) •
+    lineFrameCoefficient U K f (cechSectionUnitRes (A K f) U h (lineFrameTransition M U E K f i j)) •
         frameGenerator M U E i T (h (by simp)) =
       frameGenerator M U E j T (h (by simp)) := by
   let S : Finset I := {i, j}
   let e : T.inf U ≤ S.inf U := Finset.le_inf fun _ hr => Finset.inf_le (h hr)
-  let a := ((lineFrameTransition M U E K f i j).val : Γ(X, S.inf U))
+  let a := lineFrameCoefficient U K f (lineFrameTransition M U E K f i j)
   let x := frameGenerator M U E i S (by simp [S])
   let y := frameGenerator M U E j S (by simp [S])
   have hxy : a • x = y :=
@@ -207,15 +211,19 @@ def schemeLineFrameTransitions : CechUnitTransitions (A K f) U where
     have hb := lineFrameTransition_restrict_smul M U E K f j k (T := T) (by simp [T])
     have hd := lineFrameTransition_restrict_smul M U E K f i k (T := T) (by simp [T])
     apply Units.ext
-    change (a.val : Γ(X, T.inf U)) * (b.val : Γ(X, T.inf U)) = d.val
-    apply ((E i).isGenerator (T.inf U) (chartIntersection_le U (by simp [T]))).injective
-    change ((a.val : Γ(X, T.inf U)) * b.val) • frameGenerator M U E i T (by simp [T]) =
-      (d.val : Γ(X, T.inf U)) • frameGenerator M U E i T (by simp [T])
-    rw [mul_comm (a.val : Γ(X, T.inf U)), mul_smul]
-    exact (congrArg ((b.val : Γ(X, T.inf U)) • ·) ha).trans (hb.trans hd.symm)
+    let x := lineFrameCoefficient U K f a
+    let y := lineFrameCoefficient U K f b
+    let z := lineFrameCoefficient U K f d
+    change x * y = z
+    apply ((E i).isGenerator (T.inf U) (chartIntersection_le U (J := T) (i := i) (by simp [T]))).injective
+    change (x * y) • frameGenerator M U E i T (by simp [T]) =
+      z • frameGenerator M U E i T (by simp [T])
+    rw [mul_comm x y, mul_smul]
+    exact (congrArg (y • ·) ha).trans (hb.trans hd.symm)
 
 /-- The first cotangent Čech class of a line module with given local frames. -/
-def schemeLineFrameChernClass (V : MaximalChart → X.Opens) (F : ∀ i, SchemeLineFrame M (V i)) :
+def schemeLineFrameChernClass {Index : Type} [DecidableEq Index]
+    (V : Index → X.Opens) (F : ∀ i, SchemeLineFrame M (V i)) :
     ModulePresheafCechHOne (schemeCotangentPresheaf K f) V :=
   cotangentCechUnitClass (schemeSectionsOver K f) V (schemeLineFrameTransitions M V F K f)
 
