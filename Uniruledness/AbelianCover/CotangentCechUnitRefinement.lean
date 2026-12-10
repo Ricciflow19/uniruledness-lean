@@ -65,6 +65,14 @@ def cechUnitTransitionsRefinement (c : CechUnitTransitions A U) : CechUnitTransi
     exact (congrArg₂ (· * ·) hp hq).trans
       ((r.map_mul p q).symm.trans ((congrArg r (c.cocycle (ρ j) (ρ k) (ρ l))).trans hs.symm))
 
+/-- The value on a refined pair is the restriction of its original
+transition unit. -/
+theorem cechUnitTransitionsRefinement_unit (c : CechUnitTransitions A U) (j k : J)
+    (h : ({j, k} : Finset J).inf V ≤ ({ρ j, ρ k} : Finset I).inf U) :
+    (cechUnitTransitionsRefinement A U V ρ hρ c).unit j k =
+      Units.map (A.map (homOfLE h).op).hom.toMonoidHom (c.unit (ρ j) (ρ k)) :=
+  rfl
+
 set_option maxHeartbeats 3800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The logarithmic transition class restricts to the class represented

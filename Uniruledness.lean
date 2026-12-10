@@ -577,3 +577,4 @@ import Uniruledness.AbelianCover.CotangentCechHOneMap
 import Uniruledness.AbelianCover.CotangentCechPreimagePullback
 import Uniruledness.AbelianCover.AffineCoverCotangentDerivedPullback
 import Uniruledness.AbelianCover.NormalizationCanonicalCubeRationalMap
+import Uniruledness.AbelianCover.SchemeLineDerivedChernIndependence
