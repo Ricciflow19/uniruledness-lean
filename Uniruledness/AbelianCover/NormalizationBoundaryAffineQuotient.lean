@@ -24,7 +24,7 @@ set_option maxHeartbeats 4300000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The normalization chart over the specified base chart identifies the
 boundary preimage with the affine quotient by the extended ray ideal. -/
-theorem hBranchNormalization_boundaryAffineQuotientOverChart (i : MaximalChart) (a : Fin 6)
+theorem hBranchNormalization_boundaryAffineQuotientWithProjection (i : MaximalChart) (a : Fin 6)
     {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
     let A := ChartRing K (chartFacets i)
     let B := BranchAlgebra (hBranchChartSections K i)
@@ -37,6 +37,7 @@ theorem hBranchNormalization_boundaryAffineQuotientOverChart (i : MaximalChart) 
     letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
     ∃ v : Spec (CommRingCat.of B) ⟶ Z, IsOpenImmersion v ∧
       Set.range v = ((p ⁻¹ᵁ f.opensRange : Z.Opens) : Set Z) ∧
+      v ≫ p = Spec.map (CommRingCat.ofHom (algebraMap A B)) ≫ f ∧
       ∃ e : Spec (CommRingCat.of (B ⧸ I)) ≅ pullback v (pullback.fst p b),
         e.hom ≫ pullback.fst _ _ = Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) := by
   let A := ChartRing K (chartFacets i)
@@ -69,11 +70,31 @@ theorem hBranchNormalization_boundaryAffineQuotientOverChart (i : MaximalChart) 
     change (j.inv ≫ (p ⁻¹ᵁ U).ι).opensRange = _
     rw [Scheme.Hom.opensRange_comp_of_isIso, (p ⁻¹ᵁ U).opensRange_ι]
     exact congrArg (fun V : (toricScheme K).Opens => p ⁻¹ᵁ V) f.image_top_eq_opensRange
-  refine ⟨v, inferInstance, ?_, e ≪≫ q.symm, ?_⟩
+  refine ⟨v, inferInstance, ?_, hv, e ≪≫ q.symm, ?_⟩
   · rw [← Scheme.Hom.coe_opensRange v, hRange]
   change (e.hom ≫ q.inv) ≫ pullback.fst _ _ = _
   rw [Category.assoc, hq]
   exact he
+
+/-- The quotient chart covers the preimage of the specified base
+maximal affine open. -/
+theorem hBranchNormalization_boundaryAffineQuotientOverChart (i : MaximalChart) (a : Fin 6)
+    {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    let A := ChartRing K (chartFacets i)
+    let B := BranchAlgebra (hBranchChartSections K i)
+    let r := rayEquation K (Finset.Subset.rfl : chartFacets i ⊆ _) a
+    let I := (Ideal.span ({r} : Set A)).map (algebraMap A B)
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    let b := rayBoundaryInclusion K a
+    let f := maximalChartInclusion K i
+    letI : IsOpenImmersion f := maximalChartInclusion_isOpenImmersion K i
+    ∃ v : Spec (CommRingCat.of B) ⟶ Z, IsOpenImmersion v ∧
+      Set.range v = ((p ⁻¹ᵁ f.opensRange : Z.Opens) : Set Z) ∧
+      ∃ e : Spec (CommRingCat.of (B ⧸ I)) ≅ pullback v (pullback.fst p b),
+        e.hom ≫ pullback.fst _ _ = Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) := by
+  obtain ⟨v, hv, hRange, _, e, he⟩ := hBranchNormalization_boundaryAffineQuotientWithProjection K i a hζ
+  exact ⟨v, hv, hRange, e, he⟩
 
 /-- The restriction of the boundary preimage to a character chart in
 the actual normalization is the affine quotient by the extended ray ideal. -/

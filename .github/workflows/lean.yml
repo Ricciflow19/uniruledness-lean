@@ -994,4 +994,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isDomain
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isScalarTower
           #print axioms Uniruledness.AbelianCover.mixedBranchGeneric_isFractionRing
+          #print axioms Uniruledness.AbelianCover.toricRayIdealChartFrames_scalar
+          #print axioms Uniruledness.AbelianCover.toricRayIdealChartFrames_cocycle
+          #print axioms Uniruledness.AbelianCover.toricRayIdeal_lineModuleIso
+          #print axioms Uniruledness.AbelianCover.schemeModule_hom_ext_openCover
+          #print axioms Uniruledness.AbelianCover.structureModuleHomScalar_pullback
+          #print axioms Uniruledness.AbelianCover.pullbackFactorization_structureMap
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealIsoOfOpenCover
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotientWithProjection
+          #print axioms Uniruledness.AbelianCover.unitDLog_zpow
+          #print axioms Uniruledness.AbelianCover.laurentUnit_dlog_eq_order
+          #print axioms Uniruledness.AbelianCover.toricWallAffineCechEvaluation_restrict
+          #print axioms Uniruledness.AbelianCover.toricWallLaurentCechEvaluation_transition
           LEAN
