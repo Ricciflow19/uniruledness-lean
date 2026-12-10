@@ -756,4 +756,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_injective
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_chart
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_explicitKummer
+          #print axioms Uniruledness.AbelianCover.normalizationCommonCharacterCotangentMap_injective
+          #print axioms Uniruledness.AbelianCover.normalizationCommonCharacterCotangentMap_frame
           LEAN

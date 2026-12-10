@@ -356,3 +356,4 @@ import Uniruledness.AbelianCover.SmoothCotangentFractionField
 import Uniruledness.AbelianCover.NormalizationCotangentRationalMap
 import Uniruledness.AbelianCover.SchemeCotangentAffineGround
 import Uniruledness.AbelianCover.NormalizationFieldGroundComparison
+import Uniruledness.AbelianCover.NormalizationCommonCharacterCotangentMap
