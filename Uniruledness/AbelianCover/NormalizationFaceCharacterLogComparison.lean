@@ -88,10 +88,14 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationRegularFaceRationalMap_mem_iff (i : MaximalChart) (s : FanFace)
     (hi : s.val ⊆ chartFacets i) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) (x : Ω[L K⁄K]) :
     letI := hBranchFaceCoverFieldAlgebra K s
+    letI : SMul (ChartRing K s.val) (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
+    letI := hBranchFaceGroundCoverTower K s
     x ∈ (normalizationCotangentRationalMap K (X K) (L K) (f K) (toricFaceOpen K s)).range ↔
       x ∈ branchRegularRationalLattice (restrictChartRing K hi ∘ hBranchChartSections K i)
         (normalizationFaceBranchAlgHom K i s hi hζ) (normalizationFaceBranchAlgHom_coeff K i s hi hζ) := by
   letI := hBranchFaceCoverFieldAlgebra K s
+  letI : SMul (ChartRing K s.val) (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
+  letI := hBranchFaceGroundCoverTower K s
   rw [branchRegularRationalLattice_mem_iff]
   let e := cotangentOfAlgEquiv (normalizationFaceSectionAlgEquiv K i s hi hζ)
   let q := cotangentOfAlgHom (normalizationFaceBranchAlgHom K i s hi hζ)
@@ -112,9 +116,6 @@ exactly of the chart character multiplier times the logarithmic forms. -/
 theorem normalizationFaceCharacterRationalMap_log_iff (i : MaximalChart) (s : FanFace)
     (hi : s.val ⊆ chartFacets i) {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter)
     (x : Ω[L K⁄K]) :
-    letI := branchLogFaceAlgebra K s
-    letI := hBranchFaceCoverFieldAlgebra K s
-    letI : IsScalarTower (ChartRing K s.val) (F K) (L K) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
     let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     x ∈ (normalizationCharacterRationalMap K hξ a (toricFaceOpen K s)).range ↔
       ∃ ω ∈ hBranchFaceLogModule K s i hi (branchCharacterLogSupport a),
@@ -122,7 +123,10 @@ theorem normalizationFaceCharacterRationalMap_log_iff (i : MaximalChart) (s : Fa
   let B := ChartRing K s.val
   letI := branchLogFaceAlgebra K s
   letI := hBranchFaceCoverFieldAlgebra K s
-  letI : IsScalarTower B (F K) (L K) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  letI : SMul B (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
+  letI : IsScalarTower B (F K) (L K) :=
+    IsScalarTower.of_algebraMap_eq (R := B) (S := F K) (A := L K) (fun _ => rfl)
+  letI := hBranchFaceGroundCoverTower K s
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   rw [normalizationCharacterRationalMap_mem_iff K hξ a _ (faceLogComparison_isAffine K s),
     normalizationRegularFaceRationalMap_mem_iff K i s hi hζ]

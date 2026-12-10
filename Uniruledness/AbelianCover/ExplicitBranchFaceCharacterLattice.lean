@@ -48,6 +48,20 @@ local instance faceLatticeDomain (s : FanFace) : IsDomain (ChartRing K s.val) :=
 abbrev hBranchFaceCoverFieldAlgebra (s : FanFace) : Algebra (ChartRing K s.val) (L K) :=
   ((algebraMap (F K) (L K)).comp (branchLogFaceFieldMap K s)).toAlgebra
 
+/-- The face coefficient map into the cover field preserves ground scalars. -/
+abbrev hBranchFaceGroundCoverTower (s : FanFace) :
+    letI := hBranchFaceCoverFieldAlgebra K s
+    letI : SMul (ChartRing K s.val) (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
+    IsScalarTower K (ChartRing K s.val) (L K) := by
+  let B := ChartRing K s.val
+  letI := branchLogFaceAlgebra K s
+  letI := branchLogFaceScalarTower K s
+  letI := hBranchFaceCoverFieldAlgebra K s
+  letI : SMul B (L K) := (hBranchFaceCoverFieldAlgebra K s).toSMul
+  exact IsScalarTower.of_algebraMap_eq (R := K) (S := B) (A := L K) (fun z => by
+    change algebraMap K (L K) z = algebraMap (F K) (L K) (algebraMap B (F K) (algebraMap K B z))
+    rw [← IsScalarTower.algebraMap_apply K B (F K), ← IsScalarTower.algebraMap_apply K (F K) (L K)])
+
 private abbrev faceBranches (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i) :=
   restrictChartRing K hi ∘ hBranchChartSections K i
 
@@ -83,10 +97,7 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
     letI := branchLogFaceIsFractionRing K s
     letI : IsScalarTower B (F K) (L K) :=
       IsScalarTower.of_algebraMap_eq (R := B) (S := F K) (A := L K) (fun _ => rfl)
-    letI : IsScalarTower K B (L K) :=
-      IsScalarTower.of_algebraMap_eq (R := K) (S := B) (A := L K) (fun z => by
-        change algebraMap K (L K) z = algebraMap (F K) (L K) (algebraMap B (F K) (algebraMap K B z))
-        rw [← IsScalarTower.algebraMap_apply K B (F K), ← IsScalarTower.algebraMap_apply K (F K) (L K)])
+    letI := hBranchFaceGroundCoverTower K s
     let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
     let b := faceBranches K i s hi
     let p := normalizationFaceBranchAlgHom K i s hi hζ
@@ -115,9 +126,7 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
   letI : IsScalarTower B F₀ L₀ :=
     IsScalarTower.of_algebraMap_eq (R := B) (S := F₀) (A := L₀) (fun _ => rfl)
   letI := hBranchPolynomialCoverFieldScalarTower K i
-  letI : IsScalarTower K B L₀ := IsScalarTower.of_algebraMap_eq (R := K) (S := B) (A := L₀) (fun z => by
-    change algebraMap K L₀ z = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap K B z))
-    rw [← IsScalarTower.algebraMap_apply K B F₀, ← IsScalarTower.algebraMap_apply K F₀ L₀])
+  letI := hBranchFaceGroundCoverTower K s
   let l := hBranchPolynomialToFace K i s hi
   letI : Algebra A₀ B := l.toRingHom.toAlgebra
   letI : SMul A₀ B := l.toRingHom.toAlgebra.toSMul
