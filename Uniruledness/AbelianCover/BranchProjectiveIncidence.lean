@@ -29,6 +29,11 @@ theorem branchIncidenceEquation_homogeneous (s : Fin 4 → R) (ij : Fin 4 × Fin
     (isHomogeneous_C_mul_X_pow (s ij.1) ij.2 3)
     (isHomogeneous_C_mul_X_pow (s ij.2) ij.1 3)
 
+theorem branchIncidenceEquation_map {S : Type*} [CommRing S] (f : R →+* S)
+    (s : Fin 4 → R) (ij : Fin 4 × Fin 4) :
+    MvPolynomial.map f (branchIncidenceEquation s ij) = branchIncidenceEquation (f ∘ s) ij := by
+  simp [branchIncidenceEquation]
+
 /-- The equations determine a homogeneous ideal in the projective coordinate ring. -/
 def branchIncidenceIdeal (s : Fin 4 → R) :
     HomogeneousIdeal (homogeneousSubmodule (Fin 4) R) :=
@@ -36,6 +41,22 @@ def branchIncidenceIdeal (s : Fin 4 → R) :
     Ideal.homogeneous_span _ _ (by
       rintro _ ⟨ij, rfl⟩
       exact ⟨3, branchIncidenceEquation_homogeneous s ij⟩)⟩
+
+/-- Restricting coefficients carries the incidence ideal to the ideal
+of the restricted branch sections. -/
+theorem branchIncidenceIdeal_map {S : Type*} [CommRing S] (f : R →+* S) (s : Fin 4 → R) :
+    Ideal.map (MvPolynomial.map f) (branchIncidenceIdeal s).toIdeal =
+      (branchIncidenceIdeal (f ∘ s)).toIdeal := by
+  change Ideal.map (MvPolynomial.map f) (Ideal.span (Set.range (branchIncidenceEquation s))) =
+    Ideal.span (Set.range (branchIncidenceEquation (f ∘ s)))
+  rw [Ideal.map_span]
+  congr 1
+  ext p
+  constructor
+  · rintro ⟨_, ⟨ij, rfl⟩, rfl⟩
+    exact ⟨ij, (branchIncidenceEquation_map f s ij).symm⟩
+  · rintro ⟨ij, rfl⟩
+    exact ⟨branchIncidenceEquation s ij, Set.mem_range_self ij, branchIncidenceEquation_map f s ij⟩
 
 /-- Changing the local frame of the branch line bundle multiplies all
 four branch equations by the same unit, preserving the incidence ideal. -/
@@ -82,7 +103,7 @@ theorem branchIncidenceEquation_dehomogenize (s : Fin 4 → R) (ij : Fin 4 × Fi
       branchIncidenceAffineEquation s ij := by
   simp [branchIncidenceEquation, branchIncidenceAffineEquation, mul_comm]
 
-private theorem branchIncidenceAffineEquation_last (s : Fin 4 → R) (i : Fin 3) :
+theorem branchIncidenceAffineEquation_last (s : Fin 4 → R) (i : Fin 3) :
     branchIncidenceAffineEquation s (3, i.castSucc) = branchCubicRelation s i := by
   simp only [branchIncidenceAffineEquation, branchIncidenceAffineCoordinate_last, one_pow, one_mul,
     branchCubicRelation]
