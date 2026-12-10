@@ -971,4 +971,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_comp
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_basis_one
           #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeMap_injective_range
+          #print axioms Uniruledness.AbelianCover.mixedCanonicalCubeMap_injective_range
           LEAN
