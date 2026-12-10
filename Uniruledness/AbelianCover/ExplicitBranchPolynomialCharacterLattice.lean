@@ -110,7 +110,6 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI := hBranchPolynomialField_isFractionRing K i
   let hζ := hξ.map_of_injective (hBranchGroundFieldMap K).injective
   let s := hBranchPolynomialSection K i
-  let e := hBranchPolynomialFrameGenericEquiv K i hζ
   let p := hBranchPolynomialFrameGenericMap K i hζ
   let E := normalizationRationalWeightLattice K hξ a
   let t := fun b : {b : Fin 4 // branchResidue a b ≠ 0} => s b.val
@@ -152,10 +151,12 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   let e' := hBranchGenericFiberAtEquations K i (algebraMap B F₀ ∘ b) (hABF.trans hF) hζ
   let p' := branchGenericAlgHom (K := K) b e'
   have hCompat : p'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) s) = p := by
-    have he : cast (congrArg (fun z => BranchAlgebra z ≃ₐ[F₀] L₀) hABF.symm) e = e' :=
-      hBranchGenericFiberAtEquations_change K i hABF.symm hF hζ
-    simpa only [p', p, hBranchPolynomialFrameGenericMap, he] using
-      (branchGenericAlgHom_baseChange (K := K) (B := B) s e)
+    apply branchGenericAlgHom_baseChange (F := F₀) s
+      (fun z => hBranchGenericFiberEquiv K i hζ z) p p'
+    · intro z
+      exact hBranchGenericFiberAtEquations_apply K i _ hF hζ _
+    · intro z
+      exact hBranchGenericFiberAtEquations_apply K i _ (hABF.trans hF) hζ _
   have hp' (b₀ : B) : p' (algebraMap B (BranchAlgebra b) b₀) = algebraMap B L₀ b₀ :=
     branchGenericAlgHom_algebraMap (K := K) b e' b₀
   apply branchCharacterLocalDenominators_iff s t y E p (hBranchPolynomialFrameGenericMap_coeff K i hζ)
