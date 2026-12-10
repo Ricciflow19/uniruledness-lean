@@ -945,4 +945,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.topExteriorPowerEquiv_apply_one
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallCrossIdeals
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSectionsPrincipal
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotient
+          #print axioms Uniruledness.AbelianCover.hBranchChart_rayEquation_mul_injective
+          #print axioms Uniruledness.AbelianCover.mixedChartCotangent_cubed_determinant_in_base_basis
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerCubeEquiv
+          #print axioms Uniruledness.AbelianCover.topExteriorPowerCubeEquiv_apply_one
+          #print axioms Uniruledness.AbelianCover.mixedChartCanonicalCube_wedge
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleSections_val
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
+          #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
           LEAN
