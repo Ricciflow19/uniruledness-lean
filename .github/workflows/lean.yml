@@ -1045,4 +1045,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_wedges
           #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_comp
           #print axioms Uniruledness.AbelianCover.complexNormalizationPreimageCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPushforwardMap
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPushforwardMap_derivative
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPullbackMap
           LEAN
