@@ -1012,4 +1012,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.pullbackSquare_structureMap_scalar_associated
           #print axioms Uniruledness.AbelianCover.closedSubschemePrincipalIdealOpenFrame_scalar
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealPullback
+          #print axioms Uniruledness.AbelianCover.hBranchFaceCharacterRationalLattice
+          #print axioms Uniruledness.AbelianCover.normalizationFaceCharacterRationalMap_log_iff
+          #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentCoordinate_DLog
+          #print axioms Uniruledness.AbelianCover.wallLaurent_D_T
+          #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegrees
           LEAN

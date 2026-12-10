@@ -13,7 +13,7 @@ universe u
 
 variable (K : Type u) [Field K] [CharZero K] [IsAlgClosed K]
 
-local instance : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance exceptionalSheetRestrictionIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
 variable [CharZero (toricScheme K).functionField]
 
@@ -21,13 +21,15 @@ set_option maxHeartbeats 5000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Near each exceptional sheet, its defining ideal is the pullback
 of the base boundary ideal. -/
-theorem hBranchNormalization_exceptionalSheetRestriction {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
     let Z := toricKummerCover K (hBranchRatio K)
     let p := toricKummerCoverMap K (hBranchRatio K)
     ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
       (∀ c, IsClosedImmersion (s c)) ∧
       (∀ c, s c ≫ p = rayBoundaryInclusion K 0) ∧
+      Pairwise (fun c d => Disjoint (Set.range (s c)) (Set.range (s d))) ∧
       ∀ c, ∃ U : Z.Opens, Set.range (s c) ⊆ U ∧
         (s c).ker.comap U.ι = ((rayBoundaryIdeal K 0).comap p).comap U.ι := by
   let A := rayBoundary K 0
@@ -55,7 +57,7 @@ theorem hBranchNormalization_exceptionalSheetRestriction {ζ : K} (hζ : IsPrimi
           Scheme.IdealSheafData.ker_fst_of_isClosedImmersion]
         change (rayBoundaryIdeal K 0).subschemeι.ker.comap p = _
         rw [Scheme.IdealSheafData.ker_subschemeι]
-  refine ⟨s, hClosed, ?_, ?_⟩
+  refine ⟨s, hClosed, ?_, hDisjoint, ?_⟩
   · intro c
     have hCondition : q ≫ p = pullback.fst a p ≫ a := pullback.condition.symm
     calc
@@ -74,5 +76,19 @@ theorem hBranchNormalization_exceptionalSheetRestriction {ζ : K} (hζ : IsPrimi
     rw [hSupport] at hU
     rw [hTotal] at hEq
     exact ⟨U, hU, hEq⟩
+
+/-- Near each exceptional sheet, its ideal equals the ideal of the
+full boundary preimage. -/
+theorem hBranchNormalization_exceptionalSheetRestriction {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
+      (∀ c, IsClosedImmersion (s c)) ∧
+      (∀ c, s c ≫ p = rayBoundaryInclusion K 0) ∧
+      ∀ c, ∃ U : Z.Opens, Set.range (s c) ⊆ U ∧
+        (s c).ker.comap U.ι = ((rayBoundaryIdeal K 0).comap p).comap U.ι := by
+  obtain ⟨s, hs, hp, _, h⟩ := hBranchNormalization_exceptionalSheetRestrictionWithDisjointness K hζ hω
+  exact ⟨s, hs, hp, h⟩
 
 end Uniruledness.AbelianCover

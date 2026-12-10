@@ -12,7 +12,9 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Uniruledness.AppendixA
 universe u
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem closedImmersion_ker_comap_eq_top_of_disjoint {X Y Z : Scheme.{u}}
+/-- A morphism disjoint from a closed immersion pulls back its defining
+ideal to the unit ideal. -/
+theorem closedImmersion_ker_comap_eq_top_of_disjoint {X Y Z : Scheme.{u}}
     (f : X ⟶ Z) (g : Y ⟶ Z) [IsClosedImmersion g]
     (h : Disjoint (Set.range f) (Set.range g)) : g.ker.comap f = ⊤ := by
   apply (Scheme.IdealSheafData.support_eq_bot_iff _).mp

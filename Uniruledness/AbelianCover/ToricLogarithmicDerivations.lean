@@ -28,7 +28,8 @@ private theorem characterWeightLinear_single {M : Type*} [AddCommMonoid M]
       AddMonoidAlgebra.single m ((weight m : R) * r) := by
   simp [characterWeightLinear, smul_eq_mul]
 
-private noncomputable def characterWeightDerivation {M : Type*} [AddCommMonoid M]
+/-- The derivation on a monoid algebra weighted by an additive character. -/
+noncomputable def characterWeightDerivation {M : Type*} [AddCommMonoid M]
     (weight : M →+ ℤ) : Derivation R (AddMonoidAlgebra R M) (AddMonoidAlgebra R M) :=
   Derivation.mk' (characterWeightLinear R weight) (by
     intro x y
@@ -48,6 +49,12 @@ private noncomputable def characterWeightDerivation {M : Type*} [AddCommMonoid M
           map_add, Int.cast_add]
         rw [add_comm b a, ← AddMonoidAlgebra.single_add]
         congr 1 <;> ring)
+
+theorem characterWeightDerivation_single {M : Type*} [AddCommMonoid M]
+    (weight : M →+ ℤ) (m : M) (r : R) :
+    characterWeightDerivation R weight (AddMonoidAlgebra.single m r) =
+      AddMonoidAlgebra.single m ((weight m : R) * r) :=
+  characterWeightLinear_single R weight m r
 
 /-- The derivation paired with an invariant ray on an affine face.
 Its value on a monomial is the ray pairing times that monomial. -/
