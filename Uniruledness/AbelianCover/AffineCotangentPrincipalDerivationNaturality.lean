@@ -48,7 +48,7 @@ theorem affinePrincipalDerivation_naturality (d : Derivation K A Γ(M, ⊤))
   letI : Module C Q := (M.val.obj (op V)).isModule
   letI : Module K P := affineModuleSectionsOverGround K A M U
   letI : Module K Q := affineModuleSectionsOverGround K A M V
-  letI : Module A Q := affineModuleSectionsOverCoordinates K A M V
+  letI : Module A Q := affineModuleSectionsOverCoordinates A M V
   letI : Module B Q := Module.compHom Q (algebraMap B C)
   letI : IsScalarTower K B P := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   letI : IsScalarTower K C Q := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)

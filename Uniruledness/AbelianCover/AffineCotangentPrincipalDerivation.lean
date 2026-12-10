@@ -23,7 +23,7 @@ local instance (U : (Spec A).Opens) : IsScalarTower K A (AffineGroundSections K 
 
 /-- Restrict the module action on sections to the coordinate ring. -/
 def affineModuleSectionsOverCoordinates (U : (Spec A).Opens) : Module A Γ(M, U) :=
-  Module.compHom _ (algebraMap A (AffineGroundSections K A U))
+  Module.compHom _ (algebraMap A ((Spec.structureSheaf A).presheaf.obj (op U)))
 
 attribute [local instance] affineModuleSectionsOverCoordinates
 
