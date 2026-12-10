@@ -861,4 +861,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.pullbackSquare_structureMap_scalar_associated
           #print axioms Uniruledness.AbelianCover.closedSubschemePrincipalIdealOpenFrame_scalar
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIdealPullback
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegrees
           LEAN

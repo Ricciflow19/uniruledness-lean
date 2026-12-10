@@ -24,6 +24,9 @@ theorem structureModuleFrameTransition_of_scalar {X : Scheme.{u}} {M : X.Modules
   apply Units.ext
   change structureModuleHomScalar X (e₁.inv ≫ e₀.hom) = (u : Γ(X, ⊤))
   apply hRegular
+  change structureModuleHomScalar X (e₁.inv ≫ e₀.hom) *
+    structureModuleHomScalar X (e₀.inv ≫ g) = (u : Γ(X, ⊤)) *
+      structureModuleHomScalar X (e₀.inv ≫ g)
   rw [← structureModuleHomScalar_comp]
   simpa only [Category.assoc, Iso.hom_inv_id_assoc] using h
 
@@ -75,7 +78,7 @@ theorem restrictionFactorization_frame_scalar {X Y Z : Scheme.{u}} (f : X ⟶ Y)
     rw [← hUnit, ← Category.assoc (H.map p), hNat]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   change structureModuleHomScalar X ((E ≪≫ restrictFrame f e).inv ≫ H.map p ≫ w.hom) = _
-  rw [structureModuleHomScalar_restrict_open]
+  rw [← structureModuleHomScalar_restrict_open f (e.inv ≫ G.map p ≫ v.hom)]
   apply congrArg (structureModuleHomScalar X)
   simp only [Iso.trans_inv, restrictFrame, Functor.mapIso_inv, Category.assoc, Functor.map_comp]
   rw [hComp]

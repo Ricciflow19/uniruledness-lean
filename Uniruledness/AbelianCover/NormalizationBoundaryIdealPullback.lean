@@ -65,6 +65,7 @@ theorem hBranchNormalization_boundaryIdealPullback (a : Fin 6)
   let B := BranchAlgebra (hBranchChartSections K i)
   let R := CommRingCat.of B
   let T := Spec R
+  letI : IsAffine T := inferInstanceAs (IsAffine (Spec R))
   let f := maximalChartInclusion K i
   let j := v i
   letI : IsOpenImmersion j := hOpen i
