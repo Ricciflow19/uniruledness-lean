@@ -63,7 +63,9 @@ theorem openFramePullback_structureMap_scalar_associated {X Y : Scheme.{u}} (f :
     H.hom.naturality p
   have hEq : e'.inv ≫ P.map p ≫ V.hom = (e.inv ≫ R.map p ≫ U.hom) ≫ T.hom := by
     simp only [e', T, Iso.trans_inv, Iso.symm_inv, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-    rw [Iso.hom_inv_id_assoc, hNat]
+    rw [Iso.hom_inv_id_assoc]
+    simpa only [Category.assoc] using
+      congrArg (fun q => e.inv ≫ q ≫ V.hom) hNat.symm
   change Associated (structureModuleHomScalar X (e.inv ≫ R.map p ≫ U.hom))
     (structureModuleHomScalar X (e'.inv ≫ P.map p ≫ V.hom))
   refine ⟨structureModuleIsoUnit X T, ?_⟩
@@ -89,7 +91,7 @@ theorem pullbackFactorization_structureMap {X Y Z : Scheme.{u}}
   have hNat : H.map p ≫ U.hom = E.hom ≫ F.map (G.map p) := η.hom.naturality p
   have hUnit : U.hom ≫ F.map (pullbackStructureModuleIso g).hom ≫ (pullbackStructureModuleIso f).hom =
       (pullbackStructureModuleIso k).hom := by
-    simpa only [pullbackFactorization, pullbackFrame, Iso.trans_hom, Functor.mapIso_hom,
+    simpa only [U, F, pullbackFactorization, pullbackFrame, Iso.trans_hom, Functor.mapIso_hom,
       Functor.mapIso_refl, Iso.refl_hom, Functor.map_id, Category.id_comp, Category.assoc] using
       congrArg Iso.hom (pullbackFrame_onFactorization f g k h (Iso.refl (structureModule Z)))
   change E.hom ≫ F.map (G.map p ≫ (pullbackStructureModuleIso g).hom) ≫
