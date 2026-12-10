@@ -47,9 +47,10 @@ def schemeAffineCotangentDerivationExtend (d : Derivation K A Γ(M, ⊤)) :
     apply affineModuleSections_ext_basic A M
     intro r j
     let V := PrimeSpectrum.basicOpen r
-    let C := Γ(Spec A, V)
+    let C := AffineGroundSections K A V
     let Q := Γ(M, V)
     letI : Module C Q := (M.val.obj (op V)).isModule
+    letI : Module K Q := affineModuleSectionsOverGround K A M V
     let t : B →+* C := ((Spec A).presheaf.map j.op).hom
     let m : N →+ Q := (M.presheaf.map j.op).hom
     let dV : C → Q := affinePrincipalDerivation K A M d r
@@ -76,8 +77,18 @@ def schemeAffineCotangentDerivationExtend (d : Derivation K A Γ(M, ⊤)) :
     let y := affineDerivationGluedValue K A M d U.unop x
     have hm : M.presheaf.map (i ≫ j.op) y = M.presheaf.map j.op (M.presheaf.map i y) :=
       ConcreteCategory.congr_hom (M.presheaf.map_comp i j.op) y
-    rw [← hm, ← hj, affineDerivationGluedValue_restrict_basic K A M d, hj,
-      (Spec A).presheaf.map_comp i j.op, ConcreteCategory.comp_apply]
+    have hx : (Spec A).presheaf.map j'.op x =
+        (Spec A).presheaf.map j.op ((Spec A).presheaf.map i x) := by
+      rw [hj]
+      exact ConcreteCategory.congr_hom ((Spec A).presheaf.map_comp i j.op) x
+    calc
+      _ = affinePrincipalDerivation K A M d r ((Spec A).presheaf.map j'.op x) :=
+        congrArg (fun z : AffineGroundSections K A (PrimeSpectrum.basicOpen r) =>
+          affinePrincipalDerivation K A M d r z) hx.symm
+      _ = M.presheaf.map j'.op y := (affineDerivationGluedValue_restrict_basic K A M d x r j').symm
+      _ = _ := by
+        rw [hj]
+        exact hm
   d_app {U} k := by
     let f := affineStructureMorph K A
     change affineDerivationGluedValue K A M d U.unop (schemeSectionsGroundHom K f U.unop k) = 0
