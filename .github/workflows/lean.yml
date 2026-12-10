@@ -846,4 +846,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
           #print axioms Uniruledness.AbelianCover.closedImmersion_ker_sup_eq_top_of_disjoint
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetIdeals
+          #print axioms Uniruledness.AbelianCover.comaximalIdealSheaves_prod_eq_iInf
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalPreimageIdeal_product
           LEAN
