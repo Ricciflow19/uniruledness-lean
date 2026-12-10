@@ -15,9 +15,9 @@ noncomputable section
 
 variable (K : Type u) [Field K] [CharZero K]
 
-local instance normalizationDerivedBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
+local instance normalizationDerivedDimensionBaseIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
-local instance normalizationDerivedHasExt (Y : Scheme.{u}) : HasExt.{u} Y.Modules :=
+local instance normalizationDerivedDimensionHasExt (Y : Scheme.{u}) : HasExt.{u} Y.Modules :=
   hasExt_of_enoughInjectives Y.Modules
 
 variable [CharZero (toricScheme K).functionField]
