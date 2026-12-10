@@ -39,8 +39,9 @@ theorem wallLaurentLogCotangentCoordinate_DLog :
 
 theorem wallLaurent_D_T (n : ℤ) : D K A (T n) = ((n : A) * T n) • wallLaurentDLog K := by
   let u := laurentAxisUnits K (Multiplicative.ofAdd n)
+  have hOrder : orderAtChartOrigin K (u : A) = n := orderAtChartOrigin_T K n
   have h : unitDLog K u = n • wallLaurentDLog K := by
-    simpa only [u, orderAtChartOrigin_T, wallLaurentDLog] using laurentUnit_dlog_eq_order K u
+    simpa only [hOrder, wallLaurentDLog] using laurentUnit_dlog_eq_order K u
   calc
     D K A (T n) = (u : A) • unitDLog K u := by
       rw [unitDLog, smul_smul, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul]
@@ -76,9 +77,10 @@ def wallLaurentLogCotangentEquiv : Ω[A⁄K] ≃ₗ[A] A := by
         rw [LaurentPolynomial.C_eq_algebraMap, Derivation.map_algebraMap]
       rw [Derivation.leibniz, hC, smul_zero, add_zero, wallLaurent_D_T, smul_smul,
         ← mul_assoc, map_mul, map_intCast, mul_comm (C a)]
-  exact LinearEquiv.ofBijective p
-    ⟨Function.LeftInverse.injective (fun x => DFunLike.congr_fun hLeft x),
-      fun a => ⟨q a, hRight a⟩⟩
+  have hl : Function.LeftInverse q p := fun x => by
+    change (q.comp p) x = LinearMap.id x
+    exact DFunLike.congr_fun hLeft x
+  exact LinearEquiv.ofBijective p ⟨hl.injective, fun a => ⟨q a, hRight a⟩⟩
 
 @[simp]
 theorem wallLaurentLogCotangentEquiv_apply (x : Ω[A⁄K]) :
