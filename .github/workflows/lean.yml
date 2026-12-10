@@ -1136,4 +1136,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTrace_compare
           #print axioms Uniruledness.AbelianCover.wallLaurentCechEvaluation_bijective
           #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization_sectionValue
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_restrict
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_smul
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_structureModule
+          #print axioms Uniruledness.AbelianCover.schemeModuleSectionPullback_trivialization
+          #print axioms Uniruledness.AbelianCover.toricBaseCotangentDerivedHOne_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneCharacterEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_character_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneTrivialCharacterEquiv
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_range_of_basis
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeRationalMap_range_of_basis
+          #print axioms Uniruledness.AbelianCover.linearIndependent_of_diagonal_functionals
+          #print axioms Uniruledness.AbelianCover.wallAffineCechLineFrames_transition
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentChernClass_degree
+          #print axioms Uniruledness.AbelianCover.wallDerivedCotangentChernClass_degree
+          #print axioms Uniruledness.AbelianCover.cechUnitTransitionsRefinement_unit
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_refinement
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass_refinement
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameDerivedChernClass_eq_of_covers
           LEAN
