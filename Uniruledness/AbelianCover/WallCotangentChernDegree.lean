@@ -62,8 +62,9 @@ theorem wallLaurentCotangentTrace_ker :
     rw [Submodule.map_sup, ← LinearMap.range_comp, ← LinearMap.range_comp]
     exact congrArg₂ (· ⊔ ·) (wallLaurentCotangent_left_range K) (wallLaurentCotangent_right_range K)
   have hMem (x : Ω[A⁄K]) : wallLaurentCotangentTrace K x = 0 ↔ c x ∈ L := by
-    change wallLaurentPoleCoefficient K (c x) = 0 ↔ _
-    rw [← wallLaurentPoleCoefficient_ker]
+    change wallLaurentPoleCoefficient K (c x) = 0 ↔
+      c x ∈ wallLaurentCotangentLeft K ⊔ wallLaurentCotangentRight K
+    rw [← wallLaurentPoleCoefficient_ker K]
     exact LinearMap.mem_ker.symm
   ext x
   rw [LinearMap.mem_ker, hMem, ← hRange]
