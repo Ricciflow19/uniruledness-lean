@@ -409,3 +409,4 @@ import Uniruledness.AbelianCover.ExceptionalWallCurveLifts
 import Uniruledness.AbelianCover.AffineQuotientBaseChange
 import Uniruledness.AbelianCover.ToricBoundaryAffinePullback
 import Uniruledness.AbelianCover.NormalizationBoundaryAffineQuotient
+import Uniruledness.AbelianCover.AffinePrincipalQuotientIdeal

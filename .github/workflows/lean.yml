@@ -853,4 +853,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBoundaryAffinePullback_ideal
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotient
           #print axioms Uniruledness.AbelianCover.hBranchChart_rayEquation_mul_injective
+          #print axioms Uniruledness.AbelianCover.affinePrincipalQuotient_topIdeal
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryAffineQuotientOverChart
           LEAN
