@@ -1019,4 +1019,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalWallConormalDegrees
+          #print axioms Uniruledness.AbelianCover.branchAlgebraAlgHom_ext_basis
+          #print axioms Uniruledness.AbelianCover.branchAlgebraBaseChange_characterAction
           LEAN

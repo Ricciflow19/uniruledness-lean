@@ -519,3 +519,4 @@ import Uniruledness.AbelianCover.ExplicitBranchFaceCharacterLattice
 import Uniruledness.AbelianCover.NormalizationFaceCharacterLogComparison
 import Uniruledness.AbelianCover.WallLaurentLogCotangentFrame
 import Uniruledness.AbelianCover.ExceptionalWallConormalDegrees
+import Uniruledness.AbelianCover.BranchDeckScalarRestriction
