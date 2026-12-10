@@ -14,7 +14,9 @@ namespace Uniruledness.AbelianCover
 
 open scoped BigOperators
 
-variable {K : Type*} [Field K] [CharZero K]
+section Ring
+
+variable {K : Type*} [CommRing K]
 
 def fermatCubic (x : Fin 4 → K) : K := ∑ i, x i ^ 3
 
@@ -56,6 +58,10 @@ theorem cubicSecantThird_on_cubic (p q : Fin 4 → K)
   change fermatCubic (fun i => cubicSecantRight p q * p i + (-cubicSecantLeft p q) * q i) = 0
   rw [fermatCubic_on_line, hp, hq]
   ring
+
+end Ring
+
+variable {K : Type*} [Field K] [CharZero K]
 
 /-- The two skew lines give complementary two-dimensional vector subspaces. -/
 def fermatSecantDecomposition (ξ : K) (w : Fin 4 → K) : K × K × K × K :=
