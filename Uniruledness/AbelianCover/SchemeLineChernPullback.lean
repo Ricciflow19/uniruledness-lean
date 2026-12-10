@@ -8,7 +8,7 @@ import Uniruledness.AbelianCover.SchemeLineFramePullback
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Abelian Opposite
+open AlgebraicGeometry CategoryTheory CategoryTheory.Abelian Opposite Uniruledness.AppendixA
 
 universe u
 
@@ -101,15 +101,19 @@ theorem schemeLineFrameChernClass_pullback :
   apply Subtype.ext
   funext i j
   let T : Finset I := {i, j}
-  let q := ((schemeSectionsOverPullback K f p).app (op (T.inf U))).hom
-  let r := ((S K f p).map (eqToHom (congrArg op (schemePreimage_cechInf p U T)))).hom
+  let A := (R K f).obj (op (T.inf U))
+  let C := (S K f p).obj (op (p ⁻¹ᵁ T.inf U))
+  let D₀ := (S K f p).obj (op (T.inf (V p U)))
+  let q : A →ₐ[K] C := ((schemeSectionsOverPullback K f p).app (op (T.inf U))).hom
+  let r : C →ₐ[K] D₀ := ((S K f p).map (eqToHom (congrArg op (schemePreimage_cechInf p U T)))).hom
   let a := (schemeLineFrameTransitions M U (B U M E) K f).unit i j
   let b := (schemeLineFrameTransitions (N p M) (V p U) (D p U M E) K (p ≫ f)).unit i j
   change cotangentOfAlgHom r (cotangentOfAlgHom q (unitDLog K a)) = unitDLog K b
-  have h := DFunLike.congr_fun (cotangentOfAlgHom_comp q r) (unitDLog K a)
-  change cotangentOfAlgHom (r.comp q) (unitDLog K a) = _ at h
-  rw [← h, cotangentOfAlgHom_unitDLog]
-  exact congrArg (unitDLog K) (schemeLineFrameTransitions_pullback_unit K f p U M E i j).symm
+  calc
+    _ = cotangentOfAlgHom (r.comp q) (unitDLog K a) :=
+      (DFunLike.congr_fun (cotangentOfAlgHom_comp q r) (unitDLog K a)).symm
+    _ = unitDLog K (Units.map (r.comp q).toMonoidHom a) := cotangentOfAlgHom_unitDLog K (r.comp q) a
+    _ = _ := congrArg (unitDLog K) (schemeLineFrameTransitions_pullback_unit K f p U M E i j).symm
 
 local instance lineChernPullbackHasExt (Z : Scheme.{u}) : HasExt.{u} Z.Modules :=
   hasExt_of_enoughInjectives Z.Modules
