@@ -844,4 +844,38 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeCotangentDerivationOpenImmersionEquiv
           #print axioms Uniruledness.AbelianCover.branchAlgebraCharacterAction_basis
           #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
+          #print axioms Uniruledness.AbelianCover.rationalCharacterLattice_eq_of_principalCover
+          #print axioms Uniruledness.AbelianCover.rationalCharacterLattice_denominator_iff
+          #print axioms Uniruledness.AbelianCover.cubicDeckEigenspaces_assembly_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCharacterAssembly_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechHOneCharacterDecomposition
+          #print axioms Uniruledness.AbelianCover.hBranchPrincipalEtaleDenominators_span_top
+          #print axioms Uniruledness.AbelianCover.principalAwayToFractionField_injective
+          #print axioms Uniruledness.AbelianCover.principalAway_isFractionRing
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialField_isFractionRing
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialFieldMap_constant
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialGenericFiberEquiv
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafHomEquivDerivation_natural
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheafRestrictIso
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheaf
+          #print axioms Uniruledness.AbelianCover.schemeModuleGroundPresheafMap
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryCyclesEquiv
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryCycles_logResidue
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryResidueQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentCechClassEquiv
+          #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_lift
+          #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_kernel
+          #print axioms Uniruledness.AbelianCover.toricResidueClassQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationPreimageCotangentCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationPreimageCotangentCechHOne_finrank_of_log
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_isLocalization
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_functionField
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialToFace_section
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterCechRationalMap_injective
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterCechRationalMap_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCommonCharacterCotangentMap_injective
+          #print axioms Uniruledness.AbelianCover.normalizationCommonCharacterCotangentMap_frame
+          #print axioms Uniruledness.AbelianCover.toricRayCotangent_unitDLog_characterUnit
+          #print axioms Uniruledness.AbelianCover.toricCartierChernCochain_logBoundary
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentSheafRestrictIso_derivative
           LEAN
