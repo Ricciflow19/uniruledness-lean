@@ -1158,4 +1158,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.liftedWallDerivedCotangentTrace_compare
           #print axioms Uniruledness.AbelianCover.normalizationDerivedLiftedWallPairing_base
           #print axioms Uniruledness.AbelianCover.normalizationDerivedWallCoordinateEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalDerivedChernWallPairing
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalDivisorDerivedCoordinates
           LEAN
