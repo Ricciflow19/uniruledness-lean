@@ -1206,4 +1206,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_mapIso
           #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_eq_of_iso
           #print axioms Uniruledness.AbelianCover.notMem_closure_of_canonical_effective_descent
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalBoundaryLift_disjoint
+          #print axioms Uniruledness.AbelianCover.closedSubschemeKer_comap_iso
+          #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModulePullbackIso
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetDeckIdealPullback
+          #print axioms Uniruledness.AbelianCover.realCotangentCoordinatesInclusion_injective
+          #print axioms Uniruledness.AbelianCover.cotangentRealCoordinateForm_finrank
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_specFiber
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber
           LEAN
