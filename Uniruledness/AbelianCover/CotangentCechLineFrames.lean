@@ -110,13 +110,12 @@ end OpenFrame
 
 set_option maxHeartbeats 5700000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- A geometric trivialization yields the local section generator
-used to form the transition cocycle. -/
-def schemeLineFrameOfOpenImmersionTrivialization {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
-    (e : M.restrict j ≅ structureModule Y) : SchemeLineFrame M j.opensRange := by
-  let U := j.opensRange
+private def schemeLineFrameOnImage {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+    (U : X.Opens) (hTop : j ''ᵁ (⊤ : Y.Opens) = U)
+    (e : M.restrict j ≅ structureModule Y) : SchemeLineFrame M U := by
   let W := j ''ᵁ (⊤ : Y.Opens)
-  let hW : W = U := j.image_top_eq_opensRange
+  let hW : W = U := hTop
+  have hRange : j.opensRange = U := j.image_top_eq_opensRange.symm.trans hW
   let p : op W ⟶ op U := (eqToHom hW.symm).op
   let s := openModuleFrameSection M j e ⊤
   refine ⟨M.presheaf.map p s, fun V h => ?_⟩
@@ -124,7 +123,7 @@ def schemeLineFrameOfOpenImmersionTrivialization {Y : Scheme.{u}} (j : Y ⟶ X) 
   let T := j ''ᵁ V'
   have hT : T = V := by
     change j ''ᵁ j ⁻¹ᵁ V = V
-    rw [j.image_preimage_eq_opensRange_inf, inf_eq_right.mpr h]
+    rw [j.image_preimage_eq_opensRange_inf, hRange, inf_eq_right.mpr h]
   let q : op T ⟶ op V := (eqToHom hT.symm).op
   let r : op V ⟶ op T := (eqToHom hT).op
   letI : IsIso q := by dsimp [q]; infer_instance
@@ -156,10 +155,23 @@ def schemeLineFrameOfOpenImmersionTrivialization {Y : Scheme.{u}} (j : Y ⟶ X) 
     ((openModuleFrameSection_isGenerator M j e V').comp
       (ConcreteCategory.bijective_of_isIso (X.presheaf.map r)))
 
+/-- A geometric trivialization yields the local section generator
+used to form the transition cocycle. -/
+def schemeLineFrameOfOpenImmersionTrivialization {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+    (e : M.restrict j ≅ structureModule Y) : SchemeLineFrame M j.opensRange :=
+  schemeLineFrameOnImage M j j.opensRange j.image_top_eq_opensRange e
+
 /-- A trivialization on an open gives a section framing the module there. -/
 def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ structureModule U.toScheme) :
     SchemeLineFrame M U :=
-  U.opensRange_ι ▸ schemeLineFrameOfOpenImmersionTrivialization M U.ι e
+  schemeLineFrameOnImage M U.ι U U.ι_image_top e
+
+theorem schemeLineFrameOfTrivialization_sectionValue (U : X.Opens)
+    (e : M.restrict U.ι ≅ structureModule U.toScheme) :
+    (schemeLineFrameOfTrivialization M U e).sectionValue =
+      M.presheaf.map (eqToHom U.ι_image_top.symm).op
+        (e.inv.app ⊤ (1 : Γ(U.toScheme, ⊤))) :=
+  rfl
 
 set_option maxHeartbeats 6700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -180,7 +192,7 @@ theorem schemeLineFrameOfOpenImmersionTrivialization_restrict_factorization
     have he : D.inv ≫ A.hom = B.inv := by simp [D]
     change (D.inv ≫ A.hom).app ⊤ (1 : Γ(Z, ⊤)) = _
     rw [he]
-    change E.inv.app W ((g.appIso ⊤).inv (1 : Γ(Z, ⊤))) = E.inv.app W 1
+    change E.inv.app W ((g.appIso ⊤).inv (1 : Γ(Z, ⊤))) = E.inv.app W (1 : Γ(Y, W))
     rw [map_one]
   have he : j ''ᵁ W = q ''ᵁ (⊤ : Z.Opens) := by simp [W, ← h]
   have hTransport :
