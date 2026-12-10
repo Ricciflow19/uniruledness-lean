@@ -79,6 +79,39 @@ theorem projMap_isClosedImmersion_of_surjective :
   intro i
   exact projMap_restrict_isClosedImmersion f hf i.2.property i.1.property
 
+omit hf in
+set_option backward.isDefEq.respectTransparency false in
+/-- A bijective graded ring map induces an isomorphism of projective spectra. -/
+noncomputable def projIsoOfGradedBijective (hb : Function.Bijective f) : Proj H ≅ Proj G := by
+  let e := RingEquiv.ofBijective f.toRingHom hb
+  let g : H →+*ᵍ G := {
+    __ := e.symm.toRingHom
+    map_mem := by
+      intro n y hy
+      obtain ⟨x, hx, rfl⟩ := homogeneousPreimage f hb.2 hy
+      change e.symm (e x) ∈ G n
+      simpa only [RingEquiv.symm_apply_apply] using hx }
+  have hg : Function.Surjective g := e.symm.surjective
+  let h₁ := gradedSurjection_irrelevant_le f hb.2
+  let h₂ := gradedSurjection_irrelevant_le g hg
+  have he₁ : f.comp g = GradedRingHom.id H :=
+    GradedRingHom.ext (fun y => e.apply_symm_apply y)
+  have he₂ : g.comp f = GradedRingHom.id G :=
+    GradedRingHom.ext (fun x => e.symm_apply_apply x)
+  refine {
+    hom := Proj.map f h₁
+    inv := Proj.map g h₂
+    hom_inv_id := ?_
+    inv_hom_id := ?_ }
+  · rw [← Proj.map_comp g f]
+    calc
+      _ = Proj.map (GradedRingHom.id H) (by simp) := by congr 1
+      _ = 𝟙 (Proj H) := Proj.map_id
+  · rw [← Proj.map_comp f g]
+    calc
+      _ = Proj.map (GradedRingHom.id G) (by simp) := by congr 1
+      _ = 𝟙 (Proj G) := Proj.map_id
+
 omit hf
 
 set_option backward.isDefEq.respectTransparency false in

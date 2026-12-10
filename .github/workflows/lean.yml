@@ -1356,4 +1356,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationEffectiveWeilFunctional_canonicalCorrection
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_notMem_realEffectiveWeilCone
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_notMem_closure_realEffectiveWeilCone
+          #print axioms Uniruledness.AbelianCover.branchIncidenceIdeal_map
+          #print axioms Uniruledness.AbelianCover.branchIncidenceCoefficientMap_comp
+          #print axioms Uniruledness.AbelianCover.branchIncidenceCoefficientGradedMap_irrelevant
+          #print axioms Uniruledness.AbelianCover.branchIncidenceCoefficientSchemeMap
+          #print axioms Uniruledness.AppendixA.projIsoOfGradedBijective
+          #print axioms Uniruledness.AbelianCover.branchIncidenceRelabelGradedMap_coordinate
+          #print axioms Uniruledness.AbelianCover.branchIncidenceRelabelSchemeIso
+          #print axioms Uniruledness.AbelianCover.branchScrollValue_recoverWithUnit
+          #print axioms Uniruledness.AbelianCover.branchScrollRecoverWithUnit_value
+          #print axioms Uniruledness.AbelianCover.branchScroll_radicals_of_diagonalCubic_overRing
+          #print axioms Uniruledness.AbelianCover.branchScroll_diagonalCubic_of_radicals_overRing
+          #print axioms Uniruledness.AbelianCover.fermatAffineEquation_irreducible
+          #print axioms Uniruledness.AbelianCover.fermatSecant_testPoint
+          #print axioms Uniruledness.AbelianCover.fermatSecantAffineChartHom_injective
           LEAN

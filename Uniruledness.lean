@@ -698,3 +698,6 @@ import Uniruledness.AbelianCover.SecantNormalizedInverse
 import Uniruledness.AbelianCover.BranchProjectiveIncidenceScheme
 import Uniruledness.AbelianCover.NormalizationGenericSecantPoint
 import Uniruledness.AbelianCover.NormalizationEffectiveWeilFunctional
+import Uniruledness.AbelianCover.BranchIncidenceRelabeling
+import Uniruledness.AbelianCover.BranchScrollRingRecovery
+import Uniruledness.AbelianCover.FermatSecantDominance
