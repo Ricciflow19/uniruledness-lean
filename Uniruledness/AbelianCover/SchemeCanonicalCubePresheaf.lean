@@ -71,9 +71,9 @@ def schemeExteriorPowerPresheaf (M : PresheafOfModulesOfCommRing.{u} X.presheaf)
       change schemeExteriorPowerPresheafSemilinearMap M n (𝟙 U)
         (exteriorPower.ιMulti (X.presheaf.obj U) n x) = exteriorPower.ιMulti (X.presheaf.obj U) n x
       refine (schemeExteriorPowerPresheafSemilinearMap_wedge M n (𝟙 U) x).trans ?_
-      apply congrArg (exteriorPower.ιMulti (X.presheaf.obj U) n)
-      funext k
-      exact ConcreteCategory.congr_hom (M.map_id U) (x k))
+      have hx : (fun k => M.map (𝟙 U) (x k)) = x :=
+        funext (fun k => ConcreteCategory.congr_hom (M.map_id U) (x k))
+      exact congrArg (fun v : Fin n → M.obj U => exteriorPower.ιMulti (X.presheaf.obj U) n v) hx)
     (by
       intro U V W f g
       apply ModuleCat.hom_ext
