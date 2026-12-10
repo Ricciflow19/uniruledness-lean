@@ -972,4 +972,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallLaurentCotangentTrace_ker
           #print axioms Uniruledness.AbelianCover.wallCotangentAffineCechHOneEquiv
           #print axioms Uniruledness.AbelianCover.wallLineBundle_cotangentTrace_degree
+          #print axioms Uniruledness.AbelianCover.toricWallCotangentCechTrace
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_wall_trace
           LEAN
