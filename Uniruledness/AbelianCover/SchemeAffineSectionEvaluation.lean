@@ -41,7 +41,9 @@ def schemeAffineSectionEvaluation (g : Spec (CommRingCat.of A) ⟶ X) (U : X.Ope
     have hComp : schemeSectionsGroundHom K f U ≫ g.appLE U ⊤ hg =
         schemeSectionsGroundHom K (g ≫ f) ⊤ := by
       simp only [schemeSectionsGroundHom, Category.assoc, Scheme.Hom.appLE_comp_appLE]
-    rw [hComp, hGround, schemeSectionsGroundHom_affine]
+    rw [hComp, hGround]
+    change schemeSectionsGroundHom K (Spec.map (CommRingCat.ofHom (algebraMap K A))) ⊤ ≫ e.hom = _
+    rw [schemeSectionsGroundHom_affine K (CommRingCat.of A)]
     have hId : (homOfLE (le_top : (⊤ : (Spec (CommRingCat.of A)).Opens) ≤ ⊤)).op =
         𝟙 (op (⊤ : (Spec (CommRingCat.of A)).Opens)) := Subsingleton.elim _ _
     rw [hId, Functor.map_id]
