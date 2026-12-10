@@ -28,7 +28,7 @@ private theorem branchAlgebraAlgHom_ext_basis (s : Fin 4 → A)
   apply AlgHom.ext
   intro x
   let b := branchAlgebraCoordinates s
-  have hb (z : CharacterModule A) : p (b.symm z) = q (b.symm z) := by
+  have hb (z : CoverCharacter →₀ A) : p (b.symm z) = q (b.symm z) := by
     induction z using Finsupp.induction_linear with
     | zero => simp
     | add z w hz hw => simp only [map_add, hz, hw]
@@ -41,7 +41,7 @@ private theorem branchBasis_coeff_mul (s : Fin 4 → F) (a : CoverCharacter) (c 
     branchBasis s a (c * r) = c • branchBasis s a r := by
   apply (branchAlgebraCoordinates s).injective
   rw [map_smul]
-  change Finsupp.single a (c * r) = c • (Finsupp.single a r : CharacterModule F)
+  change Finsupp.single a (c * r) = c • (Finsupp.single a r : CoverCharacter →₀ F)
   rw [Finsupp.smul_single, smul_eq_mul]
 
 set_option maxHeartbeats 650000 in
