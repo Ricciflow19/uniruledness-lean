@@ -17,7 +17,7 @@ theorem closedImmersion_ker_sup_eq_top_of_disjoint {X Y Z : Scheme.{u}}
     (f : X ⟶ Z) (g : Y ⟶ Z) [IsClosedImmersion f] [IsClosedImmersion g]
     (h : Disjoint (Set.range f) (Set.range g)) :
     f.ker ⊔ g.ker = ⊤ := by
-  apply Scheme.IdealSheafData.support_eq_bot_iff.mp
+  apply (Scheme.IdealSheafData.support_eq_bot_iff _).mp
   apply TopologicalSpace.Closeds.ext
   rw [Scheme.IdealSheafData.support_sup]
   change ((f.ker.support : Set Z) ∩ (g.ker.support : Set Z)) = ∅
