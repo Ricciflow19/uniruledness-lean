@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.SchemeModuleGroundLinear
 import Uniruledness.AbelianCover.ModuleHOneLiftingCriterion
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
