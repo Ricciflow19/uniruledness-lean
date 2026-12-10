@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.AffineCotangentDerivationPrincipalCover
 import Uniruledness.AbelianCover.SchemeCotangentAffineGround
+import Mathlib.AlgebraicGeometry.AffineScheme
 
 /-!
 # Ground and global section maps of the affine open itself
