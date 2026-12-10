@@ -53,17 +53,17 @@ theorem closedSubschemePrincipalIdeal_isIso (I : X.IdealSheafData)
     simp only [← hs', hs, map_zero]
   have hsMem : s ∈ I.ideal V := by rw [hS]; exact Ideal.subset_span (Set.mem_singleton s)
   let y := closedSubschemeIdealModuleEquation I V s hsMem
-  have hOne : f.app V.val 1 = y := by
-    change (globalSectionHom M x).app V.val 1 = y
+  have hOne : f.app V.val (1 : Γ(X, V.val)) = y := by
+    change (globalSectionHom M x).app V.val (1 : Γ(X, V.val)) = y
     rw [globalSectionHom_app_one]
     exact (closedSubschemeIdealModuleEquation_restrict I i r s hMem hsMem 1
       (one_mul s).symm).trans (one_smul _ _)
   let e := closedSubschemeIdealModuleSections I V
   have hValue (a : Γ(X, V.val)) : (e (f.app V.val a)).val = a * s := by
     have ha : f.app V.val a = a • f.app V.val (1 : Γ(X, V.val)) := by
-      rw [← Scheme.Modules.Hom.app_smul]
-      change f.app V.val a = f.app V.val (a * 1)
-      rw [mul_one]
+      have h := Scheme.Modules.Hom.app_smul f a (1 : Γ(X, V.val))
+      change f.app V.val (a * (1 : Γ(X, V.val))) = _ at h
+      simpa only [mul_one] using h
     have hy : (e y).val = s := by
       change (closedSubschemeIdealModuleSections I V y).val = s
       rw [closedSubschemeIdealModuleSections_val]
@@ -74,8 +74,9 @@ theorem closedSubschemePrincipalIdeal_isIso (I : X.IdealSheafData)
   change Function.Bijective (fun a : Γ(X, V.val) => f.app V.val a)
   constructor
   · intro a b hab
+    have hab' : f.app V.val a = f.app V.val b := hab
     apply mul_right_cancel₀ hNonzero
-    rw [← hValue a, ← hValue b, hab]
+    exact (hValue a).symm.trans ((congrArg (fun z => (e z).val) hab').trans (hValue b))
   · intro z
     have hz : (e z).val ∈ Ideal.span {s} :=
       (congrArg (fun J : Ideal Γ(X, V.val) => (e z).val ∈ J) hS).mp (e z).property
