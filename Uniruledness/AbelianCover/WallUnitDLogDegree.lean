@@ -24,7 +24,7 @@ def unitDLogAddHom {A : Type*} [CommRing A] [Algebra K A] :
 
 theorem unitDLog_zpow {A : Type*} [CommRing A] [Algebra K A] (u : Aˣ) (n : ℤ) :
     unitDLog K (u ^ n) = n • unitDLog K u :=
-  map_zsmul (unitDLogAddHom K) (Additive.ofMul u) n
+  map_zsmul (unitDLogAddHom K) n (Additive.ofMul u)
 
 set_option maxHeartbeats 4200000 in
 set_option backward.isDefEq.respectTransparency false in
