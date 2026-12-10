@@ -33,10 +33,12 @@ theorem toricCartierChernLogLift_residue (d : InvariantDivisor) (i : MaximalChar
     toricLogResidueCechRZero K (toricCartierChernLogLift K d) i a =
       algebraMap K (BoundaryFaceRing K (cechCommonRays {i}) a.val) (-(d a : K)) := by
   let m := divisorLocalCharacter d i
+  have hNeg : (fun r : Fin 3 => -(rayPairing (![0, 2, 3] r) m : K)) = fun r => -(m r : K) :=
+    congrArg (fun c : Character => fun r => -(c r : K)) (rayLogCoordinates m)
   change toricStandardLogResidue K a.property
     (fun r => algebraMap K (ChartRing K (cechCommonRays {i}))
       (-(rayPairing (![0, 2, 3] r) m : K))) = _
-  rw [toricStandardLogResidue_constant K a.property, rayLogCoordinates]
+  rw [toricStandardLogResidue_constant K a.property, hNeg]
   rw [toricConstantResidueMap_negCharacter, divisorLocalCharacter_pairing d i (by simpa using a.property)]
 
 end
