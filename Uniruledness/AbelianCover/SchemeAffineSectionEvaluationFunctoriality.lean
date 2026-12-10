@@ -7,7 +7,7 @@ import Uniruledness.AppendixA.AffineChartFunctionField
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory Uniruledness.AppendixA
+open AlgebraicGeometry CategoryTheory Opposite Uniruledness.AppendixA
 
 universe u
 
@@ -37,6 +37,21 @@ theorem schemeAffineSectionEvaluation_app (j : Y ⟶ X) (q : Spec (CommRingCat.o
   change (q.appLE (j ⁻¹ᵁ U) ⊤ h ≫ E.hom) (j.app U x) =
     ((q ≫ j).appLE U ⊤ h' ≫ E.hom) x
   rw [← ConcreteCategory.comp_apply, ← Category.assoc, he]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A section restricted to an open contained in a preimage evaluates
+along the same composite affine map. -/
+theorem schemeAffineSectionEvaluation_appLE
+    (j : Y ⟶ X) (q : Spec (CommRingCat.of A) ⟶ Y) (U : X.Opens) (V : Y.Opens)
+    (h : V ≤ j ⁻¹ᵁ U) (hq : ⊤ ≤ q ⁻¹ᵁ V) (hComp : ⊤ ≤ (q ≫ j) ⁻¹ᵁ U)
+    (hGround : q ≫ (j ≫ f) = ground K (A := A)) (x : Γ(X, U)) :
+    schemeAffineSectionEvaluation K (j ≫ f) q V hq hGround (j.appLE U V h x) =
+      (Scheme.ΓSpecIso (CommRingCat.of A)).hom ((q ≫ j).appLE U ⊤ hComp x) := by
+  let E := (Scheme.ΓSpecIso (CommRingCat.of A)).hom
+  have he : j.appLE U V h ≫ q.appLE V ⊤ hq = (q ≫ j).appLE U ⊤ hComp :=
+    Scheme.Hom.appLE_comp_appLE q j U V ⊤ h hq
+  change E (q.appLE V ⊤ hq (j.appLE U V h x)) = _
+  exact congrArg (fun a => E (a x)) he
 
 theorem affineAppLE_congr {T : Scheme.{u}} {q q' : T ⟶ X} (h : q = q')
     (U : X.Opens) (hq : ⊤ ≤ q ⁻¹ᵁ U) (hq' : ⊤ ≤ q' ⁻¹ᵁ U) :
