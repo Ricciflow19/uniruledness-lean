@@ -31,8 +31,9 @@ private abbrev Q := schemeRelativeCotangentSheaf K (p K)
 of the explicit normalization has dimension 29. -/
 theorem normalizationCotangentDerivedHOne_finrank {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
     letI := schemeModuleGroundLinear K (p K)
-    Module.finrank K (moduleHOne (Q K)) = 29 :=
-  (normalizationCotangentDerivedHOneEquiv K).finrank_eq.symm.trans
+    Module.finrank K (moduleHOne (Q K)) = 29 := by
+  letI := schemeModuleGroundLinear K (p K)
+  exact (normalizationCotangentDerivedHOneEquiv K).finrank_eq.symm.trans
     (normalizationPreimageCotangentCechHOne_finrank K hξ)
 
 /-- The dimension of the algebraic cotangent sheaf cohomology on the
