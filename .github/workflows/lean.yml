@@ -968,4 +968,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallLaurentLogCotangentEquiv
           #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_left_range
           #print axioms Uniruledness.AbelianCover.wallLaurentCotangent_right_range
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangentTrace_dlog
+          #print axioms Uniruledness.AbelianCover.wallLaurentCotangentTrace_ker
+          #print axioms Uniruledness.AbelianCover.wallCotangentAffineCechHOneEquiv
+          #print axioms Uniruledness.AbelianCover.wallLineBundle_cotangentTrace_degree
           LEAN

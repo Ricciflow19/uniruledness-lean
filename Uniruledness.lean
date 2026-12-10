@@ -486,3 +486,4 @@ import Uniruledness.AbelianCover.WallUnitDLogDegree
 import Uniruledness.AbelianCover.WallLaurentLogCotangentFrame
 import Uniruledness.AbelianCover.WallLaurentCotangentQuotient
 import Uniruledness.AbelianCover.WallCotangentRestrictionRanges
+import Uniruledness.AbelianCover.WallCotangentChernDegree
