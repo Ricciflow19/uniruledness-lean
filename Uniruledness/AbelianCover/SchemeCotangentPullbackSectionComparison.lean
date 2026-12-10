@@ -49,7 +49,8 @@ theorem schemeCotangentSheafPullback_sectionComparison (U : X.Opens)
       change y ∈ (Submodule.span A (Set.range (D K A)) : Submodule A Ω[A⁄K])
       rw [span_range_derivation]
       trivial
-    refine Submodule.span_induction (p := fun y _ => g.app U (u y) = v (cotangentOfAlgHom r y))
+    refine Submodule.span_induction (R := A) (M := Ω[A⁄K]) (s := Set.range (D K A))
+      (p := fun (y : Ω[A⁄K]) _ => g.app U (u y) = v (cotangentOfAlgHom r y))
       ?_ ?_ ?_ ?_ hx
     · rintro _ ⟨a, rfl⟩
       rw [show u (D K A a) = d.d a from schemeCotangentDerivationSectionMap_D K f M d (op U) a,
