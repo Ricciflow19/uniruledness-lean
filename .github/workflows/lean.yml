@@ -940,4 +940,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchGenericAlgHom_intertwines
           #print axioms Uniruledness.AbelianCover.mixedChartCotangent_fourBranches_cubed_determinant_associated
           #print axioms Uniruledness.AbelianCover.principalRationalLattice_eq_of_associated
+          #print axioms Uniruledness.AbelianCover.schemeModule_isIso_of_affine_sections
           LEAN
