@@ -60,6 +60,30 @@ private theorem schemeGroundHom_comp_appIso (U : Y.Opens) :
   rw [Scheme.Hom.appIso_hom']
   simp only [schemeSectionsGroundHom, Category.assoc, Scheme.Hom.appLE_comp_appLE]
 
+set_option maxHeartbeats 4900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- For an open immersion the coordinate identification on every
+image open respects the given ground algebra. -/
+def schemeSectionOpenImmersionAlgEquiv (U : Y.Opens) :
+    (schemeSectionsOver K f).obj (op (j ''ᵁ U)) ≃ₐ[K]
+      (schemeSectionsOver K (j ≫ f)).obj (op U) where
+  __ := (j.appIso U).commRingCatIsoToRingEquiv
+  commutes' k := ConcreteCategory.congr_hom (schemeGroundHom_comp_appIso K f j U) k
+
+set_option maxHeartbeats 5200000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem schemeSectionOpenImmersionAlgEquiv_natural {U V : Y.Opens} (h : V ⟶ U) :
+    (((schemeSectionsOver K (j ≫ f)).map h.op).hom).comp
+        (schemeSectionOpenImmersionAlgEquiv K f j U).toAlgHom =
+      (schemeSectionOpenImmersionAlgEquiv K f j V).toAlgHom.comp
+        ((schemeSectionsOver K f).map (j.opensFunctor.map h).op).hom := by
+  apply AlgHom.ext
+  intro a
+  have he : X.presheaf.map (j.opensFunctor.map h).op ≫ (j.appIso V).hom =
+      (j.appIso U).hom ≫ Y.presheaf.map h.op := by
+    rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', j.map_appLE, j.appLE_map]
+  exact (ConcreteCategory.congr_hom he a).symm
+
 set_option maxHeartbeats 5200000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem schemeOpenImmersion_appIso_inv_natural {U V : Y.Opens} (i : V ⟶ U) :
