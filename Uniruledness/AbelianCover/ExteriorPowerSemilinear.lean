@@ -37,11 +37,20 @@ def exteriorPowerSemilinearMap (n : ℕ) (f : M →ₛₗ[σ] N) :
       map_update_add' := fun x i p q => by
         change v (fun j => f (update x i (p + q) j)) =
           v (fun j => f (update x i p j)) + v (fun j => f (update x i q j))
-        rw [hUpdate, hUpdate, hUpdate, map_add, v.map_update_add]
+        let y := fun j => f (x j)
+        calc
+          _ = v (update y i (f (p + q))) := congrArg v (hUpdate x i (p + q))
+          _ = v (update y i (f p)) + v (update y i (f q)) := by rw [map_add, v.map_update_add]
+          _ = _ := congrArg₂ (· + ·) (congrArg v (hUpdate x i p).symm)
+            (congrArg v (hUpdate x i q).symm)
       map_update_smul' := fun x i r p => by
         change v (fun j => f (update x i (r • p) j)) =
           σ r • v (fun j => f (update x i p j))
-        rw [hUpdate, hUpdate, map_smulₛₗ, v.map_update_smul]
+        let y := fun j => f (x j)
+        calc
+          _ = v (update y i (f (r • p))) := congrArg v (hUpdate x i (r • p))
+          _ = σ r • v (update y i (f p)) := by rw [map_smulₛₗ, v.map_update_smul]
+          _ = _ := congrArg (fun z => σ r • v z) (hUpdate x i p).symm
       map_eq_zero_of_eq' := fun x i j h hne => v.map_eq_zero_of_eq (f ∘ x) (congrArg f h) hne }
   let g := exteriorPower.alternatingMapLinearEquiv a
   exact
@@ -53,6 +62,7 @@ def exteriorPowerSemilinearMap (n : ℕ) (f : M →ₛₗ[σ] N) :
 theorem exteriorPowerSemilinearMap_wedge (n : ℕ) (f : M →ₛₗ[σ] N) (x : Fin n → M) :
     exteriorPowerSemilinearMap n f (exteriorPower.ιMulti R n x) =
       exteriorPower.ιMulti S n (f ∘ x) := by
+  letI : Module R (⋀[S]^n N) := Module.compHom _ σ
   unfold exteriorPowerSemilinearMap
   exact exteriorPower.alternatingMapLinearEquiv_apply_ιMulti _ _
 
@@ -60,7 +70,8 @@ private theorem exteriorPowerSemilinearMap_ext (n : ℕ)
     {f g : (⋀[R]^n M) →ₛₗ[σ] (⋀[S]^n N)}
     (h : ∀ x : Fin n → M, f (exteriorPower.ιMulti R n x) = g (exteriorPower.ιMulti R n x)) :
     f = g := by
-  ext x
+  apply LinearMap.ext
+  intro x
   have hx : x ∈ Submodule.span R (Set.range (exteriorPower.ιMulti R n (M := M))) := by
     rw [exteriorPower.ιMulti_span]
     exact Submodule.mem_top
@@ -78,16 +89,15 @@ theorem exteriorPowerSemilinearMap_id (n : ℕ) :
     exteriorPowerSemilinearMap n (LinearMap.id : M →ₗ[R] M) = LinearMap.id := by
   apply exteriorPowerSemilinearMap_ext
   intro x
-  rw [exteriorPowerSemilinearMap_wedge]
-  rfl
+  rw [exteriorPowerSemilinearMap_wedge] <;> rfl
 
-theorem exteriorPowerSemilinearMap_comp (n : ℕ) (f : M →ₛₗ[σ] N) (g : N →ₛₗ[τ] P) :
-    exteriorPowerSemilinearMap n (g.comp f : M →ₛₗ[τ.comp σ] P) =
+theorem exteriorPowerSemilinearMap_comp (n : ℕ) {υ : R →+* T}
+    [RingHomCompTriple σ τ υ] (f : M →ₛₗ[σ] N) (g : N →ₛₗ[τ] P) :
+    exteriorPowerSemilinearMap n (g.comp f : M →ₛₗ[υ] P) =
       (exteriorPowerSemilinearMap n g).comp (exteriorPowerSemilinearMap n f) := by
   apply exteriorPowerSemilinearMap_ext
   intro x
-  simp only [LinearMap.comp_apply, exteriorPowerSemilinearMap_wedge]
-  rfl
+  simp only [LinearMap.comp_apply, exteriorPowerSemilinearMap_wedge] <;> rfl
 
 end
 
