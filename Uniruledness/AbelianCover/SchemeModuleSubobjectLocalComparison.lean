@@ -7,7 +7,7 @@ import Uniruledness.AbelianCover.OpenCoverModuleHomExt
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Uniruledness.AppendixA
 
 universe u
 
