@@ -38,7 +38,9 @@ theorem branchEvaluation_characterAction_fixed_eq_zero (s : Fin 4 → A)
       branchAlgebraCharacterAction_radical s (1 : Aˣ) hξ g i
   have hScalar : algebraMap K B t * y = y := by
     have h := hFix x
-    rw [hAct, IsScalarTower.algebraMap_smul (BranchAlgebra s), map_smul] at h
+    have hSmul : algebraMap K A t • x = t • x :=
+      IsScalarTower.algebraMap_smul A t x
+    rw [hAct, hSmul, map_smul] at h
     exact (Algebra.smul_def t y).symm.trans h
   have hT : algebraMap K B t = 1 := calc
     _ = algebraMap K B t * y ^ 3 := by rw [hCube, mul_one]
