@@ -689,3 +689,4 @@ import Uniruledness.AbelianCover.NormalizationDerivedInvariantRange
 import Uniruledness.AbelianCover.LocalFractionNormFormula
 import Uniruledness.AbelianCover.DiscreteValuationOrderComparison
 import Uniruledness.AbelianCover.ToricWeilEffectiveCoordinates
+import Uniruledness.AbelianCover.FermatSecantDominance
