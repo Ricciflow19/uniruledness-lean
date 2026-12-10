@@ -76,8 +76,8 @@ def normalizationFaceBranchAlgHom (i : MaximalChart) (s : FanFace) (hi : s.val �
   exact
     { toRingHom := ψ.toRingHom.comp e.symm.toRingHom
       commutes' c := by
-        change ψ (e.symm (algebraMap K (BranchAlgebra b) c)) = _
-        rw [normalizationFaceGenericCoordinates K i s hi hζ]
+        refine (normalizationFaceGenericCoordinates K i s hi hζ
+          (algebraMap K (BranchAlgebra b) c)).trans ?_
         change χ (branchAlgebraMap a b (algebraMap (ChartRing K s.val) (BranchAlgebra b)
           (algebraMap K (ChartRing K s.val) c))) =
           (normalizationFieldGroundHom K (toricScheme K) (L K) (f K)).hom c
