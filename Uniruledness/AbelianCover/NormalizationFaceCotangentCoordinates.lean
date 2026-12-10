@@ -23,15 +23,15 @@ private abbrev F := (toricScheme K).functionField
 private abbrev L := KummerField (hBranchRatio K)
 private abbrev f := toricStructureMap K
 
-local instance (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
+local instance faceCotangentImmersion (s : FanFace) : IsOpenImmersion (toricFaceInclusion K s) :=
   toricFaceInclusion_isOpenImmersion K s
 
-local instance (s : FanFace) : Nonempty (toricFaceOpen K s) := by
+local instance faceCotangentNonempty (s : FanFace) : Nonempty (toricFaceOpen K s) := by
   letI : IsIntegral (faceScheme K s.val) := faceScheme_isIntegral K s.val
   obtain ⟨x⟩ : Nonempty (faceScheme K s.val) := inferInstance
   exact ⟨⟨toricFaceInclusion K s x, ⟨x, trivial, rfl⟩⟩⟩
 
-local instance : Algebra K (L K) :=
+local instance faceCotangentGroundAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (toricScheme K) (L K) (f K)
 
 attribute [local instance] branchAlgebraGround
