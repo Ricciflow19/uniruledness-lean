@@ -8,7 +8,8 @@ namespace Uniruledness.AbelianCover
 
 variable {K : Type*} [Field K] [CharZero K]
 
-private theorem fermatSecantDecomposition_smul (ξ c : K) (w : Fin 4 → K) :
+/-- The coefficients of the decomposition are linear in the point. -/
+theorem fermatSecantDecomposition_smul (ξ c : K) (w : Fin 4 → K) :
     let d := fermatSecantDecomposition ξ w
     fermatSecantDecomposition ξ (c • w) = (c * d.1, c * d.2.1, c * d.2.2.1, c * d.2.2.2) := by
   simp only [fermatSecantDecomposition, Pi.smul_apply, smul_eq_mul]
