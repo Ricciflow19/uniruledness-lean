@@ -1,6 +1,7 @@
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Algebra.Module.LocalizedModule.Submodule
+import Mathlib.RingTheory.Localization.Away.Basic
 
 /-!
 # Descent of a submodule inside a fixed rational module
@@ -20,9 +21,9 @@ theorem submodule_mem_of_principal_cover (M : Submodule A V) (s : Set A)
     apply Ideal.span_le.mpr
     intro r hr
     obtain ⟨n, hn⟩ := hLocal r hr
-    exact Ideal.mem_radical.mpr ⟨n, hn⟩
+    exact Ideal.mem_radical_iff.mpr ⟨n, hn⟩
   have hOne : 1 ∈ I.radical := hRadical (by rw [hCover]; exact Submodule.mem_top)
-  obtain ⟨n, hn⟩ := Ideal.mem_radical.mp hOne
+  obtain ⟨n, hn⟩ := Ideal.mem_radical_iff.mp hOne
   change (1 : A) ^ n • x ∈ M at hn
   simpa only [one_pow, one_smul] using hn
 
