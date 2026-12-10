@@ -66,15 +66,20 @@ theorem schemeCotangentSheafPullback_sectionComparison (U : X.Opens)
       let G := Γ(N, V)
       letI : Module A Γ(M, U) := (M.val.obj (op U)).isModule
       letI : Module B G := (N.val.obj (op V)).isModule
-      have h₁ : (g.app U (u (a • x)) : G) = r a • g.app U (u x) := by
-        have hu := schemeCotangentDerivationSectionMap_smul K f M d (op U) a x
-        have hg : (g.app U (a • u x) : G) = (j.app U a : B) • g.app U (u x) :=
-          Scheme.Modules.Hom.app_smul g a (u x)
-        exact (congrArg (g.app U) hu).trans (hg.trans (congrArg (· • (g.app U (u x) : G)) (hApp a).symm))
-      have h₂ : (v (cotangentOfAlgHom r (a • x)) : G) = r a • v (cotangentOfAlgHom r x) := by
+      let s (y : Ω[A⁄K]) : Γ(M, U) := u y
+      let t (y : Ω[B⁄K]) : G := v y
+      let P (y : Γ(M, U)) : G := g.app U y
+      have h₁ : P (s (a • x)) = r a • P (s x) := by
+        have hu : s (a • x) = a • s x :=
+          schemeCotangentDerivationSectionMap_smul K f M d (op U) a x
+        have hg : P (a • s x) = (j.app U a : B) • P (s x) :=
+          Scheme.Modules.Hom.app_smul g a (s x)
+        exact (congrArg P hu).trans (hg.trans (congrArg (· • P (s x)) (hApp a).symm))
+      have h₂ : t (cotangentOfAlgHom r (a • x)) = r a • t (cotangentOfAlgHom r x) := by
         rw [cotangentOfAlgHom_smul]
         exact schemeCotangentDerivationSectionMap_smul K (j ≫ f) N e (op V) (r a) (cotangentOfAlgHom r x)
-      exact h₁.trans ((congrArg (r a • ·) hx).trans h₂.symm)
+      change P (s x) = t (cotangentOfAlgHom r x) at hx
+      exact h₁.trans ((congrArg (fun y : G => r a • y) hx).trans h₂.symm)
   exact hEq x
 
 end
