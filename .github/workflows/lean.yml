@@ -1241,4 +1241,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRationalRegularVolume_eq
           #print axioms Uniruledness.AppendixA.maximalBoundaryIntersection_spec_with_origin
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_maximalBoundaryIntersection_length
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCubeChart_cover
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCube_cartierTransition
+          #print axioms Uniruledness.AbelianCover.schemeLineModuleIsoOfLocallyMatchedFrames
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCube_pullback
           LEAN
