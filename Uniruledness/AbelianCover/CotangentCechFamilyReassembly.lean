@@ -48,17 +48,20 @@ theorem modulePresheafCechHOneFamily_reassemble (x : ModulePresheafCechHOne P U)
     change modulePresheafCechHOneMap (J a) (modulePresheafCechHOneMap (R a) (Submodule.Quotient.mk z)) =
       Submodule.Quotient.mk (x a)
     rw [modulePresheafCechHOneMap_apply_mk, modulePresheafCechHOneMap_apply_mk]
-  simp only [hmk, ← map_sum]
-  apply congrArg B.range.mkQ
-  apply Subtype.ext
-  funext i k
-  let W := op (({i, k} : Finset I).inf U)
-  let e : ModulePresheafCechOne P U →ₗ[K] P.obj W :=
-    { toFun := fun t => t i k, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-  let ι := (modulePresheafCechDifferentialOne P U).ker.subtype
-  change e (ι (∑ a, x a)) = z.val i k
-  rw [ι.map_sum, e.map_sum]
-  exact modulePresheafFamilyProjection_reassemble P Q j h W (z.val i k)
+  have hz : (∑ a, x a) = z := by
+    apply Subtype.ext
+    funext i k
+    let W := op (({i, k} : Finset I).inf U)
+    let e : ModulePresheafCechOne P U →ₗ[K] P.obj W :=
+      { toFun := fun t => t i k, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+    let ι := (modulePresheafCechDifferentialOne P U).ker.subtype
+    change e (ι (∑ a, x a)) = z.val i k
+    rw [ι.map_sum, e.map_sum]
+    exact modulePresheafFamilyProjection_reassemble P Q j h W (z.val i k)
+  calc
+    _ = ∑ a, B.range.mkQ (x a) := Finset.sum_congr rfl (fun a _ => hmk a)
+    _ = B.range.mkQ (∑ a, x a) := (map_sum B.range.mkQ x Finset.univ).symm
+    _ = _ := congrArg B.range.mkQ hz
 
 end
 
