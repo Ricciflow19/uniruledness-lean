@@ -7,10 +7,10 @@ import Uniruledness.AbelianCover.BranchScrollDerivative
 
 namespace Uniruledness.AbelianCover
 
-variable {K : Type*} [Field K]
-
-def branchScrollValue (a : Fin 4 → K × K) (u x y : K) (i : Fin 4) : K :=
+def branchScrollValue {K : Type*} [CommRing K] (a : Fin 4 → K × K) (u x y : K) (i : Fin 4) : K :=
   u + x * (a i).1 + y * (a i).2
+
+variable {K : Type*} [Field K]
 
 def branchScrollF (a : Fin 4 → K × K) (i j l : Fin 4) : Fin 3 → K :=
   ![(a i).1, (a j).1, (a l).1]
