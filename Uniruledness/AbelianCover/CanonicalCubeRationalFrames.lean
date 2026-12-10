@@ -95,6 +95,22 @@ theorem canonicalCubeRationalFrame_common (i : MaximalChart) :
   apply (div_eq_div_iff (pow_ne_zero _ hp) (pow_ne_zero _ (mul_ne_zero (pow_ne_zero _ hu) hp))).mpr
   ring
 
+/-- The corrected rational frames transform by the Cartier unit of the
+base divisor on every common affine face. -/
+theorem canonicalCubeRationalFrame_transition (s : FanFace) (i j : MaximalChart)
+    (hi : s.val ⊆ chartFacets i) (hj : s.val ⊆ chartFacets j) :
+    canonicalCubeRationalFrame K j =
+      branchLogFaceFieldMap K s (divisorTransition K canonicalCubeBaseDivisor hi hj) *
+        canonicalCubeRationalFrame K i := by
+  let g := branchLogFaceFieldMap K s (divisorTransition K canonicalCubeBaseDivisor hi hj)
+  have h := congrArg Units.val
+    (toricFunctionFieldCartierFrame_transition K canonicalCubeBaseDivisor s i j hi hj)
+  change (toricFunctionFieldCartierFrame K canonicalCubeBaseDivisor i : F K) * g =
+    (toricFunctionFieldCartierFrame K canonicalCubeBaseDivisor j : F K) at h
+  rw [canonicalCubeRationalFrame_common K j, canonicalCubeRationalFrame_common K i, ← h]
+  change (_ * g) / _ = g * (_ / _)
+  rw [mul_comm _ g, mul_div_assoc]
+
 end
 
 end Uniruledness.AbelianCover

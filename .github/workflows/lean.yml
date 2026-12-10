@@ -846,4 +846,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchLogCechHOneEquivOfRanges
           #print axioms Uniruledness.AbelianCover.canonicalCubeBaseDivisor_coordinates
           #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_common
+          #print axioms Uniruledness.AbelianCover.canonicalCubeRationalFrame_transition
           LEAN
