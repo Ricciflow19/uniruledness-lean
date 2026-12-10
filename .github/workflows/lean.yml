@@ -1131,4 +1131,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_id
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_zero
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckMap_add
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckAverage_fixed
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckAverage_of_fixed
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedDeckAverage_range
           LEAN
