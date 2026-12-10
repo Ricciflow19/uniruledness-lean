@@ -1193,4 +1193,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinates_chernClass
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinates_surjective
           #print axioms Uniruledness.AbelianCover.toricDerivedWallCoordinatesEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedLiftedWallPairing_base
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedWallCoordinateEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechHOnePullback_factor
+          #print axioms Uniruledness.AbelianCover.wallAffineCechOpen_le_liftPreimage
+          #print axioms Uniruledness.AbelianCover.liftedWall_ground_eq
+          #print axioms Uniruledness.AbelianCover.liftedWallCotangentCechTrace_eq_refinedPullback
+          #print axioms Uniruledness.AbelianCover.liftedWallDerivedCotangentTrace_compare
           LEAN

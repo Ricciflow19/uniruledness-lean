@@ -45,30 +45,17 @@ private theorem normalizationPreimageCotangentCechHOneEquiv_linearMap :
 
 set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Actual ordinary cotangent pullback to the normalization's
-preimage complex is injective on first cohomology. -/
-theorem normalizationCotangentCechHOnePullback_injective {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
-    Function.Injective (schemeCotangentCechHOnePullback (K := K) (p := p K) (U := U K) (f := f K)) := by
-  let Q₀ := normalizationCotangentCharacterPresheaf K hξ 0
+/-- Geometric base pullback is the trivial-character inclusion,
+after identifying its source and target with the affine Čech groups. -/
+theorem normalizationCotangentCechHOnePullback_factor {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+    schemeCotangentCechHOnePullback (K := K) (p := p K) (U := U K) (f := f K) =
+      (normalizationPreimageCotangentCechHOneEquiv K).toLinearMap.comp
+        ((modulePresheafCechHOneMap (modulePresheafCechMap
+          (normalizationCotangentCharacterInclusion K hξ 0) (U K))).comp
+          (normalizationInvariantCotangentCechPullbackEquiv K hξ).toLinearMap) := by
   let γ := normalizationInvariantCotangentPullback K hξ
   let j := normalizationCotangentCharacterInclusion K hξ 0
-  let r := modulePresheafFamilyProjection (Q K) (normalizationCotangentCharacterPresheaf K hξ)
-    (normalizationCotangentCharacterInclusion K hξ)
-    (normalizationCotangentCharacterAssembly_bijective K hξ) 0
   let E := normalizationInvariantCotangentCechPullbackEquiv K hξ
-  let C := normalizationPreimageCotangentCechHOneEquiv K
-  have hLeft : j ≫ r = 𝟙 Q₀ :=
-    modulePresheafFamilyProjection_comp_inclusion (Q K) (normalizationCotangentCharacterPresheaf K hξ)
-      (normalizationCotangentCharacterInclusion K hξ)
-      (normalizationCotangentCharacterAssembly_bijective K hξ) 0
-  let J := modulePresheafCechHOneMap (modulePresheafCechMap j (U K))
-  let R := modulePresheafCechHOneMap (modulePresheafCechMap r (U K))
-  have hRetr : R.comp J = LinearMap.id :=
-    (modulePresheafCechHOneMap_natTrans_comp (U := U K) j r).symm.trans
-      ((congrArg (fun m => modulePresheafCechHOneMap (modulePresheafCechMap m (U K))) hLeft).trans
-        modulePresheafCechHOneMap_natTrans_id)
-  have hJ : Function.Injective J :=
-    (show Function.LeftInverse R J from fun x => DFunLike.congr_fun hRetr x).injective
   have hγ (T : Finset MaximalChart) (hT : T.Nonempty) :
       Function.Bijective (γ.app (op (T.inf (U K)))) := by
     obtain ⟨i, hi⟩ := hT
@@ -91,13 +78,36 @@ theorem normalizationCotangentCechHOnePullback_injective {ξ : K} (hξ : IsPrimi
     apply LinearMap.ext
     intro x
     rfl
-  have hPull :
-      schemeCotangentCechHOnePullback (K := K) (p := p K) (U := U K) (f := f K) =
-        C.toLinearMap.comp (J.comp E.toLinearMap) := by
-    unfold schemeCotangentCechHOnePullback schemeCotangentPresheafCechPullback
-    rw [hFactor, modulePresheafCechHOneMap_comp, modulePresheafCechHOneMap_natTrans_comp, hE,
-      normalizationPreimageCotangentCechHOneEquiv_linearMap K] <;> rfl
-  rw [hPull]
+  unfold schemeCotangentCechHOnePullback schemeCotangentPresheafCechPullback
+  rw [hFactor, modulePresheafCechHOneMap_comp, modulePresheafCechHOneMap_natTrans_comp, hE,
+    normalizationPreimageCotangentCechHOneEquiv_linearMap K] <;> rfl
+
+set_option maxHeartbeats 7500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Actual ordinary cotangent pullback to the normalization's
+preimage complex is injective on first cohomology. -/
+theorem normalizationCotangentCechHOnePullback_injective {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :
+    Function.Injective (schemeCotangentCechHOnePullback (K := K) (p := p K) (U := U K) (f := f K)) := by
+  let Q₀ := normalizationCotangentCharacterPresheaf K hξ 0
+  let j := normalizationCotangentCharacterInclusion K hξ 0
+  let r := modulePresheafFamilyProjection (Q K) (normalizationCotangentCharacterPresheaf K hξ)
+    (normalizationCotangentCharacterInclusion K hξ)
+    (normalizationCotangentCharacterAssembly_bijective K hξ) 0
+  let E := normalizationInvariantCotangentCechPullbackEquiv K hξ
+  let C := normalizationPreimageCotangentCechHOneEquiv K
+  have hLeft : j ≫ r = 𝟙 Q₀ :=
+    modulePresheafFamilyProjection_comp_inclusion (Q K) (normalizationCotangentCharacterPresheaf K hξ)
+      (normalizationCotangentCharacterInclusion K hξ)
+      (normalizationCotangentCharacterAssembly_bijective K hξ) 0
+  let J := modulePresheafCechHOneMap (modulePresheafCechMap j (U K))
+  let R := modulePresheafCechHOneMap (modulePresheafCechMap r (U K))
+  have hRetr : R.comp J = LinearMap.id :=
+    (modulePresheafCechHOneMap_natTrans_comp (U := U K) j r).symm.trans
+      ((congrArg (fun m => modulePresheafCechHOneMap (modulePresheafCechMap m (U K))) hLeft).trans
+        modulePresheafCechHOneMap_natTrans_id)
+  have hJ : Function.Injective J :=
+    (show Function.LeftInverse R J from fun x => DFunLike.congr_fun hRetr x).injective
+  rw [normalizationCotangentCechHOnePullback_factor K hξ]
   exact C.injective.comp (hJ.comp E.injective)
 
 set_option maxHeartbeats 5100000 in
