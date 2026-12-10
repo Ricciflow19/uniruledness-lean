@@ -11,6 +11,8 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Uniruledness.Appendi
 
 universe u
 
+noncomputable section
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The inclusion of the module of the unit ideal into the structure
 module is an isomorphism. -/
