@@ -1209,4 +1209,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_transition
           LEAN
