@@ -77,6 +77,7 @@ theorem schemeLineFrameChernClass_mapIso :
 local instance lineChernIsomorphismHasExt (Y : Scheme.{u}) : HasExt.{u} Y.Modules :=
   hasExt_of_enoughInjectives Y.Modules
 
+include e in
 set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Isomorphic line modules have the same first derived cotangent Chern class,
