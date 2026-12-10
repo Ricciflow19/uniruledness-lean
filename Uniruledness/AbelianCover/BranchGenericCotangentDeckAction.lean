@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.BranchAlgebraCharacterAction
-import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
+import Uniruledness.AbelianCover.BranchGenericCotangentEvaluation
 
 /-!
 # The action on branch coordinates agrees with its action in the generic field
