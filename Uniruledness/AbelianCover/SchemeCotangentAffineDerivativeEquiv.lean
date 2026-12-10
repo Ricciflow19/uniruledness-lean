@@ -23,9 +23,9 @@ private theorem universalCotangentDerivation_transport {Y : Scheme.{u}} {g g' : 
         ((schemeCotangentSheafUniversalDerivation K g).d x) =
       (schemeCotangentSheafUniversalDerivation K g').d x := by
   cases h
-  simp only [eqToHom_refl, Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply]
+  simp only [eqToHom_refl, Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply] <;> rfl
 
-set_option maxHeartbeats 240000 in
+set_option maxHeartbeats 1100000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine section equivalence sends the differential of each
 coordinate-ring section to its universal sheaf derivative. -/
@@ -85,7 +85,7 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
     have hi : i.hom.app ⊤ y = d₁.d b :=
       schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
     have hΦ : Φ (d₀.d b) = d₁.d b :=
-      universalCotangentDerivation_transport K hg.symm ⊤ b
+      universalCotangentDerivation_transport K (Y := Spec A) (g := g) (g' := j ≫ f) hg.symm ⊤ b
     have hValue : R.hom.app ⊤ z = y := by
       calc
         _ = i.inv.app ⊤ (Φ (e.inv.app ⊤ z)) := hR z
