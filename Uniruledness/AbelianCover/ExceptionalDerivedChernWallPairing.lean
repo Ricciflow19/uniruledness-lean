@@ -47,7 +47,12 @@ theorem hBranchNormalization_exceptionalDerivedChernWallPairing
           (∀ g, a g = -schemeLineFrameDerivedChernClass K f
             (closedSubschemeIdealModule (s g).ker) U hA hU
             (fun i => schemeLineFrameOfTrivialization _ (U i) (E g i))) ∧
-          (∀ g h, l g (a h) = if g = h then -2 else 0) ∧ LinearIndependent K a := by
+          (∀ g h, l g (a h) = if g = h then -2 else 0) ∧ LinearIndependent K a ∧
+          (∀ g, ∃ (hg : IsClosedImmersion (c g)) (hGround : c g ≫ f = wallStructureMap K 0),
+            letI := hg
+            letI := schemeModuleGroundLinear K (c g ≫ f)
+            l g = (wallDerivedCotangentTraceOfGround K 0 (c g ≫ f) hGround).comp
+              (affineCoverCotangentDerivedHOnePullback K f (c g) U hA hU)) := by
   let Z := toricKummerCover K (hBranchRatio K)
   let p := toricKummerCoverMap K (hBranchRatio K)
   let f := p ≫ toricStructureMap K
@@ -103,7 +108,8 @@ theorem hBranchNormalization_exceptionalDerivedChernWallPairing
     · simpa only [eq, ite_true, Int.cast_neg, Int.cast_ofNat] using hCast
     · simpa only [eq, ite_false, Int.cast_neg, Int.cast_zero] using hCast
   exact ⟨s, c, n, U, hs, hp, hc, hcp, hU, hA, E, a, l, fun _ => rfl, hPair,
-    linearIndependent_of_diagonal_functionals a l (fun _ => -2) (fun _ => by norm_num) hPair⟩
+    linearIndependent_of_diagonal_functionals a l (fun _ => -2) (fun _ => by norm_num) hPair,
+    fun g => ⟨hc g, hGround g, rfl⟩⟩
 
 end
 
