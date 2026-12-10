@@ -74,7 +74,11 @@ theorem toricCartierChernClass_coordinates (d : InvariantDivisor) :
         ((toricLogResidueCechRZero_comm K trivialFrame x).symm.trans hZ)⟩ : E₀.ker) = w :=
       Subtype.ext hR
     rw [h₀] at hLift
-    change Submodule.Quotient.mk (toricRegularCotangentCechCyclesEquiv K trivialFrame c) = _
+    change Submodule.Quotient.mk (toricRegularCotangentCechCyclesEquiv K trivialFrame c) =
+      cechResidueConnectingEquiv D₀ D₁ E₀ R₀ R₁
+        (toricLogResidueCechRZero_comm K trivialFrame)
+        (toricLogCech_exact_one K 0 (le_refl 0)) (toricLogResidueCechRZero_surjective K)
+        (Submodule.Quotient.mk w)
     rw [hLift]
     exact congrArg Submodule.Quotient.mk (Subtype.ext hC)
   have hQuot : t (Submodule.Quotient.mk v) = Submodule.Quotient.mk w := rfl
