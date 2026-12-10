@@ -1301,4 +1301,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatCubic_recovered_by_secants
           #print axioms Uniruledness.AbelianCover.branchScrollValue_recover
           #print axioms Uniruledness.AbelianCover.hBranchChartZero_radicals_of_diagonalCubic
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedLiftedWallPairing_toricDivisor
+          #print axioms Uniruledness.AbelianCover.normalizationSectionsToField_comp_app
+          #print axioms Uniruledness.AbelianCover.affineOpenStalk_isLocalization
+          #print axioms Uniruledness.AbelianCover.tensorBaseLocalization_isIntegralClosure
+          #print axioms Uniruledness.AbelianCover.normalizationAffineBaseStalkModel
+          #print axioms Uniruledness.AbelianCover.affineScheme_residueDegree_eq_inertiaDeg
+          #print axioms Uniruledness.AbelianCover.residueDegree_eq_of_openSquare
+          #print axioms Uniruledness.AbelianCover.affineOpen_residueDegree_eq_inertiaDeg
+          #print axioms Uniruledness.AbelianCover.fractionNorm_order_eq_weightedPrimeCounts_over
+          #print axioms Uniruledness.AbelianCover.relativePrincipalMultiplicity_eq_finsum_primesOver
+          #print axioms Uniruledness.AbelianCover.hBranchChartZero_diagonalCubic_of_radicals
+          #print axioms Uniruledness.AbelianCover.fractionOrder_atPrime_eq_counts
           LEAN
