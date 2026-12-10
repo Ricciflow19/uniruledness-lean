@@ -640,3 +640,4 @@ import Uniruledness.AbelianCover.RationalLineFrame
 import Uniruledness.AbelianCover.CanonicalCubeAlgebraEquiv
 import Uniruledness.AbelianCover.ToricCartierSectionNorm
 import Uniruledness.AbelianCover.NormalizationFixedIntersectionBranchValues
+import Uniruledness.AbelianCover.NormalizationCanonicalCorrectionSections
