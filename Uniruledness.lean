@@ -600,3 +600,4 @@ import Uniruledness.AbelianCover.AffineCoverCotangentDerivedPullbackIndependence
 import Uniruledness.AbelianCover.SchemeLineFramePullback
 import Uniruledness.AbelianCover.WallChernTraceAnyAffineCover
 import Uniruledness.AbelianCover.CotangentCechFamilyReassembly
+import Uniruledness.AbelianCover.NormalizationDerivedInvariantRange

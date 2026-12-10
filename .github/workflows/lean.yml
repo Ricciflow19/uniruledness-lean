@@ -1179,4 +1179,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTraceOfGround_chernClass
           #print axioms Uniruledness.AbelianCover.modulePresheafFamilyProjection_reassemble
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneFamily_reassemble
+          #print axioms Uniruledness.AbelianCover.normalizationDerivedCharacterInclusion_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedPullback_range_eq_average
           LEAN
