@@ -969,4 +969,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_wedge
           #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_id
           #print axioms Uniruledness.AbelianCover.exteriorPowerSemilinearMap_comp
+          #print axioms Uniruledness.AbelianCover.cotangentOfAlgHomSemilinear_comp
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_wedges
+          #print axioms Uniruledness.AbelianCover.canonicalCubeOfAlgHom_comp
           LEAN
