@@ -955,4 +955,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_val
           #print axioms Uniruledness.AbelianCover.closedSubschemeIdealModuleEquation_restrict
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_apply
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_deck_basis
+          #print axioms Uniruledness.AbelianCover.hBranchGenericFiberAtEquations_basis_one
           LEAN
