@@ -8,7 +8,7 @@ import Uniruledness.AbelianCover.ExplicitKummerRationalCotangentCharacters
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry KaehlerDifferential
+open AlgebraicGeometry KaehlerDifferential Uniruledness.AppendixA
 open scoped BigOperators
 
 universe u
@@ -31,8 +31,8 @@ local instance rationalWeightCoverAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (toricStructureMap K)
 
 local instance rationalWeightCoverTower : IsScalarTower K (F K) (L K) :=
-  IsScalarTower.of_algebraMap_eq (fun c =>
-    DFunLike.congr_fun (normalizationFieldGroundHom_explicitKummer K) c)
+  IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
+    (normalizationFieldGroundHom_explicitKummer K)
 
 private abbrev rationalDeckCoords {ξ : K} (hξ : IsPrimitiveRoot ξ 3) :=
   hBranchKummerGaloisEquiv K (hξ.map_of_injective (hBranchGroundFieldMap K).injective)
