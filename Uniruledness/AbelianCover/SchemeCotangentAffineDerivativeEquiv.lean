@@ -1,6 +1,5 @@
-import Uniruledness.AbelianCover.AffineCotangentSheafComparison
 import Uniruledness.AbelianCover.AffineOpenModuleSectionEquiv
-import Uniruledness.AbelianCover.SchemeCotangentSheafOpenImmersion
+import Uniruledness.AbelianCover.SchemeCotangentAffineRestrictionFrame
 
 /-!
 # The affine relative cotangent frame and its universal derivative
@@ -16,16 +15,7 @@ noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
 
-set_option maxHeartbeats 160000 in
-private theorem universalCotangentDerivation_transport {Y : Scheme.{u}} {g g' : Y ⟶ Spec ↧K}
-    (h : g = g') (U : Y.Opens) (x : Γ(Y, U)) :
-    (eqToHom (congrArg (schemeRelativeCotangentSheaf K) h)).app U
-        ((schemeCotangentSheafUniversalDerivation K g).d x) =
-      (schemeCotangentSheafUniversalDerivation K g').d x := by
-  cases h
-  simp only [eqToHom_refl, Scheme.Modules.Hom.id_app, ConcreteCategory.id_apply] <;> rfl
-
-set_option maxHeartbeats 1100000 in
+set_option maxHeartbeats 650000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine section equivalence sends the differential of each
 coordinate-ring section to its universal sheaf derivative. -/
@@ -42,11 +32,7 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
   let M := schemeRelativeCotangentSheaf K f
   letI : Module A Γ(M, U) := (M.val.obj (op U)).isModule
   let T := affineCotangentSheaf K A
-  let g := affineStructureMorph K A
-  have hg : j ≫ f = g := schemeCotangentAffineOpen_fromSpec_comp K f hU
-  let e := schemeAffineCotangentSheafIso K A
-  let i := schemeRelativeCotangentSheafRestrictIso K f j
-  let R : T ≅ M.restrict j := e.symm ≪≫ eqToIso (congrArg (schemeRelativeCotangentSheaf K) hg.symm) ≪≫ i.symm
+  let R : T ≅ M.restrict j := schemeAffineOpenCotangentRestrictionIso K f hU
   let G := moduleSpecΓFunctor (R := A)
   let E : Ω[A⁄K] ≃ₗ[A] Γ(M, U) :=
     (affineCotangentSheafSectionsEquiv K A).trans
@@ -63,18 +49,9 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
     have h := moduleSpecΓFunctor_mapIso_apply R z₀
     exact (congrArg (affineOpenModuleSectionEquiv hU M) h).trans
       (affineOpenModuleSectionEquiv_apply hU M (R.hom.app ⊤ z₀))
-  have hR (z : Γ(T, ⊤)) :
-      R.hom.app ⊤ z = i.inv.app ⊤
-        ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤ (e.inv.app ⊤ z)) := by
-    rfl
   have hD (a : A) : E (D K A a) = d.d a := by
     let b : Γ(Spec A, ⊤) := (Scheme.ΓSpecIso A).inv a
     let z : Γ(T, ⊤) := affineCotangentSheafSectionsEquiv K A (D K A a)
-    let Φ := (eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app
-      (⊤ : (Spec A).Opens)
-    let d₀ := schemeCotangentSheafUniversalDerivation K g
-    let d₁ := schemeCotangentSheafUniversalDerivation K (j ≫ f)
-    have he : e.inv.app ⊤ z = d₀.d b := schemeAffineCotangentSheafIso_inv_derivative K A a
     have hEq : X.presheaf.map q ≫ (j.appIso ⊤).hom = (Scheme.ΓSpecIso A).inv :=
       schemeCotangentAffineOpen_appIso_top hU
     have hb := ConcreteCategory.congr_hom hEq a
@@ -82,16 +59,8 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
     have hb' : (j.appIso ⊤).inv b = X.presheaf.map q a := by
       rw [← hb, (j.appIso ⊤).hom_inv_id_apply]
     let y : Γ(M, W) := d.d ((j.appIso ⊤).inv b)
-    have hi : i.hom.app ⊤ y = d₁.d b :=
-      schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
-    have hΦ : Φ (d₀.d b) = d₁.d b :=
-      universalCotangentDerivation_transport K (Y := Spec A) (g := g) (g' := j ≫ f) hg.symm ⊤ b
-    have hValue : R.hom.app ⊤ z = y := by
-      calc
-        _ = i.inv.app ⊤ (Φ (e.inv.app ⊤ z)) := hR z
-        _ = i.inv.app ⊤ (d₁.d b) := congrArg (i.inv.app ⊤) ((congrArg Φ he).trans hΦ)
-        _ = i.inv.app ⊤ (i.hom.app ⊤ y) := congrArg (i.inv.app ⊤) hi.symm
-        _ = y := congrArg (fun H : M.restrict j ⟶ M.restrict j => H.app ⊤ y) i.hom_inv_id
+    have hValue : R.hom.app ⊤ z = y :=
+      schemeAffineOpenCotangentRestrictionIso_derivative K f hU a
     have hRestrict : M.presheaf.map p y = d.d a := by
       have h := (congrArg (fun x : Γ(X, W) => d.d x) hb').trans (d.d_map q a)
       change y = M.presheaf.map q (d.d a) at h
