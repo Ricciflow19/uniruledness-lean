@@ -30,8 +30,8 @@ local instance characterLogComparisonCoverAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (f K)
 
 local instance characterLogComparisonCoverTower : IsScalarTower K (F K) (L K) :=
-  IsScalarTower.of_algebraMap_eq (fun c =>
-    DFunLike.congr_fun (normalizationFieldGroundHom_explicitKummer K) c)
+  IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
+    (normalizationFieldGroundHom_explicitKummer K)
 
 local instance (s : FanFace) : Nonempty (toricFaceOpen K s) := by
   letI : IsIntegral (faceScheme K s.val) := faceScheme_isIntegral K s.val
