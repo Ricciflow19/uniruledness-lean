@@ -21,4 +21,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneEquiv
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_finrank
           #print axioms Uniruledness.AbelianCover.complexNormalizationCotangentDerivedHOne_finrank
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechDifferentialOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.affineCoverCechDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv
           LEAN

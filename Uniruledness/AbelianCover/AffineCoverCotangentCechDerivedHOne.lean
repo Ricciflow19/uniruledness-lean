@@ -16,6 +16,7 @@ universe u
 noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
+variable {Index : Type} [DecidableEq Index] [Fintype Index]
 
 local instance cotangentCechDerivedHasExt (Y : Scheme.{u}) : HasExt.{u} Y.Modules :=
   hasExt_of_enoughInjectives Y.Modules
@@ -25,16 +26,16 @@ set_option backward.isDefEq.respectTransparency false in
 /-- On a cover with affine finite intersections, the Čech complex of
 ordinary differentials computes the first derived cohomology of the
 relative cotangent sheaf. -/
-def affineCoverCotangentCechDerivedHOneEquiv (U : MaximalChart → X.Opens)
-    (hAff : ∀ J : Finset MaximalChart, J.Nonempty → IsAffineOpen (J.inf U)) (hCover : iSup U = ⊤) :
+def affineCoverCotangentCechDerivedHOneEquiv (U : Index → X.Opens)
+    (hAff : ∀ J : Finset Index, J.Nonempty → IsAffineOpen (J.inf U)) (hCover : iSup U = ⊤) :
     letI := schemeModuleGroundLinear K f
     ModulePresheafCechHOne (schemeCotangentPresheaf K f) U ≃ₗ[K]
       moduleHOne (schemeRelativeCotangentSheaf K f) := by
   letI := schemeModuleGroundLinear K f
   let M := schemeRelativeCotangentSheaf K f
-  have hA (i : MaximalChart) : IsAffineOpen (U i) := by
+  have hA (i : Index) : IsAffineOpen (U i) := by
     simpa only [Finset.inf_singleton] using hAff {i} ⟨i, by simp⟩
-  let W : ULift.{u} MaximalChart → X.Opens := fun i => U i.down
+  let W : ULift.{u} Index → X.Opens := fun i => U i.down
   have hW : iSup W = ⊤ := by
     rw [← hCover]
     apply le_antisymm

@@ -13,17 +13,18 @@ universe u
 noncomputable section
 
 variable {K : Type u} [CommRing K] {X : Scheme.{u}}
-variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : Index → X.Opens)
 
 set_option maxHeartbeats 4900000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A presheaf map that is bijective on the finite intersections of a
 cover gives an isomorphism on its first Čech cohomology. -/
 def modulePresheafCechHOneEquivOfSectionwiseBijective
-    (h : ∀ J : Finset MaximalChart, J.Nonempty →
+    (h : ∀ J : Finset Index, J.Nonempty →
       Function.Bijective (α.app (op (J.inf U)))) :
     ModulePresheafCechHOne P U ≃ₗ[K] ModulePresheafCechHOne Q U := by
-  let e (J : Finset MaximalChart) (hJ : J.Nonempty) :
+  let e (J : Finset Index) (hJ : J.Nonempty) :
       ModulePresheafCechSection P U J ≃ₗ[K] ModulePresheafCechSection Q U J :=
     LinearEquiv.ofBijective (α.app (op (J.inf U))).hom (h J hJ)
   let E₀ : ModulePresheafCechZero P U ≃ₗ[K] ModulePresheafCechZero Q U :=

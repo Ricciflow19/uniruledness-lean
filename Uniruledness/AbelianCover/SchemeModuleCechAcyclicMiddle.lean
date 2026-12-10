@@ -16,7 +16,8 @@ universe u
 noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
-variable (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable (U : Index → X.Opens)
 
 private abbrev P (M : X.Modules) := schemeModuleGroundPresheaf K f M
 
@@ -59,18 +60,18 @@ kernel is the cokernel of the map on zero-cocycles of the other two
 sheaves, provided the quotient sections lift on the cover. -/
 def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
     (hS : S.ShortExact) (hMiddle : ModuleCechOneExact U S.X₂)
-    (hLift : ∀ i : MaximalChart, Function.Surjective (S.g.app (({i} : Finset MaximalChart).inf U))) :
+    (hLift : ∀ i : Index, Function.Surjective (S.g.app (({i} : Finset Index).inf U))) :
     (↥(d₀ K f U S.X₃).ker ⧸ (schemeModuleCechZeroCyclesMap K f U S.g).range) ≃ₗ[K]
       CechHOne (d₀ K f U S.X₁) (d₁ K f U S.X₁) (modulePresheafCech_square (P K f S.X₁) U) := by
   have hi₁ : Function.Injective (oneMap K f U S.f) := by
     intro a b h
     funext i j
-    exact (moduleShortExact_sections_kernel hS (({i, j} : Finset MaximalChart).inf U)).1
+    exact (moduleShortExact_sections_kernel hS (({i, j} : Finset Index).inf U)).1
       (congrArg (fun c : ModulePresheafCechOne (P K f S.X₂) U => c i j) h)
   have hi₂ : Function.Injective (twoMap K f U S.f) := by
     intro a b h
     funext i j k
-    exact (moduleShortExact_sections_kernel hS (({i, j, k} : Finset MaximalChart).inf U)).1
+    exact (moduleShortExact_sections_kernel hS (({i, j, k} : Finset Index).inf U)).1
       (congrArg (fun c : ModulePresheafCechTwo (P K f S.X₂) U => c i j k) h)
   have hZero (W : X.Opens) (x : Γ(S.X₁, W)) : S.g.app W (S.f.app W x) = 0 := by
     change (S.f ≫ S.g).app W x = 0
@@ -80,8 +81,8 @@ def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
     intro x
     constructor
     · intro hx
-      have h (i : MaximalChart) :=
-        (moduleShortExact_sections_kernel hS (({i} : Finset MaximalChart).inf U)).2 (x i)
+      have h (i : Index) :=
+        (moduleShortExact_sections_kernel hS (({i} : Finset Index).inf U)).2 (x i)
           (congrArg (fun c : ModulePresheafCechZero (P K f S.X₃) U => c i) hx)
       choose y hy using h
       exact ⟨y, funext hy⟩
@@ -92,8 +93,8 @@ def schemeModuleCechHOneEquivOfAcyclicMiddle {S : ShortComplex X.Modules}
     intro x
     constructor
     · intro hx
-      have h (i j : MaximalChart) :=
-        (moduleShortExact_sections_kernel hS (({i, j} : Finset MaximalChart).inf U)).2 (x i j)
+      have h (i j : Index) :=
+        (moduleShortExact_sections_kernel hS (({i, j} : Finset Index).inf U)).2 (x i j)
           (congrArg (fun c : ModulePresheafCechOne (P K f S.X₃) U => c i j) hx)
       choose y hy using h
       exact ⟨y, funext fun i => funext fun j => hy i j⟩

@@ -46,7 +46,8 @@ def modulePresheafFamilyAssembly (W : X.Opensᵒᵖ) :
     (∀ a, (Q a).obj W) →ₗ[K] (P.obj W : Type u) :=
   linearFamilyAssembly (fun a => ((j a).app W).hom)
 
-variable (U : MaximalChart → X.Opens)
+variable {Index : Type} [DecidableEq Index]
+variable (U : Index → X.Opens)
 
 theorem modulePresheafCech_square :
     ∀ x, modulePresheafCechDifferentialOne P U (modulePresheafCechDifferentialZero P U x) = 0 := by
@@ -64,10 +65,10 @@ set_option backward.isDefEq.respectTransparency false in
 cover and their intersections, the first Čech group is the product of
 the first Čech groups of the summands. -/
 def modulePresheafCechFamilyHOneEquiv
-    (h : ∀ J : Finset MaximalChart, Function.Bijective (modulePresheafFamilyAssembly P Q j (op (J.inf U)))) :
+    (h : ∀ J : Finset Index, Function.Bijective (modulePresheafFamilyAssembly P Q j (op (J.inf U)))) :
     ModulePresheafCechHOne P U ≃ₗ[K] (∀ a, ModulePresheafCechHOne (Q a) U) := by
   classical
-  let E (J : Finset MaximalChart) :
+  let E (J : Finset Index) :
       (∀ a, ModulePresheafCechSection (Q a) U J) ≃ₗ[K] ModulePresheafCechSection P U J :=
     LinearEquiv.ofBijective _ (h J)
   let E₀ : (∀ a, ModulePresheafCechZero (Q a) U) ≃ₗ[K] ModulePresheafCechZero P U :=
@@ -85,21 +86,21 @@ def modulePresheafCechFamilyHOneEquiv
   have h₀ (x : ∀ a, ModulePresheafCechZero (Q a) U) : E₀ x = ∑ a, (M a).τ₁ (x a) := by
     funext i
     let ev : ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechSection P U {i} := LinearMap.proj i
-    change modulePresheafFamilyAssembly P Q j (op (({i} : Finset MaximalChart).inf U))
+    change modulePresheafFamilyAssembly P Q j (op (({i} : Finset Index).inf U))
       (fun a => x a i) = ev (∑ a, (M a).τ₁ (x a))
     simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   have h₁ (x : ∀ a, ModulePresheafCechOne (Q a) U) : E₁ x = ∑ a, (M a).τ₂ (x a) := by
     funext i k
     let ev : ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechSection P U {i, k} :=
       { toFun := fun c => c i k, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-    change modulePresheafFamilyAssembly P Q j (op (({i, k} : Finset MaximalChart).inf U))
+    change modulePresheafFamilyAssembly P Q j (op (({i, k} : Finset Index).inf U))
       (fun a => x a i k) = ev (∑ a, (M a).τ₂ (x a))
     simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   have h₂ (x : ∀ a, ModulePresheafCechTwo (Q a) U) : E₂ x = ∑ a, (M a).τ₃ (x a) := by
     funext i k l
     let ev : ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechSection P U {i, k, l} :=
       { toFun := fun c => c i k l, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
-    change modulePresheafFamilyAssembly P Q j (op (({i, k, l} : Finset MaximalChart).inf U))
+    change modulePresheafFamilyAssembly P Q j (op (({i, k, l} : Finset Index).inf U))
       (fun a => x a i k l) = ev (∑ a, (M a).τ₃ (x a))
     simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   let hQ (a : ι) := modulePresheafCech_square (Q a) U

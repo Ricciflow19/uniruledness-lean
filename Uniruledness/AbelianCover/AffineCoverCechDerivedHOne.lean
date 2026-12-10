@@ -20,6 +20,7 @@ noncomputable section
 
 variable (K : Type u) [CommRing K] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
 
+variable {Index : Type} [DecidableEq Index] [Fintype Index]
 local instance affineCechDerivedHasExt (Y : Scheme.{u}) : HasExt.{u} Y.Modules :=
   hasExt_of_enoughInjectives Y.Modules
 
@@ -28,7 +29,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- On an affine cover, the coefficient-linear first Čech group of a
 quasi-coherent module is its first derived global section group. -/
 def affineCoverCechDerivedHOneEquiv (M : X.Modules) [M.IsQuasicoherent]
-    (U : MaximalChart → X.Opens) (hAffine : ∀ i, IsAffineOpen (U i)) (hCover : iSup U = ⊤) :
+    (U : Index → X.Opens) (hAffine : ∀ i, IsAffineOpen (U i)) (hCover : iSup U = ⊤) :
     letI := schemeModuleGroundLinear K f
     ModulePresheafCechHOne (schemeModuleGroundPresheaf K f M) U ≃ₗ[K] moduleHOne M := by
   letI := schemeModuleGroundLinear K f
@@ -38,7 +39,7 @@ def affineCoverCechDerivedHOneEquiv (M : X.Modules) [M.IsQuasicoherent]
   have hMiddle : ModuleCechOneExact U S.X₂ :=
     moduleCechOneExact_of_surjective_restrictions U S.X₂
       (fun h => injectiveSchemeModule_restrict_surjective X S.X₂ h)
-  have hLift (i : MaximalChart) : Function.Surjective (S.g.app (({i} : Finset MaximalChart).inf U)) := by
+  have hLift (i : Index) : Function.Surjective (S.g.app (({i} : Finset Index).inf U)) := by
     let j := (hAffine i).fromSpec
     have hA : j ''ᵁ (⊤ : (Spec Γ(X, U i)).Opens) = U i := by
       rw [Scheme.Hom.image_top_eq_opensRange]
