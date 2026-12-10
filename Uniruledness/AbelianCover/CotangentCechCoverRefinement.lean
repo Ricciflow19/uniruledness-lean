@@ -18,6 +18,7 @@ variable {I J : Type} [DecidableEq I] [DecidableEq J]
 variable (U : I → X.Opens) (V : J → X.Opens) (φ : J → I)
 variable (h : ∀ j, V j ≤ U (φ j))
 
+include h in
 private theorem refinementOpen_le {S : Finset I} {T : Finset J} (e : S ⊆ T.image φ) :
     T.inf V ≤ S.inf U := by
   apply Finset.le_inf
