@@ -48,14 +48,17 @@ theorem schemeLineFrameTransitions_mapIso (i j : I) :
   let F := fun k => (E k).mapIso e
   let a := (schemeLineFrameTransitions M U E K f).unit i j
   let b := (schemeLineFrameTransitions N U F K f).unit i j
+  let a₀ : Γ(X, V) := a.val
+  let b₀ : Γ(X, V) := b.val
   have h := congrArg (e.hom.app V) (schemeLineFrameTransitions_unit_smul M U E K f i j)
-  change e.hom.app V ((a.val : Γ(X, V)) • moduleSectionRestriction M hi (E i).sectionValue) =
+  change e.hom.app V (a₀ • moduleSectionRestriction M hi (E i).sectionValue) =
     e.hom.app V (moduleSectionRestriction M hj (E j).sectionValue) at h
   rw [Scheme.Modules.Hom.app_smul, ← moduleSectionRestriction_app, ← moduleSectionRestriction_app] at h
   have hb := schemeLineFrameTransitions_unit_smul N U F K f i j
-  change (b.val : Γ(X, V)) • moduleSectionRestriction N hi (F i).sectionValue =
+  change b₀ • moduleSectionRestriction N hi (F i).sectionValue =
     moduleSectionRestriction N hj (F j).sectionValue at hb
   apply Units.ext
+  change b₀ = a₀
   exact ((F i).isGenerator V hi).injective (hb.trans h.symm)
 
 set_option maxHeartbeats 5500000 in
