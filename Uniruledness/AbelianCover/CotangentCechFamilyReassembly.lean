@@ -56,7 +56,7 @@ theorem modulePresheafCechHOneFamily_reassemble (x : ModulePresheafCechHOne P U)
       { toFun := fun t => t i k, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
     let ι := (modulePresheafCechDifferentialOne P U).ker.subtype
     change e (ι (∑ a, x a)) = z.val i k
-    rw [ι.map_sum, e.map_sum]
+    rw [map_sum ι, map_sum e]
     exact modulePresheafFamilyProjection_reassemble P Q j h W (z.val i k)
   calc
     _ = ∑ a, B.range.mkQ (x a) := Finset.sum_congr rfl (fun a _ => hmk a)
