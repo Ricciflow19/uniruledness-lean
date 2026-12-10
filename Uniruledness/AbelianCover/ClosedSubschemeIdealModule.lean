@@ -35,25 +35,21 @@ def closedSubschemeIdealModuleSections (I : X.IdealSheafData) (U : X.affineOpens
     inferInstanceAs (PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op U.val)))
   let S := ShortComplex.mk (kernel.ι f) f (kernel.condition f)
   let T := S.map E
-  let l := T.f.hom
+  let l : Γ(closedSubschemeIdealModule I, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val) := T.f.hom
   have hExact : S.Exact := ShortComplex.exact_of_f_is_kernel S (kernelIsKernel f)
   have hT : T.Exact := hExact.map_of_mono_of_preservesKernel E inferInstance inferInstance
   have hInjective : Function.Injective l :=
     (ModuleCat.mono_iff_injective (E.map (kernel.ι f))).mp inferInstance
-  have hIdeal : I.ideal U = RingHom.ker (j.app U.val).hom := by
-    calc
-      I.ideal U = j.ker.ideal U :=
-        congrArg (fun J : X.IdealSheafData => J.ideal U)
-          (Scheme.IdealSheafData.ker_subschemeι I).symm
-      _ = _ := by
-        rw [Scheme.ker_of_isAffine]
-        simp
-  have hMem (x : E.obj S.X₁) : l x ∈ I.ideal U := by
+  have hIdeal : I.ideal U = RingHom.ker (j.app U.val).hom :=
+    (I.ker_subschemeι_app U).symm
+  have hMem (x : Γ(closedSubschemeIdealModule I, U.val)) : l x ∈ I.ideal U := by
     rw [hIdeal]
     change j.app U.val (l x) = 0
     rw [← pushforwardUnitMap_app j U.val]
     exact ConcreteCategory.congr_hom T.zero x
-  refine LinearEquiv.ofBijective (l.codRestrict (I.ideal U) hMem) ⟨?_, ?_⟩
+  let l' : Γ(closedSubschemeIdealModule I, U.val) →ₗ[Γ(X, U.val)] (I.ideal U) :=
+    l.codRestrict (I.ideal U) hMem
+  refine LinearEquiv.ofBijective l' ⟨?_, ?_⟩
   · intro x y h
     exact hInjective (congrArg (fun z : I.ideal U => z.val) h)
   · intro x
@@ -64,6 +60,32 @@ def closedSubschemeIdealModuleSections (I : X.IdealSheafData) (U : X.affineOpens
     have hZero : T.g x.val = 0 := (pushforwardUnitMap_app j U.val x.val).trans hx
     obtain ⟨y, hy⟩ := T.moduleCat_exact_iff.mp hT x.val hZero
     exact ⟨y, Subtype.ext hy⟩
+
+/-- A nonzerodivisor generator of the affine ideal supplies a frame of
+the defining ideal module on that open. -/
+def closedSubschemeIdealModuleSectionsPrincipal (I : X.IdealSheafData)
+    (U : X.affineOpens) (r : Γ(X, U.val)) (hIdeal : I.ideal U = Ideal.span {r})
+    (hRegular : Function.Injective fun a : Γ(X, U.val) => a * r) :
+    Γ(closedSubschemeIdealModule I, U.val) ≃ₗ[Γ(X, U.val)] Γ(X, U.val) := by
+  let R := Γ(X, U.val)
+  let mul : R →ₗ[R] R :=
+    { toFun := fun a => a * r
+      map_add' := fun a b => add_mul a b r
+      map_smul' := fun a b => mul_assoc a b r }
+  have hMem (a : R) : mul a ∈ I.ideal U := by
+    rw [hIdeal]
+    exact Ideal.mem_span_singleton.mpr ⟨a, mul_comm a r⟩
+  let l := mul.codRestrict (I.ideal U) hMem
+  have hBij : Function.Bijective l := by
+    constructor
+    · intro a b h
+      exact hRegular (congrArg (fun z : I.ideal U => z.val) h)
+    · intro z
+      have hz := z.property
+      rw [hIdeal] at hz
+      obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.mp hz
+      exact ⟨a, Subtype.ext ((mul_comm a r).trans ha.symm)⟩
+  exact (closedSubschemeIdealModuleSections I U).trans (LinearEquiv.ofBijective l hBij).symm
 
 end
 
