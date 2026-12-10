@@ -1,5 +1,4 @@
 import Uniruledness.AbelianCover.BranchGenericCotangentEvaluation
-import Uniruledness.AbelianCover.NormalizationCharacterSections
 import Uniruledness.AbelianCover.BranchRationalCotangentLocalization
 
 /-!
@@ -26,8 +25,10 @@ coefficients, in the same character frame. -/
 theorem branchGenericAlgHom_baseChange (s : Fin 4 → A)
     (χ : CharacterModule F → L) (p : BranchAlgebra s →ₐ[K] L)
     (q : BranchAlgebra (algebraMap A B ∘ s) →ₐ[K] L)
-    (hp : ∀ x, p x = χ (branchAlgebraMap (algebraMap A F) s x))
-    (hq : ∀ y, q y = χ (branchAlgebraMap (algebraMap B F) (algebraMap A B ∘ s) y)) :
+    (hp : ∀ x, p x = χ (branchAlgebraCoordinates _
+      (branchAlgebraMap (algebraMap A F) s x)))
+    (hq : ∀ y, q y = χ (branchAlgebraCoordinates _
+      (branchAlgebraMap (algebraMap B F) (algebraMap A B ∘ s) y))) :
     q.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) s) = p := by
   let g := algebraMap A B
   let h := algebraMap B F
@@ -35,13 +36,13 @@ theorem branchGenericAlgHom_baseChange (s : Fin 4 → A)
   apply AlgHom.ext
   intro x
   change q (branchAlgebraMap g s x) = p x
-  calc
-    _ = χ (branchAlgebraMap h (g ∘ s) (branchAlgebraMap g s x)) := hq _
-    _ = χ (branchAlgebraMap (h.comp g) s x) :=
-      congrArg χ (branchAlgebraMap_comp_apply g h s x)
-    _ = χ (branchAlgebraMap (algebraMap A F) s x) :=
-      congrArg (fun m : A →+* F => χ (branchAlgebraMap m s x)) hh
-    _ = p x := (hp x).symm
+  have hCoords : branchAlgebraCoordinates _
+      (branchAlgebraMap h (g ∘ s) (branchAlgebraMap g s x)) =
+      branchAlgebraCoordinates _ (branchAlgebraMap (algebraMap A F) s x) := by
+    ext a
+    simp only [branchAlgebraMap_coordinate]
+    exact RingHom.congr_fun hh (branchAlgebraCoordinates s x a)
+  exact (hq _).trans ((congrArg χ hCoords).trans (hp x).symm)
 
 end
 

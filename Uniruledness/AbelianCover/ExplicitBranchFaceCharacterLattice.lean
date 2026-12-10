@@ -30,10 +30,10 @@ variable [CharZero (F K)]
 local instance faceLatticeCoverAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (toricStructureMap K)
 
-local instance (priority := 10000) : SMul K (L K) :=
+local instance (priority := 10000) faceLatticeGroundSMul : SMul K (L K) :=
   (faceLatticeCoverAlgebra K).toSMul
 
-local instance (priority := 10000) : SMul (F K) (L K) :=
+local instance (priority := 10000) faceLatticeFieldSMul : SMul (F K) (L K) :=
   (inferInstance : Algebra (F K) (L K)).toSMul
 
 local instance faceLatticeCoverTower : IsScalarTower K (F K) (L K) :=
@@ -133,9 +133,10 @@ theorem hBranchFaceCharacterRationalLattice (i : MaximalChart) (s : FanFace)
     funext fun j => (IsScalarTower.algebraMap_apply A₀ B F₀ (a₀ j)).symm
   let e' := hBranchGenericFiberAtEquations K i (algebraMap B F₀ ∘ a₁) (hAB.trans hA) hζ
   let q' := branchGenericAlgHom (K := K) a₁ e'
+  let χ (z : CharacterModule F₀) := hBranchGenericFiberEquiv K i hζ
+    ((branchAlgebraCoordinates (hBranchFunctionFieldValue K i)).symm z)
   have hComp : q'.comp (branchAlgebraBaseChangeAlgHom (K := K) (B := B) a₀) = p := by
-    apply branchGenericAlgHom_baseChange (F := F₀) a₀
-      (fun z => hBranchGenericFiberEquiv K i hζ z) p q'
+    apply branchGenericAlgHom_baseChange (F := F₀) a₀ χ p q'
     · intro z
       exact hBranchGenericFiberAtEquations_apply K i _ hA hζ _
     · intro z

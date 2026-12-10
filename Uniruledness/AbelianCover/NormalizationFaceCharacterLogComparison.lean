@@ -30,22 +30,22 @@ variable [CharZero (F K)]
 local instance faceLogComparisonCoverAlgebra : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (f K)
 
-local instance (priority := 10000) : SMul K (L K) :=
+local instance (priority := 10000) faceLogComparisonGroundSMul : SMul K (L K) :=
   (faceLogComparisonCoverAlgebra K).toSMul
 
-local instance (priority := 10000) : SMul (F K) (L K) :=
+local instance (priority := 10000) faceLogComparisonFieldSMul : SMul (F K) (L K) :=
   (inferInstance : Algebra (F K) (L K)).toSMul
 
 local instance faceLogComparisonCoverTower : IsScalarTower K (F K) (L K) :=
   IsScalarTower.of_algebraMap_eq' (R := K) (S := F K) (A := L K)
     (normalizationFieldGroundHom_explicitKummer K)
 
-local instance (s : FanFace) : Nonempty (toricFaceOpen K s) := by
+local instance faceLogComparisonNonempty (s : FanFace) : Nonempty (toricFaceOpen K s) := by
   letI : IsIntegral (faceScheme K s.val) := faceScheme_isIntegral K s.val
   obtain ⟨x⟩ : Nonempty (faceScheme K s.val) := inferInstance
   exact ⟨⟨toricFaceInclusion K s x, ⟨x, trivial, rfl⟩⟩⟩
 
-local instance (s : FanFace) : IsDomain (ChartRing K s.val) := chartRing_isDomain K s.val
+local instance faceLogComparisonDomain (s : FanFace) : IsDomain (ChartRing K s.val) := chartRing_isDomain K s.val
 
 attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 

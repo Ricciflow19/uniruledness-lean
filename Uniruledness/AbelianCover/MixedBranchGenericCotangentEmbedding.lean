@@ -21,7 +21,7 @@ variable [Algebra F L] [IsScalarTower K A F] [IsScalarTower K F L] [IsFractionRi
 
 attribute [local instance] branchAlgebraGround branchAlgebraGround_tower
 
-set_option maxHeartbeats 3200000 in
+set_option maxHeartbeats 550000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- For the mixed smooth branch model the affine cotangent
 map to the specified generic field is injective. -/
@@ -40,9 +40,7 @@ theorem mixedBranchGenericCotangent_injective (s : Fin 4 → A)
   letI : IsScalarTower K B L := IsScalarTower.of_algebraMap_eq (fun k => (β.commutes k).symm)
   letI : IsFractionRing B L := branchAlgebra_isFractionRing s e
   letI : Algebra.Smooth K B := mixedBranchAlgebra_smooth s π v hv r J hr hUnit
-  intro x y h
-  apply smoothCotangentFractionField_injective K B L
-  exact h
+  exact smoothCotangentFractionField_injective K B L
 
 end
 

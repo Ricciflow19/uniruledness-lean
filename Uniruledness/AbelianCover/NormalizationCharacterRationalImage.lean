@@ -31,10 +31,10 @@ variable [CharZero (F K)]
 local instance rationalImageGround : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (X K) (L K) (f K)
 
-local instance (priority := 10000) : SMul K (L K) :=
+local instance (priority := 10000) rationalImageGroundSMul : SMul K (L K) :=
   (rationalImageGround K).toSMul
 
-local instance (priority := 10000) : SMul (F K) (L K) :=
+local instance (priority := 10000) rationalImageFieldSMul : SMul (F K) (L K) :=
   (inferInstance : Algebra (F K) (L K)).toSMul
 
 local instance rationalImageTower : IsScalarTower K (F K) (L K) :=
