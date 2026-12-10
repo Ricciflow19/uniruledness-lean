@@ -1128,4 +1128,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_apply_mk
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_refinement
           #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv_refinement
+          #print axioms Uniruledness.AbelianCover.toricBaseCotangentDerivedHOne_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneCharacterEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOne_character_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneTrivialCharacterEquiv
           LEAN
