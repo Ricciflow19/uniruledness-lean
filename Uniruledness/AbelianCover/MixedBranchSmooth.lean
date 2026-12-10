@@ -47,23 +47,30 @@ theorem mixedChartToAffineSpace_etale (a r : Fin 3 → A) (B : Finset (Fin 3))
   unfold mixedChartToAffineSpace
   infer_instance
 
-theorem mixedChart_smooth (a r : Fin 3 → A) (B : Finset (Fin 3))
+theorem mixedChart_smoothOfRelativeDimension (a r : Fin 3 → A) (B : Finset (Fin 3))
     (hr : ∀ i ∈ B, r i = a i) (hUnit : ∀ i ∉ B, IsUnit (a i)) (h3 : IsUnit (3 : A))
     [Etale (cubeChartCoordinateMap k A r)] :
-    Smooth (Spec.map (CommRingCat.ofHom (algebraMap k (CubicRootAlgebra a)))) := by
+    SmoothOfRelativeDimension 3 (Spec.map (CommRingCat.ofHom (algebraMap k (CubicRootAlgebra a)))) := by
   let Q := CubeChartEquationAlgebra r B
-  let f := mixedChartCoreMorphism A a r B hr
-  let g := Spec.map (CommRingCat.ofHom (algebraMap k Q))
-  have h : f ≫ g = Spec.map (CommRingCat.ofHom (algebraMap k (CubicRootAlgebra a))) := by
-    unfold f g mixedChartCoreMorphism
+  let f := mixedChartToAffineSpace k A a r B hr
+  have h : f ≫ cubeChartStructureMap k = Spec.map (CommRingCat.ofHom (algebraMap k (CubicRootAlgebra a))) := by
+    simp only [f, mixedChartToAffineSpace, Category.assoc, cubeChartEquationPullbackIso_comp_structureMap]
+    unfold mixedChartCoreMorphism
     rw [← Spec.map_comp]
     congr 1
     apply CommRingCat.hom_ext
     exact RingHom.ext ((mixedChartCoreMap a r B hr).restrictScalars k).commutes
   rw [← h]
-  let _ : Etale f := mixedChartCoreMorphism_etale A a r B hr hUnit h3
-  let _ : Smooth g := cubeChartEquation_smooth k A r B
-  infer_instance
+  letI : Etale f := mixedChartToAffineSpace_etale k A a r B hr hUnit h3
+  letI := cubeChartStructureMap_smoothOfRelativeDimension k
+  exact inferInstanceAs (SmoothOfRelativeDimension (0 + 3) (f ≫ cubeChartStructureMap k))
+
+theorem mixedChart_smooth (a r : Fin 3 → A) (B : Finset (Fin 3))
+    (hr : ∀ i ∈ B, r i = a i) (hUnit : ∀ i ∉ B, IsUnit (a i)) (h3 : IsUnit (3 : A))
+    [Etale (cubeChartCoordinateMap k A r)] :
+    Smooth (Spec.map (CommRingCat.ofHom (algebraMap k (CubicRootAlgebra a)))) := by
+  letI := mixedChart_smoothOfRelativeDimension k A a r B hr hUnit h3
+  exact SmoothOfRelativeDimension.smooth 3 _
 
 end
 

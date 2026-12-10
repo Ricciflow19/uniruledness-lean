@@ -51,9 +51,9 @@ variable (X : Scheme.{u}) [IsIntegral X] (L : Type u) [Field L] [Algebra X.funct
 
 set_option maxHeartbeats 2500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The normalization is smooth over the part of the base presented by an
-affine spectrum with transverse branch coordinates. -/
-theorem branchNormalization_smooth_on_specChart (p : X ⟶ Spec (CommRingCat.of k))
+/-- The normalization is smooth of relative dimension three on an
+affine spectrum chart with transverse branch coordinates. -/
+theorem branchNormalization_smoothOfRelativeDimension_on_specChart (p : X ⟶ Spec (CommRingCat.of k))
     (A : Type u) [CommRing A] [Algebra k A] (f : Spec (CommRingCat.of A) ⟶ X)
     [IsOpenImmersion f] [Nonempty (Spec (CommRingCat.of A))]
     (hp : f ≫ p = Spec.map (CommRingCat.ofHom (algebraMap k A)))
@@ -63,7 +63,7 @@ theorem branchNormalization_smooth_on_specChart (p : X ⟶ Spec (CommRingCat.of 
     (hr : ∀ i ∈ B, r i = branchLocalRatio (s ∘ π) v i)
     (hUnit : ∀ i ∉ B, IsUnit (branchLocalRatio (s ∘ π) v i))
     (h3 : IsUnit (3 : A)) [Etale (cubeChartCoordinateMap k A r)] :
-    Smooth ((fieldNormalizationMap X L ∣_ (f ''ᵁ ⊤)) ≫ (f ''ᵁ ⊤).ι ≫ p) := by
+    SmoothOfRelativeDimension 3 ((fieldNormalizationMap X L ∣_ (f ''ᵁ ⊤)) ≫ (f ''ᵁ ⊤).ι ≫ p) := by
   let U := f ''ᵁ ⊤
   have hU : IsAffineOpen U := by
     rw [show U = f.opensRange from f.image_top_eq_opensRange]
@@ -95,11 +95,26 @@ theorem branchNormalization_smooth_on_specChart (p : X ⟶ Spec (CommRingCat.of 
     rw [cubeChartCoordinateMap_map k β.toAlgHom r]
     change Etale (Spec.map E.hom ≫ cubeChartCoordinateMap k A r)
     infer_instance
-  have h := branchNormalization_mixedChart_smooth k X L U hU s' hχ π v' hv' r' B hr' hu' h3'
+  have h := branchNormalization_mixedChart_smoothOfRelativeDimension k X L U hU s' hχ π v' hv' r' B hr' hu' h3'
   have hBase : Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, U))) = hU.fromSpec ≫ p := by
     rw [← affineChartCoordinates_fromSpec f hU, Category.assoc, hp, ← Spec.map_comp]
     rfl
   rwa [hBase, hU.isoSpec_hom_fromSpec_assoc] at h
+
+/-- The normalization is smooth on an affine spectrum with transverse branch coordinates. -/
+theorem branchNormalization_smooth_on_specChart (p : X ⟶ Spec (CommRingCat.of k))
+    (A : Type u) [CommRing A] [Algebra k A] (f : Spec (CommRingCat.of A) ⟶ X)
+    [IsOpenImmersion f] [Nonempty (Spec (CommRingCat.of A))]
+    (hp : f ≫ p = Spec.map (CommRingCat.ofHom (algebraMap k A)))
+    (s : Fin 4 → A) (χ : BranchAlgebra ((affineChartFunctionFieldMap f).hom ∘ s) ≃ₐ[X.functionField] L)
+    (π : Equiv.Perm (Fin 4)) (v : Aˣ) (hv : s (π 3) = (v : A))
+    (r : Fin 3 → A) (B : Finset (Fin 3))
+    (hr : ∀ i ∈ B, r i = branchLocalRatio (s ∘ π) v i)
+    (hUnit : ∀ i ∉ B, IsUnit (branchLocalRatio (s ∘ π) v i))
+    (h3 : IsUnit (3 : A)) [Etale (cubeChartCoordinateMap k A r)] :
+    Smooth ((fieldNormalizationMap X L ∣_ (f ''ᵁ ⊤)) ≫ (f ''ᵁ ⊤).ι ≫ p) := by
+  letI := branchNormalization_smoothOfRelativeDimension_on_specChart k X L p A f hp s χ π v hv r B hr hUnit h3
+  exact SmoothOfRelativeDimension.smooth 3 _
 
 end
 

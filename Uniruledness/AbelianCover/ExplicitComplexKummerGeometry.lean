@@ -27,4 +27,11 @@ theorem hBranchComplexKummer_geometry :
     hBranchToricKummerCover_smooth ℂ hBranchComplexCubeRoot_primitive,
     hBranchComplexKummer_degree27⟩
 
+/-- The structure morphism of the explicit complex cover has relative dimension three. -/
+theorem hBranchComplexKummer_smoothOfRelativeDimension :
+    letI := hBranchToricFunctionField_charZero ℂ
+    SmoothOfRelativeDimension 3 (toricKummerCoverMap ℂ (hBranchRatio ℂ) ≫ toricStructureMap ℂ) := by
+  letI := hBranchToricFunctionField_charZero ℂ
+  exact hBranchToricKummerCover_smoothOfRelativeDimension ℂ hBranchComplexCubeRoot_primitive
+
 end Uniruledness.AbelianCover

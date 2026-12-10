@@ -183,32 +183,42 @@ theorem hBranchNormalization_transverse_neighbourhood (i : MaximalChart)
 
 set_option maxHeartbeats 7000000 in
 set_option backward.isDefEq.respectTransparency false in
-theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
+theorem hBranchNormalization_smoothOfRelativeDimension_neighbourhood (i : MaximalChart)
     (p : Spec (CommRingCat.of (MvPolynomial (Fin 3) K))) {ζ : (toricScheme K).functionField}
     (hζ : IsPrimitiveRoot ζ 3) :
     ∃ U : (toricScheme K).Opens, hBranchPolynomialChart K i p ∈ U ∧
-      Smooth ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
+      SmoothOfRelativeDimension 3 ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
   obtain ⟨C, hC⟩ := hBranchNormalization_transverse_neighbourhood K i p hζ
   letI := C.ground
   letI := C.chartOpenImmersion
   letI := C.sourceNonempty
   letI := C.etaleCoordinates
   exact ⟨C.chart ''ᵁ ⊤, hC,
-    branchNormalization_smooth_on_specChart K (toricScheme K) (KummerField (hBranchRatio K))
+    branchNormalization_smoothOfRelativeDimension_on_specChart K (toricScheme K) (KummerField (hBranchRatio K))
       (toricStructureMap K) C.ring C.chart C.overGround C.branchSections C.genericFiber
       C.perm C.denominator C.denominator_eq C.coordinates C.active C.coordinate_eq
       C.unit_off_active C.three_isUnit⟩
 
+theorem hBranchNormalization_smooth_neighbourhood (i : MaximalChart)
+    (p : Spec (CommRingCat.of (MvPolynomial (Fin 3) K))) {ζ : (toricScheme K).functionField}
+    (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ U : (toricScheme K).Opens, hBranchPolynomialChart K i p ∈ U ∧
+      Smooth ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
+  obtain ⟨U, hU, h⟩ := hBranchNormalization_smoothOfRelativeDimension_neighbourhood K i p hζ
+  letI := h
+  exact ⟨U, hU, SmoothOfRelativeDimension.smooth 3 _⟩
+
 set_option backward.isDefEq.respectTransparency false in
-/-- The constructed degree-27 normalization is smooth over the ground field. -/
-theorem hBranchToricKummerCover_smooth {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
-    Smooth (toricKummerCoverMap K (hBranchRatio K) ≫ toricStructureMap K) := by
+/-- The constructed degree-27 normalization is smooth of relative dimension three. -/
+theorem hBranchToricKummerCover_smoothOfRelativeDimension {ζ : (toricScheme K).functionField}
+    (hζ : IsPrimitiveRoot ζ 3) :
+    SmoothOfRelativeDimension 3 (toricKummerCoverMap K (hBranchRatio K) ≫ toricStructureMap K) := by
   classical
   have h (x : toricScheme K) : ∃ U : (toricScheme K).Opens, x ∈ U ∧
-      Smooth ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
+      SmoothOfRelativeDimension 3 ((toricKummerCoverMap K (hBranchRatio K) ∣_ U) ≫ U.ι ≫ toricStructureMap K) := by
     obtain ⟨i, p, hp⟩ := hBranchPolynomialCharts_cover K x
     rw [← hp]
-    exact hBranchNormalization_smooth_neighbourhood K i p hζ
+    exact hBranchNormalization_smoothOfRelativeDimension_neighbourhood K i p hζ
   choose U hx hSmooth using h
   have hCover : IsOpenCover U := by
     apply top_unique
@@ -217,11 +227,17 @@ theorem hBranchToricKummerCover_smooth {ζ : (toricScheme K).functionField} (hζ
   let n := toricKummerCoverMap K (hBranchRatio K)
   let N := toricKummerCover K (hBranchRatio K)
   let C : N.OpenCover := N.openCoverOfIsOpenCover (fun i => n ⁻¹ᵁ U i) (hCover.comap n.base.hom)
-  apply (IsZariskiLocalAtSource.iff_of_openCover (P := @AlgebraicGeometry.Smooth.{u}) C).mpr
+  apply (IsZariskiLocalAtSource.iff_of_openCover (P := @AlgebraicGeometry.SmoothOfRelativeDimension.{u} 3) C).mpr
   intro i
-  change Smooth ((n ⁻¹ᵁ U i).ι ≫ n ≫ toricStructureMap K)
+  change SmoothOfRelativeDimension 3 ((n ⁻¹ᵁ U i).ι ≫ n ≫ toricStructureMap K)
   rw [← morphismRestrict_ι_assoc]
   exact hSmooth i
+
+/-- The constructed degree-27 normalization is smooth over the ground field. -/
+theorem hBranchToricKummerCover_smooth {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    Smooth (toricKummerCoverMap K (hBranchRatio K) ≫ toricStructureMap K) := by
+  letI := hBranchToricKummerCover_smoothOfRelativeDimension K hζ
+  exact SmoothOfRelativeDimension.smooth 3 _
 
 end
 

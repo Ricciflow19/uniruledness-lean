@@ -1254,4 +1254,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentBasis_basicOpen
           #print axioms Uniruledness.AbelianCover.normalizationCotangentBasis_refine_open
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_fixedBoundaryIntersection_not_isReduced
+          #print axioms Uniruledness.AbelianCover.mixedChart_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_smoothOfRelativeDimension
           LEAN
