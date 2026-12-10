@@ -30,8 +30,9 @@ def branchAlgebraBaseChangeAlgHom (s : Fin 4 → A) :
   toRingHom := branchAlgebraMap (algebraMap A B) s
   commutes' k := by
     rw [IsScalarTower.algebraMap_apply K A (BranchAlgebra s),
-      IsScalarTower.algebraMap_apply K B (BranchAlgebra (algebraMap A B ∘ s)),
-      branchAlgebraMap_algebraMap, ← IsScalarTower.algebraMap_apply K A B]
+      IsScalarTower.algebraMap_apply K B (BranchAlgebra (algebraMap A B ∘ s))]
+    change branchAlgebraMap (algebraMap A B) s (algebraMap A (BranchAlgebra s) (algebraMap K A k)) = _
+    rw [branchAlgebraMap_algebraMap, ← IsScalarTower.algebraMap_apply K A B]
 
 set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
