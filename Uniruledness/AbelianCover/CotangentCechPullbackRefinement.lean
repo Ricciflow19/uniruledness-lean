@@ -46,8 +46,11 @@ private theorem cechPreimageEquivOne_refinement (P : Y.Opensᵒᵖ ⥤ ModuleCat
   let c := eqToHom (congrArg op eU)
   let d := eqToHom (congrArg op eV)
   change P.map d (P.map a (x (ρ j) (ρ k))) = P.map b (P.map c (x (ρ j) (ρ k)))
-  simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-  exact congrArg (fun m => P.map m (x (ρ j) (ρ k))) (Subsingleton.elim (a ≫ d) (c ≫ b))
+  let z := x (ρ j) (ρ k)
+  calc
+    _ = P.map (a ≫ d) z := (ConcreteCategory.congr_hom (P.map_comp a d) z).symm
+    _ = P.map (c ≫ b) z := congrArg (fun m => P.map m z) (Subsingleton.elim (a ≫ d) (c ≫ b))
+    _ = _ := ConcreteCategory.congr_hom (P.map_comp c b) z
 
 set_option maxHeartbeats 8200000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -74,8 +77,9 @@ theorem schemeCotangentCechHOnePullback_refinement
       R'.τ₂ (cechPreimageEquivOne p Q U ((modulePresheafCechMap η U).τ₂ z))
     rw [← modulePresheafCechRefinement_natural_one U V ρ hρ η z]
     exact cechPreimageEquivOne_refinement p U V ρ hρ Q ((modulePresheafCechMap η U).τ₂ z)
-  have h := modulePresheafCechHOneMap_eq_of_one_eq (R ≫ F') (F ≫ R') hOne
-  rw [modulePresheafCechHOneMap_comp, modulePresheafCechHOneMap_comp] at h
+  have h := (modulePresheafCechHOneMap_comp R F').symm.trans
+    ((modulePresheafCechHOneMap_eq_of_one_eq (R ≫ F') (F ≫ R') hOne).trans
+      (modulePresheafCechHOneMap_comp F R'))
   exact DFunLike.congr_fun h x
 
 end
