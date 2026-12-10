@@ -67,7 +67,7 @@ theorem mixedBranchRationalWeightLattice_iff (s : Fin 4 → A) (hs : ∀ j, s j 
     have h := congrArg cotangentOfAlgHom (hComm g)
     simp only [cotangentOfAlgHom_comp] at h
     exact DFunLike.congr_fun h x
-  have hMixed := mixedBranchCharacterLogImage_iff s hs π v hv r J hr hUnit hξ a β hβ η
+  have hMixed := mixedBranchCharacterLogImage_iff (F := F) s hs π v hv r J hr hUnit hξ a β hβ η
   constructor
   · rintro ⟨⟨x, hx⟩, hw⟩
     have hX (g : CoverCharacter) :
