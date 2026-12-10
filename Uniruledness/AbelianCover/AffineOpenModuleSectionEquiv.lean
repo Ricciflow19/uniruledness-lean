@@ -69,6 +69,23 @@ def affineOpenModuleSectionEquiv {X : Scheme.{u}} {U : X.Opens}
   rw [h, ← ConcreteCategory.comp_apply, ← X.presheaf.map_comp,
     show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, X.presheaf.map_id, ConcreteCategory.id_apply]
 
+set_option backward.isDefEq.respectTransparency false in
+theorem affineOpenModuleSectionEquiv_apply {X : Scheme.{u}} {U : X.Opens}
+    (hU : IsAffineOpen U) (M : X.Modules)
+    (x : (moduleSpecΓFunctor (R := Γ(X, U))).obj (M.restrict hU.fromSpec)) :
+    let j := hU.fromSpec
+    let W := j ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)
+    let hW : W = U := j.image_top_eq_opensRange.trans hU.opensRange_fromSpec
+    let p : op W ⟶ op U := (eqToHom hW.symm).op
+    affineOpenModuleSectionEquiv hU M x = M.presheaf.map p ((M.restrictAppIso j ⊤).hom x) := by
+  let j := hU.fromSpec
+  let W := j ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)
+  let hW : W = U := j.image_top_eq_opensRange.trans hU.opensRange_fromSpec
+  let p : op W ⟶ op U := (eqToHom hW.symm).op
+  change ((M.restrictAppIso j ⊤).hom ≫ M.presheaf.map (eqToIso (congrArg op hW)).hom) x =
+    M.presheaf.map p ((M.restrictAppIso j ⊤).hom x)
+  rw [show (eqToIso (congrArg op hW)).hom = p from Subsingleton.elim _ _, ConcreteCategory.comp_apply]
+
 end
 
 end Uniruledness.AbelianCover

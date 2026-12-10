@@ -34,11 +34,12 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
     {U : X.Opens} (hU : IsAffineOpen U) :
     Function.Bijective ((schemeRelativeCotangentToSheafSections K f).app (op U)) := by
   let A := Γ(X, U)
-  letI : Algebra K A := inferInstanceAs (Algebra K ((schemeSectionsOver K f).obj (op U)))
+  letI : Algebra K A := (schemeSectionsGroundHom K f U).hom.toAlgebra
   let j := hU.fromSpec
   letI : IsOpenImmersion j := inferInstanceAs (IsOpenImmersion hU.fromSpec)
   let M := schemeRelativeCotangentSheaf K f
   letI : Module A Γ(M, U) := (M.val.obj (op U)).isModule
+  letI : Module K Γ(M, U) := schemeModuleGroundAction K f M U
   let T := affineCotangentSheaf K A
   let g := affineStructureMorph K A
   have hg : j ≫ f = g := schemeCotangentAffineOpen_fromSpec_comp K f hU
@@ -54,6 +55,12 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
   let p : op W ⟶ op U := (eqToHom hW.symm).op
   let q : op U ⟶ op W := (eqToHom hW).op
   let d := schemeCotangentSheafUniversalDerivation K f
+  have hE (z : Ω[A⁄K]) :
+      E z = M.presheaf.map p ((M.restrictAppIso j ⊤).hom
+        (R.hom.app ⊤ (affineCotangentSheafSectionsEquiv K A z))) := by
+    change affineOpenModuleSectionEquiv hU M
+        ((G.mapIso R).toLinearEquiv (affineCotangentSheafSectionsEquiv K A z)) = _
+    rw [affineOpenModuleSectionEquiv_apply] <;> rfl
   have hD (a : A) : E (D K A a) = d.d a := by
     let b := (Scheme.ΓSpecIso A).inv a
     have he := schemeAffineCotangentSheafIso_inv_derivative K A a
@@ -64,6 +71,7 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
     have hb' : (j.appIso ⊤).inv b = X.presheaf.map q a := by
       rw [← hb, (j.appIso ⊤).hom_inv_id_apply]
     have hi := schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
+    rw [hE]
     change M.presheaf.map p (i.inv.app ⊤
       ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤
         (e.inv.app ⊤ (affineCotangentSheafSectionsEquiv K A (D K A a))))) = d.d a
@@ -79,20 +87,21 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
     change d.d (X.presheaf.map q a) = M.presheaf.map q (d.d a) at h
     rw [h, ← ConcreteCategory.comp_apply, ← M.presheaf.map_comp,
       show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
-  let m := schemeCotangentDerivationSectionMap K f M d (op U)
-  have heq (x : Ω[A⁄K]) : (m x : Γ(M, U)) = E x := by
+  let m : Ω[A⁄K] →ₗ[K] Γ(M, U) := schemeCotangentDerivationSectionMap K f M d (op U)
+  have heq (x : Ω[A⁄K]) : m x = E x := by
     have hx : x ∈ Submodule.span A (Set.range (D K A)) := by
       rw [KaehlerDifferential.span_range_derivation]
       trivial
-    refine Submodule.span_induction (p := fun x _ => (m x : Γ(M, U)) = E x) ?_ ?_ ?_ ?_ hx
+    refine Submodule.span_induction (p := fun x _ => m x = E x) ?_ ?_ ?_ ?_ hx
     · rintro _ ⟨a, rfl⟩
       exact (schemeCotangentDerivationSectionMap_D K f M d (op U) a).trans (hD a).symm
     · simp only [map_zero]
     · intro x y _ _ hx hy
       simp only [map_add, hx, hy]
     · intro a x _ hx
-      change (schemeCotangentDerivationSectionMap K f M d (op U) (a • x) : Γ(M, U)) = E (a • x)
-      rw [schemeCotangentDerivationSectionMap_smul, E.map_smul]
+      have hm : m (a • x) = a • m x :=
+        schemeCotangentDerivationSectionMap_smul K f M d (op U) a x
+      rw [hm, E.map_smul]
       exact congrArg (fun z : Γ(M, U) => a • z) hx
   change Function.Bijective (fun x : Ω[A⁄K] => (m x : Γ(M, U)))
   rw [show (fun x : Ω[A⁄K] => (m x : Γ(M, U))) = E from funext heq]
