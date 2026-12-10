@@ -836,4 +836,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFieldGroundHom_deck
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_deck
           #print axioms Uniruledness.AbelianCover.normalizationCotangentRationalMap_eigen_iff
+          #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_lift
+          #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_kernel
+          #print axioms Uniruledness.AbelianCover.toricResidueClassQuotientEquiv
           LEAN
