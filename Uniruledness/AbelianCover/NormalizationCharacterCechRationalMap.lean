@@ -40,7 +40,7 @@ theorem toricCechIntersection_isAffine (J : Finset MaximalChart) (hJ : J.Nonempt
   exact isAffineOpen_opensRange (toricFaceInclusion K s)
 
 private theorem characterCechInter_nonempty (J : Finset MaximalChart) (hJ : J.Nonempty) :
-    Nonempty (J.inf (U K)) := by
+    Nonempty ((J.inf (U K) : (X K).Opens) : Type u) := by
   let s := cechCommonFace J hJ
   rw [← cechFaceOpen_eq K J hJ]
   letI : IsIntegral (faceScheme K s.val) := faceScheme_isIntegral K s.val

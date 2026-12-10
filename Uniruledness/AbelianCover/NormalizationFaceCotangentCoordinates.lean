@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationFieldGroundComparison
 import Uniruledness.AbelianCover.ExplicitNormalizationFaceDeckAction
 import Uniruledness.AbelianCover.CotangentAlgebraEquivalences
+import Uniruledness.AbelianCover.BranchAlgebraGround
 
 /-!
 # Ground-linear cotangent coordinates on the actual normalization faces
@@ -33,16 +34,35 @@ local instance (s : FanFace) : Nonempty (toricFaceOpen K s) := by
 local instance : Algebra K (L K) :=
   normalizationFieldGroundAlgebra K (toricScheme K) (L K) (f K)
 
-local instance (s : FanFace) (b : Fin 4 → ChartRing K s.val) :
-    Algebra K (BranchAlgebra b) :=
-  ((algebraMap (ChartRing K s.val) (BranchAlgebra b)).comp (algebraMap K (ChartRing K s.val))).toAlgebra
+attribute [local instance] branchAlgebraGround
 
 variable [CharZero (F K)]
 
 private abbrev faceBranch (i : MaximalChart) (s : FanFace) (hi : s.val ⊆ chartFacets i) :=
   restrictChartRing K hi ∘ hBranchChartSections K i
 
-set_option maxHeartbeats 5500000 in
+private abbrev faceSections (s : FanFace) :=
+  (normalizationSectionsOverBase K (toricScheme K) (L K) (f K)).obj (op (toricFaceOpen K s))
+
+set_option maxHeartbeats 7200000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem normalizationFaceGenericCoordinates (i : MaximalChart) (s : FanFace)
+    (hi : s.val ⊆ chartFacets i) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
+    (x : BranchAlgebra (faceBranch K i s hi)) :
+    normalizationSectionFieldAlgHom K (toricScheme K) (L K) (f K) (toricFaceOpen K s)
+        ((normalizationFaceSectionEquiv K i s hi hζ).symm x) =
+      hBranchGenericFiberEquiv K i hζ
+        (branchAlgebraMap (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom
+          (faceBranch K i s hi) x) := by
+  let e := normalizationFaceSectionEquiv K i s hi hζ
+  have h := (normalizationFaceSectionEquiv_toField K i s hi hζ (e.symm x)).symm
+  change _ = hBranchGenericFiberEquiv K i hζ
+    (branchAlgebraMap (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom
+      (faceBranch K i s hi) (e (e.symm x))) at h
+  rw [e.apply_symm_apply] at h
+  exact h
+
+set_option maxHeartbeats 7200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Generic evaluation of a branch-algebra face, as an algebra map over
 the coefficient field of the normalization. -/
@@ -51,23 +71,41 @@ def normalizationFaceBranchAlgHom (i : MaximalChart) (s : FanFace) (hi : s.val �
   let a := (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom
   let χ := hBranchGenericFiberEquiv K i hζ
   let b := faceBranch K i s hi
+  let e : faceSections K s ≃+* BranchAlgebra b := normalizationFaceSectionEquiv K i s hi hζ
+  let ψ := normalizationSectionFieldAlgHom K (toricScheme K) (L K) (f K) (toricFaceOpen K s)
   exact
-    { toRingHom := χ.toRingHom.comp (branchAlgebraMap a b)
+    { toRingHom := ψ.toRingHom.comp e.symm.toRingHom
       commutes' c := by
+        change ψ (e.symm (algebraMap K (BranchAlgebra b) c)) = _
+        rw [normalizationFaceGenericCoordinates K i s hi hζ]
         change χ (branchAlgebraMap a b (algebraMap (ChartRing K s.val) (BranchAlgebra b)
-          (algebraMap K (ChartRing K s.val) c))) = (normalizationFieldGroundHom K (toricScheme K) (L K) (f K)).hom c
+          (algebraMap K (ChartRing K s.val) c))) =
+          (normalizationFieldGroundHom K (toricScheme K) (L K) (f K)).hom c
         rw [branchAlgebraMap_algebraMap, χ.commutes, hBranchFaceFunctionFieldMap_constant,
           normalizationFieldGroundHom_explicitKummer] <;> rfl }
 
-set_option maxHeartbeats 5300000 in
+set_option maxHeartbeats 6700000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem normalizationFaceBranchAlgHom_apply (i : MaximalChart) (s : FanFace)
+    (hi : s.val ⊆ chartFacets i) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3)
+    (x : BranchAlgebra (faceBranch K i s hi)) :
+    normalizationFaceBranchAlgHom K i s hi hζ x =
+      hBranchGenericFiberEquiv K i hζ
+        (branchAlgebraMap (affineChartFunctionFieldMap (toricFaceInclusion K s)).hom
+          (faceBranch K i s hi) x) :=
+  normalizationFaceGenericCoordinates K i s hi hζ x
+
+set_option maxHeartbeats 7100000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem normalizationFaceBranchAlgHom_injective (i : MaximalChart) (s : FanFace)
     (hi : s.val ⊆ chartFacets i) {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
-    Function.Injective (normalizationFaceBranchAlgHom K i s hi hζ) :=
-  (hBranchGenericFiberEquiv K i hζ).injective.comp
-    (branchAlgebraMap_injective _ _ (affineChartFunctionFieldMap_injective (toricFaceInclusion K s)))
+    Function.Injective (normalizationFaceBranchAlgHom K i s hi hζ) := by
+  intro x y h
+  rw [normalizationFaceBranchAlgHom_apply, normalizationFaceBranchAlgHom_apply] at h
+  have e := (hBranchGenericFiberEquiv K i hζ).injective h
+  exact branchAlgebraMap_injective _ _ (affineChartFunctionFieldMap_injective (toricFaceInclusion K s)) e
 
-set_option maxHeartbeats 6100000 in
+set_option maxHeartbeats 7200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The section-ring coordinates of a normalization face preserve the
 actual ground algebra from its structure morphism. -/
@@ -75,19 +113,16 @@ def normalizationFaceSectionAlgEquiv (i : MaximalChart) (s : FanFace) (hi : s.va
     {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
     (normalizationSectionsOverBase K (toricScheme K) (L K) (f K)).obj (op (toricFaceOpen K s)) ≃ₐ[K]
       BranchAlgebra (faceBranch K i s hi) := by
-  let e := normalizationFaceSectionEquiv K i s hi hζ
+  let e : faceSections K s ≃+* BranchAlgebra (faceBranch K i s hi) :=
+    normalizationFaceSectionEquiv K i s hi hζ
   let φ := normalizationFaceBranchAlgHom K i s hi hζ
+  let ψ := normalizationSectionFieldAlgHom K (toricScheme K) (L K) (f K) (toricFaceOpen K s)
   refine { __ := e, commutes' := fun c => ?_ }
-  apply normalizationFaceBranchAlgHom_injective K i s hi hζ
-  change φ (e _) = φ _
+  apply (normalizationFaceBranchAlgHom_injective K i s hi hζ)
+  change φ (e (algebraMap K (faceSections K s) c)) = φ (algebraMap K _ c)
   rw [φ.commutes]
-  have h := normalizationFaceSectionEquiv_toField K i s hi hζ
-    (schemeSectionsGroundHom K (fieldNormalizationMap (toricScheme K) (L K) ≫ f K)
-      ((fieldNormalizationMap (toricScheme K) (L K)) ⁻¹ᵁ toricFaceOpen K s) c)
-  change φ (e _) = _ at h
-  rw [h]
-  exact ConcreteCategory.congr_hom
-    (normalizationSectionsToField_ground K (toricScheme K) (L K) (f K) (toricFaceOpen K s)) c
+  change ψ (e.symm (e (algebraMap K (faceSections K s) c))) = _
+  rw [e.symm_apply_apply, ψ.commutes]
 
 set_option maxHeartbeats 6100000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -106,7 +141,10 @@ theorem normalizationFaceCotangentCoordinates_rational (i : MaximalChart) (s : F
   have h : φ.comp e.toAlgHom = ψ := by
     apply AlgHom.ext
     intro r
-    exact normalizationFaceSectionEquiv_toField K i s hi hζ r
+    let e₀ : faceSections K s ≃+* BranchAlgebra (faceBranch K i s hi) :=
+      normalizationFaceSectionEquiv K i s hi hζ
+    change ψ (e₀.symm (e₀ r)) = ψ r
+    rw [e₀.symm_apply_apply]
   change cotangentOfAlgHom φ (cotangentOfAlgHom e.toAlgHom x) = cotangentOfAlgHom ψ x
   rw [← LinearMap.comp_apply, ← cotangentOfAlgHom_comp, h]
 
