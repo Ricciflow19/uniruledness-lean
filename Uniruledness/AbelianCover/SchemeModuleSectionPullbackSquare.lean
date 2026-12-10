@@ -6,7 +6,7 @@ import Uniruledness.AbelianCover.SchemeModuleSectionPullback
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory Opposite
+open AlgebraicGeometry CategoryTheory Opposite Uniruledness.AppendixA
 
 universe u
 
@@ -113,7 +113,15 @@ theorem schemeModuleSectionPullback_restrictSquare {U : X.Opens} (s : Γ(M, U)) 
     exact hn
   change schemeModuleSectionChangeOpen hT ((A ≪≫ B ≪≫ C ≪≫ D ≪≫ E).hom.app T u) = _
   simp only [Iso.trans_hom, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
-  rw [hAB, schemeModuleSectionChangeOpen_natural, schemeModuleSectionChangeOpen_natural, hC, hDE]
+  calc
+    _ = schemeModuleSectionChangeOpen hT (E.hom.app T (D.hom.app T (C.hom.app T v))) :=
+      congrArg (fun x => schemeModuleSectionChangeOpen hT (E.hom.app T (D.hom.app T (C.hom.app T x)))) hAB
+    _ = E.hom.app T' (D.hom.app T' (schemeModuleSectionChangeOpen hT (C.hom.app T v))) :=
+      (schemeModuleSectionChangeOpen_natural E.hom hT (D.hom.app T (C.hom.app T v))).trans
+        (congrArg (E.hom.app T') (schemeModuleSectionChangeOpen_natural D.hom hT (C.hom.app T v)))
+    _ = E.hom.app T' (D.hom.app T' w) :=
+      congrArg (fun x => E.hom.app T' (D.hom.app T' x)) hC
+    _ = _ := hDE
 
 end
 
