@@ -55,6 +55,93 @@ structure SchemeLineFrame (U : X.Opens) where
   isGenerator (V : X.Opens) (h : V ≤ U) :
     Function.Bijective (fun a : Γ(X, V) => a • moduleSectionRestriction M h sectionValue)
 
+section OpenFrame
+
+variable {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+variable (e : M.restrict j ≅ structureModule Y)
+
+private def openModuleFrameSection (V : Y.Opens) : Γ(M, j ''ᵁ V) :=
+  (M.restrictAppIso j V).hom (e.inv.app V (1 : Γ(Y, V)))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem openModuleFrameSection_restrict {V W : Y.Opens} (h : V ≤ W) :
+    moduleSectionRestriction M (j.image_mono h) (openModuleFrameSection M j e W) =
+      openModuleFrameSection M j e V := by
+  let i : op W ⟶ op V := (homOfLE h).op
+  have hOne : (structureModule Y).presheaf.map i (1 : Γ(Y, W)) = (1 : Γ(Y, V)) :=
+    (Y.presheaf.map i).hom.map_one
+  have he := ConcreteCategory.congr_hom (e.inv.mapPresheaf.naturality i) (1 : Γ(Y, W))
+  change (M.restrict j).presheaf.map i (e.inv.app W (1 : Γ(Y, W))) = e.inv.app V (1 : Γ(Y, V))
+  simpa only [ConcreteCategory.comp_apply, hOne] using he.symm
+
+set_option maxHeartbeats 3500000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem openModuleFrameSection_isGenerator (V : Y.Opens) :
+    Function.Bijective (fun a : Γ(X, j ''ᵁ V) => a • openModuleFrameSection M j e V) := by
+  let r := (j.appIso V).hom
+  let F := (M.restrictAppIso j V).hom
+  let G := Scheme.Modules.toPresheaf Y ⋙ (CategoryTheory.evaluation _ _).obj (op V)
+  have hE : Function.Bijective (e.inv.app V) :=
+    ConcreteCategory.bijective_of_isIso (G.map e.inv)
+  have hC (a : Γ(X, j ''ᵁ V)) :
+      F (e.inv.app V (r a)) = a • openModuleFrameSection M j e V := by
+    have h := Scheme.Modules.Hom.app_smul e.inv (r a) (1 : Γ(Y, V))
+    change e.inv.app V (r a * 1) = r a • e.inv.app V (1 : Γ(Y, V)) at h
+    rw [mul_one] at h
+    rw [h]
+    exact (M.smul_restrictAppIso_hom_apply j V (r a) (e.inv.app V (1 : Γ(Y, V)))).trans
+      (congrArg (· • openModuleFrameSection M j e V) ((j.appIso V).hom_inv_id_apply a))
+  simpa only [Function.comp_apply, hC] using
+    (ConcreteCategory.bijective_of_isIso F).comp (hE.comp (ConcreteCategory.bijective_of_isIso r))
+
+end OpenFrame
+
+set_option maxHeartbeats 5700000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A geometric trivialization yields the local section generator
+used to form the transition cocycle. -/
+def schemeLineFrameOfTrivialization (U : X.Opens) (e : M.restrict U.ι ≅ structureModule U.toScheme) :
+    SchemeLineFrame M U := by
+  let j := U.ι
+  let W := j ''ᵁ (⊤ : U.toScheme.Opens)
+  let hW : W = U := U.ι_image_top
+  let p : op W ⟶ op U := (eqToHom hW.symm).op
+  let s := openModuleFrameSection M j e ⊤
+  refine ⟨M.presheaf.map p s, fun V h => ?_⟩
+  let V' := j ⁻¹ᵁ V
+  let T := j ''ᵁ V'
+  have hT : T = V := by
+    change j ''ᵁ j ⁻¹ᵁ V = V
+    rw [j.image_preimage_eq_opensRange_inf, U.opensRange_ι, inf_eq_right.mpr h]
+  let q : op T ⟶ op V := (eqToHom hT.symm).op
+  let r : op V ⟶ op T := (eqToHom hT).op
+  letI : IsIso q := by dsimp [q]; infer_instance
+  letI : IsIso r := by dsimp [r]; infer_instance
+  let v := openModuleFrameSection M j e V'
+  have hSection :
+      moduleSectionRestriction M h (M.presheaf.map p s) = M.presheaf.map q v := by
+    have hRestrict := openModuleFrameSection_restrict M j e (V := V') (W := ⊤) le_top
+    change _ = M.presheaf.map q (openModuleFrameSection M j e V')
+    rw [← hRestrict]
+    unfold moduleSectionRestriction
+    rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← Functor.map_comp]
+    rfl
+  have hCoeff (a : Γ(X, V)) : X.presheaf.map q (X.presheaf.map r a) = a := by
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp,
+      show r ≫ q = 𝟙 (op V) from Subsingleton.elim _ _, Functor.map_id, ConcreteCategory.id_apply]
+  have hEval (a : Γ(X, V)) :
+      M.presheaf.map q (X.presheaf.map r a • v) =
+        a • moduleSectionRestriction M h (M.presheaf.map p s) := by
+    have hSmul := M.val.map_smul q (X.presheaf.map r a) v
+    change M.presheaf.map q (X.presheaf.map r a • v) =
+      X.presheaf.map q (X.presheaf.map r a) • M.presheaf.map q v at hSmul
+    rw [hCoeff, ← hSection] at hSmul
+    exact hSmul
+  simpa only [Function.comp_apply, hEval] using
+    (ConcreteCategory.bijective_of_isIso (M.presheaf.map q)).comp
+      ((openModuleFrameSection_isGenerator M j e V').comp
+        (ConcreteCategory.bijective_of_isIso (X.presheaf.map r)))
+
 variable {I : Type v} [DecidableEq I] (U : I → X.Opens)
 variable (E : ∀ i, SchemeLineFrame M (U i))
 
@@ -68,11 +155,16 @@ variable (K : Type u) [Field K] (f : X ⟶ Spec (CommRingCat.of K))
 
 private abbrev A := schemeSectionsOver K f
 
-private def lineFrameTransition (i j : I) : CechSectionUnit (A K f) U {i, j} :=
-  generatorTransition (frameGenerator M U E i {i, j} (by simp))
-    (frameGenerator M U E j {i, j} (by simp))
-    ((E i).isGenerator _ (chartIntersection_le U (by simp)))
-    ((E j).isGenerator _ (chartIntersection_le U (by simp)))
+set_option backward.isDefEq.respectTransparency false in
+private def lineFrameTransition (i j : I) : CechSectionUnit (A K f) U {i, j} := by
+  let T : Finset I := {i, j}
+  have hi : i ∈ T := by simp [T]
+  have hj : j ∈ T := by simp [T]
+  change Γ(X, T.inf U)ˣ
+  exact generatorTransition (A := Γ(X, T.inf U)) (frameGenerator M U E i T hi)
+    (frameGenerator M U E j T hj)
+    ((E i).isGenerator (T.inf U) (chartIntersection_le U hi))
+    ((E j).isGenerator (T.inf U) (chartIntersection_le U hj))
 
 set_option maxHeartbeats 3700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -86,7 +178,10 @@ private theorem lineFrameTransition_restrict_smul (i j : I) {T : Finset I}
   let a := (lineFrameTransition M U E K f i j : Γ(X, S.inf U))
   let x := frameGenerator M U E i S (by simp [S])
   let y := frameGenerator M U E j S (by simp [S])
-  have hxy : a • x = y := generatorTransition_smul x y _ _
+  have hxy : a • x = y :=
+    generatorTransition_smul (A := Γ(X, S.inf U)) x y
+      ((E i).isGenerator _ (chartIntersection_le U (by simp [S])))
+      ((E j).isGenerator _ (chartIntersection_le U (by simp [S])))
   have hMap := congrArg (moduleSectionRestriction M e) hxy
   change M.val.map (homOfLE e).op (a • x) = moduleSectionRestriction M e y at hMap
   rw [M.val.map_smul] at hMap
