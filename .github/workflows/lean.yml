@@ -1324,4 +1324,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricWeilClassOfCoordinates_effective_iff
           #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_nonneg
           #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_threeL
+          #print axioms Uniruledness.AbelianCover.normalizationFiber_normOrder_eq_finsum
+          #print axioms Uniruledness.AbelianCover.normalizationFiber_dedekindPrimeOrder_eq_schemeOrd
+          #print axioms Uniruledness.AbelianCover.realWeilFunctional_realWeilClass
+          #print axioms Uniruledness.AbelianCover.realWeilFunctional_nonneg_of_mem
+          #print axioms Uniruledness.AbelianCover.realWeilFunctional_notMem_closure
+          #print axioms Uniruledness.AbelianCover.branchIncidenceAffineIdeal_eq
+          #print axioms Uniruledness.AbelianCover.branchIncidence_notMem_iff
+          #print axioms Uniruledness.AbelianCover.branchIncidenceEquation_homogeneous
+          #print axioms Uniruledness.AbelianCover.branchIncidenceIdeal_unit_mul
+          #print axioms Uniruledness.AbelianCover.branchIncidenceEquation_dehomogenize
+          #print axioms Uniruledness.AbelianCover.fermatAffineSecantPolynomial_equation
+          #print axioms Uniruledness.AbelianCover.fermatAffineSecantPolynomial_fourth_ne_zero
+          #print axioms Uniruledness.AbelianCover.fermatSecantAffineChartHom
           LEAN

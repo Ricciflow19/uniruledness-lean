@@ -47,4 +47,12 @@ theorem dvrFractionOrder_eq_of_compatible_equiv (e : A ≃+* B)
   obtain ⟨a, b, _, rfl⟩ := IsFractionRing.div_surjective (A := A) z
   rw [map_div₀, map_div₀, hIntegral a, hIntegral b]
 
+variable {L : Type*} [Field L] [Algebra A L] [IsFractionRing A L]
+
+/-- The order in a DVR is preserved by changing the chosen fraction field. -/
+theorem dvrFractionOrder_eq_of_fractionFieldEquiv (e : F ≃ₐ[A] L) (z : F) :
+    Ring.ordFrac A (e z) = Ring.ordFrac A z := by
+  obtain ⟨a, b, _, rfl⟩ := IsFractionRing.div_surjective (A := A) z
+  simp only [map_div₀, AlgEquiv.commutes, Ring.ordFrac_eq_ord]
+
 end Uniruledness.AbelianCover

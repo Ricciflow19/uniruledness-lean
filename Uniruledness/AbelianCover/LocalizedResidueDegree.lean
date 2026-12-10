@@ -12,17 +12,22 @@ open Algebra Ideal IsLocalRing
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The residue field extension induced by a localization has degree one. -/
-theorem localization_inertiaDeg_eq_one {A C : Type*} [CommRing A] [CommRing C] [Algebra A C]
-    (M : Submonoid A) [IsLocalization M C] (Q : Ideal C) [Q.IsPrime] : Q.inertiaDeg A = 1 := by
+/-- A map surjective on stalks induces an isomorphism of residue fields at each prime. -/
+theorem inertiaDeg_eq_one_of_surjectiveOnStalks {A C : Type*} [CommRing A] [CommRing C] [Algebra A C]
+    (hSurj : (algebraMap A C).SurjectiveOnStalks) (Q : Ideal C) [Q.IsPrime] : Q.inertiaDeg A = 1 := by
   let P := Q.under A
   letI := Localization.AtPrime.algebraOfLiesOver P Q
   let L := Algebra.linearMap P.ResidueField Q.ResidueField
   have h : Function.Bijective L := by
     change Function.Bijective (Ideal.ResidueField.map P Q (algebraMap A C) rfl)
-    exact (RingHom.surjectiveOnStalks_of_isLocalization M C).residueFieldMap_bijective P Q rfl
+    exact hSurj.residueFieldMap_bijective P Q rfl
   rw [Ideal.inertiaDeg_eq P Q]
   exact (LinearEquiv.ofBijective L h).finrank_eq.symm.trans (CommSemiring.finrank_self _)
+
+/-- The residue field extension induced by a localization has degree one. -/
+theorem localization_inertiaDeg_eq_one {A C : Type*} [CommRing A] [CommRing C] [Algebra A C]
+    (M : Submonoid A) [IsLocalization M C] (Q : Ideal C) [Q.IsPrime] : Q.inertiaDeg A = 1 :=
+  inertiaDeg_eq_one_of_surjectiveOnStalks (RingHom.surjectiveOnStalks_of_isLocalization M C) Q
 
 variable {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
 variable (p : Ideal A) [p.IsPrime]
