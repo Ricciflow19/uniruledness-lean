@@ -17,6 +17,7 @@ variable (K : Type u) [Field K] {Z : Scheme.{u}}
 variable (p : Z ⟶ toricScheme K) (w : WallIndex) (c : wallCurve K w ⟶ Z)
 variable (hc : c ≫ p = wallCurveInclusion K w)
 
+include hc in
 /-- Each of the wall's two standard chart opens lies in the pullback
 of the corresponding normalization chart. -/
 theorem wallAffineCechOpen_le_liftPreimage (e : Fin 2) :
