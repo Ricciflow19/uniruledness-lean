@@ -21,11 +21,10 @@ set_option backward.isDefEq.respectTransparency false in
 /-- A semilinear map induces the same change of scalars on exterior powers. -/
 def exteriorPowerSemilinearMap (n : ℕ) (f : M →ₛₗ[σ] N) :
     (⋀[R]^n M) →ₛₗ[σ] (⋀[S]^n N) := by
-  classical
   let W := ⋀[S]^n N
   letI : Module R W := Module.compHom W σ
   let v := exteriorPower.ιMulti S n (M := N)
-  have hUpdate (x : Fin n → M) (i : Fin n) (a : M) :
+  have hUpdate [dec : DecidableEq (Fin n)] (x : Fin n → M) (i : Fin n) (a : M) :
       (fun j => f (update x i a j)) = update (fun j => f (x j)) i (f a) := by
     funext j
     by_cases h : j = i
@@ -34,23 +33,25 @@ def exteriorPowerSemilinearMap (n : ℕ) (f : M →ₛₗ[σ] N) :
     · simp only [update_of_ne h]
   let a : M [⋀^Fin n]→ₗ[R] W :=
     { toFun := fun x => v (f ∘ x)
-      map_update_add' := fun x i p q => by
+      map_update_add' := by
+        intro dec x i p q
         change v (fun j => f (update x i (p + q) j)) =
           v (fun j => f (update x i p j)) + v (fun j => f (update x i q j))
         let y := fun j => f (x j)
         calc
-          _ = v (update y i (f (p + q))) := congrArg v (hUpdate x i (p + q))
+          _ = v (update y i (f (p + q))) := congrArg v (hUpdate (dec := dec) x i (p + q))
           _ = v (update y i (f p)) + v (update y i (f q)) := by rw [map_add, v.map_update_add]
-          _ = _ := congrArg₂ (· + ·) (congrArg v (hUpdate x i p).symm)
-            (congrArg v (hUpdate x i q).symm)
-      map_update_smul' := fun x i r p => by
+          _ = _ := congrArg₂ (· + ·) (congrArg v (hUpdate (dec := dec) x i p).symm)
+            (congrArg v (hUpdate (dec := dec) x i q).symm)
+      map_update_smul' := by
+        intro dec x i r p
         change v (fun j => f (update x i (r • p) j)) =
           σ r • v (fun j => f (update x i p j))
         let y := fun j => f (x j)
         calc
-          _ = v (update y i (f (r • p))) := congrArg v (hUpdate x i (r • p))
+          _ = v (update y i (f (r • p))) := congrArg v (hUpdate (dec := dec) x i (r • p))
           _ = σ r • v (update y i (f p)) := by rw [map_smulₛₗ, v.map_update_smul]
-          _ = _ := congrArg (fun z => σ r • v z) (hUpdate x i p).symm
+          _ = _ := congrArg (fun z => σ r • v z) (hUpdate (dec := dec) x i p).symm
       map_eq_zero_of_eq' := fun x i j h hne => v.map_eq_zero_of_eq (f ∘ x) (congrArg f h) hne }
   let g := exteriorPower.alternatingMapLinearEquiv a
   exact
