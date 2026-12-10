@@ -1063,4 +1063,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_closed
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitCochain_frameChange
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_frameChange
+          #print axioms Uniruledness.AbelianCover.existsUnique_splitCoverIntegralLabel
+          #print axioms Uniruledness.AbelianCover.splitCoverIntegralLifts_bijective
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetEquiv_isClosedImmersion
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetDeckPerm_apply
+          #print axioms Uniruledness.AbelianCover.hBranchExceptionalSheetDeckPerm_add
+          #print axioms Uniruledness.AbelianCover.finiteAffineRefinement_trivializes
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetAffineFrames
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPushforwardMap
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPushforwardMap_derivative
+          #print axioms Uniruledness.AbelianCover.schemeCotangentSheafPullbackMap
+          #print axioms Uniruledness.AbelianCover.schemeAffineSectionEvaluation
+          #print axioms Uniruledness.AbelianCover.schemeAffineSectionEvaluation_comp_restrict
+          #print axioms Uniruledness.AbelianCover.toricFaceSectionAlgEquiv
+          #print axioms Uniruledness.AbelianCover.toricFaceCotangentPullbackGeneric
+          #print axioms Uniruledness.AbelianCover.normalizationFaceSectionEquiv_pullback
           LEAN

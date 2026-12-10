@@ -17,27 +17,6 @@ variable {K F L : Type*} [CommRing K] [Field F] [Field L]
 variable [Algebra K F] [Algebra K L] [Algebra F L] [IsScalarTower K F L]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem cotangentOfAlgebraMap_apply (x : Ω[F⁄K]) :
-    cotangentOfAlgHom (IsScalarTower.toAlgHom K F L) x =
-      KaehlerDifferential.map K K F L x := by
-  let a := IsScalarTower.toAlgHom K F L
-  let E : Ω[F⁄K] →ₗ[F] Ω[L⁄K] :=
-    { toFun := cotangentOfAlgHom a
-      map_add' := map_add (cotangentOfAlgHom a)
-      map_smul' := fun r y => by
-        rw [RingHom.id_apply, cotangentOfAlgHom_smul]
-        exact IsScalarTower.algebraMap_smul L r ((cotangentOfAlgHom a) y) }
-  have he : E = KaehlerDifferential.map K K F L := by
-    apply Derivation.liftKaehlerDifferential_unique
-    apply DFunLike.ext
-    intro y
-    change (E (D K F y)) = (KaehlerDifferential.map K K F L) (D K F y)
-    rw [show E (D K F y) = cotangentOfAlgHom a (D K F y) from rfl,
-      cotangentOfAlgHom_D, map_D]
-    rfl
-  exact DFunLike.congr_fun he x
-
-set_option backward.isDefEq.respectTransparency false in
 /-- An automorphism over the base field fixes rational cotangent
 differentials pulled back from that field. -/
 theorem rationalCotangentDeck_fixes_base (σ : L ≃ₐ[F] L) (x : Ω[F⁄K]) :
