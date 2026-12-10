@@ -193,7 +193,12 @@ private theorem lineFrameTransition_restrict_smul (i j : I) {T : Finset I}
   have hMap := congrArg (moduleSectionRestriction M e) hxy
   change M.val.map (homOfLE e).op (a • x) = moduleSectionRestriction M e y at hMap
   rw [M.val.map_smul] at hMap
-  change (_ : Γ(X, T.inf U)) • moduleSectionRestriction M e x = moduleSectionRestriction M e y at hMap
+  change X.presheaf.map (homOfLE e).op a • moduleSectionRestriction M e x =
+    moduleSectionRestriction M e y at hMap
+  have hCoeff : (X.presheaf.map (homOfLE e).op a : Γ(X, T.inf U)) =
+      lineFrameCoefficient U K f (cechSectionUnitRes (A K f) U h (lineFrameTransition M U E K f i j)) :=
+    rfl
+  rw [hCoeff] at hMap
   simpa only [x, y, frameGenerator, moduleSectionRestriction_comp] using hMap
 
 set_option maxHeartbeats 4200000 in
