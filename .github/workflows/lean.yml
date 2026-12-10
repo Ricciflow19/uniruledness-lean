@@ -1219,4 +1219,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_restrict
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_mul_pullback
           #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_ne_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubePresheaf_eval_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubePresheaf_eval_injective
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_transverse_neighbourhood
+          #print axioms Uniruledness.AbelianCover.hBranchToricKummerCover_smooth
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_algebraicChernCoordinates
+          #print axioms Uniruledness.AbelianCover.schemeLineDerivedChernClass_pullbacks_eq_of_iso
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNorm_transition
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_boundaryIntersection_ker
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_affineFiber_split
+          #print axioms Uniruledness.AbelianCover.cotangentBasisOfAlgEquiv_apply
           LEAN
