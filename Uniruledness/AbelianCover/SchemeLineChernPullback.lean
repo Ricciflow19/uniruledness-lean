@@ -61,9 +61,13 @@ private theorem schemeLineFrameTransitions_pullback_unit (i j : I) :
       schemeModuleSectionChangeOpen hW
         (moduleRes (N p M) (p.preimage_mono hk) (D p U M E k).sectionValue) =
       moduleSectionRestriction (N p M) hk' (D p U M E k).sectionValue := by
-    unfold schemeModuleSectionChangeOpen moduleSectionRestriction
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-    rfl
+    let P := (N p M).presheaf
+    let t := (D p U M E k).sectionValue
+    let i₀ : op (p ⁻¹ᵁ U k) ⟶ op (p ⁻¹ᵁ W) := (homOfLE (p.preimage_mono hk)).op
+    let i₁ : op (p ⁻¹ᵁ U k) ⟶ op W' := (homOfLE hk').op
+    change P.map e (P.map i₀ t) = P.map i₁ t
+    exact (ConcreteCategory.congr_hom (P.map_comp i₀ e) t).symm.trans
+      (congrArg (fun j => P.map j t) (Subsingleton.elim (i₀ ≫ e) i₁))
   have hMap := congrArg (schemeModuleSectionChangeOpen (M := N p M) hW) hPull
   change (N p M).val.map e (p.app W a • moduleRes (N p M) (p.preimage_mono hi)
       (D p U M E i).sectionValue) = _ at hMap
