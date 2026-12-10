@@ -27,8 +27,12 @@ def liftedWallCotangentTraceOnCochains :
     ModulePresheafCechOne (P K p) (U K p) →ₗ[K] K where
   toFun z := wallLaurentCotangentTrace K
     (cotangentOfAlgHom (liftedWallLaurentSectionEvaluation K p w c hc) (z (wallChart w 0) (wallChart w 1)))
-  map_add' _ _ := by simp only [Pi.add_apply, map_add]
-  map_smul' _ _ := by simp only [Pi.smul_apply, map_smul, RingHom.id_apply]
+  map_add' x y := by
+    let q := (wallLaurentCotangentTrace K).comp (cotangentOfAlgHom (liftedWallLaurentSectionEvaluation K p w c hc))
+    exact q.map_add (x (wallChart w 0) (wallChart w 1)) (y (wallChart w 0) (wallChart w 1))
+  map_smul' a x := by
+    let q := (wallLaurentCotangentTrace K).comp (cotangentOfAlgHom (liftedWallLaurentSectionEvaluation K p w c hc))
+    exact q.map_smul a (x (wallChart w 0) (wallChart w 1))
 
 set_option maxHeartbeats 3400000 in
 set_option backward.isDefEq.respectTransparency false in
