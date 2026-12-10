@@ -196,7 +196,12 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   ext η
   change (η ∈ branchRegularRationalLattice b p' hp' ∧ η ∈ E) ↔ _
   rw [branchRegularRationalLattice_mem_iff, normalizationRationalWeightLattice_mem_iff]
-  simpa only [hy] using hMixed η
+  let Q₀ := equationLogCotangent K B F₀ (algebraMap A₀ B ∘ t)
+  let ℓ₀ := (KaehlerDifferential.map K K F₀ L₀).restrictScalars B
+  let isLog (z : L₀) : Prop := η ∈ Q₀.map (z • ℓ₀)
+  have hMove : isLog (p' (branchBasis b a 1)) ↔ isLog y :=
+    Iff.of_eq (congrArg isLog hy)
+  exact (hMixed η).trans hMove
 
 end
 
