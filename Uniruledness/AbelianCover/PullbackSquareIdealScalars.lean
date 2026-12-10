@@ -71,7 +71,7 @@ theorem pullbackSquare_structureMap_scalar_associated {X U Y Z : Scheme.{u}}
   refine ⟨E, ?_⟩
   apply Associated.trans _ hP.symm
   refine ⟨Units.map b.appTop.hom.toMonoidHom u, ?_⟩
-  exact (map_mul b.appTop _ _).symm.trans (congrArg (fun a : Γ(Y, ⊤) => b.appTop a) hu)
+  exact (map_mul b.appTop.hom _ _).symm.trans (congrArg b.appTop.hom hu)
 
 end
 
