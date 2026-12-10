@@ -34,6 +34,8 @@ private theorem schemeExteriorPowerPresheafSemilinearMap_wedge
       exteriorPower.ιMulti (X.presheaf.obj V) n (fun k => M.map j (x k)) :=
   exteriorPowerSemilinearMap_wedge (R := X.presheaf.obj U) (S := X.presheaf.obj V) n (M.restrictₛₗ j) x
 
+set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
+set_option backward.isDefEq.respectTransparency false in
 private def schemeExteriorPowerPresheafMap
     (M : PresheafOfModulesOfCommRing.{u} X.presheaf) (n : ℕ)
     {U V : X.Opensᵒᵖ} (j : U ⟶ V) :
@@ -42,9 +44,14 @@ private def schemeExteriorPowerPresheafMap
         (ModuleCat.of (X.presheaf.obj V) (schemeSectionExteriorPower M n V)) := by
   let f := schemeExteriorPowerPresheafSemilinearMap M n j
   exact ModuleCat.ofHom
+    (X := ModuleCat.of (X.presheaf.obj U) (schemeSectionExteriorPower M n U))
+    (Y := (ModuleCat.restrictScalars (X.presheaf.map j).hom).obj
+      (ModuleCat.of (X.presheaf.obj V) (schemeSectionExteriorPower M n V)))
     { toFun := f
       map_add' := f.map_add
-      map_smul' := fun r v => f.map_smulₛₗ r v }
+      map_smul' := fun r v => by
+        change f (r • v) = (X.presheaf.map j).hom r • f v
+        exact f.map_smulₛₗ r v }
 
 set_option maxHeartbeats 4800000 in
 set_option backward.isDefEq.respectTransparency false in
