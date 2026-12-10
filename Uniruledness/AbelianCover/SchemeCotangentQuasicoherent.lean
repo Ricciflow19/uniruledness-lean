@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.SchemeCotangentAffineCover
 import Uniruledness.AbelianCover.AffineQuasicoherentPresentations
+import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Quasi-coherence of the cotangent sheaf on affine covers
@@ -29,6 +30,8 @@ private def relativeCotangentPresentationOnAffineOpen (U : X.Opens) (hU : IsAffi
     schemeRelativeCotangentAffineChart_isQuasicoherent K f A j
   let P := affineQuasicoherentPresentation A (M.restrict j)
   have hg : g ≫ j = U.ι := hU.isoSpec_hom_fromSpec
+  letI : Limits.PreservesColimitsOfSize.{u, u} (Scheme.Modules.restrictFunctor g) :=
+    (Scheme.Modules.restrictAdjunction g).leftAdjoint_preservesColimits
   let Q := P.map (Scheme.Modules.restrictFunctor g) (Scheme.Modules.restrictUnitIso g).symm
   let D : (M.restrict j).restrict g ≅ M.restrict U.ι :=
     ((Scheme.Modules.restrictFunctorComp g j).app M).symm ≪≫
