@@ -83,11 +83,12 @@ theorem mixedChartCharacterLogSpan_eq
           ((algebraMap A F (q i))⁻¹ • D K F (algebraMap A F (r i))))
     have hfq : (algebraMap A F (q i))⁻¹ • D K L (algebraMap A L (r i)) =
         (algebraMap A L (q i))⁻¹ • D K L (algebraMap A L (r i)) := by
-      rw [← IsScalarTower.algebraMap_smul L ((algebraMap A F (q i))⁻¹), ← map_inv₀,
+      rw [← IsScalarTower.algebraMap_smul L ((algebraMap A F (q i))⁻¹),
+        map_inv₀ (algebraMap F L),
         ← IsScalarTower.algebraMap_apply A F L]
     rw [map_smul, map_D, ← IsScalarTower.algebraMap_apply A F L (r i), hfq,
-      ← IsScalarTower.algebraMap_smul L (t i), smul_comm (algebraMap A L (t i)) y,
-      smul_smul, mul_comm (algebraMap A L (t i)) (algebraMap A L (q i))⁻¹]
+      ← IsScalarTower.algebraMap_smul L (t i)]
+    simp only [smul_smul, mul_assoc, mul_left_comm, mul_comm]
   change Submodule.span A (Set.range f) = (equationLogCotangent K A F q).map T
   have hI (i : Fin 3) (hi : i ∈ I) : r i ≠ 0 := hr i (Finset.mem_filter.mp hi).1
   rw [equationLogCotangent_eq_fractionalFrame K A F b r I hb hI]
