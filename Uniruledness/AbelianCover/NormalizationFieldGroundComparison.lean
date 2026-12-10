@@ -51,17 +51,21 @@ theorem normalizationFieldGroundHom_chart (A : CommRingCat.{u}) [Algebra K A] [N
     have hComp : schemeSectionsGroundHom K f U ≫ (j.appIso ⊤).hom =
         schemeSectionsGroundHom K (j ≫ f) ⊤ := by
       rw [Scheme.Hom.appIso_hom']
-      simp only [schemeSectionsGroundHom, Category.assoc, Scheme.Hom.appLE_comp_appLE]
+      unfold schemeSectionsGroundHom
+      change ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ f.appLE ⊤ (j ''ᵁ ⊤) _) ≫
+          j.appLE (j ''ᵁ ⊤) ⊤ _ = _
+      rw [Category.assoc, Scheme.Hom.appLE_comp_appLE]
     rw [hComp, hj, schemeSectionsGroundHom_affine]
     have hId : (homOfLE (le_top : (⊤ : (Spec A).Opens) ≤ ⊤)).op = 𝟙 (op (⊤ : (Spec A).Opens)) :=
       Subsingleton.elim _ _
     simp only [affineChartCoordinates, Iso.trans_hom, Iso.symm_hom, Category.assoc,
       Iso.inv_hom_id_assoc, hId, Functor.map_id, Category.comp_id]
+    rw [(Spec A).presheaf.map_id, (j.appIso ⊤).inv_hom_id, Category.comp_id]
   have hGround : normalizationFieldGroundHom K X L f =
       schemeSectionsGroundHom K f U ≫ c.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (CommRingCat.of L)).hom := by
     simp only [normalizationFieldGroundHom, schemeSectionsGroundHom, Category.assoc,
       Scheme.Hom.appLE_comp_appLE_assoc, c]
-  rw [hGround, hC, hU, affineChartFunctionFieldMap] <;> simp only [Category.assoc]
+  rw [hGround, hC, hU, affineChartFunctionFieldMap] <;> simp only [Category.assoc] <;> rfl
 
 variable (k : Type u) [Field k] [CharZero k]
 

@@ -54,7 +54,10 @@ theorem mixedChartCharacterDifferential_eq_basisTerm
         if cubicCharacterExponent c i = 0 then 2 else (c i).val - 1 := by
       change (c i - branchCoordinateCharacter i i).val = _
       rw [show branchCoordinateCharacter i i = 1 by simp [branchCoordinateCharacter],
-        zmodThree_val_sub_one, cubicCharacterExponent_eq_zero]
+        zmodThree_val_sub_one]
+      by_cases hz : c i = 0
+      · rw [if_pos hz, if_pos ((cubicCharacterExponent_eq_zero c i).mpr hz)]
+      · rw [if_neg hz, if_neg (fun h => hz ((cubicCharacterExponent_eq_zero c i).mp h))]
     rw [← Finset.prod_erase_mul _ (fun j => cubicRoot a j ^ ((c - branchCoordinateCharacter i) j).val)
       (Finset.mem_univ i), hAway, hLast]
     rfl

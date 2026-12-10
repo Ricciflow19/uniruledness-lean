@@ -64,13 +64,15 @@ theorem branchMixedCotangent_weightCoordinates (s : Fin 4 → A) (π : Equiv.Per
   let E := branchMixedModelEquiv s π v hv
   let E' := E.restrictScalars K
   let y := cotangentOfAlgEquiv E' x
+  change ∀ i : Fin 3, cotangentOfAlgHom ((cubicRootCoordinateScale b hξ i).restrictScalars K) y =
+    algebraMap K P (ξ ^ (branchCharacterRelabel π a i).val) • y
   intro i
   obtain ⟨g, hg⟩ := (branchDeckRelabel_bijective π).surjective (Pi.single i 1)
   have hw : (∑ j : Fin 3, a j * g j) = branchCharacterRelabel π a i := by
     rw [← branchCharacterRelabel_deckPairing π a g, hg, Finset.sum_eq_single i]
     · simp
     · intro j _ hji
-      simp [Pi.single_eq_of_ne (Ne.symm hji)]
+      simp [Pi.single_eq_of_ne hji]
     · simp
   have hCube : (algebraMap K A ξ) ^ 3 = 1 := by rw [← map_pow, hξ.pow_eq_one, map_one]
   have h := branchMixedModelDeck_eq s π v hv (algebraMap K A ξ) hCube g (D g)
@@ -82,7 +84,7 @@ theorem branchMixedCotangent_weightCoordinates (s : Fin 4 → A) (π : Equiv.Per
     by_cases he : j = i
     · subst j
       simp [show (1 : ZMod 3).val = 1 by decide]
-    · simp [Pi.single_eq_of_ne (Ne.symm he), he]
+    · simp [Pi.single_eq_of_ne he, he]
   let T := cubicRootCoordinateScale b hξ i
   have he (u : BranchAlgebra s) : E (D g u) = T (E u) := by
     have hs := DFunLike.congr_fun h (E u)
