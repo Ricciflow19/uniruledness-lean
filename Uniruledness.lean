@@ -570,3 +570,4 @@ import Uniruledness.AbelianCover.SeparatedAffineCoverIntersections
 import Uniruledness.AbelianCover.SchemeLineDerivedChernClass
 import Uniruledness.AbelianCover.ExceptionalSheetDerivedChernClasses
 import Uniruledness.AbelianCover.CotangentCechUnitRefinement
+import Uniruledness.AbelianCover.SchemeModuleSectionPullback
