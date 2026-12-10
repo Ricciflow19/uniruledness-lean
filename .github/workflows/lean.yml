@@ -1210,4 +1210,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRationalRegularVolume_eq
           #print axioms ExplicitBranchTransverseChart.functionFieldMap_branch
           #print axioms ExplicitBranchTransverseChart.cotangentFrame_rational
+          #print axioms ExplicitBranchTransverseChart.mixedSectionFieldEquiv
+          #print axioms ExplicitBranchTransverseChart.canonicalCubeRange
           LEAN
