@@ -60,7 +60,12 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
         (R.hom.app ⊤ (affineCotangentSheafSectionsEquiv K A z))) := by
     change affineOpenModuleSectionEquiv hU M
         ((G.mapIso R).toLinearEquiv (affineCotangentSheafSectionsEquiv K A z)) = _
-    rw [affineOpenModuleSectionEquiv_apply] <;> rfl
+    rw [affineOpenModuleSectionEquiv_apply, moduleSpecΓFunctor_mapIso_apply]
+  have hR (z : Γ(T, ⊤)) :
+      R.hom.app ⊤ z = i.inv.app ⊤
+        ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤ (e.inv.app ⊤ z)) := by
+    simp only [R, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
+      Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
   have hD (a : A) : E (D K A a) = d.d a := by
     let b := (Scheme.ΓSpecIso A).inv a
     have he := schemeAffineCotangentSheafIso_inv_derivative K A a
@@ -71,7 +76,7 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
     have hb' : (j.appIso ⊤).inv b = X.presheaf.map q a := by
       rw [← hb, (j.appIso ⊤).hom_inv_id_apply]
     have hi := schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
-    rw [hE]
+    rw [hE, hR]
     change M.presheaf.map p (i.inv.app ⊤
       ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤
         (e.inv.app ⊤ (affineCotangentSheafSectionsEquiv K A (D K A a))))) = d.d a
