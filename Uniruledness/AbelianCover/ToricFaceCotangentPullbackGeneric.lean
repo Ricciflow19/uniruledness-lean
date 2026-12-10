@@ -88,8 +88,8 @@ theorem toricFaceCotangentPullbackGeneric (i : MaximalChart) (s : FanFace) (hi :
   rw [normalizationCotangentPullback_toField]
   change cotangentOfAlgHom q (cotangentOfAlgHom e.toAlgHom x) =
     cotangentOfAlgHom b (cotangentOfAlgHom a x)
-  rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← cotangentOfAlgHom_comp,
-    ← cotangentOfAlgHom_comp, he]
+  exact DFunLike.congr_fun ((cotangentOfAlgHom_comp e.toAlgHom q).symm.trans
+    ((congrArg cotangentOfAlgHom he).trans (cotangentOfAlgHom_comp a b))) x
 
 end
 
