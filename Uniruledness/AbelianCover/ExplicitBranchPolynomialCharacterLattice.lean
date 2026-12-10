@@ -59,6 +59,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
     {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter) :
     letI := hBranchPolynomialFieldAlgebra K i
     letI := hBranchPolynomialCoverFieldAlgebra K i
+    letI : SMul (A K) (L K) := (hBranchPolynomialCoverFieldAlgebra K i).toSMul
     letI := hBranchPolynomialFieldScalarTower K i
     letI : IsScalarTower (A K) (F K) (L K) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
     letI := hBranchPolynomialCoverFieldScalarTower K i
@@ -77,6 +78,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   let L₀ := L K
   letI := hBranchPolynomialFieldAlgebra K i
   letI := hBranchPolynomialCoverFieldAlgebra K i
+  letI : SMul A₀ L₀ := (hBranchPolynomialCoverFieldAlgebra K i).toSMul
   letI := hBranchPolynomialFieldScalarTower K i
   letI : IsScalarTower A₀ F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   letI := hBranchPolynomialCoverFieldScalarTower K i
@@ -106,6 +108,7 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI : IsDomain B := Function.Injective.isDomain _ (principalAwayToFractionField_injective (B := B) (F := F₀) q hq₀)
   letI : IsFractionRing B F₀ := principalAway_isFractionRing (B := B) (F := F₀) q hq₀
   letI : Algebra B L₀ := ((algebraMap F₀ L₀).comp (algebraMap B F₀)).toAlgebra
+  letI : SMul B L₀ := (inferInstance : Algebra B L₀).toSMul
   letI : IsScalarTower B F₀ L₀ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   letI : IsScalarTower A₀ B F₀ := IsScalarTower.of_algebraMap_eq (fun z =>
     (principalAwayToFractionField_algebraMap (B := B) (F := F₀) q hq₀ z).symm)
