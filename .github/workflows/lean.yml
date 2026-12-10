@@ -1128,4 +1128,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_apply_mk
           #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneEquivOfSectionwiseBijective_refinement
           #print axioms Uniruledness.AbelianCover.affineCoverCotangentCechDerivedHOneEquiv_refinement
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfOpenImmersionTrivialization_restrict_factorization
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfOpenImmersionTrivialization_changeCoefficient
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameTransitions_unit_smul
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentCechTrace_unitClass
+          #print axioms Uniruledness.AbelianCover.wallAffineCotangentDerivedHOneEquiv
+          #print axioms Uniruledness.AbelianCover.wallDerivedCotangentTrace_compare
+          #print axioms Uniruledness.AbelianCover.wallLaurentCechEvaluation_bijective
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameOfTrivialization_sectionValue
           LEAN
