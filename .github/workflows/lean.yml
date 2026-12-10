@@ -839,4 +839,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_lift
           #print axioms Uniruledness.AbelianCover.toricResidueClassCoordinates_kernel
           #print axioms Uniruledness.AbelianCover.toricResidueClassQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryCyclesEquiv
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryCycles_logResidue
+          #print axioms Uniruledness.AbelianCover.toricConstantBoundaryResidueQuotientEquiv
+          #print axioms Uniruledness.AbelianCover.toricUntwistedCotangentCechClassEquiv
           LEAN

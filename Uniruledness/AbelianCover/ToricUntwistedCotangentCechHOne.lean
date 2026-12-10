@@ -19,7 +19,8 @@ private theorem zeroFrame_eq_zero : zeroFrame = 0 := by
   funext a
   fin_cases a <;> decide
 
-private def constantLogCycles :
+/-- The global logarithmic cocycle with a fixed coefficient vector. -/
+def toricConstantLogCycles :
     (Fin 3 → K) →ₗ[K] (toricLogCechDZero K zeroFrame).ker where
   toFun v := ⟨fun r i => algebraMap K (ChartRing K (cechCommonRays {i})) (v r), by
     change toricLogCechDZero K zeroFrame _ = 0
@@ -34,7 +35,8 @@ private def constantLogCycles :
       t • algebraMap K (ChartRing K (cechCommonRays {i})) (v r)
     rw [map_mul, Algebra.smul_def])
 
-private theorem constantLogCycles_bijective : Function.Bijective (constantLogCycles K) := by
+/-- Every untwisted logarithmic zero-cocycle has constant coefficients. -/
+theorem toricConstantLogCycles_bijective : Function.Bijective (toricConstantLogCycles K) := by
   constructor
   · intro v w h
     funext r
@@ -52,7 +54,9 @@ private theorem constantLogCycles_bijective : Function.Bijective (constantLogCyc
     choose v hv using hEach
     exact ⟨v, Subtype.ext (funext fun r => funext fun i => (hv r i).symm)⟩
 
-private theorem toricStandardLogResidue_constant {s : Finset (Fin 6)} {a : Fin 6} (ha : a ∈ s)
+/-- A constant logarithmic vector has the constant residue given by the
+primitive ray pairing. -/
+theorem toricStandardLogResidue_constant {s : Finset (Fin 6)} {a : Fin 6} (ha : a ∈ s)
     (v : Fin 3 → K) :
     toricStandardLogResidue K ha (fun r => algebraMap K (ChartRing K s) (v r)) =
       algebraMap K (BoundaryFaceRing K s a) (toricConstantResidueMap K v a) := by
@@ -68,9 +72,9 @@ set_option backward.isDefEq.respectTransparency false in
 recover the three constant logarithmic coordinates. -/
 theorem toricCechGlobalLogResidues_zero_injective : Function.Injective (toricCechGlobalLogResidues K 0) := by
   intro x y hxy
-  obtain ⟨v, rfl⟩ := (constantLogCycles_bijective K).2 x
-  obtain ⟨w, rfl⟩ := (constantLogCycles_bijective K).2 y
-  apply congrArg (constantLogCycles K)
+  obtain ⟨v, rfl⟩ := (toricConstantLogCycles_bijective K).2 x
+  obtain ⟨w, rfl⟩ := (toricConstantLogCycles_bijective K).2 y
+  apply congrArg (toricConstantLogCycles K)
   apply toricConstantResidueMap_injective K
   funext a
   obtain ⟨i, hi⟩ := exists_maximalChart_ray a
@@ -86,7 +90,7 @@ has dimension six boundary directions minus three logarithmic directions. -/
 theorem toricUntwistedCotangentFrameCechHOne_finrank :
     Module.finrank K (ToricCotangentFrameCechHOne K 0 (le_refl 0)) = 3 := by
   let p := (toricCechGlobalLogResidues K 0).range
-  let E := (LinearEquiv.ofBijective (constantLogCycles K) (constantLogCycles_bijective K)).trans
+  let E := (LinearEquiv.ofBijective (toricConstantLogCycles K) (toricConstantLogCycles_bijective K)).trans
     (LinearEquiv.ofInjective (toricCechGlobalLogResidues K 0) (toricCechGlobalLogResidues_zero_injective K))
   have hRange : Module.finrank K p = 3 := by
     rw [← E.finrank_eq, Module.finrank_pi, Fintype.card_fin]
