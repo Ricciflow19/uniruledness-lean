@@ -19,7 +19,18 @@ variable (K : Type u) [Field K] [CharZero K]
 
 local instance characterRangeIntegral : IsIntegral (toricScheme K) := toricScheme_isIntegral K
 
+private abbrev F := (toricScheme K).functionField
+private abbrev L := KummerField (hBranchRatio K)
+
+local instance characterRangeBaseAlgebra : Algebra K (F K) := (hBranchGroundFieldMap K).toAlgebra
+
 variable [CharZero (toricScheme K).functionField]
+
+local instance characterRangeCoverAlgebra : Algebra K (L K) :=
+  normalizationFieldGroundAlgebra K (toricScheme K) (L K) (toricStructureMap K)
+
+local instance (priority := 10000) : SMul K (L K) :=
+  (characterRangeCoverAlgebra K).toSMul
 
 set_option maxHeartbeats 7000000 in
 set_option backward.isDefEq.respectTransparency false in

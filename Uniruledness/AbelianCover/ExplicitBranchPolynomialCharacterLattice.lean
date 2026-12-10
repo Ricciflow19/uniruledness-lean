@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.BranchCharacterRationalDescent
+import Uniruledness.AbelianCover.BranchGenericCotangentChartMaps
 import Uniruledness.AbelianCover.BranchGenericCotangentDeckAction
 import Uniruledness.AbelianCover.ExplicitBranchPolynomialFractionField
 import Uniruledness.AbelianCover.ExplicitBranchPrincipalEtaleCover
