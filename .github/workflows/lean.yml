@@ -1370,4 +1370,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatAffineEquation_irreducible
           #print axioms Uniruledness.AbelianCover.fermatSecant_testPoint
           #print axioms Uniruledness.AbelianCover.fermatSecantAffineChartHom_injective
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCubeChart_cover
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCube_cartierTransition
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCube_pullback
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_section_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_liftedWallDegrees
+          #print axioms Uniruledness.AbelianCover.branchIncidenceFourthChartRingEquiv
+          #print axioms Uniruledness.AbelianCover.branchIncidenceFourthChartIso
+          #print axioms Uniruledness.AbelianCover.branchIncidenceFourthChartIso_comp_structureMap
+          #print axioms Uniruledness.AbelianCover.branchAlgebra_has_projectiveEmbedding
+          #print axioms Uniruledness.AppendixA.polynomialQuotientVertexEval_surjective
+          #print axioms Uniruledness.AppendixA.projectiveFourthChartRingEquiv
+          #print axioms Uniruledness.AppendixA.projectiveFourthChartIso
           LEAN
