@@ -1085,4 +1085,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentPullback_face_bijective
           #print axioms Uniruledness.AbelianCover.normalizationInvariantCotangentCechPullbackEquiv
           #print axioms Uniruledness.AbelianCover.toricBaseCotangentCechHOne_finrank
+          #print axioms Uniruledness.AbelianCover.schemeRelativeCotangentPresheaf_map_apply
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf_map_wedgeTensor
+          #print axioms Uniruledness.AbelianCover.schemeCanonicalCubePresheaf_map_apply
           LEAN
