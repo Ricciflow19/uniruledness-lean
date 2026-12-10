@@ -24,10 +24,12 @@ private abbrev wallPair := ({wallChart w 0, wallChart w 1} : Finset MaximalChart
 private abbrev wAffine (e : Fin 2) := wallAffineChart K w e ≫ c
 private abbrev wLaurent := wallLaurentCurveMap K w ≫ c
 
+include hc in
 private theorem wallAffineProjection (e : Fin 2) :
     wAffine K w c e ≫ p = wallChartMap K w e ≫ maximalChartInclusion K (wallChart w e) := by
   rw [Category.assoc, hc, wallAffineChart_comp]
 
+include hc in
 private theorem wallAffineInside (e : Fin 2) :
     ⊤ ≤ (wAffine K w c e) ⁻¹ᵁ coverOpens K p (wallChart w e) := by
   intro x _
@@ -45,6 +47,7 @@ private theorem wallLaurentProjection_comp_lift (e : Fin 2) :
     from by fin_cases e <;> rfl, ← wallLaurentProjection_eq_specMap,
     ← Category.assoc, wallLaurentProjection_comp_affineChart]
 
+include hc in
 private theorem wallLaurentInside :
     ⊤ ≤ (wLaurent K w c) ⁻¹ᵁ ((wallPair w).inf (coverOpens K p)) := by
   rw [schemePreimage_cechInf]
@@ -60,6 +63,7 @@ private theorem wallLaurentInside :
     simpa using (Spec.map (CommRingCat.ofHom (wallLaurentAffineEvaluation K 1).toRingHom)).preimage_mono
       (wallAffineInside K p w c hc 1)
 
+include hc in
 private theorem wallAffineOverGround (e : Fin 2) :
     wAffine K w c e ≫ (p ≫ toricStructureMap K) =
       Spec.map (CommRingCat.ofHom (algebraMap K (Polynomial K))) := by
@@ -67,6 +71,7 @@ private theorem wallAffineOverGround (e : Fin 2) :
     maximalChartInclusion_comp_structureMap]
   exact specMap_comp_affineGround K (wallChartEvaluation K w e)
 
+include hc in
 private theorem wallLaurentOverGround :
     wLaurent K w c ≫ (p ≫ toricStructureMap K) =
       Spec.map (CommRingCat.ofHom (algebraMap K (LaurentPolynomial K))) := by
