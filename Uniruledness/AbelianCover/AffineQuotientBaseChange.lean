@@ -25,7 +25,11 @@ private abbrev quotientMap :=
 
 private theorem quotientSquare : f ≫ targetQuotient f I = baseQuotient I ≫ quotientMap f I := by
   apply CommRingCat.hom_ext
-  exact RingHom.ext (fun _ => Ideal.quotientMap_mk.symm)
+  apply RingHom.ext
+  intro x
+  change Ideal.Quotient.mk (I.map f.hom) (f x) =
+    Ideal.quotientMap (I := I) (I.map f.hom) f.hom Ideal.le_comap_map (Ideal.Quotient.mk I x)
+  exact (Ideal.quotientMap_mk (J := I) (I := I.map f.hom) (x := x)).symm
 
 set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
