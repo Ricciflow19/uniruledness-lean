@@ -64,7 +64,9 @@ theorem normalizationFaceBranchAlgHom_coeff (i : MaximalChart) (s : FanFace)
   rw [normalizationFaceBranchAlgHom_apply]
   change χ (branchAlgebraMap p _ (algebraMap (ChartRing K s.val) _ x)) =
     algebraMap (F K) (L K) (p x)
-  rw [branchAlgebraMap_algebraMap, χ.commutes]
+  rw [branchAlgebraMap_algebraMap]
+  change χ (algebraMap (F K) (BranchAlgebra (hBranchFunctionFieldValue K i)) (p x)) = _
+  exact χ.commutes (p x)
 
 set_option maxHeartbeats 12500000 in
 set_option backward.isDefEq.respectTransparency false in

@@ -81,8 +81,14 @@ def normalizationFaceBranchAlgHom (i : MaximalChart) (s : FanFace) (hi : s.val �
         change χ (branchAlgebraMap a b (algebraMap (ChartRing K s.val) (BranchAlgebra b)
           (algebraMap K (ChartRing K s.val) c))) =
           (normalizationFieldGroundHom K (toricScheme K) (L K) (f K)).hom c
-        rw [branchAlgebraMap_algebraMap, χ.commutes, hBranchFaceFunctionFieldMap_constant,
-          normalizationFieldGroundHom_explicitKummer] <;> rfl }
+        rw [branchAlgebraMap_algebraMap]
+        change χ (algebraMap (F K) (BranchAlgebra (hBranchFunctionFieldValue K i))
+          (a (algebraMap K (ChartRing K s.val) c))) = _
+        calc
+          _ = algebraMap (F K) (L K) (a (algebraMap K (ChartRing K s.val) c)) := χ.commutes _
+          _ = algebraMap (F K) (L K) (hBranchGroundFieldMap K c) :=
+            congrArg (algebraMap (F K) (L K)) (hBranchFaceFunctionFieldMap_constant K s c)
+          _ = _ := (RingHom.congr_fun (normalizationFieldGroundHom_explicitKummer K) c).symm }
 
 set_option maxHeartbeats 6700000 in
 set_option backward.isDefEq.respectTransparency false in
