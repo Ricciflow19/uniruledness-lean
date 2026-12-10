@@ -25,7 +25,7 @@ private theorem universalCotangentDerivation_transport {Y : Scheme.{u}} {g g' : 
   subst g'
   rfl
 
-set_option maxHeartbeats 4600000 in
+set_option maxHeartbeats 700000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine section equivalence sends the differential of each
 coordinate-ring section to its universal sheaf derivative. -/
@@ -59,40 +59,45 @@ theorem schemeRelativeCotangentAffineDerivativeEquiv {U : X.Opens} (hU : IsAffin
   have hE (z : Ω[A⁄K]) :
       E z = M.presheaf.map p ((M.restrictAppIso j ⊤).hom
         (R.hom.app ⊤ (affineCotangentSheafSectionsEquiv K A z))) := by
-    change affineOpenModuleSectionEquiv hU M
-        ((G.mapIso R).toLinearEquiv (affineCotangentSheafSectionsEquiv K A z)) = _
-    rw [affineOpenModuleSectionEquiv_apply, moduleSpecΓFunctor_mapIso_apply]
+    let z₀ := affineCotangentSheafSectionsEquiv K A z
+    have h := moduleSpecΓFunctor_mapIso_apply R z₀
+    exact (congrArg (affineOpenModuleSectionEquiv hU M) h).trans
+      (affineOpenModuleSectionEquiv_apply hU M (R.hom.app ⊤ z₀))
   have hR (z : Γ(T, ⊤)) :
       R.hom.app ⊤ z = i.inv.app ⊤
         ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤ (e.inv.app ⊤ z)) := by
-    simp only [R, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
-      Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply]
+    rfl
   have hD (a : A) : E (D K A a) = d.d a := by
-    let b := (Scheme.ΓSpecIso A).inv a
-    have he := schemeAffineCotangentSheafIso_inv_derivative K A a
+    let b : Γ(Spec A, ⊤) := (Scheme.ΓSpecIso A).inv a
+    let z : Γ(T, ⊤) := affineCotangentSheafSectionsEquiv K A (D K A a)
+    let Φ := (eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app
+      (⊤ : (Spec A).Opens)
+    let d₀ := schemeCotangentSheafUniversalDerivation K g
+    let d₁ := schemeCotangentSheafUniversalDerivation K (j ≫ f)
+    have he : e.inv.app ⊤ z = d₀.d b := schemeAffineCotangentSheafIso_inv_derivative K A a
     have hEq : X.presheaf.map q ≫ (j.appIso ⊤).hom = (Scheme.ΓSpecIso A).inv :=
       schemeCotangentAffineOpen_appIso_top hU
     have hb := ConcreteCategory.congr_hom hEq a
     change (j.appIso ⊤).hom (X.presheaf.map q a) = b at hb
     have hb' : (j.appIso ⊤).inv b = X.presheaf.map q a := by
       rw [← hb, (j.appIso ⊤).hom_inv_id_apply]
-    have hi := schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
-    rw [hE, hR]
-    change M.presheaf.map p (i.inv.app ⊤
-      ((eqToHom (congrArg (schemeRelativeCotangentSheaf K) hg.symm)).app ⊤
-        (e.inv.app ⊤ (affineCotangentSheafSectionsEquiv K A (D K A a))))) = d.d a
-    rw [show e.inv.app ⊤ (affineCotangentSheafSectionsEquiv K A (D K A a)) =
-      (schemeCotangentSheafUniversalDerivation K g).d b from he,
-      universalCotangentDerivation_transport K hg.symm ⊤ b, ← hi]
-    change M.presheaf.map p (i.inv.app ⊤ (i.hom.app ⊤ (d.d ((j.appIso ⊤).inv b)))) = d.d a
-    have hInv : i.inv.app ⊤ (i.hom.app ⊤ (d.d ((j.appIso ⊤).inv b))) =
-        (d.d ((j.appIso ⊤).inv b) : Γ(M, W)) :=
-      congrArg (fun u => u.app ⊤ (d.d ((j.appIso ⊤).inv b))) i.hom_inv_id
-    rw [hInv, hb']
-    have h := d.d_map q a
-    change d.d (X.presheaf.map q a) = M.presheaf.map q (d.d a) at h
-    rw [h, ← ConcreteCategory.comp_apply, ← M.presheaf.map_comp,
-      show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
+    let y : Γ(M, W) := d.d ((j.appIso ⊤).inv b)
+    have hi : i.hom.app ⊤ y = d₁.d b :=
+      schemeRelativeCotangentSheafRestrictIso_derivative K f j ⊤ b
+    have hΦ : Φ (d₀.d b) = d₁.d b :=
+      universalCotangentDerivation_transport K hg.symm ⊤ b
+    have hValue : R.hom.app ⊤ z = y := by
+      calc
+        _ = i.inv.app ⊤ (Φ (e.inv.app ⊤ z)) := hR z
+        _ = i.inv.app ⊤ (d₁.d b) := congrArg (i.inv.app ⊤) ((congrArg Φ he).trans hΦ)
+        _ = i.inv.app ⊤ (i.hom.app ⊤ y) := congrArg (i.inv.app ⊤) hi.symm
+        _ = y := congrArg (fun H : M.restrict j ⟶ M.restrict j => H.app ⊤ y) i.hom_inv_id
+    have hRestrict : M.presheaf.map p y = d.d a := by
+      have h := (congrArg (fun x : Γ(X, W) => d.d x) hb').trans (d.d_map q a)
+      change y = M.presheaf.map q (d.d a) at h
+      rw [h, ← ConcreteCategory.comp_apply, ← M.presheaf.map_comp,
+        show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, M.presheaf.map_id, ConcreteCategory.id_apply]
+    exact (hE (D K A a)).trans ((congrArg (M.presheaf.map p) hValue).trans hRestrict)
   exact ⟨E, hD⟩
 
 end
