@@ -1109,4 +1109,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass
           #print axioms Uniruledness.AbelianCover.cechUnitTransitionsRefinement
           #print axioms Uniruledness.AbelianCover.cotangentCechUnitClass_refinement
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameTransitions_unit_smul
+          #print axioms Uniruledness.AbelianCover.cechUnitTransitionsRefinement_unit
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameChernClass_refinement
           LEAN
