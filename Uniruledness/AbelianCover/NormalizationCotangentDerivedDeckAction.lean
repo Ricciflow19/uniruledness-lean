@@ -92,17 +92,17 @@ theorem normalizationCotangentDerivedDeckMap_zero {ξ : K} (hξ : IsPrimitiveRoo
   change E.symm (normalizationCotangentCechDeckMap K hξ 0 (E x)) = x
   rw [normalizationCotangentCechDeckMap_zero, LinearMap.id_apply, E.symm_apply_apply]
 
+set_option maxRecDepth 2048 in
+set_option backward.isDefEq.respectTransparency false in
 theorem normalizationCotangentDerivedDeckMap_add {ξ : K} (hξ : IsPrimitiveRoot ξ 3) (g h : CoverCharacter) :
     letI := schemeModuleGroundLinear K (f K)
     normalizationCotangentDerivedDeckMap K hξ (g + h) =
       (normalizationCotangentDerivedDeckMap K hξ g).comp (normalizationCotangentDerivedDeckMap K hξ h) := by
   letI := schemeModuleGroundLinear K (f K)
-  let E := normalizationCotangentDerivedToBaseIndexed K
   apply LinearMap.ext
   intro x
-  change E.symm (normalizationCotangentCechDeckMap K hξ (g + h) (E x)) = E.symm
-    (normalizationCotangentCechDeckMap K hξ g (E (E.symm (normalizationCotangentCechDeckMap K hξ h (E x)))))
-  rw [normalizationCotangentCechDeckMap_add, LinearMap.comp_apply, E.apply_symm_apply]
+  simp only [normalizationCotangentDerivedDeckMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    LinearEquiv.apply_symm_apply, normalizationCotangentCechDeckMap_add]
 
 end
 
