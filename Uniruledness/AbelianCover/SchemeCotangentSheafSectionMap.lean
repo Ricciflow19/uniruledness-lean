@@ -44,6 +44,7 @@ set_option maxHeartbeats 6500000 in
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeCotangentDerivationSectionMap_smul (U : X.Opensᵒᵖ)
     (a : (schemeSectionsOver K f).obj U) (x : Ω[((schemeSectionsOver K f).obj U)⁄K]) :
+    letI : Module ((schemeSectionsOver K f).obj U) Γ(M, U.unop) := (M.val.obj U).isModule
     (schemeCotangentDerivationSectionMap K f M d U (a • x) : Γ(M, U.unop)) =
       a • (schemeCotangentDerivationSectionMap K f M d U x : Γ(M, U.unop)) := by
   let B := (schemeSectionsOver K f).obj U
@@ -84,17 +85,35 @@ theorem schemeCotangentDerivationSectionMap_natural {U V : X.Opensᵒᵖ}
     change (v (q (b + c)) : Γ(M, V.unop)) = (M.presheaf.map i).hom (u (b + c))
     simp only [map_add, hb, hc]
   · intro a b _ hb
-    rw [show q (a • b) = r a • q b from cotangentOfAlgHom_smul r a b]
-    rw [schemeCotangentDerivationSectionMap_smul K f M d V, hb,
-      schemeCotangentDerivationSectionMap_smul K f M d U]
-    exact (M.val.map_smul i a (u b)).symm
+    let N := Γ(M, U.unop)
+    let P := Γ(M, V.unop)
+    letI : Module A N := (M.val.obj U).isModule
+    letI : Module B P := (M.val.obj V).isModule
+    have hq : q (a • b) = r a • q b := cotangentOfAlgHom_smul r a b
+    have hu : (u (a • b) : N) = a • (u b : N) :=
+      schemeCotangentDerivationSectionMap_smul K f M d U a b
+    have hv : (v (r a • q b) : P) = r a • (v (q b) : P) :=
+      schemeCotangentDerivationSectionMap_smul K f M d V (r a) (q b)
+    have hm : (M.presheaf.map i (a • (u b : N)) : P) = r a • (M.presheaf.map i (u b) : P) :=
+      M.val.map_smul i a (u b)
+    calc
+      (v (q (a • b)) : P) = v (r a • q b) := congrArg (fun z : Ω[B⁄K] => (v z : P)) hq
+      _ = r a • (v (q b) : P) := hv
+      _ = r a • (M.presheaf.map i (u b) : P) := congrArg (fun z : P => r a • z) hb
+      _ = M.presheaf.map i (a • (u b : N)) := hm.symm
+      _ = _ := congrArg (M.presheaf.map i) hu.symm
 
 /-- The canonical morphism from the cotangent presheaf to the sections
 of the cotangent sheaf. -/
 def schemeRelativeCotangentToSheafSections :
     schemeCotangentPresheaf K f ⟶ schemeModuleGroundPresheaf K f (schemeRelativeCotangentSheaf K f) where
-  app U := ModuleCat.ofHom (schemeCotangentDerivationSectionMap K f _
-    (schemeCotangentSheafUniversalDerivation K f) U)
+  app U := by
+    let A := (schemeCotangentPresheaf K f).obj U
+    let B := (schemeModuleGroundPresheaf K f (schemeRelativeCotangentSheaf K f)).obj U
+    letI : Module K A := A.isModule
+    letI : Module K B := B.isModule
+    exact ModuleCat.ofHom (X := A) (Y := B) (schemeCotangentDerivationSectionMap K f _
+      (schemeCotangentSheafUniversalDerivation K f) U)
   naturality U V i := by
     apply ConcreteCategory.hom_ext
     intro x

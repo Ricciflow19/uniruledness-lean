@@ -36,7 +36,9 @@ theorem schemeRelativeCotangentToSheafSections_affine_bijective
   let A := Γ(X, U)
   letI : Algebra K A := inferInstanceAs (Algebra K ((schemeSectionsOver K f).obj (op U)))
   let j := hU.fromSpec
+  letI : IsOpenImmersion j := inferInstanceAs (IsOpenImmersion hU.fromSpec)
   let M := schemeRelativeCotangentSheaf K f
+  letI : Module A Γ(M, U) := (M.val.obj (op U)).isModule
   let T := affineCotangentSheaf K A
   let g := affineStructureMorph K A
   have hg : j ≫ f = g := schemeCotangentAffineOpen_fromSpec_comp K f hU

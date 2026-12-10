@@ -36,18 +36,24 @@ def affineOpenModuleSectionEquiv {X : Scheme.{u}} {U : X.Opens}
       map_add' := fun x y => e.hom.hom.map_add x y
       map_smul' := ?_ }
   intro a x
+  let B := Γ(X, W)
+  let N := Γ(M, W)
+  let P := Γ(M, U)
+  letI : Module B N := (M.val.obj (op W)).isModule
+  letI : Module A P := (M.val.obj (op U)).isModule
+  let y : N := x
   have hEq : X.presheaf.map q ≫ (j.appIso ⊤).hom = (Scheme.ΓSpecIso A).inv :=
     schemeCotangentAffineOpen_appIso_top hU
   have ha := ConcreteCategory.congr_hom hEq a
   change (j.appIso ⊤).hom (X.presheaf.map q a) = (Scheme.ΓSpecIso A).inv a at ha
   have ha' : (j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) = X.presheaf.map q a := by
     rw [← ha, (j.appIso ⊤).hom_inv_id_apply]
-  change M.presheaf.map p ((j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) • x) =
-    a • M.presheaf.map p x
+  change (M.presheaf.map p ((j.appIso ⊤).inv ((Scheme.ΓSpecIso A).inv a) • y) : P) =
+    a • (M.presheaf.map p y : P)
   rw [ha']
-  have h := M.val.map_smul p (X.presheaf.map q a) x
-  change M.presheaf.map p (X.presheaf.map q a • x) =
-    X.presheaf.map p (X.presheaf.map q a) • M.presheaf.map p x at h
+  have h := M.val.map_smul p (X.presheaf.map q a) y
+  change (M.presheaf.map p (X.presheaf.map q a • y) : P) =
+    X.presheaf.map p (X.presheaf.map q a) • (M.presheaf.map p y : P) at h
   rw [h, ← ConcreteCategory.comp_apply, ← X.presheaf.map_comp,
     show q ≫ p = 𝟙 (op U) from Subsingleton.elim _ _, X.presheaf.map_id, ConcreteCategory.id_apply]
 
