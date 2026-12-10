@@ -149,7 +149,7 @@ theorem cechHOneEquivOfAcyclicMiddle_apply_lift
     (hr₀ : ∀ x, r₁ (e₀ x) = s₀ (r₀ x))
     (hi₁ : Function.Injective f₁) (hi₂ : Function.Injective f₂)
     (hx₀ : Function.Exact f₀ r₀) (hx₁ : Function.Exact f₁ r₁)
-    (hSurj : Function.Surjective r₀) (hMiddle : Function.Exact e₀ e₁) :
+    (hSurj : Function.Surjective r₀) (hMiddle : Function.Exact e₀ e₁)
     (z : s₀.ker) (y : B₀) (v : d₁.ker) (hy : r₀ y = z.val) (hv : f₁ v.val = e₀ y) :
     cechHOneEquivOfAcyclicMiddle d₀ d₁ e₀ e₁ s₀ f₀ f₁ f₂ r₀ r₁ hd hf₀ hf₁ hr₀ hi₁ hi₂ hx₀ hx₁ hSurj hMiddle
         ((cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range.mkQ z) =
