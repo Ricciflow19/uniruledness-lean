@@ -941,4 +941,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedChartCotangent_fourBranches_cubed_determinant_associated
           #print axioms Uniruledness.AbelianCover.principalRationalLattice_eq_of_associated
           #print axioms Uniruledness.AbelianCover.fractionCotangentBasis_repr_map
+          #print axioms Uniruledness.AbelianCover.fractionCotangent_topExterior
+          #print axioms Uniruledness.AbelianCover.fractionCanonicalCubeLattice_eq
           LEAN
