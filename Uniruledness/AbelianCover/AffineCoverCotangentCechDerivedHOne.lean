@@ -34,7 +34,14 @@ def affineCoverCotangentCechDerivedHOneEquiv (U : MaximalChart → X.Opens)
   let M := schemeRelativeCotangentSheaf K f
   have hA (i : MaximalChart) : IsAffineOpen (U i) := by
     simpa only [Finset.inf_singleton] using hAff {i} ⟨i, by simp⟩
-  letI : M.IsQuasicoherent := schemeRelativeCotangentSheaf_isQuasicoherent_of_cover K f U hA hCover
+  let W : ULift.{u} MaximalChart → X.Opens := fun i => U i.down
+  have hW : iSup W = ⊤ := by
+    rw [← hCover]
+    apply le_antisymm
+    · exact iSup_le (fun i => le_iSup U i.down)
+    · exact iSup_le (fun i => le_iSup W (ULift.up i))
+  letI : M.IsQuasicoherent :=
+    schemeRelativeCotangentSheaf_isQuasicoherent_of_cover K f W (fun i => hA i.down) hW
   let S := modulePresheafCechHOneEquivOfSectionwiseBijective
     (schemeRelativeCotangentToSheafSections K f) U
       (fun J hJ => schemeRelativeCotangentToSheafSections_affine_bijective K f (hAff J hJ))
