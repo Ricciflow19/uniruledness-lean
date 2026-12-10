@@ -13,6 +13,13 @@ universe u
 
 noncomputable section
 
+/-- Applying the global section functor of an affine spectrum evaluates
+a module map on the top open. -/
+theorem moduleSpecΓFunctor_mapIso_apply {A : CommRingCat.{u}} {M N : (Spec A).Modules}
+    (e : M ≅ N) (x : (moduleSpecΓFunctor (R := A)).obj M) :
+    ((moduleSpecΓFunctor (R := A)).mapIso e).toLinearEquiv x = e.hom.app ⊤ x :=
+  rfl
+
 set_option maxHeartbeats 6600000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Restricting to the spectrum of an affine open identifies global
