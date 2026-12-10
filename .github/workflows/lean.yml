@@ -916,4 +916,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetIdeals
           #print axioms Uniruledness.AbelianCover.comaximalIdealSheaves_prod_eq_iInf
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalPreimageIdeal_product
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_coordinates
+          #print axioms Uniruledness.AbelianCover.toricCartierChernClass_integralCoordinates
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestriction
+          #print axioms Uniruledness.AbelianCover.disjointIdealSheaf_exists_openRestriction
+          #print axioms Uniruledness.AbelianCover.normalizationCharacterRationalMap_mem_iff
+          #print axioms Uniruledness.AbelianCover.normalizationFaceBranchAlgHom_injective
+          #print axioms Uniruledness.AbelianCover.normalizationFaceCotangentCoordinates_rational
+          #print axioms Uniruledness.AbelianCover.topExteriorPower_map_basis
           LEAN
