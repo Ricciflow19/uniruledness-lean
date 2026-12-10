@@ -116,13 +116,20 @@ theorem hBranchPolynomialCharacterRationalLattice (i : MaximalChart)
   letI : IsScalarTower A₀ B L₀ := IsScalarTower.of_algebraMap_eq (R := A₀) (S := B) (A := L₀) (fun z => by
     change algebraMap F₀ L₀ (algebraMap A₀ F₀ z) = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap A₀ B z))
     rw [← IsScalarTower.algebraMap_apply A₀ B F₀])
-  letI : IsScalarTower K A₀ B := IsScalarTower.of_algebraMap_eq (fun k => by
+  letI : IsScalarTower K A₀ B := IsScalarTower.of_algebraMap_eq
+    (R := K) (S := A₀) (A := B) (fun k => by
     rw [IsScalarTower.algebraMap_apply K S B, IsScalarTower.algebraMap_apply K A₀ S,
       ← IsScalarTower.algebraMap_apply A₀ S B])
-  letI : IsScalarTower K B F₀ := IsScalarTower.of_algebraMap_eq (fun k => by
-    rw [IsScalarTower.algebraMap_apply K A₀ B, ← IsScalarTower.algebraMap_apply A₀ B F₀,
-      ← IsScalarTower.algebraMap_apply K A₀ F₀])
-  letI : IsScalarTower K B L₀ := IsScalarTower.of_algebraMap_eq (fun k => by
+  letI : IsScalarTower K B F₀ := IsScalarTower.of_algebraMap_eq
+    (R := K) (S := B) (A := F₀) (fun k => calc
+      algebraMap K F₀ k = algebraMap A₀ F₀ (algebraMap K A₀ k) :=
+        IsScalarTower.algebraMap_apply K A₀ F₀ k
+      _ = algebraMap B F₀ (algebraMap A₀ B (algebraMap K A₀ k)) :=
+        IsScalarTower.algebraMap_apply A₀ B F₀ (algebraMap K A₀ k)
+      _ = algebraMap B F₀ (algebraMap K B k) :=
+        congrArg (algebraMap B F₀) (IsScalarTower.algebraMap_apply K A₀ B k).symm)
+  letI : IsScalarTower K B L₀ := IsScalarTower.of_algebraMap_eq
+    (R := K) (S := B) (A := L₀) (fun k => by
     change algebraMap K L₀ k = algebraMap F₀ L₀ (algebraMap B F₀ (algebraMap K B k))
     rw [← IsScalarTower.algebraMap_apply K B F₀, ← IsScalarTower.algebraMap_apply K F₀ L₀])
   let b := algebraMap A₀ B ∘ s
