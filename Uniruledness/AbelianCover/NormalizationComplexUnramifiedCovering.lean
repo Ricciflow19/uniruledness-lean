@@ -9,8 +9,8 @@ import Uniruledness.AbelianCover.ToricComplexBranchComplement
 
 namespace Uniruledness.AbelianCover
 
-open Set Topology Uniruledness.AppendixA
-open scoped LinearAlgebra.Projectivization
+open Filter Set Topology Uniruledness.AppendixA
+open scoped LinearAlgebra.Projectivization Topology
 
 noncomputable section
 
@@ -47,13 +47,14 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolution_avoids_branches_
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The affine base projection remains an open coordinate after restricting
-the unramified cubic solutions to the transverse chart domain. -/
-theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_projectionChart
+/-- The affine base projection remains a holomorphic coordinate after
+restricting the unramified cubic solutions to the transverse chart domain. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticProjectionChart
     {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (t : C.complexPolynomialSolutions)
     (hRoot : ∀ j, t.val.2 j ≠ 0) :
     ∃ e : OpenPartialHomeomorph C.complexPolynomialSolutions V,
-      t ∈ e.source ∧ (e : C.complexPolynomialSolutions → V) = fun q => q.val.1 := by
+      t ∈ e.source ∧ (e : C.complexPolynomialSolutions → V) = (fun q => q.val.1) ∧
+      ∀ v ∈ e.target, AnalyticAt ℂ (fun w => (e.symm w).val) v := by
   let d (z : V) := MvPolynomial.aeval z (hBranchPolynomialSection ℂ i (C.perm 3))
   let s (j : Fin 3) (z : V) := MvPolynomial.aeval z (hBranchPolynomialSection ℂ i (C.perm j.castSucc))
   let S := complexCubicSolutionSpace d s
@@ -69,17 +70,39 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_projectionC
     continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ }
   let f : C.complexPolynomialSolutions → S := Subtype.val ∘ H
   have hf : IsOpenEmbedding f := hU.isOpenEmbedding_subtypeVal.comp H.isOpenEmbedding
-  obtain ⟨g, hg, hProj⟩ := complexCubicSolutionSpace_projection_has_openChart d s (f t)
+  obtain ⟨g, hg, hProj, hAnalytic⟩ := complexCubicSolutionSpace_projection_has_analyticOpenChart d s (f t)
     (complexPolynomialEvaluation_analyticAt _ t.val.1)
     (fun _ => complexPolynomialEvaluation_analyticAt _ t.val.1) hRoot
   letI : Nonempty C.complexPolynomialSolutions := ⟨t⟩
   let F := hf.toOpenPartialHomeomorph f
-  refine ⟨F.trans g, ?_, ?_⟩
+  refine ⟨F.trans g, ?_, ?_, ?_⟩
   · rw [OpenPartialHomeomorph.trans_source, hf.toOpenPartialHomeomorph_source]
     exact ⟨mem_univ _, hg⟩
   · funext q
     change g (f q) = q.val.1
     exact congrFun hProj (f q)
+  · intro v hv
+    have hTarget : v ∈ g.target := by
+      change v ∈ (F.trans g).target at hv
+      rw [OpenPartialHomeomorph.trans_target] at hv
+      exact hv.1
+    have hNear : (fun w => (g.symm w).val) =ᶠ[𝓝 v] (fun w => ((F.trans g).symm w).val) := by
+      filter_upwards [(F.trans g).open_target.eventually_mem hv] with w hw
+      rw [OpenPartialHomeomorph.trans_target] at hw
+      have hW : g.symm w ∈ F.target := hw.2
+      have hEq := F.right_inv hW
+      exact (congrArg (Subtype.val : S → V × V) hEq).symm
+    exact (hAnalytic v hTarget).congr hNear
+
+/-- The affine base projection remains an open coordinate after restricting
+the unramified cubic solutions to the transverse chart domain. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_projectionChart
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (t : C.complexPolynomialSolutions)
+    (hRoot : ∀ j, t.val.2 j ≠ 0) :
+    ∃ e : OpenPartialHomeomorph C.complexPolynomialSolutions V,
+      t ∈ e.source ∧ (e : C.complexPolynomialSolutions → V) = fun q => q.val.1 := by
+  obtain ⟨e, ht, he, _⟩ := C.complexPolynomialSolutions_has_analyticProjectionChart t hRoot
+  exact ⟨e, ht, he⟩
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
