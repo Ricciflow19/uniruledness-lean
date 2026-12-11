@@ -66,8 +66,8 @@ private theorem normalizationWallProjectionLinear_comp_discFrame (metric : Excep
     ((metric.correction e z).col a)))) = metric.correction e z *ᵥ Pi.single a 1
   rw [hA.self_apply_inverse, exceptionalWallComplexToReal.apply_symm_apply, Matrix.mulVec_single_one]
 
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 30000000 in
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationExceptionalWallDiscFrames_clutching
     (metric : ExceptionalWallGramMetric) (z : S) (u : E) (a : J)
@@ -103,11 +103,14 @@ private theorem normalizationExceptionalWallDiscFrames_clutching
     rw [hActual, normalizationExceptionalWallRealTransition_eq z.val hz, ← exceptionalWallEquatorMatrix_mulVec]
     change U *ᵥ exceptionalWallComplexToReal (exceptionalWallComplexToReal.symm (N₀.col a)) = _
     rw [exceptionalWallComplexToReal.apply_symm_apply]
-  have hPos : 0 < N₁.det := metric.correction_det_pos 1 (exceptionalWallRightBoundary z)
-  have hnz : N₁.det ≠ 0 := ne_of_gt hPos
-  have hN : IsUnit N₁ := (Matrix.isUnit_iff_isUnit_det N₁).mpr (isUnit_iff_ne_zero.mpr hnz)
+  let L := N₁ᴴ * metric.gram 1 (exceptionalWallRightBoundary z)
+  have hLN : L * N₁ = 1 := metric.correction_orthonormal 1 (exceptionalWallRightBoundary z)
+  have hN : Function.Injective (fun w : E => N₁ *ᵥ w) := by
+    intro v w hvw
+    have hL := congrArg (fun x : E => L *ᵥ x) hvw
+    simpa only [Matrix.mulVec_mulVec, hLN, Matrix.one_mulVec] using hL
   change u = U.col a
-  apply Matrix.mulVec_injective_of_isUnit hN
+  apply hN
   calc
     N₁ *ᵥ u = F (normalizationExceptionalWallFrameLinear
         (normalizationExceptionalWallDiscFrame metric 1 (exceptionalWallRightBoundary z)) u) :=
