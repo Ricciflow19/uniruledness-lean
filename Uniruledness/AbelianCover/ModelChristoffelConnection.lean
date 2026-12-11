@@ -34,12 +34,14 @@ theorem modelConnectionBilinear_single (Γ : Model J → J → J → J → ℝ) 
   funext k
   simp [modelConnectionBilinear_apply, Pi.single_apply, ite_mul, mul_ite]
 
-private theorem differentiableAt_modelField {Z : Model J → Model J} {x : Model J}
+private theorem differentiableAt_modelField
+    {Z : (y : Model J) → TangentSpace (𝓘(ℝ, Model J)) y} {x : Model J}
     (hZ : MDifferentiableAt (𝓘(ℝ, Model J)) (𝓘(ℝ, Model J)).tangent
       (fun y => (⟨y, Z y⟩ : TangentBundle (𝓘(ℝ, Model J)) (Model J))) x) :
     DifferentiableAt ℝ Z x := by
   simpa only [trivializationAt_model_space_apply, mdifferentiableAt_iff_differentiableAt]
-    using (mdifferentiableAt_section (IB := 𝓘(ℝ, Model J)) (F := Model J) Z).mp hZ
+    using (mdifferentiableAt_section (IB := 𝓘(ℝ, Model J)) (F := Model J)
+      (E := TangentSpace (M := Model J) (𝓘(ℝ, Model J))) Z).mp hZ
 
 set_option backward.isDefEq.respectTransparency false in
 /-- On the model vector space, the ordinary derivative plus a given
@@ -62,7 +64,7 @@ def modelCovariantDerivative (Γ : Model J → J → J → J → ℝ) :
       have hg' := mdifferentiableAt_iff_differentiableAt.mp hg
       change fderiv ℝ (g • Z) x + (modelConnectionBilinear Γ x).flip ((g • Z) x) =
         g x • (fderiv ℝ Z x + (modelConnectionBilinear Γ x).flip (Z x)) +
-          (mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x).smulRight (Z x)
+          (show Model J →L[ℝ] ℝ from mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x).smulRight (Z x)
       rw [fderiv_smul hg' hz, mfderiv_eq_fderiv, show (g • Z) x = g x • Z x from rfl,
         map_smul, smul_add]
       abel
@@ -77,7 +79,7 @@ coefficients of the covariant derivative. -/
 theorem modelCovariantDerivative_single (Γ : Model J → J → J → J → ℝ)
     (x : Model J) (i j : J) :
     modelCovariantDerivative Γ (fun _ => Pi.single j 1) x (Pi.single i 1) = fun k => Γ x k i j := by
-  rw [modelCovariantDerivative_apply, fderiv_const, zero_apply,
+  rw [modelCovariantDerivative_apply, fderiv_fun_const, zero_apply,
     zero_add, modelConnectionBilinear_single]
 
 end
