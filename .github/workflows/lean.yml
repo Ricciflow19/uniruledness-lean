@@ -12,12 +12,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.ModelChristoffelConnection"
+          build-args: "+Uniruledness.AbelianCover.ModelCoordinateRicci"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.ModelChristoffelConnection
-          #print axioms Uniruledness.AbelianCover.modelConnectionBilinear_apply
-          #print axioms Uniruledness.AbelianCover.modelCovariantDerivative_apply
+          import Uniruledness.AbelianCover.ModelCoordinateRicci
           #print axioms Uniruledness.AbelianCover.modelCovariantDerivative_single
+          #print axioms Uniruledness.AbelianCover.modelCurvature_onCoordinateFrame
+          #print axioms Uniruledness.AbelianCover.modelCoordinateRicci_eq
           LEAN
