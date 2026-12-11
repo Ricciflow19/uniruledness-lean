@@ -26,12 +26,13 @@ set_option maxHeartbeats 18000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The explicit polynomial solution space over a transverse chart
 domain is covered by open charts with three complex coordinates. -/
-theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_with_baseProjection
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_with_active_equations
     {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
     ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V)
       (chart : OpenPartialHomeomorph C.complexPolynomialSolutions V),
       p ∈ chart.source ∧ p.val.1 ∈ e.source ∧
       (∀ j, j ∈ B ↔ MvPolynomial.aeval p.val.1 (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) = 0) ∧
+      (∀ j ∈ B, ∀ z, e z j = MvPolynomial.aeval z (hBranchPolynomialSection ℂ i (C.perm j.castSucc))) ∧
       ∀ᶠ v in 𝓝 (chart p), e (chart.symm v).val.1 = mixedCubicBaseCoordinates B v := by
   let a := p.val.1
   let u := p.val.2
@@ -72,7 +73,7 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_w
   letI : Nonempty C.complexPolynomialSolutions := ⟨p⟩
   let j := hf.toOpenPartialHomeomorph f
   let h := j.trans g
-  refine ⟨B, e, h, ?_, hSource, hB, ?_⟩
+  refine ⟨B, e, h, ?_, hSource, hB, he, ?_⟩
   · change p ∈ (j.trans g).source
     rw [OpenPartialHomeomorph.trans_source, hf.toOpenPartialHomeomorph_source]
     exact ⟨mem_univ _, hg⟩
@@ -87,6 +88,16 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_w
     have hCoord := congrArg (fun q : S => q.val.1) hEq
     change (j.symm (g.symm v)).val.1 = (g.symm v).val.1 at hCoord
     rwa [hCoord]
+
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_with_baseProjection
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
+    ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V)
+      (chart : OpenPartialHomeomorph C.complexPolynomialSolutions V),
+      p ∈ chart.source ∧ p.val.1 ∈ e.source ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval p.val.1 (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) = 0) ∧
+      ∀ᶠ v in 𝓝 (chart p), e (chart.symm v).val.1 = mixedCubicBaseCoordinates B v := by
+  obtain ⟨B, e, chart, hp, he, hB, _, hProj⟩ := C.complexPolynomialSolutions_has_openChart_with_active_equations p
+  exact ⟨B, e, chart, hp, he, hB, hProj⟩
 
 /-- The polynomial solution space over the actual affine domain has an open complex chart. -/
 theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart
