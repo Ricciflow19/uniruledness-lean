@@ -52,7 +52,8 @@ theorem fermatPowerCanonicalForm_ne_zero {m : ℕ} (p : T m) : fermatPowerCanoni
   have h : fermatPowerCanonicalForm p (fun i => ((1 : Matrix (Fin m) (Fin m) ℂ) i : TV m p)) = 1 :=
     Matrix.det_one
   intro hz
-  rw [hz, AlternatingMap.zero_apply] at h
+  rw [hz] at h
+  change (0 : ℂ) = 1 at h
   exact zero_ne_one h
 
 end
