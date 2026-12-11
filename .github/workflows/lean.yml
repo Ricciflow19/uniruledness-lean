@@ -1842,4 +1842,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.puncturedBidisk_meridian_transport
           #print axioms Uniruledness.AbelianCover.argument_lift_of_four_halfPlane_paths
           #print axioms Uniruledness.AbelianCover.toricBranchLine_based_meridian_product_relation
+          #print axioms Uniruledness.AbelianCover.normalizationPositiveCubeRootCharacter_one
+          #print axioms Uniruledness.AbelianCover.normalizationMonodromyCharacter_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridian_character_of_reference
           LEAN
