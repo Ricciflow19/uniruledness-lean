@@ -128,6 +128,23 @@ theorem wallHermitianConnection_curvature_eq_transitionPeriod {w : WallIndex}
     (wallHermitianConnectionDz_compatible E (h₀.differentiable (by norm_num))
       (h₁.differentiable (by norm_num)) hP₁ hMetric hP₀)
 
+/-- The Hermitian curvature integral divided by `2πi` agrees with the
+algebraic degree of the line bundle on the wall curve. -/
+theorem wallHermitianConnection_normalizedCurvature_eq_degree {w : WallIndex}
+    {M : (wallCurve ℂ w).Modules} (E : WallAffineFrames ℂ M) {m₀ m₁ : ℂ → ℝ}
+    (h₀ : ContDiff ℝ 2 m₀) (h₁ : ContDiff ℝ 2 m₁)
+    (hP₀ : ∀ z, 0 < m₀ z) (hP₁ : ∀ z, 0 < m₁ z)
+    (hMetric : ∀ z ∈ sphere (0 : ℂ) 1,
+      let u := specStructureModuleIsoUnit
+        ((wallFrameOnLaurent ℂ 1 (E 1)).symm ≪≫ wallFrameOnLaurent ℂ 0 (E 0))
+      (fun v => m₁ v⁻¹) =ᶠ[𝓝 z] fun v => m₀ v * Complex.normSq (complexLaurentValue u v)) :
+    (wallDiskCurvature (wallHermitianConnectionDz m₀) + wallDiskCurvature (wallHermitianConnectionDz m₁)) /
+      (2 * (Real.pi : ℂ) * Complex.I) = (wallLineBundleDegree ℂ E : ℂ) := by
+  rw [wallHermitianConnection_curvature_eq_transitionPeriod E h₀ h₁ hP₀ hP₁ hMetric,
+    wallTransitionPeriod, integral_wallLineBundle_transition_degree E zero_lt_one]
+  have hPi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  field_simp [hPi, Complex.I_ne_zero] <;> ring
+
 end
 
 end Uniruledness.AbelianCover

@@ -1698,4 +1698,36 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLocalMaps
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart
           #print axioms Uniruledness.AbelianCover.branchComplexProjectiveChart_has_analytic_transition
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_exists_triple_complexZero
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_locallyPathConnectedSpace
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_secondCountable
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_exists_singleton_fiber
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_pathConnected
+          #print axioms Uniruledness.AbelianCover.toricComplexPoints_isManifold
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchDivisor_isClosed
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_iff_avoids_divisors
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchDivisor_exists_simple_point
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchDivisors_exists_pairwise_point
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchDivisors_have_normalCrossings_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeck_smul_eq_self_iff
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeck_simple_branch_stabilizer
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_simple_branch_stabilizer_card
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_fderiv_apply
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_fderiv_injective_iff
+          #print axioms Uniruledness.AbelianCover.hermitianRelativeTrace_ofReal_re
+          #print axioms Uniruledness.AbelianCover.complexPotentialPartial_logHermitianDeterminant
+          #print axioms Uniruledness.AbelianCover.complexPotentialOneForm_logHermitianDeterminant_apply
+          #print axioms Uniruledness.AbelianCover.positiveHermitianDeterminant_re_pos
+          #print axioms Uniruledness.AbelianCover.matrixDet_re_contDiffAt
+          #print axioms Uniruledness.AbelianCover.logPositiveHermitianDeterminant_contDiffAt
+          #print axioms Uniruledness.AbelianCover.positiveHermitianDeterminantCurvature_change
+          #print axioms Uniruledness.AbelianCover.wallHermitianConnection_normalizedCurvature_eq_degree
+          #print axioms Uniruledness.AbelianCover.coveringMap_pathQuotient_map_injective
+          #print axioms Uniruledness.AbelianCover.coveringMap_fundamentalGroup_map_injective
+          #print axioms Uniruledness.AbelianCover.pathQuotient_map_surjective_of_dense_chartCover
+          #print axioms Uniruledness.AbelianCover.cubicMeridianLift_cube_add_nat
+          #print axioms Uniruledness.AbelianCover.cubicMeridianTripleLiftInDisk_homotopic_refl
+          #print axioms Uniruledness.AbelianCover.coveringMap_cubicMeridian_monodromy_cycle
           LEAN
