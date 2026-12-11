@@ -2,8 +2,7 @@ import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Normed.Module.Convex
 import Uniruledness.AbelianCover.NormalizationGlobalMeridianMonodromy
 import Uniruledness.AbelianCover.NormalizationTransverseBranchDisk
-import Uniruledness.AbelianCover.ToricBranchLineRectangle
-import Uniruledness.AbelianCover.TransverseCubicDiskArcs
+import Uniruledness.AbelianCover.ToricBranchLineSmallCircle
 
 /-!
 # Contraction of an actual lifted triple meridian in the normalization
@@ -19,38 +18,6 @@ private abbrev X := ToricUnramifiedComplexPoints
 private abbrev Y := NormalizationUnramifiedComplexPoints
 private abbrev π := normalizationUnramifiedComplexProjection
 private abbrev cov := normalizationUnramifiedComplexProjection_isCoveringMap
-
-private theorem transverseBranchLineOffsets_real_gap (i k : Fin 4) (hik : i ≠ k) :
-    1 ≤ |(toricBranchLineOffsets i).re - (toricBranchLineOffsets k).re| := by
-  fin_cases i <;> fin_cases k <;> norm_num at hik <;> norm_num [toricBranchLineOffsets]
-
-/-- The positive circle around a branch point, with radius in `(0,1)`,
-lies in the actual transverse complement. -/
-def toricBranchLineSmallCirclePoint (b : Fin 4) (s : ℝ) (hs : 0 < s) (hSmall : s < 1) (t : I) :
-    toricBranchLinePunctured :=
-  ⟨-toricBranchLineOffsets b + transverseCubicDiskCircle s t, fun k h => by
-    have hC : transverseCubicDiskCircle s t = toricBranchLineOffsets b - toricBranchLineOffsets k := by
-      linear_combination h
-    have hN := transverseCubicDiskCircle_norm s hs.le t
-    by_cases hk : k = b
-    · subst k
-      rw [hC, sub_self, norm_zero] at hN
-      exact hs.ne' hN.symm
-    · have hAbs : |(toricBranchLineOffsets b).re - (toricBranchLineOffsets k).re| ≤ s := by
-        have hBound := Complex.abs_re_le_norm (transverseCubicDiskCircle s t)
-        rw [hN, hC, Complex.sub_re] at hBound
-        exact hBound
-      exact (not_le_of_gt hSmall) ((transverseBranchLineOffsets_real_gap b k hk.symm).trans hAbs)⟩
-
-def toricBranchLineSmallCircle (b : Fin 4) (s : ℝ) (hs : 0 < s) (hSmall : s < 1) :
-    Path (toricBranchLineSmallCirclePoint b s hs hSmall 0) (toricBranchLineSmallCirclePoint b s hs hSmall 0) where
-  toFun := toricBranchLineSmallCirclePoint b s hs hSmall
-  continuous_toFun := (continuous_const.add (transverseCubicDiskCircle_continuous s)).subtype_mk _
-  source' := rfl
-  target' := Subtype.ext (by
-    change -toricBranchLineOffsets b + transverseCubicDiskCircle s 1 =
-      -toricBranchLineOffsets b + transverseCubicDiskCircle s 0
-    rw [transverseCubicDiskCircle_end])
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 43000000 in
@@ -94,7 +61,10 @@ theorem normalizationTransverseTripleMeridian_has_contractible_lift (b : Fin 4) 
     change toricComplexVertexMap 2 ![0, 1, -toricBranchLineOffsets b + transverseCubicDiskArc δ j t ^ 3] =
       toricComplexVertexMap 2 ![0, 1, -toricBranchLineOffsets b + transverseCubicDiskCircle s t]
     rw [transverseCubicDiskArc_cube]
-  let u (j : ℕ) (t : I) : Y := ⟨F (d j t), (hProjection j t).symm ▸ (γ t).property⟩
+  let u (j : ℕ) (t : I) : Y := ⟨F (d j t), by
+    change normalizationComplexProjection (F (d j t)) ∈ toricComplexBranchComplement
+    rw [hProjection]
+    exact (γ t).property⟩
   let lift (j : ℕ) : Path (u j 0) (u (j + 1) 0) :=
     { toFun := u j
       continuous_toFun := (F.continuous.comp (arc j).continuous).subtype_mk _
@@ -190,7 +160,7 @@ theorem normalizationUnramified_contractible_lift_along_reference
     have h := ((Path.Homotopic.refl R').hcomp hQNull).hcomp (Path.Homotopic.refl R'.symm)
     have hRefl : ((R'.trans (Path.refl v.val)).trans R'.symm).Homotopic (Path.refl u.val) := by
       apply Path.Homotopic.Quotient.eq.mp
-      simp only [mk_trans, mk_refl, mk_symm, trans_refl, trans_symm]
+      simp only [mk_trans, ← mk_refl, mk_symm, trans_refl, trans_symm]
     simpa only [P, R', Path.map_trans, Path.map_symm] using h.trans hRefl
 
 end

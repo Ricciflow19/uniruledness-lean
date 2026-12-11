@@ -24,7 +24,7 @@ theorem pathQuotient_cast_subpath_trans {a b x y z : X} (p : Path a b) (s t u : 
   subst x y z
   simpa only [Path.cast_rfl_rfl] using Path.Homotopic.mk_subpath_trans_mk_subpath p s t u
 
-private theorem gridPathProduct_eq_subpath_label (χ : FundamentalGroup X o →* G)
+theorem gridPathProduct_eq_subpath_label (χ : FundamentalGroup X o →* G)
     (r : ∀ x : X, Path.Homotopic.Quotient o x) {a b : X} (p : Path a b)
     (t : ℕ → I) (v : ℕ → X) (hv : ∀ j, v j = p (t j))
     (e : ∀ j, Path (v j) (v (j + 1)))
