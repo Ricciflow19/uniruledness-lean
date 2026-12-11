@@ -1486,4 +1486,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatDifferential_relation
           #print axioms Uniruledness.AbelianCover.fermatDifferential_change_first
           #print axioms Uniruledness.AbelianCover.fermatDifferential_change_second
+          #print axioms Uniruledness.AbelianCover.galoisPrimeTrace_pushPull_coefficient
+          #print axioms Uniruledness.AbelianCover.galoisDivisorTrace_pushPull_coefficient
+          #print axioms Uniruledness.AbelianCover.kummerIntegralClosure_primeTransport_card
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCube_chernClass_coordinates
+          #print axioms Uniruledness.AbelianCover.canonicalPairing_exceptional_coefficients_from_trace
+          #print axioms Uniruledness.AbelianCover.canonicalPairing_pos_of_deckTrace
+          #print axioms Uniruledness.AbelianCover.exists_dominantRationalMap_product
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_product_dominantProjectiveLineRationalMap
+          #print axioms Uniruledness.AbelianCover.fermatCyclicFieldDifferential_independent
+          #print axioms Uniruledness.AppendixA.hypersurfaceAffineRingEquiv
+          #print axioms Uniruledness.AppendixA.projectiveHypersurfaceOpenCover
+          #print axioms Uniruledness.AbelianCover.affineFermatRing_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.fermatPlaneCurveMap_smoothOfRelativeDimension
+          #print axioms Uniruledness.AbelianCover.fermatPlaneCurvePoint_comp_structureMap
+          #print axioms Uniruledness.AbelianCover.fermatPowerMap_smoothProper
+          #print axioms Uniruledness.AbelianCover.fermatPower_hasPoint
+          #print axioms Uniruledness.AbelianCover.fermatPower_has_projectiveEmbedding
+          #print axioms Uniruledness.AbelianCover.affineFermatRing_isDomain
+          #print axioms Uniruledness.AbelianCover.fermatPlaneCurve_isIntegral
+          #print axioms Uniruledness.AppendixA.projectiveHypersurfaceChart_preimage
           LEAN
