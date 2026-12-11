@@ -43,8 +43,12 @@ theorem localComplexConnectionCurvature_imTrace (A : E → E → Matrix I I ℂ)
     have hNear : (fun y => θ y (fun _ => u)) =ᶠ[𝓝 x] fun y => 2 * P (A y u) :=
       hTrace.mono (fun y hy => hy u)
     rw [hNear.fderiv_eq (𝕜 := ℝ)]
-    have h := (P.hasFDerivAt.comp x (hA u).hasFDerivAt).const_mul (2 : ℝ)
-    rw [h.fderiv]
+    have hDP : HasFDerivAt P P (A x u) := P.hasFDerivAt
+    have hDA : HasFDerivAt (fun y => A y u) (fderiv ℝ (fun y => A y u) x) x :=
+      (hA u).hasFDerivAt
+    have hPC : HasFDerivAt (fun y => P (A y u)) (P.comp (fderiv ℝ (fun y => A y u) x)) x :=
+      hDP.comp x hDA
+    rw [(hPC.const_mul (2 : ℝ)).fderiv]
     rfl
   have hW : (0 : Fin 2).removeNth ![v, w] = fun _ => w := by
     funext j
@@ -54,7 +58,10 @@ theorem localComplexConnectionCurvature_imTrace (A : E → E → Matrix I I ℂ)
     funext j
     fin_cases j
     rfl
-  rw [extDeriv_apply hθ, Fin.sum_univ_two, hW, hV, hEval w v, hEval v w]
+  rw [extDeriv_apply hθ, Fin.sum_univ_two, hW, hV]
+  change ((-1 : ℤ) ^ (0 : ℕ)) • (fderiv ℝ (fun y => θ y (fun _ => w)) x v) +
+    ((-1 : ℤ) ^ (1 : ℕ)) • (fderiv ℝ (fun y => θ y (fun _ => v)) x w) = _
+  rw [hEval w v, hEval v w]
   change ((-1 : ℤ) ^ (0 : ℕ)) • (2 * P (fderiv ℝ (fun y => A y w) x v)) +
     ((-1 : ℤ) ^ (1 : ℕ)) • (2 * P (fderiv ℝ (fun y => A y v) x w)) =
     2 * P (localComplexConnectionCurvature A x v w)
