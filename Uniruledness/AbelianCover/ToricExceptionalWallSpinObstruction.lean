@@ -58,6 +58,7 @@ theorem exceptionalWallUnitCirclePath_periodic : Function.Periodic exceptionalWa
     push_cast
     ring
   rw [exceptionalWallCircle, h, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+  rfl
 
 /-- The derivative has no continuous Spin lift defined on the unit
 circle in the wall overlap. -/
