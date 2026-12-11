@@ -31,6 +31,14 @@ def affineFermatRenameEquiv {I : Type v} {J : Type w} [Fintype I] [Fintype J] (e
   change Ideal.span {affineFermatEquation K J} = Ideal.span {r (affineFermatEquation K I)}
   rw [hEq]
 
+theorem affineFermatRenameEquiv_coordinate {I : Type v} {J : Type w} [Fintype I] [Fintype J]
+    (e : I ≃ J) (i : I) :
+    affineFermatRenameEquiv K e (Ideal.Quotient.mk _ (MvPolynomial.X i)) =
+      Ideal.Quotient.mk _ (MvPolynomial.X (e i)) := by
+  rw [affineFermatRenameEquiv, Ideal.quotientEquivAlg_mk]
+  change Ideal.Quotient.mk _ (MvPolynomial.rename e (MvPolynomial.X i)) = _
+  rw [MvPolynomial.rename_X]
+
 private def affineFermatIteratedEquiv :
     MvPolynomial (Fin 2) K ≃+* Polynomial (Polynomial K) :=
   (MvPolynomial.finSuccEquiv K 1).toRingEquiv.trans
