@@ -38,11 +38,13 @@ set_option backward.isDefEq.respectTransparency false in
 already injects into a principal affine open of a line over a finitely
 generated coefficient subalgebra. The injection into the original function
 field factors through that same affine open. -/
-theorem rationalLine_spread [Algebra.FiniteType K R] (f : R →ₐ[K] RatFunc E)
+theorem rationalLine_spread_with_polynomialMap [Algebra.FiniteType K R] (f : R →ₐ[K] RatFunc E)
     (hf : Function.Injective f) :
     ∃ (A : Subalgebra K E) (_ : Algebra.FiniteType K A) (d : Polynomial A), d ≠ 0 ∧
       ∃ (g : R →ₐ[K] Localization.Away d) (j : Localization.Away d →ₐ[K] RatFunc E),
-        Function.Injective g ∧ Function.Injective j ∧ j.comp g = f := by
+        Function.Injective g ∧ Function.Injective j ∧ j.comp g = f ∧
+        ∀ p : Polynomial A, j (algebraMap (Polynomial A) (Localization.Away d) p) =
+          algebraMap (Polynomial E) (RatFunc E) (p.map A.val.toRingHom) := by
   classical
   obtain ⟨s, hs⟩ := (inferInstance : Algebra.FiniteType K R).out
   let p (r : R) := (f r).num
@@ -108,7 +110,15 @@ theorem rationalLine_spread [Algebra.FiniteType K R] (f : R →ₐ[K] RatFunc E)
   have hg (r : R) : j (g r) = f r :=
     congrArg Subtype.val (e.apply_symm_apply (f.codRestrict j.range (fun r => hRange ⟨r, rfl⟩) r))
   exact ⟨A, Algebra.FiniteType.adjoin_of_finite S.finite_toSet, d, hd, g, j,
-    fun x y h => hf ((hg x).symm.trans ((congrArg j h).trans (hg y))), hj, AlgHom.ext hg⟩
+    fun x y h => hf ((hg x).symm.trans ((congrArg j h).trans (hg y))), hj, AlgHom.ext hg, hJ⟩
+
+theorem rationalLine_spread [Algebra.FiniteType K R] (f : R →ₐ[K] RatFunc E)
+    (hf : Function.Injective f) :
+    ∃ (A : Subalgebra K E) (_ : Algebra.FiniteType K A) (d : Polynomial A), d ≠ 0 ∧
+      ∃ (g : R →ₐ[K] Localization.Away d) (j : Localization.Away d →ₐ[K] RatFunc E),
+        Function.Injective g ∧ Function.Injective j ∧ j.comp g = f := by
+  obtain ⟨A, hA, d, hd, g, j, hg, hj, he, _⟩ := rationalLine_spread_with_polynomialMap f hf
+  exact ⟨A, hA, d, hd, g, j, hg, hj, he⟩
 
 end
 
