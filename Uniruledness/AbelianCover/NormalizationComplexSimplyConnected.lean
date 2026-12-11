@@ -113,10 +113,12 @@ theorem normalizationFundamentalGroup_subsingleton_of_global_commutation
     refine ⟨u, ?_, ?_⟩
     · change Additive.ofMul v.val = (3 : ℤ) • Additive.ofMul (transportedToricBranchMeridianClass r (Fin.rev j))
       rw [hv]
-      simpa only [zpow_natCast] using
-        (Additive.ofMul_zpow (3 : ℤ) (transportedToricBranchMeridianClass r (Fin.rev j)))
+      exact congrArg Additive.ofMul
+        (zpow_natCast (transportedToricBranchMeridianClass r (Fin.rev j)) 3).symm
     · change Additive.ofMul (F (E u).toMul) = 0
-      rw [show E u = Additive.ofMul v from E.apply_symm_apply _, hV] <;> rfl
+      rw [show E u = Additive.ofMul v from E.apply_symm_apply _]
+      change Additive.ofMul (normalizationFundamentalGroup_from_monodromyKernel q v) = 0
+      rw [hV] <;> rfl
   have hQ := cubicMeridianKernel_quotient_subsingleton m φ hGen hDiagonal hLabel g hg hTriple
   exact ⟨fun x y => congrArg Additive.toMul (hQ.allEq (Additive.ofMul x) (Additive.ofMul y))⟩
 
