@@ -20,4 +20,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.covariantCurvature_swap
           #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_left
           #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_middle
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_add_left
+          #print axioms Uniruledness.AbelianCover.covariantCurvatureDirections_apply
           LEAN
