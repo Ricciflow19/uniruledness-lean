@@ -32,9 +32,9 @@ def fermatModelMetricMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
 in the real affine coordinates of the chart at `p`. -/
 def fermatCoordinateMetric (p : E) (z : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let q := (chartAt ℂ p).symm (fermatRealCoordinateEquiv z)
-  fun i j => inner ℝ
-    ((trivializationAt ℂ V p).symm q (Complex.basisOneI i) : ℂ)
-    ((trivializationAt ℂ V p).symm q (Complex.basisOneI j) : ℂ)
+  fun i j => (inner ℝ : ℂ → ℂ → ℝ)
+    (show ℂ from (trivializationAt ℂ V p).symm q (Complex.basisOneI i))
+    (show ℂ from (trivializationAt ℂ V p).symm q (Complex.basisOneI j))
 
 theorem fermatCoordinateMetric_eq_model (p : E) (z : Fin 2 → ℝ)
     (hz : fermatRealCoordinateEquiv z ∈ (chartAt ℂ p).target) :
