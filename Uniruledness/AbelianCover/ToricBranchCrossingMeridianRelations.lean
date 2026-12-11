@@ -87,9 +87,13 @@ private theorem movingMeridianClass_adjacent_chambers (i : Fin 4) (j : Fin 6) :
       (toricBranchCrossingAbscissa_between_chamberPoints j).2).le
   · intro k hk h
     have hL : toricBranchCrossingChamberPoint j.castSucc ≤ toricBranchArrangementCollision i k := by
-      exact_mod_cast h.1
+      have hl := h.1
+      change (toricBranchCrossingChamberPoint j.castSucc : ℝ) ≤ (toricBranchArrangementCollision i k : ℝ) at hl
+      exact_mod_cast hl
     have hR : toricBranchArrangementCollision i k ≤ toricBranchCrossingChamberPoint j.succ := by
-      exact_mod_cast h.2
+      have hr := h.2
+      change (toricBranchArrangementCollision i k : ℝ) ≤ (toricBranchCrossingChamberPoint j.succ : ℝ) at hr
+      exact_mod_cast hr
     rcases (toricBranchCrossingChamber_contains_collision_iff j i k hk.symm).mp ⟨hL, hR⟩ with hEq | hEq
     · exact h₀ (congrArg Prod.fst hEq).symm
     · exact h₁ (congrArg Prod.snd hEq).symm
