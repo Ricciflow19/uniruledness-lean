@@ -1945,4 +1945,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.gramNormalization_det_pos
           #print axioms Uniruledness.AbelianCover.gramNormalization_unitary_conjugation
           #print axioms Uniruledness.AbelianCover.gramNormalizedFrame_change
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_injective
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_isClosedEmbedding
           LEAN
