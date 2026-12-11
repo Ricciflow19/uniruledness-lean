@@ -1840,4 +1840,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.puncturedDisk_loop_homotopic_refl_of_signed_real
           #print axioms Uniruledness.AbelianCover.puncturedBidisk_loop_eq_first_coordinate
           #print axioms Uniruledness.AbelianCover.puncturedBidisk_meridian_transport
+          #print axioms Uniruledness.AbelianCover.argument_lift_of_four_halfPlane_paths
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_based_meridian_product_relation
           LEAN
