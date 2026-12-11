@@ -25,12 +25,13 @@ set_option maxHeartbeats 13000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The vanishing branch polynomials among the three selected by a
 given permutation extend to local complex coordinates. -/
-theorem hBranchPolynomialSections_has_analyticCoordinates_for_permutation
+theorem hBranchPolynomialSections_has_analyticCoordinates_with_inverse_for_permutation
     (i : MaximalChart) (z : V) (π : Equiv.Perm (Fin 4)) :
     ∃ (B : Finset (Fin 3)) (r : Fin 3 → A) (e : OpenPartialHomeomorph V V),
       (∀ j, j ∈ B ↔ MvPolynomial.aeval z (hBranchPolynomialSection ℂ i (π j.castSucc)) = 0) ∧
       (∀ j ∈ B, r j = hBranchPolynomialSection ℂ i (π j.castSucc)) ∧
-      z ∈ e.source ∧ (e : V → V) = fun x j => MvPolynomial.aeval x (r j) := by
+      z ∈ e.source ∧ (e : V → V) = (fun x j => MvPolynomial.aeval x (r j)) ∧
+      AnalyticAt ℂ e z ∧ AnalyticAt ℂ e.symm (e z) := by
   classical
   let f : A →+* ℂ := (MvPolynomial.aeval z).toRingHom
   let s := hBranchPolynomialSection ℂ i
@@ -51,7 +52,21 @@ theorem hBranchPolynomialSections_has_analyticCoordinates_for_permutation
     change f (b.repr (D ℂ A (r l)) k) = MvPolynomial.aeval z (MvPolynomial.pderiv k (r l))
     rw [mvPolynomialBasis_repr_apply] <;> rfl
   rw [RingHom.map_det, hM, Matrix.det_transpose] at hDet
-  obtain ⟨e, he, hF⟩ := complexPolynomialMap_has_localCoordinates r z hDet
+  obtain ⟨e, he, hF, hInv⟩ := complexPolynomialMap_has_analyticLocalInverse r z hDet
+  have hAnalytic : AnalyticAt ℂ e z := by
+    rw [hF]
+    exact AnalyticAt.pi (fun j => complexPolynomial_analyticAt (r j) z)
+  exact ⟨B, r, e, hB, hr, he, hF, hAnalytic, hInv⟩
+
+/-- The vanishing branch equations are local coordinate functions in the chosen order. -/
+theorem hBranchPolynomialSections_has_analyticCoordinates_for_permutation
+    (i : MaximalChart) (z : V) (π : Equiv.Perm (Fin 4)) :
+    ∃ (B : Finset (Fin 3)) (r : Fin 3 → A) (e : OpenPartialHomeomorph V V),
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval z (hBranchPolynomialSection ℂ i (π j.castSucc)) = 0) ∧
+      (∀ j ∈ B, r j = hBranchPolynomialSection ℂ i (π j.castSucc)) ∧
+      z ∈ e.source ∧ (e : V → V) = fun x j => MvPolynomial.aeval x (r j) := by
+  obtain ⟨B, r, e, hB, hr, he, hF, _, _⟩ :=
+    hBranchPolynomialSections_has_analyticCoordinates_with_inverse_for_permutation i z π
   exact ⟨B, r, e, hB, hr, he, hF⟩
 
 set_option maxHeartbeats 6000000 in

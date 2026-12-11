@@ -40,6 +40,22 @@ theorem complexProjectiveCoordinateMap_change (i j : I) (z : V i)
     change v j * (v k / v j) = v k
     rw [mul_comm, div_mul_cancel₀ _ hj]
 
+set_option backward.isDefEq.respectTransparency false in
+theorem complexProjectiveCoordinateMap_mem_range_iff (i j : I) (z : V i) :
+    complexProjectiveCoordinateMap i z ∈ Set.range (complexProjectiveCoordinateMap j) ↔
+      complexProjectiveChartVector i z j ≠ 0 := by
+  constructor
+  · rintro ⟨w, hw⟩
+    unfold complexProjectiveCoordinateMap at hw
+    obtain ⟨t, ht⟩ := (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).mp hw
+    have h := congrFun ht j
+    change t * complexProjectiveChartVector i z j = complexProjectiveChartVector j w j at h
+    intro hZ
+    rw [hZ, mul_zero] at h
+    exact (zero_ne_one : (0 : ℂ) ≠ 1) (by simpa [complexProjectiveChartVector] using h)
+  · intro h
+    exact ⟨complexProjectiveCoordinateTransition i j z, complexProjectiveCoordinateMap_change i j z h⟩
+
 private theorem complexProjectiveChartVector_analyticAt (i k : I) (z : V i) :
     AnalyticAt ℂ (fun w : V i => complexProjectiveChartVector i w k) z := by
   by_cases h : k = i
