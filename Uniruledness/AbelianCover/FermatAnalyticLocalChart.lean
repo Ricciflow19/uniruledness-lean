@@ -114,11 +114,13 @@ theorem fermat_localAnalyticGraph {a b : ℂ} (he : a ^ 3 + b ^ 3 = -1) (hb : b 
 /-- The analytic differential (y\,dx-x\,dy) has a holomorphic
 primitive with nonzero derivative around every point of the graph.
 Its coefficient there is (-1/y^2). -/
-theorem fermat_localDifferential_has_primitive {a b : ℂ} (he : a ^ 3 + b ^ 3 = -1) (hb : b ≠ 0) :
+theorem fermat_localDifferential_has_primitive_and_graph {a b : ℂ}
+    (he : a ^ 3 + b ^ 3 = -1) (hb : b ≠ 0) :
     ∃ (ψ Φ : ℂ → ℂ) (r : ℝ), ψ a = b ∧ 0 < r ∧ Φ a = 0 ∧
       (∀ z ∈ ball a r, AnalyticAt ℂ ψ z ∧ z ^ 3 + ψ z ^ 3 = -1 ∧
         HasDerivAt Φ (ψ z - z * deriv ψ z) z) ∧
-      HasDerivAt Φ ((-1 : ℂ) / b ^ 2) a ∧ deriv Φ a ≠ 0 := by
+      HasDerivAt Φ ((-1 : ℂ) / b ^ 2) a ∧ deriv Φ a ≠ 0 ∧
+      (∀ᶠ v : ℂ × ℂ in 𝓝 (a, b), v.1 ^ 3 + v.2 ^ 3 = -1 ↔ v.2 = ψ v.1) := by
   let U := fermatRatio b ⁻¹' slitPlane
   have hU : IsOpen U := isOpen_slitPlane.preimage (fermatRatio_continuous b)
   have ha : a ∈ U := by
@@ -138,7 +140,7 @@ theorem fermat_localDifferential_has_primitive {a b : ℂ} (he : a ^ 3 + b ^ 3 =
   have hd : HasDerivAt Φ ((-1 : ℂ) / b ^ 2) a := by
     have h := hΦ a (mem_ball_self hr)
     simpa only [ω, hb'] using h
-  refine ⟨ψ, Φ, r, hb', hr, hΦ₀, ?_, hd, ?_⟩
+  refine ⟨ψ, Φ, r, hb', hr, hΦ₀, ?_, hd, ?_, fermatBranch_near_eq he hb⟩
   · intro z hz
     have h := hBall hz
     have hd' := hΦ z hz
@@ -147,6 +149,17 @@ theorem fermat_localDifferential_has_primitive {a b : ℂ} (he : a ^ 3 + b ^ 3 =
     exact ⟨fermatBranch_analytic h, fermatBranch_equation hb h, hd'⟩
   · rw [hd.deriv]
     exact div_ne_zero (by norm_num) (pow_ne_zero 2 hb)
+
+/-- The Fermat one-form has a holomorphic primitive with nonzero
+derivative in a neighborhood of the chosen point. -/
+theorem fermat_localDifferential_has_primitive {a b : ℂ} (he : a ^ 3 + b ^ 3 = -1) (hb : b ≠ 0) :
+    ∃ (ψ Φ : ℂ → ℂ) (r : ℝ), ψ a = b ∧ 0 < r ∧ Φ a = 0 ∧
+      (∀ z ∈ ball a r, AnalyticAt ℂ ψ z ∧ z ^ 3 + ψ z ^ 3 = -1 ∧
+        HasDerivAt Φ (ψ z - z * deriv ψ z) z) ∧
+      HasDerivAt Φ ((-1 : ℂ) / b ^ 2) a ∧ deriv Φ a ≠ 0 := by
+  obtain ⟨ψ, Φ, r, hψ, hr, hΦ, hBall, hDiff, hNZ, _⟩ :=
+    fermat_localDifferential_has_primitive_and_graph he hb
+  exact ⟨ψ, Φ, r, hψ, hr, hΦ, hBall, hDiff, hNZ⟩
 
 end
 
