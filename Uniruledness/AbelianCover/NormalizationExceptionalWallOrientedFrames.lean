@@ -89,10 +89,10 @@ private theorem normalizationExceptionalWallDiscFrameVector_continuous (metric :
   rw [normalizationExceptionalWallAffineLift_projection]
   exact mem_range_self _
 
-/-- The Gram-corrected projection framing gives an orthonormal,
-oriented frame on each closed disc. -/
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 18000000 in
+/-- The Gram-corrected projection framing gives an orthonormal,
+oriented frame on each closed disc. -/
 def normalizationExceptionalWallDiscFrame (metric : ExceptionalWallGramMetric) (e : Fin 2) :
     C(D, NormalizationExceptionalWallOrientedFrames metric) where
   toFun z := ⟨(normalizationExceptionalWallAffineLift e z.val, normalizationExceptionalWallDiscFrameVector metric e z),
