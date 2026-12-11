@@ -18,5 +18,7 @@ jobs:
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.ToricExceptionalWallJacobian
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_vertexMap
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_apply
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_hasFDerivAt
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_det
           LEAN
