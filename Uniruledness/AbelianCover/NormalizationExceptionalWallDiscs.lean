@@ -47,7 +47,7 @@ theorem normalizationExceptionalWallSphere_range_eq_discs :
         have hLarge : 1 ≤ ‖z‖ := le_of_lt (lt_of_not_ge hz)
         have hz' : z ≠ 0 := by
           intro h
-          simpa [h] using hLarge
+          norm_num [h] at hLarge
         have hInv : ‖z⁻¹‖ ≤ 1 := by
           rw [norm_inv]
           simpa using (inv_le_inv₀ (zero_lt_one.trans_le hLarge) zero_lt_one).2 hLarge
@@ -132,16 +132,19 @@ def exceptionalWallLeftBoundary : C(S, D) :=
     continuous_subtype_val.subtype_mk _⟩
 
 /-- The equator embedded in the right closed disc by inversion. -/
-def exceptionalWallRightBoundary : C(S, D) :=
-  ⟨fun z => ⟨z.val⁻¹, by
-      have hUnit : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
-      simp [Metric.mem_closedBall, dist_zero_right, norm_inv, hUnit]⟩,
-    (continuous_subtype_val.inv₀ exceptionalWallEquator_ne_zero).subtype_mk _⟩
+def exceptionalWallRightBoundary : C(S, D) := by
+  have hMem (z : S) : z.val⁻¹ ∈ D := by
+    have hUnit : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
+    simp [Metric.mem_closedBall, dist_zero_right, norm_inv, hUnit]
+  exact ⟨fun z => ⟨z.val⁻¹, hMem z⟩,
+    ((continuous_subtype_val : Continuous (fun z : S => z.val)).inv₀ exceptionalWallEquator_ne_zero).subtype_mk
+      hMem⟩
 
 theorem normalizationExceptionalWallBoundaries_agree (z : S) :
     normalizationExceptionalWallAffineLift 0 (exceptionalWallLeftBoundary z).val =
-      normalizationExceptionalWallAffineLift 1 (exceptionalWallRightBoundary z).val :=
-  normalizationExceptionalWallAffineLift_inv z.val (exceptionalWallEquator_ne_zero z)
+      normalizationExceptionalWallAffineLift 1 (exceptionalWallRightBoundary z).val := by
+  change normalizationExceptionalWallAffineLift 0 z.val = normalizationExceptionalWallAffineLift 1 z.val⁻¹
+  exact normalizationExceptionalWallAffineLift_inv z.val (exceptionalWallEquator_ne_zero z)
 
 end
 

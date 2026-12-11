@@ -12,13 +12,16 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationExceptionalWallSpinStructure"
+          build-args: "+Uniruledness.AbelianCover.NormalizationNonspin"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.NormalizationExceptionalWallSpinStructure
+          import Uniruledness.AbelianCover.NormalizationNonspin
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_orthonormal
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_boundary
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDiscFrame_base
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_has_no_spinStructure
+          #print axioms Uniruledness.AbelianCover.NormalizationContinuousTangentMetric.exceptionalWallGram_apply
+          #print axioms Uniruledness.AbelianCover.normalization_no_ambientSpinCovering
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_nonspin
           LEAN
