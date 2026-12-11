@@ -12,14 +12,18 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.FermatPowerRiemannianMetric"
+          build-args: "+Uniruledness.AbelianCover.FermatPowerFlatScalarCurvature"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.FermatPowerRiemannianMetric
+          import Uniruledness.AbelianCover.FermatPowerFlatScalarCurvature
           #print axioms Uniruledness.AbelianCover.fermatPower_isManifold
           #print axioms Uniruledness.AbelianCover.fermatPowerTangentCoordChange_eq_id
           #print axioms Uniruledness.AbelianCover.fermatPowerModelInner_apply
           #print axioms Uniruledness.AbelianCover.fermatPowerTangentTrivialization_symm
           #print axioms Uniruledness.AbelianCover.fermatPowerRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.fermatPowerModelInner_coordinate_basis
+          #print axioms Uniruledness.AbelianCover.fermatPowerCoordinateMetric_eq_one
+          #print axioms Uniruledness.AbelianCover.fermatPowerCoordinateScalarCurvature_zero
+          #print axioms Uniruledness.AbelianCover.fermatPowerProductCoordinateScalarCurvature_eq
           LEAN

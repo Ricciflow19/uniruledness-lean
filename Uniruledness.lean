@@ -930,4 +930,6 @@ import Uniruledness.AbelianCover.ModelCoordinateRicci
 import Uniruledness.AbelianCover.FermatProductScalarCurvature
 import Uniruledness.AbelianCover.NormalizationRealTangentBundle
 import Uniruledness.AbelianCover.CoordinateLeviCivita
-import Uniruledness.AbelianCover.FermatPowerRiemannianMetric
+import Uniruledness.AbelianCover.FermatPowerTranslationAtlas
+import Uniruledness.AbelianCover.CoordinateMetricRegularity
+import Uniruledness.AbelianCover.FermatPowerFlatScalarCurvature

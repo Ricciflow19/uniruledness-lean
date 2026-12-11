@@ -38,6 +38,20 @@ theorem fermatPowerModelInner_apply (m : ℕ) (v w : V m) :
     fermatPowerModelInner m v w = inner ℝ (fermatPowerEuclideanEquiv m v) (fermatPowerEuclideanEquiv m w) :=
   rfl
 
+/-- The product metric has identity Gram matrix in the real affine
+coordinate basis. -/
+theorem fermatPowerModelInner_coordinate_basis (m : ℕ) (i j : J m) :
+    fermatPowerModelInner m (fermatPowerRealCoordinateEquiv m (Pi.single i 1))
+      (fermatPowerRealCoordinateEquiv m (Pi.single j 1)) = (1 : Matrix (J m) (J m) ℝ) i j := by
+  have h (a : J m) : fermatPowerEuclideanEquiv m
+      (fermatPowerRealCoordinateEquiv m (Pi.single a 1)) = EuclideanSpace.basisFun (J m) ℝ a := by
+    change EuclideanSpace.equiv.symm ((fermatPowerRealCoordinateEquiv m).symm
+      (fermatPowerRealCoordinateEquiv m (Pi.single a 1))) = _
+    rw [ContinuousLinearEquiv.symm_apply_apply, EuclideanSpace.basisFun_apply]
+    rfl
+  rw [fermatPowerModelInner_apply, h i, h j, Matrix.one_apply]
+  exact (orthonormal_iff_ite.mp (EuclideanSpace.basisFun (J m) ℝ).orthonormal) i j
+
 set_option backward.isDefEq.respectTransparency false in
 theorem fermatPowerTangentTrivialization_symm {m : ℕ} (x y : T m)
     (hy : y ∈ (chartAt (V m) x).source) (v : V m) :
@@ -57,9 +71,12 @@ of the actual product, for every number of Fermat factors. -/
 def fermatPowerRiemannianMetric (m : ℕ) : ContMDiffRiemannianMetric (I m) ω (V m) (FV m) where
   inner _ := fermatPowerModelInner m
   symm _ v w := by
+    change fermatPowerModelInner m (show V m from v) (show V m from w) =
+      fermatPowerModelInner m (show V m from w) (show V m from v)
     simp only [fermatPowerModelInner_apply]
     exact real_inner_comm _ _
   pos _ v hv := by
+    change 0 < fermatPowerModelInner m (show V m from v) (show V m from v)
     rw [fermatPowerModelInner_apply]
     apply real_inner_self_pos.mpr
     intro h
