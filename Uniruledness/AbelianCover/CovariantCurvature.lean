@@ -51,7 +51,8 @@ theorem covariantCurvature_swap (cov : CovariantDerivative I E (fun x : M => Tan
 /-- The curvature is linear over scalar functions in its first slot.
 The derivative of the scalar in the second covariant derivative
 cancels the derivative in the Lie bracket. -/
-theorem covariantCurvature_smul_left [IsManifold I 2 M] [CompleteSpace E] (cov : CovariantDerivative I E (fun x : M => TangentSpace I x))
+theorem covariantCurvature_smul_left [IsManifold I 2 M] [CompleteSpace E]
+    (cov : CovariantDerivative I E (fun x : M => TangentSpace I x))
     (f : M → 𝕜) (X Y Z : Field (M := M) I) (x : M)
     (hf : MDifferentiableAt I (𝓘(𝕜, 𝕜)) f x)
     (hX : MDifferentiableAt I I.tangent (fun y => (X y : TangentBundle I M)) x)
@@ -62,10 +63,21 @@ theorem covariantCurvature_smul_left [IsManifold I 2 M] [CompleteSpace E] (cov :
   have hBracket := VectorField.mlieBracket_smul_left (I := I) (V := X) (W := Y) hf hX
   simp only [covariantCurvature, covariantInDirection_smul]
   rw [hCov, hBracket, show (f • X) x = f x • X x from rfl]
-  simp only [covariantInDirection, add_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.smulRight_apply, map_smul, map_add, neg_smul]
-  trace_state
+  simp only [covariantInDirection, add_apply, smul_apply,
+    ContinuousLinearMap.smulRight_apply, map_add, neg_smul, map_neg, map_smul]
   module
+
+/-- The curvature is linear over scalar functions in its second slot. -/
+theorem covariantCurvature_smul_middle [IsManifold I 2 M] [CompleteSpace E]
+    (cov : CovariantDerivative I E (fun x : M => TangentSpace I x))
+    (f : M → 𝕜) (X Y Z : Field (M := M) I) (x : M)
+    (hf : MDifferentiableAt I (𝓘(𝕜, 𝕜)) f x)
+    (hY : MDifferentiableAt I I.tangent (fun y => (Y y : TangentBundle I M)) x)
+    (hYZ : MDifferentiableAt I I.tangent
+      (fun y => (covariantInDirection I cov Y Z y : TangentBundle I M)) x) :
+    covariantCurvature I cov X (f • Y) Z x = f x • covariantCurvature I cov X Y Z x := by
+  rw [covariantCurvature_swap I cov X (f • Y), covariantCurvature_smul_left I cov f Y X Z x hf hY hYZ,
+    covariantCurvature_swap I cov Y X, smul_neg, neg_neg]
 
 end
 

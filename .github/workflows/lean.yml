@@ -19,4 +19,5 @@ jobs:
           import Uniruledness.AbelianCover.CovariantCurvature
           #print axioms Uniruledness.AbelianCover.covariantCurvature_swap
           #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_left
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_middle
           LEAN
