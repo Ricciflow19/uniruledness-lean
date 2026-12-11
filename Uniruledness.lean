@@ -815,3 +815,4 @@ import Uniruledness.AppendixA.ComplexPolynomialDerivative
 import Uniruledness.AppendixA.ComplexPolynomialCoordinates
 import Uniruledness.AbelianCover.ExplicitBranchAnalyticCoordinates
 import Uniruledness.AbelianCover.ExplicitBranchSolutionCoordinates
+import Uniruledness.AbelianCover.FermatProjectiveFlatOverlaps
