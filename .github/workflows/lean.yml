@@ -1938,4 +1938,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_real_det
           #print axioms Uniruledness.AbelianCover.complex_algebraNorm_eq_normSq
           #print axioms Uniruledness.AbelianCover.mfderiv_toModel_eq_of_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.gram_sqrt_unitary_conjugation
+          #print axioms Uniruledness.AbelianCover.gram_sqrt_continuousOn
+          #print axioms Uniruledness.AbelianCover.gramNormalization_continuousOn
+          #print axioms Uniruledness.AbelianCover.gramNormalization_orthonormal
+          #print axioms Uniruledness.AbelianCover.gramNormalization_det_pos
+          #print axioms Uniruledness.AbelianCover.gramNormalization_unitary_conjugation
+          #print axioms Uniruledness.AbelianCover.gramNormalizedFrame_change
           LEAN
