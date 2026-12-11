@@ -120,9 +120,12 @@ theorem exceptionalWallEquatorMatrix_mulVec (z : S) (v : Fin 3 → ℂ) :
     intro j
     have hAxisInv : R.symm (exceptionalWallRealBasis j) = exceptionalWallComplexAxis j := by
       rw [← exceptionalWallComplexToReal_axis, R.symm_apply_apply]
-    change exceptionalWallEquatorMatrix z *ᵥ (Pi.single j 1) =
+    have hBasis : exceptionalWallRealBasis j = Pi.single j 1 := by
+      simp [exceptionalWallRealBasis, Pi.basisFun_apply]
+    simp only [Matrix.mulVecLin_apply, LinearMap.comp_apply]
+    change exceptionalWallEquatorMatrix z *ᵥ exceptionalWallRealBasis j =
       R (toricExceptionalWallDerivative z.val (R.symm (exceptionalWallRealBasis j)))
-    rw [hAxisInv, Matrix.mulVec_single_one] <;> rfl
+    rw [hAxisInv, hBasis, Matrix.mulVec_single_one] <;> rfl
   have h := congrArg (fun A : E →ₗ[ℝ] E => A (R v)) hLin
   change exceptionalWallEquatorMatrix z *ᵥ R v =
     R (toricExceptionalWallDerivative z.val (R.symm (R v))) at h
