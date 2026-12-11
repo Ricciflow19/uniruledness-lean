@@ -1,3 +1,5 @@
+import Mathlib.Algebra.Algebra.Bilinear
+import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 import Mathlib.LinearAlgebra.Basis.Basic
 
