@@ -1,6 +1,6 @@
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Uniruledness.AbelianCover.NormalizationExceptionalWallGluing
-import Uniruledness.AbelianCover.NormalizationUnramifiedProjectionCoordinates
+import Uniruledness.AbelianCover.NormalizationUnramifiedTangentFrames
 import Uniruledness.AbelianCover.ToricExceptionalWallJacobian
 
 /-!
@@ -74,11 +74,7 @@ theorem normalizationExceptionalWall_projectionCoordinates_mfderiv (z : ℂ) (hz
     change toricComplexVertexChart 4 (normalizationComplexProjection q) = _
     rw [hProj, toricComplexVertexChart_apply_vertexMap]
   have hNear : g =ᶠ[𝓝 q] T ∘ f := normalizationExceptionalWall_projectionCoordinates_eventuallyEq z hz
-  have hEq := hNear.mfderiv_eq (I := 𝓘(ℂ, V)) (I' := 𝓘(ℂ, V))
-  have hEq' : (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q : V →L[ℂ] V) =
-      mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (T ∘ f) q := by
-    have hAt' : g q = (T ∘ f) q := Filter.EventuallyEq.eq_of_nhds hNear
-    simpa [hAt'] using hEq
+  have hEq := normalization_mfderiv_model_eq_of_eventuallyEq hNear
   let U := normalizationComplexProjection ⁻¹'
     (toricComplexBranchComplement ∩ (toricComplexVertexChart 4).source)
   have hOpen : IsOpen U :=
@@ -89,15 +85,15 @@ theorem normalizationExceptionalWall_projectionCoordinates_mfderiv (z : ℂ) (hz
     rw [toricComplexVertexChart_source]
     exact ⟨u, hProj.symm⟩
   have hF := (normalizationProjectionInVertex_contMDiffOn 4).contMDiffAt (hOpen.mem_nhds hq)
-  have hFd : MDiffAt f q := hF.mdifferentiableAt (by simp)
-  have hTd : MDiffAt T (f q) := by
+  have hFd : MDifferentiableAt (𝓘(ℂ, V)) (𝓘(ℂ, V)) f q := hF.mdifferentiableAt (by simp)
+  have hTd : MDifferentiableAt (𝓘(ℂ, V)) (𝓘(ℂ, V)) T (f q) := by
     rw [hAt]
     exact (toricExceptionalWallTransition_hasFDerivAt z hz).differentiableAt.mdifferentiableAt
   have hDT : (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) T (f q) : V →L[ℂ] V) = toricExceptionalWallDerivative z := by
     rw [hAt, mfderiv_eq_fderiv, (toricExceptionalWallTransition_hasFDerivAt z hz).fderiv] <;>
       ext v i <;> rfl
   change (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q : V →L[ℂ] V) = _
-  rw [hEq', mfderiv_comp q hTd hFd, hDT]
+  rw [hEq, mfderiv_comp q hTd hFd, hDT]
 
 end
 

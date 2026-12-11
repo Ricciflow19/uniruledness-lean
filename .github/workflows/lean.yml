@@ -21,4 +21,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_mfderiv_isInvertible
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_eventuallyEq
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_mfderiv
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_tangentMap_continuousOn
           LEAN
