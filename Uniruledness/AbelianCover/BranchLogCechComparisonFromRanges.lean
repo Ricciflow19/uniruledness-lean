@@ -45,13 +45,14 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Once the regular weight images and logarithmic images agree on
 the affine intersections, the two Čech groups agree. Both restriction
 systems use the same ambient rational coordinates. -/
-def branchLogCechHOneEquivOfRanges
+def branchLogCechHZeroOneEquivOfRanges
     (hr : ∀ J hJ, Function.Injective (r J hJ)) (hp : Function.Injective p)
     (hRes : ∀ {J T} (h : J ⊆ T) (hJ : J.Nonempty) (hT : T.Nonempty) (x : ModulePresheafCechSection P U J),
       r T hT (modulePresheafCechRes P U h x) = r J hJ x)
     (hRange : ∀ J i (hi : i ∈ J),
       (r J ⟨i, hi⟩).range = (p.comp (branchLogCechToField K S d J i hi)).range) :
-    ModulePresheafCechHOne P U ≃ₗ[K] BranchLogCechHOne K S d := by
+    ((modulePresheafCechDifferentialZero P U).ker ≃ₗ[K] (branchLogCechDZero K S d).ker) ×
+      (ModulePresheafCechHOne P U ≃ₗ[K] BranchLogCechHOne K S d) := by
   let s (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) :=
     p.comp (branchLogCechToField K S d J i hi)
   have hsi (J : Finset MaximalChart) (i : MaximalChart) (hi : i ∈ J) :
@@ -79,11 +80,9 @@ def branchLogCechHOneEquivOfRanges
   let E₂ : ModulePresheafCechTwo P U ≃ₗ[K] BranchLogCechTwo K S :=
     LinearEquiv.piCongrRight (fun i => LinearEquiv.piCongrRight (fun j =>
       LinearEquiv.piCongrRight (fun k => E {i, j, k} i (by simp))))
-  refine cechHOneEquivOfChain
-    (modulePresheafCechDifferentialZero P U) (modulePresheafCechDifferentialOne P U)
-    (branchLogCechDZero K S d) (branchLogCechDOne K S d)
-    (modulePresheafCech_square P U) (branchLogCechDOne_comp_zero K S d) E₀ E₁ E₂ ?_ ?_
-  · intro x
+  let d₀ := modulePresheafCechDifferentialZero P U
+  let e₀ := branchLogCechDZero K S d
+  have h₀ (x : ModulePresheafCechZero P U) : E₁ (d₀ x) = e₀ (E₀ x) := by
     funext i j
     change E {i, j} i (by simp)
         (modulePresheafCechRes P U (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp) (x j) -
@@ -91,6 +90,9 @@ def branchLogCechHOneEquivOfRanges
     rw [map_sub,
       hER (show ({j} : Finset MaximalChart) ⊆ {i, j} by simp) j i (by simp) (by simp),
       hER (show ({i} : Finset MaximalChart) ⊆ {i, j} by simp) i i (by simp) (by simp)] <;> rfl
+  refine ⟨cechKernelEquivOfChain d₀ e₀ E₀ E₁ h₀, cechHOneEquivOfChain
+    d₀ (modulePresheafCechDifferentialOne P U) e₀ (branchLogCechDOne K S d)
+    (modulePresheafCech_square P U) (branchLogCechDOne_comp_zero K S d) E₀ E₁ E₂ h₀ ?_⟩
   · intro x
     funext i j k
     change E {i, j, k} i (by simp)
@@ -101,6 +103,16 @@ def branchLogCechHOneEquivOfRanges
       hER (show ({j, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) j i (by simp) (by simp),
       hER (show ({i, k} : Finset MaximalChart) ⊆ {i, j, k} by simp) i i (by simp) (by simp),
       hER (show ({i, j} : Finset MaximalChart) ⊆ {i, j, k} by simp) i i (by simp) (by simp)] <;> rfl
+
+/-- The first cohomology comparison induced by the local lattice identifications. -/
+def branchLogCechHOneEquivOfRanges
+    (hr : ∀ J hJ, Function.Injective (r J hJ)) (hp : Function.Injective p)
+    (hRes : ∀ {J T} (h : J ⊆ T) (hJ : J.Nonempty) (hT : T.Nonempty) (x : ModulePresheafCechSection P U J),
+      r T hT (modulePresheafCechRes P U h x) = r J hJ x)
+    (hRange : ∀ J i (hi : i ∈ J),
+      (r J ⟨i, hi⟩).range = (p.comp (branchLogCechToField K S d J i hi)).range) :
+    ModulePresheafCechHOne P U ≃ₗ[K] BranchLogCechHOne K S d :=
+  (branchLogCechHZeroOneEquivOfRanges K P U S d r p hr hp hRes hRange).2
 
 end
 
