@@ -1730,4 +1730,36 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cubicMeridianLift_cube_add_nat
           #print axioms Uniruledness.AbelianCover.cubicMeridianTripleLiftInDisk_homotopic_refl
           #print axioms Uniruledness.AbelianCover.coveringMap_cubicMeridian_monodromy_cycle
+          #print axioms Uniruledness.AbelianCover.normalizationComplexUnramified_inclusion_fundamentalGroup_surjective
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.normalizationComplexProjection_fiber_card
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_fiber_card_eq_branch_count
+          #print axioms Uniruledness.AbelianCover.complexCubeRootAdditiveEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeckCharacterEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeckCharacterEquiv_branchMultiplier
+          #print axioms Uniruledness.AbelianCover.isPathConnected_inter_of_dense_of_local_basis
+          #print axioms Uniruledness.AbelianCover.complexBall_avoiding_coordinateHyperplanes_isPathConnected
+          #print axioms Uniruledness.AbelianCover.toricComplexPoint_has_simplyConnected_punctured_neighborhood_within
+          #print axioms Uniruledness.AbelianCover.gridPathProduct_boundary_eq
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupPathLabel_refl
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupPathLabel_trans
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupPathLabel_symm
+          #print axioms Uniruledness.AbelianCover.perturbedPathGrid_exists
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_hom_eq_one_of_nullHomotopic_in_ambient
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_hom_eq_one_of_openCover_loops
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupHomeomorphEquiv
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupProdEquiv
+          #print axioms Uniruledness.AbelianCover.fundamentalGroupPiEquiv
+          #print axioms Uniruledness.AbelianCover.puncturedComplexDiskPolar
+          #print axioms Uniruledness.AbelianCover.puncturedComplexDiskFundamentalGroupEquiv
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart_with_active_equations
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolution_avoids_branches_iff
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_pathConnected_unramified_neighborhood
+          #print axioms Uniruledness.AbelianCover.normalizationComplexUnramified_isPathConnected
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexProjection_isCoveringMap
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexProjection_fiber_card
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexProjection_monodromy_transitive
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_simplyConnected_cubic_neighborhood
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_cubic_coordinate_ball
+          #print axioms Uniruledness.AbelianCover.complexBallAvoidingCoordinates_homeomorph
+          #print axioms Uniruledness.AbelianCover.complexBallAvoidingCoordinates_fundamentalGroupEquiv
           LEAN
