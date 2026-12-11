@@ -1973,4 +1973,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.covariantCurvatureDirections_apply
           #print axioms Uniruledness.AbelianCover.relativeTrace_changeBasis
           #print axioms Uniruledness.AbelianCover.bilinearScalarContraction_eq
+          #print axioms Uniruledness.AbelianCover.affineFermatComplexCurve_has_translationChart
+          #print axioms Uniruledness.AbelianCover.FermatAffineTranslationChart.local_equation
+          #print axioms Uniruledness.AbelianCover.FermatAffineTranslationChart.branch_at
+          #print axioms Uniruledness.AbelianCover.FermatAffineTranslationChart.same_affine_transition
+          #print axioms Uniruledness.AbelianCover.fermatCyclicTransition_first
+          #print axioms Uniruledness.AbelianCover.fermatCyclicTransition_second
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_translationChart
+          #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_translation
+          #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_hasDerivAt
           LEAN
