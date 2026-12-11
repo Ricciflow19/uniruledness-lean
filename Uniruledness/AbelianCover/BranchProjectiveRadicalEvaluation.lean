@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.BranchMixedChartRootCoordinates
+import Uniruledness.AbelianCover.BranchAlgebraFiber
 
 /-!
 # Generic character values are independent of the projective denominator
@@ -66,9 +67,10 @@ theorem evaluateBranchRadicals_relabel_projective_basis (s : Fin 4 → R) (π : 
         (branchAlgebraRelabelEquiv s π (branchBasis s c r)) =
       evaluateBranchRadicals s (fun i => w i.castSucc / w 3) h (branchBasis s c r) := by
   rw [branchAlgebraRelabelEquiv_basis]
-  simp only [evaluateBranchRadicals, branchBasis, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk,
-    OneHom.coe_mk, Finsupp.lsum_single, LinearMap.smulRight_apply, LinearMap.id_coe, id_eq,
-    Algebra.smul_def, branchEvaluationMonomial_relabel_projective s π w a hw hs]
+  change evaluateBranchRadicals (s ∘ π) _ hπ (Finsupp.single (branchCharacterRelabel π c) r) =
+    evaluateBranchRadicals s _ h (Finsupp.single c r)
+  rw [evaluateBranchRadicals_single, evaluateBranchRadicals_single,
+    branchEvaluationMonomial_relabel_projective s π w a hw hs]
 
 end
 
