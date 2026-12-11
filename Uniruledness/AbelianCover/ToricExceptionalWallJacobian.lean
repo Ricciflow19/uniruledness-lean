@@ -1,0 +1,62 @@
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Uniruledness.AbelianCover.ToricExceptionalWallTransition
+
+/-!
+# The holomorphic Jacobian on the exceptional wall
+-/
+
+namespace Uniruledness.AbelianCover
+
+noncomputable section
+
+private abbrev V := Fin 3 → ℂ
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 18000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In the usual coordinate coframes the determinant of the transition
+along the exceptional axis is the Laurent unit `-z⁻¹`. -/
+theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
+    (fderiv ℂ toricExceptionalWallTransition (![0, 0, z] : V)).toLinearMap.det = -z⁻¹ := by
+  let u : V := ![0, 0, z]
+  let P (i : Fin 3) : V →L[ℂ] ℂ := ContinuousLinearMap.proj i
+  let d : V := ![z ^ 2, z⁻¹, -(z ^ 2)⁻¹]
+  let D : V →L[ℂ] V := ContinuousLinearMap.pi fun i => d i • P i
+  have h₀ : HasFDerivAt (fun v : V => v 0 * v 2 ^ 2) (d 0 • P 0) u := by
+    simpa [P, u, d] using
+      ((P 0).hasFDerivAt (x := u)).mul (((P 2).hasFDerivAt (x := u)).pow 2)
+  have h₂ : HasFDerivAt (fun v : V => (v 2)⁻¹) (d 2 • P 2) u := by
+    have hInv : HasFDerivAt (fun w : ℂ => w⁻¹) (ContinuousLinearMap.toSpanSingleton ℂ (d 2)) (P 2 u) :=
+      hasFDerivAt_inv hz
+    have hLinear : (ContinuousLinearMap.toSpanSingleton ℂ (d 2)).comp (P 2) = d 2 • P 2 := by
+      apply ContinuousLinearMap.ext
+      intro v
+      change P 2 v * d 2 = d 2 * P 2 v
+      exact mul_comm _ _
+    simpa only [Function.comp_def, hLinear] using hInv.comp u ((P 2).hasFDerivAt (x := u))
+  have h₁ : HasFDerivAt (fun v : V => v 1 * (v 2)⁻¹) (d 1 • P 1) u := by
+    simpa [P, u, d] using ((P 1).hasFDerivAt (x := u)).mul h₂
+  have hAll (i : Fin 3) : HasFDerivAt (fun v => toricExceptionalWallTransition v i) (d i • P i) u := by
+    fin_cases i
+    · exact h₀
+    · exact h₁
+    · exact h₂
+  have hF : HasFDerivAt toricExceptionalWallTransition D u := hasFDerivAt_pi.mpr hAll
+  let B := Pi.basisFun ℂ (Fin 3)
+  have hMatrix : LinearMap.toMatrix B B D.toLinearMap = Matrix.diagonal d := by
+    ext i j
+    rw [LinearMap.toMatrix_apply, Pi.basisFun_repr, Matrix.diagonal_apply]
+    change d i * (B j) i = _
+    simp [B, Pi.basisFun_apply, Pi.single_apply]
+    split_ifs <;> simp_all
+  change (fderiv ℂ toricExceptionalWallTransition u).toLinearMap.det = _
+  rw [hF.fderiv, ← LinearMap.det_toMatrix B, hMatrix, Matrix.det_diagonal, Fin.prod_univ_three]
+  change z ^ 2 * z⁻¹ * -(z ^ 2)⁻¹ = -z⁻¹
+  calc
+    _ = -(z ^ 2 * (z ^ 2)⁻¹) * z⁻¹ := by ring
+    _ = _ := by rw [mul_inv_cancel₀ (pow_ne_zero 2 hz), neg_one_mul]
+
+end
+
+end Uniruledness.AbelianCover
