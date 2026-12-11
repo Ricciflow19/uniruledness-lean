@@ -710,3 +710,4 @@ import Uniruledness.AbelianCover.NormalizationChartProjectiveEmbedding
 import Uniruledness.AbelianCover.NormalizationGenericFiberDominance
 import Uniruledness.AbelianCover.ExplicitNormalizationLocalProjective
 import Uniruledness.AbelianCover.SeparatedCoverGluing
+import Uniruledness.AbelianCover.BranchProjectivePoint
