@@ -33,11 +33,11 @@ private def normalizationRealMetricBilin (g : ContinuousRiemannianMetric V RV) (
       congrArg (fun L : RV x →L[ℝ] ℝ => L u) (map_add f (show RV x from v) (show RV x from w)))
     (fun a v w => by
       have h := congrArg (fun L : RV x →L[ℝ] ℝ => L w) (map_smul f a (show RV x from v))
-      simpa only [ContinuousLinearMap.smul_apply, smul_eq_mul] using h)
+      exact h)
     (fun v w u => map_add (f v) (show RV x from w) (show RV x from u))
     (fun a v w => by
       have h := map_smul (f v) a (show RV x from w)
-      simpa only [smul_eq_mul] using h)
+      exact h)
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 18000000 in
