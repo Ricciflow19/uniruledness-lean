@@ -1916,4 +1916,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_transition_det
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_jacobian_no_periodicSquareRoot
           #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_no_periodicLift
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_coe
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_infty
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_unramified
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_exists_analyticChart
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.cliffordSpinLinearAction_ι
+          #print axioms Uniruledness.AbelianCover.cliffordSpinLinearAction_mul
+          #print axioms Uniruledness.AbelianCover.cliffordSpinLinearAction_preserves
+          #print axioms Uniruledness.AbelianCover.cliffordSpinIsometry
           LEAN
