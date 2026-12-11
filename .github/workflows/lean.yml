@@ -1416,4 +1416,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_characterSpecChart
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_projectiveProductModel
           #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecChart_withGenericPoint
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_chart_injects_into_rationalLine
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_dominantNonconstantRationalLineFamily
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_dominantRationalLineFamily
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.genericCubicEvaluation_root
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.genericCubicEvaluation_ground
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_genericCubicSpecChart
+          #print axioms Uniruledness.AbelianCover.segreAffineChartMap_X
+          #print axioms Uniruledness.AbelianCover.segreAffineChartMap_surjective
+          #print axioms Uniruledness.AbelianCover.segreAffineChart_isClosedImmersion
+          #print axioms Uniruledness.AbelianCover.mvPolynomial_sum_isPullback
+          #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_lineBundle_wallDegrees
+          #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_lineBundle_chernClass
+          #print axioms Uniruledness.AppendixA.projectiveFieldAwayEvaluation_mk
+          #print axioms Uniruledness.AppendixA.projectiveFieldPoint_eq_awayι
           LEAN
