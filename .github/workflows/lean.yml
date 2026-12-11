@@ -21,4 +21,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_complexProjectiveProductPointModel
           #print axioms Uniruledness.AbelianCover.fermatPower_has_analyticProjectiveModel
           #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_has_analyticProjectiveModel
+          #print axioms Uniruledness.AbelianCover.complexProjectivePullbackMap_fst
           LEAN

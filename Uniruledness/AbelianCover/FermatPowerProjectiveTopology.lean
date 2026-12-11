@@ -44,7 +44,7 @@ theorem exists_complexProjectiveProductPointModel
   letI : IsClosedImmersion s := segreProjective_isClosedImmersion ℂ s hsChart
   refine ⟨M ≫ s, inferInstance, ?_, ⟨?_⟩⟩
   · have hM : M ≫ pullback.fst a b = pullback.fst x y ≫ i := by
-      simp only [M, complexProjectivePullbackMap, pullback.map_fst, a, b]
+      exact complexProjectivePullbackMap_fst x y i j hi hj
     rw [Category.assoc, hsGround, ← Category.assoc M, hM, Category.assoc, hi]
   · exact (complexSegrePointImageHomeomorph M s hsGround hsChart).symm.trans
       (complexProjectivePullbackPointHomeomorph x y i j hi hj)

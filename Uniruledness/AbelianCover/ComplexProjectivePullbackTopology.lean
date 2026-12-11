@@ -26,7 +26,7 @@ def complexProjectivePullbackMap : pullback x y ⟶ SegreSource ℂ I J :=
   pullback.map x y (p I) (p J) i j (𝟙 C) ((Category.comp_id _).trans hi.symm)
     ((Category.comp_id _).trans hj.symm)
 
-private theorem complexProjectivePullbackMap_fst :
+theorem complexProjectivePullbackMap_fst :
     complexProjectivePullbackMap x y i j hi hj ≫ pullback.fst (p I) (p J) = pullback.fst x y ≫ i := by
   simp only [complexProjectivePullbackMap, pullback.lift_fst]
 
