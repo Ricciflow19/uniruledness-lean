@@ -73,17 +73,20 @@ private abbrev Z := toricKummerCover K (hBranchRatio K)
 private abbrev n := toricKummerCoverMap K (hBranchRatio K)
 private abbrev b := toricStructureMap K
 private abbrev p := branchProjectiveStructureMap K
+private abbrev L := KummerField (hBranchRatio K)
+private abbrev d := extensionToNormalization (X K) (L K)
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual normalized threefold is a closed subscheme of the product
 of the toric base and absolute projective three-space. -/
-theorem hBranchNormalization_has_globalProjectiveProductEmbedding
+theorem hBranchNormalization_has_globalProjectiveProductEmbedding_withGenericPoint
     {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
     ∃ j : Z K ⟶ pullback (b K) (p K),
-      IsClosedImmersion j ∧ j ≫ pullback.fst (b K) (p K) = n K := by
-  obtain ⟨f, hf, h⟩ := hBranchNormalization_has_globalProjectiveMap K hζ
+      IsClosedImmersion j ∧ j ≫ pullback.fst (b K) (p K) = n K ∧
+      d K ≫ j ≫ pullback.snd (b K) (p K) = hBranchNormalization_genericProjectivePoint K hζ := by
+  obtain ⟨f, hf, hGeneric, h⟩ := hBranchNormalization_has_globalProjectiveMap_withGenericPoint K hζ
   choose i C hC using h
   let O : (X K).OpenCover := {
     I₀ := X K
@@ -97,7 +100,10 @@ theorem hBranchNormalization_has_globalProjectiveProductEmbedding
       exact ⟨x, y, hy⟩ }
   let l := pullback.lift (n K) f hf.symm
   refine ⟨l, pullbackLift_isClosedImmersion_of_localProducts (n K) (b K) (p K) f hf.symm O ?_,
-    pullback.lift_fst _ _ _⟩
+    pullback.lift_fst _ _ _, ?_⟩
+  swap
+  · rw [show l ≫ pullback.snd (b K) (p K) = f from pullback.lift_snd _ _ _]
+    exact hGeneric
   intro x
   letI := (C x).chartOpenImmersion
   letI := (C x).ground
@@ -123,17 +129,26 @@ theorem hBranchNormalization_has_globalProjectiveProductEmbedding
     rw [Category.assoc, (hE hk.symm).2]
     exact hS
 
+theorem hBranchNormalization_has_globalProjectiveProductEmbedding
+    {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ j : Z K ⟶ pullback (b K) (p K),
+      IsClosedImmersion j ∧ j ≫ pullback.fst (b K) (p K) = n K := by
+  obtain ⟨j, hJ, hF, _⟩ := hBranchNormalization_has_globalProjectiveProductEmbedding_withGenericPoint K hζ
+  exact ⟨j, hJ, hF⟩
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 9500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The toric projective embedding gives a closed embedding of the
 normalization into a product of two absolute projective spaces. -/
-theorem hBranchNormalization_has_absoluteProjectiveProductEmbedding
+theorem hBranchNormalization_has_absoluteProjectiveProductEmbedding_withGenericPoint
     {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
     ∃ j : Z K ⟶ pullback (toricAmbientProjectiveStructureMap K) (p K),
       IsClosedImmersion j ∧ j ≫ pullback.fst _ _ =
-        n K ≫ toricProjectiveEmbedding K := by
-  obtain ⟨j, hJ, hj⟩ := hBranchNormalization_has_globalProjectiveProductEmbedding K hζ
+        n K ≫ toricProjectiveEmbedding K ∧
+        d K ≫ j ≫ pullback.snd _ _ = hBranchNormalization_genericProjectivePoint K hζ := by
+  obtain ⟨j, hJ, hj, hGeneric⟩ :=
+    hBranchNormalization_has_globalProjectiveProductEmbedding_withGenericPoint K hζ
   let a := toricAmbientProjectiveStructureMap K
   let i := toricProjectiveEmbedding K
   have hi : i ≫ a = b K := toricProjectiveEmbedding_comp_structureMap K
@@ -143,7 +158,18 @@ theorem hBranchNormalization_has_absoluteProjectiveProductEmbedding
   letI : IsClosedImmersion i := toricProjectiveEmbedding_isClosedImmersion K
   letI : IsClosedImmersion q := inferInstanceAs (IsClosedImmersion (E.inv ≫ pullback.snd i _))
   letI : IsClosedImmersion j := hJ
-  refine ⟨j ≫ e.hom ≫ q, inferInstance, ?_⟩
+  refine ⟨j ≫ e.hom ≫ q, inferInstance, ?_, ?_⟩
+  swap
+  · have hQ : q ≫ pullback.snd a (p K) = pullback.snd (i ≫ a) (p K) :=
+      pullbackRightPullbackFstIso_inv_snd_snd a (p K) i
+    have hE {a' a'' : X K ⟶ Spec (CommRingCat.of K)} (ha : a' = a'') :
+        (pullback.congrHom ha (rfl : p K = p K)).hom ≫ pullback.snd a'' (p K) =
+          pullback.snd a' (p K) := by
+      subst a''
+      simp [pullback.congrHom]
+    simp only [Category.assoc, hQ]
+    rw [(hE hi.symm)]
+    exact hGeneric
   have hQ : q ≫ pullback.fst a (p K) = pullback.fst (i ≫ a) (p K) ≫ i := by
     exact pullbackRightPullbackFstIso_inv_snd_fst a (p K) i
   have hE {a' a'' : X K ⟶ Spec (CommRingCat.of K)} (ha : a' = a'') :
@@ -154,6 +180,13 @@ theorem hBranchNormalization_has_absoluteProjectiveProductEmbedding
     _ = j ≫ e.hom ≫ q ≫ pullback.fst a (p K) := by simp only [Category.assoc] <;> rfl
     _ = j ≫ e.hom ≫ pullback.fst (i ≫ a) (p K) ≫ i := congrArg (fun v => j ≫ e.hom ≫ v) hQ
     _ = _ := by rw [← Category.assoc e.hom, hE hi.symm, ← Category.assoc j, hj]
+
+theorem hBranchNormalization_has_absoluteProjectiveProductEmbedding
+    {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ j : Z K ⟶ pullback (toricAmbientProjectiveStructureMap K) (p K),
+      IsClosedImmersion j ∧ j ≫ pullback.fst _ _ = n K ≫ toricProjectiveEmbedding K := by
+  obtain ⟨j, hJ, hF, _⟩ := hBranchNormalization_has_absoluteProjectiveProductEmbedding_withGenericPoint K hζ
+  exact ⟨j, hJ, hF⟩
 
 end
 
