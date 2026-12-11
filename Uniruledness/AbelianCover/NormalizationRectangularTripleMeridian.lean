@@ -40,7 +40,7 @@ theorem transportedToricBranchMeridianClass_fromPath {o : D} (r : Path o a) (j :
     (FundamentalGroup.fromPath (mk ((toricBranchLineMeridian j).map f.continuous))) = _
   rw [fundamentalGroup_conjugate_fromPath]
   apply congrArg FundamentalGroup.fromPath
-  simp only [toricBranchLineMeridian, Path.map_trans, Path.map_symm, mk_trans, mk_symm,
+  simp only [toricBranchLineMeridian, Path.map_trans, ← Path.map_symm, mk_trans, mk_symm,
     pathQuotient_symm_of_trans, trans_assoc]
 
 set_option maxRecDepth 3072 in
@@ -108,14 +108,15 @@ theorem normalizationFundamentalGroup_kills_rectangular_triple_meridian
       FundamentalGroup.fundamentalGroupMulEquivOfPath A.symm (FundamentalGroup.fromPath (mk γ))
     rw [fundamentalGroup_conjugate_fromPath, fundamentalGroup_conjugate_fromPath]
     apply congrArg FundamentalGroup.fromPath
-    simp only [A, γ, Path.map_trans, Path.map_symm, mk_trans, mk_symm,
+    simp only [A, γ, Path.map_trans, ← Path.map_symm, mk_trans, mk_symm,
       pathQuotient_symm_of_trans, trans_assoc]
   have hM := congrArg m hn
   rw [map_zpow, hZ] at hM
   change transportedToricBranchMeridianClass r (Fin.rev b) = z ^ n at hM
   refine ⟨v ^ n, ?_, ?_⟩
   · change v.val ^ n = transportedToricBranchMeridianClass r (Fin.rev b) ^ 3
-    rw [hV, hM, ← zpow_natCast z 3, ← zpow_mul, ← zpow_natCast (z ^ n) 3, ← zpow_mul, mul_comm (3 : ℤ) n]
+    rw [hV, hM, ← zpow_natCast z 3, ← zpow_mul, ← zpow_natCast (z ^ n) 3, ← zpow_mul]
+    exact congrArg (fun k : ℤ => z ^ k) (mul_comm ((3 : ℕ) : ℤ) n)
   · rw [map_zpow, hvNull, one_zpow]
 
 end

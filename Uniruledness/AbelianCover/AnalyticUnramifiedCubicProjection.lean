@@ -18,14 +18,15 @@ private abbrev V := I → ℂ
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Where every cubic root is nonzero, the base projection itself
-is an open coordinate on the cubic solution space. -/
-theorem complexCubicSolutionSpace_projection_has_openChart
+/-- Where every cubic root is nonzero, the base projection is an open
+coordinate with a holomorphic inverse in the ambient product. -/
+theorem complexCubicSolutionSpace_projection_has_analyticOpenChart
     (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
     (p : complexCubicSolutionSpace d s) (hd : AnalyticAt ℂ d p.val.1)
     (hs : ∀ i, AnalyticAt ℂ (s i) p.val.1) (hRoot : ∀ i, p.val.2 i ≠ 0) :
     ∃ e : OpenPartialHomeomorph (complexCubicSolutionSpace d s) (V (I := I)),
-      p ∈ e.source ∧ (e : complexCubicSolutionSpace d s → V (I := I)) = fun q => q.val.1 := by
+      p ∈ e.source ∧ (e : complexCubicSolutionSpace d s → V (I := I)) = (fun q => q.val.1) ∧
+      ∀ v ∈ e.target, AnalyticAt ℂ (fun w => (e.symm w).val) v := by
   classical
   let S := complexCubicSolutionSpace d s
   let a := p.val.1
@@ -36,9 +37,7 @@ theorem complexCubicSolutionSpace_projection_has_openChart
   choose ψ hBase hAnalytic hPower hLocal using hExists
   let decode (x : V (I := I)) := (x, fun i => ψ i x)
   have hDec : decode a = p.val := Prod.ext rfl (funext hBase)
-  have hD : ∀ᶠ x in 𝓝 a, ContinuousAt decode x := by
-    filter_upwards [eventually_all.mpr (fun i => (hAnalytic i).eventually_continuousAt)] with x hx
-    exact continuousAt_id.prodMk (continuousAt_pi.mpr hx)
+  have hD : AnalyticAt ℂ decode a := analyticAt_id.prod (AnalyticAt.pi hAnalytic)
   have hValid : ∀ᶠ x in 𝓝 a, cubicChartSolution d s (decode x) := by
     filter_upwards [hd.continuousAt.eventually (isOpen_compl_singleton.eventually_mem p.property.1),
       eventually_all.mpr hPower] with x hx hp
@@ -59,16 +58,33 @@ theorem complexCubicSolutionSpace_projection_has_openChart
     have hP : cubicChartSolution d s (decode (f q)) := hEq.symm ▸ q.property
     refine ⟨(continuous_fst.comp continuous_subtype_val).continuousAt, Subtype.ext ?_⟩
     simp only [g, dif_pos hP, hEq]
-  obtain ⟨U, hU, hOpen, ha⟩ := mem_nhds_iff.mp (hD.and hValid)
+  obtain ⟨U, hU, hOpen, ha⟩ := mem_nhds_iff.mp (hD.eventually_analyticAt.and hValid)
   have hVal (x : V (I := I)) (hx : x ∈ U) : (g x).val = decode x := by
     simp only [g, dif_pos (hU hx).2]
-  have hNearG : ∀ᶠ x in 𝓝 a, ContinuousAt g x ∧ f (g x) = x := by
+  have hNearG : ∀ᶠ x in 𝓝 a, ContinuousAt g x ∧ f (g x) = x ∧
+      AnalyticAt ℂ (fun y => (g y).val) x := by
     filter_upwards [hOpen.eventually_mem ha] with x hx
     have hEq : (fun y => (g y).val) =ᶠ[𝓝 x] decode :=
       (hOpen.eventually_mem hx).mono (fun y hy => hVal y hy)
-    exact ⟨(tendsto_subtype_rng (f := g)).mpr ((hU hx).1.congr_of_eventuallyEq hEq),
-      congrArg Prod.fst (hVal x hx)⟩
-  obtain ⟨e, hp, _, he, _⟩ := openChart_of_eventually_inverse (rfl : f p = a) hg hNearF hNearG
+    have hAnalyticG : AnalyticAt ℂ (fun y => (g y).val) x := (hU hx).1.congr hEq.symm
+    exact ⟨(tendsto_subtype_rng (f := g)).mpr hAnalyticG.continuousAt,
+      congrArg Prod.fst (hVal x hx), hAnalyticG⟩
+  obtain ⟨e, hp, _, he, hInv, _, hTarget⟩ :=
+    openChart_of_eventually_inverse_on (rfl : f p = a) hg
+      (P := fun _ => True) (hNearF.mono fun _ h => ⟨h.1, h.2, trivial⟩) hNearG
+  refine ⟨e, hp, he, fun v hv => ?_⟩
+  rw [hInv]
+  exact hTarget v hv
+
+/-- Where every cubic root is nonzero, the base projection is an
+open coordinate on the cubic solution space. -/
+theorem complexCubicSolutionSpace_projection_has_openChart
+    (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
+    (p : complexCubicSolutionSpace d s) (hd : AnalyticAt ℂ d p.val.1)
+    (hs : ∀ i, AnalyticAt ℂ (s i) p.val.1) (hRoot : ∀ i, p.val.2 i ≠ 0) :
+    ∃ e : OpenPartialHomeomorph (complexCubicSolutionSpace d s) (V (I := I)),
+      p ∈ e.source ∧ (e : complexCubicSolutionSpace d s → V (I := I)) = fun q => q.val.1 := by
+  obtain ⟨e, hp, he, _⟩ := complexCubicSolutionSpace_projection_has_analyticOpenChart d s p hd hs hRoot
   exact ⟨e, hp, he⟩
 
 end
