@@ -33,9 +33,11 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The transverse projective-coordinate maps glue over the ground field.
 At every base point the glued map is the projective projection of the
 closed local product model. -/
-theorem hBranchNormalization_has_globalProjectiveMap {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
+theorem hBranchNormalization_has_globalProjectiveMap_withGenericPoint
+    {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
     ∃ f : Z K ⟶ branchProjectiveSpace K,
       f ≫ p K = n K ≫ toricStructureMap K ∧
+      extensionToNormalization (X K) (L K) ≫ f = hBranchNormalization_genericProjectivePoint K hζ ∧
       ∀ x : X K, ∃ (i : MaximalChart) (C : ExplicitBranchTransverseChart K i),
         letI := C.chartOpenImmersion
         letI := C.ground
@@ -105,8 +107,28 @@ theorem hBranchNormalization_has_globalProjectiveMap {ζ : F K} (hζ : IsPrimiti
     exact extensionToNormalization_isDominant_of_affine (X K) (L K) (U x) hU
   obtain ⟨g, ⟨hg, hG⟩, _⟩ := glueOver_of_dominant (n K ≫ toricStructureMap K)
     (p K) O d a hGeneric di hd f hBase hA
-  refine ⟨g, hg, fun x => ⟨i x, C x, hC x, j x, hJ x, hF x, ?_⟩⟩
-  exact (hG x).symm
+  refine ⟨g, hg, ?_, fun x => ⟨i x, C x, hC x, j x, hJ x, hF x, (hG x).symm⟩⟩
+  let x : X K := Classical.choice (inferInstance : Nonempty (X K))
+  change d ≫ g = a
+  rw [← hd x, Category.assoc]
+  exact (congrArg (fun m => di x ≫ m) (hG x)).trans (hA x)
+
+/-- The global branch projective map is the second projection of
+closed transverse chart models over an open cover of the base. -/
+theorem hBranchNormalization_has_globalProjectiveMap {ζ : F K} (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ f : Z K ⟶ branchProjectiveSpace K,
+      f ≫ p K = n K ≫ toricStructureMap K ∧
+      ∀ x : X K, ∃ (i : MaximalChart) (C : ExplicitBranchTransverseChart K i),
+        letI := C.chartOpenImmersion
+        letI := C.ground
+        let U := C.chart ''ᵁ ⊤
+        let V := n K ⁻¹ᵁ U
+        let k := Spec.map (CommRingCat.ofHom (algebraMap K C.ring))
+        x ∈ U ∧ ∃ j : V.toScheme ⟶ pullback k (p K),
+          IsClosedImmersion j ∧ j ≫ pullback.fst k (p K) ≫ C.chart = V.ι ≫ n K ∧
+          j ≫ pullback.snd k (p K) = V.ι ≫ f := by
+  obtain ⟨f, hf, _, h⟩ := hBranchNormalization_has_globalProjectiveMap_withGenericPoint K hζ
+  exact ⟨f, hf, h⟩
 
 end
 
