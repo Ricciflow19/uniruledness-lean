@@ -918,3 +918,4 @@ import Uniruledness.AbelianCover.NormalizationExceptionalWallTangentTransition
 import Uniruledness.AbelianCover.NormalizationExceptionalWallSpinObstruction
 import Uniruledness.AbelianCover.CovariantCurvature
 import Uniruledness.AbelianCover.ScalarContraction
+import Uniruledness.AbelianCover.FermatProjectiveTranslationAtlas
