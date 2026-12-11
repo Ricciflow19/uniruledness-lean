@@ -1803,4 +1803,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchGraphDiscriminant_nonzero_iff
           #print axioms Uniruledness.AbelianCover.toricBranchGraphDistinct_dense
           #print axioms Uniruledness.AbelianCover.toricBranchGraphSection
+          #print axioms Uniruledness.AbelianCover.toricComplexPoint_has_normalCrossing_neighborhood_within
+          #print axioms Uniruledness.AbelianCover.toricComplexPoint_has_commutative_punctured_neighborhood_within
+          #print axioms Uniruledness.AbelianCover.hurwitzCrossings_original_labels_commute
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossingAbscissa_strictMono
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossingPair_adjacent
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossingAbscissa_eq_collision
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossings_original_meridians_commute
+          #print axioms Uniruledness.AbelianCover.loopFamily_basepoint_conjugation_homotopic
           LEAN
