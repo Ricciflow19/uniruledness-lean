@@ -34,6 +34,7 @@ private theorem exceptionalWallSpinPath_continuous
     [TopologicalSpace (CliffordAlgebra Q)] [IsModuleTopology ℝ (CliffordAlgebra Q)]
     [ContinuousMul (CliffordAlgebra Q)] (u v : Fin 3 → M) :
     Continuous (exceptionalWallSpinPath Q u v) := by
+  letI : ContinuousAdd (CliffordAlgebra Q) := IsModuleTopology.toContinuousAdd ℝ _
   have h (i : Fin 3) : Continuous fun t : ℝ =>
       cliffordPlaneRotor Q (u i) (v i) (exceptionalWallSpinHalfAngle t i) := by
     have hAngle : Continuous fun t : ℝ => exceptionalWallSpinHalfAngle t i := by
