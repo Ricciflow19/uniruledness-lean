@@ -1853,4 +1853,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationTransverseTripleMeridian_has_contractible_lift
           #print axioms Uniruledness.AbelianCover.normalizationUnramified_contractible_closed_lift_from_any_sheet
           #print axioms Uniruledness.AbelianCover.normalizationUnramified_contractible_lift_along_reference
+          #print axioms Uniruledness.AbelianCover.complexCubicSolutionSpace_projection_has_analyticOpenChart
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticProjectionChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_unramified_analyticProjectionChart
           LEAN
