@@ -34,8 +34,13 @@ private theorem chamberMeridian_eq_transverse (i : Fin 4) :
     (h₀.trans hp.symm).le hNo
   change toricBranchFixedMovingMeridianClass i (toricBranchChamberParameters i 5) = _
   rw [hEq, toricBranchFixedMovingMeridianClass_eq_fromPath_of_zero i p hp]
-  rw [Path.cast_rfl_rfl]
-  exact congrArg FundamentalGroup.fromPath (congrArg mk (toricBranchTransverseMovingMeridian_map i).symm)
+  apply congrArg FundamentalGroup.fromPath
+  apply congrArg mk
+  apply DFunLike.ext
+  intro t
+  change toricBranchArrangementRealComplementMap (toricBranchMovingMeridian i p t) =
+    f (toricBranchTransverseMovingMeridian i t)
+  exact DFunLike.congr_fun (toricBranchTransverseMovingMeridian_map i).symm t
 
 private theorem transported_transverse_moving_meridians_commute (i k : Fin 4) :
     let R := toricBranchTransverseChangeBasepoint.map f.continuous
