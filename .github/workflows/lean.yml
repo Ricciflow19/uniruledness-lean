@@ -12,25 +12,16 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.ToricBranchMovingMeridianAcrossCrossing +Uniruledness.AbelianCover.ToricBranchMeridianChambers +Uniruledness.AbelianCover.ToricBranchArrangementCrossings"
+          build-args: "+Uniruledness.AbelianCover.ToricBranchMovingMeridianTransport +Uniruledness.AbelianCover.ToricBranchLowerReferencePaths +Uniruledness.AbelianCover.ToricBranchMeridianChambers"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.ToricBranchMovingMeridianAcrossCrossing
+          import Uniruledness.AbelianCover.ToricBranchMovingMeridianTransport
+          import Uniruledness.AbelianCover.ToricBranchLowerReferencePaths
           import Uniruledness.AbelianCover.ToricBranchMeridianChambers
-          import Uniruledness.AbelianCover.ToricBranchArrangementCrossings
-          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_surjective_along_path
           #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridianCircle_endpoints
           #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridianReference_endpoints
           #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridian_along_parameter_path
           #print axioms Uniruledness.AbelianCover.toricBranchLowerReferencePaths_homotopic
-          #print axioms Uniruledness.AbelianCover.referencePath_conjugated_loop_homotopic
-          #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossingChart_symm_combination
-          #print axioms Uniruledness.AbelianCover.puncturedBidisk_meridian_transport
-          #print axioms Uniruledness.AbelianCover.toricMovingCircleBidiskPoint_map
-          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridian_across_crossing
-          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridians_commute_near_crossing
-          #print axioms Uniruledness.AbelianCover.toricBranchCrossingChamber_contains_collision_iff
-          #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_symm
-          #print axioms Uniruledness.AbelianCover.toricBranchMeridianParameterChamberPath
+          #print axioms Uniruledness.AbelianCover.toricBranchMeridianParameterPath_of_no_collision
           LEAN

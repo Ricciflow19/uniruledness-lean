@@ -85,14 +85,13 @@ def toricBranchMovingMeridianCircle (i : Fin 4) :
     have h := realPuncture_continuous i
     fun_prop
 
-set_option maxHeartbeats 12000000 in
 theorem toricBranchMovingMeridianCircle_endpoints (i : Fin 4) (p : ToricBranchMeridianParameters i) :
     toricBranchMovingMeridianCircle i (p, 0) = toricBranchMovingMeridianCircle i (p, 1) := by
-  apply Subtype.ext
-  apply Prod.ext
-  · rfl
-  · change movingCircleCoordinate p 0 = movingCircleCoordinate p 1
+  have hCoordinate : movingCircleCoordinate p 0 = movingCircleCoordinate p 1 := by
     simp [movingCircleCoordinate, Complex.ofReal_mul]
+  apply Subtype.ext
+  change (p.val.1, movingCircleCoordinate p 0) = (p.val.1, movingCircleCoordinate p 1)
+  rw [hCoordinate]
 
 private theorem lower_coordinate_avoids_punctures (x : ℝ) {w : ℂ} (hw : w.im < 0)
     (i : Fin 4) : w ≠ (toricBranchArrangementRealPuncture i x : ℂ) := by
@@ -140,17 +139,17 @@ theorem toricBranchMovingMeridianReference_stays_below (i : Fin 4)
 theorem toricBranchMovingMeridianReference_endpoints (i : Fin 4) (p : ToricBranchMeridianParameters i) :
     toricBranchMovingMeridianReference i (p, 0) = toricBranchMovingMeridianSection p.val.1 ∧
       toricBranchMovingMeridianReference i (p, 1) = toricBranchMovingMeridianCircle i (p, 0) := by
+  have hZero : movingReferenceCoordinate p 0 = -Complex.I := by
+    simp [movingReferenceCoordinate]
+  have hOne : movingReferenceCoordinate p 1 = movingCircleCoordinate p 0 := by
+    simp [movingReferenceCoordinate, movingCircleCoordinate]
   constructor
   · apply Subtype.ext
-    apply Prod.ext
-    · rfl
-    · change movingReferenceCoordinate p 0 = -Complex.I
-      simp [movingReferenceCoordinate]
+    change (p.val.1, movingReferenceCoordinate p 0) = (p.val.1, -Complex.I)
+    rw [hZero]
   · apply Subtype.ext
-    apply Prod.ext
-    · rfl
-    · change movingReferenceCoordinate p 1 = movingCircleCoordinate p 0
-      simp [movingReferenceCoordinate, movingCircleCoordinate]
+    change (p.val.1, movingReferenceCoordinate p 1) = (p.val.1, movingCircleCoordinate p 0)
+    rw [hOne]
 
 /-- In the real slice, the branch equation is the difference from its
 moving real puncture. -/
