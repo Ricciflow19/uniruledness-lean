@@ -12,12 +12,14 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.KahlerRealOrthonormalFrame"
+          build-args: "+Uniruledness.AbelianCover.KahlerRealOrthonormalFrame +Uniruledness.AbelianCover.LocalComplexConnectionCurvature"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.KahlerRealOrthonormalFrame
+          import Uniruledness.AbelianCover.LocalComplexConnectionCurvature
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame_real
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame_imag
+          #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_imTrace
           LEAN

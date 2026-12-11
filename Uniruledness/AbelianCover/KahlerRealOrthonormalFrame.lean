@@ -29,7 +29,7 @@ private theorem kahlerRealFrameVector_orthonormal (b : OrthonormalBasis I ℂ E)
   by_cases hij : i = j
   · subst j
     fin_cases a <;> fin_cases c <;>
-      simp [kahlerRealFrameVector, inner_smul_left, inner_smul_right, h, Complex.mul_re]
+      simp [kahlerRealFrameVector, inner_smul_left, inner_smul_right, norm_smul, b.norm_eq_one]
   · fin_cases a <;> fin_cases c <;>
       simp [kahlerRealFrameVector, inner_smul_left, inner_smul_right, h, hij]
 
