@@ -1894,4 +1894,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_unramified
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_injective
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_unramified_analyticProjectionChart_in_vertex
+          #print axioms Uniruledness.AbelianCover.toricBranchGlobalMeridianClasses_commute
+          #print axioms Uniruledness.AbelianCover.toricBranchGlobalFundamentalGroup_commute
+          #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_kills_rectangular_triple_meridian
+          #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_subsingleton_of_global_commutation
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_simplyConnected
           LEAN
