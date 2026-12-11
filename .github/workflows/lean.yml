@@ -22,4 +22,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalWallCircle_ne_zero
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_real_column
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_no_periodicSpinLift
+          #print axioms Uniruledness.AbelianCover.exceptionalWallUnitCirclePath_periodic
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_no_circleSpinLift
           LEAN

@@ -106,10 +106,12 @@ theorem toricExceptionalWallDerivative_real_column (t : ℝ) (i : Fin 3) (j : Fi
   rw [exceptionalWallRealCoordinates, hDer]
   by_cases hk : k = i
   · subst k
+    have hRe := Complex.exp_ofReal_mul_I_re (2 * exceptionalWallSpinHalfAngle t i)
+    have hIm := Complex.exp_ofReal_mul_I_im (2 * exceptionalWallSpinHalfAngle t i)
+    push_cast at hRe hIm
     fin_cases j <;> fin_cases l <;>
-      simp [exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
-        exceptionalWallRealBasis_apply, Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
-        Complex.exp_ofReal_mul_I_im, smul_eq_mul]
+      simp [exceptionalWallComplexAxis, exceptionalWallRotatedAxis, exceptionalWallRealBasis_apply,
+        Complex.mul_re, Complex.mul_im, hRe, hIm, smul_eq_mul]
   · fin_cases j <;>
       simp [exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
         exceptionalWallRealBasis_apply, Pi.single_apply, hk, Ne.symm hk, smul_eq_mul]
