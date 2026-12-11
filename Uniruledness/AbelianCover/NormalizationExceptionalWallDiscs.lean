@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.ExceptionalWallDiskBoundary
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Convex.PathConnected
@@ -121,30 +122,11 @@ theorem exceptionalWallUnitDisk_locallyPathConnected : LocallyPathConnectedSpace
   exact ((convex_closedBall (0 : ℂ) 1).inter (convex_ball z.val ε)).isPathConnected
     ⟨z.val, z.property, Metric.mem_ball_self hε⟩
 
-private theorem exceptionalWallEquator_ne_zero (z : S) : z.val ≠ 0 := by
-  have hUnit : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
-  intro h
-  simpa [h] using hUnit
-
-/-- The equator embedded in the left closed disc. -/
-def exceptionalWallLeftBoundary : C(S, D) :=
-  ⟨fun z => ⟨z.val, Metric.sphere_subset_closedBall z.property⟩,
-    continuous_subtype_val.subtype_mk _⟩
-
-/-- The equator embedded in the right closed disc by inversion. -/
-def exceptionalWallRightBoundary : C(S, D) := by
-  have hMem (z : S) : z.val⁻¹ ∈ D := by
-    have hUnit : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
-    simp [Metric.mem_closedBall, dist_zero_right, norm_inv, hUnit]
-  exact ⟨fun z => ⟨z.val⁻¹, hMem z⟩,
-    ((continuous_subtype_val : Continuous (fun z : S => z.val)).inv₀ exceptionalWallEquator_ne_zero).subtype_mk
-      hMem⟩
-
 theorem normalizationExceptionalWallBoundaries_agree (z : S) :
     normalizationExceptionalWallAffineLift 0 (exceptionalWallLeftBoundary z).val =
       normalizationExceptionalWallAffineLift 1 (exceptionalWallRightBoundary z).val := by
   change normalizationExceptionalWallAffineLift 0 z.val = normalizationExceptionalWallAffineLift 1 z.val⁻¹
-  exact normalizationExceptionalWallAffineLift_inv z.val (exceptionalWallEquator_ne_zero z)
+  exact normalizationExceptionalWallAffineLift_inv z.val (exceptionalWallBoundary_ne_zero z)
 
 end
 
