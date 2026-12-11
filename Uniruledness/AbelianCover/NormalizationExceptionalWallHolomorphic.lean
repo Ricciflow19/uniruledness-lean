@@ -56,7 +56,7 @@ theorem normalizationExceptionalWallAffineLift_contMDiff (e : Fin 2) :
   obtain ⟨A, hA, _, _, hAP⟩ := normalizationComplexPoint_has_unramified_analyticProjectionChart_in_vertex
     (L z) (normalizationExceptionalWallAffineLift_unramified e z) i (F z) (hProj z)
   have hId : OpenPartialHomeomorph.refl ℂ ∈ IsManifold.maximalAtlas (𝓘(ℂ, ℂ)) ω ℂ :=
-    StructureGroupoid.id_mem_maximalAtlas
+    StructureGroupoid.id_mem_maximalAtlas _
   apply (contMDiffAt_iff_of_mem_maximalAtlas hId A.mem_maximalAtlas (mem_univ z) hA).mpr
   refine ⟨L.continuous.continuousAt, ?_⟩
   have hNear : F =ᶠ[𝓝 z] (fun t => A.chart (L t)) := by
