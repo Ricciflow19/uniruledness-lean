@@ -30,8 +30,8 @@ private theorem coordinateInverse_contDiffAt {g : (I → ℝ) → Matrix I I ℝ
     intro a b
     by_cases h : a = j
     · subst a
-      simpa only [Matrix.updateRow_self] using (contDiffAt_const (c := (Pi.single i (1 : ℝ)) b))
-    · simpa only [Matrix.updateRow_ne (Ne.symm h)] using hg a b
+      simpa only [Matrix.updateRow_self] using (contDiffAt_const (c := (Pi.single i 1 : I → ℝ) b))
+    · simpa only [Matrix.updateRow_ne h] using hg a b
   simp only [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.smul_apply, smul_eq_mul,
     Matrix.adjugate_apply]
   exact ((coordinateDet_contDiffAt hg).inv (isUnit_iff_ne_zero.mp hDet)).mul hAdj
@@ -40,7 +40,7 @@ private theorem coordinateMetricDerivative_contDiffAt {g : (I → ℝ) → Matri
     (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) (i j k : I) :
     ContDiffAt ℝ 1 (fun y => metricCoordinateDerivative g y i j k) x := by
   have h : ContDiffAt ℝ (1 + 1) (fun y => g y j k) x := by
-    convert hg j k using 1 <;> norm_num
+    convert hg j k using 1; norm_num
   exact h.fderiv_right_succ.clm_apply contDiffAt_const
 
 /-- A twice continuously differentiable nonsingular matrix metric has
