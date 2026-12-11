@@ -57,7 +57,7 @@ theorem normalizationProjectionInVertex_inverseTangent_continuousOn (i : Maximal
     have hNear : f =ᶠ[𝓝 q] (C : normalizationComplexPoints → V) := by
       filter_upwards [A.chart.open_source.eventually_mem hq] with q' hq'
       exact hCoord q' hq'
-    have hDer := normalization_mfderiv_model_eq_of_eventuallyEq hNear
+    have hDer := mfderiv_toModel_eq_of_eventuallyEq (I := 𝓘(ℂ, V)) hNear
     have hArg : f q = C q := hCoord q hq
     have hCSource : q ∈ C.source := by simpa [C] using hq
     have hLeft := mfderiv_extend_comp_mfderivWithin_extend_symm' hAtlas hCSource

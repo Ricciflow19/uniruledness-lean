@@ -1,6 +1,5 @@
 import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
-import Mathlib.LinearAlgebra.Complex.Determinant
-import Mathlib.RingTheory.Norm.Transitivity
+import Uniruledness.AbelianCover.NormalizationRealManifold
 import Uniruledness.AbelianCover.ToricExceptionalWallRealDerivative
 
 /-!
