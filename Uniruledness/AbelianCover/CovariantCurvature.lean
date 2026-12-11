@@ -61,10 +61,10 @@ theorem covariantCurvature_smul_left [IsManifold I 2 M] [CompleteSpace E] (cov :
   have hCov := cov.isCovariantDerivativeOnUniv.leibniz hXZ hf
   have hBracket := VectorField.mlieBracket_smul_left (I := I) (V := X) (W := Y) hf hX
   simp only [covariantCurvature, covariantInDirection_smul]
-  rw [hCov, hBracket]
-  simp only [covariantInDirection, Pi.smul_apply, add_apply, ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.smulRight_apply, neg_apply, map_smul, map_add]
-  module
+  rw [hCov, hBracket, show (f • X) x = f x • X x from rfl]
+  simp only [covariantInDirection, add_apply, ContinuousLinearMap.smul_apply,
+    ContinuousLinearMap.smulRight_apply, map_smul, map_add, neg_smul]
+  first | solve | trace_state; module
 
 end
 
