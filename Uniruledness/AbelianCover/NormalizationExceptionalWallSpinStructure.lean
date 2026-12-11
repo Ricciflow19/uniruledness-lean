@@ -10,7 +10,7 @@ import Uniruledness.AbelianCover.NormalizationExceptionalWallSpinObstruction
 
 namespace Uniruledness.AbelianCover
 
-open Bundle CliffordAlgebra Module Uniruledness.AppendixA
+open Bundle CliffordAlgebra Matrix Module Uniruledness.AppendixA
 open scoped ContDiff Manifold
 
 noncomputable section
@@ -33,7 +33,9 @@ def normalizationExceptionalWallFrameLinear {metric : ExceptionalWallGramMetric}
 private theorem normalizationExceptionalWallFrameLinear_basis {metric : ExceptionalWallGramMetric}
     (p : NormalizationExceptionalWallOrientedFrames metric) (a : J) :
     normalizationExceptionalWallFrameLinear p (exceptionalWallRealBasis a) = (p.val.2 a).2 := by
-  simp [normalizationExceptionalWallFrameLinear]
+  change (exceptionalWallRealBasis.constr ℝ (fun j => ((p.val.2 j).2 : V)))
+    (exceptionalWallRealBasis a) = _
+  exact exceptionalWallRealBasis.constr_basis ℝ _ a
 
 private def normalizationWallProjectionLinear (e : Fin 2) (z : D) : V →ₗ[ℝ] E :=
   exceptionalWallComplexToReal.toLinearEquiv.toLinearMap.comp
@@ -151,13 +153,18 @@ theorem normalizationExceptionalWall_has_no_spinStructure (metric : ExceptionalW
   let f := normalizationExceptionalWallDiscFrame metric 0
   let g := normalizationExceptionalWallDiscFrame metric 1
   let W := ExceptionalWallFrameLiftPairs P.projection f g exceptionalWallLeftBoundary exceptionalWallRightBoundary
+  have hp (a : W) : normalizationExceptionalWallFrameBase (P.projection a.val.2.1) =
+      normalizationExceptionalWallFrameBase (P.projection a.val.2.2) := by
+    rw [a.property.1, a.property.2]
+    change normalizationExceptionalWallFrameBase
+        (normalizationExceptionalWallDiscFrame metric 0 (exceptionalWallLeftBoundary a.val.1)) =
+      normalizationExceptionalWallFrameBase
+        (normalizationExceptionalWallDiscFrame metric 1 (exceptionalWallRightBoundary a.val.1))
+    rw [normalizationExceptionalWallDiscFrame_base, normalizationExceptionalWallDiscFrame_base]
+    exact normalizationExceptionalWallBoundaries_agree a.val.1
   let pair : C(W, NormalizationExceptionalWallSpinPairs P.projection) :=
-    ⟨fun a => ⟨a.val.2, by
-      have h₀ := a.property.1
-      have h₁ := a.property.2
-      rw [h₀, h₁]
-      exact normalizationExceptionalWallBoundaries_agree a.val.1⟩,
-      (continuous_snd.comp continuous_subtype_val).subtype_mk _⟩
+    ⟨fun a => ⟨a.val.2, hp a⟩,
+      (continuous_snd.comp continuous_subtype_val).subtype_mk hp⟩
   apply exceptionalWall_no_spinCoveringOnFrames P.projection P.isCovering P.surjective f g
     exceptionalWallLeftBoundary exceptionalWallRightBoundary
   refine ⟨P.difference.comp pair, fun a => P.difference_isSpin (pair a), ?_⟩
