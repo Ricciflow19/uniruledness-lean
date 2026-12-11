@@ -19,7 +19,7 @@ private theorem cliffordSpin_conjugate_mem_range (a : spinGroup Q) (v : M) :
     (a : CliffordAlgebra Q) * ι Q v * star (a : CliffordAlgebra Q) ∈ LinearMap.range (ι Q) := by
   letI : Invertible (2 : ℝ) := invertibleOfNonzero two_ne_zero
   have h := spinGroup.conjAct_smul_ι_mem_range_ι
-    (x := spinGroup.toUnits Q a) a.property v
+    (x := spinGroup.toUnits (Q := Q) a) a.property v
   rw [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct] at h
   change (a : CliffordAlgebra Q) * ι Q v * (↑a⁻¹ : CliffordAlgebra Q) ∈ LinearMap.range (ι Q) at h
   rwa [← spinGroup.star_eq_inv, spinGroup.coe_star] at h
