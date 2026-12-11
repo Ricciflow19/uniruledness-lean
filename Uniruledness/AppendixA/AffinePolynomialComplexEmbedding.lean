@@ -43,10 +43,13 @@ set_option backward.isDefEq.respectTransparency false in
 /-- A closed immersion of complex polynomial affine spaces induces
 an embedding of their complex coordinate spaces. Its inverse on the
 image is given by polynomial functions. -/
-theorem closedImmersion_affinePolynomialComplex_embedding (f : S I ⟶ S J) [IsClosedImmersion f]
+theorem closedImmersion_affinePolynomialComplex_embedding_with_inverse (f : S I ⟶ S J) [IsClosedImmersion f]
     (hf : f ≫ base J = base I) :
-    ∃ e : (I → ℂ) → (J → ℂ), IsEmbedding e ∧
-      ∀ z, complexAffinePoint z ≫ f = complexAffinePoint (e z) := by
+    ∃ (P : J → A I) (Q : I → A J),
+      let e (z : I → ℂ) (j : J) := MvPolynomial.aeval z (P j)
+      let t (z : J → ℂ) (i : I) := MvPolynomial.aeval z (Q i)
+      IsEmbedding e ∧ Function.LeftInverse t e ∧
+        ∀ z, complexAffinePoint z ≫ f = complexAffinePoint (e z) := by
   let q := Spec.preimage f
   have hq : Spec.map q = f := Spec.map_preimage f
   let F : A J →ₐ[ℂ] A I := by
@@ -86,12 +89,20 @@ theorem closedImmersion_affinePolynomialComplex_embedding (f : S I ⟶ S J) [IsC
     funext i
     change MvPolynomial.aeval (e z) (B i) = z i
     rw [hEval, AlgHom.comp_apply, hB, MvPolynomial.aeval_X]
-  refine ⟨e, hInv.isEmbedding ht he, fun z => ?_⟩
+  refine ⟨fun j => F (MvPolynomial.X j), B, hInv.isEmbedding ht he, hInv, fun z => ?_⟩
   unfold complexAffinePoint
   rw [← hq, ← Spec.map_comp]
   apply congrArg Spec.map
   apply CommRingCat.hom_ext
   exact congrArg AlgHom.toRingHom (hEval z).symm
+
+/-- The closed immersion induces the indicated complex polynomial embedding. -/
+theorem closedImmersion_affinePolynomialComplex_embedding (f : S I ⟶ S J) [IsClosedImmersion f]
+    (hf : f ≫ base J = base I) :
+    ∃ e : (I → ℂ) → (J → ℂ), IsEmbedding e ∧
+      ∀ z, complexAffinePoint z ≫ f = complexAffinePoint (e z) := by
+  obtain ⟨P, _, he, _, hPoint⟩ := closedImmersion_affinePolynomialComplex_embedding_with_inverse f hf
+  exact ⟨fun z j => MvPolynomial.aeval z (P j), he, hPoint⟩
 
 end
 

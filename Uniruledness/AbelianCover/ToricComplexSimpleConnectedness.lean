@@ -78,13 +78,18 @@ private theorem toric_lift_to_polynomialChart (i : MaximalChart) (x : C ⟶ S)
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
-    ∃ e : V → toricComplexPoints, IsOpenEmbedding e ∧
+theorem toricComplexPoints_has_vertex_polynomial_chart (i : MaximalChart) :
+    let J := {j : I // j ≠ (Sum.inl i : I)}
+    ∃ (e : V → toricComplexPoints) (F : J → MvPolynomial (Fin 3) ℂ) (G : Fin 3 → MvPolynomial J ℂ),
+      IsOpenEmbedding e ∧
       (∀ z, (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (e z).val) ∧
-      range e = Subtype.val ⁻¹' range (c i) := by
+      range e = Subtype.val ⁻¹' range (c i) ∧
+      (∀ z, (e z).val = c i (fun k => MvPolynomial.aeval z (F k))) ∧
+      Function.LeftInverse (fun z k => MvPolynomial.aeval z (G k)) (fun z k => MvPolynomial.aeval z (F k)) := by
   obtain ⟨f, hF, hComp, hGround⟩ := toricProjectiveEmbedding_has_affinePolynomialChart i
   letI : IsClosedImmersion f := hF
-  obtain ⟨a, ha, hA⟩ := closedImmersion_affinePolynomialComplex_embedding f hGround
+  obtain ⟨F, G, ha, hInv, hA⟩ := closedImmersion_affinePolynomialComplex_embedding_with_inverse f hGround
+  let a (z : V) (k : {j : I // j ≠ (Sum.inl i : I)}) := MvPolynomial.aeval z (F k)
   have hPoint (z : V) : (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (c i (a z)) := by
     rw [Category.assoc, ← hComp, ← Category.assoc, hA, complexProjectiveSchemePoint_coordinate]
   let e (z : V) : toricComplexPoints := ⟨c i (a z), complexAffinePoint z ≫ j i, hPoint z⟩
@@ -131,16 +136,36 @@ private theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
         change MvPolynomial.aeval (a z) (MvPolynomial.X k) = MvPolynomial.aeval y (MvPolynomial.X k) at hAt
         simpa only [MvPolynomial.aeval_X] using hAt
       exact (congrArg (c i) hCoords).trans hy
-  refine ⟨e, ⟨hE, ?_⟩, hPoint, hRange⟩
+  refine ⟨e, F, G, ⟨hE, ?_⟩, hPoint, hRange, fun _ => rfl, hInv⟩
   rw [hRange]
   exact (complexProjectiveCoordinateMap_isOpenEmbedding (Sum.inl i : I)).isOpen_range.preimage
     continuous_subtype_val
+
+theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
+    ∃ e : V → toricComplexPoints, IsOpenEmbedding e ∧
+      (∀ z, (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (e z).val) ∧
+      range e = Subtype.val ⁻¹' range (c i) := by
+  obtain ⟨e, _, _, he, hPoint, hRange, _, _⟩ := toricComplexPoints_has_vertex_polynomial_chart i
+  exact ⟨e, he, hPoint, hRange⟩
 
 private theorem toricComplexPoint_evaluation (z : V) :
     complexAffinePoint z s = affineFieldPoint (MvPolynomial.aeval (R := ℂ) z).toRingHom := by
   have hs : s = (⊥ : PrimeSpectrum ℂ) := Subsingleton.elim _ _
   rw [hs]
   rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The ordinary toric points lie in the ambient projective vertex charts. -/
+theorem toricComplexPoints_exists_mem_vertex_chart (q : toricComplexPoints) :
+    ∃ i : MaximalChart, q.val ∈ range (c i) := by
+  obtain ⟨x, hx⟩ := q.property
+  obtain ⟨i, w, hw⟩ := (maximalChartCover ℂ).exists_eq (x s)
+  refine ⟨i, ?_⟩
+  apply (mem_complex_vertex_chart_iff i q.val).mpr
+  rw [← hx]
+  change x s ∈ p ⁻¹ᵁ (v i).opensRange
+  exact (congrArg (fun U : (toricScheme ℂ).Opens => x s ∈ U)
+    (toricProjectiveEmbedding_preimage_vertex i)).mpr ⟨w, hw⟩
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 19000000 in
@@ -162,16 +187,8 @@ theorem toricComplexPoints_simplyConnected : SimplyConnectedSpace toricComplexPo
     have h := hBranchPolynomialChart_evaluation_mem_otherChart_iff i k z
     rwa [hBranchPolynomialChart_range] at h
   have hCover (q : toricComplexPoints) : ∃ i, q ∈ U i := by
-    obtain ⟨x, hx⟩ := q.property
-    obtain ⟨i, w, hw⟩ := (maximalChartCover ℂ).exists_eq (x s)
-    refine ⟨i, ?_⟩
-    change q ∈ range (e i)
-    rw [hR i]
-    change q.val ∈ range (c i)
-    rw [mem_complex_vertex_chart_iff, ← hx, Scheme.Hom.comp_apply]
-    change x s ∈ p ⁻¹ᵁ (v i).opensRange
-    rw [toricProjectiveEmbedding_preimage_vertex]
-    exact ⟨w, hw⟩
+    obtain ⟨i, hi⟩ := toricComplexPoints_exists_mem_vertex_chart q
+    exact ⟨i, (congrArg (fun U => q ∈ U) (hR i)).mpr hi⟩
   let o := e 0 (fun _ => 1)
   have hO (i : MaximalChart) : o ∈ U i := (hAt 0 i _).mpr (fun _ _ => one_ne_zero)
   have hSimply (i : MaximalChart) : IsSimplyConnected (U i) := by
