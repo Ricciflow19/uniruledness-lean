@@ -1624,4 +1624,23 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatCyclicProjectiveMap_change_second
           #print axioms Uniruledness.AbelianCover.fermatProjectiveCyclicChart_isOpenEmbedding
           #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_openChart
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_absoluteProjectiveProductEmbedding_withGenericPoint
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutionsEquiv
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_openChart
+          #print axioms Uniruledness.AbelianCover.cubicChartSolution_has_continuousLocalCoordinates_with_baseProjection
+          #print axioms Uniruledness.AbelianCover.complexCubicSolutionSpace_has_openChart_with_baseProjection
+          #print axioms Uniruledness.AbelianCover.complexCubicSolutionSpace_projection_has_openChart
+          #print axioms Uniruledness.AbelianCover.cubicMeridianLift_end_ne_start
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_meridian
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveFirstGraph_flatOverlap
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveSecondGraph_flatOverlap
+          #print axioms Uniruledness.AbelianCover.circleIntegral_disk_stokes
+          #print axioms Uniruledness.AbelianCover.circleIntegral_unit_inversion_oneForm
+          #print axioms Uniruledness.AbelianCover.circleClutching_curvature_disk_sum_eq_period
+          #print axioms Uniruledness.AbelianCover.complexPotentialDz_comp
+          #print axioms Uniruledness.AbelianCover.complexPotentialDz_log_normSq
+          #print axioms Uniruledness.AbelianCover.hermitianConnectionDz_change
+          #print axioms Uniruledness.AbelianCover.positiveOnComplexLines_pullback
+          #print axioms Uniruledness.AbelianCover.positiveOnComplexLines_holomorphicCurve_area
           LEAN
