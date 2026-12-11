@@ -1889,4 +1889,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchTransverseMovingCircle_in_region
           #print axioms Uniruledness.AbelianCover.toricBranchTransverseMovingMeridian_map
           #print axioms Uniruledness.AbelianCover.toricBranchTransverseRectangleMeridian_is_zpow_moving
+          #print axioms Uniruledness.AbelianCover.exceptionalWallBaseParametrization_avoids_branch
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_projection
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_unramified
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_injective
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_unramified_analyticProjectionChart_in_vertex
           LEAN
