@@ -45,6 +45,45 @@ private def branchChartHomeomorph (π : Equiv.Perm (Fin 4)) :
 def branchComplexProjectiveChart (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) : ℙ ℂ (Fin 4 → ℂ) :=
   complexProjectiveCoordinateMap (π 3) (branchChartHomeomorph π x)
 
+/-- The representative obtained by setting the denominator radical to one. -/
+def branchComplexRadicalVector (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) : Fin 4 → ℂ :=
+  fun j => Fin.lastCases (motive := fun _ => ℂ) 1 x (π.symm j)
+
+@[simp] theorem branchComplexRadicalVector_denominator (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) :
+    branchComplexRadicalVector π x (π 3) = 1 := by
+  change Fin.lastCases (motive := fun _ => ℂ) 1 x (π.symm (π (Fin.last 3))) = 1
+  rw [π.symm_apply_apply, Fin.lastCases_last]
+
+@[simp] theorem branchComplexRadicalVector_numerator (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) (j : Fin 3) :
+    branchComplexRadicalVector π x (π j.castSucc) = x j := by
+  simp [branchComplexRadicalVector, Fin.lastCases_castSucc]
+
+theorem branchComplexRadicalVector_ne_zero (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) :
+    branchComplexRadicalVector π x ≠ 0 := by
+  intro h
+  have hOne := congrFun h (π 3)
+  exact one_ne_zero (by simpa only [branchComplexRadicalVector_denominator, Pi.zero_apply] using hOne)
+
+theorem branchComplexProjectiveChart_eq_mk_radicalVector (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) :
+    branchComplexProjectiveChart π x =
+      Projectivization.mk ℂ (branchComplexRadicalVector π x) (branchComplexRadicalVector_ne_zero π x) := by
+  let v := complexProjectiveChartVector (π 3) (branchChartHomeomorph π x)
+  have hv : v = branchComplexRadicalVector π x := by
+    funext k
+    by_cases hk : k = π 3
+    · subst k
+      simp [v, complexProjectiveChartVector]
+    · let j := (branchChartIndex π).symm ⟨k, hk⟩
+      have hj : π j.castSucc = k := congrArg Subtype.val ((branchChartIndex π).apply_symm_apply ⟨k, hk⟩)
+      change complexProjectiveChartVector (π 3) (branchChartHomeomorph π x) k = _
+      rw [← hj, branchComplexRadicalVector_numerator]
+      have hne : π j.castSucc ≠ π 3 := (branchChartIndex π j).property
+      rw [complexProjectiveChartVector, dif_neg hne]
+      change x ((branchChartIndex π).symm (branchChartIndex π j)) = x j
+      rw [(branchChartIndex π).symm_apply_apply]
+  change Projectivization.mk ℂ v _ = _
+  exact (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).mpr ⟨1, by rw [one_smul, hv]⟩
+
 theorem branchComplexProjectiveChart_isOpenEmbedding (π : Equiv.Perm (Fin 4)) :
     IsOpenEmbedding (branchComplexProjectiveChart π) :=
   (complexProjectiveCoordinateMap_isOpenEmbedding (π 3)).comp (branchChartHomeomorph π).isOpenEmbedding
