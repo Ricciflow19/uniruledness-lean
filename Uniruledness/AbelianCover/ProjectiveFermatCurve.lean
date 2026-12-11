@@ -74,10 +74,14 @@ theorem fermatPlaneCurveMap_smoothOfRelativeDimension : SmoothOfRelativeDimensio
   rw [show e = affineFermatEquation K (J i) from fermatPlaneEquation_dehomogenize K i]
   exact affineFermatRing_smoothOfRelativeDimension K (J i) (fermatPlaneCoordinate_card i)
 
-private def fermatPlaneAffineRingEquiv (i : Fin 3) :
+def fermatPlaneAffineRingEquiv (i : Fin 3) :
     hypersurfaceAffineRing (F := fermatPlaneEquation K) i ≃ₐ[K] AffineFermatRing K (J i) :=
   Ideal.quotientEquivAlgOfEq K (congrArg (fun p : MvPolynomial (J i) K => Ideal.span {p})
     (fermatPlaneEquation_dehomogenize K i))
+
+theorem fermatPlaneAffineRingEquiv_mk (i : Fin 3) (p : MvPolynomial (J i) K) :
+    fermatPlaneAffineRingEquiv K i (Ideal.Quotient.mk _ p) = Ideal.Quotient.mk _ p :=
+  Ideal.quotientEquivAlgOfEq_mk K _ p
 
 private def fermatPlaneAffinePoint (i : Fin 3) (j : J i) :
     hypersurfaceAffineRing (F := fermatPlaneEquation K) i →ₐ[K] K :=
@@ -89,6 +93,21 @@ private theorem fermatPlaneAffinePoint_coordinate (i : Fin 3) (j : J i) :
     (fermatPlaneAffineRingEquiv K i (Ideal.Quotient.mk _ (MvPolynomial.X j))) = _
   rw [fermatPlaneAffineRingEquiv, Ideal.quotientEquivAlgOfEq_mk]
   exact affineFermatPoint_coordinate K (J i) j
+
+/-- Every Fermat chart is nonempty. -/
+theorem fermatPlaneChart_nonempty (i : Fin 3) : Nonempty
+    (Spec (CommRingCat.of (hypersurfaceAffineRing (F := fermatPlaneEquation K) i))) := by
+  let j : J i := ⟨i + 1, by fin_cases i <;> decide⟩
+  obtain ⟨s⟩ : Nonempty (Spec (CommRingCat.of K)) := inferInstance
+  exact ⟨Spec.map (CommRingCat.ofHom (fermatPlaneAffinePoint K i j).toRingHom) s⟩
+
+/-- Each affine coordinate is nonzero, as witnessed by a ground-field point. -/
+theorem fermatPlaneChart_coordinate_ne_zero (i : Fin 3) (j : J i) :
+    (Ideal.Quotient.mk _ (MvPolynomial.X j) : hypersurfaceAffineRing (F := fermatPlaneEquation K) i) ≠ 0 := by
+  intro hz
+  have h := fermatPlaneAffinePoint_coordinate K i j
+  rw [hz, map_zero] at h
+  exact neg_ne_zero.mpr one_ne_zero h.symm
 
 /-- An explicit ground-field point on the smooth projective cubic. -/
 def fermatPlaneCurvePoint : Spec (CommRingCat.of K) ⟶ fermatPlaneCurve K :=

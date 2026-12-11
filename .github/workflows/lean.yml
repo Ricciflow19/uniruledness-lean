@@ -1542,4 +1542,34 @@ jobs:
           #print axioms Uniruledness.AppendixA.complexProjectivization_compactSpace
           #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_isOpenEmbedding
           #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_exists
+          #print axioms Uniruledness.AppendixA.affineChartFunctionFieldMap_fromSpec
+          #print axioms Uniruledness.AbelianCover.affineFermatCotangentEquiv
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveChartDifferential_generates
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveChartDifferential_toField
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveChartDifferential_sameGeneric
+          #print axioms Uniruledness.AbelianCover.fermatGlobalDifferential
+          #print axioms Uniruledness.AbelianCover.fermatGlobalDifferential_restrict
+          #print axioms Uniruledness.AbelianCover.fermatGlobalDifferential_isIso
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNormUnit_restrict
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNormUnit_pullback_eq_deck_product
+          #print axioms Uniruledness.AbelianCover.affineNormalizationNormUnit_dLog_eq_deck_sum
+          #print axioms Uniruledness.AbelianCover.normalizationNormCechTransitions
+          #print axioms Uniruledness.AbelianCover.normalizationNormCechDLog_eq_deck_sum
+          #print axioms Uniruledness.AbelianCover.normalizationCartierNorm
+          #print axioms Uniruledness.AbelianCover.normalizationCartierNorm_toWeilDivisor
+          #print axioms Uniruledness.AbelianCover.normalizationNormCechClass_eq_deck_sum
+          #print axioms Uniruledness.AbelianCover.complexProjectiveSchemePointsEquiv
+          #print axioms Uniruledness.AbelianCover.projectiveComplexPointImageEquiv
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_compactComplexPoints
+          #print axioms Uniruledness.AbelianCover.productMetric_relativeTrace
+          #print axioms Uniruledness.AbelianCover.productMetric_relativeTrace_of_flat
+          #print axioms Uniruledness.AbelianCover.positiveOnRealWallDegrees_iff
+          #print axioms Uniruledness.AbelianCover.positiveOnFiniteWallDegrees_iff
+          #print axioms Uniruledness.AbelianCover.canonicalPairing_pos_of_positiveFiniteWallDegrees
+          #print axioms Uniruledness.AbelianCover.complexPotentialOneForm_real_part_eq_exact
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_real_part_eq_zero
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_log_normSq_eq_zero
+          #print axioms Uniruledness.AbelianCover.exists_analyticCubicRoot
+          #print axioms Uniruledness.AbelianCover.cubicChartSolution_has_localCoordinates
+          #print axioms Uniruledness.AbelianCover.cubicChartComplexEvaluationsEquiv
           LEAN
