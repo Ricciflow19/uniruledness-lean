@@ -42,12 +42,17 @@ def complexSegrePointImageHomeomorph {Z : Scheme.{0}} (j : Z ⟶ SegreSource ℂ
     let a := pullback.fst (p I) (p J)
     let b := pullback.snd (p I) (p J)
     have hGround₁ : (x ≫ j ≫ a) ≫ p I = 𝟙 C := by
-      rw [Category.assoc, Category.assoc, ← hGround, ← Category.assoc x, hx]
-      exact complexProjectiveSchemePoint_over_ground (I × J) q.val
+      calc
+        _ = x ≫ (j ≫ f) ≫ p (I × J) := by simp only [Category.assoc, hGround]
+        _ = _ := by
+          rw [← Category.assoc x (j ≫ f), hx]
+          exact complexProjectiveSchemePoint_over_ground (I × J) q.val
     have hGround₂ : (x ≫ j ≫ b) ≫ p J = 𝟙 C := by
-      rw [Category.assoc, Category.assoc, ← pullback.condition (f := p I) (g := p J),
-        ← Category.assoc, ← Category.assoc]
-      exact hGround₁
+      calc
+        _ = x ≫ j ≫ (b ≫ p J) := by simp only [Category.assoc]
+        _ = x ≫ j ≫ (a ≫ p I) := congrArg (fun t : SegreSource ℂ I J ⟶ C => x ≫ j ≫ t)
+          (pullback.condition (f := p I) (g := p J)).symm
+        _ = _ := by simpa only [Category.assoc] using hGround₁
     let E₁ := complexProjectiveSchemePointsEquiv I
     let E₂ := complexProjectiveSchemePointsEquiv J
     let v := E₁.symm ⟨x ≫ j ≫ a, hGround₁⟩
