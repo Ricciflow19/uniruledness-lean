@@ -1825,4 +1825,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridianLift_radical_endpoint
           #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridianLift_endpoint_eq_smul
           #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridian_monodromy_of_reference
+          #print axioms Uniruledness.AbelianCover.localProduct_path_difference_isFiberPathClass
+          #print axioms Uniruledness.AbelianCover.localProduct_conjugation_isFiberPathClass
+          #print axioms Uniruledness.AbelianCover.fiberPathClass_conjugation_of_fiberProductCharts
+          #print axioms Uniruledness.AbelianCover.fiberPathClass_difference_sectionProjectedLoop
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphRegularProjection_hasFiberProductCharts
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphRegularProjection_fiber_isPathConnected
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphRegularLoop_homotopic_fiber
+          #print axioms Uniruledness.AbelianCover.complexPolynomialNonvanishingWithin_fundamentalGroup_surjective
+          #print axioms Uniruledness.AbelianCover.toricBranchAffineDiscriminant_nonzero_iff
+          #print axioms Uniruledness.AbelianCover.toricBranchAffineRegularLocus_fundamentalGroup_surjective
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphRegularInclusion_loops_surjective
+          #print axioms Uniruledness.AbelianCover.toricBranchLinePuncturedMap_fundamentalGroup_surjective
+          #print axioms Uniruledness.AbelianCover.puncturedDisk_loop_homotopic_refl_of_signed_real
+          #print axioms Uniruledness.AbelianCover.puncturedBidisk_loop_eq_first_coordinate
+          #print axioms Uniruledness.AbelianCover.puncturedBidisk_meridian_transport
           LEAN
