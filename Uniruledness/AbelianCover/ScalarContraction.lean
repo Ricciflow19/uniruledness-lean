@@ -21,7 +21,7 @@ theorem relativeTrace_changeBasis (G B P : Matrix I I R) (hP : IsUnit P.det) :
   have hConjugate : (Pᵀ * G * P)⁻¹ * (Pᵀ * B * P) = P⁻¹ * (G⁻¹ * B) * P := by
     simp only [Matrix.mul_inv_rev, Matrix.mul_assoc]
     rw [Matrix.nonsing_inv_mul_cancel_left Pᵀ _ hPT]
-  rw [hConjugate, Matrix.trace_conj' (Matrix.isUnit_iff_isUnit_det.mpr hP)]
+  rw [hConjugate, Matrix.trace_conj' ((Matrix.isUnit_iff_isUnit_det P).mpr hP)]
 
 /-- The scalar contraction of two bilinear forms can be computed in
 either of two bases. In the Riemannian case `g` is the metric and `r`
