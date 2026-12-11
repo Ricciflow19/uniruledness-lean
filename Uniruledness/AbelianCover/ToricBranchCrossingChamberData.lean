@@ -89,8 +89,12 @@ theorem toricBranchCrossing_exists_nearby_parameters (j : Fin 6) (i k : Fin 4)
     apply sub_eq_zero.mpr
     apply (toricBranchArrangementRealPuncture_eq_iff_collision hik c).mpr
     exact congrArg (fun r : ℚ => (r : ℝ)) (toricBranchCrossingCollision_eq_of_labels j i k hLabels).symm
-  have hl : l < c := by exact_mod_cast (toricBranchCrossingAbscissa_between_chamberPoints j).1
-  have hr : c < r := by exact_mod_cast (toricBranchCrossingAbscissa_between_chamberPoints j).2
+  have hl : l < c := by
+    change (toricBranchCrossingChamberPoint j.castSucc : ℝ) < (toricBranchCrossingAbscissa j : ℝ)
+    exact_mod_cast (toricBranchCrossingAbscissa_between_chamberPoints j).1
+  have hr : c < r := by
+    change (toricBranchCrossingAbscissa j : ℝ) < (toricBranchCrossingChamberPoint j.succ : ℝ)
+    exact_mod_cast (toricBranchCrossingAbscissa_between_chamberPoints j).2
   have hD : Continuous d := by
     unfold d toricBranchArrangementRealPuncture
     fun_prop

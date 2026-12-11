@@ -59,7 +59,12 @@ theorem toricBranchFixedMovingMeridianClass_eq_fromPath_of_zero (i : Fin 4)
     rw [fixedReference_zero]
     rfl
   unfold toricBranchFixedMovingMeridianClass
-  simp only [h, Path.refl_symm, Path.cast_rfl_rfl, mk_trans, mk_refl, refl_trans, trans_refl]
+  simp only [h, Path.refl_symm, Path.cast_rfl_rfl]
+  apply congrArg FundamentalGroup.fromPath
+  apply Path.Homotopic.Quotient.eq.mpr
+  let P := (toricBranchMovingMeridian i ⟨(0, r), hr⟩).map g.continuous
+  exact ((Path.Homotopic.refl_trans P).hcomp (Path.Homotopic.refl (Path.refl (g (s 0))))).trans
+    (Path.Homotopic.trans_refl P)
 
 private theorem fixedReference_homotopic_trans {x y : ℝ} (B : Path (s x) (s y))
     (hB : ∀ t, (B t).val.2.im < 0) :

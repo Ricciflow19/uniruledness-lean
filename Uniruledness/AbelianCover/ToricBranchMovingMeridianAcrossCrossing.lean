@@ -17,14 +17,10 @@ private abbrev g := toricBranchArrangementRealComplementMap
 
 private def realSliceCoordinates (z : X) : ℂ × ℂ := ((z.val.1 : ℂ), z.val.2)
 
-private theorem movingCircleBase_below (i k : Fin 4) (p : ToricBranchMeridianParameters i)
-    {ρ : ℝ} (hp : ToricMovingCircleInBidisk i k p ρ) :
+private theorem movingCircleBase_below (i : Fin 4) (p : ToricBranchMeridianParameters i) :
     (toricBranchMovingMeridianCircle i (p, 0)).val.2.im < 0 := by
-  have h := (toricMovingCircleBidiskPoint_base_im i k p hp).1
-  change (toricBranchMovingMeridianBranchValue i (toricBranchMovingMeridianCircle i (p, 0))).im = _ at h
-  simp only [toricBranchMovingMeridianBranchValue, Complex.sub_im, Complex.ofReal_im, sub_zero] at h
-  rw [h]
-  exact neg_neg_of_pos p.property.1
+  rw [← (toricBranchMovingMeridianReference_endpoints i p).2]
+  exact toricBranchMovingMeridianReference_stays_below i p 1
 
 private theorem crossingBidisk_segment_model (i k : Fin 4) (hik : i ≠ k) {ρ : ℝ}
     (f : C(puncturedComplexDisk ρ × puncturedComplexDisk ρ, toricComplexBranchComplement))
@@ -94,8 +90,8 @@ theorem toricBranchMovingMeridian_across_crossing (i k : Fin 4) (hik : i ≠ k)
     (div_pos p.property.1 q.property.1)
     (toricMovingCircleBidiskPath_active_positive_smul i k p q hp hq)
     hs₀ hs₁ hx hy
-  let ha := movingCircleBase_below i k p hp
-  let hb := movingCircleBase_below i k q hq
+  let ha := movingCircleBase_below i p
+  let hb := movingCircleBase_below i q
   let T : Path a b := toricBranchLowerStraightPath ha hb
   let e := toricBranchAffineCrossingChart i k hik
   have haE : e.symm (x.1.val, x.2.val) = realSliceCoordinates a :=
@@ -180,8 +176,8 @@ theorem toricBranchMovingMeridians_commute_near_crossing (i k : Fin 4) (hik : i 
     rw [h₀, h₁]
     exact ⟨neg_neg_of_pos q.property.1, neg_neg_of_pos q.property.1⟩
   let R := puncturedBidiskLowerStraightPath hx hy
-  let ha := movingCircleBase_below i k p hp
-  let hb := movingCircleBase_below k i q hq
+  let ha := movingCircleBase_below i p
+  let hb := movingCircleBase_below k q
   let T : Path a b := toricBranchLowerStraightPath ha hb
   let e := toricBranchAffineCrossingChart i k hik
   have haE : e.symm (x.1.val, x.2.val) = realSliceCoordinates a :=
