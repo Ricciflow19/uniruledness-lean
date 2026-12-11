@@ -1966,4 +1966,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_mfderiv
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_eq
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_no_spinLift
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_swap
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_left
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_smul_middle
+          #print axioms Uniruledness.AbelianCover.covariantCurvature_add_left
+          #print axioms Uniruledness.AbelianCover.covariantCurvatureDirections_apply
+          #print axioms Uniruledness.AbelianCover.relativeTrace_changeBasis
+          #print axioms Uniruledness.AbelianCover.bilinearScalarContraction_eq
           LEAN
