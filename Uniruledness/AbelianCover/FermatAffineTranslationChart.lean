@@ -53,7 +53,9 @@ theorem affineFermatComplexCurve_has_translationChart (p : affineFermatComplexCu
   refine ⟨C, ?_⟩
   change p ∈ (e.restrOpen S hS).source
   rw [OpenPartialHomeomorph.restrOpen_source]
-  exact ⟨hpE, hpG, mem_ball_self hr⟩
+  refine ⟨hpE, hpG, ?_⟩
+  change p.val.1 ∈ ball p.val.1 r
+  exact mem_ball_self hr
 
 theorem FermatAffineTranslationChart.local_equation (C : FermatAffineTranslationChart)
     (p : affineFermatComplexCurve) (hp : p ∈ C.chart.source) :
@@ -92,15 +94,16 @@ theorem FermatAffineTranslationChart.same_affine_transition
       hTo.eventually (D.graph.open_source.eventually_mem (D.source_subset hpD))] with z hc hd hz
     have hCoord : D.graph (C.graph.symm z) = z := by
       rw [D.graph_apply, hc.1]
-    have hSame : D.graph.symm z = C.graph.symm z := by
-      rw [← hCoord, D.graph.left_inv hz]
+    have hSame : D.graph.symm z = C.graph.symm z :=
+      (congrArg (D.graph.symm : ℂ → affineFermatComplexCurve) hCoord).symm.trans (D.graph.left_inv hz)
     exact (congrArg Prod.snd (hc.1.symm.trans ((congrArg Subtype.val hSame).symm.trans hd.1)))
   have hDeriv := eventually_eventually_nhds.mpr hBranch
   obtain ⟨b, hb⟩ := localFlatCoordinates_eq_add_of_eventually_deriv_eq
     (F := D.primitive) (G := C.primitive) (a := p.val.1) (by
       filter_upwards [C.local_data p hpC, D.local_data p hpD, hDeriv] with z hzC hzD hz
+      have hEq : C.branch =ᶠ[𝓝 z] D.branch := hz
       refine ⟨hzD.2.2.differentiableAt, hzC.2.2.differentiableAt, ?_⟩
-      rw [hzD.2.2.deriv, hzC.2.2.deriv, hz.self_of_nhds, hz.deriv_eq])
+      rw [hzD.2.2.deriv, hzC.2.2.deriv, hEq.self_of_nhds, hEq.deriv_eq])
   refine ⟨b, ?_⟩
   have hProj : ContinuousAt (fun q : affineFermatComplexCurve => q.val.1) p :=
     (continuous_fst.comp continuous_subtype_val).continuousAt
