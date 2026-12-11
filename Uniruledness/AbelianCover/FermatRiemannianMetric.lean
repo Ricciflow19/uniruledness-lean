@@ -20,14 +20,19 @@ local instance : IsManifold I ω E := fermatTranslationChartedSpace_isManifold �
 
 private abbrev V := TangentSpace (M := E) I
 
+local instance (x : E) : NormedAddCommGroup (V x) :=
+  inferInstanceAs (NormedAddCommGroup ℂ)
+
 local instance (x : E) : InnerProductSpace ℝ (V x) :=
   inferInstanceAs (InnerProductSpace ℝ ℂ)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem fermatTangentTrivialization_symm (x y : E) (hy : y ∈ (chartAt ℂ x).source) (v : ℂ) :
     (trivializationAt ℂ V x).symm y v = v := by
   have hb : y ∈ (trivializationAt ℂ V x).baseSet := hy
-  rw [← Bundle.Trivialization.symmL_apply _ ℝ hb,
-    TangentBundle.symmL_trivializationAt_eq_core hb]
+  have h := Bundle.Trivialization.symmL_apply (trivializationAt ℂ V x) ℝ hb v
+  refine h.symm.trans ?_
+  rw [TangentBundle.symmL_trivializationAt_eq_core hb]
   change tangentCoordChange I x y y v = v
   rw [fermatTangentCoordChange_eq_id x y y hy (mem_chart_source ℂ y)]
   rfl
@@ -48,8 +53,9 @@ theorem fermatTranslationRiemannianBundle : IsContMDiffRiemannianBundle I ω ℂ
   have hTriv : y ∈ (trivializationAt ℝ (Bundle.Trivial E ℝ) x).baseSet := by
     change y ∈ (Set.univ : Set E)
     trivial
-  rw [inCoordinates_apply_eq₂ hb hb hTriv, fermatTangentTrivialization_symm x y hy,
-    fermatTangentTrivialization_symm x y hy, Bundle.Trivialization.linearMapAt_apply, if_pos hTriv]
+  rw [inCoordinates_apply_eq₂ hb hb hTriv]
+  simp only [fermatTangentTrivialization_symm x y hy, Bundle.Trivialization.linearMapAt_apply,
+    if_pos hTriv]
   rfl
 
 end
