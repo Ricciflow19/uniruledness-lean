@@ -33,6 +33,12 @@ private def transverseLinePoint (z : ToricBranchArrangementRealComplement) (hz :
   ⟨z.val.2, fun i => by
     simpa only [hz, toricBranchArrangementRealPuncture_transverse] using z.property i⟩
 
+private theorem transverseLinePoint_map (z : ToricBranchArrangementRealComplement) (hz : z.val.1 = 0) :
+    toricBranchLinePuncturedMap (transverseLinePoint z hz) = toricBranchArrangementRealComplementMap z := by
+  apply Subtype.ext
+  change toricComplexVertexMap 2 ![0, 1, z.val.2] = toricComplexVertexMap 2 ![(z.val.1 : ℂ), 1, z.val.2]
+  rw [hz, Complex.ofReal_zero]
+
 def toricBranchTransverseMovingBasepoint : X :=
   transverseLinePoint (toricBranchMovingMeridianSection 0) rfl
 
@@ -96,9 +102,10 @@ theorem toricBranchTransverseMovingMeridian_map (i : Fin 4) :
         toricBranchArrangementRealComplementMap.continuous := by
   apply DFunLike.ext
   intro t
-  simp only [toricBranchTransverseMovingMeridian, toricBranchMovingMeridian, Path.map_trans, Path.map_symm,
-    Path.trans_apply]
-  split_ifs <;> rfl
+  change toricBranchLinePuncturedMap (toricBranchTransverseMovingMeridian i t) =
+    toricBranchArrangementRealComplementMap (toricBranchMovingMeridian i (toricBranchTransverseMovingParameters i) t)
+  simp only [toricBranchTransverseMovingMeridian, toricBranchMovingMeridian, Path.trans_apply]
+  split_ifs <;> exact transverseLinePoint_map _ rfl
 
 end
 
