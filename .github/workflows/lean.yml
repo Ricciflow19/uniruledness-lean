@@ -1956,4 +1956,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_det
           #print axioms Uniruledness.AbelianCover.exceptionalWallComplexToReal_axis
           #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_mulVec
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDisc_isClosed
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_range_eq_discs
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDisc_inter
+          #print axioms Uniruledness.AbelianCover.exceptionalWallUnitDisk_simplyConnected
+          #print axioms Uniruledness.AbelianCover.exceptionalWallUnitDisk_locallyPathConnected
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallBoundaries_agree
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_mfderiv
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_eq
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_no_spinLift
           LEAN
