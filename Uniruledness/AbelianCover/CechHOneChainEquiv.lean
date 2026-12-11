@@ -13,6 +13,23 @@ variable [AddCommGroup A₀] [Module R A₀] [AddCommGroup A₁] [Module R A₁]
 variable [AddCommGroup A₂] [Module R A₂] [AddCommGroup B₀] [Module R B₀]
 variable [AddCommGroup B₁] [Module R B₁] [AddCommGroup B₂] [Module R B₂]
 
+/-- An isomorphism of two successive cochain modules identifies the
+kernels of the differential when the square commutes. -/
+def cechKernelEquivOfChain (d : A₀ →ₗ[R] A₁) (e : B₀ →ₗ[R] B₁)
+    (F : A₀ ≃ₗ[R] B₀) (G : A₁ ≃ₗ[R] B₁) (h : ∀ x, G (d x) = e (F x)) :
+    d.ker ≃ₗ[R] e.ker where
+  toFun x := ⟨F x.val, by
+    change e (F x.val) = 0
+    rw [← h, LinearMap.mem_ker.mp x.property, map_zero]⟩
+  invFun y := ⟨F.symm y.val, by
+    change d (F.symm y.val) = 0
+    apply G.injective
+    rw [h, LinearEquiv.apply_symm_apply, LinearMap.mem_ker.mp y.property, map_zero]⟩
+  left_inv x := Subtype.ext (F.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (F.apply_symm_apply y.val)
+  map_add' x y := Subtype.ext (F.map_add x.val y.val)
+  map_smul' t x := Subtype.ext (F.map_smul t x.val)
+
 set_option maxHeartbeats 3200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- An isomorphism of the first three cochain modules which commutes with
@@ -25,18 +42,7 @@ def cechHOneEquivOfChain
     CechHOne d₀ d₁ hd ≃ₗ[R] CechHOne e₀ e₁ he := by
   let P := d₁.ker
   let Q := e₁.ker
-  let E : P ≃ₗ[R] Q :=
-    { toFun := fun x => ⟨F₁ x.val, by
-        change e₁ (F₁ x.val) = 0
-        rw [← h₁, LinearMap.mem_ker.mp x.property, map_zero]⟩
-      invFun := fun y => ⟨F₁.symm y.val, by
-        change d₁ (F₁.symm y.val) = 0
-        apply F₂.injective
-        rw [h₁, LinearEquiv.apply_symm_apply, LinearMap.mem_ker.mp y.property, map_zero]⟩
-      left_inv := fun x => Subtype.ext (F₁.symm_apply_apply x.val)
-      right_inv := fun y => Subtype.ext (F₁.apply_symm_apply y.val)
-      map_add' := fun x y => Subtype.ext (F₁.map_add x.val y.val)
-      map_smul' := fun t x => Subtype.ext (F₁.map_smul t x.val) }
+  let E : P ≃ₗ[R] Q := cechKernelEquivOfChain d₁ e₁ F₁ F₂ h₁
   let p := (cechOneBoundaries d₀ d₁ hd).range
   let q := (cechOneBoundaries e₀ e₁ he).range
   have hBoundaries : p.map E.toLinearMap = q := by

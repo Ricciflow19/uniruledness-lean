@@ -68,6 +68,28 @@ def projectiveFourthChartRingEquiv :
     ⟨(show Function.LeftInverse g e from DFunLike.congr_fun he).injective,
       polynomialQuotientVertexEval_surjective f (fun p => ⟨p, rfl⟩)⟩
 
+theorem projectiveFourthChartRingEquiv_X (i : Fin 3) :
+    projectiveFourthChartRingEquiv R (MvPolynomial.X i) =
+      Away.mk (G R) (MvPolynomial.isHomogeneous_X _ _) 1 (MvPolynomial.X i.castSucc)
+        (MvPolynomial.isHomogeneous_X _ _) := by
+  have h := polynomialQuotientVertexEval_dehomogenize (GradedRingHom.id (G R)) 1
+    (MvPolynomial.X i.castSucc) (MvPolynomial.isHomogeneous_X _ _)
+  change projectiveFourthChartRingEquiv R
+      (MvPolynomial.aeval (Fin.lastCases (1 : P R) MvPolynomial.X) (MvPolynomial.X i.castSucc)) = _ at h
+  rw [MvPolynomial.aeval_X, Fin.lastCases_castSucc] at h
+  exact h
+
+theorem projectiveFourthChartRingEquiv_C (r : R) :
+    projectiveFourthChartRingEquiv R (MvPolynomial.C r) =
+      Away.mk (G R) (MvPolynomial.isHomogeneous_X _ _) 0 (MvPolynomial.C r)
+        (MvPolynomial.isHomogeneous_C _ _) := by
+  have h := polynomialQuotientVertexEval_dehomogenize (GradedRingHom.id (G R)) 0
+    (MvPolynomial.C r) (MvPolynomial.isHomogeneous_C _ _)
+  change projectiveFourthChartRingEquiv R
+      (MvPolynomial.aeval (Fin.lastCases (1 : P R) MvPolynomial.X) (MvPolynomial.C r)) = _ at h
+  rw [MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq] at h
+  exact h
+
 /-- The fourth standard open of projective three-space is affine three-space. -/
 def projectiveFourthChartIso :
     (Proj.basicOpen (G R) (MvPolynomial.X 3)).toScheme ≅ Spec (CommRingCat.of (P R)) :=

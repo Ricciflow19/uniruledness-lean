@@ -1470,4 +1470,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.productCotangentBasis_det_cube
           #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechZero_eq_zero
           #print axioms Uniruledness.AbelianCover.branchCharacterLogCechZero_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_globalProjectiveMap
+          #print axioms Uniruledness.AbelianCover.pullbackLift_isClosedImmersion_of_localProducts
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_globalProjectiveProductEmbedding
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_absoluteProjectiveProductEmbedding
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_projectiveEmbedding
+          #print axioms Uniruledness.AbelianCover.cechKernelEquivOfChain
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechZero_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentGlobalSection_eq_zero
+          #print axioms Uniruledness.AbelianCover.hBranchComplexCotangentGlobalSection_eq_zero
+          #print axioms Uniruledness.AbelianCover.exists_projectiveProductEmbedding
+          #print axioms Uniruledness.AbelianCover.logarithmicDerivative_mul
+          #print axioms Uniruledness.AbelianCover.mixedLogarithmicDerivative_gauge
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminant_mixedLogarithmicDerivative_changeFrame
+          #print axioms Uniruledness.AbelianCover.fermatDifferential_relation
+          #print axioms Uniruledness.AbelianCover.fermatDifferential_change_first
+          #print axioms Uniruledness.AbelianCover.fermatDifferential_change_second
           LEAN

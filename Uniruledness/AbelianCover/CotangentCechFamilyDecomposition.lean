@@ -64,9 +64,11 @@ set_option backward.isDefEq.respectTransparency false in
 /-- If summand inclusions assemble to a bijection on the opens of a
 cover and their intersections, the first Čech group is the product of
 the first Čech groups of the summands. -/
-def modulePresheafCechFamilyHOneEquiv
+def modulePresheafCechFamilyHZeroOneEquiv
     (h : ∀ J : Finset Index, Function.Bijective (modulePresheafFamilyAssembly P Q j (op (J.inf U)))) :
-    ModulePresheafCechHOne P U ≃ₗ[K] (∀ a, ModulePresheafCechHOne (Q a) U) := by
+    ((modulePresheafCechDifferentialZero P U).ker ≃ₗ[K]
+      (∀ a, (modulePresheafCechDifferentialZero (Q a) U).ker)) ×
+    (ModulePresheafCechHOne P U ≃ₗ[K] (∀ a, ModulePresheafCechHOne (Q a) U)) := by
   classical
   let E (J : Finset Index) :
       (∀ a, ModulePresheafCechSection (Q a) U J) ≃ₗ[K] ModulePresheafCechSection P U J :=
@@ -104,22 +106,31 @@ def modulePresheafCechFamilyHOneEquiv
       (fun a => x a i k l) = ev (∑ a, (M a).τ₃ (x a))
     simp only [modulePresheafFamilyAssembly, linearFamilyAssembly_apply, map_sum] <;> rfl
   let hQ (a : ι) := modulePresheafCech_square (Q a) U
+  have hComm (x : ∀ a, ModulePresheafCechZero (Q a) U) :
+      E₁ (cechPiMap d₀ x) = modulePresheafCechDifferentialZero P U (E₀ x) := by
+    rw [h₁, h₀, map_sum]
+    apply Finset.sum_congr rfl
+    intro a _
+    have ha := ConcreteCategory.congr_hom (M a).comm₁₂ (x a)
+    first | exact ha | exact ha.symm
+  let hZero := cechKernelEquivOfChain (cechPiMap d₀) (modulePresheafCechDifferentialZero P U)
+    E₀ E₁ hComm
   let comparison := cechHOneEquivOfChain (cechPiMap d₀) (cechPiMap d₁)
     (modulePresheafCechDifferentialZero P U) (modulePresheafCechDifferentialOne P U)
-    (cechPiMap_comp_zero d₀ d₁ hQ) (modulePresheafCech_square P U) E₀ E₁ E₂
-    (fun x => by
-      rw [h₁, h₀, map_sum]
-      apply Finset.sum_congr rfl
-      intro a _
-      have ha := ConcreteCategory.congr_hom (M a).comm₁₂ (x a)
-      first | exact ha | exact ha.symm)
+    (cechPiMap_comp_zero d₀ d₁ hQ) (modulePresheafCech_square P U) E₀ E₁ E₂ hComm
     (fun x => by
       rw [h₂, h₁, map_sum]
       apply Finset.sum_congr rfl
       intro a _
       have ha := ConcreteCategory.congr_hom (M a).comm₂₃ (x a)
       first | exact ha | exact ha.symm)
-  exact comparison.symm.trans (cechPiHOneEquiv d₀ d₁ hQ)
+  exact ⟨hZero.symm.trans (cechPiCyclesEquiv d₀), comparison.symm.trans (cechPiHOneEquiv d₀ d₁ hQ)⟩
+
+/-- The first cohomology of a finite family assembled sectionwise. -/
+def modulePresheafCechFamilyHOneEquiv
+    (h : ∀ J : Finset Index, Function.Bijective (modulePresheafFamilyAssembly P Q j (op (J.inf U)))) :
+    ModulePresheafCechHOne P U ≃ₗ[K] (∀ a, ModulePresheafCechHOne (Q a) U) :=
+  (modulePresheafCechFamilyHZeroOneEquiv P Q j U h).2
 
 end
 
