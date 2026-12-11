@@ -1870,4 +1870,23 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchLineLowerStraightPath_below
           #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianClass_eq_zpow_of_local_winding_one
           #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianClass_is_zpow_smallCircle
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_surjective_along_path
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridianCircle_endpoints
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridianReference_endpoints
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridian_along_parameter_path
+          #print axioms Uniruledness.AbelianCover.toricBranchLowerReferencePaths_homotopic
+          #print axioms Uniruledness.AbelianCover.referencePath_conjugated_loop_homotopic
+          #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossingChart_symm_combination
+          #print axioms Uniruledness.AbelianCover.toricMovingCircleBidiskPoint_map
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridian_across_crossing
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridians_commute_near_crossing
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossing_exists_nearby_parameters
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossing_meridian_relations
+          #print axioms Uniruledness.AbelianCover.toricBranchChamberMeridianClasses_commute
+          #print axioms Uniruledness.AbelianCover.toricBranchCrossingChamber_contains_collision_iff
+          #print axioms Uniruledness.AbelianCover.toricBranchMeridianParameterPath_of_no_collision
+          #print axioms Uniruledness.AbelianCover.toricBranchMovingMeridianCircle_argument_lift
+          #print axioms Uniruledness.AbelianCover.toricBranchTransverseMovingCircle_in_region
+          #print axioms Uniruledness.AbelianCover.toricBranchTransverseMovingMeridian_map
+          #print axioms Uniruledness.AbelianCover.toricBranchTransverseRectangleMeridian_is_zpow_moving
           LEAN
