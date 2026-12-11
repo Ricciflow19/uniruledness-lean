@@ -12,12 +12,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.FermatPowerProjectiveTopology"
+          build-args: "+Uniruledness.AbelianCover.NormalizationFermatProductTopology"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.FermatPowerProjectiveTopology
+          import Uniruledness.AbelianCover.NormalizationFermatProductTopology
           #print axioms Uniruledness.AbelianCover.complexSegrePointImageHomeomorph
           #print axioms Uniruledness.AbelianCover.exists_complexProjectiveProductPointModel
           #print axioms Uniruledness.AbelianCover.fermatPower_has_analyticProjectiveModel
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_has_analyticProjectiveModel
           LEAN

@@ -44,7 +44,7 @@ theorem exists_complexProjectiveProductPointModel
   letI : IsClosedImmersion s := segreProjective_isClosedImmersion ℂ s hsChart
   refine ⟨M ≫ s, inferInstance, ?_, ⟨?_⟩⟩
   · have hM : M ≫ pullback.fst a b = pullback.fst x y ≫ i := by
-      simp only [M, complexProjectivePullbackMap, pullback.lift_fst]
+      simp only [M, complexProjectivePullbackMap, pullback.map_fst, a, b]
     rw [Category.assoc, hsGround, ← Category.assoc M, hM, Category.assoc, hi]
   · exact (complexSegrePointImageHomeomorph M s hsGround hsChart).symm.trans
       (complexProjectivePullbackPointHomeomorph x y i j hi hj)
@@ -75,8 +75,9 @@ private def fermatAppendHomeomorph (m : ℕ) : ((Fin m → E) × E) ≃ₜ (Fin 
     intro i
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simpa only [Fin.snoc_last] using (continuous_snd : Continuous (Prod.snd : (Fin m → E) × E → E))
-    · simpa only [Fin.snoc_castSucc] using (continuous_apply j).comp
-        (continuous_fst : Continuous (Prod.fst : (Fin m → E) × E → (Fin m → E)))
+    · simp only [Fin.snoc_castSucc]
+      change Continuous ((fun p : Fin m → E => p j) ∘ Prod.fst)
+      exact (continuous_apply j).comp continuous_fst
   continuous_invFun := (continuous_pi fun i => continuous_apply i.castSucc).prodMk
     (continuous_apply (Fin.last m))
 
