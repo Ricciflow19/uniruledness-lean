@@ -1,8 +1,6 @@
 import Uniruledness.AbelianCover.BranchCubicProjectiveProduct
 import Uniruledness.AbelianCover.BranchProjectivePointRelabel
 import Uniruledness.AppendixA.ClosedProjectiveComplexPoints
-import Uniruledness.AppendixA.ComplexProjectiveAnalyticTransitions
-import Uniruledness.AppendixA.ComplexProjectiveDiagonal
 
 /-!
 # Ordinary projective coordinates for the branch radicals
@@ -48,54 +46,6 @@ def branchComplexProjectiveChart (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) :
 theorem branchComplexProjectiveChart_isOpenEmbedding (π : Equiv.Perm (Fin 4)) :
     IsOpenEmbedding (branchComplexProjectiveChart π) :=
   (complexProjectiveCoordinateMap_isOpenEmbedding (π 3)).comp (branchChartHomeomorph π).isOpenEmbedding
-
-/-- Scaling the homogeneous radicals acts on affine roots by the ratio
-of the scaling factors at the given root and denominating root. -/
-theorem branchComplexProjectiveChart_diagonal (π : Equiv.Perm (Fin 4)) (u : Fin 4 → ℂˣ) (x : Fin 3 → ℂ) :
-    complexProjectiveDiagonal u (branchComplexProjectiveChart π x) =
-      branchComplexProjectiveChart π (fun j => ((u (π j.castSucc) : ℂ) / (u (π 3) : ℂ)) * x j) := by
-  simp only [branchComplexProjectiveChart, complexProjectiveDiagonal_coordinate]
-  apply congrArg (complexProjectiveCoordinateMap (π 3))
-  funext j
-  let k := (branchChartIndex π).symm j
-  have hk : π k.castSucc = j.val := congrArg Subtype.val ((branchChartIndex π).apply_symm_apply j)
-  change ((u j.val : ℂ) / (u (π 3) : ℂ)) * x k = ((u (π k.castSucc) : ℂ) / (u (π 3) : ℂ)) * x k
-  rw [hk]
-
-set_option maxRecDepth 3072 in
-set_option maxHeartbeats 9500000 in
-/-- Changing the denominator and ordering of the projective branch
-coordinates is holomorphic wherever both descriptions represent one point. -/
-theorem branchComplexProjectiveChart_has_analytic_transition (π τ : Equiv.Perm (Fin 4)) :
-    ∃ R : (Fin 3 → ℂ) → (Fin 3 → ℂ), ∀ x y,
-      branchComplexProjectiveChart π x = branchComplexProjectiveChart τ y →
-        R x = y ∧ AnalyticAt ℂ R x := by
-  let A := branchChartHomeomorph π
-  let B := branchChartHomeomorph τ
-  let T := complexProjectiveCoordinateTransition (π 3) (τ 3)
-  let R (x : Fin 3 → ℂ) := B.symm (T (A x))
-  refine ⟨R, fun x y h => ?_⟩
-  change complexProjectiveCoordinateMap (π 3) (A x) = complexProjectiveCoordinateMap (τ 3) (B y) at h
-  have hn : complexProjectiveChartVector (π 3) (A x) (τ 3) ≠ 0 :=
-    (complexProjectiveCoordinateMap_mem_range_iff (π 3) (τ 3) (A x)).mp ⟨B y, h.symm⟩
-  have hR : T (A x) = B y := (complexProjectiveCoordinateMap_isOpenEmbedding (τ 3)).injective
-    ((complexProjectiveCoordinateMap_change (π 3) (τ 3) (A x) hn).trans h)
-  have hA : AnalyticAt ℂ (A : (Fin 3 → ℂ) → _) x := by
-    apply AnalyticAt.pi
-    intro j
-    let L : (Fin 3 → ℂ) →L[ℂ] ℂ := ContinuousLinearMap.proj ((branchChartIndex π).symm j)
-    exact L.analyticAt x
-  have hB : AnalyticAt ℂ (B.symm : _ → (Fin 3 → ℂ)) (T (A x)) := by
-    apply AnalyticAt.pi
-    intro j
-    let L : ({k : Fin 4 // k ≠ τ 3} → ℂ) →L[ℂ] ℂ := ContinuousLinearMap.proj (branchChartIndex τ j)
-    exact L.analyticAt (T (A x))
-  have hT : AnalyticAt ℂ T (A x) := complexProjectiveCoordinateTransition_analyticAt (π 3) (τ 3) (A x) hn
-  change R x = y ∧ AnalyticAt ℂ R x
-  constructor
-  · change B.symm (T (A x)) = y
-    rw [hR, B.symm_apply_apply]
-  · exact AnalyticAt.comp (f := T ∘ A) (g := B.symm) (x := x) hB (hT.comp hA)
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
