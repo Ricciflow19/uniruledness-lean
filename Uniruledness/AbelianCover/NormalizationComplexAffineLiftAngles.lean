@@ -21,7 +21,7 @@ private def radicalAffineChart : OpenPartialHomeomorph V P :=
   (branchComplexProjectiveChart_isOpenEmbedding (Equiv.refl (Fin 4))).toOpenPartialHomeomorph
     (branchComplexProjectiveChart (Equiv.refl (Fin 4)))
 
-private theorem radicalAffineChart_apply_ratios (q : P) (hq : q.rep 3 ≠ 0) :
+theorem branchComplexProjectiveChart_refl_ratios (q : P) (hq : q.rep 3 ≠ 0) :
     branchComplexProjectiveChart (Equiv.refl (Fin 4)) (fun j => q.rep j.castSucc / q.rep 3) = q := by
   let x (j : Fin 3) := q.rep j.castSucc / q.rep 3
   let w := branchComplexRadicalVector (Equiv.refl (Fin 4)) x
@@ -40,11 +40,11 @@ private theorem radicalAffineChart_apply_ratios (q : P) (hq : q.rep 3 ≠ 0) :
 
 private theorem radicalAffineChart_mem_target (q : P) (hq : q.rep 3 ≠ 0) : q ∈ radicalAffineChart.target := by
   rw [radicalAffineChart, IsOpenEmbedding.toOpenPartialHomeomorph_target]
-  exact ⟨_, radicalAffineChart_apply_ratios q hq⟩
+  exact ⟨_, branchComplexProjectiveChart_refl_ratios q hq⟩
 
 private theorem radicalAffineChart_symm_apply (q : P) (hq : q.rep 3 ≠ 0) (j : Fin 3) :
     radicalAffineChart.symm q j = q.rep j.castSucc / q.rep 3 := by
-  have h := radicalAffineChart_apply_ratios q hq
+  have h := branchComplexProjectiveChart_refl_ratios q hq
   let w (k : Fin 3) := q.rep k.castSucc / q.rep 3
   change radicalAffineChart w = q at h
   have hSource : w ∈ radicalAffineChart.source := by simp [radicalAffineChart]

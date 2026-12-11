@@ -1821,4 +1821,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossingChart_symm_line_values
           #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossing_has_punctured_bidisk
           #print axioms Uniruledness.AbelianCover.affineCrossingLoop_images_commute
+          #print axioms Uniruledness.AbelianCover.toricBranchLineRectangleCell_has_argumentLift
+          #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridianLift_radical_endpoint
+          #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridianLift_endpoint_eq_smul
+          #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridian_monodromy_of_reference
           LEAN
