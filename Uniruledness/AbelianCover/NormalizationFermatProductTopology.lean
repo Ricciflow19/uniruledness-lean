@@ -39,7 +39,10 @@ private theorem normalization_has_analyticProjectiveModel :
     _ = (y ≫ pullback.fst p q) ≫ p := by simp only [Category.assoc, hs, p, q]
     _ = (toricKummerCoverMap ℂ (hBranchRatio ℂ) ≫ toricProjectiveEmbedding ℂ) ≫ p :=
       congrArg (fun f => f ≫ p) normalizationComplexProjectiveEmbedding_comp_fst
-    _ = z := by rw [Category.assoc, toricProjectiveEmbedding_comp_structureMap]
+    _ = z := by
+      rw [Category.assoc]
+      exact congrArg (fun h => toricKummerCoverMap ℂ (hBranchRatio ℂ) ≫ h)
+        (toricProjectiveEmbedding_comp_structureMap ℂ)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 23000000 in
