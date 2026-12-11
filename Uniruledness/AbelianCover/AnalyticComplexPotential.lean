@@ -214,7 +214,9 @@ theorem extDeriv_complexPotentialOneForm_const_mul {f : E → ℝ} {x : E}
       fun y => c • complexPotentialOneForm f y := by
     filter_upwards [hf.eventually (by norm_num)] with y hy
     exact complexPotentialOneForm_const_mul c (hy.differentiableAt (by norm_num))
-  rw [hNear.extDeriv_eq, extDeriv_fun_smul c (differentiableAt_complexPotentialOneForm hf)]
+  rw [hNear.extDeriv_eq]
+  change extDeriv (c • complexPotentialOneForm f) x = _
+  exact extDeriv_smul c (differentiableAt_complexPotentialOneForm hf)
 
 set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in
