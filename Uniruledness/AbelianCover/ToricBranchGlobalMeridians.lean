@@ -63,24 +63,26 @@ set_option backward.isDefEq.respectTransparency false in
 theorem toricBranchGlobalMeridianClass_ordered_product_eq_one :
     toricBranchGlobalMeridianClass 0 * toricBranchGlobalMeridianClass 1 *
       toricBranchGlobalMeridianClass 2 * toricBranchGlobalMeridianClass 3 = 1 := by
+  classical
   letI : PathConnectedSpace D := isPathConnected_iff_pathConnectedSpace.mp
     toricComplexBranchComplement_isOpen_isPathConnected.2
   let o := toricBranchGlobalMeridianBasepoint
   let G := FundamentalGroup D o
   let r (x : D) : Path.Homotopic.Quotient o x :=
-    if hx : x = o then (refl o).cast rfl hx else mk (PathConnectedSpace.somePath o x)
-  have hR : r o = refl o := by simp [r]
+    if hx : x = o then (Path.Homotopic.Quotient.refl o).cast rfl hx
+    else mk (PathConnectedSpace.somePath o x)
+  have hR : r o = Path.Homotopic.Quotient.refl o := by simp [r]
   let l (j : Fin 4) := MulOpposite.op (fundamentalGroupPathLabel (MonoidHom.id G) r
     (mk ((toricBranchLineMeridian j).map toricBranchLinePuncturedMap.continuous)))
   have h : l 0 * l 1 * l 2 * l 3 = 1 :=
     toricBranchLine_based_meridian_product_relation (MonoidHom.id G) r
   have hL (j : Fin 4) : l j = MulOpposite.op (MulOpposite.op (toricBranchGlobalMeridianClass j)) := by
-    simp only [l, fundamentalGroupPathLabel, hR, refl_trans]
-    have hRefl : (refl o).symm = refl o := by
-      change mk (Path.refl o).symm = mk (Path.refl o)
-      rw [Path.refl_symm]
-    rw [hRefl, trans_refl]
-    rfl
+    have hRefl : (Path.Homotopic.Quotient.refl o).symm = Path.Homotopic.Quotient.refl o := by
+      rw [← mk_refl, ← mk_symm, Path.refl_symm]
+    change MulOpposite.op (MulOpposite.op ((MonoidHom.id G) (FundamentalGroup.fromPath
+      (((r o).trans (mk ((toricBranchLineMeridian j).map toricBranchLinePuncturedMap.continuous))).trans
+        (r o).symm)))) = _
+    simp only [hR, refl_trans, hRefl, trans_refl, MonoidHom.id_apply] <;> rfl
   rw [hL, hL, hL, hL] at h
   have h' := congrArg (fun x : (Gᵐᵒᵖ)ᵐᵒᵖ => x.unop.unop) h
   simpa only [MulOpposite.unop_mul, MulOpposite.unop_op, MulOpposite.unop_one] using h'
