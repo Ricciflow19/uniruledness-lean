@@ -749,3 +749,4 @@ import Uniruledness.AbelianCover.CanonicalWallOddTransition
 import Uniruledness.AbelianCover.DeterminantConnectionGauge
 import Uniruledness.AbelianCover.ProductCotangentDeterminant
 import Uniruledness.AbelianCover.BranchLogCechGlobalVanishing
+import Uniruledness.AbelianCover.CanonicalIntersectionDeckTrace
