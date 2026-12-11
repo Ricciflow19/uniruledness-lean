@@ -1511,4 +1511,35 @@ jobs:
           #print axioms Uniruledness.AbelianCover.integral_wallLaurentCotangent_trace
           #print axioms Uniruledness.AbelianCover.integral_laurentUnit_logDerivative
           #print axioms Uniruledness.AbelianCover.integral_wallLineBundle_transition_degree
+          #print axioms Uniruledness.AbelianCover.exists_continuousComplexSquareRoot
+          #print axioms Uniruledness.AbelianCover.no_periodicSquareRoot_mul_gauges
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_no_periodicSquareRoot_after_gauges
+          #print axioms Uniruledness.AbelianCover.exists_integralClosedSubscheme_finiteSurjective
+          #print axioms Uniruledness.AbelianCover.exists_integralClosedLift
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_finiteWallLift
+          #print axioms Uniruledness.AbelianCover.finiteScheme_residueDegree_pos
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_positiveDegreeWallLift
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_wallTransitionPeriod
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_exceptionalConormal_wallTransitionPeriods
+          #print axioms Uniruledness.AbelianCover.fermat_localAnalyticGraph
+          #print axioms Uniruledness.AbelianCover.fermat_localDifferential_has_primitive
+          #print axioms Uniruledness.AbelianCover.fermat_localDifferential_has_flatCoordinate
+          #print axioms Uniruledness.AppendixA.complexAffinePoints_closedImmersion_isClosed
+          #print axioms Uniruledness.AppendixA.complexProjectiveSchemePoint_mk
+          #print axioms Uniruledness.AppendixA.complexProjectiveSchemePoint_coordinate
+          #print axioms Uniruledness.AppendixA.projectiveComplexPointImage_isClosed
+          #print axioms Uniruledness.AppendixA.projectiveComplexPointImage_isCompact
+          #print axioms Uniruledness.AppendixA.affineExtensionFieldPointEquiv
+          #print axioms Uniruledness.AppendixA.polynomialProjectivePoint_mem_coordinateRange_iff
+          #print axioms Uniruledness.AppendixA.exists_polynomialProjectivePoint_eq
+          #print axioms Uniruledness.AppendixA.polynomialProjectivePoint_eq_iff_scalar
+          #print axioms Uniruledness.AbelianCover.affineFermatSchemePointsEquiv
+          #print axioms Uniruledness.AbelianCover.exists_fermatFieldChartPoint_eq
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveSolutionsEquiv
+          #print axioms Uniruledness.AbelianCover.circleIntegral_annulus_stokes
+          #print axioms Uniruledness.AppendixA.complexProjectiveSphereMap_continuous
+          #print axioms Uniruledness.AppendixA.complexProjectiveSphereMap_surjective
+          #print axioms Uniruledness.AppendixA.complexProjectivization_compactSpace
+          #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_isOpenEmbedding
+          #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_exists
           LEAN
