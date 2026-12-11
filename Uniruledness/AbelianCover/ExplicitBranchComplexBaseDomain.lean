@@ -46,7 +46,7 @@ theorem ExplicitBranchTransverseChart.isOpen_complexBaseDomain :
     complexAffineEvaluationPrime_continuous
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem complexBaseEvaluation_morphism :
+theorem ExplicitBranchTransverseChart.complexBaseEvaluation_morphism :
     letI := C.ground
     ∀ g : C.ring →ₐ[ℂ] ℂ,
       Spec.map (CommRingCat.ofHom g.toRingHom) ≫ Spec.map C.polyRestriction =
@@ -68,7 +68,7 @@ theorem ExplicitBranchTransverseChart.complexPolynomialCoordinates_mem_complexBa
   intro g
   let t := IsLocalRing.closedPoint ℂ
   have hEq := congrArg (fun f : K ⟶ Spec (CommRingCat.of A) => f t)
-    (complexBaseEvaluation_morphism C g)
+    (C.complexBaseEvaluation_morphism g)
   change (Spec.map C.polyRestriction) (Spec.map (CommRingCat.ofHom g.toRingHom) t) =
     complexAffinePoint (C.complexPolynomialCoordinates g) t at hEq
   rw [complexAffinePoint_closedPoint] at hEq
@@ -112,7 +112,7 @@ theorem ExplicitBranchTransverseChart.complexBaseDomain_iff_existsUnique :
       rw [← affineExtensionFieldPointEquiv_symm_val ℂ ℂ C.ring]
       exact congrArg Subtype.val (E.symm_apply_apply ⟨a, hg⟩)
     have hCoords : complexAffinePoint (C.complexPolynomialCoordinates g) = complexAffinePoint z := by
-      rw [← complexBaseEvaluation_morphism C g, hG, ha]
+      rw [← C.complexBaseEvaluation_morphism g, hG, ha]
     have hCoordEq : C.complexPolynomialCoordinates g = z := by
       unfold complexAffinePoint at hCoords
       have hPoly := Spec.map_injective hCoords
@@ -124,7 +124,7 @@ theorem ExplicitBranchTransverseChart.complexBaseDomain_iff_existsUnique :
     refine ⟨g, hCoordEq, fun b hb => ?_⟩
     have hSpec : Spec.map (CommRingCat.ofHom b.toRingHom) = Spec.map (CommRingCat.ofHom g.toRingHom) := by
       apply (cancel_mono j).mp
-      rw [complexBaseEvaluation_morphism C b, complexBaseEvaluation_morphism C g, hb, hCoordEq]
+      rw [C.complexBaseEvaluation_morphism b, C.complexBaseEvaluation_morphism g, hb, hCoordEq]
     exact AlgHom.ext (fun t => ConcreteCategory.congr_hom (Spec.map_injective hSpec) t)
   · rintro ⟨g, rfl, _⟩
     exact C.complexPolynomialCoordinates_mem_complexBaseDomain g
