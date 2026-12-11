@@ -90,6 +90,66 @@ theorem coveringMap_cubicMeridian_monodromy_ne_self
   obtain ⟨γ, h, _⟩ := coveringMap_cubicMeridian_monodromy_cycle cov G hG hCube u
   exact ⟨γ, h⟩
 
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 15500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The cube of a local meridian is represented by the projection of
+a closed loop in the punctured root disk. -/
+theorem coveringMap_cubicMeridian_has_triple_lift
+    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {p : Y → X} (cov : IsCoveringMap p)
+    {r : ℝ} (G : C(puncturedDisk r, Y)) (hG : Function.Injective G)
+    (hCube : ∀ u v : puncturedDisk r, u.val ^ 3 = v.val ^ 3 → p (G u) = p (G v))
+    (u : puncturedDisk r) :
+    ∃ (γ : Path (p (G u)) (p (G u))) (lifted : Path u u),
+      lifted.map (cov.continuous.comp G.continuous) = γ.trans (γ.trans γ) ∧
+      cov.monodromy (Path.Homotopic.Quotient.mk γ) ⟨G u, rfl⟩ ≠ ⟨G u, rfl⟩ := by
+  let L := cubicMeridianOrbit u
+  have hL₀ : L 0 = u := Subtype.ext (cubicMeridianLift_start u.val)
+  have hL₃ : L 3 = u := Subtype.ext (cubicMeridianLift_three u.val)
+  let F : C(puncturedDisk r, X) := ⟨p ∘ G, cov.continuous.comp G.continuous⟩
+  have hPeriodic (t : ℝ) (k : ℕ) : F (L (t + k)) = F (L t) :=
+    hCube _ _ (cubicMeridianLift_cube_add_nat u.val t k)
+  have hBase (k : ℕ) : F (L k) = F u := by
+    have h := (hPeriodic 0 k).trans (congrArg F hL₀)
+    rwa [zero_add] at h
+  let S (k : ℕ) : Path (L k) (L (k + 1 : ℕ)) :=
+    ⟨⟨fun t => L (t.val + k), L.continuous.comp (continuous_subtype_val.add continuous_const)⟩,
+      by change L (0 + (k : ℝ)) = L k; rw [zero_add],
+      by
+        change L (1 + (k : ℝ)) = L (((k + 1 : ℕ) : ℝ))
+        congr 1
+        push_cast
+        ring⟩
+  let γ : Path (F u) (F u) := ((S 0).map F.continuous).cast (hBase 0).symm (hBase 1).symm
+  have hArc (k : ℕ) : ((S k).map F.continuous).cast (hBase k).symm (hBase (k + 1)).symm = γ := by
+    ext t
+    change F (L (t.val + k)) = F (L (t.val + ((0 : ℕ) : ℝ)))
+    simpa only [Nat.cast_zero, add_zero] using hPeriodic t.val k
+  let T := (S 0).trans ((S 1).trans (S 2))
+  let lifted : Path u u := T.cast hL₀.symm hL₃.symm
+  have hMap : lifted.map F.continuous =
+      (T.map F.continuous).cast (hBase 0).symm (hBase 3).symm := by
+    ext t
+    rfl
+  have hTriple : lifted.map F.continuous = γ.trans (γ.trans γ) := by
+    rw [hMap]
+    change (((S 0).trans ((S 1).trans (S 2))).map F.continuous).cast (hBase 0).symm (hBase 3).symm = _
+    rw [Path.map_trans, Path.map_trans, Path.cast_trans _ _ _ (hBase 1).symm _,
+      Path.cast_trans _ _ _ (hBase 2).symm _, hArc 0, hArc 1, hArc 2]
+  refine ⟨γ, lifted, hTriple, fun h => ?_⟩
+  let Γ := (S 0).map G.continuous
+  have hStart : Γ 0 = G u := by
+    change G (L (0 + ((0 : ℕ) : ℝ))) = G u
+    rw [Nat.cast_zero, zero_add, hL₀]
+  have hLift : (cov.monodromy (Path.Homotopic.Quotient.mk γ) (⟨G u, rfl⟩ : p ⁻¹' {p (G u)}) : Y) = Γ 1 :=
+    cov.monodromy_eq_apply_one (Γ := Γ.toContinuousMap) rfl hStart
+  have hFix : G (L 1) = G (L 0) := by
+    have h' := hLift.symm.trans (congrArg Subtype.val h)
+    change G (L (1 + ((0 : ℕ) : ℝ))) = G u at h'
+    rw [Nat.cast_zero, add_zero] at h'
+    exact h'.trans (congrArg G hL₀.symm)
+  exact cubicMeridianLift_end_ne_start u.property.2 (congrArg Subtype.val (hG hFix))
+
 end
 
 end Uniruledness.AbelianCover

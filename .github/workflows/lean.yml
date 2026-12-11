@@ -1792,4 +1792,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_values
           #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_injective_on_ordered_pairs
           #print axioms Uniruledness.AbelianCover.toricBranchArrangement_mem_two_divisors_iff
+          #print axioms Uniruledness.AbelianCover.coveringMap_cubicMeridian_has_triple_lift
           LEAN
