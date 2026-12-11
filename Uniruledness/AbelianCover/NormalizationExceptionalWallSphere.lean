@@ -24,15 +24,16 @@ private theorem complex_inv_tendsto_zero_at_infty :
     exact lt_of_not_ge (by simpa [Metric.mem_closedBall, dist_zero_right] using hz)
   have hzPos : 0 < ‖z‖ := (inv_pos.mpr hε).trans hzNorm
   rw [dist_zero_right, norm_inv]
-  simpa using (inv_lt_inv₀ (inv_pos.mpr hε) hzPos).2 hzNorm
+  simpa using (inv_lt_inv₀ hzPos (inv_pos.mpr hε)).2 hzNorm
 
 /-- The two affine lifts give a continuous map from the compactified
 complex line into the actual normalization. -/
 def normalizationExceptionalWallSphere : C(OnePoint ℂ, normalizationComplexPoints) :=
   OnePoint.continuousMapMk (normalizationExceptionalWallAffineLift 0)
     (normalizationExceptionalWallAffineLift 1 0) <| by
-      have hInv := (normalizationExceptionalWallAffineLift 1).continuous.continuousAt.comp_tendsto
-        complex_inv_tendsto_zero_at_infty
+      have hAt : ContinuousAt (normalizationExceptionalWallAffineLift 1) 0 :=
+        (normalizationExceptionalWallAffineLift 1).continuous.continuousAt
+      have hInv := hAt.tendsto.comp complex_inv_tendsto_zero_at_infty
       refine hInv.congr' ?_
       refine (hasBasis_coclosedCompact.eventually_iff).mpr
         ⟨{0}, ⟨isClosed_singleton, isCompact_singleton⟩, ?_⟩
