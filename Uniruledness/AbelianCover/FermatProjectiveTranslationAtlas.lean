@@ -172,7 +172,7 @@ theorem FermatProjectiveTranslationChart.overlap_translation
 theorem FermatProjectiveTranslationChart.overlap_eventuallyEq_translation
     (C D : FermatProjectiveTranslationChart) (q : E)
     (hC : q ∈ C.chart.source) (hD : q ∈ D.chart.source) :
-    ∃ b : ℂ, (fun z => D.chart (C.chart.symm z)) =ᶠ[𝓝 C.chart q] fun z => z + b := by
+    ∃ b : ℂ, (fun z => D.chart (C.chart.symm z)) =ᶠ[𝓝 (C.chart q)] fun z => z + b := by
   obtain ⟨b, hb⟩ := C.overlap_translation D q hC hD
   have hTarget := C.chart.map_source hC
   have hNear := C.chart.symm.continuousAt hTarget
