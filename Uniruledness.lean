@@ -928,3 +928,5 @@ import Uniruledness.AbelianCover.FermatFlatScalarCurvature
 import Uniruledness.AbelianCover.ModelChristoffelConnection
 import Uniruledness.AbelianCover.ModelCoordinateRicci
 import Uniruledness.AbelianCover.FermatProductScalarCurvature
+import Uniruledness.AbelianCover.NormalizationRealTangentBundle
+import Uniruledness.AbelianCover.CoordinateLeviCivita

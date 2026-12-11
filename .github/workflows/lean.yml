@@ -2001,4 +2001,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatModelMetricMatrix_eq_one
           #print axioms Uniruledness.AbelianCover.fermatProductCoordinateScalarCurvature_eq
           #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_congr
+          #print axioms Uniruledness.AbelianCover.normalizationTangentCoordChange_restrictScalars
+          #print axioms Uniruledness.AbelianCover.normalizationRealTangentBundleHomeomorph
+          #print axioms Uniruledness.AbelianCover.normalizationRealTangentBundleHomeomorph_apply
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_lowered
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_lower_indices_symm
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_metric_compatible
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_unique
           LEAN
