@@ -1911,4 +1911,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cliffordSpin_eq_one_or_neg_one_of_commutes_basis
           #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_add_one
           #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_conjugation_axis
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_inv
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_chart_transition_fderiv
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_transition_det
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_jacobian_no_periodicSquareRoot
+          #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_no_periodicLift
           LEAN
