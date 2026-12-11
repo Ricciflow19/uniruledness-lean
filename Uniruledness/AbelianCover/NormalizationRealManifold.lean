@@ -40,7 +40,7 @@ theorem normalizationRealChart_finrank : Module.finrank ℝ V = 6 := by
   rw [Module.finrank_pi_fintype]
   simp [Complex.finrank_real_complex]
 
-private theorem complex_algebraNorm_eq_normSq (z : ℂ) : Algebra.norm ℝ z = Complex.normSq z := by
+theorem complex_algebraNorm_eq_normSq (z : ℂ) : Algebra.norm ℝ z = Complex.normSq z := by
   change Algebra.norm ℝ z = z.re * z.re + z.im * z.im
   rw [Algebra.norm_eq_matrix_det Complex.basisOneI z, Matrix.det_fin_two]
   simp [Algebra.leftMulMatrix_eq_repr_mul, Complex.coe_basisOneI_repr, Complex.mul_re, Complex.mul_im]
