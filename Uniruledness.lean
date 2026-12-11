@@ -734,3 +734,4 @@ import Uniruledness.AbelianCover.TransverseProjectiveGenericSpec
 import Uniruledness.AbelianCover.SegreAffineChart
 import Uniruledness.AbelianCover.ToricEffectiveNumericalFunctional
 import Uniruledness.AppendixA.ProjectiveFieldEvaluation
+import Uniruledness.AbelianCover.NormalizationProjectiveLineRationalMap
