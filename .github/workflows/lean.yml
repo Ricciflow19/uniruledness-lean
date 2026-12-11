@@ -18,11 +18,11 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationNonspin +Uniruledness.AbelianCover.NormalizationRiemannianMetricPullback"
+          build-args: "+Uniruledness.AbelianCover.NormalizationSpinRestriction +Uniruledness.AbelianCover.NormalizationRiemannianMetricPullback"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.NormalizationNonspin
+          import Uniruledness.AbelianCover.NormalizationSpinRestriction
           import Uniruledness.AbelianCover.NormalizationRiemannianMetricPullback
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_orthonormal
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_boundary
@@ -30,7 +30,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_has_no_spinStructure
           #print axioms Uniruledness.AbelianCover.NormalizationContinuousTangentMetric.exceptionalWallGram_apply
           #print axioms Uniruledness.AbelianCover.normalization_no_ambientSpinCovering
-          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_nonspin
           #print axioms Uniruledness.AbelianCover.normalizationRealMetricOnComplexTangent
           LEAN
       - name: Save compiled Spin proof dependencies
