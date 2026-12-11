@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.CliffordAlgebra.Basic
 import Mathlib.LinearAlgebra.Basis.Basic
 
@@ -13,7 +13,7 @@ open CliffordAlgebra Module
 
 noncomputable section
 
-variable {I M : Type*} [DecidableEq I] [AddCommGroup M] [Module ℝ M]
+variable {I M : Type*} [AddCommGroup M] [Module ℝ M]
   (Q : QuadraticForm ℝ M) (e : Basis I ℝ M)
 
 /-- A product of Clifford generators indexed by a word in the basis. -/
@@ -24,6 +24,8 @@ def cliffordBasisWord (l : List I) : CliffordAlgebra Q :=
 
 @[simp] theorem cliffordBasisWord_cons (i : I) (l : List I) :
     cliffordBasisWord Q e (i :: l) = ι Q (e i) * cliffordBasisWord Q e l := rfl
+
+variable [DecidableEq I]
 
 private theorem cliffordBasisWord_prepend
     (hu : ∀ i, Q (e i) = -1) (ho : Pairwise fun i j => Q.IsOrtho (e i) (e j))

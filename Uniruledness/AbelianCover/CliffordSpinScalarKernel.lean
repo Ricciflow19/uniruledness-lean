@@ -40,7 +40,7 @@ private theorem cliffordAxisReflection_ι
     (i j : I) :
     cliffordAxisReflection Q e i (ι Q (e j)) = if i = j then -ι Q (e j) else ι Q (e j) := by
   change ι Q (e i) * involute (ι Q (e j)) * star (ι Q (e i)) = _
-  rw [involute_ι, star_ι, mul_neg, neg_mul_neg]
+  simp only [involute_ι, star_ι, mul_neg, neg_mul, neg_neg]
   by_cases hij : i = j
   · subst j
     rw [if_pos rfl, ι_sq_scalar, hu, map_neg, map_one, neg_one_mul]
@@ -98,10 +98,13 @@ private theorem cliffordAxisProjectors_word
     have hHit : (∃ j ∈ i :: is, j ∈ l) ↔ i ∈ l ∨ ∃ j ∈ is, j ∈ l := by
       simp only [List.mem_cons]
       aesop
-    rw [hHit]
     by_cases hs : ∃ j ∈ is, j ∈ l
-    · simp [hs]
-    · simp [hs, cliffordAxisProjector_word Q e hu ho i l hl]
+    · rw [if_pos hs, if_pos (hHit.mpr (Or.inr hs)), map_zero]
+    · rw [if_neg hs, cliffordAxisProjector_word Q e hu ho i l hl]
+      by_cases hi : i ∈ l
+      · rw [if_pos hi, if_pos (hHit.mpr (Or.inl hi))]
+      · have hMiss : ¬ ∃ j ∈ i :: is, j ∈ l := fun h => (hHit.mp h).elim hi hs
+        rw [if_neg hi, if_neg hMiss]
 
 /-- An even Clifford element commuting with all basis vectors is a scalar.
 Averaging the coordinate reflections kills every nonempty squarefree word. -/

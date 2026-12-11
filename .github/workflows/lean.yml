@@ -17,6 +17,7 @@ jobs:
         run: |
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.CliffordSpinScalarKernel
+          #print axioms Uniruledness.AbelianCover.cliffordSquarefreeWords_span_eq_top
           #print axioms Uniruledness.AbelianCover.cliffordScalar_of_even_commutes_basis
           #print axioms Uniruledness.AbelianCover.cliffordSpin_eq_one_or_neg_one_of_commutes_basis
           LEAN
