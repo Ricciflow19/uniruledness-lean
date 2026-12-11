@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.NormalizationExceptionalWallComplexLift
+import Uniruledness.AbelianCover.NormalizationExceptionalWallGluing
 import Uniruledness.AbelianCover.NormalizationUnramifiedAnalyticCharts
 import Uniruledness.AbelianCover.OddCircleSquareRoot
 import Uniruledness.AbelianCover.ToricExceptionalWallJacobian
@@ -16,38 +16,6 @@ noncomputable section
 
 private abbrev V := Fin 3 → ℂ
 private abbrev axis (z : ℂ) : V := ![0, 0, z]
-
-private theorem exceptionalWallAxis_coordinates (e : Fin 2) (z : ℂ) :
-    wallComplexAffineAxis 0 e z = axis z := by
-  have hAxis : wallAxis 0 e = 2 := by fin_cases e <;> decide
-  funext k
-  rw [wallComplexAffineAxis_apply, hAxis]
-  fin_cases k <;> simp
-
-private theorem exceptionalWallTransition_axis (z : ℂ) :
-    toricExceptionalWallTransition (axis z) = axis z⁻¹ := by
-  simp [toricExceptionalWallTransition]
-
-private theorem exceptionalWallBase_left (z : ℂ) :
-    exceptionalWallBaseParametrization 0 z = toricComplexVertexMap 4 (axis z) := by
-  change toricComplexVertexMap (wallChart 0 0) (wallComplexAffineAxis 0 0 z) = _
-  rw [show wallChart 0 0 = 4 by decide, exceptionalWallAxis_coordinates]
-
-private theorem exceptionalWallBase_right (z : ℂ) :
-    exceptionalWallBaseParametrization 1 z = toricComplexVertexMap 5 (axis z) := by
-  change toricComplexVertexMap (wallChart 0 1) (wallComplexAffineAxis 0 1 z) = _
-  rw [show wallChart 0 1 = 5 by decide, exceptionalWallAxis_coordinates]
-
-/-- The two affine complex lifts agree by inversion on their overlap. -/
-theorem normalizationExceptionalWallAffineLift_inv (z : ℂ) (hz : z ≠ 0) :
-    normalizationExceptionalWallAffineLift 0 z = normalizationExceptionalWallAffineLift 1 z⁻¹ := by
-  apply Subtype.ext
-  apply Prod.ext
-  · change (exceptionalWallBaseParametrization 0 z).val = (exceptionalWallBaseParametrization 1 z⁻¹).val
-    apply congrArg (Subtype.val : toricComplexPoints → _)
-    rw [exceptionalWallBase_left, exceptionalWallBase_right, ← exceptionalWallTransition_axis]
-    exact toricExceptionalWallTransition_vertexMap (axis z) hz
-  · rfl
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 28000000 in
@@ -104,7 +72,7 @@ theorem normalizationExceptionalWall_jacobian_no_periodicSquareRoot :
     ¬ ∃ f : ℝ → ℂ, Continuous f ∧ Function.Periodic f 1 ∧
       ∀ t, f t ^ 2 = -(Complex.exp (2 * (Real.pi : ℂ) * Complex.I * t))⁻¹ := by
   rintro ⟨f, hf, hfPeriod, hSq⟩
-  apply no_continuous_periodic_squareRoot_odd (-1) (by decide)
+  apply no_continuous_periodic_squareRoot_odd (-1) ⟨-1, by norm_num⟩
   refine ⟨fun t => f t / Complex.I, hf.div_const _, fun t => congrArg (· / Complex.I) (hfPeriod t), ?_⟩
   intro t
   rw [div_pow, hSq, Complex.I_sq, div_neg, div_one, neg_neg, ← Complex.exp_neg]
