@@ -768,3 +768,4 @@ import Uniruledness.AbelianCover.FermatCurvePowers
 import Uniruledness.AppendixA.PolynomialProjectiveFieldPoint
 import Uniruledness.AbelianCover.ExplicitProjectiveExamples
 import Uniruledness.AbelianCover.WallLaurentCircleIntegral
+import Uniruledness.AbelianCover.FermatAnalyticDifferentialTransitions
