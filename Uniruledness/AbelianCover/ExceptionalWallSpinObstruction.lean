@@ -45,7 +45,11 @@ private theorem exceptionalWallSpinPath_continuous
     have hSin : Continuous fun t : ℝ => Real.sin (exceptionalWallSpinHalfAngle t i) • ι Q (v i) :=
       (Real.continuous_sin.comp hAngle).smul
         (continuous_const : Continuous (fun _ : ℝ => ι Q (v i)))
-    simpa only [cliffordPlaneRotor, map_add, map_smul] using (hCos.add hSin).mul continuous_const
+    have hCurve : Continuous fun t : ℝ =>
+        (Real.cos (exceptionalWallSpinHalfAngle t i) • ι Q (u i) +
+          Real.sin (exceptionalWallSpinHalfAngle t i) • ι Q (v i)) * ι Q (u i) :=
+      (hCos.add hSin).mul (continuous_const : Continuous (fun _ : ℝ => ι Q (u i)))
+    simpa only [cliffordPlaneRotor, map_add, map_smul] using hCurve
   exact ((h 0).mul (h 1)).mul (h 2)
 
 /-- The exceptional-wall rotation path has no continuous periodic Spin
