@@ -12,12 +12,16 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.FermatProjectiveTranslationAtlas"
+          build-args: "+Uniruledness.AbelianCover.FermatTranslationManifold"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.FermatProjectiveTranslationAtlas
+          import Uniruledness.AbelianCover.FermatTranslationManifold
           #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_translationChart
           #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_translation
           #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_eventuallyEq_translation
+          #print axioms Uniruledness.AbelianCover.fermatTranslationChartedSpace_isManifold
+          #print axioms Uniruledness.AbelianCover.fermatTangentCoordChange_eq_id
+          #print axioms Uniruledness.AbelianCover.fermatTangentTrivialization_apply
           LEAN

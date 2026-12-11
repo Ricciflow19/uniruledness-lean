@@ -168,20 +168,28 @@ theorem FermatProjectiveTranslationChart.overlap_translation
     refine ⟨-b, hb.mono (fun w hw => ?_)⟩
     rw [hw, add_neg_cancel_right]
 
+/-- In the model plane the transition agrees locally with a translation. -/
+theorem FermatProjectiveTranslationChart.overlap_eventuallyEq_translation
+    (C D : FermatProjectiveTranslationChart) (q : E)
+    (hC : q ∈ C.chart.source) (hD : q ∈ D.chart.source) :
+    ∃ b : ℂ, (fun z => D.chart (C.chart.symm z)) =ᶠ[𝓝 C.chart q] fun z => z + b := by
+  obtain ⟨b, hb⟩ := C.overlap_translation D q hC hD
+  have hTarget := C.chart.map_source hC
+  have hNear := C.chart.symm.continuousAt hTarget
+  have hT : Tendsto C.chart.symm (𝓝 (C.chart q)) (𝓝 q) := by
+    simpa only [ContinuousAt, C.chart.left_inv hC] using hNear
+  refine ⟨b, ?_⟩
+  filter_upwards [hT.eventually hb, C.chart.open_target.eventually_mem hTarget] with z hz hzT
+  simpa only [C.chart.right_inv hzT] using hz
+
 /-- The transition in the model plane has derivative the identity
 at every point in the overlap. -/
 theorem FermatProjectiveTranslationChart.overlap_hasDerivAt
     (C D : FermatProjectiveTranslationChart) (q : E)
     (hC : q ∈ C.chart.source) (hD : q ∈ D.chart.source) :
     HasDerivAt (fun z => D.chart (C.chart.symm z)) 1 (C.chart q) := by
-  obtain ⟨b, hb⟩ := C.overlap_translation D q hC hD
-  have hTarget := C.chart.map_source hC
-  have hNear := C.chart.symm.continuousAt hTarget
-  have hT : Tendsto C.chart.symm (𝓝 (C.chart q)) (𝓝 q) := by
-    simpa only [ContinuousAt, C.chart.left_inv hC] using hNear
-  apply ((hasDerivAt_id (C.chart q)).add_const b).congr_of_eventuallyEq
-  filter_upwards [hT.eventually hb, C.chart.open_target.eventually_mem hTarget] with z hz hzT
-  simpa only [C.chart.right_inv hzT, id_eq] using hz
+  obtain ⟨b, hb⟩ := C.overlap_eventuallyEq_translation D q hC hD
+  exact ((hasDerivAt_id (C.chart q)).add_const b).congr_of_eventuallyEq hb
 
 end
 
