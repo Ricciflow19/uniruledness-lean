@@ -1845,4 +1845,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationPositiveCubeRootCharacter_one
           #print axioms Uniruledness.AbelianCover.normalizationMonodromyCharacter_eq_zero_iff
           #print axioms Uniruledness.AbelianCover.normalizationRectangleMeridian_character_of_reference
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_isRealManifold
+          #print axioms Uniruledness.AbelianCover.normalizationRealChart_finrank
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.real_transition_det_pos
           LEAN
