@@ -1667,4 +1667,35 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallComplexAffineAxis_positive_area
           #print axioms Uniruledness.AbelianCover.wallComplexAffineAxis_diskArea_pos
           #print axioms Uniruledness.AbelianCover.wallDiskArea_pos
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolution_projectivePair_mem
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.normalizationComplexPoint_has_cubicCoordinates
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_normalizationChart
+          #print axioms Uniruledness.AbelianCover.toricComplexPoint_has_transverseChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_cubicChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_openChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_has_local_cubicNormalForm
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_isOpenMap
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_isOpenQuotientMap
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_cubicChart_with_projective_coordinates
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_projectionChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_isLocalHomeomorphOn_branchComplement
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_isCoveringMapOn_branchComplement
+          #print axioms Uniruledness.AbelianCover.normalizationComplexUnramified_dense
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_fiber_card_eq_twentySeven
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_analyticChart
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.transition_analyticAt
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_isManifold
+          #print axioms Uniruledness.AbelianCover.wallConnection_curvature_eq_transitionPeriod
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_wallConnectionCurvature
+          #print axioms Uniruledness.AbelianCover.wallCanonicalCubeConnection_logDensity
+          #print axioms Uniruledness.AbelianCover.wallHermitianConnection_curvature_eq_transitionPeriod
+          #print axioms Uniruledness.AbelianCover.toricComplexPoints_has_vertex_polynomial_chart
+          #print axioms Uniruledness.AbelianCover.toricComplexPoints_has_analytic_vertex_transitions
+          #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_mem_range_iff
+          #print axioms Uniruledness.AbelianCover.openChart_of_eventually_inverse_on
+          #print axioms Uniruledness.AbelianCover.cubicChartSolution_has_analyticLocalCoordinateMaps
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLocalMaps
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart
+          #print axioms Uniruledness.AbelianCover.branchComplexProjectiveChart_has_analytic_transition
           LEAN
