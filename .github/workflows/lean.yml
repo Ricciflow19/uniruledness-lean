@@ -1925,4 +1925,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cliffordSpinLinearAction_mul
           #print axioms Uniruledness.AbelianCover.cliffordSpinLinearAction_preserves
           #print axioms Uniruledness.AbelianCover.cliffordSpinIsometry
+          #print axioms Uniruledness.AbelianCover.exceptionalWallRealBasis_unit
+          #print axioms Uniruledness.AbelianCover.exceptionalWallRealBasis_orthogonal
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_real_column
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_no_periodicSpinLift
+          #print axioms Uniruledness.AbelianCover.exceptionalWallUnitCirclePath_periodic
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_no_circleSpinLift
           LEAN
