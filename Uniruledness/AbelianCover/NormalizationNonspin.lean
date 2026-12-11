@@ -79,8 +79,9 @@ private def normalizationFrameMetricCondition (g : NormalizationContinuousTangen
 private def normalizationFrameInverse (A : V →L[ℂ] V) : E →ₗ[ℝ] V :=
   (A.inverse.toLinearMap.restrictScalars ℝ).comp exceptionalWallComplexToReal.symm.toLinearEquiv.toLinearMap
 
-set_option maxRecDepth 3072 in
+set_option maxRecDepth 16384 in
 set_option maxHeartbeats 12000000 in
+set_option linter.constructorNameAsVariable false in
 set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationFrameMetricCondition_of_matrix
     (g : NormalizationContinuousTangentMetric) (q : normalizationComplexPoints) (v : J → TB)
@@ -130,10 +131,14 @@ private theorem normalizationFrameMetricCondition_of_matrix
       rw [← Matrix.toLin'_apply', LinearMap.det_toLin']
     change 0 < (R.toLinearEquiv.toLinearMap.comp F).det
     rw [hF, ← LinearMap.comp_assoc, LinearMap.det_comp, hRB, hMD]
-    exact mul_pos (complexTangentLinearMap_real_det_pos hA.inverse) hMdet
+    have hInvDet : 0 < (A.inverse.toLinearMap.restrictScalars ℝ).det :=
+      complexTangentLinearMap_real_det_pos (A := A.inverse) hA.inverse
+    exact (mul_pos hInvDet hMdet :
+      0 < (A.inverse.toLinearMap.restrictScalars ℝ).det * M.det)
 
-set_option maxRecDepth 3072 in
+set_option maxRecDepth 16384 in
 set_option maxHeartbeats 10000000 in
+set_option linter.constructorNameAsVariable false in
 set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationWallFrameMetricCondition
     (g : NormalizationContinuousTangentMetric) (e : Fin 2) (z : D) (v : J → TB)
@@ -149,7 +154,13 @@ private theorem normalizationWallFrameMetricCondition
     (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
   have hGram : Mᴴ * g.exceptionalWallGram.gram e z * M = 1 := h.1
   rw [g.exceptionalWallGram_apply e z] at hGram
-  exact normalizationFrameMetricCondition_of_matrix g q v A hA M (fun _ _ => rfl) hGram h.2
+  have hCoordinate (a b : J) : M a b = exceptionalWallComplexToReal (A (v b).2) a := by
+    rw [exceptionalWallComplexToReal_apply]
+    rfl
+  have hOriented : 0 < M.det := h.2
+  change Mᴴ * ((g.inner q).comp (normalizationFrameInverse A)
+    (normalizationFrameInverse A)).toMatrix' * M = 1 at hGram
+  exact normalizationFrameMetricCondition_of_matrix g q v A hA M hCoordinate hGram hOriented
 
 private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
     (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
