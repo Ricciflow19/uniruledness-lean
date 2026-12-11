@@ -67,7 +67,9 @@ theorem fermatProductCoordinateScalarCurvature_eq
   have hEq : productCoordinateMetric g (fermatCoordinateMetric p) =ᶠ[𝓝 x]
       productCoordinateMetric g (fun _ => fermatModelMetricMatrix) := by
     filter_upwards [hNear] with y hy
-    simp only [productCoordinateMetric, fermatCoordinateMetric_eq_model p _ hy]
+    change fermatRealCoordinateEquiv (secondCoordinateProjection y) ∈ (chartAt ℂ p).target at hy
+    unfold productCoordinateMetric
+    rw [fermatCoordinateMetric_eq_model p (secondCoordinateProjection y) hy]
   rw [coordinateScalarCurvature_metric_congr hEq]
   apply coordinateScalarCurvature_product_const_local g fermatModelMetricMatrix x hG _ hChr
   simp [fermatModelMetricMatrix_eq_one]
