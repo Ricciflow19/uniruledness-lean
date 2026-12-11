@@ -1848,4 +1848,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_isRealManifold
           #print axioms Uniruledness.AbelianCover.normalizationRealChart_finrank
           #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.real_transition_det_pos
+          #print axioms Uniruledness.AbelianCover.normalizationTransverseBranchDisk_exists
+          #print axioms Uniruledness.AbelianCover.transverseCubicDiskArc_cube
+          #print axioms Uniruledness.AbelianCover.normalizationTransverseTripleMeridian_has_contractible_lift
+          #print axioms Uniruledness.AbelianCover.normalizationUnramified_contractible_closed_lift_from_any_sheet
+          #print axioms Uniruledness.AbelianCover.normalizationUnramified_contractible_lift_along_reference
           LEAN
