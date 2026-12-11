@@ -72,13 +72,19 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
     (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
     ∃ w : NormalizationAmbientOrientedFrames g, w.val = p.val := by
-  obtain ⟨⟨q, v⟩, hBase, e, z, hq, hM, hMdet⟩ := p
-  change ∃ w : NormalizationAmbientOrientedFrames g, w.val = (q, v)
-  change q = normalizationExceptionalWallAffineLift e z.val at hq
-  subst q
+  obtain ⟨⟨r, v⟩, hBase, e, z, hq, hM, hMdet⟩ := p
+  change ∃ w : NormalizationAmbientOrientedFrames g, w.val = (r, v)
   let q := normalizationExceptionalWallAffineLift e z.val
   let i := wallChart 0 e
   let M := normalizationExceptionalWallFrameMatrix i q (fun a => (v a).2)
+  let M₀ := normalizationExceptionalWallFrameMatrix i r (fun a => (v a).2)
+  have hEq : M₀ = M := congrArg (fun u => normalizationExceptionalWallFrameMatrix i u (fun a => (v a).2)) hq
+  have hM₁ : Mᴴ * g.exceptionalWallGram.gram e z * M = 1 := by
+    change M₀ᴴ * g.exceptionalWallGram.gram e z * M₀ = 1 at hM
+    rw [← hEq]
+    exact hM
+  have hM₂ : 0 < M.det :=
+    Eq.mp (congrArg (fun G : Matrix J J ℝ => 0 < G.det) hEq) hMdet
   let A := mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex i) q
   let R := exceptionalWallComplexToReal
   let F := normalizationRawFrameLinear (q, v)
@@ -109,11 +115,11 @@ private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuous
     rw [hComp, LinearMap.BilinForm.toMatrix'_comp, hT, ← g.exceptionalWallGram_apply e z]
     have hStar : Mᴴ = Mᵀ := by ext a b; simp
     rw [← hStar]
-    exact hM
+    exact hM₁
   have hOrtho (a b : J) : g.inner q (v a).2 (v b).2 = (1 : Matrix J J ℝ) a b := by
     have h := congrArg (fun G : Matrix J J ℝ => G a b) hFrameGram
     simp only [LinearMap.BilinForm.toMatrix'_apply, LinearMap.BilinForm.comp_apply,
-      normalizationRawFrameLinear_single] at h
+      F, normalizationRawFrameLinear_single] at h
     exact h
   have hRB : (R.toLinearEquiv.toLinearMap.comp B).det =
       (A.inverse.toLinearMap.restrictScalars ℝ).det :=
@@ -123,8 +129,8 @@ private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuous
   have hOrientation : 0 < normalizationRawFrameOrientation (q, v) := by
     change 0 < (R.toLinearEquiv.toLinearMap.comp F).det
     rw [hF, ← LinearMap.comp_assoc, LinearMap.det_comp, hRB, hMD]
-    exact mul_pos (complexTangentLinearMap_real_det_pos hA.inverse) hMdet
-  exact ⟨⟨(q, v), hBase, hOrtho, hOrientation⟩, rfl⟩
+    exact mul_pos (complexTangentLinearMap_real_det_pos hA.inverse) hM₂
+  exact ⟨⟨(q, v), fun a => (hBase a).trans hq, hOrtho, hOrientation⟩, Prod.ext hq.symm rfl⟩
 
 /-- The oriented wall frames include into the oriented frames of the
 normalization for the same metric. -/
