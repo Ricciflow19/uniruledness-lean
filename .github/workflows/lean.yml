@@ -1811,4 +1811,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchCrossingAbscissa_eq_collision
           #print axioms Uniruledness.AbelianCover.toricBranchCrossings_original_meridians_commute
           #print axioms Uniruledness.AbelianCover.loopFamily_basepoint_conjugation_homotopic
+          #print axioms Uniruledness.AbelianCover.branchComplexProjectiveChart_eq_mk_radicalVector
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexPoint_exists_transverse_domain
+          #print axioms Uniruledness.AbelianCover.normalizationComplexAffineRadicalRep_cube_cross
+          #print axioms Uniruledness.AbelianCover.normalizationComplexAffineRadicalRep_cube_ratio
+          #print axioms Uniruledness.AbelianCover.complexCubicLift_endpoint_eq_of_angle
+          #print axioms Uniruledness.AbelianCover.normalizationComplexAffineLift_has_continuous_radical
+          #print axioms Uniruledness.AbelianCover.normalizationComplexAffineLift_radical_endpoint_of_angle
+          #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossingChart_symm_line_values
+          #print axioms Uniruledness.AbelianCover.toricBranchAffineCrossing_has_punctured_bidisk
+          #print axioms Uniruledness.AbelianCover.affineCrossingLoop_images_commute
           LEAN
