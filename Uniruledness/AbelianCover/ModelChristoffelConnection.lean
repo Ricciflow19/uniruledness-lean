@@ -39,9 +39,11 @@ private theorem differentiableAt_modelField
     (hZ : MDifferentiableAt (𝓘(ℝ, Model J)) (𝓘(ℝ, Model J)).tangent
       (fun y => (⟨y, Z y⟩ : TangentBundle (𝓘(ℝ, Model J)) (Model J))) x) :
     DifferentiableAt ℝ Z x := by
-  simpa only [trivializationAt_model_space_apply, mdifferentiableAt_iff_differentiableAt]
-    using (mdifferentiableAt_section (IB := 𝓘(ℝ, Model J)) (F := Model J)
-      (E := TangentSpace (M := Model J) (𝓘(ℝ, Model J))) Z).mp hZ
+  have h : MDifferentiableAt (𝓘(ℝ, Model J)) (𝓘(ℝ, Model J)) (fun y => (Z y : Model J)) x := by
+    simpa only [trivializationAt_model_space_apply] using
+      (mdifferentiableAt_section (IB := 𝓘(ℝ, Model J)) (F := Model J)
+        (E := TangentSpace (M := Model J) (𝓘(ℝ, Model J))) Z).mp hZ
+  exact mdifferentiableAt_iff_differentiableAt.mp h
 
 set_option backward.isDefEq.respectTransparency false in
 /-- On the model vector space, the ordinary derivative plus a given
@@ -64,7 +66,8 @@ def modelCovariantDerivative (Γ : Model J → J → J → J → ℝ) :
       have hg' := mdifferentiableAt_iff_differentiableAt.mp hg
       change fderiv ℝ (g • Z) x + (modelConnectionBilinear Γ x).flip ((g • Z) x) =
         g x • (fderiv ℝ Z x + (modelConnectionBilinear Γ x).flip (Z x)) +
-          (show Model J →L[ℝ] ℝ from mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x).smulRight (Z x)
+          (show Model J →L[ℝ] ℝ from mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x).smulRight
+            (show Model J from Z x)
       rw [fderiv_smul hg' hz, mfderiv_eq_fderiv, show (g • Z) x = g x • Z x from rfl,
         map_smul, smul_add]
       abel
@@ -79,7 +82,7 @@ coefficients of the covariant derivative. -/
 theorem modelCovariantDerivative_single (Γ : Model J → J → J → J → ℝ)
     (x : Model J) (i j : J) :
     modelCovariantDerivative Γ (fun _ => Pi.single j 1) x (Pi.single i 1) = fun k => Γ x k i j := by
-  rw [modelCovariantDerivative_apply, fderiv_fun_const, zero_apply,
+  simp only [modelCovariantDerivative_apply, fderiv_fun_const, Pi.zero_apply, zero_apply,
     zero_add, modelConnectionBilinear_single]
 
 end
