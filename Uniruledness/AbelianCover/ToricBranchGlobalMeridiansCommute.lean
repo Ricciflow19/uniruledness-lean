@@ -32,8 +32,10 @@ private theorem chamberMeridian_eq_transverse (i : Fin 4) :
     norm_num at hSep
   have hEq := toricBranchFixedMovingMeridianClass_eq_of_no_collision i _ p
     (h₀.trans hp.symm).le hNo
+  change toricBranchFixedMovingMeridianClass i (toricBranchChamberParameters i 5) = _
   rw [hEq, toricBranchFixedMovingMeridianClass_eq_fromPath_of_zero i p hp]
-  rw [Path.cast_rfl_rfl, toricBranchTransverseMovingMeridian_map]
+  rw [Path.cast_rfl_rfl]
+  exact congrArg FundamentalGroup.fromPath (congrArg mk (toricBranchTransverseMovingMeridian_map i).symm)
 
 private theorem transported_transverse_moving_meridians_commute (i k : Fin 4) :
     let R := toricBranchTransverseChangeBasepoint.map f.continuous
@@ -86,9 +88,7 @@ theorem toricBranchGlobalFundamentalGroup_commute
     toricBranchGlobalMeridianClasses_commute
   rw [toricBranchGlobalMeridianClass_closure_eq_top] at hCom
   letI := hCom
-  exact congrArg Subtype.val (mul_comm
-    (⟨g, Subgroup.mem_top g⟩ : (⊤ : Subgroup (FundamentalGroup toricComplexBranchComplement toricBranchGlobalMeridianBasepoint)))
-    ⟨h, Subgroup.mem_top h⟩)
+  exact setLike_mul_comm (Subgroup.mem_top g) (Subgroup.mem_top h)
 
 end
 
