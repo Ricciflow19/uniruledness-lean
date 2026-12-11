@@ -61,8 +61,8 @@ theorem fermatPower_isManifold (m : ℕ) (𝕜 : Type*) [NontriviallyNormedField
   obtain ⟨D, rfl⟩ := fermatPower_atlas_chart f hf
   intro z hz
   obtain ⟨b, hb⟩ := fermatPower_transition_eventuallyEq C D z hz.1
-  exact ((contDiffAt_id.add contDiffAt_const : ContDiffAt 𝕜 ω (fun v : V m => v + b) z)
-    .congr_of_eventuallyEq hb).contDiffWithinAt
+  have hAdd : ContDiffAt 𝕜 ω (fun v : V m => v + b) z := contDiffAt_id.add contDiffAt_const
+  exact (hAdd.congr_of_eventuallyEq hb).contDiffWithinAt
 
 local instance (m : ℕ) : IsManifold (𝓘(ℝ, V m)) ω (T m) := fermatPower_isManifold m ℝ
 
@@ -75,8 +75,11 @@ theorem fermatPowerTangentCoordChange_eq_id {m : ℕ} (x y p : T m)
   obtain ⟨C, hC⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) x)
   obtain ⟨D, hD⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) y)
   have hF := fermatPower_overlap_hasFDerivAt C D p (hC.symm ▸ hx) (hD.symm ▸ hy)
+  have hz : extChartAt (𝓘(ℝ, V m)) x p = fermatPowerChart C p := by
+    change chartAt (V m) x p = _
+    rw [← hC]
   have hRange : range (𝓘(ℝ, V m) : V m → V m) = univ := range_id
-  rw [tangentCoordChange_def, hRange, fderivWithin_univ, extChartAt_coe, extChartAt_coe_symm, ← hC, ← hD]
+  rw [tangentCoordChange_def, hRange, fderivWithin_univ, hz, extChartAt_coe, extChartAt_coe_symm, ← hC, ← hD]
   exact hF.fderiv
 
 end
