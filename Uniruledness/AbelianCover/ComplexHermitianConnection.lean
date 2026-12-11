@@ -23,6 +23,13 @@ theorem complexPotentialDz_add {f g : ℂ → ℝ} {z : ℂ}
   simp only [complexPotentialDz, fderiv_add hf hg, ContinuousLinearMap.add_apply, Complex.ofReal_add]
   ring
 
+theorem complexPotentialDz_const_mul {f : ℂ → ℝ} {z : ℂ} (c : ℝ) (hf : DifferentiableAt ℝ f z) :
+    complexPotentialDz (fun w => c * f w) z = (c : ℂ) * complexPotentialDz f z := by
+  have h := hf.hasFDerivAt.const_mul c
+  rw [complexPotentialDz, h.fderiv, complexPotentialDz]
+  simp only [ContinuousLinearMap.smul_apply, smul_eq_mul, Complex.ofReal_mul]
+  ring
+
 set_option maxHeartbeats 8500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient of (dz) pulls back by the ordinary complex
