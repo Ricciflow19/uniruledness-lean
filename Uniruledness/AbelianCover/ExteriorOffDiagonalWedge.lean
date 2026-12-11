@@ -57,7 +57,7 @@ theorem exteriorOffDiagonal_wedge_top_eq_zero
   let t := (s.erase i).erase j
   have hj' : j ∈ s.erase i := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
   have ht : t.card + 1 = s.card - 1 := by
-    have h := Finset.card_pos.mpr (Finset.nonempty_of_mem hj')
+    have h := Finset.card_pos.mpr ⟨j, hj'⟩
     dsimp only [t]
     rw [Finset.card_erase_of_mem hj', Finset.card_erase_of_mem hi] at *
     omega
