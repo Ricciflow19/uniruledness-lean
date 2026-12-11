@@ -103,14 +103,15 @@ theorem toricExceptionalWallDerivative_real_column (t : ℝ) (i : Fin 3) (j : Fi
   have hDer := toricExceptionalWallDerivative_apply (exceptionalWallCircle t)
     (exceptionalWallComplexAxis (i, j)) k
   rw [toricExceptionalWallDiagonal_circle] at hDer
+  rw [exceptionalWallRealCoordinates, hDer]
   by_cases hk : k = i
   · subst k
     fin_cases j <;> fin_cases l <;>
-      simp [exceptionalWallRealCoordinates, hDer, exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
+      simp [exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
         exceptionalWallRealBasis_apply, Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
         Complex.exp_ofReal_mul_I_im, smul_eq_mul]
   · fin_cases j <;>
-      simp [exceptionalWallRealCoordinates, hDer, exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
+      simp [exceptionalWallComplexAxis, exceptionalWallRotatedAxis,
         exceptionalWallRealBasis_apply, Pi.single_apply, hk, Ne.symm hk, smul_eq_mul]
 
 end

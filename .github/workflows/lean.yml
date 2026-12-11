@@ -12,13 +12,14 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.ToricExceptionalWallRealDerivative"
+          build-args: "+Uniruledness.AbelianCover.ToricExceptionalWallSpinObstruction"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.ToricExceptionalWallRealDerivative
+          import Uniruledness.AbelianCover.ToricExceptionalWallSpinObstruction
           #print axioms Uniruledness.AbelianCover.exceptionalWallRealBasis_unit
           #print axioms Uniruledness.AbelianCover.exceptionalWallRealBasis_orthogonal
           #print axioms Uniruledness.AbelianCover.exceptionalWallCircle_ne_zero
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_real_column
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_no_periodicSpinLift
           LEAN
