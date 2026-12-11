@@ -14,10 +14,11 @@ noncomputable section
 
 private abbrev E := fermatProjectiveComplexCurve
 private abbrev I := 𝓘(ℝ, ℂ)
-private abbrev V := TangentSpace (M := E) I
 
 local instance : ChartedSpace ℂ E := fermatTranslationChartedSpace
 local instance : IsManifold I ω E := fermatTranslationChartedSpace_isManifold ℝ
+
+private abbrev V := TangentSpace (M := E) I
 
 /-- The real affine coordinates of the complex model plane. -/
 def fermatRealCoordinateEquiv : (Fin 2 → ℝ) ≃L[ℝ] ℂ :=
