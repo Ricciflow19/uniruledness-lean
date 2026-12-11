@@ -1,0 +1,59 @@
+import Mathlib.Topology.Homotopy.Lifting
+import Uniruledness.AbelianCover.NormalizationComplexFiberCard
+import Uniruledness.AbelianCover.NormalizationComplexUnramifiedConnected
+
+/-!
+# The monodromy action on the ordinary complex covering
+-/
+
+namespace Uniruledness.AbelianCover
+
+open Set Topology
+
+noncomputable section
+
+abbrev ToricUnramifiedComplexPoints := ↥toricComplexBranchComplement
+
+abbrev NormalizationUnramifiedComplexPoints :=
+  ↥(normalizationComplexProjection ⁻¹' toricComplexBranchComplement)
+
+/-- The normalization projection restricted to the branch complement. -/
+def normalizationUnramifiedComplexProjection :
+    NormalizationUnramifiedComplexPoints → ToricUnramifiedComplexPoints :=
+  toricComplexBranchComplement.restrictPreimage normalizationComplexProjection
+
+theorem normalizationUnramifiedComplexProjection_isCoveringMap :
+    IsCoveringMap normalizationUnramifiedComplexProjection :=
+  normalizationComplexProjection_isCoveringMapOn_branchComplement.isCoveringMap_restrictPreimage
+
+theorem normalizationUnramifiedComplexProjection_fiber_card (y : ToricUnramifiedComplexPoints) :
+    Nat.card (normalizationUnramifiedComplexProjection ⁻¹' {y}) = 27 := by
+  let e : (normalizationUnramifiedComplexProjection ⁻¹' {y}) ≃
+      {q : normalizationComplexPoints // normalizationComplexProjection q = y.val} where
+    toFun q := ⟨q.val.val, congrArg Subtype.val q.property⟩
+    invFun q := ⟨⟨q.val, q.property.symm ▸ y.property⟩, Subtype.ext q.property⟩
+    left_inv _ := rfl
+    right_inv _ := rfl
+  exact (Nat.card_congr e).trans (normalizationComplexProjection_fiber_card_eq_twentySeven y.val y.property)
+
+/-- Every two points in an ordinary fiber are connected by the lift of
+some loop in the branch complement. -/
+theorem normalizationUnramifiedComplexProjection_monodromy_transitive (y : ToricUnramifiedComplexPoints)
+    (x₀ x₁ : normalizationUnramifiedComplexProjection ⁻¹' {y}) :
+    ∃ γ : Path.Homotopic.Quotient y y,
+      normalizationUnramifiedComplexProjection_isCoveringMap.monodromy γ x₀ = x₁ := by
+  letI : PathConnectedSpace NormalizationUnramifiedComplexPoints :=
+    isPathConnected_iff_pathConnectedSpace.mp normalizationComplexUnramified_isPathConnected
+  let f := normalizationUnramifiedComplexProjection
+  let cov := normalizationUnramifiedComplexProjection_isCoveringMap
+  obtain ⟨δ⟩ := PathConnectedSpace.joined x₀.val x₁.val
+  let Δ : Path.Homotopic.Quotient x₀.val x₁.val := .mk δ
+  let Γ := Δ.map ⟨f, cov.continuous⟩
+  let γ : Path.Homotopic.Quotient y y := Γ.cast x₀.property.symm x₁.property.symm
+  refine ⟨γ, cov.monodromy_eq_of_map_eq Δ ?_⟩
+  change Γ = (Γ.cast x₀.property.symm x₁.property.symm).cast x₀.property x₁.property
+  simp
+
+end
+
+end Uniruledness.AbelianCover
