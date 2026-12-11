@@ -15,7 +15,9 @@ noncomputable section
 
 variable {X G : Type*} [TopologicalSpace X] [Group G] {o : X}
 
-private theorem cast_subpath_trans {a b x y z : X} (p : Path a b) (s t u : I)
+/-- Consecutive subpaths concatenate to a single subpath in the
+fundamental groupoid even after their endpoints have been identified. -/
+theorem pathQuotient_cast_subpath_trans {a b x y z : X} (p : Path a b) (s t u : I)
     (hx : x = p s) (hy : y = p t) (hz : z = p u) :
     (mk ((p.subpath s t).cast hx hy)).trans (mk ((p.subpath t u).cast hy hz)) =
       mk ((p.subpath s u).cast hx hz) := by
@@ -41,9 +43,11 @@ private theorem gridPathProduct_eq_subpath_label (χ : FundamentalGroup X o →*
       ext s
       exact he n s
     rw [gridPathProduct, ih, h, ← fundamentalGroupPathLabel_trans,
-      cast_subpath_trans p (t 0) (t n) (t (n + 1))]
+      pathQuotient_cast_subpath_trans p (t 0) (t n) (t (n + 1))]
 
-private theorem gridPathProduct_eq_whole_path_label (χ : FundamentalGroup X o →* G)
+/-- The labels of consecutive subpaths multiply to the label of the
+full path when the subdivision starts at zero and ends at one. -/
+theorem gridPathProduct_eq_whole_path_label (χ : FundamentalGroup X o →* G)
     (r : ∀ x : X, Path.Homotopic.Quotient o x) {a b : X} (p : Path a b)
     (t : ℕ → I) (v : ℕ → X) (hv : ∀ j, v j = p (t j))
     (e : ∀ j, Path (v j) (v (j + 1)))
