@@ -173,6 +173,13 @@ def projectiveCoordinateRingEquiv : P R i ≃+* ProjectiveCoordinateRing R i := 
   obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective (G (I := I) R) (MvPolynomial.isHomogeneous_X _ _) b
   exact ⟨q a, projectiveCoordinate_dehomogenize R i n a (by simpa using ha)⟩
 
+/-- The chart equivalence sends dehomogenization to the homogeneous fraction. -/
+theorem projectiveCoordinateRingEquiv_dehomogenize (n : ℕ) (q : A (I := I) R)
+    (hq : q.IsHomogeneous n) :
+    projectiveCoordinateRingEquiv R i (MvPolynomial.aeval (projectiveCoordinateAffineValue R i) q) =
+      Away.mk (G (I := I) R) (MvPolynomial.isHomogeneous_X _ _) n q (by simpa using hq) :=
+  projectiveCoordinate_dehomogenize R i n q hq
+
 theorem projectiveCoordinateRingEquiv_X (j : {j : I // j ≠ i}) :
     projectiveCoordinateRingEquiv R i (MvPolynomial.X j) = projectiveCoordinateRatio R i j :=
   MvPolynomial.eval₂Hom_X' _ _ _
