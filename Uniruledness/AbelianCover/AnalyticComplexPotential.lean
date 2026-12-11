@@ -216,7 +216,25 @@ theorem extDeriv_complexPotentialOneForm_const_mul {f : E → ℝ} {x : E}
     exact complexPotentialOneForm_const_mul c (hy.differentiableAt (by norm_num))
   rw [hNear.extDeriv_eq]
   change extDeriv (c • complexPotentialOneForm f) x = _
-  exact extDeriv_smul c (differentiableAt_complexPotentialOneForm hf)
+  exact extDeriv_smul c (complexPotentialOneForm f)
+
+/-- The potential curvature is closed wherever the potential is
+three times continuously differentiable. -/
+theorem extDeriv_complexPotentialCurvature_eq_zero {f : E → ℝ} {x : E}
+    (hf : ContDiffAt ℝ 3 f x) :
+    extDeriv (extDeriv (complexPotentialOneForm f)) x = 0 := by
+  obtain ⟨S, hS, hCont⟩ := hf.contDiffOn (m := 3) le_rfl (by norm_num)
+  obtain ⟨U, hU, hOpen, hx⟩ := mem_nhds_iff.mp hS
+  have hOn : ContDiffOn ℝ 3 f U := hCont.mono hU
+  have hD : ContDiffAt ℝ 2 (fderiv ℝ f) x :=
+    (hOn.fderiv_of_isOpen hOpen (by norm_num)).contDiffAt (hOpen.mem_nhds hx)
+  let P : (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
+    (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
+  let L := ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
+  have hOne : ContDiffAt ℝ 2 (complexPotentialOneForm f) x :=
+    L.toContinuousLinearEquiv.toContinuousLinearMap.contDiff.contDiffAt.comp x
+      ((P.contDiff.contDiffAt.comp x hD).neg)
+  exact extDeriv_extDeriv_apply hOne (by norm_num)
 
 set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in

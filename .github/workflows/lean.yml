@@ -33,4 +33,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_complexStructure_invariant
           #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_const_mul
           #print axioms Uniruledness.AbelianCover.canonicalCubeDeterminantCurvature_eq_neg_three
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialCurvature_eq_zero
           LEAN
