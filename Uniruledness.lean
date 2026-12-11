@@ -754,3 +754,5 @@ import Uniruledness.AbelianCover.NormalizationCotangentGlobalSections
 import Uniruledness.AbelianCover.ProjectiveProductEmbedding
 import Uniruledness.AbelianCover.HermitianDeterminantGauge
 import Uniruledness.AbelianCover.FermatDifferentialTransitions
+import Uniruledness.AbelianCover.ContinuousComplexSquareRoot
+import Uniruledness.AbelianCover.CanonicalWallGaugeSquareRoot
