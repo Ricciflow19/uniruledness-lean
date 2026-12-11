@@ -1793,4 +1793,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_injective_on_ordered_pairs
           #print axioms Uniruledness.AbelianCover.toricBranchArrangement_mem_two_divisors_iff
           #print axioms Uniruledness.AbelianCover.coveringMap_cubicMeridian_has_triple_lift
+          #print axioms Uniruledness.AbelianCover.toricBranchLineRectangle_cell_contains_branch_iff
+          #print axioms Uniruledness.AbelianCover.toricBranchLinePuncturedMap_exterior_loop_nullHomotopic
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_rectangle_strip_boundary_relation
+          #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_from_monodromyKernel_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_from_monodromyKernel_ker
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphHeight_affine_branch_value
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphHeight_mem_complement_iff
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphDiscriminant_nonzero_iff
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphDistinct_dense
+          #print axioms Uniruledness.AbelianCover.toricBranchGraphSection
           LEAN
