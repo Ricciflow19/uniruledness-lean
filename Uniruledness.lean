@@ -902,3 +902,4 @@ import Uniruledness.AbelianCover.CliffordSpinScalarKernel
 import Uniruledness.AbelianCover.ExceptionalWallSpinAction
 import Uniruledness.AbelianCover.NormalizationExceptionalWallTransition
 import Uniruledness.AbelianCover.ExceptionalWallSpinObstruction
+import Uniruledness.AbelianCover.NormalizationExceptionalWallEmbedding
