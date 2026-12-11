@@ -22,4 +22,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_det
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_transition_det
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_jacobian_no_periodicSquareRoot
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_chart_transition_fderiv
           LEAN
