@@ -744,3 +744,4 @@ import Uniruledness.AbelianCover.ProductCanonicalIntersection
 import Uniruledness.AbelianCover.MetricMixedDeterminant
 import Uniruledness.AbelianCover.DiagonalMixedVolume
 import Uniruledness.AbelianCover.SegreGenericCoordinates
+import Uniruledness.AbelianCover.KummerPrimeTrace
