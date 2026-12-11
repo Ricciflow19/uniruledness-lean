@@ -61,7 +61,7 @@ theorem normalizationProjectionInVertex_inverseTangent_continuousOn (i : Maximal
     have hArg : f q = C q := hCoord q hq
     have hCSource : q ∈ C.source := by simpa [C] using hq
     have hLeft := mfderiv_extend_comp_mfderivWithin_extend_symm' hAtlas hCSource
-    have hRight := mfderivWithin_extend_symm_comp_mfderiv_extend' hAtlas hCSource
+    have hRight := mfderivWithin_extend_symm_comp_mfderiv_extend' hAtlas hq
     rw [hRange, mfderivWithin_univ] at hLeft hRight
     have hInv := ContinuousLinearMap.inverse_eq hLeft hRight
     have hBack : g (f q) = q := by
@@ -79,17 +79,24 @@ theorem normalizationProjectionInVertex_inverseTangent_continuousOn (i : Maximal
     refine hChart.congr ?_
     filter_upwards [A.chart.open_source.eventually_mem hA] with q hq
     exact (hCoord q hq).symm
-  have hModelCont : ContinuousAt (fun q : normalizationComplexPoints × V => T.symm (f q.1, q.2)) p :=
-    T.symm.continuousAt.comp ((hCoordCont.comp continuous_fst.continuousAt).prodMk continuous_snd.continuousAt)
-  have hAt : f p.1 ∈ A.chart.target := by rw [hCoord p.1 hA]; exact A.chart.map_source hA
+  let liftCoordinates (q : normalizationComplexPoints × V) := T.symm (f q.1, q.2)
+  have hModelCont : ContinuousAt liftCoordinates p :=
+    T.symm.continuous.continuousAt.comp
+      ((hCoordCont.comp continuous_fst.continuousAt).prodMk continuous_snd.continuousAt)
+  have hAt : f p.1 ∈ A.chart.target := by
+    change normalizationProjectionInVertex i p.1 ∈ A.chart.target
+    rw [hCoord p.1 hA]
+    exact A.chart.map_source hA
   have hG : ContMDiffAt I I ω g (f p.1) :=
     contMDiffAt_symm_of_mem_maximalAtlas A.mem_maximalAtlas hAt
-  have hT : ContinuousAt (tangentMap I I g) (T.symm (f p.1, p.2)) :=
+  have hT : ContinuousAt (tangentMap I I g) (liftCoordinates p) :=
     hG.continuousAt_tangentMap (by simp)
-  have hContinuity := hT.comp hModelCont
-  apply (hContinuity.congr ?_).continuousWithinAt
-  filter_upwards [continuous_fst.continuousAt.eventually (A.chart.open_source.eventually_mem hA)] with q hq
-  exact (hLocal q.1 hq q.2).symm
+  have hContinuity : ContinuousAt (tangentMap I I g ∘ liftCoordinates) p :=
+    hT.comp hModelCont
+  have hNear : tangentMap I I g ∘ liftCoordinates =ᶠ[𝓝 p] normalizationProjectionInVertex_inverseTangent i := by
+    filter_upwards [continuous_fst.continuousAt.eventually (A.chart.open_source.eventually_mem hA)] with q hq
+    exact (hLocal q.1 hq q.2).symm
+  exact (hContinuity.congr hNear).continuousWithinAt
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 18000000 in
