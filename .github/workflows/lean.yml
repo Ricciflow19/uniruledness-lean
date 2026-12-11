@@ -2008,4 +2008,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateChristoffel_lower_indices_symm
           #print axioms Uniruledness.AbelianCover.coordinateChristoffel_metric_compatible
           #print axioms Uniruledness.AbelianCover.coordinateChristoffel_unique
+          #print axioms Uniruledness.AbelianCover.fermatPower_has_chart
+          #print axioms Uniruledness.AbelianCover.fermatPower_overlap_translation
+          #print axioms Uniruledness.AbelianCover.fermatPower_overlap_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.fermatPowerRealCoordinateEquiv
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_contDiffAt
+          #print axioms Uniruledness.AbelianCover.fermatProductCoordinateScalarCurvature_eq_of_contDiffAt
           LEAN
