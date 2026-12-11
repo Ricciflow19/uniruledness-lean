@@ -1,4 +1,4 @@
-import Mathlib.Tactic.Omega
+import Mathlib.Tactic.FinCases
 import Uniruledness.AbelianCover.ExteriorDiagonalWedgeTrace
 
 /-!
