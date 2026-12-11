@@ -284,7 +284,7 @@ theorem wallRayEquation_transition (w : WallIndex) (a : Fin 6) (ha : a ∈ wallR
   rw [hzd]
   simp [hchar]
 
-private theorem maximalChart_preimage_range (i j : MaximalChart) :
+theorem maximalChart_preimage_range (i j : MaximalChart) :
     (⇑(maximalChartInclusion R i)) ⁻¹' Set.range (maximalChartInclusion R j) =
       (PrimeSpectrum.basicOpen (faceMonomial R (Finset.Subset.rfl : chartFacets i ⊆ _)
         (chartFacets i ∩ chartFacets j)) : Set (PrimeSpectrum (ChartRing R (chartFacets i)))) := by
