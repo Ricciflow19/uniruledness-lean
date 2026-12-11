@@ -47,8 +47,8 @@ theorem fermatProjectiveComplexCurve_eq_image :
     have hw₀ : w ≠ 0 := fun hz => hi (congrFun hz i)
     let r := Projectivization.mk ℂ w hw₀
     have hPoint : complexProjectiveSchemePoint (Fin 3) r = complexProjectiveSchemePoint (Fin 3) q := by
-      rw [complexProjectiveSchemePoint_mk (Fin 3) w hw₀ hi, ← fermatFieldChartPoint_comp_inclusion,
-        hxw, hx]
+      rw [complexProjectiveSchemePoint_mk (Fin 3) w hw₀ hi,
+        ← fermatFieldChartPoint_comp_inclusion ℂ w hw i hi, hxw, hx]
     have hr : r = q := (complexProjectiveSchemePointsEquiv (Fin 3)).injective (Subtype.ext hPoint)
     obtain ⟨u, hu⟩ := (Projectivization.mk_eq_mk_iff ℂ r.rep w r.rep_ne_zero hw₀).mp
       (Projectivization.mk_rep r)
@@ -57,15 +57,17 @@ theorem fermatProjectiveComplexCurve_eq_image :
     rw [← hr]
     simp_rw [hScale, mul_pow, ← Finset.mul_sum, hw, mul_zero]
 
-instance fermatProjectiveComplexCurve_compactSpace : CompactSpace E :=
-  isCompact_iff_compactSpace.mp (fermatProjectiveComplexCurve_eq_image.symm ▸
-    projectiveComplexPointImage_isCompact (Fin 3) j)
+instance fermatProjectiveComplexCurve_compactSpace : CompactSpace E := by
+  apply isCompact_iff_compactSpace.mp
+  change IsCompact fermatProjectiveComplexCurve
+  rw [fermatProjectiveComplexCurve_eq_image]
+  exact projectiveComplexPointImage_isCompact (Fin 3) j
 
 /-- Complex-valued scheme morphisms of the Fermat cubic identify with
 the points used in its translation charts. -/
 def fermatPlaneComplexPointEquiv : complexSchemePoints (fermatPlaneCurveMap ℂ) ≃ E :=
   (projectiveComplexPointImageEquiv (Fin 3) (fermatPlaneCurveMap ℂ) j rfl).trans
-    (Equiv.setCongr fermatProjectiveComplexCurve_eq_image.symm)
+    (Homeomorph.setCongr fermatProjectiveComplexCurve_eq_image.symm).toEquiv
 
 private def complexSchemePoints_pullbackEquiv {X Y : Scheme.{0}} (f : X ⟶ C) (g : Y ⟶ C) :
     complexSchemePoints (pullback.fst f g ≫ f) ≃ complexSchemePoints f × complexSchemePoints g where

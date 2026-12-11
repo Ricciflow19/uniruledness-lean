@@ -67,6 +67,18 @@ private theorem coordinateMetric_eventually_nonsingular_differentiable
   filter_upwards [hNear, hC] with y hy hs
   exact ⟨isUnit_iff_ne_zero.mpr hy, fun i j => (hs i j).differentiableAt (by norm_num)⟩
 
+theorem coordinateScalarCurvature_product_const_of_contDiffAt
+    {J : Type*} [Fintype J] [DecidableEq J]
+    (g : (I → ℝ) → Matrix I I ℝ) (h : Matrix J J ℝ) (x : I ⊕ J → ℝ)
+    (hg : ∀ i j, ContDiffAt ℝ 2 (fun z => g z i j) (firstCoordinateProjection x))
+    (hDet : IsUnit (g (firstCoordinateProjection x)).det) (hh : IsUnit h.det) :
+    coordinateScalarCurvature (productCoordinateMetric g (fun _ => h))
+      (coordinateChristoffel (productCoordinateMetric g (fun _ => h))) x =
+      coordinateScalarCurvature g (coordinateChristoffel g) (firstCoordinateProjection x) :=
+  coordinateScalarCurvature_product_const_local g h x
+    (coordinateMetric_eventually_nonsingular_differentiable hg hDet) hh
+    (fun k i j => (coordinateChristoffel_contDiffAt hg hDet k i j).differentiableAt (by norm_num))
+
 local instance : ChartedSpace ℂ fermatProjectiveComplexCurve := fermatTranslationChartedSpace
 
 /-- For a regular metric in the first chart, the Fermat product
