@@ -7,7 +7,7 @@ import Uniruledness.AbelianCover.NormalizationExceptionalWallSphere
 namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory Set Uniruledness.AppendixA
-open scoped OnePoint
+open scoped LinearAlgebra.Projectivization OnePoint
 
 noncomputable section
 
@@ -16,11 +16,12 @@ set_option maxHeartbeats 22000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem exceptionalWallAffineOrigins_ne :
     exceptionalWallBaseParametrization 0 0 ≠ exceptionalWallBaseParametrization 1 0 := by
-  let a := Spec.map (CommRingCat.ofHom (Polynomial.aeval (0 : ℂ)).toRingHom)
+  let a : Spec (CommRingCat.of ℂ) ⟶ Spec (CommRingCat.of (Polynomial ℂ)) :=
+    Spec.map (CommRingCat.ofHom (Polynomial.aeval (R := ℂ) (0 : ℂ)).toRingHom)
   let s : Spec (CommRingCat.of ℂ) := ⟨⊥, Ideal.isPrime_bot⟩
   let p : Spec (CommRingCat.of (Polynomial ℂ)) := a s
   have hX : Polynomial.X ∈ p.asIdeal := by
-    change (Polynomial.aeval (0 : ℂ) Polynomial.X : ℂ) ∈ (⊥ : Ideal ℂ)
+    change (Polynomial.aeval (R := ℂ) (0 : ℂ) Polynomial.X : ℂ) ∈ (⊥ : Ideal ℂ)
     simp
   let g := toricProjectiveEmbedding ℂ
   letI : IsClosedImmersion g := toricProjectiveEmbedding_isClosedImmersion ℂ
@@ -87,7 +88,11 @@ theorem normalizationExceptionalWallSphere_injective :
 /-- The embedded exceptional sphere is closed in the normalization. -/
 theorem normalizationExceptionalWallSphere_isClosedEmbedding :
     Topology.IsClosedEmbedding normalizationExceptionalWallSphere :=
-  normalizationExceptionalWallSphere.continuous.isClosedEmbedding normalizationExceptionalWallSphere_injective
+  by
+    letI : T2Space (ℙ ℂ (ToricHomogeneousIndex → ℂ)) :=
+      complexProjectivization_t2Space ToricHomogeneousIndex
+    letI : T2Space (ℙ ℂ (Fin 4 → ℂ)) := complexProjectivization_t2Space (Fin 4)
+    exact normalizationExceptionalWallSphere.continuous.isClosedEmbedding normalizationExceptionalWallSphere_injective
 
 end
 
