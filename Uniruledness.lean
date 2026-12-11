@@ -765,3 +765,6 @@ import Uniruledness.AbelianCover.AffineFermatCurve
 import Uniruledness.AbelianCover.AffineFermatCurveIntegral
 import Uniruledness.AbelianCover.ProjectiveFermatCurve
 import Uniruledness.AbelianCover.FermatCurvePowers
+import Uniruledness.AppendixA.PolynomialProjectiveFieldPoint
+import Uniruledness.AbelianCover.ExplicitProjectiveExamples
+import Uniruledness.AbelianCover.WallLaurentCircleIntegral

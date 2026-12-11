@@ -1506,4 +1506,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineFermatRing_isDomain
           #print axioms Uniruledness.AbelianCover.fermatPlaneCurve_isIntegral
           #print axioms Uniruledness.AppendixA.projectiveHypersurfaceChart_preimage
+          #print axioms Uniruledness.AbelianCover.exists_complex_projective_dominantLine_example
+          #print axioms Uniruledness.AbelianCover.integral_complexLaurentValue
+          #print axioms Uniruledness.AbelianCover.integral_wallLaurentCotangent_trace
+          #print axioms Uniruledness.AbelianCover.integral_laurentUnit_logDerivative
+          #print axioms Uniruledness.AbelianCover.integral_wallLineBundle_transition_degree
           LEAN
