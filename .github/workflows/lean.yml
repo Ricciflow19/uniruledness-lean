@@ -1643,4 +1643,28 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianConnectionDz_change
           #print axioms Uniruledness.AbelianCover.positiveOnComplexLines_pullback
           #print axioms Uniruledness.AbelianCover.positiveOnComplexLines_holomorphicCurve_area
+          #print axioms Uniruledness.AbelianCover.segreProjective_comp_complexProjectiveProductPoint
+          #print axioms Uniruledness.AbelianCover.projectiveProductComplexPointImage_isClosed
+          #print axioms Uniruledness.AbelianCover.projectiveProductComplexPointImageEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_compactSpace
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_isClosedMap
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPointCoordinates_isEmbedding
+          #print axioms Uniruledness.AbelianCover.normalizationComplexBranchMap_at_genericPoint
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_chart
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_isOpen_isPathConnected
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_dense
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_isOpenMap
+          #print axioms Uniruledness.AbelianCover.isOpenMap_of_local_cubicNormalForm
+          #print axioms Uniruledness.AbelianCover.dualNumberDeterminant_snd
+          #print axioms Uniruledness.AbelianCover.matrixDet_hasDerivAt_realCurve
+          #print axioms Uniruledness.AbelianCover.realLogHermitianDeterminant_hasDerivAt_realCurve
+          #print axioms Uniruledness.AbelianCover.fderiv_realLogHermitianDeterminant_apply
+          #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateMap_change
+          #print axioms Uniruledness.AppendixA.complexProjectiveCoordinateTransition_analyticAt
+          #print axioms Uniruledness.AppendixA.complexPolynomial_analyticAt
+          #print axioms Uniruledness.AppendixA.complexPolynomialMap_has_analyticLocalInverse
+          #print axioms Uniruledness.AbelianCover.wallComplexAffineAxis_schemePoint
+          #print axioms Uniruledness.AbelianCover.wallComplexAffineAxis_positive_area
+          #print axioms Uniruledness.AbelianCover.wallComplexAffineAxis_diskArea_pos
+          #print axioms Uniruledness.AbelianCover.wallDiskArea_pos
           LEAN

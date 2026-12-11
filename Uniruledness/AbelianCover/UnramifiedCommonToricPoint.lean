@@ -84,19 +84,26 @@ theorem hBranchPolynomialSection_at_toricIdentity_ne_zero (i : MaximalChart) (b 
   change a (hBranchPolynomialSection ℂ i b) ≠ 0
   rwa [h]
 
-/-- In each actual maximal affine chart, the complex complement of
-the four branch equations is path connected. -/
-theorem hBranchPolynomialSections_nonvanishing_isPathConnected (i : MaximalChart) :
-    IsPathConnected {z : Fin 3 → ℂ | ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0} := by
+/-- In each actual maximal affine chart, avoiding the four branch equations
+defines a dense path connected set. -/
+theorem hBranchPolynomialSections_nonvanishing_isPathConnected_dense (i : MaximalChart) :
+    let U := {z : Fin 3 → ℂ | ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0}
+    IsPathConnected U ∧ Dense U := by
   let q := ∏ b : Fin 4, hBranchPolynomialSection ℂ i b
   have hEq : {z : Fin 3 → ℂ | ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0} =
       {z : Fin 3 → ℂ | MvPolynomial.aeval z q ≠ 0} := by
     ext z
     simp [q, map_prod, Finset.prod_ne_zero_iff]
+  dsimp only
   rw [hEq]
-  apply complexPolynomial_nonvanishing_isPathConnected
-  rw [← hEq]
-  exact ⟨fun _ => 1, hBranchPolynomialSection_at_toricIdentity_ne_zero i⟩
+  have hN : {z : Fin 3 → ℂ | MvPolynomial.aeval z q ≠ 0}.Nonempty := by
+    rw [← hEq]
+    exact ⟨fun _ => 1, hBranchPolynomialSection_at_toricIdentity_ne_zero i⟩
+  exact ⟨complexPolynomial_nonvanishing_isPathConnected q hN, complexPolynomial_nonvanishing_dense q hN⟩
+
+theorem hBranchPolynomialSections_nonvanishing_isPathConnected (i : MaximalChart) :
+    IsPathConnected {z : Fin 3 → ℂ | ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0} :=
+  (hBranchPolynomialSections_nonvanishing_isPathConnected_dense i).1
 
 end
 
