@@ -79,8 +79,10 @@ theorem toricBranchGlobalMeridianClass_ordered_product_eq_one :
   have hL (j : Fin 4) : l j = MulOpposite.op (MulOpposite.op (toricBranchGlobalMeridianClass j)) := by
     have hRefl : (Path.Homotopic.Quotient.refl o).symm = Path.Homotopic.Quotient.refl o := by
       rw [← mk_refl, ← mk_symm, Path.refl_symm]
-    simp only [l, fundamentalGroupPathLabel, hR, refl_trans, hRefl, trans_refl]
-    rfl
+    change MulOpposite.op (MulOpposite.op ((MonoidHom.id G) (FundamentalGroup.fromPath
+      (((r o).trans (mk ((toricBranchLineMeridian j).map toricBranchLinePuncturedMap.continuous))).trans
+        (r o).symm)))) = _
+    simp only [hR, refl_trans, hRefl, trans_refl, MonoidHom.id_apply] <;> rfl
   rw [hL, hL, hL, hL] at h
   have h' := congrArg (fun x : (Gᵐᵒᵖ)ᵐᵒᵖ => x.unop.unop) h
   simpa only [MulOpposite.unop_mul, MulOpposite.unop_op, MulOpposite.unop_one] using h'
