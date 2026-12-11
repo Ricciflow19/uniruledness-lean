@@ -64,15 +64,17 @@ theorem exteriorOffDiagonal_wedge_top_eq_zero
   have hF (u v' : I) : Commute (F u) (F v') := by
     have hV : Commute (v u) (v v') := exteriorCovectorPair_commute _ _ _ _
     have hA : Commute (algebraMap ℝ (ExteriorAlgebra ℝ M) (w u)) (F v') := Algebra.commutes _ _
-    have hB : Commute (v u) (F v') := (Algebra.commutes (w v') (v u)).symm.mul_right hV
+    have hScalar : Commute (algebraMap ℝ (ExteriorAlgebra ℝ M) (w v')) (v u) :=
+      Algebra.commutes (w v') _
+    have hB : Commute (v u) (F v') := hScalar.symm.mul_right hV
     exact hA.mul_left hB
   have hZi : z * F i = 0 := by
     change z * (algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * v i) = _
-    rw [← mul_assoc, (Algebra.commutes (w i) z).eq.symm, mul_assoc,
+    rw [← mul_assoc, ← Algebra.commutes (w i) z, mul_assoc,
       show z * v i = 0 from exteriorPair_repeat_left (e i) a (e j b), mul_zero]
   have hZj : z * F j = 0 := by
     change z * (algebraMap ℝ (ExteriorAlgebra ℝ M) (w j) * v j) = _
-    rw [← mul_assoc, (Algebra.commutes (w j) z).eq.symm, mul_assoc,
+    rw [← mul_assoc, ← Algebra.commutes (w j) z, mul_assoc,
       show z * v j = 0 from exteriorPair_repeat_right (e j) (e i a) b, mul_zero]
   have hAnn : z * (F i + F j) = 0 := by rw [mul_add, hZi, hZj, zero_add]
   have hComm : Commute (F i + F j) (∑ k ∈ t, F k) :=

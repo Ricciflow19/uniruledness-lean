@@ -58,8 +58,9 @@ theorem exteriorDiagonalWedge_pow_card_succ_eq_zero (s : Finset I) (a b : I → 
   have hZero (i : I) : u i ^ 2 = 0 := by
     apply Subtype.ext
     change (algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i)) ^ 2 = 0
-    rw [(Algebra.commutes (w i) (exteriorCovectorPair (a i) (b i))).mul_pow,
-      exteriorCovectorPair_square_zero, mul_zero]
+    have hc : Commute (algebraMap ℝ (ExteriorAlgebra ℝ M) (w i))
+        (exteriorCovectorPair (a i) (b i)) := Algebra.commutes (w i) _
+    rw [hc.mul_pow, exteriorCovectorPair_square_zero, mul_zero]
   have hu (i : I) : A.val (u i) =
       algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i) := rfl
   have h := congrArg A.val (sum_squareZero_pow_card s u hZero).2
