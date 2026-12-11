@@ -925,3 +925,6 @@ import Uniruledness.AbelianCover.FermatTranslationManifold
 import Uniruledness.AbelianCover.FermatRiemannianMetric
 import Uniruledness.AbelianCover.CoordinateMetricGerms
 import Uniruledness.AbelianCover.FermatFlatScalarCurvature
+import Uniruledness.AbelianCover.ModelChristoffelConnection
+import Uniruledness.AbelianCover.ModelCoordinateRicci
+import Uniruledness.AbelianCover.FermatProductScalarCurvature

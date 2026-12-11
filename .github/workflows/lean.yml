@@ -1992,4 +1992,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatCoordinateMetric_eq_model
           #print axioms Uniruledness.AbelianCover.fermatCoordinateScalarCurvature_zero
           #print axioms Uniruledness.AbelianCover.coordinateChristoffel_congr
+          #print axioms Uniruledness.AbelianCover.modelConnectionBilinear_apply
+          #print axioms Uniruledness.AbelianCover.modelCovariantDerivative_apply
+          #print axioms Uniruledness.AbelianCover.modelCovariantDerivative_single
+          #print axioms Uniruledness.AbelianCover.modelCurvature_onCoordinateFrame
+          #print axioms Uniruledness.AbelianCover.modelCoordinateRicci_eq
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_product_const_local
+          #print axioms Uniruledness.AbelianCover.fermatModelMetricMatrix_eq_one
+          #print axioms Uniruledness.AbelianCover.fermatProductCoordinateScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_congr
           LEAN

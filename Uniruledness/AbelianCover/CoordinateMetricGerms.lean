@@ -30,19 +30,23 @@ theorem coordinateChristoffel_congr {g h : (I → ℝ) → Matrix I I ℝ} {x : 
   unfold coordinateChristoffel
   rw [he.self_of_nhds, hDeriv]
 
+theorem coordinateScalarCurvature_congr {g h : (I → ℝ) → Matrix I I ℝ}
+    {a b : (I → ℝ) → I → I → I → ℝ} {x : I → ℝ}
+    (he : g =ᶠ[𝓝 x] h) (hChr : a =ᶠ[𝓝 x] b) :
+    coordinateScalarCurvature g a x = coordinateScalarCurvature h b x := by
+  have hDeriv : connectionCoordinateDerivative a x = connectionCoordinateDerivative b x := by
+    funext l k i j
+    exact coordinatePartial_congr (hChr.mono (fun y hy => congrFun (congrFun (congrFun hy k) i) j)) l
+  simp only [coordinateScalarCurvature, he.self_of_nhds, hChr.self_of_nhds, hDeriv]
+
 /-- Scalar curvature computed with the metric's Christoffel symbols
 depends only on the metric near the point. -/
 theorem coordinateScalarCurvature_metric_congr {g h : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ}
     (he : g =ᶠ[𝓝 x] h) :
     coordinateScalarCurvature g (coordinateChristoffel g) x =
-      coordinateScalarCurvature h (coordinateChristoffel h) x := by
-  have hChr : coordinateChristoffel g =ᶠ[𝓝 x] coordinateChristoffel h :=
-    (eventually_eventually_nhds.mpr he).mono (fun _ heY => coordinateChristoffel_congr heY)
-  have hDeriv : connectionCoordinateDerivative (coordinateChristoffel g) x =
-      connectionCoordinateDerivative (coordinateChristoffel h) x := by
-    funext l k i j
-    exact coordinatePartial_congr (hChr.mono (fun y hy => congrFun (congrFun (congrFun hy k) i) j)) l
-  simp only [coordinateScalarCurvature, he.self_of_nhds, hChr.self_of_nhds, hDeriv]
+      coordinateScalarCurvature h (coordinateChristoffel h) x :=
+  coordinateScalarCurvature_congr he
+    ((eventually_eventually_nhds.mpr he).mono (fun _ heY => coordinateChristoffel_congr heY))
 
 /-- The coordinate scalar curvature of a constant metric vanishes. -/
 theorem coordinateScalarCurvature_const (A : Matrix I I ℝ) (x : I → ℝ) :
