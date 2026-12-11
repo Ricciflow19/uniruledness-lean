@@ -37,8 +37,10 @@ theorem curvatureDifference_eq_extDeriv_logRatio {a b : E → ℝ} {x : E}
   let g (y : E) := Real.log (b y)
   have hf : ContDiffAt ℝ 2 f x := (ha.div hb hb₀.ne').log (div_ne_zero ha₀.ne' hb₀.ne')
   have hg : ContDiffAt ℝ 2 g x := hb.log hb₀.ne'
-  have haNear := ha.continuousAt.eventually (isOpen_Ioi.eventually_mem ha₀)
-  have hbNear := hb.continuousAt.eventually (isOpen_Ioi.eventually_mem hb₀)
+  have haPos : ∀ᶠ t in 𝓝 (a x), t ∈ Set.Ioi (0 : ℝ) := isOpen_Ioi.eventually_mem ha₀
+  have hbPos : ∀ᶠ t in 𝓝 (b x), t ∈ Set.Ioi (0 : ℝ) := isOpen_Ioi.eventually_mem hb₀
+  have haNear : ∀ᶠ y in 𝓝 x, 0 < a y := ha.continuousAt.eventually haPos
+  have hbNear : ∀ᶠ y in 𝓝 x, 0 < b y := hb.continuousAt.eventually hbPos
   have hEq : (fun y => Real.log (a y)) =ᶠ[𝓝 x] fun y => f y + g y := by
     filter_upwards [haNear, hbNear] with y hay hby
     change Real.log (a y) = Real.log (a y / b y) + Real.log (b y)
