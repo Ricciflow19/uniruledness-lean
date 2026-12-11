@@ -848,3 +848,4 @@ import Uniruledness.AbelianCover.AnalyticCubicBaseOpenMap
 import Uniruledness.AbelianCover.AnalyticDeterminantDerivative
 import Uniruledness.AbelianCover.WallComplexAffineCoordinates
 import Uniruledness.AppendixA.ComplexProjectiveAnalyticTransitions
+import Uniruledness.AppendixA.ComplexProjectiveDiagonal
