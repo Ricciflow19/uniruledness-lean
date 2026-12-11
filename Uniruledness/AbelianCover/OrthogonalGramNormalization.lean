@@ -86,7 +86,7 @@ theorem gramNormalization_unitary_conjugation (G U : Matrix n n ℝ) (hG : G.Pos
     (hU : U * Uᴴ = 1) :
     gramNormalization (Uᴴ * G * U) = Uᴴ * gramNormalization G * U := by
   have hDet : IsUnit G.det := (Matrix.isUnit_iff_isUnit_det G).mp hG.isUnit
-  have hU' : Uᴴ * U = 1 := Matrix.mul_eq_one_comm.mp hU
+  have hU' : Uᴴ * U = 1 := mul_eq_one_comm.mp hU
   have hConj : (Uᴴ * G * U)⁻¹ = Uᴴ * G⁻¹ * U := by
     apply Matrix.inv_eq_left_inv
     calc
