@@ -717,3 +717,4 @@ import Uniruledness.AbelianCover.ProjectivePointRatios
 import Uniruledness.AbelianCover.RelativeProjectiveImmersionGluing
 import Uniruledness.AbelianCover.NormalizationCharacterGenericChart
 import Uniruledness.AbelianCover.BranchProjectiveRadicalEvaluation
+import Uniruledness.AbelianCover.NormalizationRationalLineProduct
