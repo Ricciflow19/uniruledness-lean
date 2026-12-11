@@ -66,40 +66,39 @@ private theorem complexTangentLinearMap_real_det_pos {A : V →L[ℂ] V} (hA : A
   rw [LinearMap.det_restrictScalars, complex_algebraNorm_eq_normSq, Complex.normSq_eq_norm_sq]
   exact pow_pos (norm_pos_iff.mpr hNonzero) 2
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 26000000 in
-set_option backward.isDefEq.respectTransparency false in
-private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
-    (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
-    ∃ w : NormalizationAmbientOrientedFrames g, w.val = p.val := by
-  obtain ⟨⟨r, v⟩, hBase, e, z, hq, hM, hMdet⟩ := p
-  change ∃ w : NormalizationAmbientOrientedFrames g, w.val = (r, v)
-  let q := normalizationExceptionalWallAffineLift e z.val
-  let i := wallChart 0 e
+private def normalizationFrameMatrixCondition (G : Matrix J J ℝ) (i : MaximalChart)
+    (q : normalizationComplexPoints) (v : J → TB) : Prop :=
   let M := normalizationExceptionalWallFrameMatrix i q (fun a => (v a).2)
-  let M₀ := normalizationExceptionalWallFrameMatrix i r (fun a => (v a).2)
-  have hEq : M₀ = M := congrArg (fun u => normalizationExceptionalWallFrameMatrix i u (fun a => (v a).2)) hq
-  have hM₁ : Mᴴ * g.exceptionalWallGram.gram e z * M = 1 := by
-    change M₀ᴴ * g.exceptionalWallGram.gram e z * M₀ = 1 at hM
-    rw [← hEq]
-    exact hM
-  have hM₂ : 0 < M.det :=
-    Eq.mp (congrArg (fun G : Matrix J J ℝ => 0 < G.det) hEq) hMdet
-  let A := mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex i) q
+  Mᴴ * G * M = 1 ∧ 0 < M.det
+
+private def normalizationFrameMetricCondition (g : NormalizationContinuousTangentMetric)
+    (q : normalizationComplexPoints) (v : J → TB) : Prop :=
+  (∀ a b, g.inner q (v a).2 (v b).2 = (1 : Matrix J J ℝ) a b) ∧
+    0 < normalizationRawFrameOrientation (q, v)
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem normalizationFrameMetricCondition_of_matrix
+    (g : NormalizationContinuousTangentMetric) (q : normalizationComplexPoints) (v : J → TB)
+    (A : V →L[ℂ] V) (hA : A.IsInvertible) (M : Matrix J J ℝ)
+    (hM : ∀ a b, M a b = exceptionalWallComplexToReal (A (v b).2) a)
+    (hGram : let B := (A.inverse.toLinearMap.restrictScalars ℝ).comp
+        exceptionalWallComplexToReal.symm.toLinearEquiv.toLinearMap
+      Mᴴ * ((g.inner q).comp B B).toMatrix' * M = 1) (hMdet : 0 < M.det) :
+    normalizationFrameMetricCondition g q v := by
   let R := exceptionalWallComplexToReal
   let F := normalizationRawFrameLinear (q, v)
-  let B := normalizationWallRawFrame e z
-  let D : V →ₗ[ℝ] E := R.toLinearEquiv.toLinearMap.comp (A.toLinearMap.restrictScalars ℝ)
-  have hA : A.IsInvertible := normalizationProjectionInVertex_mfderiv_isInvertible i q
-    (normalizationExceptionalWallAffineLift_unramified e z.val)
-    (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
+  let B := (A.inverse.toLinearMap.restrictScalars ℝ).comp R.symm.toLinearEquiv.toLinearMap
+  let D := R.toLinearEquiv.toLinearMap.comp (A.toLinearMap.restrictScalars ℝ)
   have hDF : D.comp F = M.mulVecLin := by
     apply exceptionalWallRealBasis.ext
     intro a
     change D (F (exceptionalWallRealBasis a)) = M *ᵥ exceptionalWallRealBasis a
     have ha : exceptionalWallRealBasis a = Pi.single a 1 := by simp [exceptionalWallRealBasis, Pi.basisFun_apply]
     rw [ha, Matrix.mulVec_single_one, normalizationRawFrameLinear_single]
-    rfl
+    funext b
+    exact (hM b a).symm
   have hF : F = B.comp M.mulVecLin := by
     rw [← hDF]
     apply LinearMap.ext
@@ -112,25 +111,56 @@ private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuous
     rw [hF]
     have hComp : (g.inner q).comp (B.comp M.mulVecLin) (B.comp M.mulVecLin) =
         ((g.inner q).comp B B).comp M.mulVecLin M.mulVecLin := rfl
-    rw [hComp, LinearMap.BilinForm.toMatrix'_comp, hT, ← g.exceptionalWallGram_apply e z]
+    rw [hComp, LinearMap.BilinForm.toMatrix'_comp, hT]
     have hStar : Mᴴ = Mᵀ := by ext a b; simp
     rw [← hStar]
-    exact hM₁
-  have hOrtho (a b : J) : g.inner q (v a).2 (v b).2 = (1 : Matrix J J ℝ) a b := by
+    exact hGram
+  constructor
+  · intro a b
     have h := congrArg (fun G : Matrix J J ℝ => G a b) hFrameGram
     simp only [LinearMap.BilinForm.toMatrix'_apply, LinearMap.BilinForm.comp_apply,
       F, normalizationRawFrameLinear_single] at h
     exact h
-  have hRB : (R.toLinearEquiv.toLinearMap.comp B).det =
-      (A.inverse.toLinearMap.restrictScalars ℝ).det :=
-    LinearMap.det_conj (A.inverse.toLinearMap.restrictScalars ℝ) R.toLinearEquiv
-  have hMD : M.mulVecLin.det = M.det := by
-    rw [← Matrix.toLin'_apply', LinearMap.det_toLin']
-  have hOrientation : 0 < normalizationRawFrameOrientation (q, v) := by
+  · have hRB : (R.toLinearEquiv.toLinearMap.comp B).det =
+        (A.inverse.toLinearMap.restrictScalars ℝ).det :=
+      LinearMap.det_conj (A.inverse.toLinearMap.restrictScalars ℝ) R.toLinearEquiv
+    have hMD : M.mulVecLin.det = M.det := by
+      rw [← Matrix.toLin'_apply', LinearMap.det_toLin']
     change 0 < (R.toLinearEquiv.toLinearMap.comp F).det
     rw [hF, ← LinearMap.comp_assoc, LinearMap.det_comp, hRB, hMD]
-    exact mul_pos (complexTangentLinearMap_real_det_pos hA.inverse) hM₂
-  exact ⟨⟨(q, v), fun a => (hBase a).trans hq, hOrtho, hOrientation⟩, Prod.ext hq.symm rfl⟩
+    exact mul_pos (complexTangentLinearMap_real_det_pos hA.inverse) hMdet
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 10000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem normalizationWallFrameMetricCondition
+    (g : NormalizationContinuousTangentMetric) (e : Fin 2) (z : D) (v : J → TB)
+    (h : normalizationFrameMatrixCondition (g.exceptionalWallGram.gram e z) (wallChart 0 e)
+      (normalizationExceptionalWallAffineLift e z.val) v) :
+    normalizationFrameMetricCondition g (normalizationExceptionalWallAffineLift e z.val) v := by
+  let q := normalizationExceptionalWallAffineLift e z.val
+  let i := wallChart 0 e
+  let M := normalizationExceptionalWallFrameMatrix i q (fun a => (v a).2)
+  let A := mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex i) q
+  have hA : A.IsInvertible := normalizationProjectionInVertex_mfderiv_isInvertible i q
+    (normalizationExceptionalWallAffineLift_unramified e z.val)
+    (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
+  have hGram : Mᴴ * g.exceptionalWallGram.gram e z * M = 1 := h.1
+  rw [g.exceptionalWallGram_apply e z] at hGram
+  exact normalizationFrameMetricCondition_of_matrix g q v A hA M (fun _ _ => rfl) hGram h.2
+
+private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
+    (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
+    ∃ w : NormalizationAmbientOrientedFrames g, w.val = p.val := by
+  obtain ⟨⟨r, v⟩, hBase, e, z, hq, hMatrix⟩ := p
+  let q := normalizationExceptionalWallAffineLift e z.val
+  let P := fun x => normalizationFrameMatrixCondition (g.exceptionalWallGram.gram e z) (wallChart 0 e) x v
+  let S := fun x => normalizationFrameMetricCondition g x v
+  have hp : P r := hMatrix
+  have hPq : P q := Eq.mp (congrArg P hq) hp
+  have hSq : S q := normalizationWallFrameMetricCondition g e z v hPq
+  have hSr : S r := Eq.mp (congrArg S hq.symm) hSq
+  exact ⟨⟨(r, v), hBase, hSr.1, hSr.2⟩, rfl⟩
 
 /-- The oriented wall frames include into the oriented frames of the
 normalization for the same metric. -/
