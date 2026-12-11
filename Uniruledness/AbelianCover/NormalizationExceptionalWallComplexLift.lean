@@ -23,7 +23,7 @@ theorem exceptionalWallBaseParametrization_injective (e : Fin 2) :
     Function.Injective (exceptionalWallBaseParametrization e) := by
   intro z w h
   have hAxis := (toricComplexVertexMap_openEmbedding (wallChart 0 e)).injective h
-  simpa only [wallComplexAffineAxis_apply, if_pos rfl] using congrFun hAxis (wallAxis 0 e)
+  simpa [wallComplexAffineAxis_apply] using congrFun hAxis (wallAxis 0 e)
 
 private theorem exceptionalWall_branchSection_eval (e : Fin 2) (z : ℂ) (b : Fin 4) :
     MvPolynomial.aeval (wallComplexAffineAxis 0 e z) (hBranchPolynomialSection ℂ (wallChart 0 e) b) = 1 := by
@@ -86,7 +86,10 @@ private theorem exceptionalWall_point_mem (e : Fin 2) (z : ℂ) :
     congrArg (Subtype.val : toricComplexPoints → _) (hBase T)
   have hSecond : (E T).val.2 = exceptionalWallRadicalPoint :=
     (hRadical T).trans (branchComplexProjectiveChart_ones C.perm)
-  exact (Prod.ext hFirst hSecond) ▸ (E T).property
+  have hPair : (E T).val = ((exceptionalWallBaseParametrization e z).val, exceptionalWallRadicalPoint) :=
+    Prod.ext hFirst hSecond
+  rw [← hPair]
+  exact (E T).property
 
 /-- A lift of each affine exceptional-wall chart, using the common
 projective radical point with all four coordinates equal to one. -/
