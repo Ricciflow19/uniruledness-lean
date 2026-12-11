@@ -1388,4 +1388,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.dominantOpenFamily_product
           #print axioms Uniruledness.AbelianCover.branchAlgebra_has_projectiveEmbedding_of_isUnit
           #print axioms Uniruledness.AbelianCover.branchNormalization_has_projectiveEmbedding
+          #print axioms Uniruledness.AbelianCover.branchScrollGenericFiberMapOver_algebraMap
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_genericFiberChart_algHom
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_genericFiberChart_isDominant
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_localProjectiveEmbedding
+          #print axioms Uniruledness.AbelianCover.glueOver_of_dominant
           LEAN
