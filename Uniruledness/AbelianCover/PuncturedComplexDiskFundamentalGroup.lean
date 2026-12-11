@@ -9,7 +9,7 @@ import Uniruledness.AbelianCover.FundamentalGroupProductModels
 
 namespace Uniruledness.AbelianCover
 
-open Set
+open Set unitInterval
 
 noncomputable section
 
@@ -54,7 +54,7 @@ def puncturedComplexDiskPolar (r : ℝ) : puncturedComplexDisk r ≃ₜ Ioo (0 :
   left_inv z := by
     apply Subtype.ext
     change (‖z.val‖ : ℂ) * (z.val / (‖z.val‖ : ℂ)) = z.val
-    field_simp [puncturedComplexDisk_norm_cast_ne_zero z]
+    field_simp [puncturedComplexDisk_norm_cast_ne_zero z] <;> ring
   right_inv q := by
     apply Prod.ext
     · exact Subtype.ext (radius_mul_direction_norm q)
@@ -86,6 +86,48 @@ def puncturedComplexDiskFundamentalGroupEquiv {r : ℝ} (z : puncturedComplexDis
   let h := AddCircle.homeomorphCircle'.symm
   exact (fundamentalGroupHomeomorphEquiv e z).trans ((fundamentalGroupProdEquiv p.1 p.2).trans
     (eC.trans ((fundamentalGroupHomeomorphEquiv h p.2).trans (AddCircle.windingNumberIso (h p.2)))))
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 13000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Positive rotation at fixed radius has winding number one. -/
+theorem puncturedComplexDiskFundamentalGroupEquiv_positive_rotation {r : ℝ}
+    {z : puncturedComplexDisk r} (p : Path z z)
+    (hp : ∀ t : I, (p t).val = z.val * Complex.exp (((2 * Real.pi * (t : ℝ) : ℝ) : ℂ) * Complex.I)) :
+    ((puncturedComplexDiskFundamentalGroupEquiv z)
+      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk p))).toAdd = 1 := by
+  letI : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
+  let e := puncturedComplexDiskPolar r
+  let ψ := AddCircle.homeomorphCircle'
+  let c := puncturedComplexDiskDirection z
+  let θ := Complex.arg (c : ℂ)
+  let q := (((p.map e.continuous).map continuous_snd).map ψ.symm.continuous)
+  let F : C(I, ℝ) := ⟨fun t => θ + 2 * Real.pi * (t : ℝ), by fun_prop⟩
+  have hNorm (t : I) : ‖(p t).val‖ = ‖z.val‖ := by
+    rw [hp t, norm_mul, Complex.norm_exp]
+    simp [Complex.mul_re]
+  have hθ : Complex.exp ((θ : ℂ) * Complex.I) = z.val / (‖z.val‖ : ℂ) := by
+    have h := congrArg (fun d : Circle => (d : ℂ)) (Circle.exp_arg c)
+    rw [Circle.coe_exp] at h
+    exact h
+  have hLift : (fun t : ℝ => (t : AddCircle (2 * Real.pi))) ∘ F = q := by
+    funext t
+    apply ψ.injective
+    change ψ ((F t : ℝ) : AddCircle (2 * Real.pi)) = ψ (ψ.symm (puncturedComplexDiskDirection (p t)))
+    rw [ψ.apply_symm_apply, AddCircle.homeomorphCircle'_apply_mk]
+    apply Subtype.ext
+    change ((Circle.exp (F t)) : ℂ) = (p t).val / (‖(p t).val‖ : ℂ)
+    rw [Circle.coe_exp]
+    change Complex.exp (((θ + 2 * Real.pi * (t : ℝ) : ℝ) : ℂ) * Complex.I) = _
+    rw [Complex.ofReal_add, add_mul, Complex.exp_add, hθ, hNorm t, hp t]
+    simp only [div_eq_mul_inv]
+    ring
+  have hW := AddCircle.windingNumber_eq_div q F hLift
+  have hF : (F 1 - F 0) / (2 * Real.pi) = 1 := by
+    apply (div_eq_iff (by positivity : 2 * Real.pi ≠ 0)).mpr
+    simp [F]
+  change AddCircle.windingNumber (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q)) = 1
+  exact_mod_cast hW.trans hF
 
 end
 
