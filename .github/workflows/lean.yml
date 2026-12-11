@@ -1393,4 +1393,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_genericFiberChart_isDominant
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_localProjectiveEmbedding
           #print axioms Uniruledness.AbelianCover.glueOver_of_dominant
+          #print axioms Uniruledness.AbelianCover.diagonalCubicBranchChartRingEquiv
+          #print axioms Uniruledness.AbelianCover.diagonalCubicBranchChartAlgEquiv
+          #print axioms Uniruledness.AbelianCover.diagonalCubicRecoveredX_ne_zero_of_point
+          #print axioms Uniruledness.AbelianCover.normalizationCartierPullback_equationRatio
+          #print axioms Uniruledness.AbelianCover.normalizationCartierPullback_matches_lineFrame
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_canonicalCube_cartierFrames
+          #print axioms Uniruledness.AbelianCover.branchProjectiveCoordinateAffineInclusion_comp_structureMap
+          #print axioms Uniruledness.AbelianCover.mvPolynomial_baseChange_isPullback
+          #print axioms Uniruledness.AbelianCover.branchCubicQuotient_projectiveProductImmersion
+          #print axioms Uniruledness.AbelianCover.branchCubicQuotient_projectiveProductClosedImmersion
+          #print axioms Uniruledness.AbelianCover.branchProjectivePoint_preimage_coordinateOpen
+          #print axioms Uniruledness.AbelianCover.branchProjectivePoint_comp_structureMap
+          #print axioms Uniruledness.AbelianCover.branchProjectivePointAwayEval_coordinate
+          #print axioms Uniruledness.AbelianCover.closedImmersion_of_proper_source_on_openCover
+          #print axioms Uniruledness.AbelianCover.fieldNormalizationAffineChartIso_genericPoint
+          #print axioms Uniruledness.AbelianCover.branchNormalizationChartIso_genericPoint
+          #print axioms Uniruledness.AbelianCover.branchEvaluationMonomial_relabel_projective
+          #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals_relabel_projective_basis
           LEAN
