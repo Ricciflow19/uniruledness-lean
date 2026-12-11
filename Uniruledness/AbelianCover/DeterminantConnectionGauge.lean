@@ -51,24 +51,29 @@ private def derivationFirstJet (d : Derivation K R R) : R →+* DualNumber R whe
 set_option maxRecDepth 2048 in
 set_option maxHeartbeats 10000000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- The dual-number determinant records the linear coefficient of
+the determinant of the corresponding polynomial perturbation. -/
+theorem dualNumberDeterminant_snd (A B : Matrix n n R) :
+    (Matrix.det (fun i j => (⟨A i j, B i j⟩ : DualNumber R))).snd =
+      (Matrix.det (A.map C + (X : R[X]) • B.map C)).coeff 1 := by
+  let T := A.map C + (X : R[X]) • B.map C
+  let p := polynomialFirstJet R
+  have hm : T.map p = fun i j => (⟨A i j, B i j⟩ : DualNumber R) := by
+    apply Matrix.ext
+    intro i j
+    apply TrivSqZeroExt.ext
+    · change (C (A i j) + X * C (B i j)).coeff 0 = A i j
+      rw [coeff_add, coeff_X_mul_zero, coeff_C_zero, add_zero]
+    · change (C (A i j) + X * C (B i j)).coeff 1 = B i j
+      rw [coeff_add, coeff_C_ne_zero (by decide : 1 ≠ 0), coeff_X_mul _ 0, coeff_C_zero, zero_add]
+  exact (congrArg TrivSqZeroExt.snd ((p.map_det T).trans (congrArg Matrix.det hm))).symm
+
 /-- A derivation of the determinant is the first coefficient of the
 determinant of the matrix perturbed in the direction of the derivation. -/
 theorem derivation_det_eq_linearCoefficient (d : Derivation K R R) (A : Matrix n n R) :
     d A.det = (Matrix.det (A.map C + (X : R[X]) • (A.map d).map C)).coeff 1 := by
-  let T := A.map C + (X : R[X]) • (A.map d).map C
-  let p := polynomialFirstJet R
-  let q := derivationFirstJet d
-  have hm : T.map p = A.map q := by
-    apply Matrix.ext
-    intro i j
-    apply TrivSqZeroExt.ext
-    · change (C (A i j) + X * C (d (A i j))).coeff 0 = A i j
-      rw [coeff_add, coeff_X_mul_zero, coeff_C_zero, add_zero]
-    · change (C (A i j) + X * C (d (A i j))).coeff 1 = d (A i j)
-      rw [coeff_add, coeff_C_ne_zero (by decide : 1 ≠ 0), coeff_X_mul _ 0, coeff_C_zero, zero_add]
-  have hd : p T.det = q A.det :=
-    (p.map_det T).trans ((congrArg Matrix.det hm).trans (q.map_det A).symm)
-  exact (congrArg TrivSqZeroExt.snd hd).symm
+  exact (congrArg TrivSqZeroExt.snd ((derivationFirstJet d).map_det A)).trans
+    (dualNumberDeterminant_snd A (A.map d))
 
 /-- Jacobi's determinant identity for derivations over a commutative
 ring, expressed using the inverse of the matrix. -/
