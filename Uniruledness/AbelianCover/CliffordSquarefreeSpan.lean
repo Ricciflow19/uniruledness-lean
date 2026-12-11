@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Basis.Basic
 
 namespace Uniruledness.AbelianCover
 
-open CliffordAlgebra
+open CliffordAlgebra Module
 
 noncomputable section
 
