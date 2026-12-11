@@ -1899,4 +1899,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_kills_rectangular_triple_meridian
           #print axioms Uniruledness.AbelianCover.normalizationFundamentalGroup_subsingleton_of_global_commutation
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_simplyConnected
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.mem_maximalAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_vertexMap
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallTransition_det
+          #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_mem_spin
+          #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_conjugation_first
+          #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_conjugation_second
+          #print axioms Uniruledness.AbelianCover.cliffordSquarefreeWords_span_eq_top
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_eq_one_or_neg_one_of_commutes_basis
+          #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_add_one
+          #print axioms Uniruledness.AbelianCover.exceptionalWallSpinPath_conjugation_axis
           LEAN
