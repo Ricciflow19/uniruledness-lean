@@ -22,7 +22,9 @@ local instance branchSolutionCharZero : CharZero (toricScheme ℂ).functionField
 private abbrev A := MvPolynomial (Fin 3) ℂ
 private abbrev V := Fin 3 → ℂ
 
-private theorem polynomialEvaluation_analytic (p : A) (z : V) :
+/-- Evaluation of a polynomial in complex three-space is analytic
+at every point. -/
+theorem complexPolynomialEvaluation_analyticAt (p : A) (z : V) :
     AnalyticAt ℂ (fun v : V => MvPolynomial.aeval v p) z := by
   induction p using MvPolynomial.induction_on with
   | C a =>
@@ -86,7 +88,8 @@ theorem ExplicitBranchTransverseChart.complexCharacterEvaluation_has_localCoordi
     change s j a = 0
     simpa only [zero_pow (by decide : (3 : ℕ) ≠ 0), zero_mul] using hp.symm
   exact cubicChartSolution_has_localCoordinates d s B e a u hSource
-    (polynomialEvaluation_analytic _ a) (fun _ => polynomialEvaluation_analytic _ a) he hSol hOff
+    (complexPolynomialEvaluation_analyticAt _ a) (fun _ => complexPolynomialEvaluation_analyticAt _ a)
+    he hSol hOff
 
 end
 
