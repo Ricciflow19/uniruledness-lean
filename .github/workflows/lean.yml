@@ -2024,4 +2024,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatPowerCoordinateScalarCurvature_zero
           #print axioms Uniruledness.AbelianCover.fermatPowerProductCoordinateScalarCurvature_eq
           #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_product_const_of_contDiffAt
+          #print axioms Uniruledness.AbelianCover.fermatPowerComplexTangentCoordChange_eq_id
+          #print axioms Uniruledness.AbelianCover.fermatPowerCanonicalForm_in_coordinates
+          #print axioms Uniruledness.AbelianCover.fermatPowerCanonicalForm_ne_zero
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminantDensity_ratio_invariant
+          #print axioms Uniruledness.AbelianCover.curvatureDifference_eq_extDeriv_logRatio
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminantCurvature_difference_exact
+          #print axioms Uniruledness.AbelianCover.complexProjectivePullbackMap_pointImage
+          #print axioms Uniruledness.AbelianCover.complexProjectivePullbackPointHomeomorph
           LEAN

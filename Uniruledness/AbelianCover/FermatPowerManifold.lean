@@ -82,6 +82,38 @@ theorem fermatPowerTangentCoordChange_eq_id {m : ℕ} (x y p : T m)
   rw [tangentCoordChange_def, hRange, fderivWithin_univ, hz, extChartAt_coe, extChartAt_coe_symm, ← hC, ← hD]
   exact hF.fderiv
 
+local instance (m : ℕ) : IsManifold (𝓘(ℂ, V m)) ω (T m) := fermatPower_isManifold m ℂ
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The complex tangent coordinate change is the identity as well. -/
+theorem fermatPowerComplexTangentCoordChange_eq_id {m : ℕ} (x y p : T m)
+    (hx : p ∈ (chartAt (V m) x).source) (hy : p ∈ (chartAt (V m) y).source) :
+    tangentCoordChange (𝓘(ℂ, V m)) x y p = ContinuousLinearMap.id ℂ (V m) := by
+  obtain ⟨C, hC⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) x)
+  obtain ⟨D, hD⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) y)
+  let A := fermatPowerChart C
+  let B := fermatPowerChart D
+  have hpA : p ∈ A.source := by
+    change p ∈ (fermatPowerChart C).source
+    rwa [hC]
+  have hpB : p ∈ B.source := by
+    change p ∈ (fermatPowerChart D).source
+    rwa [hD]
+  have hpAB : A p ∈ (A.symm.trans B).source := by
+    rw [OpenPartialHomeomorph.trans_source]
+    refine ⟨A.map_source hpA, ?_⟩
+    change A.symm (A p) ∈ B.source
+    rwa [A.left_inv hpA]
+  obtain ⟨b, hb⟩ := fermatPower_transition_eventuallyEq C D (A p) hpAB
+  have hF : HasFDerivAt (fun z => B (A.symm z)) (ContinuousLinearMap.id ℂ (V m)) (A p) :=
+    ((hasFDerivAt_id (A p)).add_const b).congr_of_eventuallyEq hb
+  have hz : extChartAt (𝓘(ℂ, V m)) x p = A p := by
+    change chartAt (V m) x p = _
+    rw [← hC]
+  have hRange : range (𝓘(ℂ, V m) : V m → V m) = univ := range_id
+  rw [tangentCoordChange_def, hRange, fderivWithin_univ, hz, extChartAt_coe, extChartAt_coe_symm, ← hC, ← hD]
+  exact hF.fderiv
+
 end
 
 end Uniruledness.AbelianCover

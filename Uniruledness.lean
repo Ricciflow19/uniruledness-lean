@@ -935,3 +935,6 @@ import Uniruledness.AbelianCover.CoordinateMetricRegularity
 import Uniruledness.AbelianCover.FermatPowerManifold
 import Uniruledness.AbelianCover.FermatPowerRiemannianMetric
 import Uniruledness.AbelianCover.FermatPowerFlatScalarCurvature
+import Uniruledness.AbelianCover.FermatPowerCanonicalForm
+import Uniruledness.AbelianCover.RelativeHermitianCurvature
+import Uniruledness.AbelianCover.ComplexProjectivePullbackTopology
