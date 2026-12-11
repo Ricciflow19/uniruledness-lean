@@ -72,7 +72,10 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
     (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
     ∃ w : NormalizationAmbientOrientedFrames g, w.val = p.val := by
-  obtain ⟨⟨q, v⟩, hBase, e, z, rfl, hM, hMdet⟩ := p
+  obtain ⟨⟨q, v⟩, hBase, e, z, hq, hM, hMdet⟩ := p
+  change ∃ w : NormalizationAmbientOrientedFrames g, w.val = (q, v)
+  change q = normalizationExceptionalWallAffineLift e z.val at hq
+  subst q
   let q := normalizationExceptionalWallAffineLift e z.val
   let i := wallChart 0 e
   let M := normalizationExceptionalWallFrameMatrix i q (fun a => (v a).2)
