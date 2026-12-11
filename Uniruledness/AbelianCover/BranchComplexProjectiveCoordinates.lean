@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.BranchCubicProjectiveProduct
 import Uniruledness.AbelianCover.BranchProjectivePointRelabel
 import Uniruledness.AppendixA.ClosedProjectiveComplexPoints
 import Uniruledness.AppendixA.ComplexProjectiveAnalyticTransitions
+import Uniruledness.AppendixA.ComplexProjectiveDiagonal
 
 /-!
 # Ordinary projective coordinates for the branch radicals
@@ -47,6 +48,19 @@ def branchComplexProjectiveChart (π : Equiv.Perm (Fin 4)) (x : Fin 3 → ℂ) :
 theorem branchComplexProjectiveChart_isOpenEmbedding (π : Equiv.Perm (Fin 4)) :
     IsOpenEmbedding (branchComplexProjectiveChart π) :=
   (complexProjectiveCoordinateMap_isOpenEmbedding (π 3)).comp (branchChartHomeomorph π).isOpenEmbedding
+
+/-- Scaling the homogeneous radicals acts on affine roots by the ratio
+of the scaling factors at the given root and denominating root. -/
+theorem branchComplexProjectiveChart_diagonal (π : Equiv.Perm (Fin 4)) (u : Fin 4 → ℂˣ) (x : Fin 3 → ℂ) :
+    complexProjectiveDiagonal u (branchComplexProjectiveChart π x) =
+      branchComplexProjectiveChart π (fun j => ((u (π j.castSucc) : ℂ) / (u (π 3) : ℂ)) * x j) := by
+  simp only [branchComplexProjectiveChart, complexProjectiveDiagonal_coordinate]
+  apply congrArg (complexProjectiveCoordinateMap (π 3))
+  funext j
+  let k := (branchChartIndex π).symm j
+  have hk : π k.castSucc = j.val := congrArg Subtype.val ((branchChartIndex π).apply_symm_apply j)
+  change ((u j.val : ℂ) / (u (π 3) : ℂ)) * x k = ((u (π k.castSucc) : ℂ) / (u (π 3) : ℂ)) * x k
+  rw [hk]
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 9500000 in

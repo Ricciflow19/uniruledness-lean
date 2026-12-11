@@ -16,6 +16,34 @@ noncomputable section
 
 private abbrev V := Fin 3 → ℂ
 
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On a transverse cubic chart, being outside the branch locus means
+that each of the three normalized roots is nonzero. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolution_avoids_branches_iff
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (t : C.complexPolynomialSolutions) :
+    (∀ b, MvPolynomial.aeval t.val.1 (hBranchPolynomialSection ℂ i b) ≠ 0) ↔
+      ∀ j, t.val.2 j ≠ 0 := by
+  let f (b : Fin 4) := MvPolynomial.aeval t.val.1 (hBranchPolynomialSection ℂ i b)
+  have hd : f (C.perm 3) ≠ 0 := t.property.2.1
+  have hEq (j : Fin 3) : t.val.2 j ^ 3 * f (C.perm 3) = f (C.perm j.castSucc) :=
+    (eq_div_iff hd).mp (t.property.2.2 j)
+  constructor
+  · intro h j hj
+    apply h (C.perm j.castSucc)
+    simpa only [hj, zero_pow (by decide : (3 : ℕ) ≠ 0), zero_mul] using (hEq j).symm
+  · intro h b hb
+    have hb' : b ≠ C.perm 3 := fun e => hd (e ▸ hb)
+    have hIndex : C.perm.symm b ≠ Fin.last 3 := by
+      intro e
+      exact hb' ((C.perm.apply_symm_apply b).symm.trans (congrArg C.perm e))
+    obtain ⟨j, hj⟩ := Fin.exists_castSucc_eq.mpr hIndex
+    have hJ : C.perm j.castSucc = b := (congrArg C.perm hj).trans (C.perm.apply_symm_apply b)
+    have hProduct : t.val.2 j ^ 3 * f (C.perm 3) = 0 := by
+      rw [hEq j, hJ]
+      exact hb
+    exact (pow_ne_zero 3 (h j)) ((mul_eq_zero.mp hProduct).resolve_right hd)
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -68,14 +96,7 @@ theorem normalizationComplexProjection_isLocalHomeomorphOn_branchComplement :
     change normalizationComplexProjection (E t) ∈ toricComplexBranchComplement at hq
     rwa [hProj] at hq
   have hNZ := (toricComplexBranchComplement_chart i a hA t.val.1).mp hAvoid
-  have hRoot (j : Fin 3) : t.val.2 j ≠ 0 := by
-    intro h
-    have hEq := t.property.2.2 j
-    change t.val.2 j ^ 3 =
-      MvPolynomial.aeval t.val.1 (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) /
-        MvPolynomial.aeval t.val.1 (hBranchPolynomialSection ℂ i (C.perm 3)) at hEq
-    rw [h, zero_pow (by decide : (3 : ℕ) ≠ 0)] at hEq
-    exact (div_ne_zero (hNZ _) (hNZ _)) hEq.symm
+  have hRoot := (C.complexPolynomialSolution_avoids_branches_iff t).mp hNZ
   obtain ⟨e, ht, he⟩ := C.complexPolynomialSolutions_has_projectionChart t hRoot
   letI : Nonempty C.complexPolynomialSolutions := ⟨t⟩
   let A := hE.toOpenPartialHomeomorph E
