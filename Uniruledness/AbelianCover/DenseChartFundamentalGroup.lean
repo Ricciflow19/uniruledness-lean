@@ -43,7 +43,9 @@ private theorem gridPathProduct_eq_subpath_label (χ : FundamentalGroup X o →*
     rw [gridPathProduct, ih, h, ← fundamentalGroupPathLabel_trans,
       cast_subpath_trans p (t 0) (t n) (t (n + 1))]
 
-private theorem gridPathProduct_eq_whole_path_label (χ : FundamentalGroup X o →* G)
+/-- The labels of consecutive subpaths multiply to the label of the
+full path when the subdivision starts at zero and ends at one. -/
+theorem gridPathProduct_eq_whole_path_label (χ : FundamentalGroup X o →* G)
     (r : ∀ x : X, Path.Homotopic.Quotient o x) {a b : X} (p : Path a b)
     (t : ℕ → I) (v : ℕ → X) (hv : ∀ j, v j = p (t j))
     (e : ∀ j, Path (v j) (v (j + 1)))
