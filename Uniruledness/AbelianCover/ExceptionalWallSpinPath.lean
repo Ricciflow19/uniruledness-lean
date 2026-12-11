@@ -58,7 +58,7 @@ theorem exceptionalWallSpinPath_add_one (u v : Fin 3 → M) (t : ℝ) :
   change R 0 (2 * Real.pi * (t + 1)) * R 1 (-Real.pi * (t + 1)) *
       R 2 (Real.pi / 2 - 2 * Real.pi * (t + 1)) =
     -(R 0 (2 * Real.pi * t) * R 1 (-Real.pi * t) * R 2 (Real.pi / 2 - 2 * Real.pi * t))
-  rw [h₀, h₁, h₂]
+  rw [h₂, h₀, h₁]
   simp only [R, cliffordPlaneRotor_add_pi, cliffordPlaneRotor_sub_pi, neg_neg, mul_neg, neg_mul]
 
 end
