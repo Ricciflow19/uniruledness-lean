@@ -110,18 +110,18 @@ theorem covariantCurvature_add_left (X X' Y : Field (M := M) I)
 
 private theorem covariantInDirection_mdifferentiableAt
     (hCov : CovariantDerivative.ContMDiffCovariantDerivative cov 1)
-    (hZ : ContMDiff I I.tangent 2 (fun y => (Z y : TangentBundle I M)))
+    (hZ : ContMDiff I (I.prod 𝓘(𝕜, E)) (1 + 1) (fun y => (Z y : TangentBundle I M)))
     (X : Field (M := M) I)
     (hX : MDifferentiableAt I I.tangent (fun y => (X y : TangentBundle I M)) x) :
     MDifferentiableAt I I.tangent
       (fun y => (covariantInDirection I cov X Z y : TangentBundle I M)) x := by
-  have hCovZ := hCov.contMDiff.contMDiff (σ := Z) (by simpa using hZ.contMDiffOn)
+  have hCovZ := hCov.contMDiff.contMDiff (σ := Z) hZ.contMDiffOn
   have hAt := hCovZ.contMDiffAt (isOpen_univ.mem_nhds (Set.mem_univ x))
   exact (hAt.mdifferentiableAt (by simp)).clm_bundle_apply hX
 
 private theorem covariantCurvature_tensorial_left
     (hCov : CovariantDerivative.ContMDiffCovariantDerivative cov 1)
-    (hZ : ContMDiff I I.tangent 2 (fun y => (Z y : TangentBundle I M)))
+    (hZ : ContMDiff I (I.prod 𝓘(𝕜, E)) (1 + 1) (fun y => (Z y : TangentBundle I M)))
     (Y : Field (M := M) I) :
     TensorialAt I E (fun X => covariantCurvature I cov X Y Z x) x where
   smul hf hX := covariantCurvature_smul_left I cov _ _ Y Z x hf hX
@@ -132,7 +132,7 @@ private theorem covariantCurvature_tensorial_left
 
 private theorem covariantCurvature_tensorial_middle
     (hCov : CovariantDerivative.ContMDiffCovariantDerivative cov 1)
-    (hZ : ContMDiff I I.tangent 2 (fun y => (Z y : TangentBundle I M)))
+    (hZ : ContMDiff I (I.prod 𝓘(𝕜, E)) (1 + 1) (fun y => (Z y : TangentBundle I M)))
     (X : Field (M := M) I) :
     TensorialAt I E (fun Y => covariantCurvature I cov X Y Z x) x := by
   have hLeft := covariantCurvature_tensorial_left I cov Z x hCov hZ X
@@ -151,7 +151,7 @@ variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 directions form a continuous bilinear map on the tangent fiber. -/
 def covariantCurvatureDirections
     (hCov : CovariantDerivative.ContMDiffCovariantDerivative cov 1)
-    (hZ : ContMDiff I I.tangent 2 (fun y => (Z y : TangentBundle I M))) :
+    (hZ : ContMDiff I (I.prod 𝓘(𝕜, E)) (1 + 1) (fun y => (Z y : TangentBundle I M))) :
     TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] TangentSpace I x :=
   TensorialAt.mkHom₂ (fun X Y => covariantCurvature I cov X Y Z x) x
     (fun Y _ => covariantCurvature_tensorial_left I cov Z x hCov hZ Y)
@@ -159,7 +159,7 @@ def covariantCurvatureDirections
 
 theorem covariantCurvatureDirections_apply
     (hCov : CovariantDerivative.ContMDiffCovariantDerivative cov 1)
-    (hZ : ContMDiff I I.tangent 2 (fun y => (Z y : TangentBundle I M)))
+    (hZ : ContMDiff I (I.prod 𝓘(𝕜, E)) (1 + 1) (fun y => (Z y : TangentBundle I M)))
     (X Y : Field (M := M) I)
     (hX : MDifferentiableAt I I.tangent (fun y => (X y : TangentBundle I M)) x)
     (hY : MDifferentiableAt I I.tangent (fun y => (Y y : TangentBundle I M)) x) :
