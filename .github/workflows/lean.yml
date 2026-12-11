@@ -2014,4 +2014,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatPowerRealCoordinateEquiv
           #print axioms Uniruledness.AbelianCover.coordinateChristoffel_contDiffAt
           #print axioms Uniruledness.AbelianCover.fermatProductCoordinateScalarCurvature_eq_of_contDiffAt
+          #print axioms Uniruledness.AbelianCover.fermatPower_isManifold
+          #print axioms Uniruledness.AbelianCover.fermatPowerTangentCoordChange_eq_id
+          #print axioms Uniruledness.AbelianCover.fermatPowerModelInner_apply
+          #print axioms Uniruledness.AbelianCover.fermatPowerTangentTrivialization_symm
+          #print axioms Uniruledness.AbelianCover.fermatPowerRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.fermatPowerModelInner_coordinate_basis
+          #print axioms Uniruledness.AbelianCover.fermatPowerCoordinateMetric_eq_one
+          #print axioms Uniruledness.AbelianCover.fermatPowerCoordinateScalarCurvature_zero
+          #print axioms Uniruledness.AbelianCover.fermatPowerProductCoordinateScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_product_const_of_contDiffAt
           LEAN
