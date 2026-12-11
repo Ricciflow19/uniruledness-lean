@@ -722,3 +722,4 @@ import Uniruledness.AbelianCover.NormalizationCartierLineTransition
 import Uniruledness.AbelianCover.AffinePolynomialBaseChange
 import Uniruledness.AbelianCover.BranchProjectivePoint
 import Uniruledness.AbelianCover.FieldNormalizationGenericChart
+import Uniruledness.AbelianCover.SegreProjectiveChart
