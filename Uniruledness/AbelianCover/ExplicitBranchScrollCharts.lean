@@ -14,7 +14,9 @@ namespace Uniruledness.AbelianCover
 
 open Uniruledness.AppendixA
 
-variable {K : Type*} [Field K] [CharZero K]
+section Ring
+
+variable {K : Type*} [CommRing K]
 
 set_option maxHeartbeats 2000000 in
 theorem hBranchChartValue_standardCharts (b : Fin 4) (p : Fin 3 → K) :
@@ -29,6 +31,10 @@ theorem hBranchChartValue_standardCharts (b : Fin 4) (p : Fin 3 → K) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> fin_cases b <;>
     norm_num [hBranchChartValue, hBranchCoefficient, hBranchExponentTable, Fin.sum_univ_succ,
       Fin.prod_univ_three, branchScrollValue, branchScrollForward, branchScrollReverse] <;> ring
+
+end Ring
+
+variable {K : Type*} [Field K] [CharZero K]
 
 set_option maxHeartbeats 2000000 in
 theorem hBranchChartValue_exceptional_forward (b : Fin 4) (p : Fin 3 → K) (h : p 2 ≠ 0) :
