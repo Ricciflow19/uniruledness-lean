@@ -19,4 +19,9 @@ jobs:
           import Uniruledness.AbelianCover.OrthogonalGramNormalization
           #print axioms Uniruledness.AbelianCover.gram_sqrt_unitary_conjugation
           #print axioms Uniruledness.AbelianCover.gram_sqrt_continuousOn
+          #print axioms Uniruledness.AbelianCover.gramNormalization_continuousOn
+          #print axioms Uniruledness.AbelianCover.gramNormalization_orthonormal
+          #print axioms Uniruledness.AbelianCover.gramNormalization_det_pos
+          #print axioms Uniruledness.AbelianCover.gramNormalization_unitary_conjugation
+          #print axioms Uniruledness.AbelianCover.gramNormalizedFrame_change
           LEAN
