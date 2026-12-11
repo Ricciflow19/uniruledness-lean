@@ -25,7 +25,7 @@ theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
   let D : V →L[ℂ] V := ContinuousLinearMap.pi fun i => d i • P i
   have h₀ : HasFDerivAt (fun v : V => v 0 * v 2 ^ 2) (d 0 • P 0) u := by
     have h := ((P 0).hasFDerivAt (x := u)).mul (((P 2).hasFDerivAt (x := u)).pow 2)
-    rw [show P 0 u = 0 from rfl, zero_smul, zero_add] at h
+    rw [show P 0 u = 0 from rfl, zero_smul ℂ, zero_add] at h
     exact h
   have h₂ : HasFDerivAt (fun v : V => (v 2)⁻¹) (d 2 • P 2) u := by
     have hInv : HasFDerivAt (fun w : ℂ => w⁻¹) (ContinuousLinearMap.toSpanSingleton ℂ (d 2)) (P 2 u) :=
@@ -40,7 +40,7 @@ theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
     exact h
   have h₁ : HasFDerivAt (fun v : V => v 1 * (v 2)⁻¹) (d 1 • P 1) u := by
     have h := ((P 1).hasFDerivAt (x := u)).mul h₂
-    rw [show P 1 u = 0 from rfl, zero_smul, zero_add] at h
+    rw [show P 1 u = 0 from rfl, zero_smul ℂ, zero_add] at h
     exact h
   have hAll (i : Fin 3) : HasFDerivAt (fun v => toricExceptionalWallTransition v i) (d i • P i) u := by
     fin_cases i
