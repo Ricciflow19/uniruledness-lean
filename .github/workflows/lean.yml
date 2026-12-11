@@ -1982,4 +1982,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_translationChart
           #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_translation
           #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.overlap_eventuallyEq_translation
+          #print axioms Uniruledness.AbelianCover.fermatTranslationChartedSpace_isManifold
+          #print axioms Uniruledness.AbelianCover.fermatTangentCoordChange_eq_id
+          #print axioms Uniruledness.AbelianCover.fermatTangentTrivialization_apply
+          #print axioms Uniruledness.AbelianCover.fermatTranslationRiemannianBundle
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_metric_congr
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_const
+          #print axioms Uniruledness.AbelianCover.fermatCoordinateMetric_eq_model
+          #print axioms Uniruledness.AbelianCover.fermatCoordinateScalarCurvature_zero
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_congr
           LEAN

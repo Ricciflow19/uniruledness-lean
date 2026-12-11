@@ -921,3 +921,7 @@ import Uniruledness.AbelianCover.ScalarContraction
 import Uniruledness.AbelianCover.FermatAffineTranslationChart
 import Uniruledness.AbelianCover.FermatCyclicTransitionPoints
 import Uniruledness.AbelianCover.FermatProjectiveTranslationAtlas
+import Uniruledness.AbelianCover.FermatTranslationManifold
+import Uniruledness.AbelianCover.FermatRiemannianMetric
+import Uniruledness.AbelianCover.CoordinateMetricGerms
+import Uniruledness.AbelianCover.FermatFlatScalarCurvature
