@@ -24,8 +24,9 @@ theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
   let d : V := ![z ^ 2, z⁻¹, -(z ^ 2)⁻¹]
   let D : V →L[ℂ] V := ContinuousLinearMap.pi fun i => d i • P i
   have h₀ : HasFDerivAt (fun v : V => v 0 * v 2 ^ 2) (d 0 • P 0) u := by
-    simpa [P, u, d] using
-      ((P 0).hasFDerivAt (x := u)).mul (((P 2).hasFDerivAt (x := u)).pow 2)
+    have h := ((P 0).hasFDerivAt (x := u)).mul (((P 2).hasFDerivAt (x := u)).pow 2)
+    rw [show P 0 u = 0 from rfl, zero_smul, zero_add] at h
+    exact h
   have h₂ : HasFDerivAt (fun v : V => (v 2)⁻¹) (d 2 • P 2) u := by
     have hInv : HasFDerivAt (fun w : ℂ => w⁻¹) (ContinuousLinearMap.toSpanSingleton ℂ (d 2)) (P 2 u) :=
       hasFDerivAt_inv hz
@@ -34,9 +35,13 @@ theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
       intro v
       change P 2 v * d 2 = d 2 * P 2 v
       exact mul_comm _ _
-    simpa only [Function.comp_def, hLinear] using hInv.comp u ((P 2).hasFDerivAt (x := u))
+    have h := hInv.comp u ((P 2).hasFDerivAt (x := u))
+    rw [hLinear] at h
+    exact h
   have h₁ : HasFDerivAt (fun v : V => v 1 * (v 2)⁻¹) (d 1 • P 1) u := by
-    simpa [P, u, d] using ((P 1).hasFDerivAt (x := u)).mul h₂
+    have h := ((P 1).hasFDerivAt (x := u)).mul h₂
+    rw [show P 1 u = 0 from rfl, zero_smul, zero_add] at h
+    exact h
   have hAll (i : Fin 3) : HasFDerivAt (fun v => toricExceptionalWallTransition v i) (d i • P i) u := by
     fin_cases i
     · exact h₀
@@ -49,7 +54,6 @@ theorem toricExceptionalWallTransition_det (z : ℂ) (hz : z ≠ 0) :
     rw [LinearMap.toMatrix_apply, Pi.basisFun_repr, Matrix.diagonal_apply]
     change d i * (B j) i = _
     simp [B, Pi.basisFun_apply, Pi.single_apply]
-    split_ifs <;> simp_all
   change (fderiv ℂ toricExceptionalWallTransition u).toLinearMap.det = _
   rw [hF.fderiv, ← LinearMap.det_toMatrix B, hMatrix, Matrix.det_diagonal, Fin.prod_univ_three]
   change z ^ 2 * z⁻¹ * -(z ^ 2)⁻¹ = -z⁻¹
