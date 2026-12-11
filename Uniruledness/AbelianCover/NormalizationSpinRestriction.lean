@@ -7,12 +7,16 @@ import Uniruledness.AbelianCover.NormalizationExceptionalWallSpinStructure
 namespace Uniruledness.AbelianCover
 
 open CliffordAlgebra Set Topology
+open scoped ContDiff Manifold
 
 noncomputable section
 
 private abbrev V := Fin 3 → ℂ
 private abbrev E := Fin 3 × Fin 2 → ℝ
 private abbrev Q := exceptionalWallQuadraticForm
+
+local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 variable {Frame Lift : Type*} [TopologicalSpace Frame] [TopologicalSpace Lift]
 
@@ -49,12 +53,14 @@ theorem normalization_no_ambientSpinCovering
     obtain ⟨a, ha⟩ := hSurj (i w)
     let b : L := ⟨a, ⟨w, ha.symm⟩⟩
     exact ⟨b, hi.injective ((hq b).trans ha)⟩
+  have hPairBase (a : NormalizationExceptionalWallSpinPairs q) :
+      base (p a.val.1.val) = base (p a.val.2.val) := by
+    rw [← hq a.val.1, ← hq a.val.2, hBase, hBase]
+    exact a.property
   let pairs : C(NormalizationExceptionalWallSpinPairs q, NormalizationAmbientSpinPairs base p) :=
-    ⟨fun a => ⟨(a.val.1.val, a.val.2.val), by
-      rw [← hq a.val.1, ← hq a.val.2, hBase, hBase]
-      exact a.property⟩,
+    ⟨fun a => ⟨(a.val.1.val, a.val.2.val), hPairBase a⟩,
       (((continuous_subtype_val.comp continuous_fst).prodMk
-        (continuous_subtype_val.comp continuous_snd)).comp continuous_subtype_val).subtype_mk _⟩
+        (continuous_subtype_val.comp continuous_snd)).comp continuous_subtype_val).subtype_mk hPairBase⟩
   let P : NormalizationExceptionalWallSpinStructure metric L :=
     { projection := q
       isCovering := hCoverWall

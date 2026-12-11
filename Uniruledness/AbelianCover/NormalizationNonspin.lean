@@ -32,7 +32,9 @@ private theorem normalizationRawFrameLinear_single (p : RawFrame) (a : J) :
   have h : Pi.single a (1 : ℝ) = exceptionalWallRealBasis a := by
     simp [exceptionalWallRealBasis, Pi.basisFun_apply]
   rw [h]
-  simp [normalizationRawFrameLinear]
+  change (exceptionalWallRealBasis.constr ℝ (fun j => ((p.2 j).2 : V)))
+    (exceptionalWallRealBasis a) = _
+  exact exceptionalWallRealBasis.constr_basis ℝ _ a
 
 private def normalizationRawFrameOrientation (p : RawFrame) : ℝ :=
   LinearMap.det (exceptionalWallComplexToReal.toLinearEquiv.toLinearMap.comp (normalizationRawFrameLinear p))
