@@ -78,13 +78,19 @@ private theorem toric_lift_to_polynomialChart (i : MaximalChart) (x : C ⟶ S)
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
-theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
-    ∃ e : V → toricComplexPoints, IsOpenEmbedding e ∧
+theorem toricComplexPoints_has_vertex_polynomial_chart (i : MaximalChart) :
+    let J := {j : I // j ≠ (Sum.inl i : I)}
+    ∃ (e : V → toricComplexPoints) (F : J → MvPolynomial (Fin 3) ℂ) (G : Fin 3 → MvPolynomial J ℂ),
+      IsOpenEmbedding e ∧
       (∀ z, (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (e z).val) ∧
-      range e = Subtype.val ⁻¹' range (c i) := by
+      range e = Subtype.val ⁻¹' range (c i) ∧
+      (∀ z, (e z).val = c i (fun k => MvPolynomial.aeval z (F k))) ∧
+      Function.LeftInverse (fun (y : J → ℂ) (k : Fin 3) => MvPolynomial.aeval y (G k))
+        (fun (z : V) (k : J) => MvPolynomial.aeval z (F k)) := by
   obtain ⟨f, hF, hComp, hGround⟩ := toricProjectiveEmbedding_has_affinePolynomialChart i
   letI : IsClosedImmersion f := hF
-  obtain ⟨a, ha, hA⟩ := closedImmersion_affinePolynomialComplex_embedding f hGround
+  obtain ⟨F, G, ha, hInv, hA⟩ := closedImmersion_affinePolynomialComplex_embedding_with_inverse f hGround
+  let a (z : V) (k : {j : I // j ≠ (Sum.inl i : I)}) := MvPolynomial.aeval z (F k)
   have hPoint (z : V) : (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (c i (a z)) := by
     rw [Category.assoc, ← hComp, ← Category.assoc, hA, complexProjectiveSchemePoint_coordinate]
   let e (z : V) : toricComplexPoints := ⟨c i (a z), complexAffinePoint z ≫ j i, hPoint z⟩
@@ -131,10 +137,17 @@ theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
         change MvPolynomial.aeval (a z) (MvPolynomial.X k) = MvPolynomial.aeval y (MvPolynomial.X k) at hAt
         simpa only [MvPolynomial.aeval_X] using hAt
       exact (congrArg (c i) hCoords).trans hy
-  refine ⟨e, ⟨hE, ?_⟩, hPoint, hRange⟩
+  refine ⟨e, F, G, ⟨hE, ?_⟩, hPoint, hRange, fun _ => rfl, hInv⟩
   rw [hRange]
   exact (complexProjectiveCoordinateMap_isOpenEmbedding (Sum.inl i : I)).isOpen_range.preimage
     continuous_subtype_val
+
+theorem toricComplexPoints_has_vertex_chart (i : MaximalChart) :
+    ∃ e : V → toricComplexPoints, IsOpenEmbedding e ∧
+      (∀ z, (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (e z).val) ∧
+      range e = Subtype.val ⁻¹' range (c i) := by
+  obtain ⟨e, _, _, he, hPoint, hRange, _, _⟩ := toricComplexPoints_has_vertex_polynomial_chart i
+  exact ⟨e, he, hPoint, hRange⟩
 
 private theorem toricComplexPoint_evaluation (z : V) :
     complexAffinePoint z s = affineFieldPoint (MvPolynomial.aeval (R := ℂ) z).toRingHom := by
