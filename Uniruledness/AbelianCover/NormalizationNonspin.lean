@@ -18,8 +18,8 @@ private abbrev E := J → ℝ
 private abbrev D := Metric.closedBall (0 : ℂ) 1
 private abbrev Q := exceptionalWallQuadraticForm
 
-local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
+local instance normalizationAmbientFrameCharts : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance normalizationAmbientFrameIsComplexManifold : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 private abbrev TB := TangentBundle (𝓘(ℂ, V)) normalizationComplexPoints
 private abbrev RawFrame := normalizationComplexPoints × (J → TB)

@@ -16,8 +16,8 @@ private abbrev V := Fin 3 → ℂ
 private abbrev J := Fin 3 × Fin 2
 private abbrev D := Metric.closedBall (0 : ℂ) 1
 
-local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
+local instance wallOrientedFrameCharts : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance wallOrientedFrameIsComplexManifold : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 private abbrev TB := TangentBundle (𝓘(ℂ, V)) normalizationComplexPoints
 

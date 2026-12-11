@@ -15,8 +15,8 @@ private abbrev V := Fin 3 → ℂ
 private abbrev E := Fin 3 × Fin 2 → ℝ
 private abbrev Q := exceptionalWallQuadraticForm
 
-local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
+local instance wallSpinRestrictionCharts : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance wallSpinRestrictionIsComplexManifold : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 variable {Frame Lift : Type*} [TopologicalSpace Frame] [TopologicalSpace Lift]
 

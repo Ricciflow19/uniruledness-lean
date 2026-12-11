@@ -22,8 +22,8 @@ private abbrev E := J → ℝ
 private abbrev D := Metric.closedBall (0 : ℂ) 1
 private abbrev S := Metric.sphere (0 : ℂ) 1
 
-local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
+local instance wallTangentMetricCharts : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance wallTangentMetricIsComplexManifold : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 private abbrev TB := TangentBundle (𝓘(ℂ, V)) normalizationComplexPoints
 

@@ -22,8 +22,8 @@ private abbrev D := Metric.closedBall (0 : ℂ) 1
 private abbrev S := Metric.sphere (0 : ℂ) 1
 private abbrev Q := exceptionalWallQuadraticForm
 
-local instance : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
+local instance wallSpinStructureCharts : ChartedSpace V normalizationComplexPoints := normalizationComplexAnalyticChartedSpace
+local instance wallSpinStructureIsComplexManifold : IsManifold (𝓘(ℂ, V)) ω normalizationComplexPoints := normalizationComplexPoints_isManifold
 
 /-- Evaluate real frame coordinates as an actual tangent vector. -/
 def normalizationExceptionalWallFrameLinear {metric : ExceptionalWallGramMetric}
