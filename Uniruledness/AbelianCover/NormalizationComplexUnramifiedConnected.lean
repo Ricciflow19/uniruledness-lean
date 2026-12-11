@@ -126,13 +126,24 @@ set_option maxRecDepth 3072 in
 set_option maxHeartbeats 13500000 in
 /-- Every complex point has a simply connected neighborhood in which
 the unramified locus is a product of disks and punctured disks. -/
-theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : normalizationComplexPoints) :
-    ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧
+theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood_within (q : normalizationComplexPoints)
+    {O : Set normalizationComplexPoints} (hO : IsOpen O) (hqO : q ∈ O) :
+    ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧ U ⊆ O ∧
       IsSimplyConnected U ∧ IsPathConnected (D ∩ U) := by
   classical
-  obtain ⟨B, _, _, chart, r, hq, hr, hCenter, hBall⟩ := normalizationComplexPoint_has_cubic_coordinate_ball q
+  obtain ⟨B, _, _, chart, r₀, hq, hr₀, hCenter, hBall₀⟩ := normalizationComplexPoint_has_cubic_coordinate_ball q
   let z := chart q
   have hzZero (j : Fin 3) (hj : j ∈ B) : z j = 0 := hCenter j hj
+  have hZmem : chart.symm z ∈ O := by
+    change chart.symm (chart q) ∈ O
+    rwa [chart.left_inv hq]
+  have hNear : ∀ᶠ v in 𝓝 z, chart.symm v ∈ O :=
+    (chart.symm.continuousAt (chart.map_source hq)).eventually (hO.eventually_mem hZmem)
+  obtain ⟨s, hs, hS⟩ := Metric.eventually_nhds_iff_ball.mp hNear
+  let r := min r₀ s
+  have hr : 0 < r := lt_min hr₀ hs
+  have hBall (v : V) (hv : v ∈ Metric.ball z r) :=
+    hBall₀ v (Metric.ball_subset_ball (min_le_left _ _) hv)
   let F := chart.symm
   let W := Metric.ball z r
   let K : Set V := {v | ∀ j ∈ B, v j ≠ 0}
@@ -140,6 +151,9 @@ theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : no
   have hTarget : W ⊆ chart.target := fun v hv => (hBall v hv).1
   have hU : IsOpen U := chart.isOpen_image_symm_of_subset_target Metric.isOpen_ball hTarget
   have hMem : q ∈ U := ⟨z, Metric.mem_ball_self hr, chart.left_inv hq⟩
+  have hOut : U ⊆ O := by
+    rintro q' ⟨v, hv, rfl⟩
+    exact hS v (Metric.ball_subset_ball (min_le_right _ _) hv)
   have hImage : D ∩ U = F '' (W ∩ K) := by
     ext y
     constructor
@@ -147,37 +161,8 @@ theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : no
       exact ⟨v, ⟨hv, (hBall v hv).2.2.mp hy⟩, rfl⟩
     · rintro ⟨v, ⟨hv, hK⟩, rfl⟩
       exact ⟨(hBall v hv).2.2.mpr hK, ⟨v, hv, rfl⟩⟩
-  let P (j : Fin 3) : Set ℂ := if j ∈ B then Metric.ball 0 r \ {0} else Metric.ball (z j) r
-  have hPi : W ∩ K = univ.pi P := by
-    ext v
-    simp only [W, ball_pi z hr, mem_inter_iff, mem_univ_pi, K, mem_setOf_eq]
-    constructor
-    · intro ⟨hW, hK⟩ j
-      by_cases hj : j ∈ B
-      · have hw := hW j
-        rw [hzZero j hj] at hw
-        simp only [P, if_pos hj, mem_diff, mem_singleton_iff]
-        exact ⟨hw, hK j hj⟩
-      · simpa only [P, if_neg hj] using hW j
-    · intro h
-      constructor
-      · intro j
-        by_cases hj : j ∈ B
-        · rw [hzZero j hj]
-          have hj' : v j ∈ Metric.ball (0 : ℂ) r \ {0} := by simpa only [P, if_pos hj] using h j
-          exact hj'.1
-        · simpa only [P, if_neg hj] using h j
-      · intro j hj
-        have hj' : v j ∈ Metric.ball (0 : ℂ) r \ {0} := by simpa only [P, if_pos hj] using h j
-        exact hj'.2
-  have hPath : IsPathConnected (W ∩ K) := by
-    rw [hPi]
-    apply IsPathConnected.pi
-    intro j
-    by_cases hj : j ∈ B
-    · simpa only [P, if_pos hj] using complexPuncturedBall_isPathConnected hr
-    · simpa only [P, if_neg hj] using
-        ((convex_ball (z j) r).isPathConnected ⟨z j, Metric.mem_ball_self hr⟩)
+  have hPath : IsPathConnected (W ∩ K) :=
+    complexBall_avoiding_coordinateHyperplanes_isPathConnected B z hr hzZero
   have hSimplyW : IsSimplyConnected W := by
     letI : ContractibleSpace W := (convex_ball z r).contractibleSpace ⟨z, Metric.mem_ball_self hr⟩
     change SimplyConnectedSpace W
@@ -186,9 +171,16 @@ theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : no
   have hSimplyU : IsSimplyConnected U := by
     letI := hSimplyW.simplyConnectedSpace
     exact home.symm.toHomotopyEquiv.simplyConnectedSpace
-  refine ⟨U, hU, hMem, hSimplyU, ?_⟩
+  refine ⟨U, hU, hMem, hOut, hSimplyU, ?_⟩
   rw [hImage]
   exact hPath.image' (chart.symm.continuousOn.mono fun v hv => hTarget hv.1)
+
+theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : normalizationComplexPoints) :
+    ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧
+      IsSimplyConnected U ∧ IsPathConnected (D ∩ U) := by
+  obtain ⟨U, hU, hq, _, hSimply, hD⟩ :=
+    normalizationComplexPoint_has_simplyConnected_cubic_neighborhood_within q isOpen_univ (mem_univ q)
+  exact ⟨U, hU, hq, hSimply, hD⟩
 
 theorem normalizationComplexPoint_has_pathConnected_unramified_neighborhood (q : normalizationComplexPoints) :
     ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧ IsPathConnected (D ∩ U) := by
@@ -201,6 +193,15 @@ theorem normalizationComplexUnramified_isPathConnected : IsPathConnected D := by
   letI := normalizationComplexPoints_pathConnected
   exact isPathConnected_of_dense_of_local_intersections D normalizationComplexUnramified_dense
     normalizationComplexPoint_has_pathConnected_unramified_neighborhood
+
+/-- Inside any path-connected open set of the normalization its
+unramified part is still path connected. -/
+theorem normalizationComplexUnramified_inter_isPathConnected {U : Set normalizationComplexPoints}
+    (hU : IsOpen U) (hConn : IsPathConnected U) : IsPathConnected (D ∩ U) := by
+  apply isPathConnected_inter_of_dense_of_local_basis D normalizationComplexUnramified_dense _ hU hConn
+  intro q O hO hq
+  obtain ⟨W, hW, hqW, hWO, _, hP⟩ := normalizationComplexPoint_has_simplyConnected_cubic_neighborhood_within q hO hq
+  exact ⟨W, hW, hqW, hWO, hP⟩
 
 end
 

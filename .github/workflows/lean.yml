@@ -1762,4 +1762,34 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_cubic_coordinate_ball
           #print axioms Uniruledness.AbelianCover.complexBallAvoidingCoordinates_homeomorph
           #print axioms Uniruledness.AbelianCover.complexBallAvoidingCoordinates_fundamentalGroupEquiv
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_ker_eq_normalClosure_of_dense_openCover
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_inter_isPathConnected
+          #print axioms Uniruledness.AbelianCover.toricComplexBranchComplement_local_loops_normally_generate
+          #print axioms Uniruledness.AbelianCover.normalizationComplexUnramified_inter_isPathConnected
+          #print axioms Uniruledness.AbelianCover.normalizationComplexUnramified_inclusion_ker_eq_normalClosure
+          #print axioms Uniruledness.AbelianCover.normalizationComplexFundamentalGroup_quotientLocalLoops
+          #print axioms Uniruledness.AbelianCover.toricComplexPoints_vertex_chart_mem_range_iff
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_dense_range
+          #print axioms Uniruledness.AbelianCover.toricBranchComplementInChart_fundamentalGroup_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeckGroup_card
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexProjection_isQuotientCoveringMap
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexMonodromyHom_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedComplexMonodromyHom_ker
+          #print axioms Uniruledness.AbelianCover.normalizationUnramifiedFundamentalGroupEquivMonodromyKernel
+          #print axioms Uniruledness.AbelianCover.normalizationComplexBranchPoint_has_contractible_triple_meridian_lift
+          #print axioms Uniruledness.AbelianCover.normalizationComplexBranchPoint_has_local_meridian_cycle
+          #print axioms Uniruledness.AbelianCover.cubicMeridianKernel_le_of_generate
+          #print axioms Uniruledness.AbelianCover.cubicMeridianKernel_le_of_diagonal_relation
+          #print axioms Uniruledness.AbelianCover.cubicMeridianKernel_quotient_subsingleton
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_affine_branch_value
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_infinity_branch_value
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_affine_has_simple_branch_points
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_infinity_mem_complement
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_vertexMap_overlap
+          #print axioms Uniruledness.AbelianCover.toricBranchLine_exterior_loop_nullHomotopic
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_punctured_neighborhood_winding_equiv
+          #print axioms Uniruledness.AbelianCover.toricBranchArrangement_affine_branch_value
+          #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_values
+          #print axioms Uniruledness.AbelianCover.toricBranchArrangementCollision_injective_on_ordered_pairs
+          #print axioms Uniruledness.AbelianCover.toricBranchArrangement_mem_two_divisors_iff
           LEAN
