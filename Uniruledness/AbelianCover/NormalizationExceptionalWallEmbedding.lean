@@ -43,12 +43,12 @@ private theorem exceptionalWallAffineOrigins_ne :
   have hWall := (cancel_mono f).mp hBase
   have hEnds : wallAffineChart ℂ 0 0 p = wallAffineChart ℂ 0 1 p :=
     congrArg (fun k : Spec (CommRingCat.of ℂ) ⟶ wallCurve ℂ 0 => k s) hWall
-  let c := wallAffineIso ℂ 0 0
+  let c := (wallCurveChart_affineLine ℂ 0 0).choose
   have hFirst : Limits.pullback.fst (maximalChartInclusion ℂ (wallChart 0 0)) (wallCurveInclusion ℂ 0) =
       c.hom ≫ wallChartMap ℂ 0 0 :=
     (wallCurveChart_affineLine ℂ 0 0).choose_spec
   have hOverlap : wallCurveChartInclusion ℂ 0 0 (c.inv p) ∈ Set.range (wallCurveChartInclusion ℂ 0 1) :=
-    ⟨(wallAffineIso ℂ 0 1).inv p, hEnds.symm⟩
+    ⟨(wallCurveChart_affineLine ℂ 0 1).choose.inv p, hEnds.symm⟩
   have hBasic :=
     (wallCurveChart_affineLine_overlap ℂ 0 (by decide : (0 : Fin 2) ≠ 1) c hFirst (c.inv p)).mp hOverlap
   have hIdent : c.hom (c.inv p) = p :=
