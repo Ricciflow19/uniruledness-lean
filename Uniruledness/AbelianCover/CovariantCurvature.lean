@@ -64,7 +64,8 @@ theorem covariantCurvature_smul_left [IsManifold I 2 M] [CompleteSpace E] (cov :
   rw [hCov, hBracket, show (f • X) x = f x • X x from rfl]
   simp only [covariantInDirection, add_apply, ContinuousLinearMap.smul_apply,
     ContinuousLinearMap.smulRight_apply, map_smul, map_add, neg_smul]
-  first | solve | trace_state; module
+  trace_state
+  module
 
 end
 
