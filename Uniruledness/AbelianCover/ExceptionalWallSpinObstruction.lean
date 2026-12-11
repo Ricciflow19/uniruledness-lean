@@ -39,9 +39,11 @@ private theorem exceptionalWallSpinPath_continuous
     have hAngle : Continuous fun t : ℝ => exceptionalWallSpinHalfAngle t i := by
       fin_cases i <;> simp [exceptionalWallSpinHalfAngle] <;> fun_prop
     have hCos : Continuous fun t : ℝ => Real.cos (exceptionalWallSpinHalfAngle t i) • ι Q (u i) :=
-      (Real.continuous_cos.comp hAngle).smul continuous_const
+      (Real.continuous_cos.comp hAngle).smul
+        (continuous_const : Continuous (fun _ : ℝ => ι Q (u i)))
     have hSin : Continuous fun t : ℝ => Real.sin (exceptionalWallSpinHalfAngle t i) • ι Q (v i) :=
-      (Real.continuous_sin.comp hAngle).smul continuous_const
+      (Real.continuous_sin.comp hAngle).smul
+        (continuous_const : Continuous (fun _ : ℝ => ι Q (v i)))
     simpa only [cliffordPlaneRotor, map_add, map_smul] using (hCos.add hSin).mul continuous_const
   exact ((h 0).mul (h 1)).mul (h 2)
 
@@ -60,7 +62,8 @@ theorem exceptionalWallSpinPath_no_periodicLift
   letI : IsModuleTopology ℝ (CliffordAlgebra Q) := ⟨rfl⟩
   letI : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
   let E := equivExterior Q
-  letI : Module.Finite ℝ (CliffordAlgebra Q) := Module.Finite.of_basis (e.ExteriorAlgebra.map E.symm)
+  let b := (e.reindex (Fintype.equivFin I)).ExteriorAlgebra
+  letI : Module.Finite ℝ (CliffordAlgebra Q) := Module.Finite.of_basis (b.map E.symm)
   letI : IsTopologicalRing (CliffordAlgebra Q) := IsModuleTopology.isTopologicalRing ℝ _
   rintro ⟨s, hS, hPeriod, hSpin, hAction⟩
   let r := exceptionalWallSpinPath Q u v
