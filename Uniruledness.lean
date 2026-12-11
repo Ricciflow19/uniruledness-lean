@@ -765,3 +765,5 @@ import Uniruledness.AbelianCover.AffineFermatCurve
 import Uniruledness.AbelianCover.AffineFermatCurveIntegral
 import Uniruledness.AbelianCover.ProjectiveFermatCurve
 import Uniruledness.AbelianCover.FermatCurvePowers
+import Uniruledness.AppendixA.ProjectiveFieldPointsCoordinates
+import Uniruledness.AbelianCover.FermatAffineGroundPoints
