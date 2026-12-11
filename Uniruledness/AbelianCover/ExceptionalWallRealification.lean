@@ -1,4 +1,6 @@
 import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
+import Mathlib.LinearAlgebra.Complex.Determinant
+import Mathlib.RingTheory.Norm.Transitivity
 import Uniruledness.AbelianCover.ToricExceptionalWallRealDerivative
 
 /-!
@@ -37,8 +39,8 @@ def exceptionalWallComplexToReal : V ≃L[ℝ] E where
     apply continuous_pi
     intro a
     by_cases ha : a.2 = 0
-    · simpa [exceptionalWallRealCoordinates, ha] using Complex.continuous_re.comp (continuous_apply a.1)
-    · simpa [exceptionalWallRealCoordinates, ha] using Complex.continuous_im.comp (continuous_apply a.1)
+    · simpa [exceptionalWallRealCoordinates, ha, Function.comp_def] using Complex.continuous_re.comp (continuous_apply a.1)
+    · simpa [exceptionalWallRealCoordinates, ha, Function.comp_def] using Complex.continuous_im.comp (continuous_apply a.1)
   continuous_invFun := by
     apply continuous_pi
     intro k
@@ -100,6 +102,18 @@ theorem toricExceptionalWallDerivative_preservesQuadraticForm
   apply Finset.sum_congr rfl
   intro i _
   rw [toricExceptionalWallDerivative_apply, norm_mul, hDiagonal i, one_mul]
+
+/-- The equatorial wall transition preserves the real orientation. -/
+theorem toricExceptionalWallDerivative_real_det (z : Metric.sphere (0 : ℂ) 1) :
+    ((toricExceptionalWallDerivative z.val).toLinearMap.restrictScalars ℝ).det = 1 := by
+  have hNorm : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
+  have hz : z.val ≠ 0 := by
+    intro h
+    simpa [h] using hNorm
+  have hDet : (toricExceptionalWallDerivative z.val).toLinearMap.det = -z.val⁻¹ := by
+    rw [← (toricExceptionalWallTransition_hasFDerivAt z.val hz).fderiv, toricExceptionalWallTransition_det z.val hz]
+  rw [LinearMap.det_restrictScalars, complex_algebraNorm_eq_normSq, Complex.normSq_eq_norm_sq,
+    hDet, norm_neg, norm_inv, hNorm, inv_one, one_pow]
 
 end
 

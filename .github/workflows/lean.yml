@@ -22,4 +22,5 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalWallComplexToReal_apply
           #print axioms Uniruledness.AbelianCover.exceptionalWallCliffordVector_injective
           #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_preservesQuadraticForm
+          #print axioms Uniruledness.AbelianCover.toricExceptionalWallDerivative_real_det
           LEAN
