@@ -51,7 +51,7 @@ theorem covariantCurvature_swap (cov : CovariantDerivative I E (fun x : M => Tan
 /-- The curvature is linear over scalar functions in its first slot.
 The derivative of the scalar in the second covariant derivative
 cancels the derivative in the Lie bracket. -/
-theorem covariantCurvature_smul_left (cov : CovariantDerivative I E (fun x : M => TangentSpace I x))
+theorem covariantCurvature_smul_left [IsManifold I 2 M] (cov : CovariantDerivative I E (fun x : M => TangentSpace I x))
     (f : M → 𝕜) (X Y Z : Field (M := M) I) (x : M)
     (hf : MDifferentiableAt I (𝓘(𝕜, 𝕜)) f x)
     (hX : MDifferentiableAt I I.tangent (fun y => (X y : TangentBundle I M)) x)
@@ -60,9 +60,9 @@ theorem covariantCurvature_smul_left (cov : CovariantDerivative I E (fun x : M =
     covariantCurvature I cov (f • X) Y Z x = f x • covariantCurvature I cov X Y Z x := by
   have hCov := cov.isCovariantDerivativeOnUniv.leibniz hXZ hf
   have hBracket := VectorField.mlieBracket_smul_left (I := I) (V := X) (W := Y) hf hX
-  simp only [covariantCurvature, covariantInDirection_smul, Pi.smul_apply]
+  simp only [covariantCurvature, covariantInDirection_smul]
   rw [hCov, hBracket]
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+  simp only [covariantInDirection, Pi.smul_apply, add_apply, ContinuousLinearMap.smul_apply,
     ContinuousLinearMap.smulRight_apply, map_smul, map_add]
   module
 
