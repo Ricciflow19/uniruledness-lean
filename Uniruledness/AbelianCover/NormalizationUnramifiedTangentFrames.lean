@@ -1,5 +1,6 @@
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import Uniruledness.AbelianCover.ManifoldModelCoordinateDerivatives
 import Uniruledness.AbelianCover.NormalizationUnramifiedProjectionCoordinates
 
 /-!
@@ -14,27 +15,6 @@ open scoped ContDiff Manifold Topology
 noncomputable section
 
 private abbrev V := Fin 3 → ℂ
-
-/-- For the complex model space, eventually equal coordinate maps have
-the same differential after identifying both target tangent fibers
-with the model vector space. -/
-theorem normalization_mfderiv_model_eq_of_eventuallyEq {q : normalizationComplexPoints}
-    {f g : normalizationComplexPoints → V} (h : f =ᶠ[𝓝 q] g) :
-    letI := normalizationComplexAnalyticChartedSpace
-    (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) f q : V →L[ℂ] V) =
-      mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q := by
-  letI := normalizationComplexAnalyticChartedSpace
-  have hEq := h.mfderiv_eq (I := 𝓘(ℂ, V)) (I' := 𝓘(ℂ, V))
-  have hAt : f q = g q := h.eq_of_nhds
-  have hCast (a b : V) (hab : a = b) :
-      (tangentSpaceCast (𝓘(ℂ, V)) a b).toContinuousLinearMap = ContinuousLinearMap.id ℂ V := by
-    subst b
-    rfl
-  change (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) f q : V →L[ℂ] V) =
-    (tangentSpaceCast (𝓘(ℂ, V)) (g q) (f q)).toContinuousLinearMap.comp
-      (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q) at hEq
-  rw [hCast _ _ hAt.symm, ContinuousLinearMap.id_comp] at hEq
-  exact hEq
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 18000000 in
@@ -61,7 +41,7 @@ theorem normalizationProjectionInVertex_mfderiv_isInvertible
   have hInv : (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q).IsInvertible :=
     isInvertible_mfderiv_extend hAtlas hA
   change (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) f q).IsInvertible
-  rw [normalization_mfderiv_model_eq_of_eventuallyEq hNear]
+  rw [mfderiv_toModel_eq_of_eventuallyEq (I := 𝓘(ℂ, V)) hNear]
   exact hInv
 
 set_option maxRecDepth 3072 in

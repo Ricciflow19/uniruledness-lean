@@ -74,7 +74,7 @@ theorem normalizationExceptionalWall_projectionCoordinates_mfderiv (z : ℂ) (hz
     change toricComplexVertexChart 4 (normalizationComplexProjection q) = _
     rw [hProj, toricComplexVertexChart_apply_vertexMap]
   have hNear : g =ᶠ[𝓝 q] T ∘ f := normalizationExceptionalWall_projectionCoordinates_eventuallyEq z hz
-  have hEq := normalization_mfderiv_model_eq_of_eventuallyEq hNear
+  have hEq := mfderiv_toModel_eq_of_eventuallyEq (I := 𝓘(ℂ, V)) hNear
   let U := normalizationComplexProjection ⁻¹'
     (toricComplexBranchComplement ∩ (toricComplexVertexChart 4).source)
   have hOpen : IsOpen U :=

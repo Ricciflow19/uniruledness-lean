@@ -12,14 +12,15 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationUnramifiedTangentFrames +Uniruledness.AbelianCover.NormalizationExceptionalWallTangentTransition"
+          build-args: "+Uniruledness.AbelianCover.NormalizationExceptionalWallSpinObstruction"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.NormalizationUnramifiedTangentFrames
-          import Uniruledness.AbelianCover.NormalizationExceptionalWallTangentTransition
+          import Uniruledness.AbelianCover.NormalizationExceptionalWallSpinObstruction
           #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_mfderiv_isInvertible
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_eventuallyEq
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_projectionCoordinates_mfderiv
           #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_tangentMap_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_eq
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallRealTransition_no_spinLift
           LEAN
