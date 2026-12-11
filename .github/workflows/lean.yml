@@ -12,12 +12,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.KahlerScalarWedgeTrace +Uniruledness.AbelianCover.LocalDeterminantRicciTensor"
+          build-args: "+Uniruledness.AbelianCover.KahlerScalarWedgeTrace +Uniruledness.AbelianCover.LocalDeterminantRicciTensor +Uniruledness.AbelianCover.CanonicalCubeDeterminantCurvature"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.KahlerScalarWedgeTrace
           import Uniruledness.AbelianCover.LocalDeterminantRicciTensor
+          import Uniruledness.AbelianCover.CanonicalCubeDeterminantCurvature
           #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_relativeTrace
           #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_pow_card_succ_eq_zero
           #print axioms Uniruledness.AbelianCover.exteriorOffDiagonal_wedge_top_eq_zero
@@ -28,4 +29,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_symmetric
           #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_complexStructure
           #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_trace
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_apply
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_complexStructure_invariant
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_const_mul
+          #print axioms Uniruledness.AbelianCover.canonicalCubeDeterminantCurvature_eq_neg_three
           LEAN
