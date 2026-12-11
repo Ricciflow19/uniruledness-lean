@@ -20,4 +20,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exceptionalWallUnitCirclePath_surjective
           #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_orthogonal
           #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_det
+          #print axioms Uniruledness.AbelianCover.exceptionalWallComplexToReal_axis
+          #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_mulVec
           LEAN

@@ -1,5 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Uniruledness.AbelianCover.ExceptionalWallRealification
 import Uniruledness.AbelianCover.ToricExceptionalWallSpinObstruction
 
 /-!
@@ -13,12 +15,12 @@ open Matrix
 noncomputable section
 
 private abbrev J := Fin 3 × Fin 2
+private abbrev E := J → ℝ
 private abbrev S := Metric.sphere (0 : ℂ) 1
 
 theorem exceptionalWallUnitCirclePath_surjective : Function.Surjective exceptionalWallUnitCirclePath := by
   intro z
-  have hNorm : ‖z.val‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using z.property
-  let w : Circle := ⟨z.val, hNorm⟩
+  let w : Circle := ⟨z.val, z.property⟩
   obtain ⟨t, ht⟩ := Circle.exp_surjective w
   refine ⟨t / (2 * Real.pi), Subtype.ext ?_⟩
   have hArg : 2 * Real.pi * (t / (2 * Real.pi)) = t := by
@@ -89,6 +91,43 @@ theorem exceptionalWallEquatorMatrix_det (z : S) : (exceptionalWallEquatorMatrix
     (Matrix.blockDiagonal fun i => exceptionalWallRotationBlock (2 * exceptionalWallSpinHalfAngle t i))).det = 1
   rw [Matrix.det_reindex_self, Matrix.det_blockDiagonal]
   simp [exceptionalWallRotationBlock_det]
+
+theorem exceptionalWallComplexToReal_axis (a : J) :
+    exceptionalWallComplexToReal (exceptionalWallComplexAxis a) = exceptionalWallRealBasis a := by
+  rw [exceptionalWallComplexToReal_apply]
+  funext b
+  obtain ⟨i, j⟩ := a
+  obtain ⟨k, l⟩ := b
+  by_cases hk : k = i
+  · subst k
+    fin_cases j <;> fin_cases l <;>
+      simp [exceptionalWallRealCoordinates, exceptionalWallComplexAxis, exceptionalWallRealBasis,
+        Pi.basisFun_apply, Pi.single_apply]
+  · simp [exceptionalWallRealCoordinates, exceptionalWallComplexAxis, exceptionalWallRealBasis,
+      Pi.basisFun_apply, Pi.single_apply, hk, Ne.symm hk]
+
+
+/-- Matrix multiplication in the real basis agrees with applying the
+complex tangent derivative and then taking its real coordinates. -/
+theorem exceptionalWallEquatorMatrix_mulVec (z : S) (v : Fin 3 → ℂ) :
+    exceptionalWallEquatorMatrix z *ᵥ exceptionalWallRealCoordinates v =
+      exceptionalWallRealCoordinates (toricExceptionalWallDerivative z.val v) := by
+  let R := exceptionalWallComplexToReal
+  let A := (toricExceptionalWallDerivative z.val).toLinearMap.restrictScalars ℝ
+  have hLin : (exceptionalWallEquatorMatrix z).mulVecLin =
+      R.toLinearEquiv.toLinearMap.comp (A.comp R.symm.toLinearEquiv.toLinearMap) := by
+    apply exceptionalWallRealBasis.ext
+    intro j
+    have hAxisInv : R.symm (exceptionalWallRealBasis j) = exceptionalWallComplexAxis j := by
+      rw [← exceptionalWallComplexToReal_axis, R.symm_apply_apply]
+    change exceptionalWallEquatorMatrix z *ᵥ (Pi.single j 1) =
+      R (toricExceptionalWallDerivative z.val (R.symm (exceptionalWallRealBasis j)))
+    rw [hAxisInv, Matrix.mulVec_single_one] <;> rfl
+  have h := congrArg (fun A : E →ₗ[ℝ] E => A (R v)) hLin
+  change exceptionalWallEquatorMatrix z *ᵥ R v =
+    R (toricExceptionalWallDerivative z.val (R.symm (R v))) at h
+  rw [R.symm_apply_apply] at h
+  exact h
 
 end
 
