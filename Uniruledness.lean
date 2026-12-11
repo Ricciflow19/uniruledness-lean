@@ -827,3 +827,4 @@ import Uniruledness.AbelianCover.LocalInverseCharts
 import Uniruledness.AbelianCover.FermatAffineAnalyticCharts
 import Uniruledness.AbelianCover.FermatProjectiveComplexCharts
 import Uniruledness.AbelianCover.FermatAffineFlatCharts
+import Uniruledness.AbelianCover.WallHermitianConnectionPeriods
