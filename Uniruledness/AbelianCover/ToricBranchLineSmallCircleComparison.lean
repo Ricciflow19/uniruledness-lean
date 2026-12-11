@@ -39,7 +39,8 @@ private theorem smallCircle_in_meridianRegion (b : Fin 4) (s : ℝ) (hs : 0 < s)
     toricBranchLineSmallCircle b s hs hSmall t ∈ toricBranchLineMeridianOpen (Fin.rev b) := by
   let z := transverseCubicDiskCircle s t
   have hAbs := Complex.abs_re_le_norm z
-  rw [transverseCubicDiskCircle_norm s hs.le t] at hAbs
+  have hNorm : ‖z‖ = s := transverseCubicDiskCircle_norm s hs.le t
+  rw [hNorm] at hAbs
   obtain ⟨hLeft, hRight⟩ := abs_le.mp hAbs
   right
   change (-toricBranchLineOffsets b + z).re ∈ toricBranchLineMeridianInterval (Fin.rev b)

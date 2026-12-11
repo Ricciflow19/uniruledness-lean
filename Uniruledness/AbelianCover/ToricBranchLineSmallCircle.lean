@@ -31,7 +31,7 @@ def toricBranchLineSmallCirclePoint (b : Fin 4) (s : ℝ) (hs : 0 < s) (hSmall :
         have hBound := Complex.abs_re_le_norm (transverseCubicDiskCircle s t)
         rw [hN, hC, Complex.sub_re] at hBound
         exact hBound
-      exact (not_le_of_gt hSmall) ((transverseBranchLineOffsets_real_gap b k hk.symm).trans hAbs)⟩
+      exact (not_le_of_gt hSmall) ((transverseBranchLineOffsets_real_gap b k (fun h => hk h.symm)).trans hAbs)⟩
 
 def toricBranchLineSmallCircle (b : Fin 4) (s : ℝ) (hs : 0 < s) (hSmall : s < 1) :
     Path (toricBranchLineSmallCirclePoint b s hs hSmall 0) (toricBranchLineSmallCirclePoint b s hs hSmall 0) where
