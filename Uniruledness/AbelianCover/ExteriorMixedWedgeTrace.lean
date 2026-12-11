@@ -37,9 +37,14 @@ theorem exteriorMixedWedge_relativeTrace {K : Type*}
     intro k hk
     have hkZero := exteriorOffDiagonal_wedge_top_eq_zero s e w (hI k hk) (hJ k hk)
       (hDifferent k hk) (a k) (b k)
-    rw [off, mul_assoc, show exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k)) *
+    change (algebraMap ℝ (ExteriorAlgebra ℝ M) (c k) *
+      exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k))) * ω ^ (s.card - 1) = 0
+    rw [mul_assoc, show exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k)) *
       ω ^ (s.card - 1) = 0 from hkZero, mul_zero]
-  rw [add_mul, Finset.sum_mul, hSumOff, add_zero]
+  have hOff : (∑ k ∈ t, off k) * ω ^ (s.card - 1) = 0 := by
+    rw [Finset.sum_mul]
+    exact hSumOff
+  rw [add_mul, hOff, add_zero]
   exact exteriorDiagonalWedge_relativeTrace s (fun u => e u 0) (fun u => e u 1) w r hs hW
 
 end

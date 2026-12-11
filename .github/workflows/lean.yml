@@ -12,13 +12,15 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.ExteriorMixedWedgeTrace"
+          build-args: "+Uniruledness.AbelianCover.KahlerScalarWedgeTrace"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.ExteriorMixedWedgeTrace
+          import Uniruledness.AbelianCover.KahlerScalarWedgeTrace
           #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_relativeTrace
           #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_pow_card_succ_eq_zero
           #print axioms Uniruledness.AbelianCover.exteriorOffDiagonal_wedge_top_eq_zero
           #print axioms Uniruledness.AbelianCover.exteriorMixedWedge_relativeTrace
+          #print axioms Uniruledness.AbelianCover.kahlerPlaneRicci_trace
+          #print axioms Uniruledness.AbelianCover.kahlerScalar_wedge_identity
           LEAN
