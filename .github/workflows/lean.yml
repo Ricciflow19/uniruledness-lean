@@ -1572,4 +1572,32 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_analyticCubicRoot
           #print axioms Uniruledness.AbelianCover.cubicChartSolution_has_localCoordinates
           #print axioms Uniruledness.AbelianCover.cubicChartComplexEvaluationsEquiv
+          #print axioms Uniruledness.AbelianCover.genericPoint_eq_of_surjective
+          #print axioms Uniruledness.AbelianCover.finiteSurjective_integralFundamentalCycle_pushforward
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_positiveWallCyclePushforward
+          #print axioms Uniruledness.AbelianCover.wallCutoffConnection_contDiff
+          #print axioms Uniruledness.AbelianCover.wallCutoffConnection_curvature_integral
+          #print axioms Uniruledness.AbelianCover.wallLineCutoffCurvaturePeriod_eq_transitionPeriod
+          #print axioms Uniruledness.AbelianCover.productMetric_inverse
+          #print axioms Uniruledness.AbelianCover.metricCoordinateDerivative_product
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_product
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_const
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_product_const
+          #print axioms Uniruledness.AbelianCover.fermatFlatPrimitive_change_first_deriv
+          #print axioms Uniruledness.AbelianCover.localFlatCoordinates_eq_add_of_eventually_deriv_eq
+          #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_of_commonPoint_chartCover
+          #print axioms Uniruledness.AppendixA.exists_complexAffinePoint_eq
+          #print axioms Uniruledness.AppendixA.closedImmersion_affinePolynomialComplex_embedding
+          #print axioms Uniruledness.AbelianCover.toricProjectiveEmbedding_preimage_vertex
+          #print axioms Uniruledness.AbelianCover.toricProjectiveEmbedding_has_affinePolynomialChart
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_add
+          #print axioms Uniruledness.AbelianCover.hermitianCurvature_eq_of_holomorphic_frame_change
+          #print axioms Uniruledness.AbelianCover.complexPotentialOneForm_comp_of_holomorphic
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_comp_of_holomorphic
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminantDensity_change
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminantCurvature_change
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCharacterEvaluationsEquiv
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCharacterEvaluation_is_solution
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_has_analyticCoordinates_for_permutation
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCharacterEvaluation_has_localCoordinates
           LEAN

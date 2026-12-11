@@ -22,12 +22,11 @@ private theorem fromBlocks_diag_mul (A C : Matrix I I R) (B D : Matrix J J R) :
   rw [fromBlocks_multiply]
   simp
 
-/-- Contracting the curvature blocks of a product by its metric is
-the sum of the two relative traces. -/
-theorem productMetric_relativeTrace
-    (A C : Matrix I I R) (B D : Matrix J J R) (hA : IsUnit A.det) (hB : IsUnit B.det) :
-    ((fromBlocks A 0 0 B)⁻¹ * fromBlocks C 0 0 D).trace =
-      (A⁻¹ * C).trace + (B⁻¹ * D).trace := by
+/-- The inverse product metric has the inverse metrics on its two
+diagonal blocks. -/
+theorem productMetric_inverse
+    (A : Matrix I I R) (B : Matrix J J R) (hA : IsUnit A.det) (hB : IsUnit B.det) :
+    (fromBlocks A 0 0 B)⁻¹ = fromBlocks A⁻¹ 0 0 B⁻¹ := by
   let G := fromBlocks A 0 0 B
   let H := fromBlocks A⁻¹ 0 0 B⁻¹
   have hG : IsUnit G.det := by
@@ -37,15 +36,19 @@ theorem productMetric_relativeTrace
   have hGH : G * H = 1 := by
     change fromBlocks A 0 0 B * fromBlocks A⁻¹ 0 0 B⁻¹ = 1
     rw [fromBlocks_diag_mul, Matrix.mul_nonsing_inv A hA, Matrix.mul_nonsing_inv B hB, fromBlocks_one]
-  have hInv : G⁻¹ = H := by
-    calc
-      _ = G⁻¹ * 1 := by rw [mul_one]
-      _ = G⁻¹ * (G * H) := by rw [hGH]
-      _ = _ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul]
-  change (G⁻¹ * fromBlocks C 0 0 D).trace = _
-  rw [hInv]
-  change (fromBlocks A⁻¹ 0 0 B⁻¹ * fromBlocks C 0 0 D).trace = _
-  rw [fromBlocks_diag_mul, relativeTrace_fromBlocks_trace]
+  change G⁻¹ = H
+  calc
+    _ = G⁻¹ * 1 := by rw [mul_one]
+    _ = G⁻¹ * (G * H) := by rw [hGH]
+    _ = _ := by rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul G hG, Matrix.one_mul]
+
+/-- Contracting the curvature blocks of a product by its metric is
+the sum of the two relative traces. -/
+theorem productMetric_relativeTrace
+    (A C : Matrix I I R) (B D : Matrix J J R) (hA : IsUnit A.det) (hB : IsUnit B.det) :
+    ((fromBlocks A 0 0 B)⁻¹ * fromBlocks C 0 0 D).trace =
+      (A⁻¹ * C).trace + (B⁻¹ * D).trace := by
+  rw [productMetric_inverse A B hA hB, fromBlocks_diag_mul, relativeTrace_fromBlocks_trace]
 
 /-- If the second factor is flat, contraction of the product
 curvature has exactly the value on the first factor. -/

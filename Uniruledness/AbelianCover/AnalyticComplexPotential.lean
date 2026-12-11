@@ -2,6 +2,7 @@ import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Exterior derivatives of locally holomorphic real potentials
@@ -103,6 +104,126 @@ theorem extDeriv_complexPotentialOneForm_log_normSq_eq_zero {g : E → ℂ} {x :
     (hB.eventually_analyticAt.mono fun _ hy => hy.differentiableAt)
   have hDiff : ContDiffAt ℂ (minSmoothness ℝ 2) b x := hB.contDiffAt
   exact Complex.imCLM.contDiff.contDiffAt.comp x (hDiff.restrict_scalars ℝ)
+
+set_option maxHeartbeats 7500000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem differentiableAt_complexPotentialOneForm {f : E → ℝ} {x : E}
+    (h : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (complexPotentialOneForm f) x := by
+  obtain ⟨S, hS, hCont⟩ := h.contDiffOn (m := 2) le_rfl (by norm_num)
+  obtain ⟨U, hU, hOpen, hx⟩ := mem_nhds_iff.mp hS
+  have hOn : ContDiffOn ℝ 2 f U := hCont.mono hU
+  have hD : ContDiffAt ℝ 1 (fderiv ℝ f) x :=
+    (hOn.fderiv_of_isOpen hOpen (by norm_num)).contDiffAt (hOpen.mem_nhds hx)
+  let P : (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
+    (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
+  have hP : DifferentiableAt ℝ (fun y => P (fderiv ℝ f y)) x :=
+    P.differentiableAt.comp x hD.differentiableAt_one
+  let L := ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
+  exact L.toContinuousLinearEquiv.toContinuousLinearMap.differentiableAt.comp x hP.neg
+
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Exterior differentiation of these potential forms is additive
+for twice continuously differentiable potentials. -/
+theorem extDeriv_complexPotentialOneForm_add {f g : E → ℝ} {x : E}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    extDeriv (complexPotentialOneForm (fun y => f y + g y)) x =
+      extDeriv (complexPotentialOneForm f) x + extDeriv (complexPotentialOneForm g) x := by
+  have hEq : complexPotentialOneForm (fun y => f y + g y) =ᶠ[𝓝 x]
+      (fun y => complexPotentialOneForm f y + complexPotentialOneForm g y) := by
+    filter_upwards [hf.eventually (by norm_num), hg.eventually (by norm_num)] with y hfy hgy
+    have h := fderiv_add (hfy.differentiableAt (by norm_num)) (hgy.differentiableAt (by norm_num))
+    let L := ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
+    change L (-((fderiv ℝ (f + g) y).comp complexStructure)) =
+      L (-((fderiv ℝ f y).comp complexStructure)) + L (-((fderiv ℝ g y).comp complexStructure))
+    rw [h, ← map_add]
+    congr 1
+    ext v
+    simp [add_comm]
+  rw [hEq.extDeriv_eq]
+  exact extDeriv_fun_add (differentiableAt_complexPotentialOneForm hf)
+    (differentiableAt_complexPotentialOneForm hg)
+
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The local Hermitian curvature is preserved under multiplication
+of the frame by a nonzero holomorphic function. -/
+theorem hermitianCurvature_eq_of_holomorphic_frame_change {m : E → ℝ} {g : E → ℂ} {x : E}
+    (hm : ContDiffAt ℝ 2 m x) (hm₀ : 0 < m x) (hg : AnalyticAt ℂ g x) (h₀ : g x ≠ 0) :
+    extDeriv (complexPotentialOneForm (fun y => Real.log (m y * Complex.normSq (g y)))) x =
+      extDeriv (complexPotentialOneForm (fun y => Real.log (m y))) x := by
+  let f (y : E) := Real.log (m y)
+  let k (y : E) := Real.log (Complex.normSq (g y))
+  have hf : ContDiffAt ℝ 2 f x := hm.log hm₀.ne'
+  have hgR : ContDiffAt ℝ 2 g x := hg.contDiffAt.restrict_scalars ℝ
+  have hre : ContDiffAt ℝ 2 (fun y => (g y).re) x := Complex.reCLM.contDiff.contDiffAt.comp x hgR
+  have him : ContDiffAt ℝ 2 (fun y => (g y).im) x := Complex.imCLM.contDiff.contDiffAt.comp x hgR
+  have hN : ContDiffAt ℝ 2 (fun y => Complex.normSq (g y)) x := (hre.mul hre).add (him.mul him)
+  have hNorm {z : ℂ} (hz : z ≠ 0) : Complex.normSq z ≠ 0 := by
+    rw [Complex.normSq_eq_norm_sq]
+    exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hz)
+  have hk : ContDiffAt ℝ 2 k x := hN.log (hNorm h₀)
+  have hPos : ∀ᶠ v in 𝓝 (m x), v ∈ Set.Ioi (0 : ℝ) :=
+    isOpen_Ioi.eventually_mem hm₀
+  have hmN : ∀ᶠ y in 𝓝 x, 0 < m y := hm.continuousAt.eventually hPos
+  have hgN : ∀ᶠ y in 𝓝 x, g y ≠ 0 :=
+    hg.continuousAt.eventually (isOpen_compl_singleton.eventually_mem h₀)
+  have hEq : (fun y => Real.log (m y * Complex.normSq (g y))) =ᶠ[𝓝 x] fun y => f y + k y := by
+    filter_upwards [hmN, hgN] with y hmy hgy
+    exact Real.log_mul hmy.ne' (hNorm hgy)
+  have hDeriv := hEq.fderiv (𝕜 := ℝ)
+  have hForms :
+      complexPotentialOneForm (fun y => Real.log (m y * Complex.normSq (g y))) =ᶠ[𝓝 x]
+        complexPotentialOneForm (fun y => f y + k y) := by
+    filter_upwards [hDeriv] with y hy
+    simp only [complexPotentialOneForm, hy]
+  rw [hForms.extDeriv_eq, extDeriv_complexPotentialOneForm_add hf hk]
+  change _ + extDeriv (complexPotentialOneForm (fun y => Real.log (Complex.normSq (g y)))) x = _
+  rw [extDeriv_complexPotentialOneForm_log_normSq_eq_zero hg h₀, add_zero]
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F]
+
+set_option maxHeartbeats 8500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The conjugate differential commutes with pullback along a
+holomorphic map. -/
+theorem complexPotentialOneForm_comp_of_holomorphic {f : F → ℝ} {u : E → F} {x : E}
+    (hf : DifferentiableAt ℝ f (u x)) (hu : DifferentiableAt ℂ u x) :
+    complexPotentialOneForm (f ∘ u) x =
+      (complexPotentialOneForm f (u x)).compContinuousLinearMap (fderiv ℝ u x) := by
+  let L := fderiv ℂ u x
+  have huR : HasFDerivAt u (L.restrictScalars ℝ) x := hu.hasFDerivAt.restrictScalars ℝ
+  have hComp := (hf.hasFDerivAt.comp x huR).fderiv
+  unfold complexPotentialOneForm
+  rw [hComp, huR.fderiv]
+  ext v
+  change -(fderiv ℝ f (u x)) (L (Complex.I • v 0)) =
+    -(fderiv ℝ f (u x)) (Complex.I • L (v 0))
+  rw [map_smul]
+
+set_option maxHeartbeats 10000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The curvature of a smooth potential pulls back along a
+holomorphic map as a two-form. -/
+theorem extDeriv_complexPotentialOneForm_comp_of_holomorphic [CompleteSpace F]
+    {f : F → ℝ} {u : E → F} {x : E}
+    (hf : ContDiffAt ℝ 2 f (u x)) (hu : AnalyticAt ℂ u x) :
+    extDeriv (complexPotentialOneForm (f ∘ u)) x =
+      (extDeriv (complexPotentialOneForm f) (u x)).compContinuousLinearMap (fderiv ℝ u x) := by
+  have hF : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f (u y) :=
+    (hu.continuousAt.eventually (hf.eventually (by norm_num))).mono
+      fun _ hy => hy.differentiableAt (by norm_num)
+  have hU : ∀ᶠ y in 𝓝 x, DifferentiableAt ℂ u y :=
+    hu.eventually_analyticAt.mono fun _ hy => hy.differentiableAt
+  have hEq : complexPotentialOneForm (f ∘ u) =ᶠ[𝓝 x]
+      fun y => (complexPotentialOneForm f (u y)).compContinuousLinearMap (fderiv ℝ u y) := by
+    filter_upwards [hF, hU] with _ hfy huy
+    exact complexPotentialOneForm_comp_of_holomorphic hfy huy
+  rw [hEq.extDeriv_eq]
+  have hSmooth : ContDiffAt ℂ (minSmoothness ℝ 2) u x := hu.contDiffAt
+  exact extDeriv_pullback (differentiableAt_complexPotentialOneForm hf)
+    (hSmooth.restrict_scalars ℝ) le_rfl
 
 end
 
