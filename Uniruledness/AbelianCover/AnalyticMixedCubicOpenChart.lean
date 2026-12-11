@@ -26,17 +26,18 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The mixed cubic solution set has an open coordinate chart at
 each point where the vanishing equations are coordinate functions
 and the other roots are nonzero. -/
-theorem complexCubicSolutionSpace_has_openChart
+theorem complexCubicSolutionSpace_has_openChart_with_baseProjection
     (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
     (B : Finset I) (e : OpenPartialHomeomorph (V (I := I)) (V (I := I)))
     (p : complexCubicSolutionSpace d s) (ha : p.val.1 ∈ e.source)
     (hd : AnalyticAt ℂ d p.val.1) (hs : ∀ i, AnalyticAt ℂ (s i) p.val.1)
     (he : ∀ i ∈ B, ∀ x, e x i = s i x) (hOff : ∀ i ∉ B, p.val.2 i ≠ 0) :
     ∃ chart : OpenPartialHomeomorph (complexCubicSolutionSpace d s) (V (I := I)),
-      p ∈ chart.source := by
+      p ∈ chart.source ∧ ∀ᶠ v in 𝓝 (chart p),
+        e (chart.symm v).val.1 = mixedCubicBaseCoordinates B v := by
   classical
-  obtain ⟨q, decode, encode, hDQ, hEQ, hD, hE, hR, hL⟩ :=
-    cubicChartSolution_has_continuousLocalCoordinates d s B e p.val.1 p.val.2 ha hd hs he
+  obtain ⟨q, decode, encode, hDQ, hEQ, hD, hE, hR, hL, hProjection⟩ :=
+    cubicChartSolution_has_continuousLocalCoordinates_with_baseProjection d s B e p.val.1 p.val.2 ha hd hs he
       p.property hOff
   let f (r : complexCubicSolutionSpace d s) := encode r.val
   let g (v : V (I := I)) : complexCubicSolutionSpace d s :=
@@ -65,7 +66,23 @@ theorem complexCubicSolutionSpace_has_openChart
     change encode ((g v).val) = v
     rw [hVal v hv]
     exact (hU hv).2.2
-  obtain ⟨chart, hSource, _, _, _⟩ := openChart_of_eventually_inverse hF hG hNearF hNearG
+  obtain ⟨chart, hSource, _, hChart, hInv⟩ := openChart_of_eventually_inverse hF hG hNearF hNearG
+  refine ⟨chart, hSource, ?_⟩
+  rw [(congrFun hChart p).trans hF]
+  filter_upwards [hProjection, hOpen.eventually_mem hq] with v hv hV
+  rw [congrFun hInv v, hVal v hV]
+  exact hv
+
+/-- The mixed cubic solution set has an open chart centered at the given solution. -/
+theorem complexCubicSolutionSpace_has_openChart
+    (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
+    (B : Finset I) (e : OpenPartialHomeomorph (V (I := I)) (V (I := I)))
+    (p : complexCubicSolutionSpace d s) (ha : p.val.1 ∈ e.source)
+    (hd : AnalyticAt ℂ d p.val.1) (hs : ∀ i, AnalyticAt ℂ (s i) p.val.1)
+    (he : ∀ i ∈ B, ∀ x, e x i = s i x) (hOff : ∀ i ∉ B, p.val.2 i ≠ 0) :
+    ∃ chart : OpenPartialHomeomorph (complexCubicSolutionSpace d s) (V (I := I)),
+      p ∈ chart.source := by
+  obtain ⟨chart, hSource, _⟩ := complexCubicSolutionSpace_has_openChart_with_baseProjection d s B e p ha hd hs he hOff
   exact ⟨chart, hSource⟩
 
 end

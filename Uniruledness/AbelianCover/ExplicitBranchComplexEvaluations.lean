@@ -77,6 +77,31 @@ theorem ExplicitBranchTransverseChart.eval_branchSections :
 private abbrev ratios : Fin 3 → C.ring :=
   branchLocalRatio (C.branchSections ∘ C.perm) C.denominator
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The cubic ratios on the transverse chart evaluate to the
+corresponding ratios of the original branch polynomials. -/
+theorem ExplicitBranchTransverseChart.eval_branchLocalRatio :
+    letI := C.ground
+    ∀ (h : C.ring →ₐ[ℂ] ℂ) (j : Fin 3),
+      h (ratios C j) = MvPolynomial.aeval (C.complexPolynomialCoordinates h)
+        (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) /
+        MvPolynomial.aeval (C.complexPolynomialCoordinates h)
+          (hBranchPolynomialSection ℂ i (C.perm 3)) := by
+  letI := C.ground
+  intro h j
+  have hd : h (C.denominator : C.ring) =
+      MvPolynomial.aeval (C.complexPolynomialCoordinates h) (hBranchPolynomialSection ℂ i (C.perm 3)) :=
+    (congrArg h C.denominator_eq).symm.trans (C.eval_branchSections h (C.perm 3))
+  have hNZ : h (C.denominator : C.ring) ≠ 0 :=
+    isUnit_iff_ne_zero.mp (C.denominator.isUnit.map h)
+  have hInv : h (↑C.denominator⁻¹ : C.ring) = (h (C.denominator : C.ring))⁻¹ := by
+    calc
+      _ = 1 / h (C.denominator : C.ring) := (eq_div_iff hNZ).mpr (by
+        rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one])
+      _ = _ := one_div _
+  change h (↑C.denominator⁻¹ * C.branchSections (C.perm j.castSucc)) = _
+  rw [map_mul, hInv, hd, C.eval_branchSections h (C.perm j.castSucc), div_eq_mul_inv, mul_comm]
+
 set_option maxHeartbeats 7200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Complex evaluations of the actual character algebra are
@@ -116,18 +141,8 @@ theorem ExplicitBranchTransverseChart.complexCharacterEvaluation_is_solution :
     (congrArg h C.denominator_eq).symm.trans (C.eval_branchSections h (C.perm 3))
   have hNZ : h (C.denominator : C.ring) ≠ 0 :=
     isUnit_iff_ne_zero.mp (C.denominator.isUnit.map h)
-  have hInv : h (↑C.denominator⁻¹ : C.ring) = (h (C.denominator : C.ring))⁻¹ := by
-    calc
-      _ = 1 / h (C.denominator : C.ring) := (eq_div_iff hNZ).mpr (by
-        rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one])
-      _ = _ := one_div _
   have hDenNZ : d a ≠ 0 := by rwa [← hd]
-  refine ⟨hDenNZ, fun j => ?_⟩
-  change q.val.2 j ^ 3 = _ / d a
-  rw [q.property j]
-  change h (↑C.denominator⁻¹ * C.branchSections (C.perm j.castSucc)) = _
-  rw [map_mul, hInv, hd, C.eval_branchSections h (C.perm j.castSucc)]
-  rw [div_eq_mul_inv, mul_comm]
+  exact ⟨hDenNZ, fun j => (q.property j).trans (C.eval_branchLocalRatio h j)⟩
 
 end
 
