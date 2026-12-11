@@ -33,7 +33,7 @@ theorem normalizationComplexPoints_isRealManifold :
   have h : z ∈ (A.chart.symm.trans B.chart).source := hz.1
   rw [OpenPartialHomeomorph.trans_source] at h
   have hAna : AnalyticAt ℝ (fun v => B.chart (A.chart.symm v)) z :=
-    (A.transition_analyticAt B z h.1 h.2).restrictScalars ℝ
+    (A.transition_analyticAt B z h.1 h.2).restrictScalars
   exact hAna.contDiffAt.contDiffWithinAt
 
 theorem normalizationRealChart_finrank : Module.finrank ℝ V = 6 := by
@@ -43,7 +43,7 @@ theorem normalizationRealChart_finrank : Module.finrank ℝ V = 6 := by
 private theorem complex_algebraNorm_eq_normSq (z : ℂ) : Algebra.norm ℝ z = Complex.normSq z := by
   change Algebra.norm ℝ z = z.re * z.re + z.im * z.im
   rw [Algebra.norm_eq_matrix_det Complex.basisOneI z, Matrix.det_fin_two]
-  simp [Algebra.leftMulMatrix_eq_repr_mul, Complex.coe_basisOneI_repr, Complex.mul_re, Complex.mul_im] <;> ring
+  simp [Algebra.leftMulMatrix_eq_repr_mul, Complex.coe_basisOneI_repr, Complex.mul_re, Complex.mul_im]
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 17000000 in
@@ -72,8 +72,10 @@ theorem NormalizationComplexAnalyticChart.real_transition_det_pos
     have hV := hDom v hv
     change A.chart (B.chart.symm (B.chart (A.chart.symm v))) = v
     rw [B.chart.left_inv hV.2, A.chart.right_inv hV.1]
+  have hFD : HasFDerivAt F (fderiv ℂ F z) z := hF.differentiableAt.hasFDerivAt
+  have hGD : HasFDerivAt G (fderiv ℂ G (F z)) (F z) := hG.differentiableAt.hasFDerivAt
   have hChain : (fderiv ℂ G (F z)).comp (fderiv ℂ F z) = ContinuousLinearMap.id ℂ V := by
-    rw [← (hG.hasFDerivAt.comp z hF.hasFDerivAt).fderiv, hNear.fderiv_eq (𝕜 := ℂ), fderiv_id]
+    rw [← (hGD.comp z hFD).fderiv, hNear.fderiv_eq (𝕜 := ℂ), fderiv_id]
   have hNonzero : (fderiv ℂ F z).toLinearMap.det ≠ 0 := by
     intro hZero
     have hEq := congrArg (fun L : V →L[ℂ] V => L.toLinearMap.det) hChain
@@ -82,7 +84,7 @@ theorem NormalizationComplexAnalyticChart.real_transition_det_pos
     rw [LinearMap.det_comp, hZero, mul_zero, LinearMap.det_id] at hEq
     exact zero_ne_one hEq
   change 0 < (fderiv ℝ F z).toLinearMap.det
-  rw [(hF.hasFDerivAt.restrictScalars ℝ).fderiv]
+  rw [(hFD.restrictScalars ℝ).fderiv]
   change 0 < ((fderiv ℂ F z).toLinearMap.restrictScalars ℝ).det
   rw [LinearMap.det_restrictScalars, complex_algebraNorm_eq_normSq, Complex.normSq_eq_norm_sq]
   exact pow_pos (norm_pos_iff.mpr hNonzero) 2
