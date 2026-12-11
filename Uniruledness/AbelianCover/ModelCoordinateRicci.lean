@@ -21,9 +21,10 @@ private def coordinateField (i : J) : (x : Model J) → TangentSpace (𝓘(ℝ, 
 
 private theorem coordinateField_bracket (i j : J) (x : Model J) :
     VectorField.mlieBracket (𝓘(ℝ, Model J)) (coordinateField i) (coordinateField j) x = 0 := by
-  rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin,
-    VectorField.lieBracketWithin_univ]
-  simp [coordinateField, VectorField.lieBracket]
+  rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin]
+  change VectorField.lieBracketWithin ℝ (fun _ : Model J => Pi.single i 1)
+    (fun _ => Pi.single j 1) Set.univ x = 0
+  simp [VectorField.lieBracketWithin, fderivWithin_univ]
 
 private theorem modelConnectionBilinear_single_left (Γ : Model J → J → J → J → ℝ)
     (x v : Model J) (i k : J) :
