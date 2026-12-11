@@ -68,4 +68,43 @@ theorem toricBranchCrossings_original_meridians_commute {G : Type*} [Group G] (g
     · exact ⟨n.val, n.isLt, .inl ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩⟩
     · exact ⟨n.val, n.isLt, .inr ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩⟩
 
+/-- The original labels of the two branches meeting at a crossing. -/
+def toricBranchCrossingLabels (j : Fin 6) : Fin 4 × Fin 4 := crossingLabelPair j
+
+theorem toricBranchCrossingLabels_cover (i k : Fin 4) (hik : i ≠ k) :
+    ∃ j : Fin 6, toricBranchCrossingLabels j = (i, k) ∨ toricBranchCrossingLabels j = (k, i) :=
+  toricBranchCrossingLabelPairs_cover i k hik
+
+/-- Real parameters separating the six crossings. The sixth parameter
+is the original transverse fiber at first coordinate zero. -/
+def toricBranchCrossingChamberPoint : Fin 7 → ℚ := ![-5, -3, -7 / 4, -19 / 12, -1, 0, 2]
+
+set_option maxHeartbeats 7000000 in
+theorem toricBranchCrossingAbscissa_between_chamberPoints (j : Fin 6) :
+    toricBranchCrossingChamberPoint j.castSucc < toricBranchCrossingAbscissa j ∧
+      toricBranchCrossingAbscissa j < toricBranchCrossingChamberPoint j.succ := by
+  fin_cases j <;> norm_num [toricBranchCrossingChamberPoint, toricBranchCrossingAbscissa]
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 19000000 in
+theorem toricBranchCrossingChamber_contains_collision_iff :
+    ∀ (j : Fin 6) (i k : Fin 4), i ≠ k →
+      ((toricBranchCrossingChamberPoint j.castSucc ≤ toricBranchArrangementCollision i k ∧
+        toricBranchArrangementCollision i k ≤ toricBranchCrossingChamberPoint j.succ) ↔
+        toricBranchCrossingLabels j = (i, k) ∨ toricBranchCrossingLabels j = (k, i)) := by decide
+
+set_option maxHeartbeats 10000000 in
+theorem toricBranchArrangementCollision_symm : ∀ i k : Fin 4,
+    toricBranchArrangementCollision i k = toricBranchArrangementCollision k i := by decide
+
+set_option maxHeartbeats 10000000 in
+theorem toricBranchCrossingAbscissa_eq_labeled_collision (j : Fin 6) :
+    toricBranchCrossingAbscissa j =
+      toricBranchArrangementCollision (toricBranchCrossingLabels j).1 (toricBranchCrossingLabels j).2 :=
+  toricBranchCrossingAbscissa_eq_collision j
+
+set_option maxHeartbeats 17000000 in
+theorem toricBranchCrossingLabels_distinct : ∀ j : Fin 6,
+    (toricBranchCrossingLabels j).1 ≠ (toricBranchCrossingLabels j).2 := by decide
+
 end Uniruledness.AbelianCover
