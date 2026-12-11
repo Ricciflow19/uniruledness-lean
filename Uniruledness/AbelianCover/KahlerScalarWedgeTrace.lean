@@ -22,7 +22,9 @@ theorem kahlerPlaneRicci_trace (R : Matrix (I × Fin 2) (I × Fin 2) ℝ)
   rw [Matrix.trace, Fintype.sum_prod_type, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro u _
-  rw [Fin.sum_univ_two, hJ, two_mul]
+  rw [Fin.sum_univ_two]
+  change R (u, 0) (u, 0) + R (u, 1) (u, 1) = _
+  rw [hJ u, two_mul]
 
 /-- Express the pointwise mixed wedge in the manuscript's scalar
 convention, namely half the trace of the real Ricci tensor. The input
