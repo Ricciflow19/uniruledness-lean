@@ -26,7 +26,9 @@ theorem coordinateChristoffel_congr {g h : (I → ℝ) → Matrix I I ℝ} {x : 
   have hDeriv : metricCoordinateDerivative g x = metricCoordinateDerivative h x := by
     funext k i j
     exact coordinatePartial_congr (he.mono (fun y hy => congrArg (fun A : Matrix I I ℝ => A i j) hy)) k
-  simp only [coordinateChristoffel, he.self_of_nhds, hDeriv]
+  funext k i j
+  unfold coordinateChristoffel
+  rw [he.self_of_nhds, hDeriv]
 
 /-- Scalar curvature computed with the metric's Christoffel symbols
 depends only on the metric near the point. -/
