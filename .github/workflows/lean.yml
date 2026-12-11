@@ -2032,4 +2032,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianDeterminantCurvature_difference_exact
           #print axioms Uniruledness.AbelianCover.complexProjectivePullbackMap_pointImage
           #print axioms Uniruledness.AbelianCover.complexProjectivePullbackPointHomeomorph
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_eq_image
+          #print axioms Uniruledness.AbelianCover.fermatPlaneComplexPointEquiv
+          #print axioms Uniruledness.AbelianCover.fermatPowerComplexPointEquiv
+          #print axioms Uniruledness.AbelianCover.diagonalWedge_relativeTrace
+          #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_relativeTrace
           LEAN
