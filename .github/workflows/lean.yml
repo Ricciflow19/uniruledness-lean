@@ -1947,4 +1947,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.gramNormalizedFrame_change
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_injective
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_isClosedEmbedding
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_mfderiv_isInvertible
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_tangentMap_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_inverseTangent_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_affineFrame_continuous
+          #print axioms Uniruledness.AbelianCover.exceptionalWallUnitCirclePath_surjective
+          #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_orthogonal
+          #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_det
+          #print axioms Uniruledness.AbelianCover.exceptionalWallComplexToReal_axis
+          #print axioms Uniruledness.AbelianCover.exceptionalWallEquatorMatrix_mulVec
           LEAN
