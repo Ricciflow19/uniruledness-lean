@@ -18,4 +18,5 @@ jobs:
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.OrthogonalGramNormalization
           #print axioms Uniruledness.AbelianCover.gram_sqrt_unitary_conjugation
+          #print axioms Uniruledness.AbelianCover.gram_sqrt_continuousOn
           LEAN

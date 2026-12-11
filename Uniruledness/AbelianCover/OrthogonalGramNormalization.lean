@@ -1,3 +1,4 @@
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -7,7 +8,7 @@ import Mathlib.Analysis.Matrix.Order
 namespace Uniruledness.AbelianCover
 
 open Matrix
-open scoped MatrixOrder
+open scoped MatrixOrder Norms.L2Operator
 
 noncomputable section
 
@@ -22,14 +23,21 @@ theorem gram_sqrt_unitary_conjugation (G U : Matrix n n ℝ) (hG : G.PosSemidef)
   have hPos : (Uᴴ * G * U).PosSemidef := hG.conjTranspose_mul_mul_same U
   have hSqrt : (CFC.sqrt G).PosSemidef := (CFC.sqrt_nonneg G).posSemidef
   have hCandidate : (Uᴴ * CFC.sqrt G * U).PosSemidef := hSqrt.conjTranspose_mul_mul_same U
-  have hSquare : CFC.sqrt G * CFC.sqrt G = G := by
-    rw [← sq, CFC.sq_sqrt] <;> exact hG.nonneg
+  have hSquare : CFC.sqrt G * CFC.sqrt G = G := CFC.sqrt_mul_sqrt_self G hG.nonneg
   have hSq : (Uᴴ * CFC.sqrt G * U) * (Uᴴ * CFC.sqrt G * U) = Uᴴ * G * U := by
     calc
       _ = Uᴴ * CFC.sqrt G * (U * Uᴴ) * CFC.sqrt G * U := by simp only [mul_assoc]
       _ = _ := by rw [hU, mul_one, mul_assoc Uᴴ, hSquare]
-  apply (CFC.sqrt_eq_iff _ _ hPos.nonneg hCandidate.nonneg).mpr
-  first | exact hSq | exact hSq.symm
+  exact (CFC.sqrt_eq_iff _ _ hPos.nonneg hCandidate.nonneg).mpr hSq
+
+/-- Positive matrix square roots vary continuously with the Gram
+matrix. -/
+theorem gram_sqrt_continuousOn :
+    ContinuousOn (CFC.sqrt : Matrix n n ℝ → Matrix n n ℝ) {A | A.PosSemidef} := by
+  have hC : ContinuousOn (fun A : Matrix n n ℝ => cfc NNReal.sqrt A) {A | A.PosSemidef} :=
+    ContinuousOn.cfc_nnreal_of_mem_nhdsSet NNReal.sqrt Filter.univ_mem continuous_id.continuousOn
+      (fun _ hA => hA.nonneg) NNReal.continuous_sqrt.continuousOn
+  exact hC.congr (fun _ _ => CFC.sqrt_eq_cfc)
 
 end
 
