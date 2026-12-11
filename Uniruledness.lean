@@ -913,3 +913,4 @@ import Uniruledness.AbelianCover.OrthogonalGramNormalization
 import Uniruledness.AbelianCover.NormalizationExceptionalWallEmbedding
 import Uniruledness.AbelianCover.NormalizationUnramifiedInverseTangent
 import Uniruledness.AbelianCover.ExceptionalWallOrthogonalTransition
+import Uniruledness.AbelianCover.CovariantCurvature
