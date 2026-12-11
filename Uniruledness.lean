@@ -744,3 +744,8 @@ import Uniruledness.AbelianCover.ProductCanonicalIntersection
 import Uniruledness.AbelianCover.MetricMixedDeterminant
 import Uniruledness.AbelianCover.DiagonalMixedVolume
 import Uniruledness.AbelianCover.SegreGenericCoordinates
+import Uniruledness.AbelianCover.SegreProjectiveEmbedding
+import Uniruledness.AbelianCover.CanonicalWallOddTransition
+import Uniruledness.AbelianCover.DeterminantConnectionGauge
+import Uniruledness.AbelianCover.ProductCotangentDeterminant
+import Uniruledness.AbelianCover.BranchLogCechGlobalVanishing

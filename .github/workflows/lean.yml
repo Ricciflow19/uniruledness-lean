@@ -1454,4 +1454,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.sum_squareZero_pow_card
           #print axioms Uniruledness.AbelianCover.diagonalMixedVolume_eq_sum
           #print axioms Uniruledness.AbelianCover.segreGenericChartEvaluation_injective
+          #print axioms Uniruledness.AbelianCover.segreProjectiveChart_preimage_comparison
+          #print axioms Uniruledness.AbelianCover.segreProjective_isClosedImmersion
+          #print axioms Uniruledness.AbelianCover.exists_segreProjectiveClosedImmersion
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_dominantProjectiveLineRationalMap_overSurface
+          #print axioms Uniruledness.AbelianCover.no_continuous_periodic_squareRoot_odd
+          #print axioms Uniruledness.AbelianCover.laurentUnit_no_continuous_periodic_squareRoot_of_odd
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_no_periodicSquareRoot
+          #print axioms Uniruledness.AbelianCover.derivation_det_eq_linearCoefficient
+          #print axioms Uniruledness.AbelianCover.derivation_det_eq_mul_trace
+          #print axioms Uniruledness.AbelianCover.determinantConnection_changeFrame
+          #print axioms Uniruledness.AbelianCover.determinantConnection_changeFrame_dLog
+          #print axioms Uniruledness.AbelianCover.basis_product_det
+          #print axioms Uniruledness.AbelianCover.productCotangentBasis_det
+          #print axioms Uniruledness.AbelianCover.productCotangentBasis_det_cube
+          #print axioms Uniruledness.AbelianCover.toricRegularCotangentCechZero_eq_zero
+          #print axioms Uniruledness.AbelianCover.branchCharacterLogCechZero_eq_zero
           LEAN
