@@ -72,6 +72,44 @@ theorem toricBranchAffineCrossingChart_symm_line_values (i j : Fin 4) (hij : i �
   ⟨congrArg Prod.fst ((toricBranchAffineCrossingChart i j hij).apply_symm_apply v),
     congrArg Prod.snd ((toricBranchAffineCrossingChart i j hij).apply_symm_apply v)⟩
 
+theorem toricBranchAffineCrossingChart_swap_symm (i j : Fin 4) (hij : i ≠ j) (v : ℂ × ℂ) :
+    (toricBranchAffineCrossingChart i j hij).symm v =
+      (toricBranchAffineCrossingChart j i hij.symm).symm v.swap := by
+  let e := toricBranchAffineCrossingChart i j hij
+  apply e.injective
+  rw [e.apply_symm_apply]
+  have h := toricBranchAffineCrossingChart_symm_line_values j i hij.symm v.swap
+  exact Prod.ext h.2.symm h.1.symm
+
+private theorem lineValue_affine_combination (i : Fin 4) (x y : ℂ × ℂ) {a b : ℝ}
+    (hab : a + b = 1) :
+    toricBranchArrangementLineValue i (a • x + b • y) =
+      a • toricBranchArrangementLineValue i x + b • toricBranchArrangementLineValue i y := by
+  simp only [toricBranchArrangementLineValue, Prod.add_fst, Prod.add_snd, Prod.smul_fst,
+    Prod.smul_snd, Complex.real_smul]
+  have h : (a : ℂ) + (b : ℂ) = 1 := by exact_mod_cast hab
+  linear_combination -(lineOffset i) * h
+
+/-- The inverse crossing chart carries straight segments back to
+straight segments in the affine slice. -/
+theorem toricBranchAffineCrossingChart_symm_combination (i j : Fin 4) (hij : i ≠ j)
+    (u v : ℂ × ℂ) {a b : ℝ} (hab : a + b = 1) :
+    (toricBranchAffineCrossingChart i j hij).symm (a • u + b • v) =
+      a • (toricBranchAffineCrossingChart i j hij).symm u +
+        b • (toricBranchAffineCrossingChart i j hij).symm v := by
+  let e := toricBranchAffineCrossingChart i j hij
+  apply e.injective
+  rw [e.apply_symm_apply]
+  apply Prod.ext
+  · change _ = toricBranchArrangementLineValue i (a • e.symm u + b • e.symm v)
+    rw [lineValue_affine_combination _ _ _ hab,
+      (toricBranchAffineCrossingChart_symm_line_values i j hij u).1,
+      (toricBranchAffineCrossingChart_symm_line_values i j hij v).1] <;> rfl
+  · change _ = toricBranchArrangementLineValue j (a • e.symm u + b • e.symm v)
+    rw [lineValue_affine_combination _ _ _ hab,
+      (toricBranchAffineCrossingChart_symm_line_values i j hij u).2,
+      (toricBranchAffineCrossingChart_symm_line_values i j hij v).2] <;> rfl
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 25000000 in
 private theorem affineCrossing_other_line_nonzero (i j k : Fin 4) (hij : i ≠ j)
@@ -161,6 +199,108 @@ theorem affineCrossingLoop_images_commute {ρ : ℝ}
     apply (affineCrossingLoopWinding o).injective
     rw [map_mul, map_mul, mul_comm]
   exact hComm.map (FundamentalGroup.map f o)
+
+abbrev ToricBranchArrangementComplement :=
+  {p : ℂ × ℂ // ∀ i, toricBranchArrangementLineValue i p ≠ 0}
+
+/-- The complement of the four lines maps into the complement of the
+actual four branch divisors in the toric base. -/
+def toricBranchArrangementComplementMap : C(ToricBranchArrangementComplement, toricComplexBranchComplement) where
+  toFun p := ⟨toricComplexVertexMap 2 ![p.val.1, 1, p.val.2], by
+    apply (toricComplexBranchComplement_iff_avoids_divisors _).mpr
+    intro i hi
+    have h := (toricComplexBranchDivisor_chart 2 _ (toricComplexVertexMap_schemePoint 2) i _).mp hi
+    rw [toricBranchArrangement_affine_branch_value] at h
+    exact p.property i h⟩
+  continuous_toFun := by
+    apply Continuous.subtype_mk
+    apply (toricComplexVertexMap_openEmbedding 2).continuous.comp
+    apply continuous_pi
+    intro i
+    fin_cases i
+    · exact continuous_fst.comp continuous_subtype_val
+    · exact continuous_const
+    · exact continuous_snd.comp continuous_subtype_val
+
+private def crossingDiskCoordinate (i : Fin 4) (ρ : ℝ) (p : ToricBranchArrangementComplement)
+    (hp : ‖toricBranchArrangementLineValue i p.val‖ < ρ) : puncturedComplexDisk ρ :=
+  ⟨toricBranchArrangementLineValue i p.val, by simpa only [Metric.mem_ball, dist_zero_right] using hp,
+    fun h => p.property i (mem_singleton_iff.mp h)⟩
+
+private theorem lineValue_continuous (i : Fin 4) : Continuous (toricBranchArrangementLineValue i) := by
+  unfold toricBranchArrangementLineValue
+  fun_prop
+
+private def crossingBidiskPath {a b : ToricBranchArrangementComplement} (p : Path a b)
+    (i j : Fin 4) (ρ : ℝ) (h : ∀ t, ‖toricBranchArrangementLineValue i (p t).val‖ < ρ ∧
+      ‖toricBranchArrangementLineValue j (p t).val‖ < ρ) :
+    Path (crossingDiskCoordinate i ρ a (p.source ▸ (h 0).1), crossingDiskCoordinate j ρ a (p.source ▸ (h 0).2))
+      (crossingDiskCoordinate i ρ b (p.target ▸ (h 1).1), crossingDiskCoordinate j ρ b (p.target ▸ (h 1).2)) where
+  toFun t := (crossingDiskCoordinate i ρ (p t) (h t).1, crossingDiskCoordinate j ρ (p t) (h t).2)
+  continuous_toFun := by
+    apply Continuous.prodMk
+    · exact ((lineValue_continuous i).comp (continuous_subtype_val.comp p.continuous)).subtype_mk _
+    · exact ((lineValue_continuous j).comp (continuous_subtype_val.comp p.continuous)).subtype_mk _
+  source' := Prod.ext
+    (Subtype.ext (congrArg (fun w : ToricBranchArrangementComplement => toricBranchArrangementLineValue i w.val) p.source))
+    (Subtype.ext (congrArg (fun w : ToricBranchArrangementComplement => toricBranchArrangementLineValue j w.val) p.source))
+  target' := Prod.ext
+    (Subtype.ext (congrArg (fun w : ToricBranchArrangementComplement => toricBranchArrangementLineValue i w.val) p.target))
+    (Subtype.ext (congrArg (fun w : ToricBranchArrangementComplement => toricBranchArrangementLineValue j w.val) p.target))
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 21000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Two loops in the affine line complement that stay in a small bidisk
+in the two crossing coordinates commute after inclusion in the toric complement. -/
+theorem toricBranchAffineCrossing_small_loop_images_commute (i j : Fin 4) (hij : i ≠ j) :
+    ∃ ρ > 0, ∀ {o : ToricBranchArrangementComplement} (p q : Path o o),
+      (∀ t, ‖toricBranchArrangementLineValue i (p t).val‖ < ρ ∧
+        ‖toricBranchArrangementLineValue j (p t).val‖ < ρ) →
+      (∀ t, ‖toricBranchArrangementLineValue i (q t).val‖ < ρ ∧
+        ‖toricBranchArrangementLineValue j (q t).val‖ < ρ) →
+      Commute (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk
+        (p.map toricBranchArrangementComplementMap.continuous)))
+        (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk
+          (q.map toricBranchArrangementComplementMap.continuous))) := by
+  obtain ⟨ρ, hρ, f, hf⟩ := toricBranchAffineCrossing_has_punctured_bidisk i j hij
+  refine ⟨ρ, hρ, fun {o} p q hp hq => ?_⟩
+  let x := (crossingDiskCoordinate i ρ o (p.source ▸ (hp 0).1),
+    crossingDiskCoordinate j ρ o (p.source ▸ (hp 0).2))
+  let P : Path x x := crossingBidiskPath p i j ρ hp
+  let Q : Path x x := crossingBidiskPath q i j ρ hq
+  have hMap (a : ToricBranchArrangementComplement)
+      (hi : ‖toricBranchArrangementLineValue i a.val‖ < ρ)
+      (hj : ‖toricBranchArrangementLineValue j a.val‖ < ρ) :
+      f (crossingDiskCoordinate i ρ a hi, crossingDiskCoordinate j ρ a hj) = toricBranchArrangementComplementMap a := by
+    apply Subtype.ext
+    rw [hf]
+    change toricComplexVertexMap 2
+      ![((toricBranchAffineCrossingChart i j hij).symm
+        (toricBranchAffineCrossingChart i j hij a.val)).1, 1,
+        ((toricBranchAffineCrossingChart i j hij).symm (toricBranchAffineCrossingChart i j hij a.val)).2] = _
+    rw [(toricBranchAffineCrossingChart i j hij).symm_apply_apply] <;> rfl
+  have hBase : f x = toricBranchArrangementComplementMap o :=
+    hMap o (p.source ▸ (hp 0).1) (p.source ▸ (hp 0).2)
+  have hP : (P.map f.continuous).cast hBase.symm hBase.symm =
+      p.map toricBranchArrangementComplementMap.continuous :=
+    DFunLike.ext _ _ fun t => hMap (p t) (hp t).1 (hp t).2
+  have hQ : (Q.map f.continuous).cast hBase.symm hBase.symm =
+      q.map toricBranchArrangementComplementMap.continuous :=
+    DFunLike.ext _ _ fun t => hMap (q t) (hq t).1 (hq t).2
+  let c := FundamentalGroup.mapOfEq (⟨id, continuous_id⟩ :
+    C(toricComplexBranchComplement, toricComplexBranchComplement)) hBase
+  have hComm := affineCrossingLoop_images_commute f x
+    (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk P))
+    (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk Q))
+  have hc := hComm.map c
+  have hId (u : Path.Homotopic.Quotient (f x) (f x)) :
+      u.map (⟨id, continuous_id⟩ : C(toricComplexBranchComplement, toricComplexBranchComplement)) = u := by
+    induction u using Path.Homotopic.Quotient.ind
+    rfl
+  rw [← hP, ← hQ]
+  simpa only [c, FundamentalGroup.mapOfEq_apply, Path.Homotopic.Quotient.mk_cast,
+    Path.Homotopic.Quotient.mk_map, hId] using hc
 
 end
 
