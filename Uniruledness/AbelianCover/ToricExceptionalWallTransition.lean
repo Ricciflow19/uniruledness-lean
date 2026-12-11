@@ -1,4 +1,5 @@
 import Mathlib.Algebra.MonoidAlgebra.Lift
+import Uniruledness.AbelianCover.NormalizationCompactComplexPoints
 import Uniruledness.AbelianCover.ToricComplexAnalyticManifold
 import Uniruledness.AppendixA.ToricOpens
 import Uniruledness.AppendixA.ToricVertexMonomials
