@@ -55,8 +55,9 @@ theorem exteriorDiagonalWedge_relativeTrace (s : Finset I) (a b : I → M) (w r 
       mul_comm := fun x y => Subtype.ext (setLike_mul_comm x.property y.property) }
   let u (i : I) : A := ⟨v i, Algebra.subset_adjoin (Set.mem_range_self i)⟩
   have hZero (i : I) : u i ^ 2 = 0 := Subtype.ext (exteriorCovectorPair_square_zero (a i) (b i))
+  have hv (i : I) : A.val (u i) = exteriorCovectorPair (a i) (b i) := rfl
   have h := congrArg A.val (diagonalWedge_relativeTrace s u w r hs hZero hW)
-  simpa only [map_nsmul, map_mul, map_pow, map_sum, AlgHom.commutes, u] using h
+  simpa only [map_nsmul, map_mul, map_pow, map_sum, AlgHom.commutes, hv] using h
 
 end
 
