@@ -27,7 +27,7 @@ local instance (x : E) : InnerProductSpace ℝ (V x) :=
   inferInstanceAs (InnerProductSpace ℝ ℂ)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem fermatTangentTrivialization_symm (x y : E) (hy : y ∈ (chartAt ℂ x).source) (v : ℂ) :
+theorem fermatTangentTrivialization_symm (x y : E) (hy : y ∈ (chartAt ℂ x).source) (v : ℂ) :
     (trivializationAt ℂ V x).symm y v = v := by
   have hb : y ∈ (trivializationAt ℂ V x).baseSet := hy
   have h := Bundle.Trivialization.symmL_apply (trivializationAt ℂ V x) ℝ hb v
