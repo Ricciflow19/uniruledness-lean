@@ -56,7 +56,8 @@ theorem normalizationComplexPoint_has_unramified_analyticProjectionChart
   constructor
   · rw [OpenPartialHomeomorph.symm_source, hE.toOpenPartialHomeomorph_target]
     exact mem_range_self t
-  · rw [hE.toOpenPartialHomeomorph_left_inv E]
+  · change E'.symm (E t) ∈ g.source
+    rw [hE.toOpenPartialHomeomorph_left_inv E]
     exact ht
 
 end
