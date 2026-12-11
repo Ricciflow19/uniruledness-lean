@@ -1411,4 +1411,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.branchNormalizationChartIso_genericPoint
           #print axioms Uniruledness.AbelianCover.branchEvaluationMonomial_relabel_projective
           #print axioms Uniruledness.AbelianCover.evaluateBranchRadicals_relabel_projective_basis
+          #print axioms Uniruledness.AbelianCover.normalizationRealWeilPushforwardCoordinates_effective
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrection_pushforward_notMem_closure
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_characterSpecChart
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_projectiveProductModel
+          #print axioms Uniruledness.AbelianCover.branchNormalization_has_characterSpecChart_withGenericPoint
           LEAN

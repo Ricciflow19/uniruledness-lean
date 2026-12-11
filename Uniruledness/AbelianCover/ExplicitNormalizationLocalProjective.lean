@@ -23,6 +23,36 @@ variable [CharZero (toricScheme K).functionField]
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14500000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A transverse affine neighborhood presents the actual normalization by
+its normal character algebra, with its given map to the toric base. -/
+theorem ExplicitBranchTransverseChart.has_characterSpecChart {i : MaximalChart}
+    (C : ExplicitBranchTransverseChart K i) :
+    letI := C.chartOpenImmersion
+    let n := toricKummerCoverMap K (hBranchRatio K)
+    let U := C.chart ''ᵁ ⊤
+    ∃ e : (n ⁻¹ᵁ U).toScheme ≅ Spec (CommRingCat.of (BranchAlgebra C.branchSections)),
+      e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap C.ring (BranchAlgebra C.branchSections))) ≫ C.chart =
+        (n ∣_ U) ≫ U.ι := by
+  letI := C.ground
+  letI := C.chartOpenImmersion
+  letI := C.sourceNonempty
+  letI := C.etaleCoordinates
+  let X := toricScheme K
+  let L := KummerField (hBranchRatio K)
+  let s := C.branchSections
+  let f := (affineChartFunctionFieldMap C.chart).hom
+  let g := C.genericFiber.toRingHom.comp (branchAlgebraMap f s)
+  have hg : Function.Injective g := C.genericFiber.injective.comp
+    (branchAlgebraMap_injective f s (affineChartFunctionFieldMap_injective C.chart))
+  letI : IsDomain (BranchAlgebra s) := Function.Injective.isDomain g hg
+  letI : IsIntegrallyClosed (BranchAlgebra s) := branchMixedModel_normal K s
+    C.perm C.denominator C.denominator_eq C.coordinates C.active C.coordinate_eq
+    C.unit_off_active C.three_isUnit
+  exact branchNormalization_has_characterSpecChart X L C.ring C.chart s C.genericFiber
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 14500000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Each base point has an affine neighborhood over which the constructed
 normalization is a closed subscheme of projective three-space. -/
 theorem hBranchNormalization_has_localProjectiveEmbedding {ζ : (toricScheme K).functionField}
@@ -35,23 +65,10 @@ theorem hBranchNormalization_has_localProjectiveEmbedding {ζ : (toricScheme K).
         IsClosedImmersion j ∧ j ≫ branchProjectiveStructureMap A ≫ f = (n ∣_ U) ≫ U.ι := by
   obtain ⟨i, p, rfl⟩ := hBranchPolynomialCharts_cover K x
   obtain ⟨C, hC⟩ := hBranchNormalization_transverse_neighbourhood K i p hζ
-  letI := C.ground
   letI := C.chartOpenImmersion
-  letI := C.sourceNonempty
-  letI := C.etaleCoordinates
-  let X := toricScheme K
-  let L := KummerField (hBranchRatio K)
   let U := C.chart ''ᵁ ⊤
   let s := C.branchSections
-  let f := (affineChartFunctionFieldMap C.chart).hom
-  let g := C.genericFiber.toRingHom.comp (branchAlgebraMap f s)
-  have hg : Function.Injective g := C.genericFiber.injective.comp
-    (branchAlgebraMap_injective f s (affineChartFunctionFieldMap_injective C.chart))
-  letI : IsDomain (BranchAlgebra s) := Function.Injective.isDomain g hg
-  letI : IsIntegrallyClosed (BranchAlgebra s) := branchMixedModel_normal K s
-    C.perm C.denominator C.denominator_eq C.coordinates C.active C.coordinate_eq
-    C.unit_off_active C.three_isUnit
-  obtain ⟨e, he⟩ := branchNormalization_has_characterSpecChart X L C.ring C.chart s C.genericFiber
+  obtain ⟨e, he⟩ := ExplicitBranchTransverseChart.has_characterSpecChart K C
   have hu : IsUnit (s (C.perm 3)) := by
     change IsUnit (C.branchSections (C.perm 3))
     rw [C.denominator_eq]
