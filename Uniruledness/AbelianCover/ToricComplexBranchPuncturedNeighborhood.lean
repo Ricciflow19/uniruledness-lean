@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Convex.Contractible
 import Uniruledness.AbelianCover.LocalBranchComplementConnected
+import Uniruledness.AbelianCover.PuncturedComplexBallFundamentalGroup
 import Uniruledness.AbelianCover.ToricComplexBranchNormalCrossings
 
 /-!
@@ -18,12 +19,15 @@ private abbrev V := Fin 3 → ℂ
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Inside any open neighborhood of a toric point there is a simply
-connected open neighborhood with a path-connected branch complement. -/
-theorem toricComplexPoint_has_simplyConnected_punctured_neighborhood_within
+/-- A sufficiently small normal-crossing neighborhood is simply connected,
+and its punctured part is homeomorphic to a coordinate ball with the active
+coordinate hyperplanes deleted. -/
+theorem toricComplexPoint_has_normalCrossing_neighborhood_within
     (q : toricComplexPoints) {O : Set toricComplexPoints} (hO : IsOpen O) (hqO : q ∈ O) :
     ∃ U : Set toricComplexPoints, IsOpen U ∧ q ∈ U ∧ U ⊆ O ∧
-      IsSimplyConnected U ∧ IsPathConnected (toricComplexBranchComplement ∩ U) := by
+      IsSimplyConnected U ∧ IsPathConnected (toricComplexBranchComplement ∩ U) ∧
+      ∃ (B : Finset (Fin 3)) (t : V) (r : ℝ), 0 < r ∧ (∀ j ∈ B, t j = 0) ∧
+        Nonempty (complexBallAvoidingCoordinates B t r ≃ₜ (toricComplexBranchComplement ∩ U)) := by
   classical
   obtain ⟨a, z, e, π, B, ha, hZ, hz, _, _, hB, hChart⟩ :=
     toricComplexBranchDivisors_have_normalCrossings_coordinates q
@@ -88,10 +92,43 @@ theorem toricComplexPoint_has_simplyConnected_punctured_neighborhood_within
       exact ⟨v, ⟨hv, (hBall v hv).2.2.mp hy⟩, rfl⟩
     · rintro ⟨v, ⟨hv, hK⟩, rfl⟩
       exact ⟨(hBall v hv).2.2.mpr hK, ⟨v, hv, rfl⟩⟩
-  refine ⟨U, hU, hIn, hSub, hSimply, ?_⟩
-  rw [hImage]
-  exact (complexBall_avoiding_coordinateHyperplanes_isPathConnected B t hr hCenter).image'
-    (ha.continuous.comp_continuousOn (e.symm.continuousOn.mono fun v hv => hTarget hv.1))
+  refine ⟨U, hU, hIn, hSub, hSimply, ?_, B, t, r, hr, hCenter, ?_⟩
+  · rw [hImage]
+    exact (complexBall_avoiding_coordinateHyperplanes_isPathConnected B t hr hCenter).image'
+      (ha.continuous.comp_continuousOn (e.symm.continuousOn.mono fun v hv => hTarget hv.1))
+  · let L := W ∩ K
+    let eL := e.symm.homeomorphOfImageSubsetSource (s := L) (t := e.symm '' L)
+      (fun v hv => hTarget hv.1) rfl
+    let eA := ha.isEmbedding.homeomorphImage (e.symm '' L)
+    have h : a '' (e.symm '' L) = toricComplexBranchComplement ∩ U := by
+      rw [← image_comp, hImage]
+      rfl
+    exact ⟨(eL.trans eA).trans (Homeomorph.setCongr h)⟩
+
+/-- Inside any open neighborhood of a toric point there is a simply
+connected open neighborhood with a path-connected branch complement. -/
+theorem toricComplexPoint_has_simplyConnected_punctured_neighborhood_within
+    (q : toricComplexPoints) {O : Set toricComplexPoints} (hO : IsOpen O) (hqO : q ∈ O) :
+    ∃ U : Set toricComplexPoints, IsOpen U ∧ q ∈ U ∧ U ⊆ O ∧
+      IsSimplyConnected U ∧ IsPathConnected (toricComplexBranchComplement ∩ U) := by
+  obtain ⟨U, hOpen, hq, hSub, hSimply, hConn, _⟩ :=
+    toricComplexPoint_has_normalCrossing_neighborhood_within q hO hqO
+  exact ⟨U, hOpen, hq, hSub, hSimply, hConn⟩
+
+/-- Near any point of the normal-crossing branch divisor, all based
+loops in the punctured neighborhood commute. -/
+theorem toricComplexPoint_has_commutative_punctured_neighborhood_within
+    (q : toricComplexPoints) {O : Set toricComplexPoints} (hO : IsOpen O) (hqO : q ∈ O) :
+    ∃ U : Set toricComplexPoints, IsOpen U ∧ q ∈ U ∧ U ⊆ O ∧
+      ∀ o : (toricComplexBranchComplement ∩ U),
+        ∀ g h : FundamentalGroup (toricComplexBranchComplement ∩ U) o, Commute g h := by
+  obtain ⟨U, hOpen, hq, hSub, _, _, B, t, r, hr, hZero, ⟨e⟩⟩ :=
+    toricComplexPoint_has_normalCrossing_neighborhood_within q hO hqO
+  refine ⟨U, hOpen, hq, hSub, fun o g h => ?_⟩
+  let w := (fundamentalGroupHomeomorphEquiv e.symm o).trans
+    (complexBallAvoidingCoordinates_fundamentalGroupEquiv B t hr hZero (e.symm o))
+  apply w.injective
+  rw [w.map_mul, w.map_mul, mul_comm]
 
 end
 
