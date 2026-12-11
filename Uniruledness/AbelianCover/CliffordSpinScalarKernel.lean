@@ -9,7 +9,7 @@ import Uniruledness.AbelianCover.CliffordSquarefreeSpan
 
 namespace Uniruledness.AbelianCover
 
-open CliffordAlgebra
+open CliffordAlgebra Module
 
 noncomputable section
 

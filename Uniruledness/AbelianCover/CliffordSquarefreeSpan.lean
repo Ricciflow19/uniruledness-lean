@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Basis.Basic
 
 namespace Uniruledness.AbelianCover
 
-open CliffordAlgebra
+open CliffordAlgebra Module
 
 noncomputable section
 
@@ -84,8 +84,9 @@ theorem cliffordSquarefreeWords_span_eq_top [Fintype I]
       exact hWordMul l hy
     exact hLe hx
   apply top_unique
-  intro x _
+  intro x hx
   change x ∈ S
+  clear hx
   induction x using CliffordAlgebra.induction with
   | algebraMap c =>
     rw [Algebra.algebraMap_eq_smul_one]
