@@ -37,15 +37,16 @@ theorem ExceptionalWallGramMetric.correction_orthonormal (g : ExceptionalWallGra
     (g.correction e z)ᴴ * g.gram e z * g.correction e z = 1 :=
   gramNormalization_orthonormal _ (g.positive e z)
 
-set_option maxRecDepth 8192 in
+theorem ExceptionalWallGramMetric.correction_apply (g : ExceptionalWallGramMetric)
+    (e : Fin 2) (z : D) : g.correction e z = gramNormalization (g.gram e z) := rfl
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 8000000 in
 theorem ExceptionalWallGramMetric.correction_det_pos (g : ExceptionalWallGramMetric)
     (e : Fin 2) (z : D) : 0 < (g.correction e z).det := by
-  let G : Matrix J J ℝ := g.gram e z
-  have hG : G.PosDef := g.positive e z
-  have hDet := @gramNormalization_det_pos J (inferInstance : Fintype J)
-    (inferInstance : DecidableEq J) G hG
-  change 0 < (gramNormalization G).det
-  exact hDet
+  rw [g.correction_apply]
+  exact @gramNormalization_det_pos J (inferInstance : Fintype J)
+    (inferInstance : DecidableEq J) (g.gram e z) (g.positive e z)
 
 /-- The two corrections leave the equatorial transition unchanged. -/
 theorem ExceptionalWallGramMetric.correction_boundary (g : ExceptionalWallGramMetric)
