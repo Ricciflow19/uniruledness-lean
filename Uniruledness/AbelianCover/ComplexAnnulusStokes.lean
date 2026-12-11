@@ -16,7 +16,7 @@ noncomputable section
 def complexFormExteriorDerivative (L : ℂ →L[ℝ] ℂ) : ℂ :=
   Complex.I * L 1 - L Complex.I
 
-private theorem complexFormExteriorDerivative_rotate (L : ℂ →L[ℝ] ℂ) (w : ℂ) :
+theorem complexFormExteriorDerivative_rotate (L : ℂ →L[ℝ] ℂ) (w : ℂ) :
     Complex.I * L w - L (w * Complex.I) = star w * complexFormExteriorDerivative L := by
   have hW : w.re • (1 : ℂ) + w.im • Complex.I = w := by
     simpa only [Complex.real_smul, mul_one] using Complex.re_add_im w
