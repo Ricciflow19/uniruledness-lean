@@ -1430,4 +1430,28 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricWeilEffectiveFunctional_lineBundle_chernClass
           #print axioms Uniruledness.AppendixA.projectiveFieldAwayEvaluation_mk
           #print axioms Uniruledness.AppendixA.projectiveFieldPoint_eq_awayι
+          #print axioms Uniruledness.AbelianCover.exists_dominantRationalMap_of_denseOpenImmersion
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_has_dominantProjectiveLineRationalMap
+          #print axioms Uniruledness.AppendixA.polynomialProjectiveOpenCover
+          #print axioms Uniruledness.AppendixA.polynomialProjectiveStructureMap_isProper
+          #print axioms Uniruledness.AppendixA.projectiveCoordinateInclusion_preimage
+          #print axioms Uniruledness.AppendixA.projectiveCoordinateInclusion_isDominant
+          #print axioms Uniruledness.AbelianCover.rationalLine_parameter_trdeg_eq_two
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_rationalLineParameter_trdeg_eq_two
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_product_dominantRationalLineFamily
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_dominantRationalLineFamily
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_product_smoothProper_dominantRationalLineFamily
+          #print axioms Uniruledness.AbelianCover.productCotangentLinearMap_ext
+          #print axioms Uniruledness.AbelianCover.productRelativeCotangentLinearMap_ext
+          #print axioms Uniruledness.AbelianCover.productCotangentEquiv
+          #print axioms Uniruledness.AbelianCover.productCotangentBasis_inl
+          #print axioms Uniruledness.AbelianCover.productCotangentBasis_inr
+          #print axioms Uniruledness.AbelianCover.productCanonicalIntersection_eq
+          #print axioms Uniruledness.AbelianCover.productCanonicalIntersection_degree_pos
+          #print axioms Uniruledness.AbelianCover.mixedDeterminant_coeff_one
+          #print axioms Uniruledness.AbelianCover.mixedDeterminant_derivative_at_zero
+          #print axioms Uniruledness.AbelianCover.canonicalMixedDeterminant_coeff_one
+          #print axioms Uniruledness.AbelianCover.sum_squareZero_pow_card
+          #print axioms Uniruledness.AbelianCover.diagonalMixedVolume_eq_sum
+          #print axioms Uniruledness.AbelianCover.segreGenericChartEvaluation_injective
           LEAN
