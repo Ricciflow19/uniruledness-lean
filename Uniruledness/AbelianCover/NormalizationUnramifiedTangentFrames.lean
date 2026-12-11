@@ -27,11 +27,11 @@ theorem normalization_mfderiv_model_eq_of_eventuallyEq {q : normalizationComplex
   have hEq := h.mfderiv_eq (I := 𝓘(ℂ, V)) (I' := 𝓘(ℂ, V))
   have hAt : f q = g q := h.eq_of_nhds
   have hCast (a b : V) (hab : a = b) :
-      (tangentSpaceCast (𝓘(ℂ, V)) a b : V →L[ℂ] V) = ContinuousLinearMap.id ℂ V := by
+      (tangentSpaceCast (𝓘(ℂ, V)) a b).toContinuousLinearMap = ContinuousLinearMap.id ℂ V := by
     subst b
     rfl
   change (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) f q : V →L[ℂ] V) =
-    (tangentSpaceCast (𝓘(ℂ, V)) (g q) (f q) : V →L[ℂ] V).comp
+    (tangentSpaceCast (𝓘(ℂ, V)) (g q) (f q)).toContinuousLinearMap.comp
       (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) g q) at hEq
   rw [hCast _ _ hAt.symm, ContinuousLinearMap.id_comp] at hEq
   exact hEq
