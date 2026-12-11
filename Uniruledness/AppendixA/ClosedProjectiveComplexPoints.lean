@@ -30,6 +30,12 @@ ordinary complex projectivization. -/
 def complexProjectiveSchemePoint (q : P I) : C ⟶ Y I :=
   polynomialProjectivePoint ℂ q.rep (Classical.choose_spec (nonzero_coordinate I q.rep q.rep_ne_zero))
 
+theorem complexProjectiveSchemePoint_over_ground (q : P I) :
+    complexProjectiveSchemePoint I q ≫ polynomialProjectiveStructureMap I ℂ = 𝟙 C := by
+  unfold complexProjectiveSchemePoint
+  rw [polynomialProjectivePoint_comp_structureMap]
+  simp
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
