@@ -64,13 +64,18 @@ def modelCovariantDerivative (Γ : Model J → J → J → J → ℝ) :
     · intro Z g x hZ hg _
       have hz := differentiableAt_modelField hZ
       have hg' := mdifferentiableAt_iff_differentiableAt.mp hg
+      have hDeriv : (show Model J →L[ℝ] ℝ from mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x) =
+          fderiv ℝ g x := by
+        rw [mfderiv_eq_fderiv]
+        ext u
+        rfl
       change fderiv ℝ (g • Z) x + (modelConnectionBilinear Γ x).flip ((g • Z) x) =
         g x • (fderiv ℝ Z x + (modelConnectionBilinear Γ x).flip (Z x)) +
           (show Model J →L[ℝ] ℝ from mfderiv (𝓘(ℝ, Model J)) 𝓘(ℝ, ℝ) g x).smulRight
             (show Model J from Z x)
-      rw [fderiv_smul hg' hz, mfderiv_eq_fderiv, show (g • Z) x = g x • Z x from rfl,
+      rw [fderiv_smul hg' hz, hDeriv, show (g • Z) x = g x • Z x from rfl,
         map_smul, smul_add]
-      abel
+      abel <;> rfl
 
 theorem modelCovariantDerivative_apply (Γ : Model J → J → J → J → ℝ)
     (Z : Model J → Model J) (x u : Model J) :
@@ -83,7 +88,7 @@ theorem modelCovariantDerivative_single (Γ : Model J → J → J → J → ℝ)
     (x : Model J) (i j : J) :
     modelCovariantDerivative Γ (fun _ => Pi.single j 1) x (Pi.single i 1) = fun k => Γ x k i j := by
   simp only [modelCovariantDerivative_apply, fderiv_fun_const, Pi.zero_apply, zero_apply,
-    zero_add, modelConnectionBilinear_single]
+    zero_add, modelConnectionBilinear_single] <;> rfl
 
 end
 
