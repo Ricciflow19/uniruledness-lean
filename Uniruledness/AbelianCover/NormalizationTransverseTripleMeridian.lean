@@ -159,8 +159,8 @@ theorem normalizationUnramified_contractible_lift_along_reference
   · let R' := R.map (continuous_subtype_val : Continuous (Subtype.val : Y → normalizationComplexPoints))
     have h := ((Path.Homotopic.refl R').hcomp hQNull).hcomp (Path.Homotopic.refl R'.symm)
     have hRefl : ((R'.trans (Path.refl v.val)).trans R'.symm).Homotopic (Path.refl u.val) := by
-      apply Path.Homotopic.Quotient.eq.mp
-      simp only [mk_trans, ← mk_refl, mk_symm, trans_refl, trans_symm]
+      exact ((Path.Homotopic.trans_refl R').hcomp (Path.Homotopic.refl R'.symm)).trans
+        (Path.Homotopic.trans_symm R')
     simpa only [P, R', Path.map_trans, Path.map_symm] using h.trans hRefl
 
 end
