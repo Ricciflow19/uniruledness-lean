@@ -1,5 +1,6 @@
 import Mathlib.Analysis.Calculus.DifferentialForm.Basic
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -107,19 +108,64 @@ theorem extDeriv_complexPotentialOneForm_log_normSq_eq_zero {g : E → ℂ} {x :
 
 set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem differentiableAt_complexPotentialOneForm {f : E → ℝ} {x : E}
-    (h : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (complexPotentialOneForm f) x := by
+private theorem contDiffAt_fderiv_complexPotential {f : E → ℝ} {x : E}
+    (h : ContDiffAt ℝ 2 f x) : ContDiffAt ℝ 1 (fderiv ℝ f) x := by
   obtain ⟨S, hS, hCont⟩ := h.contDiffOn (m := 2) le_rfl (by norm_num)
   obtain ⟨U, hU, hOpen, hx⟩ := mem_nhds_iff.mp hS
   have hOn : ContDiffOn ℝ 2 f U := hCont.mono hU
-  have hD : ContDiffAt ℝ 1 (fderiv ℝ f) x :=
-    (hOn.fderiv_of_isOpen hOpen (by norm_num)).contDiffAt (hOpen.mem_nhds hx)
+  exact (hOn.fderiv_of_isOpen hOpen (by norm_num)).contDiffAt (hOpen.mem_nhds hx)
+
+private theorem differentiableAt_complexPotentialOneForm {f : E → ℝ} {x : E}
+    (h : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (complexPotentialOneForm f) x := by
+  have hD := contDiffAt_fderiv_complexPotential h
   let P : (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
     (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
   have hP : DifferentiableAt ℝ (fun y => P (fderiv ℝ f y)) x :=
     P.differentiableAt.comp x hD.differentiableAt_one
   let L := ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)
   exact L.toContinuousLinearEquiv.toContinuousLinearMap.differentiableAt.comp x hP.neg
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 12500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The exterior derivative of the conjugate differential is the
+antisymmetrization of the Hessian with one complex-structure factor. -/
+theorem extDeriv_complexPotentialOneForm_apply {f : E → ℝ} {x : E}
+    (hf : ContDiffAt ℝ 2 f x) (v w : E) :
+    extDeriv (complexPotentialOneForm f) x ![v, w] =
+      fderiv ℝ (fderiv ℝ f) x w (Complex.I • v) - fderiv ℝ (fderiv ℝ f) x v (Complex.I • w) := by
+  let H := fderiv ℝ (fderiv ℝ f) x
+  have hD := (contDiffAt_fderiv_complexPotential hf).differentiableAt_one
+  have hEval (u : E) : HasFDerivAt (fun y => complexPotentialOneForm f y (fun _ => u))
+      (-(ContinuousLinearMap.apply ℝ ℝ (Complex.I • u)).comp H) x := by
+    let L := ContinuousLinearMap.apply ℝ ℝ (Complex.I • u)
+    change HasFDerivAt (fun y => -L (fderiv ℝ f y)) (-(L.comp H)) x
+    exact (L.hasFDerivAt.comp x hD.hasFDerivAt).neg
+  have hW : (0 : Fin 2).removeNth ![v, w] = fun _ => w := by
+    funext j
+    fin_cases j
+    rfl
+  have hV : (1 : Fin 2).removeNth ![v, w] = fun _ => v := by
+    funext j
+    fin_cases j
+    rfl
+  rw [extDeriv_apply (differentiableAt_complexPotentialOneForm hf), Fin.sum_univ_two,
+    hW, hV, (hEval w).fderiv, (hEval v).fderiv]
+  change (-1 : ℝ) ^ (0 : ℕ) • (-H v (Complex.I • w)) + (-1 : ℝ) ^ (1 : ℕ) • (-H w (Complex.I • v)) = _
+  simp only [pow_zero, pow_one, one_smul, smul_eq_mul]
+  ring
+
+/-- The curvature form of a real potential has type `(1,1)`. -/
+theorem extDeriv_complexPotentialOneForm_complexStructure_invariant {f : E → ℝ} {x : E}
+    (hf : ContDiffAt ℝ 2 f x) (v w : E) :
+    extDeriv (complexPotentialOneForm f) x ![Complex.I • v, Complex.I • w] =
+      extDeriv (complexPotentialOneForm f) x ![v, w] := by
+  rw [extDeriv_complexPotentialOneForm_apply hf, extDeriv_complexPotentialOneForm_apply hf]
+  have hJ (u : E) : Complex.I • (Complex.I • u) = -u := by
+    rw [← mul_smul, Complex.I_mul_I, neg_one_smul]
+  have hSym := hf.isSymmSndFDerivAt (by norm_num)
+  rw [hJ v, hJ w, map_neg, map_neg, hSym.eq (Complex.I • w) v, hSym.eq (Complex.I • v) w]
+  ring
 
 set_option maxHeartbeats 9000000 in
 set_option backward.isDefEq.respectTransparency false in
