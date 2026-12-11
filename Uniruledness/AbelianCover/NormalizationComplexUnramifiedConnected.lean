@@ -1,0 +1,161 @@
+import Mathlib.Analysis.Convex.Contractible
+import Uniruledness.AbelianCover.LocalBranchComplementConnected
+import Uniruledness.AbelianCover.NormalizationComplexPathConnected
+import Uniruledness.AbelianCover.NormalizationComplexUnramifiedCovering
+
+/-!
+# Path connectedness of the unramified part of the normalization
+-/
+
+namespace Uniruledness.AbelianCover
+
+open Filter Set Topology Uniruledness.AppendixA
+open scoped Topology
+
+noncomputable section
+
+private abbrev V := Fin 3 → ℂ
+private abbrev D := normalizationComplexProjection ⁻¹' toricComplexBranchComplement
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 18000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Every complex point has a neighborhood in which the unramified
+locus corresponds to a product of disks and punctured disks. -/
+theorem normalizationComplexPoint_has_simplyConnected_cubic_neighborhood (q : normalizationComplexPoints) :
+    ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧
+      IsSimplyConnected U ∧ IsPathConnected (D ∩ U) := by
+  classical
+  obtain ⟨i, C, a, E, t, _, hE, rfl, hProj, hA⟩ := normalizationComplexPoint_has_cubicChart q
+  obtain ⟨B, e, g, ht, _, hB, he, hProjLocal⟩ := C.complexPolynomialSolutions_has_openChart_with_active_equations t
+  let z := g t
+  let F (v : V) := E (g.symm v)
+  let K : Set V := {v | ∀ j ∈ B, v j ≠ 0}
+  let d (u : V) := MvPolynomial.aeval u (hBranchPolynomialSection ℂ i (C.perm 3))
+  have hCenter (j : Fin 3) (hj : j ∈ B) : z j = 0 := by
+    have h := congrFun hProjLocal.self_of_nhds j
+    rw [g.left_inv ht, he j hj, (hB j).mp hj, mixedCubicBaseCoordinates, if_pos hj] at h
+    by_contra hZ
+    exact (pow_ne_zero 3 hZ) h.symm
+  have hAway (j : Fin 3) (hj : j ∉ B) : t.val.2 j ≠ 0 := by
+    intro h
+    have hSol := (eq_div_iff t.property.2.1).mp (t.property.2.2 j)
+    have hZero : MvPolynomial.aeval t.val.1 (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) = 0 := by
+      simpa only [h, zero_pow (by decide : (3 : ℕ) ≠ 0), zero_mul] using hSol.symm
+    exact hj ((hB j).mpr hZero)
+  have hNonzero : ∀ᶠ v in 𝓝 z, ∀ j, j ∉ B → (g.symm v).val.2 j ≠ 0 := by
+    apply eventually_all.mpr
+    intro j
+    by_cases hj : j ∈ B
+    · exact Eventually.of_forall (fun _ h => (h hj).elim)
+    · have hC : ContinuousAt (fun v => (g.symm v).val.2 j) z :=
+        ((continuous_apply j).comp (continuous_snd.comp continuous_subtype_val)).continuousAt.comp
+          (g.symm.continuousAt (g.map_source ht))
+      have hZ : (g.symm z).val.2 j ≠ 0 := by
+        change (g.symm (g t)).val.2 j ≠ 0
+        rw [g.left_inv ht]
+        exact hAway j hj
+      exact (hC.eventually (isOpen_compl_singleton.eventually_mem hZ)).mono fun _ h _ => h
+  have hNormal : ∀ᶠ v in 𝓝 z, F v ∈ D ↔ v ∈ K := by
+    filter_upwards [hProjLocal, hNonzero] with v hv hn
+    let u := g.symm v
+    change normalizationComplexProjection (E u) ∈ toricComplexBranchComplement ↔ v ∈ K
+    rw [hProj, toricComplexBranchComplement_chart i a hA u.val.1, C.complexPolynomialSolution_avoids_branches_iff]
+    have hRoots (j : Fin 3) (hj : j ∈ B) : u.val.2 j ≠ 0 ↔ v j ≠ 0 := by
+      have hd : d u.val.1 ≠ 0 := u.property.2.1
+      have hEq := (eq_div_iff hd).mp (u.property.2.2 j)
+      have hPoly := congrFun hv j
+      change e u.val.1 j = mixedCubicBaseCoordinates B v j at hPoly
+      rw [he j hj, mixedCubicBaseCoordinates, if_pos hj] at hPoly
+      have hPow : u.val.2 j ^ 3 * d u.val.1 = v j ^ 3 := hEq.trans hPoly
+      constructor
+      · intro h hZ
+        have hP : u.val.2 j ^ 3 * d u.val.1 = 0 := by simpa [hZ] using hPow
+        exact (pow_ne_zero 3 h) ((mul_eq_zero.mp hP).resolve_right hd)
+      · intro h hZ
+        have hP : v j ^ 3 = 0 := by simpa [hZ] using hPow.symm
+        exact (pow_ne_zero 3 h) hP
+    exact ⟨fun h j hj => (hRoots j hj).mp (h j), fun h j =>
+      if hj : j ∈ B then (hRoots j hj).mpr (h j hj) else hn j hj⟩
+  obtain ⟨r, hr, hBall⟩ := Metric.eventually_nhds_iff_ball.mp
+    ((g.open_target.eventually_mem (g.map_source ht)).and hNormal)
+  let W := Metric.ball z r
+  let U := F '' W
+  have hU : IsOpen U := by
+    change IsOpen ((E ∘ g.symm) '' W)
+    rw [Set.image_comp]
+    exact hE.isOpenMap _ (g.isOpen_image_symm_of_subset_target Metric.isOpen_ball fun v hv => (hBall v hv).1)
+  have hMem : E t ∈ U := by
+    refine ⟨z, Metric.mem_ball_self hr, ?_⟩
+    change E (g.symm (g t)) = E t
+    rw [g.left_inv ht]
+  have hImage : D ∩ U = F '' (W ∩ K) := by
+    ext y
+    constructor
+    · rintro ⟨hy, v, hv, rfl⟩
+      exact ⟨v, ⟨hv, (hBall v hv).2.mp hy⟩, rfl⟩
+    · rintro ⟨v, ⟨hv, hK⟩, rfl⟩
+      exact ⟨(hBall v hv).2.mpr hK, ⟨v, hv, rfl⟩⟩
+  let P (j : Fin 3) : Set ℂ := if j ∈ B then Metric.ball 0 r \ {0} else Metric.ball (z j) r
+  have hPi : W ∩ K = univ.pi P := by
+    ext v
+    simp only [W, Metric.ball_pi z hr, mem_inter_iff, mem_univ_pi, K, mem_setOf_eq]
+    constructor
+    · intro ⟨hW, hK⟩ j
+      by_cases hj : j ∈ B
+      · have hw := hW j
+        rw [hCenter j hj] at hw
+        simp only [P, if_pos hj, mem_diff, mem_singleton_iff]
+        exact ⟨hw, hK j hj⟩
+      · simpa only [P, if_neg hj] using hW j
+    · intro h
+      constructor
+      · intro j
+        by_cases hj : j ∈ B
+        · rw [hCenter j hj]
+          have hj' := h j
+          rw [P, if_pos hj] at hj'
+          exact hj'.1
+        · simpa only [P, if_neg hj] using h j
+      · intro j hj
+        have hj' := h j
+        rw [P, if_pos hj] at hj'
+        exact hj'.2
+  have hPath : IsPathConnected (W ∩ K) := by
+    rw [hPi]
+    apply IsPathConnected.pi
+    intro j
+    by_cases hj : j ∈ B
+    · simpa only [P, if_pos hj] using complexPuncturedBall_isPathConnected hr
+    · simpa only [P, if_neg hj] using (isPathConnected_ball (x := z j) hr)
+  have hSimplyW : IsSimplyConnected W := by
+    letI : ContractibleSpace W := (convex_ball z r).contractibleSpace ⟨z, Metric.mem_ball_self hr⟩
+    infer_instance
+  let home := g.symm.homeomorphOfImageSubsetSource (s := W)
+    (t := g.symm '' W) (fun v hv => (hBall v hv).1) rfl
+  have hSimplyU : IsSimplyConnected U := by
+    change IsSimplyConnected ((E ∘ g.symm) '' W)
+    rw [Set.image_comp]
+    apply hE.isEmbedding.isSimplyConnected_image.mpr
+    letI := hSimplyW.simplyConnectedSpace
+    exact home.symm.toHomotopyEquiv.simplyConnectedSpace
+  refine ⟨U, hU, hMem, hSimplyU, ?_⟩
+  rw [hImage]
+  exact hPath.image' (hE.continuous.comp_continuousOn
+    (g.symm.continuousOn.mono fun v hv => (hBall v hv.1).1))
+
+theorem normalizationComplexPoint_has_pathConnected_unramified_neighborhood (q : normalizationComplexPoints) :
+    ∃ U : Set normalizationComplexPoints, IsOpen U ∧ q ∈ U ∧ IsPathConnected (D ∩ U) := by
+  obtain ⟨U, hU, hQ, _, hD⟩ := normalizationComplexPoint_has_simplyConnected_cubic_neighborhood q
+  exact ⟨U, hU, hQ, hD⟩
+
+/-- The 27-sheeted ordinary covering has path-connected total space
+over the branch complement. -/
+theorem normalizationComplexUnramified_isPathConnected : IsPathConnected D := by
+  letI := normalizationComplexPoints_pathConnected
+  exact isPathConnected_of_dense_of_local_intersections D normalizationComplexUnramified_dense
+    normalizationComplexPoint_has_pathConnected_unramified_neighborhood
+
+end
+
+end Uniruledness.AbelianCover
