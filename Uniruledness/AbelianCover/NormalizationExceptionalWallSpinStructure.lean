@@ -59,12 +59,15 @@ private theorem normalizationWallProjectionLinear_comp_discFrame (metric : Excep
   apply exceptionalWallRealBasis.ext
   intro a
   rw [LinearMap.comp_apply, normalizationExceptionalWallFrameLinear_basis, Matrix.mulVecLin_apply]
+  have hBasis : exceptionalWallRealBasis a = Pi.single a 1 := by
+    simp [exceptionalWallRealBasis, Pi.basisFun_apply]
+  rw [hBasis]
   change exceptionalWallComplexToReal (A (A.inverse (exceptionalWallComplexToReal.symm
     ((metric.correction e z).col a)))) = metric.correction e z *ᵥ Pi.single a 1
   rw [hA.self_apply_inverse, exceptionalWallComplexToReal.apply_symm_apply, Matrix.mulVec_single_one]
 
-set_option maxRecDepth 3072 in
-set_option maxHeartbeats 24000000 in
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 30000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem normalizationExceptionalWallDiscFrames_clutching
     (metric : ExceptionalWallGramMetric) (z : S) (u : E) (a : J)
@@ -100,8 +103,9 @@ private theorem normalizationExceptionalWallDiscFrames_clutching
     rw [hActual, normalizationExceptionalWallRealTransition_eq z.val hz, ← exceptionalWallEquatorMatrix_mulVec]
     change U *ᵥ exceptionalWallComplexToReal (exceptionalWallComplexToReal.symm (N₀.col a)) = _
     rw [exceptionalWallComplexToReal.apply_symm_apply]
-  have hN : IsUnit N₁ := (Matrix.isUnit_iff_isUnit_det N₁).mpr <|
-    isUnit_iff_ne_zero.mpr (ne_of_gt (metric.correction_det_pos 1 (exceptionalWallRightBoundary z)))
+  have hPos : 0 < N₁.det := metric.correction_det_pos 1 (exceptionalWallRightBoundary z)
+  have hnz : N₁.det ≠ 0 := ne_of_gt hPos
+  have hN : IsUnit N₁ := (Matrix.isUnit_iff_isUnit_det N₁).mpr (isUnit_iff_ne_zero.mpr hnz)
   change u = U.col a
   apply Matrix.mulVec_injective_of_isUnit hN
   calc
