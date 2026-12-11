@@ -27,15 +27,19 @@ theorem exteriorMixedWedge_relativeTrace {K : Type*}
         exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k))
     s.card • (ρ * ω ^ (s.card - 1)) =
       algebraMap ℝ (ExteriorAlgebra ℝ M) (∑ u ∈ s, r u / w u) * ω ^ s.card := by
-  dsimp only
-  rw [add_mul, Finset.sum_mul]
-  have hZero (k : K) (hk : k ∈ t) :
-      exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k)) *
-        (∑ u ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w u) *
-          exteriorCovectorPair (e u 0) (e u 1)) ^ (s.card - 1) = 0 :=
-    exteriorOffDiagonal_wedge_top_eq_zero s e w (hI k hk) (hJ k hk)
+  let ω := ∑ u ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w u) * exteriorCovectorPair (e u 0) (e u 1)
+  let ρDiag := ∑ u ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (r u) * exteriorCovectorPair (e u 0) (e u 1)
+  let off k := algebraMap ℝ (ExteriorAlgebra ℝ M) (c k) *
+    exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k))
+  change s.card • ((ρDiag + ∑ k ∈ t, off k) * ω ^ (s.card - 1)) = _
+  have hSumOff : (∑ k ∈ t, off k * ω ^ (s.card - 1)) = 0 := by
+    apply Finset.sum_eq_zero
+    intro k hk
+    have hkZero := exteriorOffDiagonal_wedge_top_eq_zero s e w (hI k hk) (hJ k hk)
       (hDifferent k hk) (a k) (b k)
-  rw [Finset.sum_eq_zero (fun k hk => by rw [mul_assoc, hZero k hk, mul_zero]), add_zero]
+    rw [off, mul_assoc, show exteriorCovectorPair (e (i k) (a k)) (e (j k) (b k)) *
+      ω ^ (s.card - 1) = 0 from hkZero, mul_zero]
+  rw [add_mul, Finset.sum_mul, hSumOff, add_zero]
   exact exteriorDiagonalWedge_relativeTrace s (fun u => e u 0) (fun u => e u 1) w r hs hW
 
 end
