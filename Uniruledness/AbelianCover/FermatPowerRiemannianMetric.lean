@@ -45,10 +45,9 @@ theorem fermatPowerModelInner_coordinate_basis (m : ℕ) (i j : J m) :
       (fermatPowerRealCoordinateEquiv m (Pi.single j 1)) = (1 : Matrix (J m) (J m) ℝ) i j := by
   have h (a : J m) : fermatPowerEuclideanEquiv m
       (fermatPowerRealCoordinateEquiv m (Pi.single a 1)) = EuclideanSpace.basisFun (J m) ℝ a := by
-    change EuclideanSpace.equiv.symm ((fermatPowerRealCoordinateEquiv m).symm
+    change (EuclideanSpace.equiv (𝕜 := ℝ) (ι := J m)).symm ((fermatPowerRealCoordinateEquiv m).symm
       (fermatPowerRealCoordinateEquiv m (Pi.single a 1))) = _
-    rw [ContinuousLinearEquiv.symm_apply_apply, EuclideanSpace.basisFun_apply]
-    rfl
+    rw [ContinuousLinearEquiv.symm_apply_apply, EuclideanSpace.basisFun_apply] <;> rfl
   rw [fermatPowerModelInner_apply, h i, h j, Matrix.one_apply]
   exact (orthonormal_iff_ite.mp (EuclideanSpace.basisFun (J m) ℝ).orthonormal) i j
 
