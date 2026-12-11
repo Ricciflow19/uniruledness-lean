@@ -168,6 +168,22 @@ theorem toricComplexPoints_exists_mem_vertex_chart (q : toricComplexPoints) :
   exact (congrArg (fun U : (toricScheme ℂ).Opens => x s ∈ U)
     (toricProjectiveEmbedding_preimage_vertex i)).mpr ⟨w, hw⟩
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The overlap of two vertex charts omits the coordinates corresponding
+to the rays missing from the second chart. -/
+theorem toricComplexPoints_vertex_chart_mem_range_iff
+    {e : MaximalChart → V → toricComplexPoints}
+    (hPoints : ∀ i z, (complexAffinePoint z ≫ j i) ≫ p = complexProjectiveSchemePoint I (e i z).val)
+    (hR : ∀ i, range (e i) = Subtype.val ⁻¹' range (c i)) (i k : MaximalChart) (z : V) :
+    e i z ∈ range (e k) ↔ z ∈ complexToricChartOverlap i k := by
+  rw [hR k]
+  change (e i z).val ∈ range (c k) ↔ _
+  rw [mem_complex_vertex_chart_iff, ← hPoints, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
+  change j i (complexAffinePoint z s) ∈ p ⁻¹ᵁ (v k).opensRange ↔ _
+  rw [toricProjectiveEmbedding_preimage_vertex, toricComplexPoint_evaluation]
+  have h := hBranchPolynomialChart_evaluation_mem_otherChart_iff i k z
+  rwa [hBranchPolynomialChart_range] at h
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 19000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -177,16 +193,8 @@ theorem toricComplexPoints_simplyConnected : SimplyConnectedSpace toricComplexPo
   classical
   choose e hE hPoints hR using toricComplexPoints_has_vertex_chart
   let U (i : MaximalChart) := range (e i)
-  have hAt (i k : MaximalChart) (z : V) :
-      e i z ∈ U k ↔ z ∈ complexToricChartOverlap i k := by
-    change e i z ∈ range (e k) ↔ _
-    rw [hR k]
-    change (e i z).val ∈ range (c k) ↔ _
-    rw [mem_complex_vertex_chart_iff, ← hPoints, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
-    change j i (complexAffinePoint z s) ∈ p ⁻¹ᵁ (v k).opensRange ↔ _
-    rw [toricProjectiveEmbedding_preimage_vertex, toricComplexPoint_evaluation]
-    have h := hBranchPolynomialChart_evaluation_mem_otherChart_iff i k z
-    rwa [hBranchPolynomialChart_range] at h
+  have hAt (i k : MaximalChart) (z : V) : e i z ∈ U k ↔ z ∈ complexToricChartOverlap i k :=
+    toricComplexPoints_vertex_chart_mem_range_iff hPoints hR i k z
   have hCover (q : toricComplexPoints) : ∃ i, q ∈ U i := by
     obtain ⟨i, hi⟩ := toricComplexPoints_exists_mem_vertex_chart q
     exact ⟨i, (congrArg (fun U => q ∈ U) (hR i)).mpr hi⟩
