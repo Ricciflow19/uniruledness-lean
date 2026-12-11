@@ -20,4 +20,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_mem_spin
           #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_zero
           #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_pi
+          #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_conjugation
+          #print axioms Uniruledness.AbelianCover.cliffordPlaneRotor_fixes_orthogonal
           LEAN
