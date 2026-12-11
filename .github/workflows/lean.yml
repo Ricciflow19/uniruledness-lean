@@ -1856,4 +1856,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.complexCubicSolutionSpace_projection_has_analyticOpenChart
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticProjectionChart
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_unramified_analyticProjectionChart
+          #print axioms Uniruledness.AbelianCover.puncturedStarDirection_fundamentalGroup_injective
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianRegion_starConvex
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianOpen_loops_generate
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianDirection_fundamentalGroup_injective
+          #print axioms Uniruledness.AbelianCover.unitCircleWinding_eq_of_angle_lift
+          #print axioms Uniruledness.AbelianCover.puncturedComplexDisk_winding_of_four_halfPlane_paths
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianClass_closure_eq_top
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_conjugate_fromPath
+          #print axioms Uniruledness.AbelianCover.referencePath_absorb_basepoint_transport
+          #print axioms Uniruledness.AbelianCover.toricBranchGlobalMeridianClass_closure_eq_top
+          #print axioms Uniruledness.AbelianCover.toricBranchGlobalMeridianClass_ordered_product_eq_one
+          #print axioms Uniruledness.AbelianCover.toricBranchLineLowerStraightPath_below
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianClass_eq_zpow_of_local_winding_one
+          #print axioms Uniruledness.AbelianCover.toricBranchLineMeridianClass_is_zpow_smallCircle
           LEAN
