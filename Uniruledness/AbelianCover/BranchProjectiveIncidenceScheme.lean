@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.BranchProjectiveIncidence
 import Uniruledness.AppendixA.HomogeneousPolynomialAffineChart
 import Uniruledness.AppendixA.HomogeneousQuotientGrading
 import Uniruledness.AppendixA.ProjectiveClosedImmersion
+import Uniruledness.AppendixA.ProjectivePolynomialChart
 
 /-!
 # The projective branch incidence scheme over an affine base
@@ -58,6 +59,87 @@ private def coefficientInDegreeZero : R →+* G R 0 where
 /-- The structure maps are the maps from degree-zero constants. -/
 def branchProjectiveStructureMap : branchProjectiveSpace R ⟶ Spec (CommRingCat.of R) :=
   Proj.toSpecZero (G R) ≫ Spec.map (CommRingCat.ofHom (coefficientInDegreeZero R))
+
+/-- The affine chart whose fourth homogeneous coordinate is one. -/
+def branchProjectiveFourthAffineInclusion :
+    Spec (CommRingCat.of (MvPolynomial (Fin 3) R)) ⟶ branchProjectiveSpace R :=
+  (projectiveFourthChartIso R).inv ≫ (Proj.basicOpen (G R) (MvPolynomial.X 3)).ι
+
+instance : IsOpenImmersion (branchProjectiveFourthAffineInclusion R) := by
+  let e := projectiveFourthChartIso R
+  letI : IsIso e.inv := e.isIso_inv
+  exact inferInstanceAs (IsOpenImmersion (e.inv ≫ (Proj.basicOpen (G R) (MvPolynomial.X 3)).ι))
+
+set_option maxRecDepth 2048 in
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+theorem branchProjectiveFourthAffineInclusion_comp_structureMap :
+    branchProjectiveFourthAffineInclusion R ≫ branchProjectiveStructureMap R =
+      Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial (Fin 3) R))) := by
+  let e := projectiveFourthChartRingEquiv R
+  let E := Proj.basicOpenIsoSpec (G R) (MvPolynomial.X 3) (MvPolynomial.isHomogeneous_X _ _)
+    (by decide : 0 < 1)
+  let M := Scheme.Spec.mapIso e.toCommRingCatIso.op
+  have hE : E.inv ≫ (Proj.basicOpen (G R) (MvPolynomial.X 3)).ι =
+      Proj.awayι (G R) (MvPolynomial.X 3) (MvPolynomial.isHomogeneous_X _ _) (by decide : 0 < 1) :=
+    Proj.basicOpenIsoSpec_inv_ι _ _ _ _
+  have hM : M.inv = Spec.map (CommRingCat.ofHom e.symm.toRingHom) := rfl
+  change ((M.inv ≫ E.inv) ≫ (Proj.basicOpen (G R) (MvPolynomial.X 3)).ι) ≫ _ = _
+  simp only [Category.assoc]
+  rw [← Category.assoc E.inv, hE,
+    branchProjectiveStructureMap, Proj.awayι_toSpecZero_assoc, hM, ← Spec.map_comp, ← Spec.map_comp]
+  congr 1
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro r
+  change e.symm (polynomialQuotientVertexConstant (GradedRingHom.id (G R)) r) = _
+  have h : e (algebraMap R (MvPolynomial (Fin 3) R) r) =
+      polynomialQuotientVertexConstant (GradedRingHom.id (G R)) r :=
+    MvPolynomial.eval₂Hom_C _ _ _
+  rw [← h, e.symm_apply_apply]
+
+/-- A permutation of projective coordinates preserves the grading. -/
+def branchProjectiveRelabelGradedMap (π : Equiv.Perm (Fin 4)) : G R →+*ᵍ G R where
+  __ := (MvPolynomial.renameEquiv R π).toRingHom
+  map_mem := by
+    intro n f hf
+    exact MvPolynomial.IsHomogeneous.rename_isHomogeneous hf
+
+/-- The projective automorphism induced by permuting the coordinates. -/
+def branchProjectiveRelabelIso (π : Equiv.Perm (Fin 4)) :
+    branchProjectiveSpace R ≅ branchProjectiveSpace R :=
+  projIsoOfGradedBijective (branchProjectiveRelabelGradedMap R π) (MvPolynomial.renameEquiv R π).bijective
+
+set_option backward.isDefEq.respectTransparency false in
+theorem branchProjectiveRelabelIso_comp_structureMap (π : Equiv.Perm (Fin 4)) :
+    (branchProjectiveRelabelIso R π).hom ≫ branchProjectiveStructureMap R =
+      branchProjectiveStructureMap R := by
+  let f := branchProjectiveRelabelGradedMap R π
+  change Proj.map f _ ≫ Proj.toSpecZero (G R) ≫ Spec.map (CommRingCat.ofHom (coefficientInDegreeZero R)) = _
+  rw [← Category.assoc, projMap_comp_toSpecZero, Category.assoc, ← Spec.map_comp,
+    ← CommRingCat.ofHom_comp, branchProjectiveStructureMap]
+  congr 2
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro r
+  apply Subtype.ext
+  exact MvPolynomial.rename_C π r
+
+/-- The standard affine open with denominator indexed by the image of the
+fourth coordinate under the chosen permutation. -/
+def branchProjectiveCoordinateAffineInclusion (π : Equiv.Perm (Fin 4)) :
+    Spec (CommRingCat.of (MvPolynomial (Fin 3) R)) ⟶ branchProjectiveSpace R :=
+  branchProjectiveFourthAffineInclusion R ≫ (branchProjectiveRelabelIso R π.symm).hom
+
+instance (π : Equiv.Perm (Fin 4)) : IsOpenImmersion (branchProjectiveCoordinateAffineInclusion R π) := by
+  unfold branchProjectiveCoordinateAffineInclusion
+  infer_instance
+
+theorem branchProjectiveCoordinateAffineInclusion_comp_structureMap (π : Equiv.Perm (Fin 4)) :
+    branchProjectiveCoordinateAffineInclusion R π ≫ branchProjectiveStructureMap R =
+      Spec.map (CommRingCat.ofHom (algebraMap R (MvPolynomial (Fin 3) R))) := by
+  rw [branchProjectiveCoordinateAffineInclusion, Category.assoc, branchProjectiveRelabelIso_comp_structureMap,
+    branchProjectiveFourthAffineInclusion_comp_structureMap]
 
 def branchIncidenceStructureMap (s : Fin 4 → R) :
     branchIncidenceScheme R s ⟶ Spec (CommRingCat.of R) :=
