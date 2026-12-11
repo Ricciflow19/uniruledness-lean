@@ -1,6 +1,7 @@
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Topology.Homotopy.Product
+import Uniruledness.AbelianCover.ProductPathFiberTransport
 
 /-!
 # Basepoint transport along a continuous family of loops
@@ -8,7 +9,7 @@ import Mathlib.Topology.Homotopy.Product
 
 namespace Uniruledness.AbelianCover
 
-open unitInterval
+open unitInterval Path.Homotopic.Quotient
 
 noncomputable section
 
@@ -50,6 +51,28 @@ theorem loopFamily_basepoint_conjugation_homotopic {X : Type*} [TopologicalSpace
   have hLeft : (left.map F.continuous).cast hA hB = p :=
     DFunLike.ext _ _ hp
   rwa [hExterior, hLeft] at h
+
+/-- Surjectivity on fundamental groups transfers along any path of basepoints. -/
+theorem fundamentalGroup_map_surjective_along_path {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] (f : C(X, Y)) {a b : X} (p : Path a b)
+    (h : Function.Surjective (FundamentalGroup.map f a)) :
+    Function.Surjective (FundamentalGroup.map f b) := by
+  intro g
+  let P := mk (p.map f.continuous)
+  let Q := mk p
+  obtain ⟨v, hv⟩ := h (FundamentalGroup.fromPath
+    ((P.trans (FundamentalGroup.toPath g)).trans P.symm))
+  refine ⟨FundamentalGroup.fromPath ((Q.symm.trans (FundamentalGroup.toPath v)).trans Q), ?_⟩
+  have hv' := congrArg FundamentalGroup.toPath hv
+  change (FundamentalGroup.toPath v).map f = (P.trans (FundamentalGroup.toPath g)).trans P.symm at hv'
+  apply congrArg FundamentalGroup.fromPath
+  change ((Q.symm.trans (FundamentalGroup.toPath v)).trans Q).map f = FundamentalGroup.toPath g
+  simp only [productPath_map_trans, productPath_map_symm, hv', ← mk_map, Q]
+  change ((P.symm.trans ((P.trans (FundamentalGroup.toPath g)).trans P.symm)).trans P) =
+    FundamentalGroup.toPath g
+  rw [← trans_assoc P.symm (P.trans (FundamentalGroup.toPath g)) P.symm,
+    ← trans_assoc P.symm P (FundamentalGroup.toPath g), symm_trans, refl_trans,
+    trans_assoc, symm_trans, trans_refl]
 
 end
 
