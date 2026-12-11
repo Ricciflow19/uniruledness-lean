@@ -707,3 +707,5 @@ import Uniruledness.AbelianCover.RationalPlaneField
 import Uniruledness.AbelianCover.RationalLineSpreading
 import Uniruledness.AbelianCover.DominantFamilyProduct
 import Uniruledness.AbelianCover.NormalizationChartProjectiveEmbedding
+import Uniruledness.AbelianCover.BranchProjectivePoint
+import Uniruledness.AbelianCover.ProjectivePointRatios
