@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.DenseChartFundamentalGroup
 import Uniruledness.AbelianCover.GridStripBoundaryRelations
 import Uniruledness.AbelianCover.ToricBranchLineRectangle
+import Uniruledness.AbelianCover.ToricBranchLineRectangleWinding
 
 /-!
 # The relation from the outer boundary of the four branch rectangles
@@ -34,14 +35,6 @@ private theorem stripAbscissa_bounds (j : ℕ) : -6 ≤ stripAbscissa j ∧ stri
 private def stripSubdivision (j : ℕ) : I := ⟨(stripAbscissa j + 6) / 12, by
   obtain ⟨hL, hR⟩ := stripAbscissa_bounds j
   exact ⟨by linarith, by linarith⟩⟩
-
-private theorem stripSubdivision_zero : stripSubdivision 0 = 0 := by
-  apply Subtype.ext
-  norm_num [stripSubdivision, stripAbscissa_zero]
-
-private theorem stripSubdivision_four : stripSubdivision 4 = 1 := by
-  apply Subtype.ext
-  norm_num [stripSubdivision, stripAbscissa_four]
 
 private theorem lowerHeight_ne_zero : (-6 : ℝ) ≠ 0 := by norm_num
 private theorem upperHeight_ne_zero : (6 : ℝ) ≠ 0 := by norm_num
@@ -92,9 +85,10 @@ private theorem stripBoundaryPath_exterior (s : I) : 5 < ‖(stripBoundaryPath s
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem stripHorizontal_path_label_product {G : Type*} [Group G] {o : Y}
-    (χ : FundamentalGroup Y o →* G) (r : ∀ x : Y, Path.Homotopic.Quotient o x) (y : ℝ) (hy : y ≠ 0) :
-    gridPathProduct (fun j => fundamentalGroupPathLabel χ r (mk ((stripHorizontal y hy j (j + 1)).map f.continuous))) 4 =
-      fundamentalGroupPathLabel χ r (mk ((stripHorizontal y hy 0 4).map f.continuous)) := by
+    (χ : FundamentalGroup Y o →* G) (r : ∀ x : Y, Path.Homotopic.Quotient o x) (y : ℝ) (hy : y ≠ 0)
+    (n : ℕ) :
+    gridPathProduct (fun j => fundamentalGroupPathLabel χ r (mk ((stripHorizontal y hy j (j + 1)).map f.continuous))) n =
+      fundamentalGroupPathLabel χ r (mk ((stripHorizontal y hy 0 n).map f.continuous)) := by
   let p := (stripHorizontal y hy 0 4).map f.continuous
   let v (j : ℕ) := f (stripPoint y hy j)
   have hv (j : ℕ) : v j = p (stripSubdivision j) := by
@@ -117,9 +111,21 @@ private theorem stripHorizontal_path_label_product {G : Type*} [Group G] {o : Y}
     congr 1
     simp only [Icc.coe_convexComb, stripSubdivision, stripAbscissa_zero, stripAbscissa_four]
     ring
-  have h := gridPathProduct_eq_whole_path_label χ r p stripSubdivision v hv e he 4
-    stripSubdivision_zero stripSubdivision_four
-  simpa only [Path.cast_rfl_rfl] using h
+  have h := gridPathProduct_eq_subpath_label χ r p stripSubdivision v hv e he n
+  change gridPathProduct (fun j => fundamentalGroupPathLabel χ r (mk (e j))) n = _
+  rw [h]
+  congr 2
+  apply DFunLike.ext
+  intro s
+  apply congrArg f
+  apply Subtype.ext
+  change toricBranchLineRectPoint (stripAbscissa 0 +
+      (Icc.convexComb (stripSubdivision 0) (stripSubdivision n) s : ℝ) *
+        (stripAbscissa 4 - stripAbscissa 0)) y =
+    toricBranchLineRectPoint (stripAbscissa 0 + (s : ℝ) * (stripAbscissa n - stripAbscissa 0)) y
+  congr 1
+  simp only [Icc.coe_convexComb, stripSubdivision, stripAbscissa_zero, stripAbscissa_four]
+  ring
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 18000000 in
@@ -147,12 +153,52 @@ theorem toricBranchLine_rectangle_strip_boundary_relation {G : Type*} [Group G] 
     simp only [label, ← Path.map_symm, mk_symm, fundamentalGroupPathLabel_symm]
   have hOuter : gridStripOuterBoundary bottom top vertical 4 = 1 := by
     unfold gridStripOuterBoundary
-    rw [stripHorizontal_path_label_product χ r (-6) lowerHeight_ne_zero,
-      stripHorizontal_path_label_product χ r 6 upperHeight_ne_zero]
+    rw [stripHorizontal_path_label_product χ r (-6) lowerHeight_ne_zero 4,
+      stripHorizontal_path_label_product χ r 6 upperHeight_ne_zero 4]
     simpa only [stripBoundaryPath, hTrans, hInv, label] using hLoop
   have h := gridStripOuterBoundary_eq_transported_cell_product bottom top vertical 4
   rw [hOuter, MulOpposite.op_one] at h
   exact h.symm
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 22000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The boundary relation applies to the same based meridians used to
+compute the winding and the monodromy of the four punctures. -/
+theorem toricBranchLine_based_meridian_product_relation {G : Type*} [Group G] {o : Y}
+    (χ : FundamentalGroup Y o →* G) (r : ∀ x : Y, Path.Homotopic.Quotient o x) :
+    let l (j : Fin 4) := MulOpposite.op (fundamentalGroupPathLabel χ r
+      (mk ((toricBranchLineMeridian j).map f.continuous)))
+    l 0 * l 1 * l 2 * l 3 = 1 := by
+  let label {a b : X} (p : Path a b) := fundamentalGroupPathLabel χ r (mk (p.map f.continuous))
+  let bottom (j : ℕ) := label (stripHorizontal (-6) lowerHeight_ne_zero j (j + 1))
+  let top (j : ℕ) := label (stripHorizontal 6 upperHeight_ne_zero j (j + 1))
+  let vertical (j : ℕ) := label (stripVertical j)
+  let term (j : ℕ) := MulOpposite.op (gridPathProduct bottom j *
+    gridStripCellBoundary bottom top vertical j * (gridPathProduct bottom j)⁻¹)
+  have hOld : gridPathProduct term 4 = 1 := toricBranchLine_rectangle_strip_boundary_relation χ r
+  have hTrans {a b c : X} (p : Path a b) (q : Path b c) : label (p.trans q) = label p * label q := by
+    simp only [label, Path.map_trans, mk_trans, fundamentalGroupPathLabel_trans]
+  have hInv {a b : X} (p : Path a b) : label p.symm = (label p)⁻¹ := by
+    simp only [label, ← Path.map_symm, mk_symm, fundamentalGroupPathLabel_symm]
+  have hTerm (j : Fin 4) : term j.val = MulOpposite.op (label (toricBranchLineMeridian j)) := by
+    have hBottom : gridPathProduct bottom j.val = label
+        (stripHorizontal (-6) lowerHeight_ne_zero 0 j.val) :=
+      stripHorizontal_path_label_product χ r (-6) lowerHeight_ne_zero j.val
+    change MulOpposite.op (gridPathProduct bottom j.val * gridStripCellBoundary bottom top vertical j.val *
+      (gridPathProduct bottom j.val)⁻¹) = _
+    rw [hBottom]
+    simp only [toricBranchLineMeridian, toricBranchLineRectangleCellLoop, toricBranchLineRectangleCellTop,
+      toricBranchLineRectangleCellLeft, hTrans, hInv, gridStripCellBoundary]
+    fin_cases j <;> rfl
+  have hProduct : term 0 * term 1 * term 2 * term 3 = 1 := by
+    simpa only [gridPathProduct, one_mul] using hOld
+  have h₀ : term 0 = MulOpposite.op (label (toricBranchLineMeridian 0)) := hTerm ⟨0, by decide⟩
+  have h₁ : term 1 = MulOpposite.op (label (toricBranchLineMeridian 1)) := hTerm ⟨1, by decide⟩
+  have h₂ : term 2 = MulOpposite.op (label (toricBranchLineMeridian 2)) := hTerm ⟨2, by decide⟩
+  have h₃ : term 3 = MulOpposite.op (label (toricBranchLineMeridian 3)) := hTerm ⟨3, by decide⟩
+  rw [h₀, h₁, h₂, h₃] at hProduct
+  exact hProduct
 
 end
 
