@@ -23,6 +23,10 @@ private abbrev qPoint (q : toricComplexPoints) := complexProjectiveSchemePoint T
 private abbrev U (i : MaximalChart) : Set V :=
   {z | ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0}
 
+/-- Ordinary complex points of an individual branch divisor. -/
+def toricComplexBranchDivisor (b : Fin 4) : Set toricComplexPoints :=
+  {q | ∃ x : C ⟶ X, x ≫ p = qPoint q ∧ x s ∈ toricSectionZeroSet ℂ (hBranchSection ℂ b)}
+
 /-- Ordinary complex points of the toric base outside all actual branch zero sets. -/
 def toricComplexBranchComplement : Set toricComplexPoints :=
   {q | ∃ x : C ⟶ X, x ≫ p = qPoint q ∧
@@ -42,6 +46,47 @@ private theorem branch_zero_iff (i : MaximalChart) (b : Fin 4) (z : V) :
   have hs : s = (⊥ : PrimeSpectrum ℂ) := Subsingleton.elim _ _
   rw [hs]
   rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem toricComplexBranchDivisor_chart (i : MaximalChart) (e : V → toricComplexPoints)
+    (he : ∀ z, (complexAffinePoint z ≫ j i) ≫ p = qPoint (e z)) (b : Fin 4) (z : V) :
+    e z ∈ toricComplexBranchDivisor b ↔ MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) = 0 := by
+  letI : IsClosedImmersion p := toricProjectiveEmbedding_isClosedImmersion ℂ
+  constructor
+  · rintro ⟨x, hx, h⟩
+    have hEq : x = complexAffinePoint z ≫ j i := (cancel_mono p).mp (hx.trans (he z).symm)
+    rw [hEq] at h
+    exact (branch_zero_iff i b z).mp h
+  · intro h
+    exact ⟨complexAffinePoint z ≫ j i, he z, (branch_zero_iff i b z).mpr h⟩
+
+theorem toricComplexBranchDivisor_isClosed (b : Fin 4) : IsClosed (toricComplexBranchDivisor b) := by
+  rw [← isOpen_compl_iff]
+  apply isOpen_iff_mem_nhds.mpr
+  intro q hq
+  obtain ⟨i, hi⟩ := toricComplexPoints_exists_mem_vertex_chart q
+  obtain ⟨e, hOpen, he, hRange⟩ := toricComplexPoints_has_vertex_chart i
+  obtain ⟨z, rfl⟩ : q ∈ range e := (congrArg (fun T => q ∈ T) hRange).mpr hi
+  let T := {z : V | MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) ≠ 0}
+  have hz : z ∈ T := fun h => hq ((toricComplexBranchDivisor_chart i e he b z).mpr h)
+  have hT : IsOpen T :=
+    isOpen_ne_fun (complexPolynomialEvaluation_continuous (hBranchPolynomialSection ℂ i b)) continuous_const
+  apply Filter.mem_of_superset ((hOpen.isOpenMap _ hT).mem_nhds (mem_image_of_mem e hz))
+  rintro q ⟨w, hw, rfl⟩ h
+  exact hw ((toricComplexBranchDivisor_chart i e he b w).mp h)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem toricComplexBranchComplement_iff_avoids_divisors (q : toricComplexPoints) :
+    q ∈ toricComplexBranchComplement ↔ ∀ b : Fin 4, q ∉ toricComplexBranchDivisor b := by
+  letI : IsClosedImmersion p := toricProjectiveEmbedding_isClosedImmersion ℂ
+  constructor
+  · rintro ⟨x, hx, h⟩ b ⟨y, hy, hY⟩
+    have hEq : y = x := (cancel_mono p).mp (hy.trans hx.symm)
+    rw [hEq] at hY
+    exact h b hY
+  · intro h
+    obtain ⟨x, hx⟩ := q.property
+    exact ⟨x, hx, fun b hB => h b ⟨x, hx, hB⟩⟩
 
 set_option backward.isDefEq.respectTransparency false in
 theorem toricComplexBranchComplement_chart (i : MaximalChart) (e : V → toricComplexPoints)
