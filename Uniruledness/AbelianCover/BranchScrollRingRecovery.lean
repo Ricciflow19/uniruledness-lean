@@ -19,6 +19,30 @@ def branchScrollRecoverWithUnit (a : Fin 4 → R × R) (v : Fin 4 → R) (D : R�
   let y := (↑(D⁻¹) : R) * (((a 1).1 - (a 0).1) * (v 2 - v 0) - ((a 2).1 - (a 0).1) * (v 1 - v 0))
   (v 0 - x * (a 0).1 - y * (a 0).2, x, y)
 
+/-- Transport the two coefficients of each branch form along a ring map. -/
+def branchScrollMapCoefficients {S : Type*} [CommRing S] (f : R →+* S) (a : Fin 4 → R × R) :
+    Fin 4 → S × S :=
+  fun i => (f (a i).1, f (a i).2)
+
+theorem branchScrollMinor_map_coefficients {S : Type*} [CommRing S] (f : R →+* S)
+    (a : Fin 4 → R × R) (i j k : Fin 4) :
+    branchScrollMinor (branchScrollMapCoefficients f a) i j k = f (branchScrollMinor a i j k) := by
+  simp [branchScrollMapCoefficients, branchScrollMinor]
+
+theorem branchScrollDiagonalCoefficients_map {S : Type*} [CommRing S] (f : R →+* S)
+    (a : Fin 4 → R × R) (i : Fin 4) :
+    branchScrollDiagonalCoefficients (branchScrollMapCoefficients f a) i =
+      f (branchScrollDiagonalCoefficients a i) := by
+  fin_cases i <;> simp [branchScrollDiagonalCoefficients, branchScrollMinor_map_coefficients]
+
+theorem branchScrollRecoverWithUnit_map {S : Type*} [CommRing S] (f : R →+* S)
+    (a : Fin 4 → R × R) (v : Fin 4 → R) (D : Rˣ) :
+    let p := branchScrollRecoverWithUnit a v D
+    branchScrollRecoverWithUnit (branchScrollMapCoefficients f a) (f ∘ v) (Units.map f.toMonoidHom D) =
+      (f p.1, f p.2.1, f p.2.2) := by
+  have h : (↑((Units.map f.toMonoidHom D)⁻¹) : S) = f (↑(D⁻¹) : R) := rfl
+  simp [branchScrollRecoverWithUnit, branchScrollMapCoefficients, h, Function.comp_apply]
+
 private theorem branchScrollDet_mul_cancel (a : Fin 4 → R × R) (D : Rˣ)
     (hD : branchScrollMinor a 0 1 2 = ↑D) :
     Function.Injective (fun z : R => branchScrollMinor a 0 1 2 * z) := by
@@ -175,6 +199,18 @@ theorem branchScroll_diagonalCubic_of_radicals_overRing (a : Fin 4 → R × R) (
   rw [hv]
   exact ⟨branchScrollValue_diagonalRelation a (u * d) d (y * d),
     branchScrollRecoverWithUnit_value a (u * d) d (y * d) D hD⟩
+
+theorem branchScrollRecoverWithUnit_x_eq {K : Type*} [Field K]
+    (a : Fin 4 → K × K) (v : Fin 4 → K) (hD : branchScrollMinor a 0 1 2 ≠ 0) :
+    (branchScrollRecoverWithUnit a v (Units.mk0 (branchScrollMinor a 0 1 2) hD)).2.1 =
+      branchScrollRecoverX a v := by
+  simp [branchScrollRecoverWithUnit, branchScrollRecoverX, div_eq_mul_inv, mul_comm]
+
+theorem branchScrollRecoverX_smul {K : Type*} [Field K]
+    (a : Fin 4 → K × K) (v : Fin 4 → K) (s : K) :
+    branchScrollRecoverX a (fun i => s * v i) = s * branchScrollRecoverX a v := by
+  simp only [branchScrollRecoverX, div_eq_mul_inv]
+  ring
 
 end
 
