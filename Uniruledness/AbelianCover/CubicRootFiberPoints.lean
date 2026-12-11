@@ -40,7 +40,7 @@ private def nonzeroCubeRootsEquiv {ξ b : K} (hξ : IsPrimitiveRoot ξ 3) (hb : 
     change r * ξ ^ i = t.val
     rw [he, mul_comm, div_mul_cancel₀ _ hr₀]
 
-private def cubicRootPointEquiv (a : Fin 3 → K) :
+def cubicRootPointEquiv (a : Fin 3 → K) :
     (CubicRootAlgebra a →ₐ[K] K) ≃ {t : Fin 3 → K // ∀ i, t i ^ 3 = a i} where
   toFun f := ⟨fun i => f (cubicRoot a i), fun i => by
     rw [← map_pow, cubicRoot_cube, f.commutes, Algebra.algebraMap_self_apply]⟩
