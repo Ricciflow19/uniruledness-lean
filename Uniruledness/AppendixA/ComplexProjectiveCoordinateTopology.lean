@@ -111,6 +111,15 @@ theorem complexProjectiveCoordinateMap_isOpenEmbedding (i : I) :
     (complexProjectiveCoordinateMap_continuous i) (complexProjectiveCoordinateMap_injective i)
     (complexProjectiveCoordinateMap_open i)
 
+/-- Every projective point with a nonzero coordinate belongs to the
+corresponding normalized affine chart. -/
+theorem complexProjectiveCoordinateMap_exists_of_rep_ne_zero (q : ℙ ℂ (V (I := I)))
+    (i : I) (hi : q.rep i ≠ 0) :
+    ∃ z : J i → ℂ, complexProjectiveCoordinateMap i z = q := by
+  refine ⟨ratios i q.rep, ?_⟩
+  exact ((Projectivization.mk_eq_mk_iff' ℂ q.rep _ q.rep_ne_zero _).mpr
+    ⟨q.rep i, ratios_chartVector i q.rep hi⟩).symm.trans (Projectivization.mk_rep q)
+
 /-- The affine charts jointly cover the ordinary complex projectivization. -/
 theorem complexProjectiveCoordinateMap_exists (q : ℙ ℂ (V (I := I))) :
     ∃ (i : I) (z : J i → ℂ), complexProjectiveCoordinateMap i z = q := by
@@ -118,9 +127,8 @@ theorem complexProjectiveCoordinateMap_exists (q : ℙ ℂ (V (I := I))) :
     by_contra! hn
     exact q.rep_ne_zero (funext hn)
   obtain ⟨i, hi⟩ := h
-  refine ⟨i, ratios i q.rep, ?_⟩
-  exact ((Projectivization.mk_eq_mk_iff' ℂ q.rep _ q.rep_ne_zero _).mpr
-    ⟨q.rep i, ratios_chartVector i q.rep hi⟩).symm.trans (Projectivization.mk_rep q)
+  obtain ⟨z, hz⟩ := complexProjectiveCoordinateMap_exists_of_rep_ne_zero q i hi
+  exact ⟨i, z, hz⟩
 
 end
 
