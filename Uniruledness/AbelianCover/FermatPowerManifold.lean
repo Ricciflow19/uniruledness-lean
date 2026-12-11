@@ -93,8 +93,12 @@ theorem fermatPowerComplexTangentCoordChange_eq_id {m : ℕ} (x y p : T m)
   obtain ⟨D, hD⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) y)
   let A := fermatPowerChart C
   let B := fermatPowerChart D
-  have hpA : p ∈ A.source := hC.symm ▸ hx
-  have hpB : p ∈ B.source := hD.symm ▸ hy
+  have hpA : p ∈ A.source := by
+    change p ∈ (fermatPowerChart C).source
+    rwa [hC]
+  have hpB : p ∈ B.source := by
+    change p ∈ (fermatPowerChart D).source
+    rwa [hD]
   have hpAB : A p ∈ (A.symm.trans B).source := by
     rw [OpenPartialHomeomorph.trans_source]
     refine ⟨A.map_source hpA, ?_⟩
