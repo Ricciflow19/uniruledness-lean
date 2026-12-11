@@ -67,9 +67,12 @@ theorem exceptionalWallSpinPath_conjugation_axis (e : Fin 3 × Fin 2 → M)
   rw [cliffordAdjoint_mul_apply, cliffordAdjoint_mul_apply]
   change A 0 (A 1 (A 2 (ι Q (e (i, j))))) = _
   fin_cases i
-  · rw [hFix 2 0 (by decide), hFix 1 0 (by decide), hRotate]
-  · rw [hFix 2 1 (by decide), hRotate, hFixRotated 0 1 (by decide)]
-  · rw [hRotate, hFixRotated 1 2 (by decide), hFixRotated 0 2 (by decide)]
+  · change A 0 (A 1 (A 2 (ι Q (e (0, j))))) = ι Q (exceptionalWallRotatedAxis e t 0 j)
+    rw [hFix 2 0 (by decide), hFix 1 0 (by decide), hRotate]
+  · change A 0 (A 1 (A 2 (ι Q (e (1, j))))) = ι Q (exceptionalWallRotatedAxis e t 1 j)
+    rw [hFix 2 1 (by decide), hRotate, hFixRotated 0 1 (by decide)]
+  · change A 0 (A 1 (A 2 (ι Q (e (2, j))))) = ι Q (exceptionalWallRotatedAxis e t 2 j)
+    rw [hRotate, hFixRotated 1 2 (by decide), hFixRotated 0 2 (by decide)]
 
 end
 
