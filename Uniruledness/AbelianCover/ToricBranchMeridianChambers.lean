@@ -111,9 +111,9 @@ private theorem realPunctureDifference_factor {i k : Fin 4} (hik : i ≠ k) (x :
       ((toricBranchArrangementOffset k : ℝ) - (toricBranchArrangementOffset i : ℝ)) /
         ((toricBranchArrangementSlope i : ℝ) - (toricBranchArrangementSlope k : ℝ)) := by
     simp [toricBranchArrangementCollision]
-  have h := (div_eq_iff (crossingSlope_ne_zero hik)).mp hRat
+  have h := (div_eq_iff (crossingSlope_ne_zero hik)).mp hRat.symm
   unfold realPunctureDifference toricBranchArrangementRealPuncture
-  linear_combination -h
+  linear_combination h
 
 theorem toricBranchArrangementRealPuncture_eq_iff_collision {i k : Fin 4} (hik : i ≠ k) (x : ℝ) :
     toricBranchArrangementRealPuncture i x = toricBranchArrangementRealPuncture k x ↔

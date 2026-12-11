@@ -30,8 +30,8 @@ private def lowerReferenceLift {a b : lowerRealSlice}
     (hp : ∀ t, (p t).val.2.im < 0) : Path a b where
   toFun t := ⟨(p t).val, hp t⟩
   continuous_toFun := (continuous_subtype_val.comp p.continuous).subtype_mk _
-  source' := Subtype.ext (congrArg Subtype.val p.source)
-  target' := Subtype.ext (congrArg Subtype.val p.target)
+  source' := Subtype.ext (congrArg (Subtype.val : X → ℝ × ℂ) p.source)
+  target' := Subtype.ext (congrArg (Subtype.val : X → ℝ × ℂ) p.target)
 
 private theorem lowerRealSlice_mem_segment {a b : X} (ha : a.val.2.im < 0) (hb : b.val.2.im < 0) (t : I) :
     (1 - (t : ℝ)) • a.val + (t : ℝ) • b.val ∈ lowerRealSlice :=
