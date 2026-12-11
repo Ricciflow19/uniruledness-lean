@@ -43,8 +43,11 @@ theorem normalizationExceptionalWallRealTransition_eq (z : ℂ) (hz : z ≠ 0) (
   change exceptionalWallRealCoordinates
     (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex 5) q
       ((mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex 4) q).inverse v)) = _
-  rw [normalizationExceptionalWall_projectionCoordinates_mfderiv z hz, ContinuousLinearMap.comp_apply,
-    hInv.self_apply_inverse]
+  rw [normalizationExceptionalWall_projectionCoordinates_mfderiv z hz]
+  change exceptionalWallRealCoordinates (toricExceptionalWallDerivative z
+    (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex 4) q
+      ((mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex 4) q).inverse v))) = _
+  rw [hInv.self_apply_inverse]
 
 /-- The actual tangent clutching map on the exceptional wall has no
 continuous lift through the real Spin action. -/
