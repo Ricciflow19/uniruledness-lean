@@ -1600,4 +1600,28 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCharacterEvaluation_is_solution
           #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_has_analyticCoordinates_for_permutation
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCharacterEvaluation_has_localCoordinates
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_complexPoint_has_chartEvaluation
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.eval_polynomialRestriction
+          #print axioms Uniruledness.AbelianCover.complexPolynomial_nonvanishing_isPathConnected
+          #print axioms Uniruledness.AbelianCover.complexToricChartOverlap_isPathConnected
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_range
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialChart_evaluation_mem_otherChart_iff
+          #print axioms Uniruledness.AbelianCover.toricComplexPoints_simplyConnected
+          #print axioms Uniruledness.AbelianCover.complexAffinePoint_one_comp_toricChart
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_at_toricIdentity_ne_zero
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSections_nonvanishing_isPathConnected
+          #print axioms Uniruledness.AbelianCover.openChart_of_eventually_inverse
+          #print axioms Uniruledness.AbelianCover.complexCubicSolutionSpace_has_openChart
+          #print axioms Uniruledness.AbelianCover.hermitianDeterminantCurvature_holomorphic_chart_change
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_wallCutoffCurvature
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_exceptionalConormal_wallCutoffCurvatures
+          #print axioms Uniruledness.AppendixA.complexProjectivization_t2Space
+          #print axioms Uniruledness.AppendixA.complexSegreMap_continuous
+          #print axioms Uniruledness.AppendixA.complexSegreMap_isClosedEmbedding
+          #print axioms Uniruledness.AbelianCover.affineFermatComplexCurve_has_flatChart
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_flatChart
+          #print axioms Uniruledness.AbelianCover.fermatCyclicProjectiveMap_change_first
+          #print axioms Uniruledness.AbelianCover.fermatCyclicProjectiveMap_change_second
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveCyclicChart_isOpenEmbedding
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_has_openChart
           LEAN

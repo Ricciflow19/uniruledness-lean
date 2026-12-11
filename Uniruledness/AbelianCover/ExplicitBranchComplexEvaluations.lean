@@ -48,6 +48,20 @@ def ExplicitBranchTransverseChart.complexPolynomialCoordinates :
   exact fun g j => g (C.complexPolynomialRestriction (MvPolynomial.X j))
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Restricting a complex evaluation to the polynomial ring gives
+evaluation at its original coordinates. -/
+theorem ExplicitBranchTransverseChart.eval_polynomialRestriction :
+    letI := C.ground
+    ∀ g : C.ring →ₐ[ℂ] ℂ, g.comp C.complexPolynomialRestriction =
+      MvPolynomial.aeval (C.complexPolynomialCoordinates g) := by
+  letI := C.ground
+  intro g
+  apply MvPolynomial.algHom_ext
+  intro k
+  simp only [AlgHom.comp_apply, MvPolynomial.aeval_X]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation of the localized branch sections is ordinary
 evaluation of the original four branch polynomials. -/
 theorem ExplicitBranchTransverseChart.eval_branchSections :
@@ -57,14 +71,8 @@ theorem ExplicitBranchTransverseChart.eval_branchSections :
         MvPolynomial.aeval (C.complexPolynomialCoordinates g) (hBranchPolynomialSection ℂ i j) := by
   letI := C.ground
   intro g j
-  have h : g.comp C.complexPolynomialRestriction =
-      MvPolynomial.aeval (C.complexPolynomialCoordinates g) := by
-    apply MvPolynomial.algHom_ext
-    intro k
-    simp only [AlgHom.comp_apply, MvPolynomial.aeval_X]
-    rfl
   rw [C.branchSections_eq]
-  exact DFunLike.congr_fun h (hBranchPolynomialSection ℂ i j)
+  exact DFunLike.congr_fun (C.eval_polynomialRestriction g) (hBranchPolynomialSection ℂ i j)
 
 private abbrev ratios : Fin 3 → C.ring :=
   branchLocalRatio (C.branchSections ∘ C.perm) C.denominator

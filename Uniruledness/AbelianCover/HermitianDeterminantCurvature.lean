@@ -8,7 +8,8 @@ import Uniruledness.AbelianCover.AnalyticComplexPotential
 namespace Uniruledness.AbelianCover
 
 open Complex Matrix
-open scoped BigOperators Matrix
+open Filter
+open scoped BigOperators Matrix Topology
 
 noncomputable section
 
@@ -45,6 +46,39 @@ theorem hermitianDeterminantCurvature_change
       extDeriv (complexPotentialOneForm (fun y => Real.log (H y).det.re)) x := by
   simp_rw [hermitianDeterminantDensity_change]
   exact hermitianCurvature_eq_of_holomorphic_frame_change hH hH₀ (analyticAt_matrix_det hA) hA₀
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [CompleteSpace F]
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 13000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On a holomorphic change of chart, the curvature formed from the
+metric determinant is the pullback of the curvature on the target.
+The determinant of the change of frame contributes no curvature. -/
+theorem hermitianDeterminantCurvature_holomorphic_chart_change
+    {H A : E → Matrix I I ℂ} {G : F → Matrix I I ℂ} {u : E → F} {x : E}
+    (hu : AnalyticAt ℂ u x)
+    (hG : ContDiffAt ℝ 2 (fun y => (G y).det.re) (u x)) (hG₀ : 0 < (G (u x)).det.re)
+    (hA : ∀ i j, AnalyticAt ℂ (fun y => A y i j) x) (hA₀ : (A x).det ≠ 0)
+    (hEq : ∀ᶠ y in 𝓝 x, H y = (A y)ᴴ * G (u y) * A y) :
+    extDeriv (complexPotentialOneForm (fun y => Real.log (H y).det.re)) x =
+      ContinuousAlternatingMap.compContinuousLinearMap
+        (extDeriv (complexPotentialOneForm (fun y => Real.log (G y).det.re)) (u x))
+        (fderiv ℝ u x) := by
+  have hPot : (fun y => Real.log (H y).det.re) =ᶠ[𝓝 x]
+      (fun y => Real.log ((A y)ᴴ * G (u y) * A y).det.re) :=
+    hEq.mono fun _ hy => congrArg (fun M : Matrix I I ℂ => Real.log M.det.re) hy
+  have hDeriv := hPot.fderiv (𝕜 := ℝ)
+  have hForms : complexPotentialOneForm (fun y => Real.log (H y).det.re) =ᶠ[𝓝 x]
+      complexPotentialOneForm (fun y => Real.log ((A y)ᴴ * G (u y) * A y).det.re) := by
+    filter_upwards [hDeriv] with y hy
+    simp only [complexPotentialOneForm, hy]
+  rw [hForms.extDeriv_eq]
+  have huR : ContDiffAt ℝ 2 u x := hu.contDiffAt.restrict_scalars ℝ
+  have hComp : ContDiffAt ℝ 2 (fun y => (G (u y)).det.re) x := hG.comp x huR
+  rw [hermitianDeterminantCurvature_change (H := fun y => G (u y)) hComp hG₀ hA hA₀]
+  exact extDeriv_complexPotentialOneForm_comp_of_holomorphic (hG.log hG₀.ne') hu
 
 end
 
