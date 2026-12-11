@@ -25,26 +25,8 @@ private abbrev V := Fin 3 → ℂ
 /-- Evaluation of a polynomial in complex three-space is analytic
 at every point. -/
 theorem complexPolynomialEvaluation_analyticAt (p : A) (z : V) :
-    AnalyticAt ℂ (fun v : V => MvPolynomial.aeval v p) z := by
-  induction p using MvPolynomial.induction_on with
-  | C a =>
-    simpa only [MvPolynomial.aeval_C, Algebra.algebraMap_self_apply] using
-      (analyticAt_const : AnalyticAt ℂ (fun _ : V => a) z)
-  | add p q hp hq =>
-    have h : (fun v : V => MvPolynomial.aeval v (p + q)) =
-        (fun v : V => MvPolynomial.aeval v p) + (fun v : V => MvPolynomial.aeval v q) := by
-      funext v
-      exact map_add (MvPolynomial.aeval v) p q
-    rw [h]
-    exact hp.add hq
-  | mul_X p j hp =>
-    let L : V →L[ℂ] ℂ := ContinuousLinearMap.proj j
-    have h : (fun v : V => MvPolynomial.aeval v (p * MvPolynomial.X j)) =
-        (fun v : V => MvPolynomial.aeval v p) * (L : V → ℂ) := by
-      funext v
-      simp [L, map_mul, MvPolynomial.aeval_X]
-    rw [h]
-    exact hp.mul (L.analyticAt z)
+    AnalyticAt ℂ (fun v : V => MvPolynomial.aeval v p) z :=
+  complexPolynomial_analyticAt p z
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
