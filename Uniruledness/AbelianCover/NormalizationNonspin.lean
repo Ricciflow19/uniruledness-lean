@@ -91,7 +91,8 @@ private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuous
     rfl
   have hF : F = B.comp M.mulVecLin := by
     rw [← hDF]
-    ext u
+    apply LinearMap.ext
+    intro u
     change F u = A.inverse (R.symm (R (A (F u))))
     rw [R.symm_apply_apply, hA.inverse_apply_self]
   have hT : M.mulVecLin.toMatrix' = M := by

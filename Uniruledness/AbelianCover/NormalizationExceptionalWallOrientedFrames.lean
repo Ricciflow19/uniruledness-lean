@@ -83,18 +83,25 @@ private theorem normalizationExceptionalWallDiscFrameVector_continuous (metric :
     (hBase.prodMk hV)
   intro z
   refine ⟨⟨normalizationExceptionalWallAffineLift_unramified e z.val, ?_⟩, mem_univ _⟩
-  rw [toricComplexVertexChart_source, normalizationExceptionalWallAffineLift_projection]
+  rw [toricComplexVertexChart_source]
+  change normalizationComplexProjection (normalizationExceptionalWallAffineLift e z.val) ∈
+    range (toricComplexVertexMap (wallChart 0 e))
+  rw [normalizationExceptionalWallAffineLift_projection]
   exact mem_range_self _
 
 /-- The Gram-corrected projection framing gives an orthonormal,
 oriented frame on each closed disc. -/
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 18000000 in
 def normalizationExceptionalWallDiscFrame (metric : ExceptionalWallGramMetric) (e : Fin 2) :
     C(D, NormalizationExceptionalWallOrientedFrames metric) where
   toFun z := ⟨(normalizationExceptionalWallAffineLift e z.val, normalizationExceptionalWallDiscFrameVector metric e z),
     by
       refine ⟨fun _ => rfl, e, z, rfl, ?_⟩
       rw [normalizationExceptionalWallDiscFrame_matrix]
-      exact ⟨metric.correction_orthonormal e z, metric.correction_det_pos e z⟩⟩
+      constructor
+      · exact metric.correction_orthonormal e z
+      · exact metric.correction_det_pos e z⟩
   continuous_toFun := by
     apply Continuous.subtype_mk
     exact ((normalizationExceptionalWallAffineLift e).continuous.comp continuous_subtype_val).prodMk

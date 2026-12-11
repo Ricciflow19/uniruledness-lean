@@ -138,7 +138,8 @@ private theorem normalizationWallRawFrame_eq_on_equator (z : S) :
     simpa [hz] using hn
   have hDiff : (B : V →L[ℂ] V) = (toricExceptionalWallDerivative z.val).comp A :=
     normalizationExceptionalWall_projectionCoordinates_mfderiv z.val hz
-  ext u
+  apply LinearMap.ext
+  intro u
   change A.inverse (R.symm u) =
     (mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex 5)
       (normalizationExceptionalWallAffineLift 1 (exceptionalWallRightBoundary z).val)).inverse
@@ -146,7 +147,9 @@ private theorem normalizationWallRawFrame_eq_on_equator (z : S) :
   rw [← normalizationExceptionalWallBoundaries_agree z]
   apply hB.injective
   change B (A.inverse (R.symm u)) = B (B.inverse (R.symm (exceptionalWallEquatorMatrix z *ᵥ u)))
-  rw [hB.self_apply_inverse, hDiff, ContinuousLinearMap.comp_apply, hA.self_apply_inverse]
+  rw [hB.self_apply_inverse, hDiff]
+  change toricExceptionalWallDerivative z.val (A (A.inverse (R.symm u))) = _
+  rw [hA.self_apply_inverse]
   apply R.injective
   rw [R.apply_symm_apply]
   have hMul := exceptionalWallEquatorMatrix_mulVec z (R.symm u)
@@ -168,13 +171,14 @@ def NormalizationContinuousTangentMetric.exceptionalWallGram (g : NormalizationC
     let U := exceptionalWallEquatorMatrix z
     let T := U.mulVecLin
     have hT : T.toMatrix' = U := by
+      change U.mulVecLin.toMatrix' = U
       rw [← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
     have hComp : normalizationWallGramBilin g 0 (exceptionalWallLeftBoundary z) =
         (normalizationWallGramBilin g 1 (exceptionalWallRightBoundary z)).comp T T := by
       ext v w
       simp only [normalizationWallGramBilin, LinearMap.BilinForm.comp_apply,
         normalizationExceptionalWallBoundaries_agree z, normalizationWallRawFrame_eq_on_equator z,
-        LinearMap.comp_apply]
+        LinearMap.comp_apply, T, U]
     rw [normalizationWallGramMatrix, hComp, LinearMap.BilinForm.toMatrix'_comp, hT]
     rfl
 
