@@ -20,19 +20,19 @@ local notation "V" => I → ℂ
 
 set_option maxHeartbeats 10000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Smooth positive canonical cube densities exist for the holomorphic
-atlas of a compact complex manifold. -/
-theorem exists_smoothCanonicalCubeReferenceDensity
+/-- Smooth positive densities on any natural tensor power of the
+canonical line exist on a compact holomorphic atlas. -/
+theorem exists_smoothCanonicalPowerReferenceDensity (r : ℕ)
     (hTrans : ∀ i j : M, ∀ x ∈ ((chartAt V i).symm.trans (chartAt V j)).source,
       AnalyticAt ℂ ((chartAt V i).symm.trans (chartAt V j)) x) :
     ∃ q : M → V → ℝ, (∀ i, ContDiffOn ℝ ∞ (q i) (chartAt V i).target) ∧
       (∀ i x, x ∈ (chartAt V i).target → 0 < q i x) ∧
       ∀ i j x, x ∈ (chartAt V i).source → x ∈ (chartAt V j).source →
         q i (chartAt V i x) = q j (chartAt V j x) * Complex.normSq
-          (((complexChartTransitionMatrix ((chartAt V i).symm.trans (chartAt V j)) (chartAt V i x)).det⁻¹) ^ 3) := by
+          (((complexChartTransitionMatrix ((chartAt V i).symm.trans (chartAt V j)) (chartAt V i x)).det⁻¹) ^ r) := by
   classical
   let c (i : M) := chartAt V i
-  let g (i j : M) (x : V) := ((complexChartTransitionMatrix ((c i).symm.trans (c j)) x).det⁻¹) ^ 3
+  let g (i j : M) (x : V) := ((complexChartTransitionMatrix ((c i).symm.trans (c j)) x).det⁻¹) ^ r
   have hCover : (univ : Set M) ⊆ ⋃ i : M, (c i).source :=
     fun y _ => mem_iUnion_of_mem y (mem_chart_source V y)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun i : M => (c i).source)
@@ -59,9 +59,9 @@ theorem exists_smoothCanonicalCubeReferenceDensity
       (hTrans j i (T x) (T.map_source hx)).differentiableAt
   have hgAnalytic (i j : M) (x : V) (hx : x ∈ ((c i).symm.trans (c j)).source) :
       AnalyticAt ℂ (g i j) x :=
-    ((complexChartTransitionMatrix_det_analyticAt (hTrans i j x hx)).inv (hDet i j x hx)).pow 3
+    ((complexChartTransitionMatrix_det_analyticAt (hTrans i j x hx)).inv (hDet i j x hx)).pow r
   have hgNonzero (i j : M) (x : V) (hx : x ∈ ((c i).symm.trans (c j)).source) : g i j x ≠ 0 :=
-    pow_ne_zero 3 (inv_ne_zero (hDet i j x hx))
+    pow_ne_zero r (inv_ne_zero (hDet i j x hx))
   have hSource (i j : M) (x : M) (hi : x ∈ (c i).source) (hj : x ∈ (c j).source) :
       c i x ∈ ((c i).symm.trans (c j)).source := by
     change c i x ∈ (c i).target ∧ (c i).symm (c i x) ∈ (c j).source
@@ -75,6 +75,17 @@ theorem exists_smoothCanonicalCubeReferenceDensity
       (hTrans j k _ (hSource j k x hj hk)).differentiableAt, mul_inv_rev, mul_pow, mul_comm]
   exact exists_hermitianLineDensity_of_partition c (fun i : t => (i : M)) p g
     w.nonneg hpOne hw hpSmooth hgAnalytic hgNonzero hgComp
+
+/-- A smooth positive reference metric on the canonical cube. -/
+theorem exists_smoothCanonicalCubeReferenceDensity
+    (hTrans : ∀ i j : M, ∀ x ∈ ((chartAt V i).symm.trans (chartAt V j)).source,
+      AnalyticAt ℂ ((chartAt V i).symm.trans (chartAt V j)) x) :
+    ∃ q : M → V → ℝ, (∀ i, ContDiffOn ℝ ∞ (q i) (chartAt V i).target) ∧
+      (∀ i x, x ∈ (chartAt V i).target → 0 < q i x) ∧
+      ∀ i j x, x ∈ (chartAt V i).source → x ∈ (chartAt V j).source →
+        q i (chartAt V i x) = q j (chartAt V j x) * Complex.normSq
+          (((complexChartTransitionMatrix ((chartAt V i).symm.trans (chartAt V j)) (chartAt V i x)).det⁻¹) ^ 3) :=
+  exists_smoothCanonicalPowerReferenceDensity 3 hTrans
 
 end
 

@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.HermitianLineCurvatureClassTensor
 import Uniruledness.AbelianCover.NormalizationCanonicalCubeReferenceMetric
 import Uniruledness.AbelianCover.RealOneOneChartClasses
 
@@ -83,6 +84,51 @@ theorem normalizationCanonicalCubeCurvatureClass_mem_realOneOne :
     normalizationComplexPoints_chartTransition_analyticAt
     (fun i j x hx => (normalizationComplexPoints_chartTransition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
     canonicalCubeFrameFactor_analyticAt canonicalCubeFrameFactor_ne_zero normalizationCanonicalCubeReferenceMetric
+
+/-- The canonical line frame factor in the analytic atlas. -/
+def normalizationCanonicalLineFrameFactor (i j : Z) (x : V) : ℂ :=
+  (complexChartTransitionMatrix ((c i).symm.trans (c j)) x).det⁻¹
+
+private theorem canonicalLineFrameFactor_analyticAt (i j : Z) (x : V) (hx : x ∈ ((c i).symm.trans (c j)).source) :
+    AnalyticAt ℂ (normalizationCanonicalLineFrameFactor i j) x :=
+  (complexChartTransitionMatrix_det_analyticAt
+    (normalizationComplexPoints_chartTransition_analyticAt i j x hx)).inv (canonicalCubeFrameDet_ne_zero i j x hx)
+
+private theorem canonicalLineFrameFactor_ne_zero (i j : Z) (x : V) (hx : x ∈ ((c i).symm.trans (c j)).source) :
+    normalizationCanonicalLineFrameFactor i j x ≠ 0 := inv_ne_zero (canonicalCubeFrameDet_ne_zero i j x hx)
+
+set_option maxHeartbeats 16000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A smooth Hermitian metric on the canonical line. -/
+def normalizationCanonicalLineReferenceMetric : ChartHermitianLineMetric c normalizationCanonicalLineFrameFactor where
+  density := (normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity 1).choose
+  smooth := (normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity 1).choose_spec.1
+  positive := (normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity 1).choose_spec.2.1
+  transition i j x hi hj := by
+    have h := (normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity 1).choose_spec.2.2 i j x hi hj
+    simpa only [normalizationCanonicalLineFrameFactor, pow_one] using h
+
+/-- The real curvature class of the analytic canonical line. -/
+def normalizationCanonicalLineCurvatureClass : AtlasDeRhamTwo c A :=
+  Submodule.Quotient.mk (chartHermitianLineMetricCurvature c A normalizationCanonicalLineFrameFactor
+    normalizationComplexPoints_chartTransition_analyticAt
+    (fun i j x hx => (normalizationComplexPoints_chartTransition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
+    canonicalLineFrameFactor_analyticAt canonicalLineFrameFactor_ne_zero normalizationCanonicalLineReferenceMetric)
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 20000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical cube has three times the curvature class of the
+canonical line, independently of the chosen metrics. -/
+theorem normalizationCanonicalCubeCurvatureClass_eq_three_smul :
+    normalizationCanonicalCubeCurvatureClass = (3 : ℝ) • normalizationCanonicalLineCurvatureClass := by
+  let m := normalizationCanonicalLineReferenceMetric
+  have hMetric := normalizationCanonicalCubeCurvatureClass_eq (m.natPower 3)
+  have hPower := chartHermitianLineMetric_curvatureClass_natPower c A
+    normalizationComplexPoints_chartTransition_analyticAt
+    (fun i j x hx => (normalizationComplexPoints_chartTransition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
+    canonicalLineFrameFactor_analyticAt canonicalLineFrameFactor_ne_zero m 3
+  exact hMetric.symm.trans hPower
 
 end
 

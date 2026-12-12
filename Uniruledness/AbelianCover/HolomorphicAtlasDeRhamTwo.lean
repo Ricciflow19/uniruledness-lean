@@ -58,7 +58,8 @@ theorem smoothCompatibleChartForms_pullback {c : I → OpenPartialHomeomorph M E
   h.2 i j x hx
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem extDeriv_zero_form (n : ℕ) (x : E) : extDeriv (0 : E → Form (E := E) n) x = 0 := by
+/-- The exterior derivative of the zero coordinate form is zero. -/
+theorem chartForm_extDeriv_zero (n : ℕ) (x : E) : extDeriv (0 : E → Form (E := E) n) x = 0 := by
   rw [extDeriv, fderiv_zero, ← alternatizeUncurryFinCLM_apply]
   exact map_zero (alternatizeUncurryFinCLM ℝ E ℝ)
 
@@ -69,7 +70,7 @@ def closedChartTwoForms (c : I → OpenPartialHomeomorph M E) (A : I → I → E
     ∀ i x, x ∈ (c i).target → extDeriv (α i) x = 0}
   zero_mem' := by
     refine ⟨(smoothCompatibleChartForms c A 2).zero_mem, fun i x _ => ?_⟩
-    exact extDeriv_zero_form 2 x
+    exact chartForm_extDeriv_zero 2 x
   add_mem' := by
     intro α β hα hβ
     refine ⟨(smoothCompatibleChartForms c A 2).add_mem hα.1 hβ.1, ?_⟩
@@ -103,7 +104,7 @@ def exactChartTwoForms (c : I → OpenPartialHomeomorph M E) (A : I → I → E 
     ∀ i x, x ∈ (c i).target → α.val i x = extDeriv (θ.val i) x}
   zero_mem' := by
     refine ⟨0, fun i x _ => ?_⟩
-    exact (extDeriv_zero_form 1 x).symm
+    exact (chartForm_extDeriv_zero 1 x).symm
   add_mem' := by
     intro α β hα hβ
     obtain ⟨θ, hθ⟩ := hα

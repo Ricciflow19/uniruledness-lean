@@ -7,7 +7,7 @@ import Uniruledness.AbelianCover.ComplexPositiveFormPullback
 
 namespace Uniruledness.AbelianCover
 
-open scoped ContDiff
+open scoped BigOperators ContDiff
 
 noncomputable section
 
@@ -84,6 +84,32 @@ theorem kahlerChartClasses_pos_smul {c : I → OpenPartialHomeomorph M E} {A : I
     exact mul_pos hr (hpα i x hx v hv)
   · change r • (Submodule.Quotient.mk α : AtlasDeRhamTwo c A) = r • a
     rw [hEqα]
+
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A sum over a nonempty finite family of Kähler classes is Kähler. -/
+theorem kahlerChartClasses_sum {c : I → OpenPartialHomeomorph M E} {A : I → I → E → E →L[ℂ] E}
+    {J : Type*} (a : J → AtlasDeRhamTwo c A) (s : Finset J) (hs : s.Nonempty)
+    (ha : ∀ j ∈ s, a j ∈ kahlerChartClasses c A) :
+    (∑ j ∈ s, a j) ∈ kahlerChartClasses c A := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact (Finset.not_nonempty_empty hs).elim
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    have hI := ha i (Finset.mem_insert_self i s)
+    by_cases hS : s.Nonempty
+    · exact kahlerChartClasses_add hI (ih hS fun j hj => ha j (Finset.mem_insert_of_mem hj))
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.sum_empty, add_zero]
+      exact hI
+
+/-- A finite average of Kähler classes is Kähler. -/
+theorem kahlerChartClasses_finite_average {c : I → OpenPartialHomeomorph M E}
+    {A : I → I → E → E →L[ℂ] E} {J : Type*} [Fintype J] [Nonempty J]
+    (a : J → AtlasDeRhamTwo c A) (ha : ∀ j, a j ∈ kahlerChartClasses c A) :
+    ((Fintype.card J : ℝ)⁻¹ • ∑ j, a j) ∈ kahlerChartClasses c A :=
+  kahlerChartClasses_pos_smul (kahlerChartClasses_sum a Finset.univ Finset.univ_nonempty fun j _ => ha j)
+    (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos))
 
 set_option maxHeartbeats 8500000 in
 set_option backward.isDefEq.respectTransparency false in

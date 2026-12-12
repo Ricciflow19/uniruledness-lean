@@ -28,6 +28,19 @@ local instance normalizationReference_realSmooth : IsManifold (𝓘(ℝ, V)) ∞
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Each natural tensor power of the normalization's canonical line
+admits a smooth positive reference metric. -/
+theorem normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity (r : ℕ) :
+    ∃ q : Z → V → ℝ, (∀ i, ContDiffOn ℝ ∞ (q i) (chartAt V i).target) ∧
+      (∀ i x, x ∈ (chartAt V i).target → 0 < q i x) ∧
+      ∀ i j x, x ∈ (chartAt V i).source → x ∈ (chartAt V j).source →
+        q i (chartAt V i x) = q j (chartAt V j x) * Complex.normSq
+          (((complexChartTransitionMatrix ((chartAt V i).symm.trans (chartAt V j)) (chartAt V i x)).det⁻¹) ^ r) :=
+  exists_smoothCanonicalPowerReferenceDensity r normalizationComplexPoints_chartTransition_analyticAt
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 15000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- The reference density in the scalar integral formula exists on
 the normalization and is smooth on all of its analytic charts. -/
 theorem normalizationComplexPoints_exists_smoothCanonicalCubeReferenceDensity :

@@ -2239,4 +2239,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_has_canonicalCubeJacobianChart
           #print axioms Uniruledness.AbelianCover.normalizationComplexDeck_contMDiff
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckSphere_disjoint_ranges
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_eq_of_changeFrame
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_tensor
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_natPower
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeCurvatureClass_eq_three_smul
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeRhamPeriodLinear
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalLineCurvatureClass_wallPeriod_eq_neg_one
+          #print axioms Uniruledness.AbelianCover.kahlerChartClasses_finite_average
           LEAN
