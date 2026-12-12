@@ -2290,4 +2290,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affineOpen_evaluation_has_analyticGerm_and_lifts
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_schemeCoordinates
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_affineRegularChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPointSupport_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_finiteAnalyticRefinement
+          #print axioms Uniruledness.AbelianCover.normalizationAffineOpenEvaluation_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationAffineSectionValue_analyticAt
           LEAN
