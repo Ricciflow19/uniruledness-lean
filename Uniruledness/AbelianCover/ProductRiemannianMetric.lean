@@ -58,7 +58,8 @@ private theorem realTangentMetric_nonneg {n : ℕ∞ω} (g : RealTangentMetric E
   · simp [h]
   · exact (g.pos p v h).le
 
-private def tangentMetricChartForm {n : ℕ∞ω} (g : RealTangentMetric E M n) (p q : M) : Form E :=
+/-- Read a tangent metric as a bilinear map in a specified chart. -/
+def tangentMetricChartForm {n : ℕ∞ω} (g : RealTangentMetric E M n) (p q : M) : Form E :=
   (trivializationAt (Form E) (fun x : M => TangentSpace (𝓘(ℝ, E)) x →L[ℝ]
     TangentSpace (𝓘(ℝ, E)) x →L[ℝ] ℝ) p ⟨q, g.inner q⟩).2
 
@@ -67,7 +68,9 @@ private theorem tangentMetricChartForm_contMDiffAt {n : ℕ∞ω}
     ContMDiffAt (𝓘(ℝ, E)) (𝓘(ℝ, Form E)) n (tangentMetricChartForm g p) p :=
   (contMDiffAt_section_iff p).mp (g.contMDiff p)
 
-private theorem tangentMetricChartForm_apply {n : ℕ∞ω}
+/-- The chart metric applies the inverse tangent coordinate change
+to each input before evaluating the metric in that fiber. -/
+theorem tangentMetricChartForm_apply {n : ℕ∞ω}
     (g : RealTangentMetric E M n) (p q : M) (hq : q ∈ (chartAt E p).source) (v w : E) :
     tangentMetricChartForm g p q v w = g.inner q
       (tangentCoordChange (𝓘(ℝ, E)) p q q v) (tangentCoordChange (𝓘(ℝ, E)) p q q w) := by

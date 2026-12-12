@@ -9,6 +9,7 @@ import Uniruledness.AbelianCover.RelativeHermitianCurvature
 namespace Uniruledness.AbelianCover
 
 open Filter Matrix Set Topology
+open scoped ContDiff
 
 noncomputable section
 
@@ -57,6 +58,29 @@ theorem existsUnique_continuousHermitianDeterminantRatio
   ext x
   obtain ⟨a, ha⟩ := hCover x
   exact (hf a x ha).trans (hRatio a x ha).symm
+
+/-- The logarithm of a global determinant ratio supplies the local
+curvature primitive in every chart of the atlas. -/
+theorem relativeHermitianCurvature_from_globalRatio
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedSpace ℂ V] [IsScalarTower ℝ ℂ V]
+    (chart : OpenPartialHomeomorph X V) (f : X → ℝ) (H G : V → Matrix I I ℂ) (x : V)
+    (hx : x ∈ chart.target)
+    (hRatio : ∀ y ∈ chart.target, f (chart.symm y) = (H y).det.re / (G y).det.re)
+    (hH : ContDiffAt ℝ 2 (fun y => (H y).det.re) x) (hG : ContDiffAt ℝ 2 (fun y => (G y).det.re) x)
+    (hH₀ : 0 < (H x).det.re) (hG₀ : 0 < (G x).det.re) :
+    extDeriv (complexPotentialOneForm (fun y => Real.log (H y).det.re)) x -
+      extDeriv (complexPotentialOneForm (fun y => Real.log (G y).det.re)) x =
+        extDeriv (complexPotentialOneForm (fun y => Real.log (f (chart.symm y)))) x := by
+  have hLog : (fun y => Real.log (f (chart.symm y))) =ᶠ[𝓝 x]
+      fun y => Real.log ((H y).det.re / (G y).det.re) := by
+    filter_upwards [chart.open_target.eventually_mem hx] with y hy
+    rw [hRatio y hy]
+  have hOne : complexPotentialOneForm (fun y => Real.log (f (chart.symm y))) =ᶠ[𝓝 x]
+      complexPotentialOneForm (fun y => Real.log ((H y).det.re / (G y).det.re)) := by
+    filter_upwards [hLog.fderiv (𝕜 := ℝ)] with y hy
+    simp only [complexPotentialOneForm, hy]
+  rw [hOne.extDeriv_eq]
+  exact hermitianDeterminantCurvature_difference_exact hH hG hH₀ hG₀
 
 end
 

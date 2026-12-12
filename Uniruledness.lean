@@ -951,3 +951,4 @@ import Uniruledness.AbelianCover.KahlerDeterminantRicciFormula
 import Uniruledness.AbelianCover.HermitianDeterminantRatioGluing
 import Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin
 import Uniruledness.AbelianCover.ProductRiemannianMetric
+import Uniruledness.AbelianCover.FermatPowerNativeProductScalarCurvature

@@ -2083,4 +2083,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.productRiemannianMetric
           #print axioms Uniruledness.AbelianCover.productRiemannianMetric_chartForm
           #print axioms Uniruledness.AbelianCover.modelCurvature_coordinate_bianchi
+          #print axioms Uniruledness.AbelianCover.tangentMetricChartForm_apply
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_apply
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_posDef
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_contDiffAt
+          #print axioms Uniruledness.AbelianCover.riemannianProductMetricCoordinateMatrix_eq
+          #print axioms Uniruledness.AbelianCover.fermatPowerSmoothRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.fermatPowerNativeProductCoordinateScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.relativeHermitianCurvature_from_globalRatio
           LEAN
