@@ -2394,4 +2394,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_single_exceptional_toric
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_coordinate_formula
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_coordinate_pos
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairing_changeAtlas
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizationCurvaturePairingLinearLeft_eq_adapted
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.kahlerScalarIntegral_neg_of_canonicalCoordinates
           LEAN
