@@ -2298,4 +2298,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineTransition_isUnit
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineTransition_cocycle
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineSection
+          #print axioms Uniruledness.AbelianCover.schemeLineFrameTransitions_frameChange
+          #print axioms Uniruledness.AbelianCover.normalizationIdealFrameEquation_span
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorSection_zero_iff
           LEAN
