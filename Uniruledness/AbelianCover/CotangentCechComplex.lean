@@ -15,9 +15,9 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X : Scheme.{u}}
+variable {K : Type u} [CommRing K] {L₀ : Type u} [CompleteLattice L₀]
 variable {Index : Type} [DecidableEq Index]
-variable (P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K) (U : Index → X.Opens)
+variable (P : L₀ᵒᵖ ⥤ ModuleCat.{u} K) (U : Index → L₀)
 
 private theorem moduleCechOpen_le {J T : Finset Index} (h : J ⊆ T) :
     T.inf U ≤ J.inf U :=

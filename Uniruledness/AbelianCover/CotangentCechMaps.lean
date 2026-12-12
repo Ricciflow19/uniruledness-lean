@@ -13,9 +13,9 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X : Scheme.{u}}
+variable {K : Type u} [CommRing K] {L₀ : Type u} [CompleteLattice L₀]
 variable {Index : Type} [DecidableEq Index]
-variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : Index → X.Opens)
+variable {P Q : L₀ᵒᵖ ⥤ ModuleCat.{u} K} (α : P ⟶ Q) (U : Index → L₀)
 
 private abbrev cechComponentMap (J : Finset Index) :
     ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J :=
@@ -89,7 +89,7 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
   modulePresheafCechMapOnCover U (fun J _ => cechComponentMap α U J)
     (fun h _ _ x => modulePresheafCechMap_restrict α U h x)
 
-variable (K X) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
+variable (K) (X : Scheme.{u}) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
 variable (f : X ⟶ Spec (CommRingCat.of K))
 
 /-- For a cover indexed by base opens, deck pullback acts on the Čech

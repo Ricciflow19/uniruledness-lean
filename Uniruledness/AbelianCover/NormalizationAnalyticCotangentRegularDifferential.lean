@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.HermitianLogPotentialDolbeault
 import Uniruledness.AbelianCover.HolomorphicCotangentPresheaf
-import Uniruledness.AbelianCover.NormalizationAffineOpenSections
+import Uniruledness.AbelianCover.NormalizationAffineCotangentEvaluation
 import Uniruledness.AbelianCover.SchemeCotangentAffineOpenGround
 import Uniruledness.AbelianCover.ToricCartierChernCocycles
 
@@ -98,18 +98,10 @@ theorem normalizationAffineSectionDifferential_restrict (hU : IsAffineOpen U) (h
 
 private abbrev ground := toricKummerCoverMap ℂ (hBranchRatio ℂ) ≫ toricStructureMap ℂ
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Evaluating a constant regular section recovers that complex constant. -/
-theorem normalizationAffineOpenEvaluation_ground (hU : IsAffineOpen U) (q : Z)
+private theorem affineEvaluation_ground_apply (hU : IsAffineOpen U) (q : Z)
     (hq : normalizationComplexPointSupport q ∈ U) (a : ℂ) :
-    normalizationAffineOpenEvaluation hU q hq (schemeSectionsGroundHom ℂ ground U a) = a := by
-  let F := schemeSectionsGroundHom ℂ ground U
-  let ev := CommRingCat.ofHom (normalizationAffineOpenEvaluation hU q hq)
-  have h : Spec.map (F ≫ ev) = Spec.map (𝟙 (CommRingCat.of ℂ)) := by
-    rw [Spec.map_comp, Spec.map_id, ← schemeCotangentAffineOpen_fromSpec_comp ℂ ground hU,
-      ← Category.assoc, normalizationAffineOpenEvaluation_spec]
-    exact (normalizationComplexPointEquiv.symm q).property
-  exact ConcreteCategory.congr_hom (Spec.map_injective h) a
+    normalizationAffineOpenEvaluation hU q hq (schemeSectionsGroundHom ℂ ground U a) = a :=
+  ConcreteCategory.congr_hom (normalizationAffineOpenEvaluation_ground hU q hq) a
 
 private theorem chartFunction_eventually_eval (i : Z) (x : V)
     (hx : x ∈ cotangentChartDomain c (normalizationComplexOpen U) i) :
@@ -154,7 +146,7 @@ def normalizationAffineChartDerivation (hU : IsAffineOpen U) (i : Z) (x : V)
           change chartFunction hU ((schemeSectionsGroundHom ℂ ground U a) * r) i y =
             a * chartFunction hU r i y
           rw [chartFunction_eq_eval hU _ i y hy, chartFunction_eq_eval hU r i y hy,
-            map_mul, normalizationAffineOpenEvaluation_ground]
+            map_mul, affineEvaluation_ground_apply]
         exact (hEq.fderiv_eq (𝕜 := ℂ)).trans ((hHol r).hasFDerivAt.const_smul a).fderiv }
   refine Derivation.mk' d (fun r s => ?_)
   have hEq : chartFunction hU (r * s) i =ᶠ[𝓝 x]
@@ -182,7 +174,7 @@ def normalizationAffineCotangentFiberMap (hU : IsAffineOpen U) (i : Z) (x : V)
     change normalizationAffineOpenEvaluation hU ((c i).symm x) hx.2
       (schemeSectionsGroundHom ℂ ground U a) • v = a • v
     exact congrArg (fun t : ℂ => t • v)
-      (normalizationAffineOpenEvaluation_ground hU ((c i).symm x) hx.2 a)
+      (affineEvaluation_ground_apply hU ((c i).symm x) hx.2 a)
   exact (normalizationAffineChartDerivation hU i x hx).liftKaehlerDifferential
 
 
@@ -220,7 +212,7 @@ def normalizationAffineCotangentSection (hU : IsAffineOpen U) :
       change normalizationAffineOpenEvaluation hU ((c i).symm x.val) x.property.2
         (schemeSectionsGroundHom ℂ ground U a) • v = a • v
       exact congrArg (fun t : ℂ => t • v)
-        (normalizationAffineOpenEvaluation_ground hU ((c i).symm x.val) x.property.2 a)
+        (affineEvaluation_ground_apply hU ((c i).symm x.val) x.property.2 a)
     change (normalizationAffineChartDerivation hU i x.val x.property).liftKaehlerDifferential
       (KaehlerDifferential.D ℂ B r) = fderiv ℂ (chartFunction hU r i) x.val
     rw [Derivation.liftKaehlerDifferential_comp_D]
@@ -271,7 +263,7 @@ def normalizationAffineCotangentSection (hU : IsAffineOpen U) :
   apply Subtype.ext
   funext i x
   change ω ((schemeSectionsGroundHom ℂ ground U k) • α) i x = k • ω α i x
-  rw [hSmul, chartFunction_eq_eval hU _ i x.val x.property.2, normalizationAffineOpenEvaluation_ground]
+  rw [hSmul, chartFunction_eq_eval hU _ i x.val x.property.2, affineEvaluation_ground_apply]
 
 
 private abbrev sectionAlgebra (U : X.Opens) : Algebra ℂ Γ(X, U) :=
@@ -298,7 +290,7 @@ theorem normalizationAffineCotangentSection_D (hU : IsAffineOpen U) (r : Γ(X, U
     Module.compHom _ (normalizationAffineOpenEvaluation hU ((c i).symm x.val) x.property.2)
   letI : IsScalarTower ℂ Γ(X, U) (V →L[ℂ] ℂ) := IsScalarTower.of_algebraMap_smul fun a v =>
     congrArg (fun t : ℂ => t • v)
-      (normalizationAffineOpenEvaluation_ground hU ((c i).symm x.val) x.property.2 a)
+      (affineEvaluation_ground_apply hU ((c i).symm x.val) x.property.2 a)
   change (normalizationAffineChartDerivation hU i x.val x.property).liftKaehlerDifferential
     (KaehlerDifferential.D ℂ Γ(X, U) r) = fderiv ℂ (chartFunction hU r i) x.val
   rw [Derivation.liftKaehlerDifferential_comp_D]

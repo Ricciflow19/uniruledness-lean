@@ -13,24 +13,23 @@ open scoped ContDiff Topology
 noncomputable section
 
 variable {M I : Type} [TopologicalSpace M] {n : ℕ}
-local notation "V" => (Fin n → ℂ)
 
-theorem potentialComplexDifferential_sub {f g : V → ℝ} {x : V}
-    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (a : V) :
+theorem potentialComplexDifferential_sub {f g : (Fin n → ℂ) → ℝ} {x : (Fin n → ℂ)}
+    (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) (a : (Fin n → ℂ)) :
     potentialComplexDifferential (fun y => f y - g y) a x =
       potentialComplexDifferential f a x - potentialComplexDifferential g a x := by
   change potentialComplexDifferential (f - g) a x = _
   simp only [potentialComplexDifferential, fderiv_sub hf hg, sub_apply, Complex.ofReal_sub]
   ring
 
-variable (c : I → OpenPartialHomeomorph M V)
+variable (c : I → OpenPartialHomeomorph M (Fin n → ℂ))
 
 private theorem cotangent_potential_transition {U : Opens M} {p : M → ℝ}
     (hT : ∀ i j x, x ∈ ((c i).symm.trans (c j)).source →
       DifferentiableAt ℂ ((c i).symm.trans (c j)) x)
     (hp : ∀ i x, x ∈ cotangentChartDomain c U i →
       DifferentiableAt ℝ (p ∘ (c i).symm) x)
-    (i j : I) (x : V) (hx : x ∈ cotangentChartDomain c U i) (hj : (c i).symm x ∈ (c j).source) :
+    (i j : I) (x : (Fin n → ℂ)) (hx : x ∈ cotangentChartDomain c U i) (hj : (c i).symm x ∈ (c j).source) :
     potentialComplexCovector (p ∘ (c i).symm) x =
       (potentialComplexCovector (p ∘ (c j).symm) (c j ((c i).symm x))).comp
         (fderiv ℂ ((c i).symm.trans (c j)) x) := by
@@ -91,12 +90,12 @@ theorem potentialDifferenceCotangent_cocycle
       extDeriv (complexPotentialOneForm ((fun q => p l q - p j q) ∘ (c i).symm)) x = 0)
     (j l m : J) :
     let W := U j ⊓ U l ⊓ U m
-    let ω := potentialDifferenceCotangent c U p hT hp hFlat
-    holomorphicCotangentRestrict c (show W ≤ U j ⊓ U l from inf_le_left) (ω j l) +
+    let difference := potentialDifferenceCotangent c U p hT hp hFlat
+    holomorphicCotangentRestrict c (show W ≤ U j ⊓ U l from inf_le_left) (difference j l) +
       holomorphicCotangentRestrict c (show W ≤ U l ⊓ U m from
-        le_inf (inf_le_left.trans inf_le_right) inf_le_right) (ω l m) =
+        le_inf (inf_le_left.trans inf_le_right) inf_le_right) (difference l m) =
       holomorphicCotangentRestrict c (show W ≤ U j ⊓ U m from
-        le_inf (inf_le_left.trans inf_le_left) inf_le_right) (ω j m) := by
+        le_inf (inf_le_left.trans inf_le_left) inf_le_right) (difference j m) := by
   apply Subtype.ext
   funext i x
   ext a
@@ -112,6 +111,7 @@ theorem potentialDifferenceCotangent_cocycle
     potentialComplexCovector (fun y => p m ((c i).symm y) - p l ((c i).symm y)) x.val a =
     potentialComplexCovector (fun y => p m ((c i).symm y) - p j ((c i).symm y)) x.val a
   simp only [potentialComplexCovector_apply]
+  simp only [Function.comp_def] at hJ hL hM
   rw [potentialComplexDifferential_sub hL hJ, potentialComplexDifferential_sub hM hL,
     potentialComplexDifferential_sub hM hJ]
   change (d l - d j) + (d m - d l) = d m - d j

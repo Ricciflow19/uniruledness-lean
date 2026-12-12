@@ -14,7 +14,7 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X : Scheme.{u}} {ι : Type*} [Fintype ι]
+variable {K : Type u} [CommRing K] {L₀ : Type u} [CompleteLattice L₀] {ι : Type*} [Fintype ι]
 
 /-- Add the images under a finite family of linear maps on summands. -/
 def linearFamilyAssembly {V : ι → Type*} {W : Type*} [∀ a, AddCommGroup (V a)]
@@ -38,16 +38,16 @@ private def linearPiSwap {κ : Type*} {V : ι → κ → Type*}
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-variable (P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K)
-variable (Q : ι → X.Opensᵒᵖ ⥤ ModuleCat.{u} K) (j : ∀ a, Q a ⟶ P)
+variable (P : L₀ᵒᵖ ⥤ ModuleCat.{u} K)
+variable (Q : ι → L₀ᵒᵖ ⥤ ModuleCat.{u} K) (j : ∀ a, Q a ⟶ P)
 
 /-- Add the images of the summand sections in the presheaf over an individual open. -/
-def modulePresheafFamilyAssembly (W : X.Opensᵒᵖ) :
+def modulePresheafFamilyAssembly (W : L₀ᵒᵖ) :
     (∀ a, (Q a).obj W) →ₗ[K] (P.obj W : Type u) :=
   linearFamilyAssembly (fun a => ((j a).app W).hom)
 
 variable {Index : Type} [DecidableEq Index]
-variable (U : Index → X.Opens)
+variable (U : Index → L₀)
 
 theorem modulePresheafCech_square :
     ∀ x, modulePresheafCechDifferentialOne P U (modulePresheafCechDifferentialZero P U x) = 0 := by

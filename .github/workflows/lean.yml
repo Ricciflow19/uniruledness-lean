@@ -2445,4 +2445,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.potentialDifferenceCotangent_cocycle
           #print axioms Uniruledness.AbelianCover.normalizationKahlerVolumeCoordinate_pos
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point_of_finrank
+          #print axioms Uniruledness.AbelianCover.injectiveTopologicalModule_restrict_surjective
+          #print axioms Uniruledness.AbelianCover.topologicalModuleHOneCokernelEquiv
+          #print axioms Uniruledness.AbelianCover.topologicalModuleCechHOneToDerived
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification
+          #print axioms Uniruledness.AbelianCover.localCurvaturePotentialCechClass_eq
+          #print axioms Uniruledness.AbelianCover.antiHolomorphicCovectorDifferential_eq_zero_of_typeOneOne
           LEAN

@@ -170,7 +170,7 @@ private theorem radialTwoFormPrimitive_hasFDerivAt {U : Set E}
     exact hCont x hx t (by simpa only [uIcc_of_le zero_le_one] using ht)
   exact hEq ▸ h
 
-private theorem extDeriv_covector_apply (θ : E → Covector (E := E))
+theorem extDeriv_covector_apply (θ : E → Covector (E := E))
     {D : E →L[ℝ] Covector (E := E)} {x : E} (hθ : HasFDerivAt θ D x) (u v : E) :
     extDeriv (fun y => ofSubsingleton ℝ E ℝ 0 (θ y)) x ![u, v] = D u v - D v u := by
   let L := (ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv.toContinuousLinearMap

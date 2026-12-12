@@ -12,10 +12,10 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X Y : Scheme.{u}}
-variable {P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} {Q : Y.Opensᵒᵖ ⥤ ModuleCat.{u} K}
+variable {K : Type u} [CommRing K] {L₀ L₁ : Type u} [CompleteLattice L₀] [CompleteLattice L₁]
+variable {P : L₀ᵒᵖ ⥤ ModuleCat.{u} K} {Q : L₁ᵒᵖ ⥤ ModuleCat.{u} K}
 variable {I J : Type} [DecidableEq I] [DecidableEq J]
-variable {U : I → X.Opens} {V : J → Y.Opens}
+variable {U : I → L₀} {V : J → L₁}
 variable (F : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q V)
 
 set_option maxHeartbeats 4400000 in
@@ -79,8 +79,8 @@ set_option maxHeartbeats 4000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Composition of cochain maps gives composition on first Čech cohomology. -/
 theorem modulePresheafCechHOneMap_comp
-    {Z : Scheme.{u}} {S : Z.Opensᵒᵖ ⥤ ModuleCat.{u} K}
-    {L : Type} [DecidableEq L] {W : L → Z.Opens}
+    {L₂ : Type u} [CompleteLattice L₂] {S : L₂ᵒᵖ ⥤ ModuleCat.{u} K}
+    {L : Type} [DecidableEq L] {W : L → L₂}
     (G : modulePresheafCechComplex Q V ⟶ modulePresheafCechComplex S W) :
     modulePresheafCechHOneMap (F ≫ G) = (modulePresheafCechHOneMap G).comp (modulePresheafCechHOneMap F) := by
   apply LinearMap.ext
@@ -112,7 +112,7 @@ theorem modulePresheafCechHOneMap_id :
 
 set_option backward.isDefEq.respectTransparency false in
 theorem modulePresheafCechHOneMap_natTrans_comp
-    {S : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} {Q' : X.Opensᵒᵖ ⥤ ModuleCat.{u} K}
+    {S : L₀ᵒᵖ ⥤ ModuleCat.{u} K} {Q' : L₀ᵒᵖ ⥤ ModuleCat.{u} K}
     (η : P ⟶ S) (θ : S ⟶ Q') :
     modulePresheafCechHOneMap (modulePresheafCechMap (η ≫ θ) U) =
       (modulePresheafCechHOneMap (modulePresheafCechMap θ U)).comp
