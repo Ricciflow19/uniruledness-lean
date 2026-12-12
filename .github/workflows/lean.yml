@@ -2100,4 +2100,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree
           #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_symm_of_closedForm
           #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree_of_closedForm
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateMetric_posDef
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_eq_christoffel_of_closedForm
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_curvature_eq
+          #print axioms Uniruledness.AbelianCover.kahlerRealChristoffel_curvature_eq
           LEAN
