@@ -1,5 +1,6 @@
 import Mathlib.LinearAlgebra.Determinant
 import Uniruledness.AbelianCover.AnalyticCubicDifferential
+import Uniruledness.AbelianCover.HolomorphicBranchJacobianFactor
 import Uniruledness.AbelianCover.NormalizationComplexAnalyticProjection
 
 /-!
@@ -79,10 +80,17 @@ theorem normalizationComplexProjection_has_canonicalCubeJacobianChart (q : norma
       (C : NormalizationComplexAnalyticChart), q ∈ C.chart.source ∧
       let P (v : Fin 3 → ℂ) := toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))
       let F := e ∘ P
-      ∀ᶠ v in 𝓝 (C.chart q), F v = mixedCubicBaseCoordinates B v ∧
+      let z := C.chart q
+      AnalyticAt ℂ P z ∧
+      (P z ∈ e.source ∧ AnalyticAt ℂ e (P z) ∧ AnalyticAt ℂ e.symm (e (P z))) ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval (P z)
+        (hBranchPolynomialSection ℂ C.baseIndex (C.radicalOrder j.castSucc)) = 0) ∧
+      MvPolynomial.aeval (P z) (hBranchPolynomialSection ℂ C.baseIndex (C.radicalOrder 3)) ≠ 0 ∧
+      ∀ᶠ v in 𝓝 z, F v = mixedCubicBaseCoordinates B v ∧
         ((fderiv ℂ F v).toLinearMap.det) ^ 3 = ((3 : ℂ) ^ 3) ^ B.card * ∏ j ∈ B,
           (MvPolynomial.aeval (P v) (hBranchPolynomialSection ℂ C.baseIndex (C.radicalOrder j.castSucc))) ^ 2 := by
-  obtain ⟨B, e, C, hC, hBranch, hProj⟩ := normalizationComplexPoint_has_analyticChart_with_baseProjection q
+  obtain ⟨B, e, C, hC, hE, hVanishing, hPivot, hBranch, hProj⟩ :=
+    normalizationComplexPoint_has_analyticChart_with_baseProjection q
   let P (v : Fin 3 → ℂ) := toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))
   let F := e ∘ P
   have hBase : C.baseChart = toricComplexVertexMap C.baseIndex := by
@@ -90,12 +98,28 @@ theorem normalizationComplexProjection_has_canonicalCubeJacobianChart (q : norma
     apply Subtype.ext
     apply (complexProjectiveSchemePointsEquiv ToricHomogeneousIndex).injective
     exact Subtype.ext ((C.baseChart_schemePoint v).symm.trans (toricComplexVertexMap_schemePoint C.baseIndex v))
-  have hNear : F =ᶠ[𝓝 (C.chart q)] mixedCubicBaseCoordinates B := by
-    filter_upwards [C.chart.open_target.eventually_mem (C.chart.map_source hC), hProj] with v hv hV
-    change e (toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))) = _
+  have hCoordinates : P =ᶠ[𝓝 (C.chart q)] fun v => (C.decode v).1 := by
+    filter_upwards [C.chart.open_target.eventually_mem (C.chart.map_source hC)] with v hv
+    change toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v)) = _
     rw [C.base_coordinate v hv, hBase, toricComplexVertexChart_apply_vertexMap]
+  have hAt : P (C.chart q) = (C.decode (C.chart q)).1 := hCoordinates.eq_of_nhds
+  let fst : ((Fin 3 → ℂ) × (Fin 3 → ℂ)) →L[ℂ] (Fin 3 → ℂ) :=
+    ContinuousLinearMap.fst ℂ _ _
+  have hDecode : AnalyticAt ℂ (fun v => (C.decode v).1) (C.chart q) :=
+    (fst.analyticAt (C.decode (C.chart q))).comp (C.decode_analytic _ (C.chart.map_source hC))
+  have hP : AnalyticAt ℂ P (C.chart q) := hDecode.congr hCoordinates.symm
+  have hNear : F =ᶠ[𝓝 (C.chart q)] mixedCubicBaseCoordinates B := by
+    filter_upwards [hCoordinates, hProj] with v hv hV
+    change e (P v) = _
+    rw [hv]
     exact hV
-  refine ⟨B, e, C, hC, ?_⟩
+  refine ⟨B, e, C, hC, hP, ?_, ?_, ?_, ?_⟩
+  · rw [hAt]
+    exact hE
+  · rw [hAt]
+    exact hVanishing
+  · rw [hAt]
+    exact hPivot
   filter_upwards [hNear.fderiv (𝕜 := ℂ), hNear] with v hD hv
   refine ⟨hv, ?_⟩
   change ((fderiv ℂ F v).toLinearMap.det) ^ 3 = _
@@ -104,6 +128,46 @@ theorem normalizationComplexProjection_has_canonicalCubeJacobianChart (q : norma
   apply Finset.prod_congr rfl
   intro j hj
   exact congrArg (· ^ (2 : ℕ)) (hBranch j hj (P v))
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 18000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In an ordinary complex chart of the normalization, the cubed
+Jacobian of the toric projection factors by all four squared branch
+sections. The remaining factor is a nonvanishing holomorphic germ
+in the original toric coordinates. -/
+theorem normalizationComplexProjection_has_holomorphic_branchCorrection
+    (q : normalizationComplexPoints) :
+    ∃ C : NormalizationComplexAnalyticChart, q ∈ C.chart.source ∧
+      let P (v : Fin 3 → ℂ) := toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))
+      ∃ U : (Fin 3 → ℂ) → ℂ, AnalyticAt ℂ U (P (C.chart q)) ∧ U (P (C.chart q)) ≠ 0 ∧
+        ∀ᶠ v in 𝓝 (C.chart q), (complexChartTransitionMatrix P v).det ^ 3 =
+          U (P v) * ∏ j : Fin 4, (MvPolynomial.aeval (P v)
+            (hBranchPolynomialSection ℂ C.baseIndex j)) ^ 2 := by
+  classical
+  obtain ⟨B, e, C, hC, hP, ⟨hs, he, heInv⟩, hVanishing, hPivot, hJ⟩ :=
+    normalizationComplexProjection_has_canonicalCubeJacobianChart q
+  let P (v : Fin 3 → ℂ) := toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))
+  let z := C.chart q
+  let b (j : Fin 4) (p : Fin 3 → ℂ) := MvPolynomial.aeval p (hBranchPolynomialSection ℂ C.baseIndex j)
+  let r (j : Fin 3) := C.radicalOrder j.castSucc
+  let S := B.image r
+  have hr : Function.Injective r := C.radicalOrder.injective.comp (Fin.castSucc_injective 3)
+  have hOff (j : Fin 4) (hj : j ∉ S) : b j (P z) ≠ 0 := by
+    obtain ⟨k, rfl⟩ := C.radicalOrder.surjective j
+    cases k using Fin.lastCases with
+    | last => exact hPivot
+    | cast k =>
+      intro hZero
+      exact hj (Finset.mem_image.mpr ⟨k, (hVanishing k).mpr hZero, rfl⟩)
+  have hDet := complexChartTransitionMatrix_det_ne_zero e (P z) hs he.differentiableAt heInv.differentiableAt
+  have hEq : ∀ᶠ v in 𝓝 z, (complexChartTransitionMatrix (e ∘ P) v).det ^ 3 =
+      ((3 : ℂ) ^ 3) ^ B.card * ∏ j ∈ S, b j (P v) ^ 2 := by
+    filter_upwards [hJ] with v hv
+    rw [complexChartTransitionMatrix_det_eq_fderiv_det, hv.2, Finset.prod_image hr.injOn]
+  exact ⟨C, hC, holomorphicProjection_cubedJacobian_eq_branchProduct S
+    (pow_ne_zero _ (by norm_num : (3 : ℂ) ^ 3 ≠ 0)) hP he hDet
+    (fun j => complexPolynomial_analyticAt (hBranchPolynomialSection ℂ C.baseIndex j) (P z)) hOff hEq⟩
 
 end
 

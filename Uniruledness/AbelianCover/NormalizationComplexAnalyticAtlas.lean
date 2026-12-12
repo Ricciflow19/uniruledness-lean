@@ -42,12 +42,17 @@ base projection in mixed cubic form. -/
 theorem normalizationComplexPoint_has_analyticChart_with_baseProjection (q : normalizationComplexPoints) :
     ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (A : NormalizationComplexAnalyticChart),
       q ∈ A.chart.source ∧
+      let p := (A.decode (A.chart q)).1
+      (p ∈ e.source ∧ AnalyticAt ℂ e p ∧ AnalyticAt ℂ e.symm (e p)) ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval p
+        (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc)) = 0) ∧
+      MvPolynomial.aeval p (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder 3)) ≠ 0 ∧
       (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x
         (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc))) ∧
       ∀ᶠ v in 𝓝 (A.chart q), e (A.decode v).1 = mixedCubicBaseCoordinates B v := by
   obtain ⟨i, C, a, E, t, _, hE, rfl, hBase, hRad, hA⟩ :=
     normalizationComplexPoint_has_cubicChart_with_projective_coordinates q
-  obtain ⟨B, e, g, encode, ht, hEncode, hDecode, hBranch, hProj⟩ :=
+  obtain ⟨B, e, g, encode, ht, hEncode, hDecode, hLocal, hVanishing, hPivot, hBranch, hProj⟩ :=
     C.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection t
   letI : Nonempty C.complexPolynomialSolutions := ⟨t⟩
   let W := hE.toOpenPartialHomeomorph E
@@ -70,8 +75,8 @@ theorem normalizationComplexPoint_has_analyticChart_with_baseProjection (q : nor
       encode_decode := fun v hv => ((hEncode (g.symm v) (hS v hv)).1).symm.trans (g.right_inv (hT v hv))
       base_coordinate := fun v _ => hBase (g.symm v)
       radical_coordinate := fun v _ => hRad (g.symm v) }
-  refine ⟨B, e, A, ?_, hBranch, ?_⟩
-  · change E t ∈ (W.symm.trans g).source
+  have hChart : E t ∈ chart.source := by
+    change E t ∈ (W.symm.trans g).source
     rw [OpenPartialHomeomorph.trans_source]
     constructor
     · change E t ∈ W.target
@@ -79,13 +84,27 @@ theorem normalizationComplexPoint_has_analyticChart_with_baseProjection (q : nor
       exact mem_range_self t
     · change W.symm (E t) ∈ g.source
       rwa [hE.toOpenPartialHomeomorph_left_inv E]
+  have hCenter : A.chart (E t) = g t := by
+    change g (W.symm (E t)) = g t
+    rw [hE.toOpenPartialHomeomorph_left_inv E]
+  have hPoint : (A.decode (A.chart (E t))).1 = t.val.1 := by
+    rw [hCenter]
+    change (g.symm (g t)).val.1 = t.val.1
+    rw [g.left_inv ht]
+  refine ⟨B, e, A, hChart, ?_, ?_, ?_, hBranch, ?_⟩
+  · rw [hPoint]
+    exact hLocal
+  · rw [hPoint]
+    exact hVanishing
+  · rw [hPoint]
+    exact hPivot
   · change ∀ᶠ v in 𝓝 (g (W.symm (E t))), e (g.symm v).val.1 = mixedCubicBaseCoordinates B v
     rwa [hE.toOpenPartialHomeomorph_left_inv E]
 
 /-- The holomorphic polynomial solution charts cover the actual normalization. -/
 theorem normalizationComplexPoint_has_analyticChart (q : normalizationComplexPoints) :
     ∃ A : NormalizationComplexAnalyticChart, q ∈ A.chart.source := by
-  obtain ⟨_, _, A, hA, _, _⟩ := normalizationComplexPoint_has_analyticChart_with_baseProjection q
+  obtain ⟨_, _, A, hA, _, _, _, _, _⟩ := normalizationComplexPoint_has_analyticChart_with_baseProjection q
   exact ⟨A, hA⟩
 
 set_option maxRecDepth 3072 in

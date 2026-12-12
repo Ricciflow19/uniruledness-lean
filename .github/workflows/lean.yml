@@ -2246,4 +2246,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeRhamPeriodLinear
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalLineCurvatureClass_wallPeriod_eq_neg_one
           #print axioms Uniruledness.AbelianCover.kahlerChartClasses_finite_average
+          #print axioms Uniruledness.AbelianCover.holomorphicProjection_cubedJacobian_eq_branchProduct
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_has_holomorphic_branchCorrection
           LEAN

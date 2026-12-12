@@ -26,6 +26,10 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLoc
       decode z = p.val ∧ encode p.val = z ∧ AnalyticAt ℂ decode z ∧ AnalyticAt ℂ encode p.val ∧
       (∀ᶠ v in 𝓝 z, ∃ q : C.complexPolynomialSolutions, q.val = decode v ∧ encode q.val = v) ∧
       (∀ᶠ q in 𝓝 p, decode (encode q.val) = q.val) ∧
+      (p.val.1 ∈ e.source ∧ AnalyticAt ℂ e p.val.1 ∧ AnalyticAt ℂ e.symm (e p.val.1)) ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval p.val.1
+        (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) = 0) ∧
+      MvPolynomial.aeval p.val.1 (hBranchPolynomialSection ℂ i (C.perm 3)) ≠ 0 ∧
       (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x (hBranchPolynomialSection ℂ i (C.perm j.castSucc))) ∧
       ∀ᶠ v in 𝓝 z, e (decode v).1 = mixedCubicBaseCoordinates B v := by
   let a := p.val.1
@@ -51,7 +55,8 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLoc
     have hA : (decode z).1 ∈ C.complexBaseDomain := by rw [hDec]; exact p.property.1
     exact (continuous_fst.continuousAt.comp hDecAna.continuousAt).eventually
       (C.isOpen_complexBaseDomain.eventually_mem hA)
-  refine ⟨B, e, z, decode, encode, hDec, hEnc, hDecAna, hEncAna, ?_, ?_, he, hBase⟩
+  refine ⟨B, e, z, decode, encode, hDec, hEnc, hDecAna, hEncAna, ?_, ?_,
+    ⟨hSource, hAna, hInv⟩, hB, hSol.1, he, hBase⟩
   · filter_upwards [hRight, hDom] with v hv hV
     exact ⟨⟨decode v, hV, hv.1⟩, rfl, hv.2⟩
   · have hP : Tendsto (Subtype.val : C.complexPolynomialSolutions → V × V) (𝓝 p) (𝓝 p.val) :=
@@ -68,7 +73,7 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLoc
       (∀ᶠ v in 𝓝 z, ∃ q : C.complexPolynomialSolutions, q.val = decode v ∧ encode q.val = v) ∧
       (∀ᶠ q in 𝓝 p, decode (encode q.val) = q.val) ∧
       ∀ᶠ v in 𝓝 z, e (decode v).1 = mixedCubicBaseCoordinates B v := by
-  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, _, hBase⟩ :=
+  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, _, _, _, _, hBase⟩ :=
     C.complexPolynomialSolutions_has_analyticLocalMaps_with_branchEquations p
   exact ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, hBase⟩
 
@@ -84,10 +89,15 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpe
       p ∈ chart.source ∧
       (∀ q ∈ chart.source, chart q = encode q.val ∧ AnalyticAt ℂ encode q.val) ∧
       (∀ v ∈ chart.target, AnalyticAt ℂ (fun w => (chart.symm w).val) v) ∧
+      (p.val.1 ∈ e.source ∧ AnalyticAt ℂ e p.val.1 ∧ AnalyticAt ℂ e.symm (e p.val.1)) ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval p.val.1
+        (hBranchPolynomialSection ℂ i (C.perm j.castSucc)) = 0) ∧
+      MvPolynomial.aeval p.val.1 (hBranchPolynomialSection ℂ i (C.perm 3)) ≠ 0 ∧
       (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x (hBranchPolynomialSection ℂ i (C.perm j.castSucc))) ∧
       ∀ᶠ v in 𝓝 (chart p), e (chart.symm v).val.1 = mixedCubicBaseCoordinates B v := by
   classical
-  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, hBranch, hBase⟩ :=
+  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft,
+    hE, hVanishing, hPivot, hBranch, hBase⟩ :=
     C.complexPolynomialSolutions_has_analyticLocalMaps_with_branchEquations p
   let f (q : C.complexPolynomialSolutions) := encode q.val
   let g (v : V) : C.complexPolynomialSolutions :=
@@ -120,7 +130,8 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpe
     exact (congrArg encode ((hGVal v hv).trans hq.symm)).trans hV
   obtain ⟨chart, hp, _, hF, hInv, hSource, hTarget⟩ :=
     openChart_of_eventually_inverse_on (f := f) (g := g) (x := p) (y := z) hEnc hG hNearF hNearG
-  refine ⟨B, e, chart, encode, hp, fun q hq => ⟨congrFun hF q, hSource q hq⟩, ?_, hBranch, ?_⟩
+  refine ⟨B, e, chart, encode, hp, fun q hq => ⟨congrFun hF q, hSource q hq⟩, ?_,
+    hE, hVanishing, hPivot, hBranch, ?_⟩
   · intro v hv
     have hEq : (fun w => (chart.symm w).val) =ᶠ[𝓝 v] decode := by
       filter_upwards [chart.open_target.eventually_mem hv] with w hw
@@ -141,7 +152,7 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpe
       p ∈ chart.source ∧
       (∀ q ∈ chart.source, chart q = encode q.val ∧ AnalyticAt ℂ encode q.val) ∧
       (∀ v ∈ chart.target, AnalyticAt ℂ (fun w => (chart.symm w).val) v) := by
-  obtain ⟨_, _, chart, encode, hp, hEncode, hDecode, _, _⟩ :=
+  obtain ⟨_, _, chart, encode, hp, hEncode, hDecode, _, _, _, _, _⟩ :=
     C.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection p
   exact ⟨chart, encode, hp, hEncode, hDecode⟩
 
