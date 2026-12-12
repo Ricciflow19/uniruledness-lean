@@ -2184,4 +2184,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegrals_eq_for_partitions
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_curvaturePairings_eq_for_partitions
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_globalScalarIntegral_eq_canonicalCubeCurvaturePairing_for_partition
+          #print axioms Uniruledness.AbelianCover.complexPotentialDz_negative_curvature_im
+          #print axioms Uniruledness.AbelianCover.complexPotentialDz_negative_diskCurvature_im
+          #print axioms Uniruledness.AbelianCover.radialHermitianDensity_contDiff
+          #print axioms Uniruledness.AbelianCover.radialHermitianDensity_inv_mul_normSq_monomial
+          #print axioms Uniruledness.AbelianCover.wallHermitianDensity_realCurvature_eq_degree
+          #print axioms Uniruledness.AbelianCover.exists_wallHermitianDensityTransition
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_realCurvature_liftedWalls
           LEAN

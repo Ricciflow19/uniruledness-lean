@@ -130,9 +130,11 @@ theorem extDeriv_complexPotentialOneForm_log_normSq_eq_zero {g : E → ℂ} {x :
   have hDiff : ContDiffAt ℂ (minSmoothness ℝ 2) b x := hB.contDiffAt
   exact Complex.imCLM.contDiff.contDiffAt.comp x (hDiff.restrict_scalars ℝ)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem contDiffAt_fderiv_complexPotential {f : E → ℝ} {x : E}
+/-- The differential of a twice continuously differentiable real potential is C¹. -/
+theorem contDiffAt_fderiv_complexPotential {f : E → ℝ} {x : E}
     (h : ContDiffAt ℝ 2 f x) : ContDiffAt ℝ 1 (fderiv ℝ f) x := by
   obtain ⟨S, hS, hCont⟩ := h.contDiffOn (m := 2) le_rfl (by norm_num)
   obtain ⟨U, hU, hOpen, hx⟩ := mem_nhds_iff.mp hS
