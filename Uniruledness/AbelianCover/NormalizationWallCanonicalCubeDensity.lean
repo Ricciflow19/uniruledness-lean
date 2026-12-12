@@ -27,7 +27,11 @@ def normalizationExceptionalWallCanonicalCubeDensity (q : Z → V → ℝ) (e : 
   normalizationProjectionCanonicalCubeDensity q (wallChart 0 e) (normalizationExceptionalWallAffineLift e z)
 
 private theorem wallProjection_analyticAt_det_ne_zero (e : Fin 2) (a : Z) (z : ℂ)
-    (hz : normalizationExceptionalWallAffineLift e z ∈ (chartAt V a).source) :=
+    (hz : normalizationExceptionalWallAffineLift e z ∈ (chartAt V a).source) :
+    let c := chartAt V a
+    let x := normalizationExceptionalWallAffineLift e z
+    let F := normalizationProjectionInVertex (wallChart 0 e) ∘ c.symm
+    AnalyticAt ℂ F (c x) ∧ (complexChartTransitionMatrix F (c x)).det ≠ 0 :=
   normalizationProjectionInVertex_chart_analyticAt_det_ne_zero
     (wallChart 0 e) a (normalizationExceptionalWallAffineLift e z) hz
     (normalizationExceptionalWallAffineLift_unramified e z) (wallComplexAffineAxis 0 e z)
@@ -119,7 +123,7 @@ theorem normalizationExceptionalWallCanonicalCubeDensity_change (q : Z → V →
   have hT : DifferentiableAt ℂ toricExceptionalWallTransition (F x) := by
     rw [hAt]
     exact (toricExceptionalWallTransition_hasFDerivAt z hz).differentiableAt
-  have h := canonicalCubeProjectionDensity_comp c (q x) hx
+  have h := canonicalCubeProjectionDensity_comp c (q x) (F := F) (G := G) (x := x) hx
     (normalizationExceptionalWall_projectionCoordinates_eventuallyEq z hz) hF hT
   rw [hAt, complexChartTransitionMatrix_det_eq_fderiv_det, toricExceptionalWallTransition_det z hz] at h
   change normalizationProjectionCanonicalCubeDensity q 5 (normalizationExceptionalWallAffineLift 1 z⁻¹) = _
