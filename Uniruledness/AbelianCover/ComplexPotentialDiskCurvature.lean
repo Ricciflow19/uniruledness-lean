@@ -29,6 +29,13 @@ private theorem complexPotentialDz_eq_comp (f : ℂ → ℝ) :
   funext x
   exact (complexPotentialDzLinear_apply (fderiv ℝ f x)).symm
 
+/-- A twice continuously differentiable potential gives a continuously
+differentiable coefficient of its complex differential. -/
+theorem complexPotentialDz_contDiff {f : ℂ → ℝ} (hf : ContDiff ℝ 2 f) :
+    ContDiff ℝ 1 (complexPotentialDz f) := by
+  rw [complexPotentialDz_eq_comp]
+  exact complexPotentialDzLinear.contDiff.comp (hf.fderiv_right (by norm_num))
+
 /-- The imaginary curvature coefficient of the negative Chern
 connection is minus one half of the real conjugate-potential curvature. -/
 theorem complexPotentialDz_negative_curvature_im {f : ℂ → ℝ} {x : ℂ}
@@ -79,10 +86,7 @@ theorem complexPotentialDz_negative_diskCurvature_im {f : ℂ → ℝ} (hf : Con
           (fderiv ℝ (fun y => -complexPotentialDz f y) (circleMap 0 r t))).im =
       -(1 / 2 : ℝ) * realPotentialDiskCurvature f := by
   let a (y : ℂ) := -complexPotentialDz f y
-  have ha : ContDiff ℝ 1 a := by
-    change ContDiff ℝ 1 (fun y => -complexPotentialDz f y)
-    rw [complexPotentialDz_eq_comp]
-    exact (complexPotentialDzLinear.contDiff.comp (hf.fderiv_right (by norm_num))).neg
+  have ha : ContDiff ℝ 1 a := (complexPotentialDz_contDiff hf).neg
   have hD : Continuous (fderiv ℝ a) := ha.continuous_fderiv one_ne_zero
   let K (r t : ℝ) := (r : ℂ) * complexFormExteriorDerivative (fderiv ℝ a (circleMap 0 r t))
   have hCurve : Continuous (fun p : ℝ × ℝ => circleMap 0 p.1 p.2) := by

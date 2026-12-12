@@ -2307,4 +2307,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.curvatureClassOrdinary
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.mixedPairing_eq_zero
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.curvatureSquareExpansion
+          #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_unitDisk_eq_neg_four_pi
+          #print axioms Uniruledness.AbelianCover.toricComplexChartEvaluation_mem_rayZero_iff
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_rayZeroNormalCoordinates
           LEAN
