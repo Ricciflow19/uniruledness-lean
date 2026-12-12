@@ -12,19 +12,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.CompactSupportCoordinateStokes +Uniruledness.AbelianCover.FiniteAtlasTopFormIntegral"
-      - name: Audit chart integration and local Stokes
+          build-args: "+Uniruledness.AbelianCover.CompactHolomorphicStokes"
+      - name: Audit Stokes' theorem
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.CompactSupportCoordinateStokes
-          import Uniruledness.AbelianCover.FiniteAtlasTopFormIntegral
-          #print axioms Uniruledness.AbelianCover.complex_algebraNorm_eq_normSq
-          #print axioms Uniruledness.AbelianCover.integral_extDeriv_apply_of_hasCompactSupport
-          #print axioms Uniruledness.AbelianCover.setIntegral_extDeriv_apply_of_compactSubset
-          #print axioms Uniruledness.AbelianCover.topForm_apply_linear
-          #print axioms Uniruledness.AbelianCover.integral_topForm_pullback_holomorphic
-          #print axioms Uniruledness.AbelianCover.extDeriv_eq_pullback_on_chart
-          #print axioms Uniruledness.AbelianCover.integral_extDeriv_pullback_holomorphic
-          #print axioms Uniruledness.AbelianCover.integral_weightedTopForm_eq_on_overlap
-          #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq
+          import Uniruledness.AbelianCover.CompactHolomorphicStokes
+          #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_integral_extDeriv_eq_zero
+          #print axioms Uniruledness.AbelianCover.exists_finite_smooth_chart_partition
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_stokes
           LEAN
