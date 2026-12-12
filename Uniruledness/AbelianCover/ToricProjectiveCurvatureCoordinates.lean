@@ -233,7 +233,7 @@ def toricProjectiveRealBasis : Module.Basis (Fin 4) ℝ X :=
   ((Complex.basisOneI.prod Complex.basisOneI).map (LinearEquiv.piFinTwo ℝ (fun _ : Fin 2 => ℂ)).symm).reindex
     finSumFinEquiv
 
-private theorem toricProjectiveRealBasis_coe :
+theorem toricProjectiveRealBasis_coe :
     (toricProjectiveRealBasis : Fin 4 → X) = ![![1, 0], ![Complex.I, 0], ![0, 1], ![0, Complex.I]] := by
   let e : Fin 2 ⊕ Fin 2 ≃ Fin 4 := finSumFinEquiv
   have h₀ : e.symm 0 = Sum.inl 0 := by decide

@@ -2433,4 +2433,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.thirdToricCoordinate_pos_of_kahler
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exists_positive_kahlerChernCoordinates_of_finrank
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg_of_finrank
+          #print axioms Uniruledness.AbelianCover.potentialComplexCovector_differentiableAt_of_curvature_eq_zero
+          #print axioms Uniruledness.AbelianCover.hermitianLogPotentialDolbeault_change
+          #print axioms Uniruledness.AbelianCover.holomorphicCotangentPresheaf_isSheaf
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentSection_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentSection_unitDLog
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentSection_logNormSq
+          #print axioms Uniruledness.AbelianCover.normalizationToricPreimageCechAnalytification
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentHOne
+          #print axioms Uniruledness.AbelianCover.normalizationOneOne_finrank_eq_of_comparison
+          #print axioms Uniruledness.AbelianCover.potentialDifferenceCotangent_cocycle
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerVolumeCoordinate_pos
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point_of_finrank
           LEAN

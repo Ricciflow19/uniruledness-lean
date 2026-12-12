@@ -31,23 +31,30 @@ private theorem modulePresheafCechMap_restrict {J T : Finset Index} (h : J ⊆ T
 
 set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- A presheaf map induces a map of the affine Čech complexes through
-degree two. -/
-def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U where
+/-- Maps on nonempty intersections that commute with restrictions
+induce a cochain map, without requiring a map over any other opens. -/
+def modulePresheafCechMapOnCover
+    (part : ∀ J : Finset Index, J.Nonempty →
+      ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J)
+    (hPart : ∀ {J T : Finset Index} (h : J ⊆ T) (hJ : J.Nonempty) (hT : T.Nonempty)
+      (y : ModulePresheafCechSection P U J),
+      modulePresheafCechRes Q U h (part J hJ y) =
+        part T hT (modulePresheafCechRes P U h y)) :
+    modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U where
   τ₁ := ModuleCat.ofHom (show ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechZero Q U from
-    { toFun := fun c i => cechComponentMap α U {i} (c i)
-      map_add' := fun c b => funext fun i => (cechComponentMap α U {i}).map_add (c i) (b i)
-      map_smul' := fun r c => funext fun i => (cechComponentMap α U {i}).map_smul r (c i) })
+    { toFun := fun c i => part {i} (by simp) (c i)
+      map_add' := fun c b => funext fun i => (part {i} (by simp)).map_add (c i) (b i)
+      map_smul' := fun r c => funext fun i => (part {i} (by simp)).map_smul r (c i) })
   τ₂ := ModuleCat.ofHom (show ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechOne Q U from
-    { toFun := fun c i j => cechComponentMap α U {i, j} (c i j)
-      map_add' := fun c b => funext fun i => funext fun j => (cechComponentMap α U {i, j}).map_add (c i j) (b i j)
-      map_smul' := fun r c => funext fun i => funext fun j => (cechComponentMap α U {i, j}).map_smul r (c i j) })
+    { toFun := fun c i j => part {i, j} (by simp) (c i j)
+      map_add' := fun c b => funext fun i => funext fun j => (part {i, j} (by simp)).map_add (c i j) (b i j)
+      map_smul' := fun r c => funext fun i => funext fun j => (part {i, j} (by simp)).map_smul r (c i j) })
   τ₃ := ModuleCat.ofHom (show ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechTwo Q U from
-    { toFun := fun c i j k => cechComponentMap α U {i, j, k} (c i j k)
+    { toFun := fun c i j k => part {i, j, k} (by simp) (c i j k)
       map_add' := fun c b => funext fun i => funext fun j => funext fun k =>
-        (cechComponentMap α U {i, j, k}).map_add (c i j k) (b i j k)
+        (part {i, j, k} (by simp)).map_add (c i j k) (b i j k)
       map_smul' := fun r c => funext fun i => funext fun j => funext fun k =>
-        (cechComponentMap α U {i, j, k}).map_smul r (c i j k) })
+        (part {i, j, k} (by simp)).map_smul r (c i j k) })
   comm₁₂ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -56,10 +63,10 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     let T : Finset Index := {i, j}
     let hi : ({i} : Finset Index) ⊆ T := by simp [T]
     let hj : ({j} : Finset Index) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hj (cechComponentMap α U {j} (c j)) -
-      modulePresheafCechRes Q U hi (cechComponentMap α U {i} (c i)) =
-        cechComponentMap α U T (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
-    rw [map_sub, modulePresheafCechMap_restrict α U hj, modulePresheafCechMap_restrict α U hi]
+    change modulePresheafCechRes Q U hj (part {j} (by simp) (c j)) -
+      modulePresheafCechRes Q U hi (part {i} (by simp) (c i)) =
+        part T (by simp [T]) (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
+    rw [map_sub, hPart hj (by simp) (by simp [T]), hPart hi (by simp) (by simp [T])]
   comm₂₃ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -69,13 +76,18 @@ def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCech
     let hjk : ({j, k} : Finset Index) ⊆ T := by simp [T]
     let hik : ({i, k} : Finset Index) ⊆ T := by simp [T]
     let hij : ({i, j} : Finset Index) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hjk (cechComponentMap α U {j, k} (c j k)) -
-      modulePresheafCechRes Q U hik (cechComponentMap α U {i, k} (c i k)) +
-      modulePresheafCechRes Q U hij (cechComponentMap α U {i, j} (c i j)) =
-        cechComponentMap α U T (modulePresheafCechRes P U hjk (c j k) -
+    change modulePresheafCechRes Q U hjk (part {j, k} (by simp) (c j k)) -
+      modulePresheafCechRes Q U hik (part {i, k} (by simp) (c i k)) +
+      modulePresheafCechRes Q U hij (part {i, j} (by simp) (c i j)) =
+        part T (by simp [T]) (modulePresheafCechRes P U hjk (c j k) -
           modulePresheafCechRes P U hik (c i k) + modulePresheafCechRes P U hij (c i j))
-    rw [map_add, map_sub, modulePresheafCechMap_restrict α U hjk, modulePresheafCechMap_restrict α U hik,
-      modulePresheafCechMap_restrict α U hij]
+    rw [map_add, map_sub, hPart hjk (by simp) (by simp [T]), hPart hik (by simp) (by simp [T]),
+      hPart hij (by simp) (by simp [T])]
+
+/-- A presheaf map induces a map of the affine Čech complexes through degree two. -/
+def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U :=
+  modulePresheafCechMapOnCover U (fun J _ => cechComponentMap α U J)
+    (fun h _ _ x => modulePresheafCechMap_restrict α U h x)
 
 variable (K X) [IsIntegral X] (L : Type u) [Field L] [Algebra X.functionField L]
 variable (f : X ⟶ Spec (CommRingCat.of K))
