@@ -33,6 +33,32 @@ theorem complexChartTransitionMatrix_det_comp {F G : V → V} {y : V}
 
 variable {X : Type*} [TopologicalSpace X]
 
+/-- The complex chart Jacobian determinants satisfy the cocycle law
+at points in the common domain of three charts. -/
+theorem complexChartTransitionMatrix_det_cocycle
+    (c d e : OpenPartialHomeomorph X V) {x : X}
+    (hc : x ∈ c.source) (hd : x ∈ d.source)
+    (hCD : DifferentiableAt ℂ (c.symm.trans d) (c x))
+    (hDE : DifferentiableAt ℂ (d.symm.trans e) (d x)) :
+    (complexChartTransitionMatrix (c.symm.trans e) (c x)).det =
+      (complexChartTransitionMatrix (d.symm.trans e) (d x)).det *
+        (complexChartTransitionMatrix (c.symm.trans d) (c x)).det := by
+  let T := c.symm.trans d
+  let S := d.symm.trans e
+  have hSource : c x ∈ T.source := by
+    change c x ∈ c.target ∧ c.symm (c x) ∈ d.source
+    rw [c.left_inv hc]
+    exact ⟨c.map_source hc, hd⟩
+  have hAt : T (c x) = d x := congrArg d (c.left_inv hc)
+  have hNear : (c.symm.trans e : V → V) =ᶠ[𝓝 (c x)] (S : V → V) ∘ T := by
+    filter_upwards [T.open_source.eventually_mem hSource] with y hy
+    change y ∈ c.target ∧ c.symm y ∈ d.source at hy
+    change e (c.symm y) = e (d.symm (d (c.symm y)))
+    rw [d.left_inv hy.2]
+  have hS : DifferentiableAt ℂ S (T (c x)) := hAt.symm ▸ hDE
+  rw [complexChartTransitionMatrix_det_eq_fderiv_det, hNear.fderiv_eq (𝕜 := ℂ),
+    ← complexChartTransitionMatrix_det_eq_fderiv_det, complexChartTransitionMatrix_det_comp hS hCD, hAt]
+
 /-- Express a canonical cube density from a chart in the coframe given
 by the derivative of a projection coordinate map. -/
 def canonicalCubeProjectionDensity (c : OpenPartialHomeomorph X V) (q : V → ℝ)

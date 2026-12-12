@@ -2209,4 +2209,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeReferenceCurvature_contDiffOn
           #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_curvatureIntegral_eq_of_exact_difference
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_canonicalCubeCurvaturePairing_eq_of_exact_difference
+          #print axioms Uniruledness.AbelianCover.exists_hermitianLineDensity_of_partition
+          #print axioms Uniruledness.AbelianCover.exists_smoothCanonicalCubeReferenceDensity
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_smoothCanonicalCubeReferenceDensity
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_kahlerScalarIntegrals_eq_of_exact_difference
+          #print axioms Uniruledness.AbelianCover.hermitianLineConjugateConnection_change
+          #print axioms Uniruledness.AbelianCover.holomorphicLogarithmicDifferential_cocycle
+          #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_pullback
+          #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_mul
+          #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_zpow
           LEAN
