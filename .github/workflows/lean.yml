@@ -2118,4 +2118,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.integral_extDeriv_pullback_holomorphic
           #print axioms Uniruledness.AbelianCover.integral_weightedTopForm_eq_on_overlap
           #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq
+          #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_integral_extDeriv_eq_zero
+          #print axioms Uniruledness.AbelianCover.exists_finite_smooth_chart_partition
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_stokes
           LEAN
