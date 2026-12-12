@@ -135,7 +135,9 @@ theorem normalizationExceptionalWallAreaDensity_continuous (η : Z → V → V [
   let u := c ∘ L
   have hz : L z ∈ c.source := mem_chart_source V a
   have hU : AnalyticAt ℂ u z := normalizationExceptionalWallAffineLift_chart_analyticAt e a z hz
-  have hη := ((hCont a).continuousAt (c.open_target.mem_nhds (c.map_source hz))).comp hU.continuousAt
+  have hηAt : ContinuousAt (η a) (u z) :=
+    (hCont a).continuousAt (c.open_target.mem_nhds (c.map_source hz))
+  have hη : ContinuousAt (η a ∘ u) z := hηAt.comp hU.continuousAt
   have hLocal := holomorphicCurve_twoForm_area_continuousAt hU hη
   apply hLocal.congr_of_eventuallyEq
   filter_upwards [L.continuous.continuousAt.eventually (c.open_source.eventually_mem hz)] with w hw
@@ -168,7 +170,9 @@ theorem normalizationExceptionalWall_unitDisk_kahlerArea_pos
     rw [integral_unitDisk_eq_polar f hC, wallDiskArea]
     apply intervalIntegral.integral_congr
     intro r _
-    rw [intervalIntegral.integral_const_mul]
+    change (∫ t : ℝ in 0..2 * Real.pi, r * f (circleMap 0 r t)) =
+      r * ∫ t : ℝ in 0..2 * Real.pi, f (circleMap 0 r t)
+    exact intervalIntegral.integral_const_mul r
   change 0 < ∫ z in ball (0 : ℂ) 1, f z
   rw [hEq]
   exact wallDiskArea_pos hC hP
