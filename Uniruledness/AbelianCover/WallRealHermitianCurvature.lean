@@ -67,7 +67,7 @@ theorem exists_wallHermitianDensityTransition {w : WallIndex} {M : (wallCurve �
   intro z hz
   have hz₀ : z ≠ 0 := by
     rintro rfl
-    exact zero_ne_one (by simpa using hz)
+    simpa using hz
   filter_upwards [(isOpen_ne : IsOpen {v : ℂ | v ≠ 0}).eventually_mem hz₀] with v hv
   change m₁ v⁻¹ = m₀ v * Complex.normSq (complexLaurentValue u v)
   rw [haMono, complexLaurentValue_monomial]

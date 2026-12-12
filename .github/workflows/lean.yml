@@ -2191,4 +2191,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallHermitianDensity_realCurvature_eq_degree
           #print axioms Uniruledness.AbelianCover.exists_wallHermitianDensityTransition
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_realCurvature_liftedWalls
+          #print axioms Uniruledness.AbelianCover.integral_unitDisk_eq_polar
+          #print axioms Uniruledness.AbelianCover.realPotentialDiskCurvature_eq_integral_unitDisk
+          #print axioms Uniruledness.AbelianCover.wallHermitianCurvatureIntegral_eq_degree
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_wallCurvatureIntegrals
+          #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_exceptionalConormal_wallCurvatureIntegrals
           LEAN
