@@ -111,21 +111,20 @@ include hθ hθForm in
 private theorem wallCovector_extDeriv (e : Fin 2) (a : Z) (z : ℂ)
     (hz : normalizationExceptionalWallAffineLift e z ∈ (c a).source) :
     let u := c a ∘ normalizationExceptionalWallAffineLift e
-    extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ 0 (wallCovector θ e w)) z =
-      (extDeriv (fun y => ofSubsingleton ℝ V ℝ 0 (θ a y)) (u z)).compContinuousLinearMap (fderiv ℝ u z) := by
+    extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (wallCovector θ e w)) z =
+      (extDeriv (fun y => ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ a y)) (u z)).compContinuousLinearMap (fderiv ℝ u z) := by
   let L := normalizationExceptionalWallAffineLift e
   let u := c a ∘ L
-  let Θ (x : V) := ofSubsingleton ℝ V ℝ 0 (θ a x)
+  let Θ (x : V) := ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ a x)
   have hU : AnalyticAt ℂ u z := normalizationExceptionalWallAffineLift_chart_analyticAt e a z hz
   have hUR : ContDiffAt ℝ (minSmoothness ℝ 2) u z := hU.contDiffAt.restrict_scalars ℝ
   have hθAt := (hθ a).contDiffAt ((c a).open_target.mem_nhds ((c a).map_source hz))
   let F := (ofSubsingletonLIE (𝕜 := ℝ) (E := V) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv
   have hΘ : DifferentiableAt ℝ Θ (u z) := F.differentiableAt.comp (u z) (hθAt.differentiableAt (by norm_num))
-  have hNear : (fun w => ofSubsingleton ℝ ℂ ℝ 0 (wallCovector θ e w)) =ᶠ[𝓝 z]
+  have hNear : (fun w => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (wallCovector θ e w)) =ᶠ[𝓝 z]
       fun w => (Θ (u w)).compContinuousLinearMap (fderiv ℝ u w) := by
     filter_upwards [L.continuous.continuousAt.eventually ((c a).open_source.eventually_mem hz)] with w hw
-    rw [wallCovector_eq_chart θ hθForm e a w hw]
-    rfl
+    rw [wallCovector_eq_chart θ hθForm e a w hw] <;> rfl
   rw [hNear.extDeriv_eq]
   exact extDeriv_pullback hΘ hUR le_rfl
 
@@ -143,16 +142,16 @@ theorem normalizationExceptionalWallAreaIntegral_eq_of_exact_difference
       ∀ i j : Z, ∀ x ∈ ((c i).symm.trans (c j)).source,
         σ i x = (σ j (((c i).symm.trans (c j)) x)).compContinuousLinearMap
           ((fderiv ℂ ((c i).symm.trans (c j)) x).restrictScalars ℝ))
-    (hExact : ∀ i x, x ∈ (c i).target → η i x - ξ i x = extDeriv (fun y => ofSubsingleton ℝ V ℝ 0 (θ i y)) x) :
+    (hExact : ∀ i x, x ∈ (c i).target → η i x - ξ i x = extDeriv (fun y => ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ i y)) x) :
     (∑ e : Fin 2, ∫ z in ball (0 : ℂ) 1, normalizationExceptionalWallAreaDensity η e z) =
       ∑ e : Fin 2, ∫ z in ball (0 : ℂ) 1, normalizationExceptionalWallAreaDensity ξ e z := by
   have hInt (σ) (hσ : σ ∈ ({η, ξ} : Set (Z → V → V [⋀^Fin 2]→L[ℝ] ℝ))) (e : Fin 2) :
-      IntegrableOn (normalizationExceptionalWallAreaDensity σ e) (ball (0 : ℂ) 1) :=
-    ((normalizationExceptionalWallAreaDensity_continuous σ (hCont σ hσ) (hForm σ hσ) e).continuousOn
-      .integrableOn_compact (isCompact_closedBall (0 : ℂ) 1)).mono_set ball_subset_closedBall
+      IntegrableOn (normalizationExceptionalWallAreaDensity σ e) (ball (0 : ℂ) 1) := by
+    have hC := normalizationExceptionalWallAreaDensity_continuous σ (hCont σ hσ) (hForm σ hσ) e
+    exact (hC.continuousOn.integrableOn_compact (isCompact_closedBall (0 : ℂ) 1)).mono_set ball_subset_closedBall
   have hPoint (e : Fin 2) (z : ℂ) :
       normalizationExceptionalWallAreaDensity η e z - normalizationExceptionalWallAreaDensity ξ e z =
-        extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ 0 (wallCovector θ e w)) z ![1, Complex.I] := by
+        extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (wallCovector θ e w)) z ![1, Complex.I] := by
     let L := normalizationExceptionalWallAffineLift e
     let a := L z
     let u := c a ∘ L
@@ -163,12 +162,11 @@ theorem normalizationExceptionalWallAreaIntegral_eq_of_exact_difference
     let P : (V [⋀^Fin 2]→L[ℝ] ℝ) →ₗ[ℝ] ℂ [⋀^Fin 2]→L[ℝ] ℝ :=
       compContinuousLinearMapₗ (fderiv ℝ u z)
     change P (η a (u z)) ![1, Complex.I] - P (ξ a (u z)) ![1, Complex.I] = _
-    rw [← ContinuousAlternatingMap.sub_apply, ← map_sub, hExact a (u z) ((c a).map_source hz)]
-    rfl
+    rw [← ContinuousAlternatingMap.sub_apply, ← P.map_sub, hExact a (u z) ((c a).map_source hz)] <;> rfl
   have hDisk (e : Fin 2) :
       (∫ z in ball (0 : ℂ) 1, normalizationExceptionalWallAreaDensity η e z) -
         (∫ z in ball (0 : ℂ) 1, normalizationExceptionalWallAreaDensity ξ e z) =
-      ∫ z in ball (0 : ℂ) 1, extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ 0 (wallCovector θ e w)) z ![1, Complex.I] := by
+      ∫ z in ball (0 : ℂ) 1, extDeriv (fun w => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (wallCovector θ e w)) z ![1, Complex.I] := by
     rw [← integral_sub (hInt η (by simp) e) (hInt ξ (by simp) e)]
     exact setIntegral_congr_fun measurableSet_ball (fun z _ => hPoint e z)
   have hZero := wall_unitDisks_integral_extDeriv_sum_eq_zero (wallCovector_contDiff θ hθ hθForm 0)

@@ -16,6 +16,10 @@ private abbrev V := Fin 3 → ℂ
 private abbrev Z := normalizationComplexPoints
 private abbrev G := NormalizationComplexDeckGroup
 
+/-- The deck group is finite, with each coordinate a cubic root of unity. -/
+instance normalizationComplexDeckGroup_fintype : Fintype NormalizationComplexDeckGroup :=
+  Fintype.ofFinite _
+
 local instance normalizationDeckDeRham_charted : ChartedSpace V Z :=
   normalizationComplexAnalyticChartedSpace
 
