@@ -57,8 +57,9 @@ theorem toricComplexOverlapEvaluation_single (i j : MaximalChart) (z : V) (hz : 
   have hSingle (t : characterMonoid (chartFacets i)) (c : ℂ) :
       a (r (AddMonoidAlgebra.single t c)) = toricComplexChartEvaluation i z (AddMonoidAlgebra.single t c) := by
     rw [restrictChartRing_single, toricCharacterEvaluation_single]
-    unfold toricComplexChartEvaluation
-    rw [RingHom.comp_apply, maximalChartRingEquiv_single, hBranchMonomial_map]
+    change c * (∏ k, z k ^ chartCoordinates i t.val k) =
+      (MvPolynomial.aeval z).toRingHom (maximalChartRingEquiv ℂ i (AddMonoidAlgebra.single t c))
+    rw [maximalChartRingEquiv_single, hBranchMonomial_map]
     simp only [MvPolynomial.aeval_C, Algebra.algebraMap_self_apply, MvPolynomial.aeval_X]
     congr 1
     apply Finset.prod_congr rfl
@@ -120,9 +121,13 @@ theorem toricComplexVertexChart_transition_jacobian_det_of_torus (i j : MaximalC
     have hBase : toricComplexVertexMap i y = toricComplexVertexMap j (T y) :=
       ((toricComplexVertexChart j).left_inv hJ).symm
     exact toricComplexVertexMap_eq_monomial i j y (T y) hY hBase
+  have hDet : (complexChartTransitionMatrix P z).det =
+      ((toricVertexChangeExponents i j).det : ℂ) * (∏ k, P z k) / ∏ k, z k :=
+    toricMonomialMap_jacobian_det _ _ hz
+  change (complexChartTransitionMatrix (T : V → V) z).det =
+    ((toricVertexChangeExponents i j).det : ℂ) * (∏ k, T z k) / ∏ k, z k
   rw [complexChartTransitionMatrix_det_eq_fderiv_det, hNear.fderiv_eq (𝕜 := ℂ),
-    ← complexChartTransitionMatrix_det_eq_fderiv_det, toricMonomialMap_jacobian_det _ _ hz,
-    ← hNear.eq_of_nhds]
+    ← complexChartTransitionMatrix_det_eq_fderiv_det, hDet, ← hNear.eq_of_nhds]
 
 end
 
