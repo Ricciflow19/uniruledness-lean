@@ -2,7 +2,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Uniruledness.AbelianCover.DeterminantConnectionGauge
+import Mathlib.Tactic.Linarith
+import Uniruledness.AbelianCover.DeterminantFirstJet
 
 /-!
 # Differentiating a metric determinant along a real curve

@@ -115,7 +115,8 @@ private theorem contDiffAt_fderiv_complexPotential {f : E → ℝ} {x : E}
   have hOn : ContDiffOn ℝ 2 f U := hCont.mono hU
   exact (hOn.fderiv_of_isOpen hOpen (by norm_num)).contDiffAt (hOpen.mem_nhds hx)
 
-private theorem differentiableAt_complexPotentialOneForm {f : E → ℝ} {x : E}
+/-- A twice differentiable potential has a differentiable conjugate differential. -/
+theorem differentiableAt_complexPotentialOneForm {f : E → ℝ} {x : E}
     (h : ContDiffAt ℝ 2 f x) : DifferentiableAt ℝ (complexPotentialOneForm f) x := by
   have hD := contDiffAt_fderiv_complexPotential h
   let P : (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ) :=
