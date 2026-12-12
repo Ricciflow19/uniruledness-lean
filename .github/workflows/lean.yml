@@ -2121,4 +2121,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_integral_extDeriv_eq_zero
           #print axioms Uniruledness.AbelianCover.exists_finite_smooth_chart_partition
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_stokes
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeOne_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeOne_contDiffOn
+          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateWedgeOne
+          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateWedgeOne_of_closed
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_exact_wedge_closed
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed
           LEAN
