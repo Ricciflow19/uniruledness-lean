@@ -2222,4 +2222,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwo_classes_eq_iff
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairing
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_eq
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwo_restrict
+          #print axioms Uniruledness.AbelianCover.kahlerChartClasses_subset_realOneOneChartClasses
+          #print axioms Uniruledness.AbelianCover.kahlerChartClasses_add
+          #print axioms Uniruledness.AbelianCover.kahlerChartClasses_pos_smul
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeCurvatureClass_eq
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeCurvatureClass_mem_realOneOne
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAffineLift_chart_fderiv_one_ne_zero
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_unitDisk_kahlerArea_pos
+          #print axioms Uniruledness.AbelianCover.wall_unitDisks_integral_extDeriv_sum_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAreaIntegral_eq_of_exact_difference
           LEAN

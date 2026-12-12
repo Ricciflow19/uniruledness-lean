@@ -55,18 +55,20 @@ def realPotentialDiskCurvature (f : ℂ → ℝ) : ℝ :=
   ∫ r : ℝ in 0..1, ∫ t : ℝ in 0..2 * Real.pi,
     r * extDeriv (complexPotentialOneForm f) (circleMap 0 r t) ![(1 : ℂ), Complex.I]
 
-private theorem complex_iterated_intervalIntegral_im (K : ℝ → ℝ → ℂ)
+/-- A continuous real-linear map commutes with the iterated integral of
+a continuous complex kernel over two compact real intervals. -/
+theorem continuousLinearMap_iterated_intervalIntegral_comp (L : ℂ →L[ℝ] ℝ) (K : ℝ → ℝ → ℂ)
     (hK : Continuous (Function.uncurry K)) (a b c d : ℝ) :
-    (∫ r in a..b, ∫ t in c..d, K r t).im = ∫ r in a..b, ∫ t in c..d, (K r t).im := by
+    L (∫ r in a..b, ∫ t in c..d, K r t) = ∫ r in a..b, ∫ t in c..d, L (K r t) := by
   have hI : Continuous (fun r => ∫ t in c..d, K r t) :=
     contDiff_zero.mp ((contDiff_zero.mpr hK).parametric_intervalIntegral)
-  have hOuter : (∫ r in a..b, ∫ t in c..d, K r t).im = ∫ r in a..b, (∫ t in c..d, K r t).im :=
-    (Complex.imCLM.intervalIntegral_comp_comm (hI.intervalIntegrable a b)).symm
+  have hOuter : L (∫ r in a..b, ∫ t in c..d, K r t) = ∫ r in a..b, L (∫ t in c..d, K r t) :=
+    (L.intervalIntegral_comp_comm (hI.intervalIntegrable a b)).symm
   rw [hOuter]
   apply intervalIntegral.integral_congr
   intro r _
   have hKr : Continuous (K r) := hK.comp (continuous_const.prodMk continuous_id)
-  exact (Complex.imCLM.intervalIntegral_comp_comm (hKr.intervalIntegrable c d)).symm
+  exact (L.intervalIntegral_comp_comm (hKr.intervalIntegrable c d)).symm
 
 set_option maxHeartbeats 1200000 in
 /-- The imaginary part of the complex connection curvature integral
@@ -91,7 +93,10 @@ theorem complexPotentialDz_negative_diskCurvature_im {f : ℂ → ℝ} (hf : Con
   have hK : Continuous (Function.uncurry K) :=
     (Complex.continuous_ofReal.comp continuous_fst).mul (hCoeff.comp hCurve)
   change (∫ r in (0 : ℝ)..1, ∫ t in (0 : ℝ)..2 * Real.pi, K r t).im = _
-  rw [complex_iterated_intervalIntegral_im K hK, realPotentialDiskCurvature, ← intervalIntegral.integral_const_mul]
+  have hIm := continuousLinearMap_iterated_intervalIntegral_comp Complex.imCLM K hK 0 1 0 (2 * Real.pi)
+  change (∫ r in (0 : ℝ)..1, ∫ t in (0 : ℝ)..2 * Real.pi, K r t).im =
+    ∫ r in (0 : ℝ)..1, ∫ t in (0 : ℝ)..2 * Real.pi, (K r t).im at hIm
+  rw [hIm, realPotentialDiskCurvature, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro r _
   dsimp only

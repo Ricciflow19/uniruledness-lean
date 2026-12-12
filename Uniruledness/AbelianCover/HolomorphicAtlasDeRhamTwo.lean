@@ -123,7 +123,20 @@ def exactChartTwoForms (c : I → OpenPartialHomeomorph M E) (A : I → I → E 
 
 /-- Closed two-form classes modulo globally exact two-forms in the atlas. -/
 abbrev AtlasDeRhamTwo (c : I → OpenPartialHomeomorph M E) (A : I → I → E → E →L[ℂ] E) :=
-  Quotient (Submodule.quotientRel (R := ℝ) (M := ↥(closedChartTwoForms c A)) (exactChartTwoForms c A))
+  @HasQuotient.Quotient ↥(closedChartTwoForms c A) (Submodule ℝ ↥(closedChartTwoForms c A))
+    (Submodule.hasQuotient (R := ℝ) (M := ↥(closedChartTwoForms c A))) (exactChartTwoForms c A)
+
+set_option maxHeartbeats 3000000 in
+set_option backward.isDefEq.respectTransparency false in
+instance atlasDeRhamTwo_addCommGroup (c : I → OpenPartialHomeomorph M E) (A : I → I → E → E →L[ℂ] E) :
+    AddCommGroup (AtlasDeRhamTwo c A) :=
+  Submodule.Quotient.addCommGroup (R := ℝ) (M := ↥(closedChartTwoForms c A)) (exactChartTwoForms c A)
+
+set_option maxHeartbeats 3000000 in
+set_option backward.isDefEq.respectTransparency false in
+instance atlasDeRhamTwo_module (c : I → OpenPartialHomeomorph M E) (A : I → I → E → E →L[ℂ] E) :
+    Module ℝ (AtlasDeRhamTwo c A) :=
+  Submodule.Quotient.module (R := ℝ) (M := ↥(closedChartTwoForms c A)) (exactChartTwoForms c A)
 
 /-- Two forms represent the same class precisely when their difference
 has a globally compatible primitive. -/

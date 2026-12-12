@@ -37,7 +37,8 @@ private theorem wallProjection_analyticAt_det_ne_zero (e : Fin 2) (a : Z) (z : �
     (normalizationExceptionalWallAffineLift_unramified e z) (wallComplexAffineAxis 0 e z)
     (normalizationExceptionalWallAffineLift_projection e z)
 
-private theorem wallLift_chart_analyticAt (e : Fin 2) (a : Z) (z : ℂ)
+/-- The affine wall parameter is holomorphic in any atlas chart containing its image. -/
+theorem normalizationExceptionalWallAffineLift_chart_analyticAt (e : Fin 2) (a : Z) (z : ℂ)
     (hz : normalizationExceptionalWallAffineLift e z ∈ (chartAt V a).source) :
     AnalyticAt ℂ (chartAt V a ∘ normalizationExceptionalWallAffineLift e) z := by
   have hL := (normalizationExceptionalWallAffineLift_contMDiff e) z
@@ -82,7 +83,7 @@ theorem normalizationExceptionalWallCanonicalCubeDensity_contDiff
   let F := normalizationProjectionInVertex (wallChart 0 e)
   have hSource : L z ∈ c.source := mem_chart_source V a
   have hF := (wallProjection_analyticAt_det_ne_zero e a z hSource).1
-  have hLAnalytic := wallLift_chart_analyticAt e a z hSource
+  have hLAnalytic := normalizationExceptionalWallAffineLift_chart_analyticAt e a z hSource
   have hqAt := (hq a).contDiffAt (c.open_target.mem_nhds (c.map_source hSource))
   have hLocal := canonicalCubeProjectionDensity_contDiffAt_along c (q a) F hLAnalytic hqAt hF
   exact hLocal.congr_of_eventuallyEq (wallDensity_eventuallyEq_chart q hFrame e a z hSource)
@@ -154,7 +155,7 @@ theorem normalizationExceptionalWallCanonicalCubeDensity_curvature_pullback
   let u := c ∘ L
   let F := normalizationProjectionInVertex (wallChart 0 e)
   let J (y : V) := (complexChartTransitionMatrix (F ∘ c.symm) y).det ^ 3
-  have hU : AnalyticAt ℂ u z := wallLift_chart_analyticAt e a z hz
+  have hU : AnalyticAt ℂ u z := normalizationExceptionalWallAffineLift_chart_analyticAt e a z hz
   have ⟨hF, hDet⟩ := wallProjection_analyticAt_det_ne_zero e a z hz
   have hJBase : AnalyticAt ℂ J (u z) := (complexChartTransitionMatrix_det_analyticAt hF).pow 3
   have hJ : AnalyticAt ℂ (J ∘ u) z := hJBase.comp hU
