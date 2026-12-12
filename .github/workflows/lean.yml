@@ -2196,4 +2196,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.wallHermitianCurvatureIntegral_eq_degree
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_canonicalCube_wallCurvatureIntegrals
           #print axioms Uniruledness.AbelianCover.hBranchComplexKummer_exceptionalConormal_wallCurvatureIntegrals
+          #print axioms Uniruledness.AbelianCover.canonicalCubeProjectionDensity_eq_of_transition
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_chart_analyticAt_det_ne_zero
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_contDiff
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_pos
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_change
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_curvature_pullback
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_canonicalCubeCurvatureIntegral_eq_degree
           LEAN
