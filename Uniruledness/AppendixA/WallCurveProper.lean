@@ -127,6 +127,13 @@ private theorem wallCoordinatePoint_inv_left {F : Type u} [Field F] (f : R →+*
   rw [← hL, ← hH, Spec.map_comp, Spec.map_comp, Category.assoc, Category.assoc]
   exact congrArg (Spec.map v ≫ ·) (wallLaurent_comp_eq R w)
 
+/-- Evaluation at reciprocal parameters gives the same point on the wall overlap. -/
+theorem wallAffineChart_eval_inv {F : Type u} [Field F] [Algebra R F]
+    (a : F) (ha : a ≠ 0) (w : WallIndex) :
+    Spec.map (CommRingCat.ofHom (Polynomial.aeval a).toRingHom) ≫ wallAffineChart R w 0 =
+      Spec.map (CommRingCat.ofHom (Polynomial.aeval a⁻¹).toRingHom) ≫ wallAffineChart R w 1 :=
+  wallCoordinatePoint_inv_left R (algebraMap R F) a ha w
+
 private theorem wallCoordinatePoint_inv {F : Type u} [Field F] (f : R →+* F)
     (a : F) (ha : a ≠ 0) (w : WallIndex) (e : Fin 2) :
     wallCoordinatePoint R f a w e = wallCoordinatePoint R f a⁻¹ w (1 - e) := by
