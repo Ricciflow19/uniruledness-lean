@@ -2410,4 +2410,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricCoordinateWall_H_branch_value_left
           #print axioms Uniruledness.AbelianCover.normalizationQWallAffineLift_chart_analyticAt_and_immersion
           #print axioms Uniruledness.AbelianCover.normalizationQWallDeRhamPeriod_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationQWallDeRhamPeriod_toricDivisor
+          #print axioms Uniruledness.AbelianCover.normalizationQWallDeRhamPeriod_toricBackground
+          #print axioms Uniruledness.AbelianCover.normalizationDeck_deRhamPullback_toricDivisor
+          #print axioms Uniruledness.AbelianCover.normalizationDeckFiberEquiv
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exists_qWallDeckOrigin
           LEAN

@@ -65,6 +65,33 @@ def normalizationDeRhamEquiv_refinedAtlas :
     exact atlasDeRhamTwo_change_roundTrip (s := k) (t := id) ordinary_analyticAt
       (refined_analyticAt A) (ordinary_to_refined_analyticAt A) hk (refined_to_ordinary_analyticAt A) ordinary_cover a
 
+/-- Express a closed two-form of an analytic refinement in the ordinary charts. -/
+def normalizationClosedTwoForm_toOrdinary :
+    closedChartTwoForms (d A) (holomorphicAtlasDerivative (d A)) →ₗ[ℝ]
+      closedChartTwoForms c (holomorphicAtlasDerivative c) :=
+  closedChartTwoForms_change ordinary_analyticAt (refined_analyticAt A) (ordinary_to_refined_analyticAt A)
+    (fun q => (hCover q).choose_spec)
+
+/-- Changing the representative or changing its de Rham class gives the same ordinary class. -/
+theorem normalizationDeRhamEquiv_refinedAtlas_symm_mk
+    (η : closedChartTwoForms (d A) (holomorphicAtlasDerivative (d A))) :
+    (normalizationDeRhamEquiv_refinedAtlas A hCover).symm (Submodule.Quotient.mk η) =
+      Submodule.Quotient.mk (normalizationClosedTwoForm_toOrdinary A hCover η) := rfl
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The representative obtained in the ordinary atlas satisfies the same
+overlap formula with each chart of the refinement. -/
+theorem normalizationClosedTwoForm_toOrdinary_apply
+    (η : closedChartTwoForms (d A) (holomorphicAtlasDerivative (d A)))
+    (i : M) (j : T) (x : V) (hx : x ∈ ((c i).symm.trans (d A j)).source) :
+    let P := (c i).symm.trans (d A j)
+    (normalizationClosedTwoForm_toOrdinary A hCover η).val i x =
+      (η.val j (P x)).compContinuousLinearMap (fderiv ℝ (P : V → V) x) := by
+  exact (atlasChartForm_change_eventuallyEq (refined_analyticAt A) (ordinary_to_refined_analyticAt A)
+    (fun q => (hCover q).choose_spec) (closedChartTwoForms_compatible η) i j x hx).eq_of_nhds
+
 set_option backward.isDefEq.respectTransparency false in
 /-- A Kähler class remains Kähler in any covering analytic refinement. -/
 theorem normalizationDeRhamEquiv_refinedAtlas_mem_kahler

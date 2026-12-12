@@ -129,6 +129,33 @@ theorem normalizationDeck_deRhamAverage_fixed (g : G) (a : AtlasDeRhamTwo c A) :
   simp_rw [normalizationDeck_deRhamPullback_comp]
   exact Equiv.sum_comp (Equiv.mulRight g) (fun h : G => normalizationDeck_deRhamPullback h a)
 
+/-- Deck averaging is linear on the ordinary real degree-two de Rham space. -/
+def normalizationDeck_deRhamAverageLinear : AtlasDeRhamTwo c A →ₗ[ℝ] AtlasDeRhamTwo c A :=
+  (Fintype.card G : ℝ)⁻¹ • ∑ g : G, normalizationDeck_deRhamPullback g
+
+@[simp] theorem normalizationDeck_deRhamAverageLinear_apply (a : AtlasDeRhamTwo c A) :
+    normalizationDeck_deRhamAverageLinear a = normalizationDeck_deRhamAverage a := by
+  simp only [normalizationDeck_deRhamAverageLinear, LinearMap.smul_apply, LinearMap.sum_apply,
+    normalizationDeck_deRhamAverage]
+
+/-- Averaging over the deck group leaves every fixed class unchanged. -/
+theorem normalizationDeck_deRhamAverage_eq_self_of_fixed (a : AtlasDeRhamTwo c A)
+    (ha : ∀ g : G, normalizationDeck_deRhamPullback g a = a) :
+    normalizationDeck_deRhamAverage a = a := by
+  have hN : (Fintype.card G : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  rw [normalizationDeck_deRhamAverage]
+  simp only [ha, Finset.sum_const, Finset.card_univ]
+  rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hN, one_smul]
+
+/-- Applying a deck pullback before averaging only reindexes the average. -/
+theorem normalizationDeck_deRhamAverage_pullback (g : G) (a : AtlasDeRhamTwo c A) :
+    normalizationDeck_deRhamAverage (normalizationDeck_deRhamPullback g a) =
+      normalizationDeck_deRhamAverage a := by
+  unfold normalizationDeck_deRhamAverage
+  congr 1
+  simp_rw [normalizationDeck_deRhamPullback_comp]
+  exact Equiv.sum_comp (Equiv.mulLeft g) (fun h => normalizationDeck_deRhamPullback h a)
+
 end
 
 end Uniruledness.AbelianCover

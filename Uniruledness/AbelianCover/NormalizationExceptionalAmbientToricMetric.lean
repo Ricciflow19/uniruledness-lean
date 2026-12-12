@@ -176,6 +176,77 @@ theorem adaptedToricDivisorCurvatureClass_canonicalCube :
 
 end NormalizationExceptionalDivisorAtlas
 
+section OrdinaryAtlas
+
+private abbrev ordinaryChart (q : M) := (normalizationComplexPoint_has_analyticChart q).choose
+private abbrev oc (q : M) := (ordinaryChart q).chart
+private abbrev ordinaryToricData (q : M) := chartVertexData (ordinaryChart q)
+
+private def ordinaryCorrectionChart : M ⊕ M → OpenPartialHomeomorph M V := Sum.elim oc d
+
+private def ordinaryCorrectionVertexData (i : M ⊕ M) :
+    ToricVertexChartData (ordinaryCorrectionChart i) normalizationComplexProjection :=
+  match i with
+  | .inl q => ordinaryToricData q
+  | .inr q => correctionVertexData q
+
+private theorem ordinaryToCorrection_analyticAt (i j : M) (x : V) (hx : x ∈ ((oc i).symm.trans (d j)).source) :
+    AnalyticAt ℂ ((oc i).symm.trans (d j)) x :=
+  (ordinaryChart i).transition_analyticAt (C j).ambient x hx.1 ((C j).source_subset_ambient hx.2)
+
+private theorem correctionAtlas_covers (q : M) : q ∈ (d q).source := by
+  letI := normalizationCanonicalCorrectionChartedSpace
+  exact mem_chart_source V q
+
+/-- The toric vertex coordinates associated with an ordinary analytic chart. -/
+def normalizationOrdinaryToricVertexData (q : M) : ToricVertexChartData (oc q) normalizationComplexProjection :=
+  ordinaryToricData q
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The pullback divisor metric in the chosen ordinary analytic atlas. -/
+def normalizationOrdinaryToricDivisorMetric (D : InvariantDivisor) :
+    ChartHermitianLineMetric oc (ToricVertexChartData.transition normalizationOrdinaryToricVertexData D) := by
+  let m : ChartHermitianLineMetric (fun q => ordinaryCorrectionChart (.inr q))
+      (fun i j => ToricVertexChartData.transition ordinaryCorrectionVertexData D (.inr i) (.inr j)) :=
+    normalizationToricDivisorReferenceMetric D
+  exact m.reframeAtlas (s := id) correctionAtlas_covers
+    (ToricVertexChartData.transition_analyticAt_ne_zero ordinaryCorrectionVertexData D)
+    (ToricVertexChartData.transition_cocycle ordinaryCorrectionVertexData D) ordinaryToCorrection_analyticAt
+
+private theorem ordinary_analyticAt (i j : M) (x : V) (hx : x ∈ ((oc i).symm.trans (oc j)).source) :
+    AnalyticAt ℂ ((oc i).symm.trans (oc j)) x :=
+  (ordinaryChart i).transition_analyticAt (ordinaryChart j) x hx.1 hx.2
+
+/-- A closed curvature representative of the ordinary toric divisor class. -/
+def normalizationOrdinaryToricDivisorCurvature (D : InvariantDivisor) :
+    closedChartTwoForms oc (holomorphicAtlasDerivative oc) :=
+  let h := ToricVertexChartData.transition_analyticAt_ne_zero normalizationOrdinaryToricVertexData D
+  chartHermitianLineMetricCurvature oc (holomorphicAtlasDerivative oc)
+    (ToricVertexChartData.transition normalizationOrdinaryToricVertexData D) ordinary_analyticAt
+    (fun i j x hx => (ordinary_analyticAt i j x hx).differentiableAt.hasFDerivAt)
+    (fun i j x hx => (h i j x hx).1) (fun i j x hx => (h i j x hx).2)
+    (normalizationOrdinaryToricDivisorMetric D)
+
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The ordinary toric metric represents the toric pullback class. -/
+theorem normalizationToricDivisorCurvatureClassOrdinary_eq_mk (D : InvariantDivisor) :
+    normalizationToricDivisorCurvatureClassOrdinary D = Submodule.Quotient.mk (normalizationOrdinaryToricDivisorCurvature D) := by
+  let h := ToricVertexChartData.transition_analyticAt_ne_zero ordinaryCorrectionVertexData D
+  let m : ChartHermitianLineMetric (fun q => ordinaryCorrectionChart (.inr q))
+      (fun i j => ToricVertexChartData.transition ordinaryCorrectionVertexData D (.inr i) (.inr j)) :=
+    normalizationToricDivisorReferenceMetric D
+  exact chartHermitianLineMetric_curvatureClass_changeAtlas ordinary_analyticAt
+    normalizationCanonicalCorrectionCharts_transition_analyticAt ordinaryToCorrection_analyticAt correctionAtlas_covers
+    (fun i j x hx => (h (.inl i) (.inl j) x hx).1) (fun i j x hx => (h (.inl i) (.inl j) x hx).2)
+    (fun i j x hx => (h (.inr i) (.inr j) x hx).1) (fun i j x hx => (h (.inr i) (.inr j) x hx).2)
+    (fun i j x hx => (h (.inl i) (.inr j) x hx).1) (fun i j x hx => (h (.inl i) (.inr j) x hx).2)
+    (normalizationOrdinaryToricDivisorMetric D) m
+    (m.reframeAtlas_density correctionAtlas_covers h
+      (ToricVertexChartData.transition_cocycle ordinaryCorrectionVertexData D) ordinaryToCorrection_analyticAt)
+
+end OrdinaryAtlas
+
 end
 
 end Uniruledness.AbelianCover
