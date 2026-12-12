@@ -47,7 +47,8 @@ theorem localComplexConnectionCurvature_imTrace (A : E → E → Matrix I I ℂ)
     have hDA : HasFDerivAt (fun y => A y u) (fderiv ℝ (fun y => A y u) x) x :=
       (hA u).hasFDerivAt
     have hPC : HasFDerivAt (fun y => P (A y u)) (P.comp (fderiv ℝ (fun y => A y u) x)) x :=
-      hDP.comp x hDA
+      HasFDerivAt.comp (f := fun y : E => A y u)
+        (g := (P : Matrix I I ℂ → ℝ)) x hDP hDA
     rw [(hPC.const_mul (2 : ℝ)).fderiv]
     rfl
   have hW : (0 : Fin 2).removeNth ![v, w] = fun _ => w := by
