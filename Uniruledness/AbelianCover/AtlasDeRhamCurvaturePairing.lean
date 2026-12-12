@@ -145,6 +145,18 @@ def atlasDeRhamTwoCurvatureSquarePairing : AtlasDeRhamTwo c A → AtlasDeRhamTwo
       (atlasCurvatureSquareIntegral_eq_of_exact_right (μ := μ) b c A p hpOne hpSupp hpSmooth hTrans hDeriv C η ξ hRight)
 
 include hpSupp hpSmooth in
+set_option maxHeartbeats 10000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem atlasCurvatureSquareIntegrand_integrable (D η : closedChartTwoForms c A) (i : I) :
+    IntegrableOn (fun x => p i ((c i).symm x) *
+      coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower (η.val i x) 2) b) (c i).target μ := by
+  have hB := coordinateTwoFormPower_smooth_closed_of_closed (c i).open_target (η.val i)
+    (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) i) (closedChartTwoForms_closed η i) 2
+  exact integrableOn_weightedChartDensity (c i) (p i) _ (hpSupp i) (hpSmooth i i).continuousOn
+    (coordinateWedgeTwo_apply_continuousOn
+      (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible D) i).continuousOn hB.1.continuousOn b)
+
+include hpSupp hpSmooth in
 set_option maxHeartbeats 11000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem atlasCurvatureSquareIntegral_add_left (D C η : closedChartTwoForms c A) :
@@ -153,12 +165,8 @@ private theorem atlasCurvatureSquareIntegral_add_left (D C η : closedChartTwoFo
   let B (i : I) (x : E) := coordinateTwoFormPower (η.val i x) 2
   let f (D' : closedChartTwoForms c A) (i : I) (x : E) :=
     p i ((c i).symm x) * coordinateWedgeTwo (D'.val i x) (B i x) b
-  have hB (i : I) := coordinateTwoFormPower_smooth_closed_of_closed (c i).open_target (η.val i)
-    (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) i) (closedChartTwoForms_closed η i) 2
   have hInt (D' : closedChartTwoForms c A) (i : I) : IntegrableOn (f D' i) (c i).target μ :=
-    integrableOn_weightedChartDensity (c i) (p i) _ (hpSupp i) (hpSmooth i i).continuousOn
-      (coordinateWedgeTwo_apply_continuousOn
-        (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible D') i).continuousOn (hB i).1.continuousOn b)
+    atlasCurvatureSquareIntegrand_integrable (μ := μ) b c A p hpSupp hpSmooth D' η i
   change (∑ i, ∫ x in (c i).target, f (D + C) i x ∂μ) =
     (∑ i, ∫ x in (c i).target, f D i x ∂μ) + ∑ i, ∫ x in (c i).target, f C i x ∂μ
   rw [← Finset.sum_add_distrib]
@@ -201,6 +209,42 @@ def atlasDeRhamTwoCurvatureSquarePairingLinearLeft (a : AtlasDeRhamTwo c A) : At
   map_smul' r D := by
     refine Quotient.inductionOn D fun d => Quotient.inductionOn a fun η => ?_
     exact atlasCurvatureSquareIntegral_smul_left (μ := μ) b c A p r d η
+
+set_option maxHeartbeats 11000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Two classes with disjointly supported representatives have no
+mixed term in the integrated curvature pairing with their square. -/
+theorem atlasDeRhamTwoCurvatureSquarePairing_add_of_disjoint
+    (D η ξ : closedChartTwoForms c A)
+    (hDisjoint : ∀ i x, x ∈ (c i).target → η.val i x = 0 ∨ ξ.val i x = 0) :
+    let F := atlasDeRhamTwoCurvatureSquarePairing (μ := μ) b c A p hpOne hpSupp hpSmooth hTrans hDeriv
+      (Submodule.Quotient.mk D)
+    F (Submodule.Quotient.mk η + Submodule.Quotient.mk ξ) =
+      F (Submodule.Quotient.mk η) + F (Submodule.Quotient.mk ξ) := by
+  let f (α : closedChartTwoForms c A) (i : I) (x : E) :=
+    p i ((c i).symm x) * coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower (α.val i x) 2) b
+  change (∑ i, ∫ x in (c i).target, f (η + ξ) i x ∂μ) =
+    (∑ i, ∫ x in (c i).target, f η i x ∂μ) + ∑ i, ∫ x in (c i).target, f ξ i x ∂μ
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← integral_add (atlasCurvatureSquareIntegrand_integrable (μ := μ) b c A p hpSupp hpSmooth D η i)
+    (atlasCurvatureSquareIntegrand_integrable (μ := μ) b c A p hpSupp hpSmooth D ξ i)]
+  apply setIntegral_congr_fun (c i).open_target.measurableSet
+  intro x hx
+  have hSquareZero : coordinateTwoFormPower (0 : E [⋀^Fin 2]→L[ℝ] ℝ) 2 = 0 :=
+    map_zero (coordinateWedgeTwoLinearLeft (coordinateTwoFormPower (0 : E [⋀^Fin 2]→L[ℝ] ℝ) 1))
+  have hZero : coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower 0 2) = 0 := by
+    rw [hSquareZero]
+    exact map_zero (coordinateWedgeTwoLinearRight (D.val i x))
+  have hZeroEval : (0 : E [⋀^Fin 6]→L[ℝ] ℝ) b = 0 := rfl
+  change p i ((c i).symm x) *
+      coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower (η.val i x + ξ.val i x) 2) b =
+    p i ((c i).symm x) * coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower (η.val i x) 2) b +
+      p i ((c i).symm x) * coordinateWedgeTwo (D.val i x) (coordinateTwoFormPower (ξ.val i x) 2) b
+  rcases hDisjoint i x hx with h | h
+  · simp only [h, zero_add, hZero, hZeroEval, mul_zero]
+  · simp only [h, add_zero, hZero, hZeroEval, mul_zero]
 
 end Integral
 

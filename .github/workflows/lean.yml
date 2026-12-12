@@ -2278,4 +2278,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairingLinearLeft
           #print axioms Uniruledness.AbelianCover.normalizationCurvaturePairingLinearLeft
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_kahlerScalarIntegral_eq_toricCurvatureCoordinates
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_localized_curvature_zero
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_disjoint_sections_localize
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairing_disjoint_lineSections
           LEAN

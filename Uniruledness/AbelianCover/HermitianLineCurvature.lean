@@ -25,6 +25,11 @@ private theorem conjugatePotentialCurvature_congr {f g : E → ℝ} {x : E} (h :
     simp only [complexPotentialOneForm, hy]
   exact hForms.extDeriv_eq
 
+/-- The curvature at a point depends only on the germ of the metric density. -/
+theorem hermitianLineCurvature_congr {m n : E → ℝ} {x : E} (h : m =ᶠ[𝓝 x] n) :
+    hermitianLineCurvature m x = hermitianLineCurvature n x :=
+  conjugatePotentialCurvature_congr (h.mono fun _ hY => congrArg Real.log hY)
+
 /-- Tensor product of Hermitian metrics adds their curvature forms. -/
 theorem hermitianLineCurvature_mul {m n : E → ℝ} {x : E}
     (hm : ContDiffAt ℝ 2 m x) (hn : ContDiffAt ℝ 2 n x) (hm₀ : 0 < m x) (hn₀ : 0 < n x) :
