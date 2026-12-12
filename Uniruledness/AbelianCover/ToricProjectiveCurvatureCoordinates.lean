@@ -1,5 +1,7 @@
 import Uniruledness.AbelianCover.ToricRayZeroProjectiveMetric
 import Uniruledness.AbelianCover.ClosedCoordinateTwoFormPowers
+import Uniruledness.AbelianCover.CoordinateWedgeSquareDifference
+import Uniruledness.AbelianCover.ComplexPositiveFormPullback
 
 /-!
 # Coordinate curvature of the projective metric on the exceptional surface
@@ -235,6 +237,133 @@ theorem toricRayZeroProjectiveCurvature_square (x : X) :
   field_simp [(toricRayZeroProjectiveNormSq_pos x).ne']
   simp only [toricRayZeroProjectiveNormSq, Complex.normSq_apply]
   ring
+
+private def pairedTwoForm (η : X [⋀^Fin 2]→L[ℝ] ℝ) : X →L[ℝ] X →L[ℝ] ℝ :=
+  (ofSubsingletonLIE (𝕜 := ℝ) (E := X) (F := ℝ) (0 : Fin 1)).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
+    η.curryLeft
+
+private theorem pairedTwoForm_apply (η : X [⋀^Fin 2]→L[ℝ] ℝ) (u v : X) :
+    pairedTwoForm η u v = η ![u, v] := by
+  change η.curryLeft u (fun _ : Fin 1 => v) = _
+  rw [curryLeft_apply_apply]
+  congr
+  funext i
+  fin_cases i
+  rfl
+
+private theorem wedgeTwoForms_evaluation (η θ : X [⋀^Fin 2]→L[ℝ] ℝ) :
+    let e := toricProjectiveRealBasis
+    coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e =
+      η ![e 0, e 1] * θ ![e 2, e 3] + θ ![e 0, e 1] * η ![e 2, e 3] -
+      η ![e 0, e 2] * θ ![e 1, e 3] - θ ![e 0, e 2] * η ![e 1, e 3] +
+      η ![e 0, e 3] * θ ![e 1, e 2] + θ ![e 0, e 3] * η ![e 1, e 2] := by
+  let e := toricProjectiveRealBasis
+  have hs := coordinateWedgeTwo_swap e η θ (coordinateTwoFormPower (0 : X [⋀^Fin 2]→L[ℝ] ℝ) 0)
+  change coordinateWedgeTwo η (coordinateTwoFormPower θ 1) =
+    coordinateWedgeTwo θ (coordinateTwoFormPower η 1) at hs
+  have hSwap := DFunLike.congr_fun hs (e : Fin 4 → X)
+  have ha :
+      coordinateTwoFormPower (η + θ) 2 e = coordinateTwoFormPower η 2 e +
+        coordinateTwoFormPower θ 2 e + 2 * coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e := by
+    change coordinateWedgeTwo (η + θ) (coordinateTwoFormPower (η + θ) 1) e =
+      coordinateWedgeTwo η (coordinateTwoFormPower η 1) e +
+        coordinateWedgeTwo θ (coordinateTwoFormPower θ 1) e +
+          2 * coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e
+    simp only [twoFormPower_one]
+    change coordinateWedgeTwoLinearRight (η + θ) (η + θ) e =
+      coordinateWedgeTwoLinearRight η η e + coordinateWedgeTwoLinearRight θ θ e +
+        2 * coordinateWedgeTwoLinearRight η θ e
+    rw [map_add]
+    change coordinateWedgeTwoLinearLeft η (η + θ) e + coordinateWedgeTwoLinearLeft θ (η + θ) e = _
+    rw [map_add, map_add]
+    simp only [ContinuousAlternatingMap.add_apply]
+    change coordinateWedgeTwo η η e + coordinateWedgeTwo θ η e +
+      (coordinateWedgeTwo η θ e + coordinateWedgeTwo θ θ e) =
+      coordinateWedgeTwo η η e + coordinateWedgeTwo θ θ e + 2 * coordinateWedgeTwo η θ e
+    simp only [twoFormPower_one] at hSwap
+    rw [← hSwap]
+    ring
+  change coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e = _
+  simp only [twoFormSquare_evaluation, ContinuousAlternatingMap.add_apply] at ha
+  linarith only [ha]
+
+set_option maxHeartbeats 10000000 in
+/-- The projective curvature has strictly negative mixed density against any positive real (1,1) form. -/
+theorem toricRayZeroProjectiveCurvature_wedge_neg (x : X) (η : X [⋀^Fin 2]→L[ℝ] ℝ)
+    (hJ : ∀ v w, η ![Complex.I • v, Complex.I • w] = η ![v, w])
+    (hPos : PositiveOnComplexLines η) :
+    coordinateWedgeTwo η (coordinateTwoFormPower (hermitianLineCurvature (fun y => (N y)⁻¹) x) 1)
+      toricProjectiveRealBasis < 0 := by
+  let e : Fin 4 → X := ![![1, 0], ![Complex.I, 0], ![0, 1], ![0, Complex.I]]
+  let B := pairedTwoForm η
+  have h01 : Complex.I • e 0 = e 1 := by ext j; fin_cases j <;> simp [e]
+  have h23 : Complex.I • e 2 = e 3 := by ext j; fin_cases j <;> simp [e]
+  have h32 : Complex.I • e 3 = -e 2 := by ext j; fin_cases j <;> simp [e, Complex.I_mul_I]
+  have h13 : B (e 1) (e 3) = B (e 0) (e 2) := by
+    simpa only [B, pairedTwoForm_apply, h01, h23] using hJ (e 0) (e 2)
+  have h12 : B (e 1) (e 2) = -B (e 0) (e 3) := by
+    have h := hJ (e 0) (e 3)
+    rw [h01, h32, ← pairedTwoForm_apply, ← pairedTwoForm_apply] at h
+    simpa only [map_neg, neg_eq_iff_eq_neg] using h
+  have hRep (v : X) : v = (v 0).re • e 0 + (v 0).im • e 1 + (v 1).re • e 2 + (v 1).im • e 3 := by
+    ext j
+    fin_cases j <;> simp [e, Complex.real_smul, Complex.re_add_im]
+  have hSkew (u v : X) : B v u = -B u v := by
+    simp only [B, pairedTwoForm_apply, twoForm_apply_flip η u v]
+  have hDiag (u : X) : B u u = 0 := by
+    change pairedTwoForm η u u = _
+    rw [pairedTwoForm_apply]
+    exact η.map_eq_zero_of_eq _ (show (![u,u] : Fin 2 → X) 0 = ![u,u] 1 by rfl) Fin.zero_ne_one
+  have hxVal :
+      η ![x, Complex.I • x] =
+        ((x 0).re ^ 2 + (x 0).im ^ 2) * B (e 0) (e 1) +
+        ((x 1).re ^ 2 + (x 1).im ^ 2) * B (e 2) (e 3) +
+        2 * ((x 0).im * (x 1).re - (x 0).re * (x 1).im) * B (e 0) (e 2) +
+        2 * ((x 0).re * (x 1).re + (x 0).im * (x 1).im) * B (e 0) (e 3) := by
+    rw [← pairedTwoForm_apply]
+    change B x (Complex.I • x) = _
+    conv_lhs => arg 1; rw [hRep x]
+    conv_lhs => arg 2; rw [hRep (Complex.I • x)]
+    simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
+      Pi.smul_apply, smul_eq_mul, Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
+      zero_mul, one_mul, zero_sub, zero_add, hDiag, hSkew (e 0) (e 1), hSkew (e 0) (e 2), hSkew (e 0) (e 3),
+      hSkew (e 1) (e 2), hSkew (e 1) (e 3), hSkew (e 2) (e 3), h12, h13]
+    ring
+  have hPair : coordinateWedgeTwo η (coordinateTwoFormPower (hermitianLineCurvature (fun y => (N y)⁻¹) x) 1)
+      toricProjectiveRealBasis =
+      -4 * (B (e 0) (e 1) + B (e 2) (e 3) + η ![x, Complex.I • x]) / (N x) ^ 2 := by
+    rw [wedgeTwoForms_evaluation, toricProjectiveRealBasis_coe, hxVal]
+    let Ω := hermitianLineCurvature (fun y => (N y)⁻¹) x
+    change η ![e 0, e 1] * Ω ![e 2, e 3] + Ω ![e 0, e 1] * η ![e 2, e 3] -
+      η ![e 0, e 2] * Ω ![e 1, e 3] - Ω ![e 0, e 2] * η ![e 1, e 3] +
+      η ![e 0, e 3] * Ω ![e 1, e 2] + Ω ![e 0, e 3] * η ![e 1, e 2] = _
+    simp only [← pairedTwoForm_apply η]
+    change B (e 0) (e 1) * Ω ![e 2, e 3] + Ω ![e 0, e 1] * B (e 2) (e 3) -
+      B (e 0) (e 2) * Ω ![e 1, e 3] - Ω ![e 0, e 2] * B (e 1) (e 3) +
+      B (e 0) (e 3) * Ω ![e 1, e 2] + Ω ![e 0, e 3] * B (e 1) (e 2) = _
+    rw [h13, h12]
+    have h₀ : e 0 = ![1, 0] := rfl
+    have h₁ : e 1 = ![Complex.I, 0] := rfl
+    have h₂ : e 2 = ![0, 1] := rfl
+    have h₃ : e 3 = ![0, Complex.I] := rfl
+    simp only [Ω, h₀, h₁, h₂, h₃, Matrix.cons_val_zero, Matrix.cons_val_one,
+      toricRayZeroProjectiveCurvature_apply, rePart, imPart, Complex.one_re, Complex.one_im,
+      Complex.zero_re, Complex.zero_im, Complex.I_re, Complex.I_im, mul_zero,
+      mul_one, add_zero, zero_add, sub_zero, zero_sub]
+    field_simp [(toricRayZeroProjectiveNormSq_pos x).ne']
+    simp only [toricRayZeroProjectiveNormSq, Complex.normSq_apply]
+    ring
+  have hE0 : e 0 ≠ 0 := by intro h; have h' := congrFun h 0; simp [e] at h'
+  have hE2 : e 2 ≠ 0 := by intro h; have h' := congrFun h 1; simp [e] at h'
+  have hA : 0 < B (e 0) (e 1) := by rw [pairedTwoForm_apply, ← h01]; exact hPos _ hE0
+  have hB : 0 < B (e 2) (e 3) := by rw [pairedTwoForm_apply, ← h23]; exact hPos _ hE2
+  have hX : 0 ≤ η ![x, Complex.I • x] := by
+    by_cases h : x = 0
+    · simpa only [h, smul_zero, ← pairedTwoForm_apply η] using (hDiag 0).ge
+    · exact (hPos x h).le
+  rw [hPair]
+  exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) (by linarith))
+    (sq_pos_of_pos (toricRayZeroProjectiveNormSq_pos x))
 
 end
 

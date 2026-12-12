@@ -136,6 +136,34 @@ private theorem weight_big_integrableOn (i : F.indices) :
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h.1, abs_of_nonneg hNonneg]
     exact mul_le_of_le_one_left hNonneg h.2
 
+/-- Curvature of the projective hyperplane metric in the adapted sheet charts. -/
+def projectiveCurvature : closedChartTwoForms (d F) (holomorphicAtlasDerivative (d F)) :=
+  let D := boundaryDivisor 2
+  let g := ToricVertexChartData.transition F.sheetVertexData D
+  let h := ToricVertexChartData.transition_analyticAt_ne_zero F.sheetVertexData D
+  let m := toricRayZeroProjectiveMetricInCharts F.sheetVertexData (k F) (fun i => (F.data i).facet_eq)
+    (fun _ _ => rfl)
+  chartHermitianLineMetricCurvature (d F) (holomorphicAtlasDerivative (d F)) g F.transition_analyticAt
+    (fun i j x hx => (F.transition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
+    (fun i j x hx => (h i j x hx).1) (fun i j x hx => (h i j x hx).2) m
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 10000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The projected class P is represented by the projective curvature form. -/
+theorem boundaryP_eq_mk_projectiveCurvature :
+    F.boundaryDeRhamTwo (liftCoordinates ⟨1, 0, 0⟩) = Submodule.Quotient.mk F.projectiveCurvature := by
+  let D := boundaryDivisor 2
+  let g := ToricVertexChartData.transition F.sheetVertexData D
+  let h := ToricVertexChartData.transition_analyticAt_ne_zero F.sheetVertexData D
+  let m := toricRayZeroProjectiveMetricInCharts F.sheetVertexData (k F) (fun i => (F.data i).facet_eq)
+    (fun _ _ => rfl)
+  have hBasis : liftCoordinates ⟨1, 0, 0⟩ = D := by funext i; fin_cases i <;> rfl
+  rw [hBasis, F.boundaryDeRhamTwo_eq_curvature D]
+  exact chartHermitianLineMetric_curvatureClass_eq (d F) (holomorphicAtlasDerivative (d F)) g F.transition_analyticAt
+    (fun i j x hx => (F.transition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
+    (fun i j x hx => (h i j x hx).1) (fun i j x hx => (h i j x hx).2) (F.boundaryMetric D) m
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -145,20 +173,8 @@ theorem surfacePairing_boundaryP_squared :
     F.surfacePairing b (F.boundaryDeRhamTwo (liftCoordinates ⟨1, 0, 0⟩))
       (F.boundaryDeRhamTwo (liftCoordinates ⟨1, 0, 0⟩)) = (4 * Real.pi) ^ 2 := by
   let D := boundaryDivisor 2
-  let g := ToricVertexChartData.transition F.sheetVertexData D
-  let h := ToricVertexChartData.transition_analyticAt_ne_zero F.sheetVertexData D
-  let m := toricRayZeroProjectiveMetricInCharts F.sheetVertexData (k F) (fun i => (F.data i).facet_eq)
-    (fun _ _ => rfl)
-  let Ω := chartHermitianLineMetricCurvature (d F) (holomorphicAtlasDerivative (d F)) g F.transition_analyticAt
-    (fun i j x hx => (F.transition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
-    (fun i j x hx => (h i j x hx).1) (fun i j x hx => (h i j x hx).2) m
-  have hBasis : liftCoordinates ⟨1, 0, 0⟩ = D := by funext i; fin_cases i <;> rfl
-  have hP : F.boundaryDeRhamTwo (liftCoordinates ⟨1, 0, 0⟩) = Submodule.Quotient.mk Ω := by
-    rw [hBasis, F.boundaryDeRhamTwo_eq_curvature D]
-    exact chartHermitianLineMetric_curvatureClass_eq (d F) (holomorphicAtlasDerivative (d F)) g F.transition_analyticAt
-      (fun i j x hx => (F.transition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
-      (fun i j x hx => (h i j x hx).1) (fun i j x hx => (h i j x hx).2) (F.boundaryMetric D) m
-  rw [hP, surfacePairing, atlasSurfaceCurvaturePairing_mk]
+  let Ω := F.projectiveCurvature
+  rw [F.boundaryP_eq_mk_projectiveCurvature, surfacePairing, atlasSurfaceCurvaturePairing_mk]
   let C := F.extendedChart
   let g' := ToricVertexChartData.transition F.extendedVertex D
   let h' := ToricVertexChartData.transition_analyticAt_ne_zero F.extendedVertex D

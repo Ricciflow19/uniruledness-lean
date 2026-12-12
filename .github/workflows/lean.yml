@@ -2400,4 +2400,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.analyticChernCoordinateMap_injective
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.realOneOneChartClasses_finrank_ge
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.analyticChernCoordinateEquiv
+          #print axioms Uniruledness.AbelianCover.toricRayZeroProjectiveCurvature_wedge_neg
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.boundaryHyperplanePairing_neg_of_kahler
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.firstToricCoordinate_pos_of_kahler
           LEAN
