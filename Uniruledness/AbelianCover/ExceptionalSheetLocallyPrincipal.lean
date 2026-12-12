@@ -74,6 +74,33 @@ variable [CharZero (toricScheme K).functionField]
 set_option maxHeartbeats 5300000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Each of the twenty-seven exceptional sheets has a locally free
+defining ideal of rank one on the normalization. The supports of these
+ideals are pairwise disjoint. -/
+theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointness {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
+      (∀ g, IsClosedImmersion (s g)) ∧ (∀ g, s g ≫ p = rayBoundaryInclusion K 0) ∧
+      Pairwise (fun g h => Disjoint ((s g).ker.support : Set Z) ((s h).ker.support : Set Z)) ∧
+      ∀ g, HasLocalFrames (closedSubschemeIdealModule (s g).ker) := by
+  obtain ⟨s, hs, hp, hd, hI⟩ := hBranchNormalization_exceptionalSheetRestrictionWithDisjointness K hζ hω
+  refine ⟨s, hs, hp, ?_, ?_⟩
+  · intro g h he
+    letI : IsClosedImmersion (s g) := hs g
+    letI : IsClosedImmersion (s h) := hs h
+    rw [Scheme.Hom.support_ker, Scheme.Hom.support_ker,
+      (s g).isClosedEmbedding.isClosed_range.closure_eq, (s h).isClosedEmbedding.isClosed_range.closure_eq]
+    exact hd he
+  · intro g
+    letI : IsClosedImmersion (s g) := hs g
+    obtain ⟨U, hU, hEq⟩ := hI g
+    exact closedImmersionIdeal_hasLocalFrames_of_near_range (s g) _
+      (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U hU hEq
+
+set_option maxHeartbeats 5300000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Each of the twenty-seven exceptional sheets has a locally free
 defining ideal of rank one on the normalization. -/
 theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
@@ -82,13 +109,8 @@ theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames {ζ : K} (hζ 
     ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
       (∀ g, IsClosedImmersion (s g)) ∧ (∀ g, s g ≫ p = rayBoundaryInclusion K 0) ∧
       ∀ g, HasLocalFrames (closedSubschemeIdealModule (s g).ker) := by
-  obtain ⟨s, hs, hp, hI⟩ := hBranchNormalization_exceptionalSheetRestriction K hζ hω
-  refine ⟨s, hs, hp, ?_⟩
-  intro g
-  letI : IsClosedImmersion (s g) := hs g
-  obtain ⟨U, hU, hEq⟩ := hI g
-  exact closedImmersionIdeal_hasLocalFrames_of_near_range (s g) _
-    (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U hU hEq
+  obtain ⟨s, hs, hp, _, hM⟩ := hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointness K hζ hω
+  exact ⟨s, hs, hp, hM⟩
 
 end
 

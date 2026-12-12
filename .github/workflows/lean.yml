@@ -2303,4 +2303,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorSection_zero_iff
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorCurvatureClass
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorCurvaturePairing_disjoint
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisorAtlas_nonempty
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.curvatureClassOrdinary
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.mixedPairing_eq_zero
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.curvatureSquareExpansion
           LEAN
