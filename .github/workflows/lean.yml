@@ -2267,4 +2267,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrectionAtlas_isRealManifold
           #print axioms Uniruledness.AbelianCover.normalizationCorrectionCube_frameNormEq
           #print axioms Uniruledness.AbelianCover.normalizationCorrectionCartierCubeCurvatureClass_eq
+          #print axioms Uniruledness.AbelianCover.toricComplexDivisorFrameChange_cocycle
+          #print axioms Uniruledness.AbelianCover.normalizationToricDivisorCurvatureClass_add
+          #print axioms Uniruledness.AbelianCover.normalizationToricDivisorCurvatureClass_eq_of_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationCorrectionCanonicalCubeCurvatureClass_coordinates
           LEAN
