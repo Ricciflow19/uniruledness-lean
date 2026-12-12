@@ -1,9 +1,5 @@
 name: Lean
-on: [push, workflow_dispatch]
-
-permissions:
-  contents: read
-
+on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,15 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          build: true
-          build-args: "+Uniruledness.AbelianCover.HermitianCurvaturePairing"
-      - name: Audit the global Hermitian curvature pairing
+          build-args: "+Uniruledness.AbelianCover.CylindricalCapScalarCurvature +Uniruledness.AbelianCover.RoundStereographicScalarCurvature"
+      - name: Audit cap and cylinder
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.HermitianCurvaturePairing
-          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_to_oneForm
-          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_contDiffOn
-          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_comp_of_holomorphic
-          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
-          #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero
+          import Uniruledness.AbelianCover.CylindricalCapScalarCurvature
+          import Uniruledness.AbelianCover.RoundStereographicScalarCurvature
+          #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.puncturedCylinderScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.roundStereographicScalarCurvature_pos
           LEAN
