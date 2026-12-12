@@ -19,13 +19,14 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Each actual transverse cubic solution is parametrized by holomorphic
 maps in the ambient affine coordinates, with the base projection in mixed
 cubic form. -/
-theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLocalMaps
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLocalMaps_with_branchEquations
     {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
     ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (z : V)
       (decode : V → V × V) (encode : V × V → V),
       decode z = p.val ∧ encode p.val = z ∧ AnalyticAt ℂ decode z ∧ AnalyticAt ℂ encode p.val ∧
       (∀ᶠ v in 𝓝 z, ∃ q : C.complexPolynomialSolutions, q.val = decode v ∧ encode q.val = v) ∧
       (∀ᶠ q in 𝓝 p, decode (encode q.val) = q.val) ∧
+      (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x (hBranchPolynomialSection ℂ i (C.perm j.castSucc))) ∧
       ∀ᶠ v in 𝓝 z, e (decode v).1 = mixedCubicBaseCoordinates B v := by
   let a := p.val.1
   let u := p.val.2
@@ -50,27 +51,44 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLoc
     have hA : (decode z).1 ∈ C.complexBaseDomain := by rw [hDec]; exact p.property.1
     exact (continuous_fst.continuousAt.comp hDecAna.continuousAt).eventually
       (C.isOpen_complexBaseDomain.eventually_mem hA)
-  refine ⟨B, e, z, decode, encode, hDec, hEnc, hDecAna, hEncAna, ?_, ?_, hBase⟩
+  refine ⟨B, e, z, decode, encode, hDec, hEnc, hDecAna, hEncAna, ?_, ?_, he, hBase⟩
   · filter_upwards [hRight, hDom] with v hv hV
     exact ⟨⟨decode v, hV, hv.1⟩, rfl, hv.2⟩
   · have hP : Tendsto (Subtype.val : C.complexPolynomialSolutions → V × V) (𝓝 p) (𝓝 p.val) :=
       continuous_subtype_val.continuousAt
     exact (hP.eventually hLeft).mono (fun q h => h q.property.2)
 
+/-- Each actual transverse cubic solution is parametrized by holomorphic
+local maps with the base projection in mixed cubic form. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticLocalMaps
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
+    ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (z : V)
+      (decode : V → V × V) (encode : V × V → V),
+      decode z = p.val ∧ encode p.val = z ∧ AnalyticAt ℂ decode z ∧ AnalyticAt ℂ encode p.val ∧
+      (∀ᶠ v in 𝓝 z, ∃ q : C.complexPolynomialSolutions, q.val = decode v ∧ encode q.val = v) ∧
+      (∀ᶠ q in 𝓝 p, decode (encode q.val) = q.val) ∧
+      ∀ᶠ v in 𝓝 z, e (decode v).1 = mixedCubicBaseCoordinates B v := by
+  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, _, hBase⟩ :=
+    C.complexPolynomialSolutions_has_analyticLocalMaps_with_branchEquations p
+  exact ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, hBase⟩
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- On an open solution chart, the forward map extends analytically to
-the ambient product, and the inverse is analytic in ambient coordinates. -/
-theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart
+/-- The analytic solution chart realizes the base projection in mixed
+cubic coordinates on a neighborhood of the chart center. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection
     {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
-    ∃ (chart : OpenPartialHomeomorph C.complexPolynomialSolutions V) (encode : V × V → V),
+    ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V)
+      (chart : OpenPartialHomeomorph C.complexPolynomialSolutions V) (encode : V × V → V),
       p ∈ chart.source ∧
       (∀ q ∈ chart.source, chart q = encode q.val ∧ AnalyticAt ℂ encode q.val) ∧
-      (∀ v ∈ chart.target, AnalyticAt ℂ (fun w => (chart.symm w).val) v) := by
+      (∀ v ∈ chart.target, AnalyticAt ℂ (fun w => (chart.symm w).val) v) ∧
+      (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x (hBranchPolynomialSection ℂ i (C.perm j.castSucc))) ∧
+      ∀ᶠ v in 𝓝 (chart p), e (chart.symm v).val.1 = mixedCubicBaseCoordinates B v := by
   classical
-  obtain ⟨_, _, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, _⟩ :=
-    C.complexPolynomialSolutions_has_analyticLocalMaps p
+  obtain ⟨B, e, z, decode, encode, hDec, hEnc, hDA, hEA, hRight, hLeft, hBranch, hBase⟩ :=
+    C.complexPolynomialSolutions_has_analyticLocalMaps_with_branchEquations p
   let f (q : C.complexPolynomialSolutions) := encode q.val
   let g (v : V) : C.complexPolynomialSolutions :=
     if h : ∃ q : C.complexPolynomialSolutions, q.val = decode v then h.choose else p
@@ -102,12 +120,30 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpe
     exact (congrArg encode ((hGVal v hv).trans hq.symm)).trans hV
   obtain ⟨chart, hp, _, hF, hInv, hSource, hTarget⟩ :=
     openChart_of_eventually_inverse_on (f := f) (g := g) (x := p) (y := z) hEnc hG hNearF hNearG
-  refine ⟨chart, encode, hp, fun q hq => ⟨congrFun hF q, hSource q hq⟩, ?_⟩
-  intro v hv
-  have hEq : (fun w => (chart.symm w).val) =ᶠ[𝓝 v] decode := by
-    filter_upwards [chart.open_target.eventually_mem hv] with w hw
-    rw [congrFun hInv w, (hTarget w hw).1]
-  exact (hTarget v hv).2.congr hEq.symm
+  refine ⟨B, e, chart, encode, hp, fun q hq => ⟨congrFun hF q, hSource q hq⟩, ?_, hBranch, ?_⟩
+  · intro v hv
+    have hEq : (fun w => (chart.symm w).val) =ᶠ[𝓝 v] decode := by
+      filter_upwards [chart.open_target.eventually_mem hv] with w hw
+      rw [congrFun hInv w, (hTarget w hw).1]
+    exact (hTarget v hv).2.congr hEq.symm
+  · have hpEq : chart p = z := (congrFun hF p).trans hEnc
+    rw [hpEq]
+    have hz : z ∈ chart.target := hpEq ▸ chart.map_source hp
+    filter_upwards [chart.open_target.eventually_mem hz, hBase] with v hv hV
+    rw [congrFun hInv v, (hTarget v hv).1]
+    exact hV
+
+/-- On an open solution chart, the forward map extends analytically to
+the ambient product, and the inverse is analytic in ambient coordinates. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i) (p : C.complexPolynomialSolutions) :
+    ∃ (chart : OpenPartialHomeomorph C.complexPolynomialSolutions V) (encode : V × V → V),
+      p ∈ chart.source ∧
+      (∀ q ∈ chart.source, chart q = encode q.val ∧ AnalyticAt ℂ encode q.val) ∧
+      (∀ v ∈ chart.target, AnalyticAt ℂ (fun w => (chart.symm w).val) v) := by
+  obtain ⟨_, _, chart, encode, hp, hEncode, hDecode, _, _⟩ :=
+    C.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection p
+  exact ⟨chart, encode, hp, hEncode, hDecode⟩
 
 end
 

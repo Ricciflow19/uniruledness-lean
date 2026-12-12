@@ -37,12 +37,18 @@ structure NormalizationComplexAnalyticChart where
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 13000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The holomorphic polynomial solution charts cover the actual normalization. -/
-theorem normalizationComplexPoint_has_analyticChart (q : normalizationComplexPoints) :
-    ∃ A : NormalizationComplexAnalyticChart, q ∈ A.chart.source := by
+/-- Every point of the normalization has an analytic chart with the
+base projection in mixed cubic form. -/
+theorem normalizationComplexPoint_has_analyticChart_with_baseProjection (q : normalizationComplexPoints) :
+    ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (A : NormalizationComplexAnalyticChart),
+      q ∈ A.chart.source ∧
+      (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x
+        (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc))) ∧
+      ∀ᶠ v in 𝓝 (A.chart q), e (A.decode v).1 = mixedCubicBaseCoordinates B v := by
   obtain ⟨i, C, a, E, t, _, hE, rfl, hBase, hRad, hA⟩ :=
     normalizationComplexPoint_has_cubicChart_with_projective_coordinates q
-  obtain ⟨g, encode, ht, hEncode, hDecode⟩ := C.complexPolynomialSolutions_has_analyticOpenChart t
+  obtain ⟨B, e, g, encode, ht, hEncode, hDecode, hBranch, hProj⟩ :=
+    C.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection t
   letI : Nonempty C.complexPolynomialSolutions := ⟨t⟩
   let W := hE.toOpenPartialHomeomorph E
   let chart := W.symm.trans g
@@ -64,24 +70,36 @@ theorem normalizationComplexPoint_has_analyticChart (q : normalizationComplexPoi
       encode_decode := fun v hv => ((hEncode (g.symm v) (hS v hv)).1).symm.trans (g.right_inv (hT v hv))
       base_coordinate := fun v _ => hBase (g.symm v)
       radical_coordinate := fun v _ => hRad (g.symm v) }
-  refine ⟨A, ?_⟩
-  change E t ∈ (W.symm.trans g).source
-  rw [OpenPartialHomeomorph.trans_source]
-  constructor
-  · change E t ∈ W.target
-    rw [hE.toOpenPartialHomeomorph_target]
-    exact mem_range_self t
-  · change W.symm (E t) ∈ g.source
+  refine ⟨B, e, A, ?_, hBranch, ?_⟩
+  · change E t ∈ (W.symm.trans g).source
+    rw [OpenPartialHomeomorph.trans_source]
+    constructor
+    · change E t ∈ W.target
+      rw [hE.toOpenPartialHomeomorph_target]
+      exact mem_range_self t
+    · change W.symm (E t) ∈ g.source
+      rwa [hE.toOpenPartialHomeomorph_left_inv E]
+  · change ∀ᶠ v in 𝓝 (g (W.symm (E t))), e (g.symm v).val.1 = mixedCubicBaseCoordinates B v
     rwa [hE.toOpenPartialHomeomorph_left_inv E]
+
+/-- The holomorphic polynomial solution charts cover the actual normalization. -/
+theorem normalizationComplexPoint_has_analyticChart (q : normalizationComplexPoints) :
+    ∃ A : NormalizationComplexAnalyticChart, q ∈ A.chart.source := by
+  obtain ⟨_, _, A, hA, _, _⟩ := normalizationComplexPoint_has_analyticChart_with_baseProjection q
+  exact ⟨A, hA⟩
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 17500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The transitions between these ordinary complex charts are holomorphic. -/
-theorem NormalizationComplexAnalyticChart.transition_analyticAt
-    (A B : NormalizationComplexAnalyticChart) (z : V)
-    (hz : z ∈ A.chart.target) (hB : A.chart.symm z ∈ B.chart.source) :
-    AnalyticAt ℂ (fun v => B.chart (A.chart.symm v)) z := by
+/-- A continuous map which preserves the base point and acts diagonally
+on the projective radicals is holomorphic in the analytic charts. -/
+theorem NormalizationComplexAnalyticChart.transition_analyticAt_of_diagonal
+    (A B : NormalizationComplexAnalyticChart) (φ : normalizationComplexPoints → normalizationComplexPoints)
+    (hφ : Continuous φ) (u : Fin 4 → ℂˣ)
+    (hφBase : ∀ q, normalizationComplexProjection (φ q) = normalizationComplexProjection q)
+    (hφRad : ∀ q, (φ q).val.2 = complexProjectiveDiagonal u q.val.2)
+    (z : V) (hz : z ∈ A.chart.target) (hB : φ (A.chart.symm z) ∈ B.chart.source) :
+    AnalyticAt ℂ (fun v => B.chart (φ (A.chart.symm v))) z := by
   obtain ⟨a, ha, hA, _, hTransition⟩ := toricComplexPoints_has_analytic_vertex_transitions
   have hBase (D : NormalizationComplexAnalyticChart) : D.baseChart = a D.baseIndex := by
     funext r
@@ -90,25 +108,33 @@ theorem NormalizationComplexAnalyticChart.transition_analyticAt
     exact Subtype.ext ((D.baseChart_schemePoint r).symm.trans (hA D.baseIndex r))
   obtain ⟨T, hT⟩ := hTransition A.baseIndex B.baseIndex
   obtain ⟨R, hR⟩ := branchComplexProjectiveChart_has_analytic_transition A.radicalOrder B.radicalOrder
-  let W (r : V × V) := (T r.1, R r.2)
-  have hOverlap (v : V) (hv : v ∈ A.chart.target) (hV : A.chart.symm v ∈ B.chart.source) :
-      W (A.decode v) = B.decode (B.chart (A.chart.symm v)) ∧ AnalyticAt ℂ W (A.decode v) := by
-    let w := B.chart (A.chart.symm v)
+  let S (x : V) (k : Fin 3) :=
+    ((u (A.radicalOrder k.castSucc) : ℂ) / (u (A.radicalOrder 3) : ℂ)) * x k
+  let W (r : V × V) := (T r.1, R (S r.2))
+  have hOverlap (v : V) (hv : v ∈ A.chart.target) (hV : φ (A.chart.symm v) ∈ B.chart.source) :
+      W (A.decode v) = B.decode (B.chart (φ (A.chart.symm v))) ∧ AnalyticAt ℂ W (A.decode v) := by
+    let w := B.chart (φ (A.chart.symm v))
     have hw : w ∈ B.chart.target := B.chart.map_source hV
-    have hInv : B.chart.symm w = A.chart.symm v := B.chart.left_inv hV
+    have hInv : B.chart.symm w = φ (A.chart.symm v) := B.chart.left_inv hV
     have hBaseEq : a A.baseIndex (A.decode v).1 = a B.baseIndex (B.decode w).1 := by
-      rw [← hBase A, ← hBase B, ← A.base_coordinate v hv, ← B.base_coordinate w hw, hInv]
+      rw [← hBase A, ← hBase B, ← A.base_coordinate v hv, ← B.base_coordinate w hw, hInv, hφBase]
     obtain ⟨hE, hTA⟩ := hT _ ⟨(B.decode w).1, hBaseEq.symm⟩
     have hCoords := (ha B.baseIndex).injective (hE.trans hBaseEq)
-    have hRad : branchComplexProjectiveChart A.radicalOrder (A.decode v).2 =
+    have hRad : branchComplexProjectiveChart A.radicalOrder (S (A.decode v).2) =
         branchComplexProjectiveChart B.radicalOrder (B.decode w).2 := by
-      rw [← A.radical_coordinate v hv, ← B.radical_coordinate w hw, hInv]
+      unfold S
+      rw [← branchComplexProjectiveChart_diagonal, ← A.radical_coordinate v hv,
+        ← B.radical_coordinate w hw, hInv, hφRad]
     obtain ⟨hR', hRA⟩ := hR _ _ hRad
     let P : (V × V) →L[ℂ] V := ContinuousLinearMap.fst ℂ V V
     let Q : (V × V) →L[ℂ] V := ContinuousLinearMap.snd ℂ V V
     have hP : AnalyticAt ℂ (Prod.fst : V × V → V) (A.decode v) := P.analyticAt _
     have hQ : AnalyticAt ℂ (Prod.snd : V × V → V) (A.decode v) := Q.analyticAt _
-    exact ⟨Prod.ext hCoords hR', (hTA.comp hP).prod (hRA.comp hQ)⟩
+    have hS : AnalyticAt ℂ S (A.decode v).2 := by
+      apply AnalyticAt.pi
+      intro k
+      exact analyticAt_const.mul ((ContinuousLinearMap.proj k).analyticAt _)
+    exact ⟨Prod.ext hCoords hR', (hTA.comp hP).prod ((hRA.comp hS).comp hQ)⟩
   have hAna : AnalyticAt ℂ (fun v => B.encode (W (A.decode v))) z := by
     obtain ⟨hEq, hW⟩ := hOverlap z hz hB
     have hEncode : AnalyticAt ℂ B.encode (W (A.decode z)) := by
@@ -116,11 +142,19 @@ theorem NormalizationComplexAnalyticChart.transition_analyticAt
       exact B.encode_analytic _ (B.chart.map_source hB)
     exact AnalyticAt.comp (f := W ∘ A.decode) (g := B.encode) (x := z)
       hEncode (hW.comp (A.decode_analytic z hz))
-  have hNear : (fun v => B.encode (W (A.decode v))) =ᶠ[𝓝 z] (fun v => B.chart (A.chart.symm v)) := by
+  have hNear : (fun v => B.encode (W (A.decode v))) =ᶠ[𝓝 z] (fun v => B.chart (φ (A.chart.symm v))) := by
     filter_upwards [A.chart.open_target.eventually_mem hz,
-      (A.chart.symm.continuousAt hz).eventually (B.chart.open_source.eventually_mem hB)] with v hv hV
+      (hφ.continuousAt.comp (A.chart.symm.continuousAt hz)).eventually (B.chart.open_source.eventually_mem hB)] with v hv hV
     rw [(hOverlap v hv hV).1, B.encode_decode _ (B.chart.map_source hV)]
   exact hAna.congr hNear
+
+/-- The transitions between these ordinary complex charts are holomorphic. -/
+theorem NormalizationComplexAnalyticChart.transition_analyticAt
+    (A B : NormalizationComplexAnalyticChart) (z : V)
+    (hz : z ∈ A.chart.target) (hB : A.chart.symm z ∈ B.chart.source) :
+    AnalyticAt ℂ (fun v => B.chart (A.chart.symm v)) z :=
+  A.transition_analyticAt_of_diagonal B id continuous_id 1 (fun _ => rfl)
+    (fun q => by simp [complexProjectiveDiagonal_one]) z hz hB
 
 /-- The chosen holomorphic charts define a charted space on the actual complex points. -/
 def normalizationComplexAnalyticChartedSpace : ChartedSpace V normalizationComplexPoints where

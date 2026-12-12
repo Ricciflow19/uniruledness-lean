@@ -16,7 +16,8 @@ noncomputable section
 variable {M E I : Type*} [TopologicalSpace M]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E]
 
-private theorem exactChartTwoForms_exists_covectorPrimitive
+/-- An exact difference has a compatible covector primitive in the atlas charts. -/
+theorem exactChartTwoForms_exists_covectorPrimitive
     {c : I → OpenPartialHomeomorph M E} {A : I → I → E → E →L[ℂ] E}
     {α β : closedChartTwoForms c A} (h : α - β ∈ exactChartTwoForms c A) :
     ∃ θ : I → E → E →L[ℝ] ℝ, (∀ i, ContDiffOn ℝ 1 (θ i) (c i).target) ∧

@@ -2232,4 +2232,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_unitDisk_kahlerArea_pos
           #print axioms Uniruledness.AbelianCover.wall_unitDisks_integral_extDeriv_sum_eq_zero
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallAreaIntegral_eq_of_exact_difference
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeRhamPeriod
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeRhamPeriod_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeCurvatureClass_wallPeriod_eq_neg_three
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_canonicalCubeJacobian
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_has_canonicalCubeJacobianChart
+          #print axioms Uniruledness.AbelianCover.normalizationComplexDeck_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckSphere_disjoint_ranges
           LEAN
