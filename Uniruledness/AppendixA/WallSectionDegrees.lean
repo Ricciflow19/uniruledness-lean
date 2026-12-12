@@ -33,12 +33,14 @@ local instance (e : Fin 2) : IsOpenImmersion (wallLaurentProjection K e) := by
       (IsOpenImmersion (wallLaurentCurveMap K 0))
   exact IsOpenImmersion.of_comp (wallLaurentProjection K e) (wallAffineChart K 0 e)
 
-private noncomputable def wallAffineRestrictFrame {w : WallIndex} {M : (wallCurve K w).Modules}
+/-- The affine wall frame expressed using restriction along the chart. -/
+noncomputable def wallAffineRestrictFrame {w : WallIndex} {M : (wallCurve K w).Modules}
     (E : WallAffineFrames K M) (e : Fin 2) :
     M.restrict (wallAffineChart K w e) ≅ structureModule (Spec (CommRingCat.of (Polynomial K))) :=
   (Scheme.Modules.restrictFunctorIsoPullback (wallAffineChart K w e)).app M ≪≫ E e
 
-private noncomputable def wallLaurentRestrictFrame {w : WallIndex} {M : (wallCurve K w).Modules}
+/-- The restriction frame on the Laurent overlap induced by either wall chart. -/
+noncomputable def wallLaurentRestrictFrame {w : WallIndex} {M : (wallCurve K w).Modules}
     (E : WallAffineFrames K M) (e : Fin 2) :
     M.restrict (wallLaurentCurveMap K w) ≅ structureModule (Spec (CommRingCat.of (LaurentPolynomial K))) :=
   restrictionFactorization (wallLaurentProjection K e) (wallAffineChart K w e) (wallLaurentCurveMap K w)
@@ -51,7 +53,7 @@ noncomputable def wallAffineSectionCoordinate {w : WallIndex} {M : (wallCurve K 
   specSectionCoordinate (wallAffineRestrictFrame K E e) (restrictSection (wallAffineChart K w e) M s)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem wallLaurentRestrictFrame_pullback {w : WallIndex} {M : (wallCurve K w).Modules}
+theorem wallLaurentRestrictFrame_pullback {w : WallIndex} {M : (wallCurve K w).Modules}
     (E : WallAffineFrames K M) (e : Fin 2) :
     openFramePullback (wallLaurentCurveMap K w) (wallLaurentRestrictFrame K E e) =
       wallFrameOnLaurent K e (E e) := by
