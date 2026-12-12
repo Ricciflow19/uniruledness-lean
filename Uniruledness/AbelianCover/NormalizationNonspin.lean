@@ -142,34 +142,54 @@ private theorem normalizationFrameMetricCondition_of_matrix
     exact hMdet.not_ge hNonpos
 
 
+private def normalizationWallProjectionDerivative (e : Fin 2) (z : D) : V →L[ℂ] V :=
+  mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex (wallChart 0 e))
+    (normalizationExceptionalWallAffineLift e z.val)
+
+private theorem normalizationWallProjectionDerivative_invertible (e : Fin 2) (z : D) :
+    (normalizationWallProjectionDerivative e z).IsInvertible :=
+  normalizationProjectionInVertex_mfderiv_isInvertible (wallChart 0 e)
+    (normalizationExceptionalWallAffineLift e z.val)
+    (normalizationExceptionalWallAffineLift_unramified e z.val)
+    (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
+
+private theorem normalizationWallRawFrame_apply_derivative (e : Fin 2) (z : D) (u : E) :
+    normalizationWallRawFrame e z u =
+      (normalizationWallProjectionDerivative e z).inverse (exceptionalWallComplexToReal.symm u) :=
+  rfl
+
+private theorem normalizationWallMatrix_apply_derivative (e : Fin 2) (z : D)
+    (v : J → TB) (a b : J) :
+    normalizationExceptionalWallFrameMatrix (wallChart 0 e)
+      (normalizationExceptionalWallAffineLift e z.val) (fun j => (v j).2) a b =
+        exceptionalWallComplexToReal (normalizationWallProjectionDerivative e z (v b).2) a := by
+  rw [exceptionalWallComplexToReal_apply]
+  rfl
+
+private theorem normalizationWallFrameGram (g : NormalizationContinuousTangentMetric)
+    (e : Fin 2) (z : D) (M : Matrix J J ℝ)
+    (h : Mᴴ * g.exceptionalWallGram.gram e z * M = 1) :
+    let q := normalizationExceptionalWallAffineLift e z.val
+    let B := normalizationWallRawFrame e z
+    Mᴴ * ((g.inner q).comp B B).toMatrix' * M = 1 :=
+  Eq.mp (congrArg (fun G : Matrix J J ℝ => Mᴴ * G * M = 1)
+    (g.exceptionalWallGram_apply e z)) h
+
 set_option maxRecDepth 16384 in
-set_option maxHeartbeats 10000000 in
-set_option linter.constructorNameAsVariable false in
-set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 5000000 in
+set_option diagnostics true in
 private theorem normalizationWallFrameMetricCondition
     (g : NormalizationContinuousTangentMetric) (e : Fin 2) (z : D) (v : J → TB)
     (h : normalizationFrameMatrixCondition (g.exceptionalWallGram.gram e z) (wallChart 0 e)
       (normalizationExceptionalWallAffineLift e z.val) v) :
     normalizationFrameMetricCondition g (normalizationExceptionalWallAffineLift e z.val) v := by
   let q := normalizationExceptionalWallAffineLift e z.val
-  let i := wallChart 0 e
-  let M := normalizationExceptionalWallFrameMatrix i q (fun a => (v a).2)
-  let A := mfderiv (𝓘(ℂ, V)) (𝓘(ℂ, V)) (normalizationProjectionInVertex i) q
-  have hA : A.IsInvertible := normalizationProjectionInVertex_mfderiv_isInvertible i q
-    (normalizationExceptionalWallAffineLift_unramified e z.val)
-    (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
-  let B := normalizationWallRawFrame e z
-  have hInverse (u : E) : B u = A.inverse (exceptionalWallComplexToReal.symm u) := rfl
-  have hCoordinate (a b : J) : M a b = exceptionalWallComplexToReal (A (v b).2) a := by
-    rw [exceptionalWallComplexToReal_apply]
-    rfl
-  have hOriented : 0 < M.det := h.2
-  have hGram : Mᴴ * ((g.inner q).comp B B).toMatrix' * M = 1 :=
-    (congrArg (fun G : Matrix J J ℝ => Mᴴ * G * M)
-      (g.exceptionalWallGram_apply e z).symm).trans h.1
-  exact normalizationFrameMetricCondition_of_matrix g q v A hA M hCoordinate
-    B hInverse hGram hOriented
-
+  let M := normalizationExceptionalWallFrameMatrix (wallChart 0 e) q (fun a => (v a).2)
+  change Mᴴ * g.exceptionalWallGram.gram e z * M = 1 ∧ 0 < M.det at h
+  exact normalizationFrameMetricCondition_of_matrix g q v
+    (normalizationWallProjectionDerivative e z) (normalizationWallProjectionDerivative_invertible e z)
+    M (normalizationWallMatrix_apply_derivative e z v) (normalizationWallRawFrame e z)
+    (normalizationWallRawFrame_apply_derivative e z) (normalizationWallFrameGram g e z M h.1) h.2
 
 private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
     (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
