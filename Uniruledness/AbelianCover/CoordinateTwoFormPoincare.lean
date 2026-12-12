@@ -243,7 +243,7 @@ theorem extDeriv_radialTwoFormPrimitive_eqOn {U : Set E}
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv ((hEval₂ u v).sub (hEval₂ v u))]
   simp [F]
 
-private theorem extDeriv_translate {n : ℕ} (β : E → Form (E := E) n) (a z : E)
+theorem extDeriv_translate {n : ℕ} (β : E → Form (E := E) n) (a z : E)
     (hβ : DifferentiableAt ℝ β (z + a)) :
     extDeriv (fun y => β (y + a)) z = extDeriv β (z + a) := by
   have hF : ContDiffAt ℝ 2 (fun y : E => y + a) z :=

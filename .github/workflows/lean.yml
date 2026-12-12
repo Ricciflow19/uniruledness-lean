@@ -2451,4 +2451,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification
           #print axioms Uniruledness.AbelianCover.localCurvaturePotentialCechClass_eq
           #print axioms Uniruledness.AbelianCover.antiHolomorphicCovectorDifferential_eq_zero_of_typeOneOne
+          #print axioms Uniruledness.AbelianCover.complexPotentialCurvature_eq_of_localDolbeaultSolution
+          #print axioms Uniruledness.AbelianCover.complexInv_locallyIntegrable
+          #print axioms Uniruledness.AbelianCover.planeCauchyGreenIdentity
+          #print axioms Uniruledness.AbelianCover.antiHolomorphicFunctionDifferential_planeCauchyTransform
+          #print axioms Uniruledness.AbelianCover.planeCauchyTransformFamily_antiHolomorphicParameter
+          #print axioms Uniruledness.AbelianCover.exists_smoothDolbeaultOneCoordinateReduction
+          #print axioms Uniruledness.AbelianCover.exists_dolbeaultSolutionOnPolydisc
+          #print axioms Uniruledness.AbelianCover.exists_realOneOneCurvaturePotentialOnBall
+          #print axioms Uniruledness.AbelianCover.exists_finite_chartCurvaturePotentials
           LEAN
