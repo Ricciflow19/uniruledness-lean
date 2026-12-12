@@ -984,3 +984,4 @@ import Uniruledness.AbelianCover.RadialQuadraticCalculus
 import Uniruledness.AbelianCover.CylindricalCapScalarCurvature
 import Uniruledness.AbelianCover.CoordinateExteriorAlgebraAction
 import Uniruledness.AbelianCover.KahlerCoordinateScalarWedge
+import Uniruledness.AbelianCover.KahlerDeterminantScalarWedge
