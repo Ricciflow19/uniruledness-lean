@@ -272,15 +272,85 @@ def coordinateWedgeTwoLinearRight {n : ℕ} (η : Form E 2) : Form E n →ₗ[�
       twiceAlternatize, ← alternatizeUncurryFinCLM_apply, ContinuousLinearMap.comp_smul,
       map_smul, smul_comm (2 : ℝ)⁻¹ r]
 
+/-- Evaluating a wedge on a constant frame gives a finite sum over
+the two slots of its first factor. -/
+theorem coordinateWedgeTwo_apply_eq_sum {n : ℕ} (η : Form E 2) (β : Form E n)
+    (v : Fin (n + 2) → E) :
+    coordinateWedgeTwo η β v = (2 : ℝ)⁻¹ *
+      ∑ i : Fin (n + 1), ∑ j ∈ Finset.Ici i, (-1 : ℤ) ^ (i.val + j.val) •
+        (η ![v i.castSucc, v j.succ] * β (j.removeNth (i.castSucc.removeNth v)) -
+          η ![v j.succ, v i.castSucc] * β (j.removeNth (i.castSucc.removeNth v))) := by
+  simp only [coordinateWedgeTwo, ContinuousAlternatingMap.smul_apply, twiceAlternatize,
+    alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_apply, ContinuousLinearMap.comp_apply,
+    multiplyCovector_apply, curryTwoForm_apply, smul_eq_mul]
+
+
+/-- If the two-form comes from the normal directions, its wedge with
+a tangential test form evaluates as a product on the split frame. -/
+theorem coordinateWedgeTwo_apply_normal_tangent {n : ℕ} (P : E →L[ℝ] F)
+    (η : Form F 2) (β : Form E n) (u w : E) (v : Fin n → E) (hv : ∀ j, P (v j) = 0) :
+    coordinateWedgeTwo (η.compContinuousLinearMap P) β (Fin.cons u (Fin.cons w v)) =
+      η ![P u, P w] * β v := by
+  let V : Fin (n + 2) → E := Fin.cons u (Fin.cons w v)
+  let N := η.compContinuousLinearMap P
+  let term (i j : Fin (n + 1)) : ℝ := (-1 : ℤ) ^ (i.val + j.val) •
+    (N ![V i.castSucc, V j.succ] * β (j.removeNth (i.castSucc.removeNth V)) -
+      N ![V j.succ, V i.castSucc] * β (j.removeNth (i.castSucc.removeNth V)))
+  rw [coordinateWedgeTwo_apply_eq_sum]
+  change (2 : ℝ)⁻¹ * (∑ i : Fin (n + 1), ∑ j ∈ Finset.Ici i, term i j) = _
+  have hTerm (i j : Fin (n + 1)) (hj : j ≠ 0) : term i j = 0 := by
+    obtain ⟨k, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hj
+    have hZ : P (V k.succ.succ) = 0 := hv k
+    have hA : N ![V i.castSucc, V k.succ.succ] = 0 := by
+      rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
+      apply η.map_coord_zero (1 : Fin 2)
+      exact hZ
+    have hB : N ![V k.succ.succ, V i.castSucc] = 0 := by
+      rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
+      apply η.map_coord_zero (0 : Fin 2)
+      exact hZ
+    unfold term
+    simp only [hA, hB, zero_mul, sub_self, smul_zero]
+  have hOuter : (∑ i : Fin (n + 1), ∑ j ∈ Finset.Ici i, term i j) = ∑ j ∈ Finset.Ici (0 : Fin (n + 1)), term 0 j := by
+    apply Finset.sum_eq_single_of_mem 0 (Finset.mem_univ _)
+    intro i _ hi
+    apply Finset.sum_eq_zero
+    intro j hj
+    apply hTerm i j
+    intro h
+    exact hi (le_antisymm (h ▸ Finset.mem_Ici.mp hj) (Fin.zero_le _))
+  rw [hOuter, Finset.sum_eq_single_of_mem 0 (Finset.mem_Ici.mpr le_rfl) (fun j _ hj => hTerm 0 j hj)]
+  have hDrop : (0 : Fin (n + 1)).removeNth ((0 : Fin (n + 1)).castSucc.removeNth V) = v := by
+    funext j
+    simp [V]
+  have hSwap : (![P u, P w] : Fin 2 → F) ∘ Equiv.swap (0 : Fin 2) 1 = ![P w, P u] := by
+    funext j
+    fin_cases j <;> rfl
+  have hNeg := η.toAlternatingMap.map_swap (![P u, P w]) (i := 0) (j := 1) (by decide)
+  rw [hSwap] at hNeg
+  change η ![P w, P u] = -η ![P u, P w] at hNeg
+  have hNormal : N ![V (0 : Fin (n + 1)).castSucc, V (0 : Fin (n + 1)).succ] = η ![P u, P w] := by
+    rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
+    congr 1
+    funext j
+    fin_cases j <;> rfl
+  have hNormalFlip : N ![V (0 : Fin (n + 1)).succ, V (0 : Fin (n + 1)).castSucc] = η ![P w, P u] := by
+    rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
+    congr 1
+    funext j
+    fin_cases j <;> rfl
+  unfold term
+  rw [hDrop, hNormal, hNormalFlip, hNeg]
+  simp only [Fin.val_zero, add_zero, pow_zero, one_zsmul]
+  ring
+
 /-- Evaluating the wedge of continuous coordinate forms on fixed
 vectors gives a continuous coefficient. -/
 theorem coordinateWedgeTwo_apply_continuousOn {X : Type*} [TopologicalSpace X]
     {n : ℕ} {U : Set X} {η : X → Form E 2} {β : X → Form E n}
     (hη : ContinuousOn η U) (hβ : ContinuousOn β U) (v : Fin (n + 2) → E) :
     ContinuousOn (fun x => coordinateWedgeTwo (η x) (β x) v) U := by
-  simp only [coordinateWedgeTwo, ContinuousAlternatingMap.smul_apply, twiceAlternatize,
-    alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_apply, ContinuousLinearMap.comp_apply,
-    multiplyCovector_apply, curryTwoForm_apply, smul_eq_mul]
+  simp only [coordinateWedgeTwo_apply_eq_sum]
   apply continuousOn_const.mul
   let h (i j : Fin (n + 1)) (x : X) := (-1 : ℤ) ^ (i.val + j.val) •
     (η x ![v i.castSucc, v j.succ] * β x (j.removeNth (i.castSucc.removeNth v)) -

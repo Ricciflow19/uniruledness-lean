@@ -101,6 +101,32 @@ reference density and squared absolute value of the section coefficient. -/
 def localizedReferenceDensity (δ m t : ℝ) : ℝ :=
   m / positiveSectionCutoff δ (m * t)
 
+/-- The localized reference density is positive on its smooth domain. -/
+theorem localizedReferenceDensity_pos {δ m t : ℝ} (hδ : 0 < δ) (hm : 0 < m) (ht : 0 ≤ t) :
+    0 < localizedReferenceDensity δ m t :=
+  div_pos hm (positiveSectionCutoff_pos hδ (mul_nonneg hm.le ht))
+
+/-- Rescaling the section and inversely changing the reference density
+preserves the cutoff parameter and changes the localized density by
+the same frame norm. -/
+theorem localizedReferenceDensity_frameChange {δ m t u : ℝ}
+    (hδ : 0 < δ) (hm : 0 < m) (ht : 0 ≤ t) (hu : 0 < u) :
+    localizedReferenceDensity δ m t = localizedReferenceDensity δ (m / u) (t * u) * u := by
+  have hProd : m / u * (t * u) = m * t := by field_simp
+  have hC := positiveSectionCutoff_pos hδ (mul_nonneg hm.le ht)
+  unfold localizedReferenceDensity
+  rw [hProd]
+  field_simp
+
+/-- The local density is twice smooth when its reference density is
+positive and smooth and the squared coefficient is nonnegative. -/
+theorem localizedReferenceDensity_contDiffAt {m t : E → ℝ} {x : E} {δ : ℝ}
+    (hδ : 0 < δ) (hm : ContDiffAt ℝ 2 m x) (ht : ContDiffAt ℝ 2 t x)
+    (hm₀ : 0 < m x) (ht₀ : 0 ≤ t x) :
+    ContDiffAt ℝ 2 (fun z => localizedReferenceDensity δ (m z) (t z)) x :=
+  hm.div (((positiveSectionCutoff_smooth δ).of_le (by simp : (2 : ℕ∞ω) ≤ ∞)).contDiffAt.comp x (hm.mul ht))
+    (positiveSectionCutoff_pos hδ (mul_nonneg hm₀.le ht₀)).ne'
+
 /-- The difference of localized logarithmic densities for a positive
 reference density and the constant reference density. -/
 def localizedMetricLogDifference (δ m t : ℝ) : ℝ :=
@@ -312,6 +338,31 @@ theorem lineSectionNormSq_continuous (chooseChart : M → I) (hChoose : ∀ p, p
   apply hLocal.congr_of_eventuallyEq
   filter_upwards [(c i).open_source.eventually_mem hp] with q hq
   exact chartLineSectionNormSq_transition m s (chooseChart q) i q (hChoose q) hq
+
+/-- On a compact set disjoint from the zeros of a section, the
+localized curvature is identically zero for all sufficiently small
+positive cutoffs. -/
+theorem chartHermitianLineMetric_localized_curvature_zero_on_compact
+    {K : Set M} (hK : IsCompact K) (chooseChart : M → I)
+    (hChoose : ∀ q, q ∈ (c (chooseChart q)).source)
+    (hNoZero : ∀ q ∈ K, s.coefficient (chooseChart q) ((c (chooseChart q)) q) ≠ 0) :
+    ∃ b : ℝ, 0 < b ∧ ∀ (δ : ℝ) (hδ : 0 < δ), δ < b →
+      ∀ i x, x ∈ (c i).target → (c i).symm x ∈ K →
+        hermitianLineCurvature ((m.localizeAtSection s δ hδ).density i) x = 0 := by
+  let N := lineSectionNormSq m s chooseChart
+  have hCont : Continuous N := lineSectionNormSq_continuous m s chooseChart hChoose
+  by_cases hNonempty : K.Nonempty
+  · obtain ⟨q, hq, hMin⟩ := hK.exists_isMinOn hNonempty hCont.continuousOn
+    have hPos : 0 < N q := mul_pos (m.positive (chooseChart q) _ ((c (chooseChart q)).map_source (hChoose q)))
+      (Complex.normSq_pos.mpr (hNoZero q hq))
+    refine ⟨N q, hPos, fun δ hδ hLt i x hx hX => ?_⟩
+    apply chartHermitianLineMetric_localized_curvature_zero m s hδ i x hx
+    let u := (c i).symm x
+    have hEq := chartLineSectionNormSq_transition m s i (chooseChart u) u ((c i).map_target hx) (hChoose u)
+    rw [show c i u = x from (c i).right_inv hx] at hEq
+    exact hEq ▸ hLt.trans_le (hMin hX)
+  · refine ⟨1, zero_lt_one, fun _ _ _ _ _ _ h => ?_⟩
+    exact (hNonempty ⟨_, h⟩).elim
 
 variable {g' : I → I → E → ℂ}
 

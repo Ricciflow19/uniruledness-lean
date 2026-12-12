@@ -119,6 +119,18 @@ theorem hermitianNormalDiskCurvature_integral : (∫ z, hermitianNormalDiskCurva
 def scaledNormalDiskMetric (r : ℝ) (hr : 0 < r) : ℂ → ℝ :=
   (referenceMetric.localizeAtSection normalCoordinate (r ^ 2 * (1 / 2)) (by positivity)).density ()
 
+/-- The scaled disk metric is the localized density with constant
+reference metric in the normal coordinate. -/
+theorem scaledNormalDiskMetric_eq_localizedReferenceDensity (r : ℝ) (hr : 0 < r) (z : ℂ) :
+    scaledNormalDiskMetric r hr z = localizedReferenceDensity (r ^ 2 * (1 / 2)) 1 (Complex.normSq z) :=
+  rfl
+
+/-- The cutoff disk metric is smooth and everywhere positive. -/
+theorem scaledNormalDiskMetric_contDiff_pos (r : ℝ) (hr : 0 < r) :
+    ContDiff ℝ ∞ (scaledNormalDiskMetric r hr) ∧ ∀ z, 0 < scaledNormalDiskMetric r hr z := by
+  let m := referenceMetric.localizeAtSection normalCoordinate (r ^ 2 * (1 / 2)) (by positivity)
+  exact ⟨contDiffOn_univ.mp (m.smooth ()), fun z => m.positive () z (by simp [c])⟩
+
 set_option maxHeartbeats 11000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Rescaling the model cutoff produces the dilated curvature
@@ -187,6 +199,40 @@ theorem scaledNormalDiskMetric_curvature_tendsto
   change 0 < r at hr
   rw [dite_eq_left hr]
   simp only [scaledNormalDiskMetric_curvature r hr]
+
+/-- Compact support in the product suffices for the model limit when
+the tangential measure is finite on compact sets. -/
+theorem scaledNormalDiskMetric_curvature_tendsto_of_hasCompactSupport
+    {X : Type*} [TopologicalSpace X] [T2Space X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [SFinite μ] [IsFiniteMeasureOnCompacts μ]
+    (φ : X × ℂ → ℝ) (hφ : Continuous φ) (hSupp : HasCompactSupport φ) :
+    Tendsto (fun r : ℝ => if hr : 0 < r then ∫ q : X × ℂ,
+      φ q * hermitianLineCurvature (scaledNormalDiskMetric r hr) q.2 ![(1 : ℂ), Complex.I] ∂μ.prod volume
+      else 0) (𝓝[>] (0 : ℝ)) (𝓝 ((∫ x, φ (x, 0) ∂μ) * (-4 * Real.pi))) := by
+  let K := Prod.fst '' tsupport φ
+  have hK : IsCompact K := hSupp.isCompact.image continuous_fst
+  letI : IsFiniteMeasure (μ.restrict K) := ⟨by
+    rw [Measure.restrict_apply_univ]
+    exact hK.measure_lt_top⟩
+  obtain ⟨B, hB⟩ := hSupp.isCompact.exists_bound_of_continuousOn hφ.continuousOn
+  have hTest (q : X × ℂ) : ‖φ q‖ ≤ max B 0 := by
+    by_cases hQ : q ∈ tsupport φ
+    · exact (hB q hQ).trans (le_max_left _ _)
+    · rw [image_eq_zero_of_notMem_tsupport hQ, norm_zero]
+      exact le_max_right _ _
+  have hZero (q : X × ℂ) (hq : q.1 ∉ K) : φ q = 0 :=
+    image_eq_zero_of_notMem_tsupport (fun h => hq ⟨q, h, rfl⟩)
+  have hRestrict : (∫ x, φ (x, 0) ∂μ.restrict K) = ∫ x, φ (x, 0) ∂μ :=
+    setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => hZero (x, 0) hx
+  have hLim := scaledNormalDiskMetric_curvature_tendsto (μ.restrict K) φ hφ (max B 0) hTest
+  rw [hRestrict] at hLim
+  apply hLim.congr'
+  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with r hr
+  change 0 < r at hr
+  rw [dite_eq_left hr, dite_eq_left hr, Measure.restrict_prod_eq_prod_univ]
+  apply setIntegral_eq_integral_of_forall_compl_eq_zero
+  intro q hq
+  rw [hZero q (fun h => hq ⟨h, mem_univ _⟩), zero_mul]
 
 end
 

@@ -2331,4 +2331,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.tendsto_integral_test_localizedMetricCurvature_difference
           #print axioms Uniruledness.AbelianCover.scaledNormalDiskMetric_curvature
           #print axioms Uniruledness.AbelianCover.scaledNormalDiskMetric_curvature_tendsto
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_apply_normal_tangent
+          #print axioms Uniruledness.AbelianCover.exists_boundedPositiveDensity_eq_near_compact
+          #print axioms Uniruledness.AbelianCover.tendsto_integral_wedge_localizedMetricCurvature_difference
+          #print axioms Uniruledness.AbelianCover.localizedReferenceDensity_productCurvature_setIntegral_tendsto
+          #print axioms Uniruledness.AbelianCover.rayZeroNormalProductEquiv_measurePreserving
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_rayZeroProductEquation
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_localized_curvature_zero_on_compact
           LEAN
