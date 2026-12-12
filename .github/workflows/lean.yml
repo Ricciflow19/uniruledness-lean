@@ -2379,4 +2379,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_curvatureClass_self
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.canonicalCubeMixedCurvaturePairing_exceptional_diagonal
           #print axioms Uniruledness.AbelianCover.toricRayZeroProjectiveMetric_curvatureClass
+          #print axioms Uniruledness.AbelianCover.toricRayZeroProjectiveCurvature_square
+          #print axioms Uniruledness.AbelianCover.complex_two_integral_projective_density
+          #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq_of_fullMeasureChart
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.surfacePairing_boundaryP_squared
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.canonicalCubeMixedCurvaturePairing_exceptional_diagonal_normalized
           LEAN
