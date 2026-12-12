@@ -12,19 +12,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.RoundStereographicScalarCurvature +Uniruledness.AbelianCover.KahlerClosedFormConnection"
-      - name: Audit scalar curvature and closed-form torsion
+          build-args: "+Uniruledness.AbelianCover.KahlerCoordinateCurvature"
+      - name: Audit the Levi-Civita curvature comparison
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.RoundStereographicScalarCurvature
-          import Uniruledness.AbelianCover.KahlerClosedFormConnection
-          #print axioms Uniruledness.AbelianCover.conformalCoordinateMetric_christoffel_eq
-          #print axioms Uniruledness.AbelianCover.conformalRicci_trace
-          #print axioms Uniruledness.AbelianCover.conformalCoordinateMetric_scalarCurvature_eq
-          #print axioms Uniruledness.AbelianCover.roundStereographicScalarCurvature
-          #print axioms Uniruledness.AbelianCover.roundStereographicScalarCurvature_pos
-          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartialLinear
-          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree
-          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_symm_of_closedForm
-          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree_of_closedForm
+          import Uniruledness.AbelianCover.KahlerCoordinateCurvature
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateMetric_posDef
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_eq_christoffel_of_closedForm
+          #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_curvature_eq
+          #print axioms Uniruledness.AbelianCover.kahlerRealChristoffel_curvature_eq
           LEAN
