@@ -37,12 +37,16 @@ theorem normalizationProjectionInVertex_chart_analyticAt_det_ne_zero
   let T := C.chart.symm.trans A.chart
   have hTgt : C.chart x ∈ C.chart.target := C.chart.map_source hx
   have hInv : C.chart.symm (C.chart x) = x := C.chart.left_inv hx
-  have hTs : C.chart x ∈ T.source := ⟨hTgt, hInv.symm ▸ hA⟩
-  have hT : AnalyticAt ℂ T (C.chart x) := C.transition_analyticAt A _ hTs.1 hTs.2
+  have hDomain : C.chart.symm (C.chart x) ∈ A.chart.source := by rwa [hInv]
+  have hTs : C.chart x ∈ T.source := by
+    change C.chart x ∈ C.chart.target ∧ C.chart.symm (C.chart x) ∈ A.chart.source
+    exact ⟨hTgt, hDomain⟩
+  have hT : AnalyticAt ℂ T (C.chart x) := C.transition_analyticAt A _ hTgt hDomain
   have hTiAt : T (C.chart x) = A.chart x := congrArg A.chart hInv
   have hTi : AnalyticAt ℂ T.symm (T (C.chart x)) := by
     rw [hTiAt]
-    exact A.transition_analyticAt C _ (A.chart.map_source hA) ((A.chart.left_inv hA).symm ▸ hx)
+    apply A.transition_analyticAt C _ (A.chart.map_source hA)
+    rwa [A.chart.left_inv hA]
   let F := normalizationProjectionInVertex i ∘ C.chart.symm
   have hNear : T =ᶠ[𝓝 (C.chart x)] F := by
     filter_upwards [T.open_source.eventually_mem hTs] with w hw
@@ -77,8 +81,10 @@ theorem normalizationProjectionCanonicalCubeDensity_eq_chart
   let d := chartAt V a
   let T := c.symm.trans d
   have hc : x ∈ c.source := mem_chart_source V x
-  have hSource : c x ∈ T.source :=
-    ⟨c.map_source hc, (c.left_inv hc).symm ▸ hx⟩
+  have hSource : c x ∈ T.source := by
+    change c x ∈ c.target ∧ c.symm (c x) ∈ d.source
+    rw [c.left_inv hc]
+    exact ⟨c.map_source hc, hx⟩
   have hT := normalizationComplexPoints_chartTransition_analyticAt x a (c x) hSource
   have hTi := normalizationComplexPoints_chartTransition_analyticAt a x (T (c x)) (T.map_source hSource)
   have hDet := complexChartTransitionMatrix_det_ne_zero T _ hSource hT.differentiableAt hTi.differentiableAt
