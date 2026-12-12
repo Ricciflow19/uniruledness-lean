@@ -33,6 +33,7 @@ structure NormalizationExceptionalDivisorAtlas where
   sheet : G → (rayBoundary ℂ 0 ⟶ Z)
   closed : ∀ a, IsClosedImmersion (sheet a)
   overBoundary : ∀ a, sheet a ≫ f = rayBoundaryInclusion ℂ 0
+  productIdeal : (∏ a, (sheet a).ker) = (rayBoundaryIdeal ℂ 0).comap f
   disjointSupport : Pairwise (fun a b => Disjoint ((sheet a).ker.support : Set Z) ((sheet b).ker.support : Set Z))
   indices : Finset M
   analyticChart : indices → NormalizationComplexAnalyticChart
@@ -56,8 +57,8 @@ theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationEx
   classical
   let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
   have hζ : IsPrimitiveRoot ζ 3 := Complex.isPrimitiveRoot_exp 3 (by decide)
-  obtain ⟨s, hs, hBase, hDisjoint, hFrame⟩ :=
-    hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointness ℂ
+  obtain ⟨s, hs, hBase, hDisjoint, hProduct, hFrame⟩ :=
+    hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withProduct ℂ
       hζ hBranchComplexCubeRoot_primitive
   let L (a : G) := closedSubschemeIdealModule (s a).ker
   obtain ⟨n, U, _, hU, hAff, _, hTriv⟩ := hBranchNormalization_finiteAffineRefinement_trivializes ℂ L hFrame
@@ -70,7 +71,7 @@ theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationEx
   have hW := isAffineOpen_finsetInf_of_separated (f ≫ toricStructureMap ℂ) W (fun i => hAff (k i))
   let E (a : G) (i : S) : SchemeLineFrame (L a) (W i) :=
     schemeLineFrameOfTrivialization (L a) (W i) (Classical.choice (hTriv a (k i)))
-  exact ⟨⟨s, hs, hBase, hDisjoint, S, A, W, hW, hCover, hSub, E, w, hPos, hSum, hSupp, hSmooth⟩⟩
+  exact ⟨⟨s, hs, hBase, hProduct, hDisjoint, S, A, W, hW, hCover, hSub, E, w, hPos, hSum, hSupp, hSmooth⟩⟩
 
 namespace NormalizationExceptionalDivisorAtlas
 

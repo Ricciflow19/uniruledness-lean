@@ -2310,4 +2310,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_unitDisk_eq_neg_four_pi
           #print axioms Uniruledness.AbelianCover.toricComplexChartEvaluation_mem_rayZero_iff
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_rayZeroNormalCoordinates
+          #print axioms Uniruledness.AbelianCover.hermitianNormalDiskCurvature_tendsto_dilation
+          #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithProduct
           LEAN

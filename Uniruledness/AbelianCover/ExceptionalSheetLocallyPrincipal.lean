@@ -9,6 +9,7 @@ import Uniruledness.AbelianCover.NormalizationBoundaryLocallyPrincipal
 namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Uniruledness.AppendixA
+open scoped BigOperators
 
 universe u
 
@@ -75,17 +76,18 @@ set_option maxHeartbeats 5300000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Each of the twenty-seven exceptional sheets has a locally free
 defining ideal of rank one on the normalization. The supports of these
-ideals are pairwise disjoint. -/
-theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointness {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+ideals are pairwise disjoint, and their product is the boundary pullback. -/
+theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withProduct {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
     let Z := toricKummerCover K (hBranchRatio K)
     let p := toricKummerCoverMap K (hBranchRatio K)
     ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
       (∀ g, IsClosedImmersion (s g)) ∧ (∀ g, s g ≫ p = rayBoundaryInclusion K 0) ∧
       Pairwise (fun g h => Disjoint ((s g).ker.support : Set Z) ((s h).ker.support : Set Z)) ∧
+      (∏ g, (s g).ker) = (rayBoundaryIdeal K 0).comap p ∧
       ∀ g, HasLocalFrames (closedSubschemeIdealModule (s g).ker) := by
-  obtain ⟨s, hs, hp, hd, hI⟩ := hBranchNormalization_exceptionalSheetRestrictionWithDisjointness K hζ hω
-  refine ⟨s, hs, hp, ?_, ?_⟩
+  obtain ⟨s, hs, hp, hd, hProduct, hI⟩ := hBranchNormalization_exceptionalSheetRestrictionWithProduct K hζ hω
+  refine ⟨s, hs, hp, ?_, hProduct, ?_⟩
   · intro g h he
     letI : IsClosedImmersion (s g) := hs g
     letI : IsClosedImmersion (s h) := hs h
@@ -97,6 +99,20 @@ theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointne
     obtain ⟨U, hU, hEq⟩ := hI g
     exact closedImmersionIdeal_hasLocalFrames_of_near_range (s g) _
       (hBranchNormalization_boundaryIdeal_hasLocalFrames K 0 hω) U hU hEq
+
+/-- Each of the twenty-seven exceptional sheets has a locally free
+defining ideal of rank one on the normalization. The supports of these
+ideals are pairwise disjoint. -/
+theorem hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withDisjointness {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
+      (∀ g, IsClosedImmersion (s g)) ∧ (∀ g, s g ≫ p = rayBoundaryInclusion K 0) ∧
+      Pairwise (fun g h => Disjoint ((s g).ker.support : Set Z) ((s h).ker.support : Set Z)) ∧
+      ∀ g, HasLocalFrames (closedSubschemeIdealModule (s g).ker) := by
+  obtain ⟨s, hs, hp, hd, _, hM⟩ := hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withProduct K hζ hω
+  exact ⟨s, hs, hp, hd, hM⟩
 
 set_option maxHeartbeats 5300000 in
 set_option backward.isDefEq.respectTransparency false in

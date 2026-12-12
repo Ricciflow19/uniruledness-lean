@@ -8,6 +8,7 @@ import Uniruledness.AbelianCover.ExceptionalSheetIdeals
 namespace Uniruledness.AbelianCover
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Uniruledness.AppendixA
+open scoped BigOperators
 
 universe u
 
@@ -20,8 +21,9 @@ variable [CharZero (toricScheme K).functionField]
 set_option maxHeartbeats 5000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Near each exceptional sheet, its defining ideal is the pullback
-of the base boundary ideal. -/
-theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
+of the base boundary ideal. The product of the sheet ideals is the
+full pullback ideal. -/
+theorem hBranchNormalization_exceptionalSheetRestrictionWithProduct
     {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
     {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
     let Z := toricKummerCover K (hBranchRatio K)
@@ -30,6 +32,7 @@ theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
       (∀ c, IsClosedImmersion (s c)) ∧
       (∀ c, s c ≫ p = rayBoundaryInclusion K 0) ∧
       Pairwise (fun c d => Disjoint (Set.range (s c)) (Set.range (s d))) ∧
+      (∏ c, (s c).ker) = (rayBoundaryIdeal K 0).comap p ∧
       ∀ c, ∃ U : Z.Opens, Set.range (s c) ⊆ U ∧
         (s c).ker.comap U.ι = ((rayBoundaryIdeal K 0).comap p).comap U.ι := by
   let A := rayBoundary K 0
@@ -57,7 +60,14 @@ theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
           Scheme.IdealSheafData.ker_fst_of_isClosedImmersion]
         change (rayBoundaryIdeal K 0).subschemeι.ker.comap p = _
         rw [Scheme.IdealSheafData.ker_subschemeι]
-  refine ⟨s, hClosed, ?_, hDisjoint, ?_⟩
+  have hComax : Pairwise (fun c d => (s c).ker ⊔ (s d).ker = ⊤) := by
+    intro c d hcd
+    letI : IsClosedImmersion (s c) := hClosed c
+    letI : IsClosedImmersion (s d) := hClosed d
+    exact closedImmersion_ker_sup_eq_top_of_disjoint (s c) (s d) (hDisjoint hcd)
+  have hProduct : (∏ c, (s c).ker) = (rayBoundaryIdeal K 0).comap p :=
+    (comaximalIdealSheaves_prod_eq_iInf (fun c => (s c).ker) hComax).trans hTotal
+  refine ⟨s, hClosed, ?_, hDisjoint, hProduct, ?_⟩
   · intro c
     have hCondition : q ≫ p = pullback.fst a p ≫ a := pullback.condition.symm
     calc
@@ -76,6 +86,22 @@ theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
     rw [hSupport] at hU
     rw [hTotal] at hEq
     exact ⟨U, hU, hEq⟩
+
+/-- Near each exceptional sheet, its defining ideal is the pullback
+of the base boundary ideal. -/
+theorem hBranchNormalization_exceptionalSheetRestrictionWithDisjointness
+    {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
+    {ω : (toricScheme K).functionField} (hω : IsPrimitiveRoot ω 3) :
+    let Z := toricKummerCover K (hBranchRatio K)
+    let p := toricKummerCoverMap K (hBranchRatio K)
+    ∃ s : ULift.{u} CoverCharacter → (rayBoundary K 0 ⟶ Z),
+      (∀ c, IsClosedImmersion (s c)) ∧
+      (∀ c, s c ≫ p = rayBoundaryInclusion K 0) ∧
+      Pairwise (fun c d => Disjoint (Set.range (s c)) (Set.range (s d))) ∧
+      ∀ c, ∃ U : Z.Opens, Set.range (s c) ⊆ U ∧
+        (s c).ker.comap U.ι = ((rayBoundaryIdeal K 0).comap p).comap U.ι := by
+  obtain ⟨s, hc, hp, hd, _, hLocal⟩ := hBranchNormalization_exceptionalSheetRestrictionWithProduct K hζ hω
+  exact ⟨s, hc, hp, hd, hLocal⟩
 
 /-- Near each exceptional sheet, its ideal equals the ideal of the
 full boundary preimage. -/
