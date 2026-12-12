@@ -2312,4 +2312,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_rayZeroNormalCoordinates
           #print axioms Uniruledness.AbelianCover.hermitianNormalDiskCurvature_tendsto_dilation
           #print axioms Uniruledness.AbelianCover.hBranchNormalization_exceptionalSheetRestrictionWithProduct
+          #print axioms Uniruledness.AbelianCover.analyticEvaluationCotangent_D
+          #print axioms Uniruledness.AbelianCover.normalizationAffineOpenEvaluation_ground
+          #print axioms Uniruledness.AbelianCover.normalizationAffineOpen_logarithmicCotangentEvaluation
           LEAN
