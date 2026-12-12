@@ -69,9 +69,11 @@ theorem normalizationExceptionalWall_canonicalCubeCurvatureIntegral_eq_degree
     have hChange : m₁ v⁻¹ = m₀ v * Complex.normSq ((-v⁻¹) ^ 3) :=
       normalizationExceptionalWallCanonicalCubeDensity_change q v hv
     have hNorm : Complex.normSq ((-v⁻¹) ^ 3) = Complex.normSq (v ^ (-3 : ℤ)) := by
-      rw [zpow_neg]
-      change Complex.normSq ((-v⁻¹) ^ 3) = Complex.normSq ((v ^ 3)⁻¹)
-      rw [← inv_pow, map_pow, Complex.normSq_neg, map_pow]
+      calc
+        _ = Complex.normSq ((v⁻¹) ^ 3) := by rw [map_pow, map_pow, Complex.normSq_neg]
+        _ = _ := congrArg Complex.normSq (by
+          rw [zpow_neg]
+          exact inv_pow v 3)
     rw [hChange, hNorm, hMono, complexLaurentValue_monomial, hn, map_mul]
     ring
   have h := wallHermitianCurvatureIntegral_eq_degree E h₀ (h₁.mul contDiff_const) hP₀
