@@ -133,7 +133,9 @@ theorem NormalizationComplexAnalyticChart.transition_analyticAt_of_diagonal
     have hS : AnalyticAt ℂ S (A.decode v).2 := by
       apply AnalyticAt.pi
       intro k
-      exact analyticAt_const.mul ((ContinuousLinearMap.proj k).analyticAt _)
+      let Pk : V →L[ℂ] ℂ := ContinuousLinearMap.proj k
+      have hPk : AnalyticAt ℂ (fun x : V => x k) (A.decode v).2 := Pk.analyticAt _
+      exact analyticAt_const.mul hPk
     exact ⟨Prod.ext hCoords hR', (hTA.comp hP).prod ((hRA.comp hS).comp hQ)⟩
   have hAna : AnalyticAt ℂ (fun v => B.encode (W (A.decode v))) z := by
     obtain ⟨hEq, hW⟩ := hOverlap z hz hB
@@ -145,7 +147,9 @@ theorem NormalizationComplexAnalyticChart.transition_analyticAt_of_diagonal
   have hNear : (fun v => B.encode (W (A.decode v))) =ᶠ[𝓝 z] (fun v => B.chart (φ (A.chart.symm v))) := by
     filter_upwards [A.chart.open_target.eventually_mem hz,
       (hφ.continuousAt.comp (A.chart.symm.continuousAt hz)).eventually (B.chart.open_source.eventually_mem hB)] with v hv hV
-    rw [(hOverlap v hv hV).1, B.encode_decode _ (B.chart.map_source hV)]
+    change φ (A.chart.symm v) ∈ B.chart.source at hV
+    exact (congrArg B.encode (hOverlap v hv hV).1).trans
+      (B.encode_decode _ (B.chart.map_source hV))
   exact hAna.congr hNear
 
 /-- The transitions between these ordinary complex charts are holomorphic. -/
