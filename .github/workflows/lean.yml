@@ -2315,4 +2315,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.analyticEvaluationCotangent_D
           #print axioms Uniruledness.AbelianCover.normalizationAffineOpenEvaluation_ground
           #print axioms Uniruledness.AbelianCover.normalizationAffineOpen_logarithmicCotangentEvaluation
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisorAtlas_exists_toricRefinement
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.productEquation_span
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.productEquation_analytic_unit_multiple
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.boundaryPreimageCurvatureClass_eq_sum
+          #print axioms Uniruledness.AbelianCover.normalizationAffineOpen_toricRayGenerator
           LEAN

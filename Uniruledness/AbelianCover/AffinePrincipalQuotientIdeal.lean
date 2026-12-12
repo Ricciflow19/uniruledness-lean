@@ -1,4 +1,5 @@
-import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+import Uniruledness.AbelianCover.AffineQuotientBaseChange
 
 /-!
 # The ideal sheaf of an affine principal quotient
@@ -6,7 +7,7 @@ import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u
 
@@ -46,5 +47,30 @@ theorem affinePrincipalQuotient_topIdeal (R : CommRingCat.{u}) (r : R) :
     exact ⟨e.inv a, by simpa only [map_mul, e.hom_inv_id_apply] using congrArg (fun z : R => e.inv z) ha⟩
   · rintro ⟨a, ha⟩
     exact ⟨e.hom a, by simpa only [map_mul, e.inv_hom_id_apply] using congrArg (fun z => e.hom z) ha⟩
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 8500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Pulling a principal affine equation back by a ring map sends its
+generator to the image of that equation. -/
+theorem affinePrincipalQuotient_topIdeal_comap {A B : CommRingCat.{u}} (f : A ⟶ B) (r : A) :
+    let I : Ideal A := Ideal.span {r}
+    let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
+    (q.ker.comap (Spec.map f)).ideal ⟨⊤, isAffineOpen_top (Spec B)⟩ =
+      Ideal.span {(Scheme.ΓSpecIso B).inv (f r)} := by
+  let I : Ideal A := Ideal.span {r}
+  let q := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
+  let e := affineQuotientPullbackIso f I
+  letI : IsClosedImmersion q := IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
+  have hK : q.ker.comap (Spec.map f) =
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.map f.hom)))).ker := by
+    rw [← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,
+      ← Scheme.Hom.ker_comp_of_isIso e.hom, affineQuotientPullbackIso_hom_fst]
+  have hI : I.map f.hom = Ideal.span {f r} := by
+    change (Ideal.span {r}).map f.hom = _
+    rw [Ideal.map_span, Set.image_singleton]
+  change (q.ker.comap (Spec.map f)).ideal ⟨⊤, isAffineOpen_top (Spec B)⟩ = _
+  rw [hK, hI]
+  exact affinePrincipalQuotient_topIdeal B (f r)
 
 end Uniruledness.AbelianCover

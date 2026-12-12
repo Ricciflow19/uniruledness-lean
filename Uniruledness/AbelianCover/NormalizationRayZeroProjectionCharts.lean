@@ -112,12 +112,11 @@ private abbrev proj := pullback.fst (polynomialProjectiveStructureMap H ℂ) (po
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 12000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Scheme support after the normalization projection is ordinary
-evaluation in the toric vertex chart. -/
-theorem normalizationComplexPointSupport_projection_in_vertex (q : normalizationComplexPoints)
+/-- The morphism to the toric base associated to an ordinary point is
+the evaluation morphism in its toric vertex chart. -/
+theorem normalizationComplexPoint_projectionMorphism_in_vertex (q : normalizationComplexPoints)
     (i : MaximalChart) (z : V) (h : normalizationComplexProjection q = toricComplexVertexMap i z) :
-    p (normalizationComplexPointSupport q) =
-      (complexAffinePoint z ≫ hBranchPolynomialChart ℂ i) (IsLocalRing.closedPoint ℂ) := by
+    (normalizationComplexPointEquiv.symm q).val ≫ p = complexAffinePoint z ≫ hBranchPolynomialChart ℂ i := by
   letI : IsClosedImmersion E := toricProjectiveEmbedding_isClosedImmersion ℂ
   let x : K ⟶ Z := (normalizationComplexPointEquiv.symm q).val
   have hX : x ≫ P = complexProjectiveProductPoint q.val := normalizationComplexPointEquiv_symm_comp q
@@ -132,8 +131,16 @@ theorem normalizationComplexPointSupport_projection_in_vertex (q : normalization
         rw [hX, complexProjectiveProductPoint, pullback.lift_fst]
       _ = (complexAffinePoint z ≫ hBranchPolynomialChart ℂ i) ≫ E := by
         rw [hFirst, toricComplexVertexMap_schemePoint]
-  have hEq := (cancel_mono E).mp hComp
-  exact congrArg (fun u : K ⟶ toricScheme ℂ => u (IsLocalRing.closedPoint ℂ)) hEq
+  exact (cancel_mono E).mp hComp
+
+/-- Scheme support after projection is ordinary evaluation in the
+toric vertex chart. -/
+theorem normalizationComplexPointSupport_projection_in_vertex (q : normalizationComplexPoints)
+    (i : MaximalChart) (z : V) (h : normalizationComplexProjection q = toricComplexVertexMap i z) :
+    p (normalizationComplexPointSupport q) =
+      (complexAffinePoint z ≫ hBranchPolynomialChart ℂ i) (IsLocalRing.closedPoint ℂ) :=
+  congrArg (fun u : K ⟶ toricScheme ℂ => u (IsLocalRing.closedPoint ℂ))
+    (normalizationComplexPoint_projectionMorphism_in_vertex q i z h)
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in

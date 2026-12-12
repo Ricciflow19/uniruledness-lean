@@ -53,7 +53,9 @@ set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- All exceptional divisors admit compatible algebraic frames and
 analytic charts on a single finite partition. -/
-theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationExceptionalDivisorAtlas := by
+theorem normalizationExceptionalDivisorAtlas_exists_toricRefinement :
+    ∃ R : NormalizationExceptionalDivisorAtlas, ∃ ρ : R.indices → MaximalChart,
+      ∀ i, R.algebraicOpen i ≤ f ⁻¹ᵁ toricCechChartOpen ℂ (ρ i) := by
   classical
   let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
   have hζ : IsPrimitiveRoot ζ 3 := Complex.isPrimitiveRoot_exp 3 (by decide)
@@ -61,7 +63,7 @@ theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationEx
     hBranchNormalization_exceptionalSheetIdeal_hasLocalFrames_withProduct ℂ
       hζ hBranchComplexCubeRoot_primitive
   let L (a : G) := closedSubschemeIdealModule (s a).ker
-  obtain ⟨n, U, _, hU, hAff, _, hTriv⟩ := hBranchNormalization_finiteAffineRefinement_trivializes ℂ L hFrame
+  obtain ⟨n, U, ρ, hU, hAff, hRef, hTriv⟩ := hBranchNormalization_finiteAffineRefinement_trivializes ℂ L hFrame
   obtain ⟨S, A, k, hCover, hSub⟩ := normalizationComplexPoint_finiteAnalyticRefinement U hU
   obtain ⟨w, hPos, hSum, hSupp, hSmooth⟩ := normalizationComplexAnalyticChart_exists_smoothPartition A hCover
   letI : IsFinite f := toricKummerCoverMap_isFinite ℂ (hBranchRatio ℂ)
@@ -71,7 +73,14 @@ theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationEx
   have hW := isAffineOpen_finsetInf_of_separated (f ≫ toricStructureMap ℂ) W (fun i => hAff (k i))
   let E (a : G) (i : S) : SchemeLineFrame (L a) (W i) :=
     schemeLineFrameOfTrivialization (L a) (W i) (Classical.choice (hTriv a (k i)))
-  exact ⟨⟨s, hs, hBase, hProduct, hDisjoint, S, A, W, hW, hCover, hSub, E, w, hPos, hSum, hSupp, hSmooth⟩⟩
+  let R : NormalizationExceptionalDivisorAtlas :=
+    ⟨s, hs, hBase, hProduct, hDisjoint, S, A, W, hW, hCover, hSub, E, w, hPos, hSum, hSupp, hSmooth⟩
+  exact ⟨R, (fun i => ρ (k i)), fun i => hRef (k i)⟩
+
+/-- The common finite atlas with frames for all exceptional sheets exists. -/
+theorem normalizationExceptionalDivisorAtlas_nonempty : Nonempty NormalizationExceptionalDivisorAtlas := by
+  obtain ⟨R, _, _⟩ := normalizationExceptionalDivisorAtlas_exists_toricRefinement
+  exact ⟨R⟩
 
 namespace NormalizationExceptionalDivisorAtlas
 
