@@ -154,9 +154,10 @@ theorem normalizationExceptionalWallCanonicalCubeDensity_curvature_pullback
   let u := c ∘ L
   let F := normalizationProjectionInVertex (wallChart 0 e)
   let J (y : V) := (complexChartTransitionMatrix (F ∘ c.symm) y).det ^ 3
-  have hU := wallLift_chart_analyticAt e a z hz
+  have hU : AnalyticAt ℂ u z := wallLift_chart_analyticAt e a z hz
   have ⟨hF, hDet⟩ := wallProjection_analyticAt_det_ne_zero e a z hz
-  have hJ : AnalyticAt ℂ (J ∘ u) z := ((complexChartTransitionMatrix_det_analyticAt hF).pow 3).comp hU
+  have hJBase : AnalyticAt ℂ J (u z) := (complexChartTransitionMatrix_det_analyticAt hF).pow 3
+  have hJ : AnalyticAt ℂ (J ∘ u) z := hJBase.comp hU
   have hJ₀ : J (u z) ≠ 0 := pow_ne_zero 3 hDet
   have hTgt : u z ∈ c.target := c.map_source hz
   have hqAt := (hq a).contDiffAt (c.open_target.mem_nhds hTgt)
