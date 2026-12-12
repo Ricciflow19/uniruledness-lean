@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.ExplicitBranchBoundary
 import Uniruledness.AbelianCover.NormalizationComplexAffineRadicalRatios
-import Uniruledness.AbelianCover.WallComplexAffineAxis
+import Uniruledness.AbelianCover.WallComplexAffineCoordinates
 
 /-!
 # Affine parameters of a lifted exceptional wall curve
