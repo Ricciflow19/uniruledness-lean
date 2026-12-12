@@ -2483,4 +2483,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasCurvatureSquareIntegral_pos_of_density
           #print axioms Uniruledness.AbelianCover.oneOneChartForm_exact_of_antiInvariantRepresentative
           #print axioms Uniruledness.AbelianCover.normalizationOneOneAnalyticKernel_exact_of_kahler
+          #print axioms Uniruledness.AbelianCover.complexTensor_exists_real_imag
+          #print axioms Uniruledness.AbelianCover.exists_complexification_image_surjection
+          #print axioms Uniruledness.AbelianCover.normalizationOneOne_exists_complexification_surjection
+          #print axioms Uniruledness.AbelianCover.normalizationOneOne_finrank_eq_of_analytification_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg_of_analytification_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point_of_analytification_surjective
           LEAN
