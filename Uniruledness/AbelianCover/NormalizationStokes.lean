@@ -27,6 +27,17 @@ local instance normalizationStokes_realAnalytic : IsManifold (𝓘(ℝ, V)) ω Z
 local instance normalizationStokes_realSmooth : IsManifold (𝓘(ℝ, V)) ∞ Z :=
   IsManifold.of_le (n := ω) le_top
 
+/-- The chart transitions on the normalization are twice differentiable over ℂ. -/
+theorem normalizationComplexPoints_chartTransition_contDiffAt (i j : Z) (x : V)
+    (hx : x ∈ ((chartAt V i).symm.trans (chartAt V j)).source) :
+    ContDiffAt ℂ 2 ((chartAt V i).symm.trans (chartAt V j)) x := by
+  let C := (normalizationComplexPoint_has_analyticChart i).choose
+  let D := (normalizationComplexPoint_has_analyticChart j).choose
+  change x ∈ (C.chart.symm.trans D.chart).source at hx
+  have hi : x ∈ C.chart.target ∧ C.chart.symm x ∈ D.chart.source := hx
+  change ContDiffAt ℂ 2 (fun y => D.chart (C.chart.symm y)) x
+  exact (C.transition_analyticAt D x hi.1 hi.2).contDiffAt
+
 /-- The partition-of-unity integral of an exact top form vanishes
 on the actual compact complex manifold of normalization points. -/
 theorem normalizationComplexPoints_integral_extDeriv_eq_zero
@@ -41,14 +52,8 @@ theorem normalizationComplexPoints_integral_extDeriv_eq_zero
       (∀ i : t, tsupport (p i) ⊆ (chartAt V (i : Z)).source) ∧
       (∑ i : t, ∫ x in (chartAt V (i : Z)).target,
         p i ((chartAt V (i : Z)).symm x) * extDeriv (form i) x b ∂μ) = 0 := by
-  apply compactHolomorphicChartedSpace_stokes b form hSmooth _ hForm
-  intro i j x hx
-  let C := (normalizationComplexPoint_has_analyticChart i).choose
-  let D := (normalizationComplexPoint_has_analyticChart j).choose
-  change x ∈ (C.chart.symm.trans D.chart).source at hx
-  have hi : x ∈ C.chart.target ∧ C.chart.symm x ∈ D.chart.source := hx
-  change ContDiffAt ℂ 2 (fun y => D.chart (C.chart.symm y)) x
-  exact (C.transition_analyticAt D x hi.1 hi.2).contDiffAt
+  exact compactHolomorphicChartedSpace_stokes b form hSmooth
+    normalizationComplexPoints_chartTransition_contDiffAt hForm
 
 end
 

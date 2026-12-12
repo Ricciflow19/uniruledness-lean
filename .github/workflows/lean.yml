@@ -2164,4 +2164,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_kahlerMetricCoordinateScalarWedge
           #print axioms Uniruledness.AbelianCover.compactKahlerMetric_exists_scalarIntegral_eq_canonicalCubeCurvaturePairing
           #print axioms Uniruledness.AbelianCover.hermitianCoordinateMatrix_eq_of_twoForm_pullback
+          #print axioms Uniruledness.AbelianCover.complexChartTransitionMatrix_det_ne_zero
+          #print axioms Uniruledness.AbelianCover.hermitianChartTransition_congruence
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_chartTransition_contDiffAt
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_scalarIntegral_eq_canonicalCubeCurvaturePairing
           LEAN

@@ -989,3 +989,4 @@ import Uniruledness.AbelianCover.KahlerScalarCurvatureIntegral
 import Uniruledness.AbelianCover.CanonicalCubeCurvaturePairing
 import Uniruledness.AbelianCover.KahlerMetricScalarIntegral
 import Uniruledness.AbelianCover.KahlerMetricFrameChange
+import Uniruledness.AbelianCover.NormalizationKahlerScalarIntegral
