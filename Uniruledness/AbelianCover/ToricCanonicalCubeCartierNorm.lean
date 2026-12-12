@@ -65,6 +65,7 @@ theorem toricComplexCanonicalCubeCartierFrameChange_normSq (i j : MaximalChart) 
   let k : ℂ := (toricVertexChangeExponents i j).det
   obtain ⟨F, hF⟩ := toricComplexVertexChart_jacobian_eq_canonicalCartierUnit i j
   obtain ⟨_, _, hDet, e, he, _, hVal⟩ := hF z hz
+  change (complexChartTransitionMatrix T z).det = k * F z at hDet
   have hm := (toricComplexBranchFrameChange_eq_evaluation i j z e he).2
   have hC := (toricComplexCanonicalCubeCartierFrameChange_eq_evaluation i j z e he).2
   have hProd : e (toricCanonicalCubeCartierOverlapUnit i j) =
@@ -76,8 +77,10 @@ theorem toricComplexCanonicalCubeCartierFrameChange_normSq (i j : MaximalChart) 
   have hEq : ((complexChartTransitionMatrix T z).det⁻¹) ^ 3 *
       ((toricComplexBranchFrameChange i j z)⁻¹) ^ 8 =
         (k⁻¹) ^ 3 * toricComplexCanonicalCubeCartierFrameChange i j z := by
-    rw [hDet, hVal, hm, hC, hProd, mul_inv_rev, mul_inv_rev, mul_pow, inv_pow, inv_pow]
+    simp only [hDet, hVal, hm, hC, hProd, _root_.mul_inv_rev, mul_pow, ← inv_pow]
     ring
+  change Complex.normSq (((complexChartTransitionMatrix T z).det⁻¹) ^ 3 *
+    ((toricComplexBranchFrameChange i j z)⁻¹) ^ 8) = _
   rw [hEq, map_mul, map_pow, map_inv₀, hk, inv_one, one_pow, one_mul]
 
 end

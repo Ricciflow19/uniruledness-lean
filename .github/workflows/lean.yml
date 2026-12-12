@@ -2301,4 +2301,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.schemeLineFrameTransitions_frameChange
           #print axioms Uniruledness.AbelianCover.normalizationIdealFrameEquation_span
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorSection_zero_iff
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorCurvatureClass
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticIdealDivisorCurvaturePairing_disjoint
           LEAN
