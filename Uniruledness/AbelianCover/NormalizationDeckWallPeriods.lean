@@ -59,7 +59,10 @@ theorem normalizationExceptionalWallDeckAreaDensity_eq_pullback
   have hi : L z ∈ (c i).source := mem_chart_source V i
   have hAt : (c i).symm (u z) = L z := (c i).left_inv hi
   have hU : AnalyticAt ℂ u z := normalizationExceptionalWallAffineLift_chart_analyticAt e i z hi
-  have hJ : g • ((c i).symm (u z)) ∈ (c j).source := by rwa [hAt]
+  have hJ : g • ((c i).symm (u z)) ∈ (c j).source := by
+    rw [hAt]
+    change Lg z ∈ (c j).source
+    exact mem_chart_source V j
   have hP : AnalyticAt ℂ P (u z) :=
     (normalizationDeck_holomorphicAtlasChartMap g).analyticAt i j _ ((c i).map_source hi) hJ
   have hNear : v =ᶠ[𝓝 z] P ∘ u := by

@@ -2294,4 +2294,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_finiteAnalyticRefinement
           #print axioms Uniruledness.AbelianCover.normalizationAffineOpenEvaluation_restrict
           #print axioms Uniruledness.AbelianCover.normalizationAffineSectionValue_analyticAt
+          #print axioms Uniruledness.AbelianCover.normalizationAffinePrincipalSection_vanishes_iff
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineTransition_isUnit
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineTransition_cocycle
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticAffineLineSection
           LEAN
