@@ -132,16 +132,13 @@ noncomputable def coverCoordinateEquiv [CharZero F] [FiniteDimensional F V] [Fin
 
 set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Constant wall pairings of pullbacks separate them from the
-exceptional combinations whose coefficient sum is zero. -/
-noncomputable def coverCoordinateEquiv_of_constant_wall_pairings
-    [CharZero F] [FiniteDimensional F V] [FiniteDimensional F W]
+/-- Constant wall pairings separate the pullback and the exceptional augmentation subspace. -/
+theorem coverCoordinateMap_injective_of_constant_wall_pairings [CharZero F]
     (pullback : V →ₗ[F] W) (A : CoverCharacter → W) (pairing : CoverCharacter → W →ₗ[F] F)
     (hPullback : Function.Injective pullback)
     (hConst : ∀ v i j, pairing i (pullback v) = pairing j (pullback v))
-    (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0)
-    (hBase : Module.finrank F V = 3) (hCover : Module.finrank F W = 29) :
-    (V × characterAugmentation F) ≃ₗ[F] W := by
+    (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0) :
+    Function.Injective (pullback.coprod (exceptionalCombination (F := F) A)) := by
   let e := pullback.coprod (exceptionalCombination (F := F) A)
   have hZero (p : V × characterAugmentation F) (hp : e p = 0) : p = 0 := by
     change pullback p.1 + exceptionalCombination A p.2 = 0 at hp
@@ -162,9 +159,24 @@ noncomputable def coverCoordinateEquiv_of_constant_wall_pairings
     rw [hu, map_zero, add_zero] at hp
     have hv : p.1 = 0 := hPullback (hp.trans (map_zero pullback).symm)
     exact Prod.ext hv hu
-  have hi : Function.Injective e := by
-    intro p q h
-    exact sub_eq_zero.mp (hZero (p - q) (by rw [map_sub, h, sub_self]))
+  intro p q h
+  exact sub_eq_zero.mp (hZero (p - q) (by rw [map_sub, h, sub_self]))
+
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Constant wall pairings of pullbacks separate them from the
+exceptional combinations whose coefficient sum is zero. -/
+noncomputable def coverCoordinateEquiv_of_constant_wall_pairings
+    [CharZero F] [FiniteDimensional F V] [FiniteDimensional F W]
+    (pullback : V →ₗ[F] W) (A : CoverCharacter → W) (pairing : CoverCharacter → W →ₗ[F] F)
+    (hPullback : Function.Injective pullback)
+    (hConst : ∀ v i j, pairing i (pullback v) = pairing j (pullback v))
+    (hPairing : ∀ i j, pairing i (A j) = if j = i then -2 else 0)
+    (hBase : Module.finrank F V = 3) (hCover : Module.finrank F W = 29) :
+    (V × characterAugmentation F) ≃ₗ[F] W := by
+  let e := pullback.coprod (exceptionalCombination (F := F) A)
+  have hi : Function.Injective e :=
+    coverCoordinateMap_injective_of_constant_wall_pairings pullback A pairing hPullback hConst hPairing
   have hDim : Module.finrank F (V × characterAugmentation F) = Module.finrank F W := by
     rw [Module.finrank_prod, hBase, characterAugmentation_finrank, hCover]
   exact LinearEquiv.ofBijective e ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hDim).mp hi⟩

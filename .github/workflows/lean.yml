@@ -2397,4 +2397,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairing_changeAtlas
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizationCurvaturePairingLinearLeft_eq_adapted
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.kahlerScalarIntegral_neg_of_canonicalCoordinates
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.analyticChernCoordinateMap_injective
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.realOneOneChartClasses_finrank_ge
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.analyticChernCoordinateEquiv
           LEAN
