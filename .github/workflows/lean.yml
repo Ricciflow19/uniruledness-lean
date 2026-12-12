@@ -2281,4 +2281,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_localized_curvature_zero
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_disjoint_sections_localize
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairing_disjoint_lineSections
+          #print axioms Uniruledness.AbelianCover.affineOpen_evaluation_has_analyticGerm
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutionEvaluation_analyticAt
           LEAN

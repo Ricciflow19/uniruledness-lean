@@ -24,7 +24,9 @@ private abbrev K := Spec (CommRingCat.of ℂ)
 variable {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem complexPolynomialRestriction_isOpenImmersion :
+/-- Restricting the polynomial affine chart to the selected transverse
+affine open gives an open immersion. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialRestriction_isOpenImmersion :
     IsOpenImmersion (Spec.map C.polyRestriction) := by
   letI := C.chartOpenImmersion
   letI : IsOpenImmersion (Spec.map C.polyRestriction ≫ hBranchPolynomialChart ℂ i) := by
@@ -41,7 +43,7 @@ def ExplicitBranchTransverseChart.complexBaseDomain : Set V :=
 topology. -/
 theorem ExplicitBranchTransverseChart.isOpen_complexBaseDomain :
     IsOpen C.complexBaseDomain := by
-  letI := complexPolynomialRestriction_isOpenImmersion C
+  letI := C.complexPolynomialRestriction_isOpenImmersion
   exact (Spec.map C.polyRestriction).isOpenEmbedding.isOpen_range.preimage
     complexAffineEvaluationPrime_continuous
 
@@ -84,7 +86,7 @@ theorem ExplicitBranchTransverseChart.complexBaseDomain_iff_existsUnique :
     ∀ z : V, z ∈ C.complexBaseDomain ↔
       ∃! g : C.ring →ₐ[ℂ] ℂ, C.complexPolynomialCoordinates g = z := by
   letI := C.ground
-  letI := complexPolynomialRestriction_isOpenImmersion C
+  letI := C.complexPolynomialRestriction_isOpenImmersion
   let j := Spec.map C.polyRestriction
   intro z
   constructor
