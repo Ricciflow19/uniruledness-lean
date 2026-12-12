@@ -171,6 +171,91 @@ private theorem coordinateWedgeTwo_extDeriv_oneForm {n : ℕ} (θ : E → E →L
   rw [hComm, twiceAlternatize_flip, sub_neg_eq_add, ← two_smul ℝ _,
     smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_smul]
 
+/-- The one-form wedge is additive in its covector. -/
+theorem coordinateWedgeOne_add_left {n : ℕ} (θ φ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeOne (θ + φ) β = coordinateWedgeOne θ β + coordinateWedgeOne φ β := by
+  rw [coordinateWedgeOne, coordinateWedgeOne, coordinateWedgeOne, ← alternatizeUncurryFin_add]
+  congr 1
+  ext u v
+  simp [ContinuousLinearMap.smulRight_apply, add_smul]
+
+/-- The one-form wedge is homogeneous in its covector. -/
+theorem coordinateWedgeOne_smul_left {n : ℕ} (c : ℝ) (θ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeOne (c • θ) β = c • coordinateWedgeOne θ β := by
+  rw [coordinateWedgeOne, coordinateWedgeOne, ← alternatizeUncurryFin_smul]
+  congr 1
+  ext u v
+  simp [ContinuousLinearMap.smulRight_apply, smul_smul, smul_eq_mul]
+
+/-- The one-form wedge is additive in the second factor. -/
+theorem coordinateWedgeOne_add_right {n : ℕ} (θ : E →L[ℝ] ℝ) (β γ : Form E n) :
+    coordinateWedgeOne θ (β + γ) = coordinateWedgeOne θ β + coordinateWedgeOne θ γ := by
+  rw [coordinateWedgeOne, coordinateWedgeOne, coordinateWedgeOne, ← alternatizeUncurryFin_add]
+  congr 1
+  ext u v
+  simp [ContinuousLinearMap.smulRight_apply, smul_add]
+
+/-- The one-form wedge is homogeneous in the second factor. -/
+theorem coordinateWedgeOne_smul_right {n : ℕ} (c : ℝ) (θ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeOne θ (c • β) = c • coordinateWedgeOne θ β := by
+  rw [coordinateWedgeOne, coordinateWedgeOne, ← alternatizeUncurryFin_smul]
+  congr 1
+  ext u v
+  simp [ContinuousLinearMap.smulRight_apply, smul_comm (θ u) c]
+
+private theorem coordinateWedgeOne_coordinateWedgeOne {n : ℕ} (θ φ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeOne θ (coordinateWedgeOne φ β) =
+      twiceAlternatize ((multiplyCovector β).comp (θ.smulRight φ)) := by
+  unfold coordinateWedgeOne twiceAlternatize
+  congr 1
+  ext u v
+  simp only [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply,
+    map_smul, ← alternatizeUncurryFinCLM_apply]
+  rfl
+
+/-- Wedging twice with one covector annihilates every alternating form. -/
+theorem coordinateWedgeOne_self {n : ℕ} (θ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeOne θ (coordinateWedgeOne θ β) = 0 := by
+  rw [coordinateWedgeOne_coordinateWedgeOne]
+  apply alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_of_symmetric
+  intro u v
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply, map_smul,
+    _root_.smul_apply, multiplyCovector_apply]
+  exact smul_comm (θ u) (θ v) β
+
+/-- Wedging with a decomposable two-form is the composition of its two
+one-form wedge operators. -/
+theorem coordinateWedgeTwo_decomposable {n : ℕ} (θ φ : E →L[ℝ] ℝ) (β : Form E n) :
+    coordinateWedgeTwo (coordinateWedgeOne θ (ofSubsingleton ℝ E ℝ 0 φ)) β =
+      coordinateWedgeOne θ (coordinateWedgeOne φ β) := by
+  change coordinateWedgeTwo (coordinateWedgeOne θ (oneFormIso φ)) β = _
+  let ζ : E →L[ℝ] E →L[ℝ] ℝ := θ.smulRight φ
+  let L := (oneFormIso (E := E)).toContinuousLinearEquiv.toContinuousLinearMap
+  have h := L.hasFDerivAt.comp (0 : E) ζ.hasFDerivAt
+  have hη : extDeriv (fun y => oneFormIso (ζ y)) 0 = coordinateWedgeOne θ (oneFormIso φ) := by
+    change HasFDerivAt (fun y => oneFormIso (ζ y)) _ 0 at h
+    rw [extDeriv, h.fderiv, coordinateWedgeOne]
+    rfl
+  rw [← hη]
+  change coordinateWedgeTwo (extDeriv (fun y => ofSubsingleton ℝ E ℝ 0 (ζ y)) 0) β = _
+  rw [coordinateWedgeTwo_extDeriv_oneForm _ _ _ ζ.differentiableAt,
+    coordinateWedgeOne_coordinateWedgeOne, ζ.hasFDerivAt.fderiv]
+
+/-- Wedging a two-form with a fixed alternating form is linear. -/
+def coordinateWedgeTwoLinearLeft {n : ℕ} (β : Form E n) : Form E 2 →ₗ[ℝ] Form E (n + 2) where
+  toFun η := coordinateWedgeTwo η β
+  map_add' η ξ := by
+    have h : curryTwoForm (η + ξ) = curryTwoForm η + curryTwoForm ξ := by
+      ext u v
+      simp only [curryTwoForm_apply, _root_.add_apply, ContinuousAlternatingMap.add_apply]
+    simp only [coordinateWedgeTwo, h, ContinuousLinearMap.comp_add, twiceAlternatize_add, smul_add]
+  map_smul' r η := by
+    have h : curryTwoForm (r • η) = r • curryTwoForm η := by
+      ext u v
+      simp only [curryTwoForm_apply, _root_.smul_apply, ContinuousAlternatingMap.smul_apply]
+    simp only [RingHom.id_apply, coordinateWedgeTwo, h, ContinuousLinearMap.comp_smul,
+      twiceAlternatize, ← alternatizeUncurryFinCLM_apply, map_smul, smul_comm (2 : ℝ)⁻¹ r]
+
 section DifferentiateWedge
 
 attribute [local instance 1001] NormedAddCommGroup.toSeminormedAddCommGroup NormedSpace.toModule

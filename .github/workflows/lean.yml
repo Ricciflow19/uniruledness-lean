@@ -2143,4 +2143,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_localPrimitive_of_closedTwoForm
           #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed_of_closed
           #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_of_closed_eq_zero
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_decomposable
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwoLinearLeft
+          #print axioms Uniruledness.AbelianCover.coordinateExteriorAction_pair
+          #print axioms Uniruledness.AbelianCover.coordinateExteriorAction_pow_apply
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_mul_power_eq_of_exterior
+          #print axioms Uniruledness.AbelianCover.coordinateTwoForm_eq_plane_and_cross_sum
+          #print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_wedge_identity_of_basis
           LEAN
