@@ -21,7 +21,8 @@ def normalDiskCutoffScale (r : ℝ) : ℝ := r ^ 2 * (1 / 2)
 /-- Squared norm of the complex normal coordinate. -/
 def normalProductNormSq (x : X × ℂ) : ℝ := Complex.normSq x.2
 
-private theorem normalDiskCutoffScale_tendsto : Tendsto normalDiskCutoffScale (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
+/-- Positive normal scales give positive cutoff parameters tending to zero. -/
+theorem normalDiskCutoffScale_tendsto : Tendsto normalDiskCutoffScale (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
   apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
   · have h : Continuous normalDiskCutoffScale := (continuous_id.pow 2).mul continuous_const
     simpa only [normalDiskCutoffScale, zero_pow (by decide : 2 ≠ 0), zero_mul] using

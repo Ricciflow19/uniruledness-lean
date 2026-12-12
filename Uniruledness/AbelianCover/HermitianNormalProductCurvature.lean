@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Basis.Prod
 import Uniruledness.AbelianCover.CoordinateOneFormWedge
 import Uniruledness.AbelianCover.HermitianNormalDiskProfile
 
@@ -20,6 +21,33 @@ private abbrev P : X × ℂ →L[ℂ] ℂ := ContinuousLinearMap.snd ℂ X ℂ
 /-- The split frame puts the two oriented real normal vectors first. -/
 def normalProductFrame {n : ℕ} (v : Fin n → X) : Fin (n + 2) → X × ℂ :=
   Fin.cons (0, 1) (Fin.cons (0, Complex.I) (fun i => (v i, 0)))
+
+private def normalProductIndices (n : ℕ) : Fin 2 ⊕ Fin n ≃ Fin (n + 2) :=
+  finSumFinEquiv.trans (finCongr (Nat.add_comm 2 n))
+
+/-- The split frame is a real basis when its tangential part is a basis. -/
+def normalProductBasis {n : ℕ} (b : Module.Basis (Fin n) ℝ X) :
+    Module.Basis (Fin (n + 2)) ℝ (X × ℂ) :=
+  ((Complex.basisOneI.prod b).map (LinearEquiv.prodComm ℝ ℂ X)).reindex (normalProductIndices n)
+
+@[simp]
+theorem normalProductBasis_coe {n : ℕ} (b : Module.Basis (Fin n) ℝ X) :
+    (normalProductBasis b : Fin (n + 2) → X × ℂ) = normalProductFrame b := by
+  let f := normalProductIndices n
+  have h0 : f (Sum.inl 0) = 0 := Fin.ext rfl
+  have h1 : f (Sum.inl 1) = (0 : Fin (n + 1)).succ := Fin.ext rfl
+  have h2 (j : Fin n) : f (Sum.inr j) = j.succ.succ := Fin.ext (by simp [f, normalProductIndices])
+  funext j
+  refine Fin.cases ?_ (fun j' => Fin.cases ?_ (fun j'' => ?_) j') j
+  · change normalProductBasis b 0 = (0, 1)
+    rw [← h0]
+    simp [normalProductBasis, f, Module.Basis.prod_apply]
+  · change normalProductBasis b (0 : Fin (n + 1)).succ = (0, Complex.I)
+    rw [← h1]
+    simp [normalProductBasis, f, Module.Basis.prod_apply]
+  · change normalProductBasis b j''.succ.succ = (b j'', 0)
+    rw [← h2 j'']
+    simp [normalProductBasis, f, Module.Basis.prod_apply]
 
 /-- Pulling the constant-reference disk metric to a product pulls its
 curvature back along the complex normal projection. -/

@@ -92,26 +92,25 @@ private theorem atlasCurvatureSquareIntegral_eq_of_exact_right
 set_option maxHeartbeats 8000000 in
 set_option backward.isDefEq.respectTransparency false in
 include hpOne hpSupp hpSmooth hTrans hDeriv in
-private theorem atlasCurvatureSquareIntegral_eq_of_exact_left
-    (D C η : closedChartTwoForms c A) (h : D - C ∈ exactChartTwoForms c A) :
-    atlasCurvatureSquareIntegral (μ := μ) b c A p D η = atlasCurvatureSquareIntegral (μ := μ) b c A p C η := by
+/-- Pairing with any smooth compatible closed test form is invariant
+under an exact change in the degree-two representative. -/
+theorem atlasClosedTwoForm_wedgeIntegral_eq_of_exact {n : ℕ} (basis : Module.Basis (Fin (n + 2)) ℝ E)
+    (D C : closedChartTwoForms c A) (h : D - C ∈ exactChartTwoForms c A)
+    (B : smoothCompatibleChartForms c A n)
+    (hClosed : ∀ i x, x ∈ (c i).target → extDeriv (B.val i) x = 0) :
+    (∑ i, ∫ x in (c i).target, p i ((c i).symm x) * coordinateWedgeTwo (D.val i x) (B.val i x) basis ∂μ) =
+      ∑ i, ∫ x in (c i).target, p i ((c i).symm x) * coordinateWedgeTwo (C.val i x) (B.val i x) basis ∂μ := by
   obtain ⟨θ, hθ, hθForm, hExact⟩ := exactChartTwoForms_exists_covectorPrimitive h
-  let B (i : I) (x : E) := coordinateTwoFormPower (η.val i x) 2
-  have hB (i : I) := coordinateTwoFormPower_smooth_closed_of_closed (c i).open_target (η.val i)
-    (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) i) (closedChartTwoForms_closed η i) 2
-  have hBForm (i j : I) (x : E) (hx : x ∈ ((c i).symm.trans (c j)).source) :
-      B i x = (B j (((c i).symm.trans (c j)) x)).compContinuousLinearMap ((A i j x).restrictScalars ℝ) := by
-    unfold B
-    rw [smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible η) i j x hx,
-      coordinateTwoFormPower_pullback]
-  have hZero := finiteHolomorphicAtlas_integral_exact_wedge_closed (μ := μ) b c A p θ B hpOne hpSupp
-    hpSmooth hθ (fun i => (hB i).1.of_le (by simp)) (fun i => (hB i).2) hTrans hDeriv hθForm hBForm
+  have hB (i : I) := smoothCompatibleChartForms_smooth B.property i
+  have hZero := finiteHolomorphicAtlas_integral_exact_wedge_closed (μ := μ) basis c A p θ B.val hpOne hpSupp
+    hpSmooth hθ (fun i => (hB i).of_le (by simp)) hClosed hTrans hDeriv hθForm
+    (smoothCompatibleChartForms_pullback B.property)
   let f (D' : closedChartTwoForms c A) (i : I) (x : E) :=
-    p i ((c i).symm x) * coordinateWedgeTwo (D'.val i x) (B i x) b
+    p i ((c i).symm x) * coordinateWedgeTwo (D'.val i x) (B.val i x) basis
   have hInt (D' : closedChartTwoForms c A) (i : I) : IntegrableOn (f D' i) (c i).target μ :=
     integrableOn_weightedChartDensity (c i) (p i) _ (hpSupp i) (hpSmooth i i).continuousOn
       (coordinateWedgeTwo_apply_continuousOn
-        (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible D') i).continuousOn (hB i).1.continuousOn b)
+        (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible D') i).continuousOn (hB i).continuousOn basis)
   change (∑ i, ∫ x in (c i).target, f D i x ∂μ) = ∑ i, ∫ x in (c i).target, f C i x ∂μ
   rw [← sub_eq_zero, ← Finset.sum_sub_distrib, ← hZero]
   apply Finset.sum_congr rfl
@@ -119,14 +118,29 @@ private theorem atlasCurvatureSquareIntegral_eq_of_exact_left
   rw [← integral_sub (hInt D i) (hInt C i)]
   apply setIntegral_congr_fun (c i).open_target.measurableSet
   intro x hx
-  have hDiff : coordinateWedgeTwo (D.val i x) (B i x) - coordinateWedgeTwo (C.val i x) (B i x) =
-      coordinateWedgeTwo (extDeriv (fun y => ofSubsingleton ℝ E ℝ 0 (θ i y)) x) (B i x) := by
-    change coordinateWedgeTwoLinearLeft (B i x) (D.val i x) -
-      coordinateWedgeTwoLinearLeft (B i x) (C.val i x) = _
+  have hDiff : coordinateWedgeTwo (D.val i x) (B.val i x) - coordinateWedgeTwo (C.val i x) (B.val i x) =
+      coordinateWedgeTwo (extDeriv (fun y => ofSubsingleton ℝ E ℝ 0 (θ i y)) x) (B.val i x) := by
+    change coordinateWedgeTwoLinearLeft (B.val i x) (D.val i x) -
+      coordinateWedgeTwoLinearLeft (B.val i x) (C.val i x) = _
     rw [← map_sub, hExact i x hx]
     rfl
   dsimp only [f]
   rw [← mul_sub, ← ContinuousAlternatingMap.sub_apply, hDiff]
+
+include hpOne hpSupp hpSmooth hTrans hDeriv in
+private theorem atlasCurvatureSquareIntegral_eq_of_exact_left
+    (D C η : closedChartTwoForms c A) (h : D - C ∈ exactChartTwoForms c A) :
+    atlasCurvatureSquareIntegral (μ := μ) b c A p D η = atlasCurvatureSquareIntegral (μ := μ) b c A p C η := by
+  let B (i : I) (x : E) := coordinateTwoFormPower (η.val i x) 2
+  have hB (i : I) := coordinateTwoFormPower_smooth_closed_of_closed (c i).open_target (η.val i)
+    (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) i) (closedChartTwoForms_closed η i) 2
+  have hBForm (i j : I) (x : E) (hx : x ∈ ((c i).symm.trans (c j)).source) :
+      B i x = (B j (((c i).symm.trans (c j)) x)).compContinuousLinearMap ((A i j x).restrictScalars ℝ) := by
+    unfold B
+    rw [smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible η) i j x hx, coordinateTwoFormPower_pullback]
+  let β : smoothCompatibleChartForms c A 4 := ⟨B, (fun i => (hB i).1), hBForm⟩
+  exact atlasClosedTwoForm_wedgeIntegral_eq_of_exact (μ := μ) c A p hpOne hpSupp hpSmooth hTrans hDeriv b
+    D C h β (fun i => (hB i).2)
 
 set_option maxHeartbeats 10000000 in
 set_option backward.isDefEq.respectTransparency false in

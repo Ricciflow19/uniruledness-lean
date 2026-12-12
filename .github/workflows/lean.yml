@@ -2341,4 +2341,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.localizedCurvature_eq_normalReferenceDensity
           #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.localizedCurvature_testIntegral_tendsto
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisorAtlas_exists_normalRefinement
+          #print axioms Uniruledness.AbelianCover.normalProductBasis_coe
+          #print axioms Uniruledness.AbelianCover.atlasClosedTwoForm_wedgeIntegral_eq_of_exact
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalRestrictionIntegral_eq
           LEAN
