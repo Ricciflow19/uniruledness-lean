@@ -2489,4 +2489,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationOneOne_finrank_eq_of_analytification_surjective
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg_of_analytification_surjective
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point_of_analytification_surjective
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_open_neighborhoods_of_finite_fiber
+          #print axioms Uniruledness.AbelianCover.directImageStalkToFiber_surjective
+          #print axioms Uniruledness.AbelianCover.directImageStalkToFiber_injective
+          #print axioms Uniruledness.AbelianCover.closedFiniteModuleSheafPushforward_exact
+          #print axioms Uniruledness.AbelianCover.topologicalModuleHOne_closedFinitePushforwardEquiv
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_finite_fiber
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDirectImageHOneEquiv
+          #print axioms Uniruledness.AbelianCover.holomorphicFunctionRingSheaf
+          #print axioms Uniruledness.AbelianCover.holomorphicFunctionModuleSheaf
+          #print axioms Uniruledness.AbelianCover.annularCauchyIntegral_formula
+          #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_eq_of_differentiable
+          #print axioms Uniruledness.AbelianCover.annularLaurentExpansion
           LEAN
