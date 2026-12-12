@@ -42,7 +42,8 @@ def restrictDeRhamTwo : AtlasDeRhamTwo (c R) (holomorphicAtlasDerivative (c R)) 
   linearChartRestrictionDeRhamTwo (f := fun q => ((R.sheetHomeomorph a).symm q).val)
     Subtype.val F.tangentInclusion F.tangentInclusion_in_chart ambient_transition F.transition_analyticAt
 
-private def sheetVertexData (i : F.indices) : ToricVertexChartData (d F i) (Subtype.val : B → toricComplexPoints) where
+/-- Toric affine coordinates underlying a restricted sheet chart. -/
+def sheetVertexData (i : F.indices) : ToricVertexChartData (d F i) (Subtype.val : B → toricComplexPoints) where
   vertex := (F.data i).vertex
   coordinates := F.tangentInclusion i
   coordinates_analyticAt x _ := (F.tangentInclusion i).analyticAt x
@@ -73,7 +74,8 @@ private theorem transition_to_boundary (i : F.indices) (q : B) (x : X)
   toricRayZeroTangentChart_transition_analyticAt _ _ _ _ (F.data i).facet_eq
     (toricRayZeroChartIndexAt q).property x ⟨hx.1.1, hx.2⟩
 
-private def boundaryMetric (D : InvariantDivisor) :
+/-- The reference boundary metric expressed on the projected sheet. -/
+def boundaryMetric (D : InvariantDivisor) :
     ChartHermitianLineMetric (d F) (ToricVertexChartData.transition F.sheetVertexData D) := by
   let m : ChartHermitianLineMetric (fun q => F.combinedChart (.inr q))
       (fun i j => ToricVertexChartData.transition F.combinedVertexData D (.inr i) (.inr j)) :=
@@ -89,7 +91,8 @@ def boundaryDeRhamTwo (D : InvariantDivisor) : AtlasDeRhamTwo (d F) (holomorphic
 
 set_option maxHeartbeats 9500000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem boundaryDeRhamTwo_eq_curvature (D : InvariantDivisor) :
+/-- The reference metric on a sheet represents the ordinary boundary class. -/
+theorem boundaryDeRhamTwo_eq_curvature (D : InvariantDivisor) :
     F.boundaryDeRhamTwo D = Submodule.Quotient.mk (chartHermitianLineMetricCurvature (d F)
       (holomorphicAtlasDerivative (d F)) (ToricVertexChartData.transition F.sheetVertexData D)
       F.transition_analyticAt (fun i j x hx => (F.transition_analyticAt i j x hx).differentiableAt.hasFDerivAt)

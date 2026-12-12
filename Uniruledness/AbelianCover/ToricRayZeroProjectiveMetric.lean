@@ -15,7 +15,7 @@ private abbrev X := Fin 2 → ℂ
 private abbrev V := Fin 3 → ℂ
 private abbrev B := toricRayZeroComplexPoints
 
-local instance : ChartedSpace X B := toricRayZeroComplexChartedSpace
+local instance projectiveBoundaryChartedSpace : ChartedSpace X B := toricRayZeroComplexChartedSpace
 
 private abbrev c (i : B) := chartAt X i
 private abbrev b (i : B) := (toricRayZeroChartIndexAt i).val.1
@@ -82,8 +82,11 @@ private theorem affineRayValue_normSum (i : MaximalChart) (k : Fin 3) (hk : char
 
 set_option maxHeartbeats 2500000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem projectiveRay_same_transition (a : Fin 3) (i j q : B) (hi : q ∈ (c i).source)
-    (hj : q ∈ (c j).source) : g (projectiveRay a) i j (c i q) = g 2 i j (c i q) := by
+private theorem projectiveRay_same_transition (a : Fin 3) (i j : MaximalChart) (k l : Fin 3)
+    (hk : chartFacet i k = 0) (hl : chartFacet j l = 0) (z w : V)
+    (hBase : toricComplexVertexMap i z = toricComplexVertexMap j w) :
+    toricComplexDivisorFrameChange (boundaryDivisor (projectiveRay a)) i j z =
+      toricComplexDivisorFrameChange (boundaryDivisor 2) i j z := by
   by_cases ha : a = 0
   · subst a
     rfl
@@ -91,40 +94,49 @@ private theorem projectiveRay_same_transition (a : Fin 3) (i j q : B) (hi : q �
       classCoordinates (boundaryDivisor (projectiveRay a) + boundaryDivisor 1) =
         classCoordinates (boundaryDivisor 2) := by decide
   obtain ⟨m, hm⟩ := (classCoordinates_eq_iff_principalDifference _ _).mp (hCoords a ha)
-  let z := P i (c i q)
-  let w := P j (c j q)
-  have hBase := (vertexProjection i q hi).trans (vertexProjection j q hj).symm
   have hAdd := toricComplexDivisorFrameChange_add (boundaryDivisor (projectiveRay a)) (boundaryDivisor 1)
-    (b i) (b j) z w hBase
-  have hOne : toricComplexDivisorFrameChange (boundaryDivisor 1) (b i) (b j) z = 1 :=
-    toricRayZeroDivisorTransition_rayOne i j q hi hj
+    i j z w hBase
+  have hAbsent : ∀ i : MaximalChart, ∀ k : Fin 3, chartFacet i k = 0 → (1 : Fin 6) ∉ chartFacets i := by decide
+  have hOne := toricComplexRayEquation_frameChange 1 i j z w hBase
+  rw [vertexChart_rayEquation_eq_one i 1 (hAbsent i k hk), vertexChart_rayEquation_eq_one j 1 (hAbsent j l hl),
+    map_one, map_one, mul_one] at hOne
   rw [hm, toricComplexDivisorFrameChange_add _ _ _ _ _ _ hBase,
-    toricComplexDivisorFrameChange_principal m _ _ _ _ hBase, hOne, mul_one, mul_one] at hAdd
+    toricComplexDivisorFrameChange_principal m _ _ _ _ hBase, ← hOne, mul_one, mul_one] at hAdd
   exact hAdd.symm
 
-set_option maxHeartbeats 2500000 in
+set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem projectiveNormSq_transition (i j q : B) (hi : q ∈ (c i).source) (hj : q ∈ (c j).source) :
-    toricRayZeroProjectiveNormSq (c j q) =
-      Complex.normSq (g 2 i j (c i q)) * toricRayZeroProjectiveNormSq (c i q) := by
-  let z := P i (c i q)
-  let w := P j (c j q)
-  have hBase := (vertexProjection i q hi).trans (vertexProjection j q hj).symm
-  have hI : (∑ a : Fin 3, Complex.normSq (affineRayValue (projectiveRay a) (b i) z)) =
-      toricRayZeroProjectiveNormSq (c i q) :=
-    affineRayValue_normSum (b i) (toricRayZeroChartIndexAt i).val.2 (toricRayZeroChartIndexAt i).property (c i q)
-  have hJ : (∑ a : Fin 3, Complex.normSq (affineRayValue (projectiveRay a) (b j) w)) =
-      toricRayZeroProjectiveNormSq (c j q) :=
-    affineRayValue_normSum (b j) (toricRayZeroChartIndexAt j).val.2 (toricRayZeroChartIndexAt j).property (c j q)
+/-- The affine projective norms on two boundary charts transform by the
+squared norm of the P transition. -/
+theorem toricRayZeroProjectiveNormSq_transition_in_vertex (i j : MaximalChart) (k l : Fin 3)
+    (hk : chartFacet i k = 0) (hl : chartFacet j l = 0) (x y : X)
+    (hBase : toricComplexVertexMap i ((rayZeroNormalProductEquiv k).symm (x, 0)) =
+      toricComplexVertexMap j ((rayZeroNormalProductEquiv l).symm (y, 0))) :
+    toricRayZeroProjectiveNormSq y = Complex.normSq (toricComplexDivisorFrameChange (boundaryDivisor 2) i j
+      ((rayZeroNormalProductEquiv k).symm (x, 0))) * toricRayZeroProjectiveNormSq x := by
+  let z := (rayZeroNormalProductEquiv k).symm (x, 0)
+  let w := (rayZeroNormalProductEquiv l).symm (y, 0)
+  have hI : (∑ a : Fin 3, Complex.normSq (affineRayValue (projectiveRay a) i z)) =
+      toricRayZeroProjectiveNormSq x := affineRayValue_normSum i k hk x
+  have hJ : (∑ a : Fin 3, Complex.normSq (affineRayValue (projectiveRay a) j w)) =
+      toricRayZeroProjectiveNormSq y := affineRayValue_normSum j l hl y
   rw [← hI, ← hJ, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a _
-  change Complex.normSq (affineRayValue (projectiveRay a) (b j) w) =
-    Complex.normSq (g 2 i j (c i q)) * Complex.normSq (affineRayValue (projectiveRay a) (b i) z)
-  have h := toricComplexRayEquation_frameChange (projectiveRay a) (b i) (b j) z w hBase
-  change affineRayValue (projectiveRay a) (b j) w = g (projectiveRay a) i j (c i q) *
-    affineRayValue (projectiveRay a) (b i) z at h
-  rw [h, projectiveRay_same_transition a i j q hi hj, map_mul]
+  change Complex.normSq (affineRayValue (projectiveRay a) j w) =
+    Complex.normSq (toricComplexDivisorFrameChange (boundaryDivisor 2) i j z) *
+      Complex.normSq (affineRayValue (projectiveRay a) i z)
+  have h := toricComplexRayEquation_frameChange (projectiveRay a) i j z w hBase
+  change affineRayValue (projectiveRay a) j w = toricComplexDivisorFrameChange (boundaryDivisor (projectiveRay a)) i j z *
+    affineRayValue (projectiveRay a) i z at h
+  rw [h, projectiveRay_same_transition a i j k l hk hl z w hBase, map_mul]
+
+private theorem projectiveNormSq_transition (i j q : B) (hi : q ∈ (c i).source) (hj : q ∈ (c j).source) :
+    toricRayZeroProjectiveNormSq (c j q) =
+      Complex.normSq (g 2 i j (c i q)) * toricRayZeroProjectiveNormSq (c i q) :=
+  toricRayZeroProjectiveNormSq_transition_in_vertex (b i) (b j) (toricRayZeroChartIndexAt i).val.2
+    (toricRayZeroChartIndexAt j).val.2 (toricRayZeroChartIndexAt i).property (toricRayZeroChartIndexAt j).property
+    (c i q) (c j q) ((vertexProjection i q hi).trans (vertexProjection j q hj).symm)
 
 theorem toricRayZeroProjectiveNormSq_smooth : ContDiff ℝ ∞ toricRayZeroProjectiveNormSq := by
   have hN (k : Fin 2) : ContDiff ℝ ∞ (fun x : X => Complex.normSq (x k)) := by
@@ -133,6 +145,37 @@ theorem toricRayZeroProjectiveNormSq_smooth : ContDiff ℝ ∞ toricRayZeroProje
     have hi := (Complex.imCLM.comp ev).contDiff (n := (∞ : ℕ∞ω))
     exact (hr.mul hr).add (hi.mul hi)
   exact (contDiff_const.add (hN 0)).add (hN 1)
+
+/-- The projective metric in any family of charts whose vertex projections
+are the normal-zero inclusions. -/
+def toricRayZeroProjectiveMetricInCharts {I : Type*} {d : I → OpenPartialHomeomorph B X}
+    (D : ∀ i, ToricVertexChartData (d i) (Subtype.val : B → toricComplexPoints)) (k : I → Fin 3)
+    (hk : ∀ i, chartFacet (D i).vertex (k i) = 0)
+    (hCoord : ∀ i x, (D i).coordinates x = (rayZeroNormalProductEquiv (k i)).symm (x, 0)) :
+    ChartHermitianLineMetric d (ToricVertexChartData.transition D (boundaryDivisor 2)) where
+  density _ x := (toricRayZeroProjectiveNormSq x)⁻¹
+  smooth _ := (toricRayZeroProjectiveNormSq_smooth.inv fun x => (toricRayZeroProjectiveNormSq_pos x).ne').contDiffOn
+  positive _ x _ := inv_pos.mpr (toricRayZeroProjectiveNormSq_pos x)
+  transition i j q hi hj := by
+    have hBase := ToricVertexChartData.image_eq D i j q hi hj
+    rw [hCoord i, hCoord j] at hBase
+    have hNorm := toricRayZeroProjectiveNormSq_transition_in_vertex (D i).vertex (D j).vertex
+      (k i) (k j) (hk i) (hk j) (d i q) (d j q) hBase
+    let g := ToricVertexChartData.transition D (boundaryDivisor 2)
+    have hSrc : d i q ∈ ((d i).symm.trans (d j)).source := by
+      change d i q ∈ (d i).target ∧ (d i).symm (d i q) ∈ (d j).source
+      rw [(d i).left_inv hi]
+      exact ⟨(d i).map_source hi, hj⟩
+    have hG := (Complex.normSq_pos.mpr (ToricVertexChartData.transition_analyticAt_ne_zero D
+      (boundaryDivisor 2) i j _ hSrc).2).ne'
+    have hEq : toricRayZeroProjectiveNormSq (d j q) =
+        Complex.normSq (g i j (d i q)) * toricRayZeroProjectiveNormSq (d i q) := by
+      simpa only [g, ToricVertexChartData.transition, hCoord] using hNorm
+    change (toricRayZeroProjectiveNormSq (d i q))⁻¹ =
+      (toricRayZeroProjectiveNormSq (d j q))⁻¹ * Complex.normSq (g i j (d i q))
+    rw [hEq]
+    field_simp [hG, (toricRayZeroProjectiveNormSq_pos (d i q)).ne']
+    exact (div_self (show Complex.normSq (g i j (d i q)) ≠ 0 from hG)).symm
 
 /-- The metric of the toric class P on the exceptional surface, expressed
 in each affine vertex frame by the reciprocal projective norm. -/
