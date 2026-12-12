@@ -1,5 +1,11 @@
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Uniruledness.AbelianCover.HermitianTraceConnection
+import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 /-!
 # Imaginary determinant curvature of a complex matrix connection
@@ -8,7 +14,7 @@ import Uniruledness.AbelianCover.HermitianTraceConnection
 namespace Uniruledness.AbelianCover
 
 open Filter Matrix
-open scoped Topology
+open scoped Matrix.Norms.Elementwise Topology
 
 noncomputable section
 
@@ -16,8 +22,9 @@ variable {I E : Type*} [Fintype I] [DecidableEq I]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private def imaginaryMatrixTrace (I : Type*) [Fintype I] [DecidableEq I] :
-    Matrix I I ℂ →L[ℝ] ℝ :=
-  Complex.imCLM.comp (Matrix.traceLinearMap I ℝ ℂ).toContinuousLinearMap
+    Matrix I I ℂ →L[ℝ] ℝ := by
+  letI : FiniteDimensional ℝ (Matrix I I ℂ) := Module.Finite.matrix
+  exact Complex.imCLM.comp (Matrix.traceLinearMap I ℝ ℂ).toContinuousLinearMap
 
 /-- The curvature matrix evaluated on two constant coordinate
 vectors, including the commutator of the connection matrices. -/

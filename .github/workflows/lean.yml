@@ -12,14 +12,22 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.KahlerRealOrthonormalFrame +Uniruledness.AbelianCover.LocalComplexConnectionCurvature"
-      - name: Report axioms of the Appendix A theorems
+      - name: Audit curvature and metric gluing proofs
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.KahlerRealOrthonormalFrame
-          import Uniruledness.AbelianCover.LocalComplexConnectionCurvature
+          import Uniruledness.AbelianCover.KahlerDeterminantRicciFormula
+          import Uniruledness.AbelianCover.HermitianDeterminantRatioGluing
+          import Uniruledness.AbelianCover.DeterminantConnectionGauge
+          #print axioms Uniruledness.AbelianCover.differentiableAt_complexPotentialOneForm
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame_real
           #print axioms Uniruledness.AbelianCover.kahlerRealOrthonormalFrame_imag
+          #print axioms Uniruledness.AbelianCover.curvaturePairSymmetry_of_bianchi
+          #print axioms Uniruledness.AbelianCover.kahlerImaginaryTrace_eq_sum
+          #print axioms Uniruledness.AbelianCover.kahlerRicciForm_eq_neg_imaginaryCurvatureTrace
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_add_adjoint
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_metricCompatibility
           #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_imTrace
+          #print axioms Uniruledness.AbelianCover.existsUnique_continuousHermitianDeterminantRatio
+          #print axioms Uniruledness.AbelianCover.kahlerRicciForm_eq_neg_half_logDeterminantCurvature
           LEAN
