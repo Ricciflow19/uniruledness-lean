@@ -16,6 +16,33 @@ noncomputable section
 variable {X E A I : Type*} [TopologicalSpace X] [TopologicalSpace E]
   [Fintype I] [DecidableEq I]
 
+/-- Compatible continuous functions in charts glue to a unique
+continuous function on the underlying space. -/
+theorem existsUnique_continuousChartFunction
+    (chart : A → OpenPartialHomeomorph X E) (f : A → E → ℝ)
+    (hCover : ∀ x, ∃ a, x ∈ (chart a).source)
+    (hCont : ∀ a, ContinuousOn (f a) (chart a).target)
+    (hSame : ∀ a b x, x ∈ (chart a).source → x ∈ (chart b).source →
+      f a (chart a x) = f b (chart b x)) :
+    ∃! F : C(X, ℝ), ∀ a x, x ∈ (chart a).source → F x = f a (chart a x) := by
+  classical
+  let chosen (x : X) : A := Classical.choose (hCover x)
+  let F (x : X) := f (chosen x) (chart (chosen x) x)
+  have hPoint (a : A) (x : X) (hx : x ∈ (chart a).source) : F x = f a (chart a x) :=
+    hSame (chosen x) a x (Classical.choose_spec (hCover x)) hx
+  have hF : Continuous F := by
+    refine continuous_iff_continuousAt.mpr fun x => ?_
+    obtain ⟨a, ha⟩ := hCover x
+    have hChart := (hCont a).comp (chart a).continuousOn (chart a).mapsTo
+    have hNear := (chart a).open_source.eventually_mem ha
+    exact (hChart.continuousAt ((chart a).open_source.mem_nhds ha)).congr_of_eventuallyEq
+      (hNear.mono (hPoint a))
+  refine ⟨⟨F, hF⟩, hPoint, ?_⟩
+  intro G hG
+  ext x
+  obtain ⟨a, ha⟩ := hCover x
+  exact (hG a x ha).trans (hPoint a x ha).symm
+
 /-- The ratio of the determinants of two Hermitian metrics glues
 over an atlas whenever their matrices change by the same invertible
 frame transformations. -/
@@ -32,32 +59,13 @@ theorem existsUnique_continuousHermitianDeterminantRatio
         G a (chart a x) = Pᴴ * G b (chart b x) * P) :
     ∃! f : C(X, ℝ), ∀ a x, x ∈ (chart a).source →
       f x = (H a (chart a x)).det.re / (G a (chart a x)).det.re := by
-  classical
-  let localRatio (a : A) (x : X) :=
-    (H a (chart a x)).det.re / (G a (chart a x)).det.re
-  let chosen (x : X) : A := Classical.choose (hCover x)
-  let ratio (x : X) := localRatio (chosen x) x
-  have hRatio (a : A) (x : X) (hx : x ∈ (chart a).source) : ratio x = localRatio a x := by
-    obtain ⟨P, hP, hHP, hGP⟩ := hChange (chosen x) a x (Classical.choose_spec (hCover x)) hx
-    change (H (chosen x) (chart (chosen x) x)).det.re /
-      (G (chosen x) (chart (chosen x) x)).det.re = _
+  apply existsUnique_continuousChartFunction chart (fun a y => (H a y).det.re / (G a y).det.re) hCover
+  · intro a
+    exact (hH a).div (hG a) (fun y hy => (hPositive a y hy).ne')
+  · intro a b x ha hb
+    obtain ⟨P, hP, hHP, hGP⟩ := hChange a b x ha hb
     rw [hHP, hGP]
     exact hermitianDeterminantDensity_ratio_invariant _ _ P hP
-  have hContinuous : Continuous ratio := by
-    apply continuous_iff_continuousAt.mpr
-    intro x
-    obtain ⟨a, ha⟩ := hCover x
-    have hLocal : ContinuousOn (localRatio a) (chart a).source :=
-      ((hH a).div (hG a) (fun y hy => (hPositive a y hy).ne')).comp
-        (chart a).continuousOn (chart a).mapsTo
-    have hNear : (chart a).source ∈ 𝓝 x := (chart a).open_source.mem_nhds ha
-    have hNear' : ∀ᶠ y in 𝓝 x, y ∈ (chart a).source := hNear
-    exact (hLocal.continuousAt hNear).congr_of_eventuallyEq (hNear'.mono (hRatio a))
-  refine ⟨⟨ratio, hContinuous⟩, hRatio, ?_⟩
-  intro f hf
-  ext x
-  obtain ⟨a, ha⟩ := hCover x
-  exact (hf a x ha).trans (hRatio a x ha).symm
 
 /-- The logarithm of a global determinant ratio supplies the local
 curvature primitive in every chart of the atlas. -/

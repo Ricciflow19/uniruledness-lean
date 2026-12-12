@@ -27,16 +27,22 @@ local instance normalizationStokes_realAnalytic : IsManifold (𝓘(ℝ, V)) ω Z
 local instance normalizationStokes_realSmooth : IsManifold (𝓘(ℝ, V)) ∞ Z :=
   IsManifold.of_le (n := ω) le_top
 
-/-- The chart transitions on the normalization are twice differentiable over ℂ. -/
-theorem normalizationComplexPoints_chartTransition_contDiffAt (i j : Z) (x : V)
+/-- The chart transitions on the normalization are holomorphic. -/
+theorem normalizationComplexPoints_chartTransition_analyticAt (i j : Z) (x : V)
     (hx : x ∈ ((chartAt V i).symm.trans (chartAt V j)).source) :
-    ContDiffAt ℂ 2 ((chartAt V i).symm.trans (chartAt V j)) x := by
+    AnalyticAt ℂ ((chartAt V i).symm.trans (chartAt V j)) x := by
   let C := (normalizationComplexPoint_has_analyticChart i).choose
   let D := (normalizationComplexPoint_has_analyticChart j).choose
   change x ∈ (C.chart.symm.trans D.chart).source at hx
   have hi : x ∈ C.chart.target ∧ C.chart.symm x ∈ D.chart.source := hx
-  change ContDiffAt ℂ 2 (fun y => D.chart (C.chart.symm y)) x
-  exact (C.transition_analyticAt D x hi.1 hi.2).contDiffAt
+  change AnalyticAt ℂ (fun y => D.chart (C.chart.symm y)) x
+  exact C.transition_analyticAt D x hi.1 hi.2
+
+/-- The chart transitions on the normalization are twice differentiable over ℂ. -/
+theorem normalizationComplexPoints_chartTransition_contDiffAt (i j : Z) (x : V)
+    (hx : x ∈ ((chartAt V i).symm.trans (chartAt V j)).source) :
+    ContDiffAt ℂ 2 ((chartAt V i).symm.trans (chartAt V j)) x :=
+  (normalizationComplexPoints_chartTransition_analyticAt i j x hx).contDiffAt
 
 /-- The partition-of-unity integral of an exact top form vanishes
 on the actual compact complex manifold of normalization points. -/

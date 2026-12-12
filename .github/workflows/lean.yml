@@ -2172,4 +2172,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_apply_of_plane_basis
           #print axioms Uniruledness.AbelianCover.hermitianCoordinateTopWedge_ne_zero
           #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateScalar_eq_realRicciTrace
+          #print axioms Uniruledness.AbelianCover.existsUnique_continuousChartFunction
+          #print axioms Uniruledness.AbelianCover.hermitianChartDeterminantCurvature_pullback
+          #print axioms Uniruledness.AbelianCover.kahlerScalarCoefficient_eq_of_pullback
+          #print axioms Uniruledness.AbelianCover.kahlerScalarCoefficient_continuousOn
+          #print axioms Uniruledness.AbelianCover.existsUnique_continuousKahlerScalar
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_globalScalarIntegral_eq_canonicalCubeCurvaturePairing
           LEAN
