@@ -2287,4 +2287,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairingLinear
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairing_eq_zero_iff
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairing_add_weighted_disjoint
+          #print axioms Uniruledness.AbelianCover.affineOpen_evaluation_has_analyticGerm_and_lifts
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_schemeCoordinates
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_affineRegularChart
           LEAN

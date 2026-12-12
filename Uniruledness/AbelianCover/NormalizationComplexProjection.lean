@@ -82,6 +82,14 @@ def normalizationComplexPointEquiv : complexSchemePoints z ≃ normalizationComp
   projectiveProductComplexPointImageEquiv z normalizationComplexProjectiveEmbedding
     normalizationComplexProjectiveEmbedding_over_ground
 
+/-- The scheme point associated to a complex point evaluates to the
+given projective pair under the normalization embedding. -/
+theorem normalizationComplexPointEquiv_symm_comp (q : normalizationComplexPoints) :
+    (normalizationComplexPointEquiv.symm q).val ≫ normalizationComplexProjectiveEmbedding =
+      complexProjectiveProductPoint q.val :=
+  projectiveProductComplexPointImageEquiv_symm_comp z normalizationComplexProjectiveEmbedding
+    normalizationComplexProjectiveEmbedding_over_ground q
+
 instance normalizationComplexPoints_compactSpace : CompactSpace normalizationComplexPoints :=
   isCompact_iff_compactSpace.mp (projectiveProductComplexPointImage_isCompact
     normalizationComplexProjectiveEmbedding)

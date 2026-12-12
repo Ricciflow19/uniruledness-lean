@@ -106,6 +106,34 @@ def projectiveProductComplexPointImageEquiv {Z : Scheme} (z : Z ⟶ C)
       change x ≫ j ≫ g = complexProjectiveSchemePoint J t.val.2
       rw [← Category.assoc, hx, complexProjectiveProductPoint, pullback.lift_snd]
 
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 13000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluating a point obtained from the closed product model recovers
+its projective pair as a scheme morphism. -/
+theorem projectiveProductComplexPointImageEquiv_symm_comp {Z : Scheme} (z : Z ⟶ C)
+    (j : Z ⟶ SegreSource ℂ I J) [IsClosedImmersion j]
+    (h : j ≫ pullback.fst (b I) (b J) ≫ b I = z) (q : projectiveProductComplexPointImage j) :
+    ((projectiveProductComplexPointImageEquiv z j h).symm q).val ≫ j =
+      complexProjectiveProductPoint q.val := by
+  let e := projectiveProductComplexPointImageEquiv z j h
+  let x := e.symm q
+  suffices x.val ≫ j = complexProjectiveProductPoint (e x).val by
+    simpa only [x, e.apply_symm_apply q] using this
+  apply pullback.hom_ext
+  · rw [complexProjectiveProductPoint, pullback.lift_fst, Category.assoc]
+    let EL := complexProjectiveSchemePointsEquiv I
+    let L : complexSchemePoints (b I) :=
+      ⟨x.val ≫ j ≫ pullback.fst (b I) (b J), by rw [Category.assoc, Category.assoc, h, x.property]⟩
+    change L.val = (EL (EL.symm L)).val
+    exact congrArg Subtype.val (EL.apply_symm_apply L).symm
+  · rw [complexProjectiveProductPoint, pullback.lift_snd, Category.assoc]
+    let ER := complexProjectiveSchemePointsEquiv J
+    let R : complexSchemePoints (b J) := ⟨x.val ≫ j ≫ pullback.snd (b I) (b J), by
+      rw [Category.assoc, Category.assoc, ← pullback.condition, h, x.property]⟩
+    change R.val = (ER (ER.symm R)).val
+    exact congrArg Subtype.val (ER.apply_symm_apply R).symm
+
 end
 
 end Uniruledness.AbelianCover
