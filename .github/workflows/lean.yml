@@ -2152,4 +2152,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_wedge_identity_of_basis
           #print axioms Uniruledness.AbelianCover.hermitianCoordinateTwoForm_apply
           #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateDeterminant_scalarWedge_identity
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_apply_continuousOn
+          #print axioms Uniruledness.AbelianCover.integrableOn_weightedHermitianCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.kahlerScalarCurvature_density_eq_curvaturePairing
+          #print axioms Uniruledness.AbelianCover.finiteAtlasKahlerScalarIntegral_eq_determinantCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.finiteAtlasCurvaturePairing_eq_of_difference_integral_eq_zero
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegral_eq_referenceCurvaturePairing
           LEAN

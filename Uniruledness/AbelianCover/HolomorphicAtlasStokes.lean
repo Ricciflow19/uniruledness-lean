@@ -19,7 +19,8 @@ variable {M E ι : Type*} [TopologicalSpace M] [CompactSpace M]
 
 omit [TopologicalSpace M] [CompactSpace M] [NormedSpace ℝ E] [NormedSpace ℂ E]
   [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [FiniteDimensional ℂ E] [Fintype ι] in
-private theorem integrableOn_of_continuousOn_compact_support {f : E → ℝ} {U K : Set E}
+/-- A continuous chart density supported in a compact subset of the chart is integrable. -/
+theorem integrableOn_of_continuousOn_compact_support {f : E → ℝ} {U K : Set E}
     (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U)
     (hCont : ContinuousOn f U) (hZero : ∀ x ∈ U, x ∉ K → f x = 0) :
     IntegrableOn f U μ := by

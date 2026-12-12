@@ -21,7 +21,7 @@ variable {M E : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M]
 
 /-- The integrated pairing of the curvature of a global conjugate
 potential with a wedge power of a locally exact two-form is zero. -/
-theorem compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
+theorem compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero_smoothPartition
     (k : ℕ) (b : Module.Basis (Fin (2 * k + 2)) ℝ E) (f : M → ℝ)
     (ωForm : M → E → E [⋀^Fin 2]→L[ℝ] ℝ)
     (hf : ∀ i : M, ContDiffOn ℝ 2 (fun x => f ((chartAt E i).symm x)) (chartAt E i).target)
@@ -36,6 +36,8 @@ theorem compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_e
     ∃ t : Finset M, ∃ p : t → M → ℝ,
       (∀ i y, 0 ≤ p i y) ∧ (∀ y, ∑ i : t, p i y = 1) ∧
       (∀ i : t, tsupport (p i) ⊆ (chartAt E (i : M)).source) ∧
+      (∀ i j : t, ContDiffOn ℝ 1 (fun x => p j ((chartAt E (i : M)).symm x))
+        (chartAt E (i : M)).target) ∧
       (∑ i : t, ∫ x in (chartAt E (i : M)).target,
         p i ((chartAt E (i : M)).symm x) *
           coordinateWedgeTwo (extDeriv (complexPotentialOneForm (fun y => f ((chartAt E (i : M)).symm y))) x)
@@ -68,9 +70,35 @@ theorem compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_e
         ((fderiv ℂ ((c i).symm.trans (c j)) x).restrictScalars ℝ) := by
     dsimp only [β]
     rw [hForm i j x hx, coordinateTwoFormPower_pullback]
-  have h := compactHolomorphicChartedSpace_integral_exact_wedge_closed (μ := μ) b θ β
+  have h := compactHolomorphicChartedSpace_integral_exact_wedge_closed_smoothPartition (μ := μ) b θ β
     hθ (fun i => (hβ i).1.of_le (by simp)) (fun i => (hβ i).2) hTrans hθForm hβForm
   simpa only [θ, β, c, complexPotentialCovector_to_oneForm] using h
+
+/-- The integrated pairing of the curvature of a global conjugate
+potential with a wedge power of a locally exact two-form is zero. -/
+theorem compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
+    (k : ℕ) (b : Module.Basis (Fin (2 * k + 2)) ℝ E) (f : M → ℝ)
+    (ωForm : M → E → E [⋀^Fin 2]→L[ℝ] ℝ)
+    (hf : ∀ i : M, ContDiffOn ℝ 2 (fun x => f ((chartAt E i).symm x)) (chartAt E i).target)
+    (hLocal : ∀ i : M, ∀ x ∈ (chartAt E i).target,
+      ∃ θ : E → E →L[ℝ] ℝ, ContDiff ℝ ∞ θ ∧
+        ωForm i =ᶠ[𝓝 x] extDeriv (fun y => ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ 0 (θ y)))
+    (hTrans : ∀ i j : M, ∀ x ∈ ((chartAt E i).symm.trans (chartAt E j)).source,
+      ContDiffAt ℂ 2 ((chartAt E i).symm.trans (chartAt E j)) x)
+    (hForm : ∀ i j : M, ∀ x ∈ ((chartAt E i).symm.trans (chartAt E j)).source,
+      ωForm i x = (ωForm j (((chartAt E i).symm.trans (chartAt E j)) x)).compContinuousLinearMap
+        ((fderiv ℂ ((chartAt E i).symm.trans (chartAt E j)) x).restrictScalars ℝ)) :
+    ∃ t : Finset M, ∃ p : t → M → ℝ,
+      (∀ i y, 0 ≤ p i y) ∧ (∀ y, ∑ i : t, p i y = 1) ∧
+      (∀ i : t, tsupport (p i) ⊆ (chartAt E (i : M)).source) ∧
+      (∑ i : t, ∫ x in (chartAt E (i : M)).target,
+        p i ((chartAt E (i : M)).symm x) *
+          coordinateWedgeTwo (extDeriv (complexPotentialOneForm (fun y => f ((chartAt E (i : M)).symm y))) x)
+            (coordinateTwoFormPower (ωForm i x) k) b ∂μ) = 0 := by
+  obtain ⟨t, p, hpNonneg, hpOne, hpSupp, _, hZero⟩ :=
+    compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero_smoothPartition (μ := μ)
+      k b f ωForm hf hLocal hTrans hForm
+  exact ⟨t, p, hpNonneg, hpOne, hpSupp, hZero⟩
 
 end
 

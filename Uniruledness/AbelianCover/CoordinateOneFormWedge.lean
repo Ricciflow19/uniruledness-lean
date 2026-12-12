@@ -256,6 +256,26 @@ def coordinateWedgeTwoLinearLeft {n : ℕ} (β : Form E n) : Form E 2 →ₗ[ℝ
     simp only [RingHom.id_apply, coordinateWedgeTwo, h, ContinuousLinearMap.comp_smul,
       twiceAlternatize, ← alternatizeUncurryFinCLM_apply, map_smul, smul_comm (2 : ℝ)⁻¹ r]
 
+/-- Evaluating the wedge of continuous coordinate forms on fixed
+vectors gives a continuous coefficient. -/
+theorem coordinateWedgeTwo_apply_continuousOn {X : Type*} [TopologicalSpace X]
+    {n : ℕ} {U : Set X} {η : X → Form E 2} {β : X → Form E n}
+    (hη : ContinuousOn η U) (hβ : ContinuousOn β U) (v : Fin (n + 2) → E) :
+    ContinuousOn (fun x => coordinateWedgeTwo (η x) (β x) v) U := by
+  simp only [coordinateWedgeTwo, ContinuousAlternatingMap.smul_apply, twiceAlternatize,
+    alternatizeUncurryFin_alternatizeUncurryFinCLM_comp_apply, ContinuousLinearMap.comp_apply,
+    multiplyCovector_apply, curryTwoForm_apply, smul_eq_mul]
+  apply continuousOn_const.mul
+  let h (i j : Fin (n + 1)) (x : X) := (-1 : ℤ) ^ (i.val + j.val) •
+    (η x ![v i.castSucc, v j.succ] * β x (j.removeNth (i.castSucc.removeNth v)) -
+      η x ![v j.succ, v i.castSucc] * β x (j.removeNth (i.castSucc.removeNth v)))
+  change ContinuousOn (fun x => ∑ i : Fin (n + 1), ∑ j ∈ Finset.Ici i, h i j x) U
+  refine continuousOn_finsetSum Finset.univ fun i _ => ?_
+  refine continuousOn_finsetSum (Finset.Ici i) fun j _ => ?_
+  have hEval (a : Fin 2 → E) := (ContinuousAlternatingMap.apply ℝ E ℝ a).continuous.comp_continuousOn hη
+  have hVal := (ContinuousAlternatingMap.apply ℝ E ℝ (j.removeNth (i.castSucc.removeNth v))).continuous.comp_continuousOn hβ
+  exact (((hEval ![v i.castSucc, v j.succ]).mul hVal).sub
+    ((hEval ![v j.succ, v i.castSucc]).mul hVal)).const_smul ((-1 : ℤ) ^ (i.val + j.val))
 section DifferentiateWedge
 
 attribute [local instance 1001] NormedAddCommGroup.toSeminormedAddCommGroup NormedSpace.toModule
