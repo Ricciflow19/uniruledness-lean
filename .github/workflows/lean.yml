@@ -2077,4 +2077,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_imTrace
           #print axioms Uniruledness.AbelianCover.existsUnique_continuousHermitianDeterminantRatio
           #print axioms Uniruledness.AbelianCover.kahlerRicciForm_eq_neg_half_logDeterminantCurvature
+          #print axioms Uniruledness.AbelianCover.normalizationOrientedFramesToReal
+          #print axioms Uniruledness.AbelianCover.normalizationRealPoints_nonspin
+          #print axioms Uniruledness.AbelianCover.realProductTangentCoordChange_eq_prodMap
+          #print axioms Uniruledness.AbelianCover.productRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.productRiemannianMetric_chartForm
+          #print axioms Uniruledness.AbelianCover.modelCurvature_coordinate_bianchi
           LEAN

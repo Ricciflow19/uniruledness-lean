@@ -66,6 +66,42 @@ theorem modelCurvature_onCoordinateFrame (Γ : Model J → J → J → J → ℝ
   unfold connectionCoordinateDerivative
   abel
 
+/-- A torsion-free tangent connection satisfies the first Bianchi
+identity on coordinate vector fields. -/
+theorem modelCurvature_coordinate_bianchi (Γ : Model J → J → J → J → ℝ)
+    (hSymm : ∀ x k i j, Γ x k i j = Γ x k j i) (x : Model J)
+    (hΓ : ∀ i j, DifferentiableAt ℝ (fun y k => Γ y k i j) x)
+    (a b c k : J) :
+    covariantCurvature (𝓘(ℝ, Model J)) (modelCovariantDerivative Γ)
+        (coordinateField a) (coordinateField b) (coordinateField c) x k +
+      covariantCurvature (𝓘(ℝ, Model J)) (modelCovariantDerivative Γ)
+        (coordinateField b) (coordinateField c) (coordinateField a) x k +
+      covariantCurvature (𝓘(ℝ, Model J)) (modelCovariantDerivative Γ)
+        (coordinateField c) (coordinateField a) (coordinateField b) x k = 0 := by
+  let d (i j l : J) := connectionCoordinateDerivative Γ x i k j l
+  let p (i j l : J) := ∑ s, (Γ x s j l * Γ x k i s - Γ x s i l * Γ x k j s)
+  have hD (i j l : J) : d i j l = d i l j := by
+    have h : (fun y => Γ y k j l) = (fun y => Γ y k l j) := funext (fun y => hSymm y k j l)
+    unfold d connectionCoordinateDerivative
+    rw [h]
+  have hDerivatives : d a b c - d b a c + (d b c a - d c b a) +
+      (d c a b - d a c b) = 0 := by
+    rw [hD b c a, hD c a b, hD a c b]
+    abel
+  have hProducts : p a b c + p b c a + p c a b = 0 := by
+    simp only [p, ← Finset.sum_add_distrib]
+    apply Finset.sum_eq_zero
+    intro s _
+    rw [hSymm x s c a, hSymm x s a b, hSymm x s c b]
+    abel
+  simp only [modelCurvature_onCoordinateFrame Γ x hΓ]
+  change d a b c - d b a c + p a b c + (d b c a - d c b a + p b c a) +
+    (d c a b - d a c b + p c a b) = 0
+  calc
+    _ = (d a b c - d b a c + (d b c a - d c b a) + (d c a b - d a c b)) +
+        (p a b c + p b c a + p c a b) := by abel
+    _ = _ := by rw [hDerivatives, hProducts, add_zero]
+
 /-- Contract the first input and the output of the actual model
 curvature along coordinate vectors. -/
 def modelCoordinateRicci (Γ : Model J → J → J → J → ℝ) (x : Model J) : Matrix J J ℝ :=
