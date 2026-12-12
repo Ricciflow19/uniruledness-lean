@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 import Uniruledness.AbelianCover.FermatAffineTranslationChart
 import Uniruledness.AbelianCover.FermatCyclicTransitionPoints
 
@@ -7,8 +8,8 @@ import Uniruledness.AbelianCover.FermatCyclicTransitionPoints
 
 namespace Uniruledness.AbelianCover
 
-open Filter Set
-open scoped Topology
+open Filter Set Uniruledness.AppendixA
+open scoped LinearAlgebra.Projectivization Topology
 
 noncomputable section
 
@@ -190,6 +191,130 @@ theorem FermatProjectiveTranslationChart.overlap_hasDerivAt
     HasDerivAt (fun z => D.chart (C.chart.symm z)) 1 (C.chart q) := by
   obtain ⟨b, hb⟩ := C.overlap_eventuallyEq_translation D q hC hD
   exact ((hasDerivAt_id (C.chart q)).add_const b).congr_of_eventuallyEq hb
+
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 18000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In a translation chart, an inverse representative is holomorphic and
+has nonvanishing derivative in the first cyclic affine coordinate. -/
+theorem FermatProjectiveTranslationChart.inverse_has_analytic_representative
+    (C : FermatProjectiveTranslationChart) (z : ℂ) (hz : z ∈ C.chart.target) :
+    ∃ v : ℂ → Fin 3 → ℂ, AnalyticAt ℂ v z ∧
+      (∀ᶠ w in 𝓝 z, ∃ h : v w ≠ 0, (C.chart.symm w).val = Projectivization.mk ℂ (v w) h) ∧
+      (∀ w, v w C.index = 1) ∧ (deriv (fun w => v w (C.index + 1)) z ≠ 0) := by
+  let U := fermatAffineInclusion C.index
+  let a (w : ℂ) : A := U.symm (C.chart.symm w)
+  let r (w : ℂ) : ℂ := (a w).val.1
+  let p := a z
+  let t := p.val.1
+  have hSrc (w : ℂ) (hw : w ∈ C.chart.target) : a w ∈ C.affine.chart.source :=
+    (C.chart_source _).mp (C.chart.map_target hw) |>.2
+  have hp : p ∈ C.affine.chart.source := hSrc z hz
+  have hΦz : C.affine.primitive t = z := by
+    change C.affine.primitive (a z).val.1 = z
+    rw [← C.affine.chart_apply (a z)]
+    exact C.chart.right_inv hz
+  have hφAnalytic : AnalyticAt ℂ C.affine.primitive t := by
+    obtain ⟨s, hSub, hs, ht⟩ := mem_nhds_iff.mp (C.affine.local_data p hp)
+    exact DifferentiableOn.analyticAt
+      (fun w hw => ((hSub hw).2.2.differentiableAt).differentiableWithinAt) (hs.mem_nhds ht)
+  have hRel : t ^ 2 + C.affine.branch t ^ 2 * deriv C.affine.branch t = 0 := by
+    have hEq : (fun w : ℂ => w ^ 3 + C.affine.branch w ^ 3) =ᶠ[𝓝 t] fun _ => -1 :=
+      (C.affine.local_equation p hp).mono (fun _ h => h.2.1)
+    have hD := ((hasDerivAt_id t).pow 3).add
+      (((C.affine.local_data p hp).self_of_nhds.2.1.differentiableAt.hasDerivAt).pow 3)
+    have h := hD.unique ((hasDerivAt_const t (-1 : ℂ)).congr_of_eventuallyEq hEq)
+    norm_num at h
+    linear_combination h / 3
+  have hψ : C.affine.branch t ≠ 0 := by
+    intro h
+    have ht : t = 0 := by
+      apply eq_zero_of_pow_eq_zero (n := 2)
+      simpa [h] using hRel
+    have hEq := (C.affine.local_equation p hp).self_of_nhds.2.1
+    change t ^ 3 + C.affine.branch t ^ 3 = -1 at hEq
+    rw [h, ht] at hEq
+    norm_num at hEq
+  have hφD : deriv C.affine.primitive t ≠ 0 := by
+    have h := (C.affine.local_data p hp).self_of_nhds.2.2.deriv
+    change deriv C.affine.primitive t = C.affine.branch t - t * deriv C.affine.branch t at h
+    rw [h]
+    have hEq : C.affine.branch t - t * deriv C.affine.branch t = (-1 : ℂ) / C.affine.branch t ^ 2 := by
+      apply (eq_div_iff (pow_ne_zero _ hψ)).mpr
+      linear_combination (C.affine.local_equation p hp).self_of_nhds.2.1 - t * hRel
+    rw [hEq]
+    exact div_ne_zero (neg_ne_zero.mpr one_ne_zero) (pow_ne_zero _ hψ)
+  have hRΦ : r ∘ C.affine.primitive =ᶠ[𝓝 t] id := by
+    have hGraph : C.affine.graph p = t := C.affine.graph_apply p
+    have hGt : t ∈ C.affine.graph.target := hGraph ▸ C.affine.graph.map_source (C.affine.source_subset hp)
+    have hP : C.affine.graph.symm t = p := hGraph ▸ C.affine.graph.left_inv (C.affine.source_subset hp)
+    have hG : Tendsto C.affine.graph.symm (𝓝 t) (𝓝 p) := hP ▸ C.affine.graph.symm.continuousAt hGt
+    have hU : C.chart.symm z ∈ U.target :=
+      ((C.chart_source _).mp (C.chart.map_target hz)).1
+    have hCent : U p = C.chart.symm z := U.right_inv hU
+    have hContU : ContinuousAt U p := U.continuousAt (U.map_target hU)
+    filter_upwards [(hContU.tendsto.comp hG).eventually (C.chart.open_source.eventually_mem
+        (hCent ▸ C.chart.map_target hz)),
+      C.affine.graph.open_target.eventually_mem hGt, C.affine.local_data p hp] with w hw hwG hData
+    let q := C.affine.graph.symm w
+    have hqU : q ∈ U.source := by
+      change q ∈ (fermatAffineInclusion C.index).source
+      rw [fermatAffineInclusion, (fermatProjectiveCyclicChart_isOpenEmbedding C.index).toOpenPartialHomeomorph_source]
+      trivial
+    have hInv : U.symm (U q) = q := U.left_inv hqU
+    change U q ∈ C.chart.source at hw
+    have hwChart : C.chart (U q) = C.affine.primitive w := by
+      rw [C.chart_apply, show (fermatAffineInclusion C.index).symm (U q) = q from hInv,
+        C.affine.chart_apply, show q.val.1 = w from congrArg Prod.fst hData.1]
+    change r (C.affine.primitive w) = w
+    rw [← hwChart]
+    change (U.symm (C.chart.symm (C.chart (U q)))).val.1 = w
+    rw [C.chart.left_inv hw, hInv]
+    exact congrArg Prod.fst hData.1
+  have hR : AnalyticAt ℂ r z := by
+    rw [← hΦz]
+    exact (analyticAt_comp_iff_of_deriv_ne_zero hφAnalytic hφD).mp (analyticAt_id.congr hRΦ.symm)
+  have hRd : deriv r z ≠ 0 := by
+    have h := hRΦ.deriv_eq
+    rw [deriv_comp t (hΦz ▸ hR.differentiableAt) hφAnalytic.differentiableAt, deriv_id', hΦz] at h
+    exact (mul_ne_zero_iff.mp (h.trans_ne one_ne_zero)).1
+  let s (w : ℂ) := (a w).val.2
+  have hS : AnalyticAt ℂ s z := by
+    have hψA : AnalyticAt ℂ C.affine.branch t := (C.affine.local_data p hp).self_of_nhds.2.1
+    exact (hψA.comp hR).congr
+      ((C.chart.open_target.eventually_mem hz).mono fun w hw => C.affine.branch_at (a w) (hSrc w hw))
+  let v (w : ℂ) : Fin 3 → ℂ :=
+    complexProjectiveChartVector C.index ((fermatCyclicAffinePairHomeomorph C.index).symm (r w, s w))
+  have hZero (w : ℂ) : v w C.index = 1 := by simp [v, complexProjectiveChartVector]
+  have hFirst (w : ℂ) : v w (C.index + 1) = r w := by
+    rcases C with ⟨i, D⟩
+    fin_cases i <;> rfl
+  have hSecond (w : ℂ) : v w (C.index + 2) = s w := by
+    rcases C with ⟨i, D⟩
+    fin_cases i <;> rfl
+  refine ⟨v, ?_, ?_, hZero, ?_⟩
+  · apply AnalyticAt.pi
+    intro j
+    have hCases (i j : Fin 3) : j = i ∨ j = i + 1 ∨ j = i + 2 := by
+      fin_cases i <;> fin_cases j <;> decide
+    rcases hCases C.index j with hj | hj | hj
+    · rw [hj]
+      exact analyticAt_const.congr (Filter.Eventually.of_forall fun w => (hZero w).symm)
+    · rw [hj]
+      exact hR.congr (Filter.Eventually.of_forall fun w => (hFirst w).symm)
+    · rw [hj]
+      exact hS.congr (Filter.Eventually.of_forall fun w => (hSecond w).symm)
+  · filter_upwards [C.chart.open_target.eventually_mem hz] with w hw
+    have hRep : v w ≠ 0 := by
+      intro h
+      exact one_ne_zero ((hZero w).symm.trans (congrFun h C.index))
+    refine ⟨hRep, ?_⟩
+    have hU : C.chart.symm w ∈ U.target :=
+      ((C.chart_source _).mp (C.chart.map_target hw)).1
+    rw [← fermatAffineInclusion_right_inv hU]
+    rfl
+  · simpa only [hFirst] using hRd
 
 end
 

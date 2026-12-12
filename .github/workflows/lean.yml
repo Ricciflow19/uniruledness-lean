@@ -2419,4 +2419,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationQWallDeckDeRhamPeriod_eq_pullback
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.qWallDeckPeriod_exceptional
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.secondToricCoordinate_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationProjectiveRadicalPoint_mem
+          #print axioms Uniruledness.AbelianCover.FermatProjectiveTranslationChart.inverse_has_analytic_representative
+          #print axioms Uniruledness.AbelianCover.hWallFermatLift_avoids_rayZero
+          #print axioms Uniruledness.AbelianCover.hWallFermatLift_chart_analyticAt
+          #print axioms Uniruledness.AbelianCover.hWallFermatLift_chart_fderiv_one_ne_zero
           LEAN
