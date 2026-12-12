@@ -122,6 +122,23 @@ theorem adaptedToricDivisorCurvatureClass_eq_change (D : InvariantDivisor) :
     (n.reframeAtlas_density correction_cover h
       (ToricVertexChartData.transition_cocycle R.combinedVertexData D) R.transition_to_correction)
 
+set_option maxHeartbeats 3500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The adapted curvature classes of toric divisors form an additive map. -/
+def adaptedToricDivisorAddHom : InvariantDivisor →+ AtlasDeRhamTwo (c R) (holomorphicAtlasDerivative (c R)) := by
+  let L := atlasDeRhamTwo_change R.ambient_transition normalizationCanonicalCorrectionCharts_transition_analyticAt
+    R.transition_to_correction correction_cover
+  have hL (D : InvariantDivisor) : R.adaptedToricDivisorCurvatureClass D =
+      L (normalizationToricDivisorCurvatureClass D) := R.adaptedToricDivisorCurvatureClass_eq_change D
+  refine { toFun := R.adaptedToricDivisorCurvatureClass, map_zero' := ?_, map_add' := ?_ }
+  · rw [hL]
+    have hZ : normalizationToricDivisorCurvatureClass 0 = 0 := normalizationToricDivisorCurvatureAddHom.map_zero
+    rw [hZ]
+    exact L.map_zero
+  · intro D E
+    rw [hL (D + E), hL D, hL E, normalizationToricDivisorCurvatureClass_add]
+    exact L.map_add _ _
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in

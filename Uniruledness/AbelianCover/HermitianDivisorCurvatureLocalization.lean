@@ -31,7 +31,8 @@ variable (m : ChartHermitianLineMetric c g) (s : ChartHolomorphicLineSection c g
 /-- The squared Hermitian norm of a local coefficient of the global section. -/
 def chartLineSectionNormSq (i : I) (x : E) : ℝ := m.density i x * Complex.normSq (s.coefficient i x)
 
-private theorem chartLineSectionNormSq_transition (i j : I) (p : M)
+/-- The squared norm of a section is independent of the chosen local frame. -/
+theorem chartLineSectionNormSq_transition (i j : I) (p : M)
     (hi : p ∈ (c i).source) (hj : p ∈ (c j).source) :
     chartLineSectionNormSq m s i (c i p) = chartLineSectionNormSq m s j (c j p) := by
   unfold chartLineSectionNormSq

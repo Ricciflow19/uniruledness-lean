@@ -2384,4 +2384,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq_of_fullMeasureChart
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.surfacePairing_boundaryP_squared
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.canonicalCubeMixedCurvaturePairing_exceptional_diagonal_normalized
+          #print axioms Uniruledness.AppendixA.toricCanonicalCube_square_of_real_trilinear
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairing_eq_zero_of_no_common_section_zero
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedMixedCurvaturePairing_toric_rayZero_P_square
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedCanonicalCubePairing_toric_coordinates
           LEAN
