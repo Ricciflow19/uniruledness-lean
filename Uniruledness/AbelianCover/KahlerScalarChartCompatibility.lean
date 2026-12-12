@@ -19,14 +19,6 @@ local notation "V" => I → ℂ
 local notation "Mat" => Matrix I I ℂ
 local notation "TwoForm" => V [⋀^Fin 2]→L[ℝ] ℝ
 
-private theorem complexChartTransitionMatrix_entry_analyticAt {T : V → V} {x : V}
-    (hT : AnalyticAt ℂ T x) (i j : I) :
-    AnalyticAt ℂ (fun y => complexChartTransitionMatrix T y i j) x := by
-  let L := (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.apply ℂ V (Pi.single j 1 : V))
-  simp only [complexChartTransitionMatrix, LinearMap.toMatrix'_apply]
-  change AnalyticAt ℂ (L ∘ fderiv ℂ T) x
-  exact (L.analyticAt (fderiv ℂ T x)).comp hT.fderiv
-
 /-- The determinant curvature of compatible Hermitian metrics pulls back
 under a holomorphic chart transition. -/
 theorem hermitianChartDeterminantCurvature_pullback {X : Type*} [TopologicalSpace X]

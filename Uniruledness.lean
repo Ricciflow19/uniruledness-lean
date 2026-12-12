@@ -993,3 +993,5 @@ import Uniruledness.AbelianCover.KahlerVolumeWedge
 import Uniruledness.AbelianCover.KahlerMetricVolumeWedge
 import Uniruledness.AbelianCover.KahlerScalarChartCompatibility
 import Uniruledness.AbelianCover.NormalizationKahlerScalarIntegral
+import Uniruledness.AbelianCover.KahlerScalarIntegralPartition
+import Uniruledness.AbelianCover.NormalizationKahlerIntegralPartition

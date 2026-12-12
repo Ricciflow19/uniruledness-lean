@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.CanonicalCubeDeterminantCurvature
+import Uniruledness.AbelianCover.KahlerMetricFrameChange
 import Uniruledness.AbelianCover.KahlerScalarCurvatureIntegral
 
 /-!
@@ -7,7 +8,7 @@ import Uniruledness.AbelianCover.KahlerScalarCurvatureIntegral
 
 namespace Uniruledness.AbelianCover
 
-open Matrix MeasureTheory MeasureTheory.Measure
+open Filter Matrix MeasureTheory MeasureTheory.Measure
 open scoped BigOperators ContDiff Manifold Matrix Topology
 
 noncomputable section
@@ -59,6 +60,56 @@ theorem hermitianCanonicalCubeDensity_curvature_eq (H : E → Matrix I I ℂ) (x
       (-3 : ℝ) • hermitianLogDeterminantCurvature H x := by
   simpa only [hermitianLogDeterminantCurvature, hermitianLineDensityMatrix_det_re,
     hermitianCanonicalCubeDensity] using canonicalCubeDeterminantCurvature_eq_neg_three hH hPos
+
+/-- The curvature of a reference canonical-cube density is compatible
+with holomorphic coordinates carrying the inverse cubed determinant factors. -/
+theorem canonicalCubeReferenceCurvature_pullback {T : (I → ℂ) → (I → ℂ)} {x : I → ℂ}
+    (q r : (I → ℂ) → ℝ) (hT : AnalyticAt ℂ T x)
+    (hDet : (complexChartTransitionMatrix T x).det ≠ 0)
+    (hr : ContDiffAt ℝ 2 r (T x)) (hrPos : 0 < r (T x))
+    (hFrame : ∀ᶠ y in 𝓝 x, q y = r (T y) * Complex.normSq
+      (((complexChartTransitionMatrix T y).det⁻¹) ^ 3)) :
+    extDeriv (complexPotentialOneForm (fun y => Real.log (q y))) x =
+      (extDeriv (complexPotentialOneForm (fun y => Real.log (r y))) (T x)).compContinuousLinearMap
+        ((fderiv ℂ T x).restrictScalars ℝ) := by
+  let u (y : I → ℂ) := ((complexChartTransitionMatrix T y).det⁻¹) ^ 3
+  let A (y : I → ℂ) := hermitianLineFrameMatrix (u y)
+  let H (y : I → ℂ) := hermitianLineDensityMatrix (q y)
+  let G (y : I → ℂ) := hermitianLineDensityMatrix (r y)
+  have hu : AnalyticAt ℂ u x := ((complexChartTransitionMatrix_det_analyticAt hT).inv hDet).pow 3
+  have hA (i j : Fin 1) : AnalyticAt ℂ (fun y => A y i j) x := hu
+  have hA₀ : (A x).det ≠ 0 := by
+    rw [Matrix.det_fin_one]
+    exact pow_ne_zero 3 (inv_ne_zero hDet)
+  have hEq : ∀ᶠ y in 𝓝 x, H y = (A y)ᴴ * G (T y) * A y := by
+    filter_upwards [hFrame] with y hy
+    dsimp only [H, G, A]
+    rw [hermitianLineDensityMatrix_change, hy]
+  have hG : ContDiffAt ℝ 2 (fun y => (G y).det.re) (T x) := by
+    simpa only [G, hermitianLineDensityMatrix_det_re] using hr
+  have hGPos : 0 < (G (T x)).det.re := by
+    simpa only [G, hermitianLineDensityMatrix_det_re] using hrPos
+  have h := hermitianDeterminantCurvature_holomorphic_chart_change (H := H) (G := G) hT hG hGPos hA hA₀ hEq
+  rw [hT.differentiableAt.hasFDerivAt.restrictScalars ℝ |>.fderiv] at h
+  simpa only [H, G, hermitianLineDensityMatrix_det_re] using h
+
+/-- A smooth positive canonical-cube density gives closed curvature. -/
+theorem canonicalCubeReferenceCurvature_closed {r : E → ℝ} {x : E}
+    (hr : ContDiffAt ℝ 3 r x) (hPos : 0 < r x) :
+    extDeriv (extDeriv (complexPotentialOneForm (fun y => Real.log (r y)))) x = 0 :=
+  extDeriv_complexPotentialCurvature_eq_zero (hr.log hPos.ne')
+
+/-- The curvature of a positive twice differentiable line density is continuous. -/
+theorem canonicalCubeReferenceCurvature_continuousOn {U : Set E} (hU : IsOpen U)
+    (r : E → ℝ) (hr : ContDiffOn ℝ 2 r U) (hPos : ∀ y ∈ U, 0 < r y) :
+    ContinuousOn (extDeriv (complexPotentialOneForm (fun y => Real.log (r y)))) U := by
+  let H (y : E) := hermitianLineDensityMatrix (r y)
+  have hH : ContDiffOn ℝ 2 (fun y => (H y).det.re) U := by
+    simpa only [H, hermitianLineDensityMatrix_det_re] using hr
+  have hHPos (y : E) (hy : y ∈ U) : 0 < (H y).det.re := by
+    simpa only [H, hermitianLineDensityMatrix_det_re] using hPos y hy
+  simpa only [hermitianLogDeterminantCurvature, H, hermitianLineDensityMatrix_det_re] using
+    hermitianLogDeterminantCurvature_continuousOn hU H hH hHPos
 
 variable {M : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M]
   [FiniteDimensional ℝ E] [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]

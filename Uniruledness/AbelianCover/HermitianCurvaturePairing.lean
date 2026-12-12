@@ -54,17 +54,9 @@ theorem integrableOn_weightedHermitianCurvaturePairing {n : ℕ}
     (hPos : ∀ x ∈ c.target, 0 < (H x).det.re) (hβ : ContinuousOn β c.target) :
     IntegrableOn (fun x => p (c.symm x) * coordinateWedgeTwo
       (hermitianLogDeterminantCurvature H x) (β x) v) c.target μ := by
-  let K := c '' tsupport p
-  have hK : IsCompact K := (isClosed_tsupport p).isCompact.image_of_continuousOn
-    (c.continuousOn.mono hpSupp)
-  have hKU : K ⊆ c.target := image_subset_iff.mpr (c.mapsTo.mono hpSupp Subset.rfl)
   have hWedge := coordinateWedgeTwo_apply_continuousOn
     (hermitianLogDeterminantCurvature_continuousOn c.open_target H hH hPos) hβ v
-  refine integrableOn_of_continuousOn_compact_support c.open_target hK hKU
-    (hpCont.mul hWedge) ?_
-  intro x hx hNot
-  have hOutside : c.symm x ∉ tsupport p := fun h => hNot ⟨c.symm x, h, c.right_inv hx⟩
-  rw [image_eq_zero_of_notMem_tsupport hOutside, zero_mul]
+  exact integrableOn_weightedChartDensity c p _ hpSupp hpCont hWedge
 
 /-- Two positive Hermitian determinant densities with the same frame
 transition factors have zero difference in the integrated curvature

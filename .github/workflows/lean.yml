@@ -2178,4 +2178,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kahlerScalarCoefficient_continuousOn
           #print axioms Uniruledness.AbelianCover.existsUnique_continuousKahlerScalar
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_globalScalarIntegral_eq_canonicalCubeCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.complexChartTransitionMatrix_det_analyticAt
+          #print axioms Uniruledness.AbelianCover.canonicalCubeReferenceCurvature_closed
+          #print axioms Uniruledness.AbelianCover.canonicalCubeReferenceCurvature_pullback
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegrals_eq_for_partitions
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_curvaturePairings_eq_for_partitions
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_globalScalarIntegral_eq_canonicalCubeCurvaturePairing_for_partition
           LEAN

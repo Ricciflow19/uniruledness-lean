@@ -46,6 +46,23 @@ theorem hermitianCoordinateMatrix_eq_of_twoForm_pullback (H G P : Mat) (η ζ : 
 def complexChartTransitionMatrix (T : V → V) (x : V) : Mat :=
   LinearMap.toMatrix' (fderiv ℂ T x).toLinearMap
 
+/-- The entries of a holomorphic transition derivative are holomorphic. -/
+theorem complexChartTransitionMatrix_entry_analyticAt {T : V → V} {x : V}
+    (hT : AnalyticAt ℂ T x) (i j : I) :
+    AnalyticAt ℂ (fun y => complexChartTransitionMatrix T y i j) x := by
+  let L := (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.apply ℂ V (Pi.single j 1 : V))
+  simp only [complexChartTransitionMatrix, LinearMap.toMatrix'_apply]
+  change AnalyticAt ℂ (L ∘ fderiv ℂ T) x
+  exact (L.analyticAt (fderiv ℂ T x)).comp hT.fderiv
+
+/-- The determinant of a holomorphic transition derivative is holomorphic. -/
+theorem complexChartTransitionMatrix_det_analyticAt {T : V → V} {x : V}
+    (hT : AnalyticAt ℂ T x) : AnalyticAt ℂ (fun y => (complexChartTransitionMatrix T y).det) x := by
+  simp_rw [Matrix.det_apply']
+  refine Finset.analyticAt_fun_sum Finset.univ fun σ _ => ?_
+  exact analyticAt_const.mul (Finset.analyticAt_fun_prod Finset.univ
+    (fun i _ => complexChartTransitionMatrix_entry_analyticAt hT (σ i) i))
+
 /-- The transition matrix acts by the complex differential on vectors. -/
 theorem complexChartTransitionMatrix_mulVec (T : V → V) (x v : V) :
     complexChartTransitionMatrix T x *ᵥ v = fderiv ℂ T x v := by
