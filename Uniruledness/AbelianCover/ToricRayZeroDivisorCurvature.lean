@@ -4,6 +4,7 @@ import Uniruledness.AbelianCover.HermitianLineCurvatureClassFrame
 import Uniruledness.AbelianCover.HermitianLineCurvatureClassTensor
 import Uniruledness.AbelianCover.NormalizationExceptionalComplexBoundary
 import Uniruledness.AbelianCover.ToricComplexCartierCocycle
+import Uniruledness.AbelianCover.ToricVertexChartRaySections
 
 /-!
 # Toric divisor curvature restricted to the exceptional boundary
@@ -225,6 +226,51 @@ theorem toricRayZeroDivisorCurvatureClass_canonicalCube :
   change (-3 : ℤ) • toricRayZeroDivisorCurvatureClass P₀ + (2 : ℤ) • toricRayZeroDivisorCurvatureClass H₀ =
     (-3 : ℤ) • toricRayZeroDivisorCurvatureClass P₀
   rw [toricRayZeroDivisorCurvatureClass_branch, smul_zero, add_zero]
+
+private theorem rayOne_absent_of_rayZero_chart (i : MaximalChart) (k : Fin 3) :
+    chartFacet i k = 0 → (1 : Fin 6) ∉ chartFacets i := by decide +revert
+
+/-- The first ray is absent from every vertex chart of the ray-zero boundary. -/
+theorem toricRayZeroDivisorTransition_rayOne (i j q : B) (hi : q ∈ (c i).source) (hj : q ∈ (c j).source) :
+    toricRayZeroDivisorTransition (boundaryDivisor 1) i j (c i q) = 1 := by
+  have hI := rayOne_absent_of_rayZero_chart (b i) (toricRayZeroChartIndexAt i).val.2
+    (toricRayZeroChartIndexAt i).property
+  have hJ := rayOne_absent_of_rayZero_chart (b j) (toricRayZeroChartIndexAt j).val.2
+    (toricRayZeroChartIndexAt j).property
+  have hE := toricComplexRayEquation_frameChange 1 (b i) (b j) (P i (c i q)) (P j (c j q))
+    ((boundaryVertexProjection i q hi).trans (boundaryVertexProjection j q hj).symm)
+  rw [vertexChart_rayEquation_eq_one _ _ hI, vertexChart_rayEquation_eq_one _ _ hJ,
+    map_one, map_one, mul_one] at hE
+  exact hE.symm
+
+/-- The first ray has trivial real curvature on the boundary of ray zero. -/
+theorem toricRayZeroDivisorCurvatureClass_rayOne :
+    toricRayZeroDivisorCurvatureClass (boundaryDivisor 1) = 0 :=
+  toricRayZeroDivisorCurvatureClass_eq_zero_of_transition_one _ toricRayZeroDivisorTransition_rayOne
+
+/-- The class Q restricts trivially on the exceptional boundary. -/
+theorem toricRayZeroDivisorCurvatureClass_basisQ :
+    toricRayZeroDivisorCurvatureClass (liftCoordinates ⟨0, 1, 0⟩) = 0 := by
+  have h : classCoordinates (liftCoordinates ⟨0, 1, 0⟩) =
+      classCoordinates (boundaryDivisor 1 + boundaryDivisor 5) := by decide
+  rw [toricRayZeroDivisorCurvatureClass_eq_of_coordinates _ _ h,
+    toricRayZeroDivisorCurvatureClass_add, toricRayZeroDivisorCurvatureClass_rayOne,
+    toricRayZeroDivisorCurvatureClass_branch, add_zero]
+
+/-- The toric normal line has class (-2P) on the exceptional boundary. -/
+theorem toricRayZeroDivisorCurvatureClass_normal :
+    toricRayZeroDivisorCurvatureClass (boundaryDivisor 0) =
+      (-2 : ℤ) • toricRayZeroDivisorCurvatureClass (liftCoordinates ⟨1, 0, 0⟩) := by
+  let P₀ := liftCoordinates ⟨1, 0, 0⟩
+  let Q₀ := liftCoordinates ⟨0, 1, 0⟩
+  have h : classCoordinates (boundaryDivisor 0) = classCoordinates ((-2 : ℤ) • P₀ + Q₀) := by decide
+  rw [toricRayZeroDivisorCurvatureClass_eq_of_coordinates _ _ h]
+  change toricRayZeroDivisorCurvatureAddHom ((-2 : ℤ) • P₀ + Q₀) =
+    (-2 : ℤ) • toricRayZeroDivisorCurvatureAddHom P₀
+  rw [map_add, map_zsmul]
+  change (-2 : ℤ) • toricRayZeroDivisorCurvatureClass P₀ + toricRayZeroDivisorCurvatureClass Q₀ = _
+  rw [toricRayZeroDivisorCurvatureClass_basisQ, add_zero]
+  rfl
 
 end
 

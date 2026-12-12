@@ -2367,4 +2367,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedToricDivisorCurvatureClass_eq_ordinary
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_adaptedToricDivisorCurvatureClass
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_canonicalCube
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_mem_rayBoundary_iff
+          #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_basisQ
+          #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_normal
+          #print axioms Uniruledness.AbelianCover.atlasSurfaceCurvaturePairing_mk
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedToricRayCurvatureClass_eq_boundaryPreimage
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_boundaryPreimageCurvatureClass_normal
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedMixedCurvaturePairing_boundaryPreimage
           LEAN
