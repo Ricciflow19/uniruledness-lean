@@ -144,6 +144,64 @@ def atlasDeRhamTwoCurvatureSquarePairing : AtlasDeRhamTwo c A → AtlasDeRhamTwo
     D C η hLeft).trans
       (atlasCurvatureSquareIntegral_eq_of_exact_right (μ := μ) b c A p hpOne hpSupp hpSmooth hTrans hDeriv C η ξ hRight)
 
+include hpSupp hpSmooth in
+set_option maxHeartbeats 11000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem atlasCurvatureSquareIntegral_add_left (D C η : closedChartTwoForms c A) :
+    atlasCurvatureSquareIntegral (μ := μ) b c A p (D + C) η =
+      atlasCurvatureSquareIntegral (μ := μ) b c A p D η + atlasCurvatureSquareIntegral (μ := μ) b c A p C η := by
+  let B (i : I) (x : E) := coordinateTwoFormPower (η.val i x) 2
+  let f (D' : closedChartTwoForms c A) (i : I) (x : E) :=
+    p i ((c i).symm x) * coordinateWedgeTwo (D'.val i x) (B i x) b
+  have hB (i : I) := coordinateTwoFormPower_smooth_closed_of_closed (c i).open_target (η.val i)
+    (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) i) (closedChartTwoForms_closed η i) 2
+  have hInt (D' : closedChartTwoForms c A) (i : I) : IntegrableOn (f D' i) (c i).target μ :=
+    integrableOn_weightedChartDensity (c i) (p i) _ (hpSupp i) (hpSmooth i i).continuousOn
+      (coordinateWedgeTwo_apply_continuousOn
+        (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible D') i).continuousOn (hB i).1.continuousOn b)
+  change (∑ i, ∫ x in (c i).target, f (D + C) i x ∂μ) =
+    (∑ i, ∫ x in (c i).target, f D i x ∂μ) + ∑ i, ∫ x in (c i).target, f C i x ∂μ
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← integral_add (hInt D i) (hInt C i)]
+  apply setIntegral_congr_fun (c i).open_target.measurableSet
+  intro x _
+  change p i ((c i).symm x) * coordinateWedgeTwoLinearLeft (B i x) (D.val i x + C.val i x) b =
+    p i ((c i).symm x) * coordinateWedgeTwoLinearLeft (B i x) (D.val i x) b +
+      p i ((c i).symm x) * coordinateWedgeTwoLinearLeft (B i x) (C.val i x) b
+  rw [map_add, ContinuousAlternatingMap.add_apply, mul_add]
+
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem atlasCurvatureSquareIntegral_smul_left (r : ℝ) (D η : closedChartTwoForms c A) :
+    atlasCurvatureSquareIntegral (μ := μ) b c A p (r • D) η =
+      r * atlasCurvatureSquareIntegral (μ := μ) b c A p D η := by
+  unfold atlasCurvatureSquareIntegral
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← integral_const_mul]
+  apply setIntegral_congr_fun (c i).open_target.measurableSet
+  intro x _
+  let B := coordinateTwoFormPower (η.val i x) 2
+  change p i ((c i).symm x) * coordinateWedgeTwoLinearLeft B (r • D.val i x) b =
+    r * (p i ((c i).symm x) * coordinateWedgeTwoLinearLeft B (D.val i x) b)
+  rw [map_smul, ContinuousAlternatingMap.smul_apply, smul_eq_mul, mul_left_comm]
+
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- For a fixed square class, the integrated curvature pairing is
+linear in the first de Rham class. -/
+def atlasDeRhamTwoCurvatureSquarePairingLinearLeft (a : AtlasDeRhamTwo c A) : AtlasDeRhamTwo c A →ₗ[ℝ] ℝ where
+  toFun D := atlasDeRhamTwoCurvatureSquarePairing (μ := μ) b c A p hpOne hpSupp hpSmooth hTrans hDeriv D a
+  map_add' D C := by
+    refine Quotient.inductionOn D fun d => Quotient.inductionOn C fun c' => Quotient.inductionOn a fun η => ?_
+    exact atlasCurvatureSquareIntegral_add_left (μ := μ) b c A p hpSupp hpSmooth d c' η
+  map_smul' r D := by
+    refine Quotient.inductionOn D fun d => Quotient.inductionOn a fun η => ?_
+    exact atlasCurvatureSquareIntegral_smul_left (μ := μ) b c A p r d η
+
 end Integral
 
 end

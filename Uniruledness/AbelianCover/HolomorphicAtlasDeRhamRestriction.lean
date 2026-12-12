@@ -38,6 +38,19 @@ def atlasDeRhamTwo_restrict (c : I → OpenPartialHomeomorph M E) (A : I → I �
   · exact fun i j x hx => smoothCompatibleChartForms_pullback θ.property (s i) (s j) x hx
   · exact fun i x hx => hθ (s i) x hx
 
+set_option maxHeartbeats 8000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting to the chosen chart family is linear on de Rham classes. -/
+def atlasDeRhamTwo_restrictLinear (c : I → OpenPartialHomeomorph M E) (A : I → I → E → E →L[ℂ] E)
+    (s : J → I) : AtlasDeRhamTwo c A →ₗ[ℝ] AtlasDeRhamTwo (c ∘ s) (fun i j => A (s i) (s j)) where
+  toFun := atlasDeRhamTwo_restrict c A s
+  map_add' a b := by
+    refine Quotient.inductionOn a fun α => Quotient.inductionOn b fun β => ?_
+    rfl
+  map_smul' r a := by
+    refine Quotient.inductionOn a fun α => ?_
+    rfl
+
 end
 
 end Uniruledness.AbelianCover

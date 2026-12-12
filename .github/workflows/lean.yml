@@ -2275,4 +2275,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.canonicalCubeCurvatureClass_change
           #print axioms Uniruledness.AbelianCover.normalizationDeRhamCorrectionAtlasEquiv
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeCurvatureClass_ordinary_coordinates
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairingLinearLeft
+          #print axioms Uniruledness.AbelianCover.normalizationCurvaturePairingLinearLeft
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_kahlerScalarIntegral_eq_toricCurvatureCoordinates
           LEAN
