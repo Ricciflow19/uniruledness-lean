@@ -282,6 +282,56 @@ theorem atlasDeRhamTwo_change_roundTrip (a : AtlasDeRhamTwo c (holomorphicAtlasD
     extDeriv (0 : E → Form (E := E) 1) x
   rw [atlasChartForm_change_roundTrip hCC hCD hs hDC ht η.property.1 i x hx, sub_self, chartForm_extDeriv_zero]
 
+section Composition
+
+variable {K : Type*} {e : K → OpenPartialHomeomorph M E} {r : M → K}
+  (hEE : ∀ i j, ∀ x ∈ ((e i).symm.trans (e j)).source, AnalyticAt ℂ ((e i).symm.trans (e j)) x)
+  (hCE : ∀ i j, ∀ x ∈ ((c i).symm.trans (e j)).source, AnalyticAt ℂ ((c i).symm.trans (e j)) x)
+  (hDE : ∀ i j, ∀ x ∈ ((d i).symm.trans (e j)).source, AnalyticAt ℂ ((d i).symm.trans (e j)) x)
+  (hr : ∀ p, p ∈ (e (r p)).source)
+
+include hCC hDD hCD hs hEE hCE hDE hr in
+set_option maxHeartbeats 14000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The successive changes of chart for a real de Rham class agree
+with the direct change to the final chart family. -/
+theorem atlasDeRhamTwo_change_comp (a : AtlasDeRhamTwo e (holomorphicAtlasDerivative e)) :
+    atlasDeRhamTwo_change hCC hDD hCD hs (atlasDeRhamTwo_change hDD hEE hDE hr a) =
+      atlasDeRhamTwo_change hCC hEE hCE hr a := by
+  refine Quotient.inductionOn a fun η => ?_
+  change (Submodule.Quotient.mk (closedChartTwoForms_change hCC hDD hCD hs
+    (closedChartTwoForms_change hDD hEE hDE hr η)) : AtlasDeRhamTwo c (holomorphicAtlasDerivative c)) =
+      Submodule.Quotient.mk (closedChartTwoForms_change hCC hEE hCE hr η)
+  rw [atlasDeRhamTwo_classes_eq_iff]
+  refine ⟨0, fun i x hx => ?_⟩
+  let p := (c i).symm x
+  let j := s p
+  let k := r p
+  let T := (c i).symm.trans (d j)
+  let S := (d j).symm.trans (e k)
+  let R := (c i).symm.trans (e k)
+  have hT : x ∈ T.source := ⟨hx, hs _⟩
+  have hInv : (d j).symm (T x) = p := (d j).left_inv hT.2
+  have hK : r ((d j).symm (T x)) = k := congrArg r hInv
+  have hS : T x ∈ S.source := by
+    change T x ∈ (d j).target ∧ (d j).symm (T x) ∈ (e k).source
+    rw [hInv]
+    exact ⟨(d j).map_source hT.2, hr _⟩
+  have hAt : R x = S (T x) := (chartTransition_eventuallyEq_comp (c i) (d j) (e k) x hT).eq_of_nhds
+  have hD := chartTransition_real_fderiv_comp (c i) (d j) (e k) x hT (hCD i j x hT) (hDE j k _ hS)
+  have hEq : atlasChartForm_change c d s (atlasChartForm_change d e r η.val) i x =
+      atlasChartForm_change c e r η.val i x := by
+    change (atlasChartForm_change d e r η.val j (T x)).compContinuousLinearMap (fderiv ℝ (T : E → E) x) =
+      (η.val k (R x)).compContinuousLinearMap (fderiv ℝ (R : E → E) x)
+    unfold atlasChartForm_change
+    rw [hK, hAt, hD]
+    rfl
+  change atlasChartForm_change c d s (atlasChartForm_change d e r η.val) i x -
+    atlasChartForm_change c e r η.val i x = extDeriv (0 : E → Form (E := E) 1) x
+  rw [hEq, sub_self, chartForm_extDeriv_zero]
+
+end Composition
+
 end
 
 end Uniruledness.AbelianCover

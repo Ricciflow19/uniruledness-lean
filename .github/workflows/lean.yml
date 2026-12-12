@@ -2320,4 +2320,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.productEquation_analytic_unit_multiple
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.boundaryPreimageCurvatureClass_eq_sum
           #print axioms Uniruledness.AbelianCover.normalizationAffineOpen_toricRayGenerator
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_dense_rayZeroComplement
+          #print axioms Uniruledness.AbelianCover.toricComplexRayEquation_frameChange
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwo_change_comp
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_restrictCharts
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisor_curvatureClassOrdinary_sum
           LEAN

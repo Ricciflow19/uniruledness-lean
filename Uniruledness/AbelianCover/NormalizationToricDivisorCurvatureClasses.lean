@@ -40,7 +40,8 @@ def normalizationToricDivisorTransition (d : InvariantDivisor) (i j : Z) (x : V)
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem correctionChartVertexProjection_eq (i p : Z) (hi : p ∈ (c i).source) :
+/-- In correction coordinates the toric vertex map gives the actual projection. -/
+theorem correctionChartVertexProjection_eq (i p : Z) (hi : p ∈ (c i).source) :
     toricComplexVertexMap (b i) (P i (c i p)) = normalizationComplexProjection p := by
   have hx : c i p ∈ (C i).ambient.chart.target :=
     (C i).domain_subset ((C i).target_subset_domain ((c i).map_source hi))
@@ -50,7 +51,8 @@ private theorem correctionChartVertexProjection_eq (i p : Z) (hi : p ∈ (c i).s
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 18000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem normalizationToricDivisorTransition_analyticAt_ne_zero (d : InvariantDivisor)
+/-- The toric frame change is holomorphic and nonvanishing on a correction overlap. -/
+theorem normalizationToricDivisorTransition_analyticAt_ne_zero (d : InvariantDivisor)
     (i j : Z) (x : V) (hx : x ∈ ((c i).symm.trans (c j)).source) :
     AnalyticAt ℂ (normalizationToricDivisorTransition d i j) x ∧ normalizationToricDivisorTransition d i j x ≠ 0 := by
   let p := (c i).symm x

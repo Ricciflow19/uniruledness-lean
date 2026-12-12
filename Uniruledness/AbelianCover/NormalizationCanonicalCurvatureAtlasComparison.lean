@@ -64,11 +64,13 @@ def normalizationDeRhamCorrectionAtlasEquiv :
     AtlasDeRhamTwo c (holomorphicAtlasDerivative c) ≃ₗ[ℝ] AtlasDeRhamTwo d (holomorphicAtlasDerivative d) :=
   LinearEquiv.ofLinearMap normalizationDeRhamToCorrectionAtlas normalizationDeRhamToOrdinaryAtlas
     (by
-      ext a
+      apply LinearMap.ext
+      intro a
       exact atlasDeRhamTwo_change_roundTrip (s := id) (t := id) normalizationCanonicalCorrectionCharts_transition_analyticAt
         c_analyticAt d_to_c_analyticAt c_cover c_to_d_analyticAt d_cover a)
     (by
-      ext a
+      apply LinearMap.ext
+      intro a
       exact atlasDeRhamTwo_change_roundTrip (s := id) (t := id) c_analyticAt
         normalizationCanonicalCorrectionCharts_transition_analyticAt c_to_d_analyticAt d_cover d_to_c_analyticAt c_cover a)
 

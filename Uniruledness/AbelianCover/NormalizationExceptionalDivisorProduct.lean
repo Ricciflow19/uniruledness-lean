@@ -143,9 +143,19 @@ private theorem transition_isUnit (a : G) (i j : R.indices) (x : V)
   normalizationAnalyticAffineLineTransition_isUnit R.algebraicOpen R.affineIntersection R.analyticChart
     R.subordinate _ i j x hx
 
+/-- The product-line transition of the exceptional divisor frames. -/
+def boundaryPreimageTransition (i j : R.indices) (x : V) : ℂ := ∏ a : G, g R a i j x
+
+/-- The product transition is a holomorphic unit wherever the charts overlap. -/
+theorem boundaryPreimageTransition_analyticAt_ne_zero (i j : R.indices) (x : V)
+    (hx : x ∈ ((c R i).symm.trans (c R j)).source) :
+    AnalyticAt ℂ (R.boundaryPreimageTransition i j) x ∧ R.boundaryPreimageTransition i j x ≠ 0 :=
+  ⟨Finset.univ.analyticAt_fun_prod fun a _ => (transition_isUnit R a i j x hx).1,
+    Finset.prod_ne_zero_iff.mpr fun a _ => (transition_isUnit R a i j x hx).2⟩
+
 /-- The holomorphic section of the full boundary preimage line, formed
 by multiplying the canonical sections of the disjoint sheets. -/
-def boundaryPreimageSection : ChartHolomorphicLineSection (c R) (fun i j x => ∏ a : G, g R a i j x) :=
+def boundaryPreimageSection : ChartHolomorphicLineSection (c R) R.boundaryPreimageTransition :=
   ChartHolomorphicLineSection.finsetTensor (fun a : G =>
     normalizationAnalyticIdealDivisorSection (R.sheet a).ker R.algebraicOpen R.affineIntersection
       (R.frame a) R.analyticChart R.subordinate) Finset.univ
@@ -165,7 +175,7 @@ theorem boundaryPreimageSection_coefficient (i : R.indices) (q : M) (hq : q ∈ 
 
 /-- The full preimage line has the tensor metric of the exceptional
 divisor lines, in the product frames. -/
-def boundaryPreimageMetric : ChartHermitianLineMetric (c R) (fun i j x => ∏ a : G, g R a i j x) :=
+def boundaryPreimageMetric : ChartHermitianLineMetric (c R) R.boundaryPreimageTransition :=
   ChartHermitianLineMetric.finsetTensor (fun a : G =>
     normalizationAnalyticIdealDivisorMetric R.algebraicOpen R.affineIntersection R.analyticChart
       R.subordinate R.weight R.weight_nonneg R.weight_sum R.weight_support R.weight_smooth
@@ -173,10 +183,10 @@ def boundaryPreimageMetric : ChartHermitianLineMetric (c R) (fun i j x => ∏ a 
 
 /-- The real curvature class of the full preimage in its product frames. -/
 def boundaryPreimageCurvatureClass : AtlasDeRhamTwo (c R) (B R) :=
-  Submodule.Quotient.mk (chartHermitianLineMetricCurvature (c R) (B R) (fun i j x => ∏ a : G, g R a i j x)
+  Submodule.Quotient.mk (chartHermitianLineMetricCurvature (c R) (B R) R.boundaryPreimageTransition
     (change_analytic R) (fun i j x hx => (change_analytic R i j x hx).differentiableAt.hasFDerivAt)
-    (fun i j x hx => Finset.univ.analyticAt_fun_prod fun a _ => (transition_isUnit R a i j x hx).1)
-    (fun i j x hx => Finset.prod_ne_zero_iff.mpr fun a _ => (transition_isUnit R a i j x hx).2)
+    (fun i j x hx => (R.boundaryPreimageTransition_analyticAt_ne_zero i j x hx).1)
+    (fun i j x hx => (R.boundaryPreimageTransition_analyticAt_ne_zero i j x hx).2)
     R.boundaryPreimageMetric)
 
 set_option maxRecDepth 3072 in

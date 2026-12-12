@@ -9,7 +9,8 @@ import Uniruledness.AbelianCover.NormalizationComplexZariskiOpens
 
 namespace Uniruledness.AbelianCover
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Set Uniruledness.AppendixA
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Filter Set Uniruledness.AppendixA
+open scoped Topology
 
 noncomputable section
 
@@ -145,20 +146,12 @@ theorem normalizationComplexPointSupport_projection_in_vertex (q : normalization
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- At each point of a sheet over ray zero, ordinary complex coordinates
-identify the full boundary preimage with a coordinate hyperplane. -/
-theorem normalizationComplexPoint_has_rayZeroNormalCoordinates
-    (s : rayBoundary ℂ 0 ⟶ Z) [IsClosedImmersion s]
-    (hs : s ≫ p = rayBoundaryInclusion ℂ 0)
-    (q : normalizationComplexPoints) (hq : normalizationComplexPointSupport q ∈ s.ker.support) :
+/-- Every point of the boundary preimage has coordinates in which the
+preimage is a coordinate hyperplane. -/
+theorem normalizationComplexPoint_has_rayZeroNormalCoordinates_of_support
+    (q : normalizationComplexPoints) (hQ : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0) :
     ∃ (A : NormalizationComplexAnalyticChart) (k : Fin 3), q ∈ A.chart.source ∧ A.chart q k = 0 ∧
       ∀ v ∈ A.chart.target, p (normalizationComplexPointSupport (A.chart.symm v)) ∈ rayBoundarySet ℂ 0 ↔ v k = 0 := by
-  have hRange : (s.ker.support : Set Z) = range s := by
-    rw [Scheme.Hom.support_ker, s.isClosedEmbedding.isClosed_range.closure_eq]
-  obtain ⟨u, hu⟩ : normalizationComplexPointSupport q ∈ range s := hRange ▸ hq
-  have hQ : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0 := by
-    rw [← rayBoundaryInclusion_range ℂ 0]
-    exact ⟨u, (congrArg (fun j : rayBoundary ℂ 0 ⟶ toricScheme ℂ => j u) hs).symm.trans (congrArg p hu)⟩
   obtain ⟨i, z, hz⟩ := toricComplexPoints_has_analytic_vertex_transitions.choose_spec.2.2.1
     (normalizationComplexProjection q)
   have hp : normalizationComplexProjection q = toricComplexVertexMap i z := hz.symm
@@ -174,6 +167,63 @@ theorem normalizationComplexPoint_has_rayZeroNormalCoordinates
     have hJ : j = k := chartFacet_injective i (hj.trans hk.symm)
     rwa [hJ] at hZ
   · exact fun h => ⟨k, hk, h⟩
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 15000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- At each point of a sheet over ray zero, ordinary complex coordinates
+identify the full boundary preimage with a coordinate hyperplane. -/
+theorem normalizationComplexPoint_has_rayZeroNormalCoordinates
+    (s : rayBoundary ℂ 0 ⟶ Z) [IsClosedImmersion s]
+    (hs : s ≫ p = rayBoundaryInclusion ℂ 0)
+    (q : normalizationComplexPoints) (hq : normalizationComplexPointSupport q ∈ s.ker.support) :
+    ∃ (A : NormalizationComplexAnalyticChart) (k : Fin 3), q ∈ A.chart.source ∧ A.chart q k = 0 ∧
+      ∀ v ∈ A.chart.target, p (normalizationComplexPointSupport (A.chart.symm v)) ∈ rayBoundarySet ℂ 0 ↔ v k = 0 := by
+  have hRange : (s.ker.support : Set Z) = range s := by
+    rw [Scheme.Hom.support_ker, s.isClosedEmbedding.isClosed_range.closure_eq]
+  obtain ⟨u, hu⟩ : normalizationComplexPointSupport q ∈ range s := hRange ▸ hq
+  have hQ : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0 := by
+    rw [← rayBoundaryInclusion_range ℂ 0]
+    exact ⟨u, (congrArg (fun j : rayBoundary ℂ 0 ⟶ toricScheme ℂ => j u) hs).symm.trans (congrArg p hu)⟩
+  exact normalizationComplexPoint_has_rayZeroNormalCoordinates_of_support q hQ
+
+set_option maxHeartbeats 9500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The complement of the exceptional preimage is dense in the ordinary
+complex topology. -/
+theorem normalizationComplexPoint_dense_rayZeroComplement :
+    Dense {q : normalizationComplexPoints | p (normalizationComplexPointSupport q) ∉ rayBoundarySet ℂ 0} := by
+  rw [dense_iff_inter_open]
+  intro W hW hN
+  obtain ⟨q, hq⟩ := hN
+  by_cases hB : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0
+  · obtain ⟨A, k, hA, h0, hz⟩ := normalizationComplexPoint_has_rayZeroNormalCoordinates_of_support q hB
+    let c := A.chart
+    let z := c q
+    let v (t : ℂ) : V := fun j => z j + if j = k then t else 0
+    have hV : Continuous v := continuous_pi fun j => by
+      change Continuous (fun t : ℂ => z j + if j = k then t else 0)
+      by_cases hj : j = k
+      · have hAdd : Continuous (fun t : ℂ => z j + t) := continuous_const.add continuous_id
+        exact hAdd.congr fun t => by simp [hj]
+      · simpa only [ite_eq_right hj] using (continuous_const : Continuous fun _ : ℂ => z j + 0)
+    have hv0 : v 0 = z := by simp [v]
+    have hZ : z ∈ c.target := c.map_source hA
+    have hInv : c.symm z = q := c.left_inv hA
+    have hN : ∀ᶠ w in 𝓝 z, w ∈ c.target ∧ c.symm w ∈ W :=
+      (c.open_target.eventually_mem hZ).and
+        ((c.continuousAt_symm hZ).eventually (hW.eventually_mem (by rwa [hInv])))
+    have hV' : Tendsto v (𝓝[≠] (0 : ℂ)) (𝓝 z) := hv0 ▸ (hV.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+    have hT : ∀ᶠ t : ℂ in 𝓝[≠] (0 : ℂ), t ≠ 0 := self_mem_nhdsWithin
+    obtain ⟨t, ⟨ht, hu⟩, hn⟩ := ((hV'.eventually hN).and hT).exists
+    refine ⟨c.symm (v t), hu, ?_⟩
+    change p (normalizationComplexPointSupport (c.symm (v t))) ∉ rayBoundarySet ℂ 0
+    rw [hz (v t) ht]
+    have hCoord : v t k = t := by
+      change z k + (if k = k then t else 0) = t
+      rw [ite_eq_left rfl, show z k = 0 from h0, zero_add]
+    rwa [hCoord]
+  · exact ⟨q, hq, hB⟩
 
 end SchemeProjection
 
