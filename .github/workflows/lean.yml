@@ -12,6 +12,7 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
+          build-args: "+Uniruledness.AbelianCover.KahlerDeterminantRicciFormula +Uniruledness.AbelianCover.HermitianDeterminantRatioGluing +Uniruledness.AbelianCover.DeterminantConnectionGauge"
       - name: Audit curvature and metric gluing proofs
         run: |
           lake env lean --stdin <<'LEAN'
