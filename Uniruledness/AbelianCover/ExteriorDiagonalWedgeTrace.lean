@@ -47,6 +47,28 @@ local instance diagonalExteriorSubalgebra_commutative (a b : I → M) :
 private def diagonalExteriorPair (a b : I → M) (i : I) : diagonalExteriorSubalgebra a b :=
   ⟨exteriorCovectorPair (a i) (b i), Algebra.subset_adjoin (Set.mem_range_self i)⟩
 
+/-- The top power of a sum of exterior covector pairs is the ordered
+product of the pairs times the factorial of their number. -/
+theorem exteriorDiagonalWedge_pow_eq_list_pairs {n : ℕ} (a b : Fin n → M) :
+    (∑ i, exteriorCovectorPair (a i) (b i)) ^ n =
+      n.factorial • (List.ofFn fun i => exteriorCovectorPair (a i) (b i)).prod := by
+  let A := diagonalExteriorSubalgebra a b
+  letI : CommRing A :=
+    { (inferInstance : Ring A) with mul_comm := fun x y => Subtype.ext (setLike_mul_comm x.property y.property) }
+  let u (i : Fin n) : A := diagonalExteriorPair a b i
+  have hZero (i : Fin n) : u i ^ 2 = 0 := by
+    apply Subtype.ext
+    change exteriorCovectorPair (a i) (b i) ^ 2 = 0
+    exact exteriorCovectorPair_square_zero _ _
+  have h : (∑ i, u i) ^ n = n.factorial • (List.ofFn u).prod := by
+    simpa only [Finset.card_univ, Fintype.card_fin, List.prod_ofFn] using
+      (sum_squareZero_pow_card Finset.univ u hZero).1
+  have hu (i : Fin n) : A.val (u i) = exteriorCovectorPair (a i) (b i) := rfl
+  have hu' : (A.val : A → ExteriorAlgebra ℝ M) ∘ u =
+      fun i => exteriorCovectorPair (a i) (b i) := funext hu
+  simpa only [map_pow, map_sum, map_nsmul, map_list_prod, List.map_ofFn, hu, hu'] using
+    congrArg A.val h
+
 /-- The degree immediately above the top diagonal exterior power vanishes. -/
 theorem exteriorDiagonalWedge_pow_card_succ_eq_zero (s : Finset I) (a b : I → M) (w : I → ℝ) :
     (∑ i ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i)) ^

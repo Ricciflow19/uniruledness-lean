@@ -2168,4 +2168,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianChartTransition_congruence
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_chartTransition_contDiffAt
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_exists_scalarIntegral_eq_canonicalCubeCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_pow_eq_list_pairs
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_apply_of_plane_basis
+          #print axioms Uniruledness.AbelianCover.hermitianCoordinateTopWedge_ne_zero
+          #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateScalar_eq_realRicciTrace
           LEAN
