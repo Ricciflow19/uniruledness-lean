@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.HolomorphicAtlasChange
+import Uniruledness.AbelianCover.AtlasKahlerClassChartChange
 import Uniruledness.AbelianCover.NormalizationComplexAnalyticAtlas
 
 /-!
@@ -64,6 +64,44 @@ def normalizationDeRhamEquiv_refinedAtlas :
     intro a
     exact atlasDeRhamTwo_change_roundTrip (s := k) (t := id) ordinary_analyticAt
       (refined_analyticAt A) (ordinary_to_refined_analyticAt A) hk (refined_to_ordinary_analyticAt A) ordinary_cover a
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A Kähler class remains Kähler in any covering analytic refinement. -/
+theorem normalizationDeRhamEquiv_refinedAtlas_mem_kahler
+    {a : AtlasDeRhamTwo c (holomorphicAtlasDerivative c)}
+    (ha : a ∈ kahlerChartClasses c (holomorphicAtlasDerivative c)) :
+    normalizationDeRhamEquiv_refinedAtlas A hCover a ∈
+      kahlerChartClasses (d A) (holomorphicAtlasDerivative (d A)) := by
+  exact atlasDeRhamTwo_change_mem_kahler (s := id) (refined_analyticAt A) ordinary_analyticAt
+    (refined_to_ordinary_analyticAt A) ordinary_cover (ordinary_to_refined_analyticAt A) ha
+
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The analytic real (1,1) subspace is preserved by refinement of the normalization atlas. -/
+def normalizationRealOneOneEquiv_refinedAtlas :
+    realOneOneChartClasses c (holomorphicAtlasDerivative c) ≃ₗ[ℝ]
+      realOneOneChartClasses (d A) (holomorphicAtlasDerivative (d A)) := by
+  let e := normalizationDeRhamEquiv_refinedAtlas A hCover
+  let k (q : M) := (hCover q).choose
+  have hk (q : M) : q ∈ (d A (k q)).source := (hCover q).choose_spec
+  let F := (e.toLinearMap.comp (realOneOneChartClasses c (holomorphicAtlasDerivative c)).subtype).codRestrict
+    (realOneOneChartClasses (d A) (holomorphicAtlasDerivative (d A))) fun a => by
+      exact atlasDeRhamTwo_change_mem_realOneOne (s := id) (refined_analyticAt A) ordinary_analyticAt
+        (refined_to_ordinary_analyticAt A) ordinary_cover a.property
+  let G := (e.symm.toLinearMap.comp (realOneOneChartClasses (d A)
+      (holomorphicAtlasDerivative (d A))).subtype).codRestrict
+    (realOneOneChartClasses c (holomorphicAtlasDerivative c)) fun a => by
+      exact atlasDeRhamTwo_change_mem_realOneOne ordinary_analyticAt (refined_analyticAt A)
+        (ordinary_to_refined_analyticAt A) hk a.property
+  refine LinearEquiv.ofLinearMap F G ?_ ?_
+  · apply LinearMap.ext
+    intro a
+    apply Subtype.ext
+    exact e.apply_symm_apply a.val
+  · apply LinearMap.ext
+    intro a
+    apply Subtype.ext
+    exact e.symm_apply_apply a.val
 
 end
 

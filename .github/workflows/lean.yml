@@ -2403,4 +2403,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRayZeroProjectiveCurvature_wedge_neg
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.boundaryHyperplanePairing_neg_of_kahler
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.firstToricCoordinate_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationRealOneOneEquiv_refinedAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_kahlerClass_of_hermitian
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exists_kahlerChernCoordinates_of_finrank
           LEAN

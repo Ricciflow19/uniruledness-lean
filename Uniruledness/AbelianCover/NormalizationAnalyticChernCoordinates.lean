@@ -208,6 +208,29 @@ def analyticChernCoordinateEquiv
     ⟨hInj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (analyticChernCoordinate_finrank.trans hDim.symm)).mp hInj⟩
 
+set_option maxHeartbeats 10000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- With analytic dimension 29, every real (1,1) class has the stated
+toric and zero-sum exceptional expression, indexed by the geometric sheets. -/
+theorem exists_analyticChernCoordinates
+    (hAdapted : ∀ i : R.indices,
+      (∀ q ∈ (c R i).source, p (normalizationComplexPointSupport q) ∉ rayBoundarySet ℂ 0) ∨
+        Nonempty (NormalizationRayZeroFrameData R i))
+    (hDim : Module.finrank ℝ (OneOne R) = 29) {α : Coh R} (hα : α ∈ OneOne R) :
+    ∃ (x y z : ℝ) (u : G → ℝ), (∑ a, u a = 0) ∧
+      α = R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a := by
+  let E := R.analyticChernCoordinateEquiv hAdapted hDim
+  let v := E.symm ⟨α, hα⟩
+  let u (a : G) := v.2.val a.down
+  have hSum : (∑ a : CoverCharacter, v.2.val a) = 0 := v.2.property
+  refine ⟨v.1.1, v.1.2.1, v.1.2.2, u, ?_, ?_⟩
+  · exact (Equiv.sum_comp (Equiv.ulift : G ≃ CoverCharacter) v.2.val).trans hSum
+  · have hC := congrArg Subtype.val (E.apply_symm_apply ⟨α, hα⟩)
+    change R.adaptedToricBackground v.1.1 v.1.2.1 v.1.2.2 +
+      (∑ a : CoverCharacter, v.2.val a • R.curvatureClass (ULift.up a)) = α at hC
+    rw [← hC]
+    congr 1
+
 end NormalizationExceptionalDivisorAtlas
 
 end
