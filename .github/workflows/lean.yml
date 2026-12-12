@@ -2256,4 +2256,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_pos
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_eq_integral
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_average
+          #print axioms Uniruledness.AbelianCover.canonicalCubeBranchCorrection_overlap
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_exists_overlapEvaluation
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_exists_analytic_branchFrameChange
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeBranchCorrection_changeFrame
           LEAN
