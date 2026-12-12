@@ -93,6 +93,35 @@ private theorem coordinateCovectorPair_apply_basis {J : Type*} [DecidableEq J]
     mul_ite, mul_one, mul_zero, ite_and]
   split_ifs <;> rfl
 
+/-- Every alternating two-form is a linear combination of products of
+the covectors dual to a finite basis. -/
+theorem coordinateTwoForm_eq_basis_sum {J : Type*} [Fintype J] [DecidableEq J]
+    (b : Module.Basis J ℝ E) (η : TwoForm (E := E)) :
+    η = ∑ p : J × J, (η ![b p.1, b p.2] / 2) •
+      coordinateCovectorPair (basisContinuousCovector b p.1) (basisContinuousCovector b p.2) := by
+  apply ContinuousAlternatingMap.toAlternatingMap_injective
+  apply b.ext_alternating
+  intro w _
+  let u := w 0
+  let v := w 1
+  have hVec : (fun i => b (w i)) = ![b u, b v] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [hVec]
+  change η ![b u, b v] =
+    (∑ p : J × J, (η ![b p.1, b p.2] / 2) •
+      coordinateCovectorPair (basisContinuousCovector b p.1) (basisContinuousCovector b p.2)) ![b u, b v]
+  have hSwap : η ![b v, b u] = -η ![b u, b v] := by
+    have h : ![b v, b u] = ![b u, b v] ∘ Equiv.swap (0 : Fin 2) 1 := by
+      funext i
+      fin_cases i <;> rfl
+    rw [h]
+    exact η.toAlternatingMap.map_swap _ Fin.zero_ne_one
+  simp only [ContinuousAlternatingMap.sum_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
+    coordinateCovectorPair_apply_basis, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, hSwap]
+  ring
+
 private theorem coordinateTwoFormCrossSum_apply_basis (b : Module.Basis (I × Fin 2) ℝ E)
     (η : TwoForm (E := E)) (u v : I × Fin 2) :
     let s : Finset ((I × Fin 2) × (I × Fin 2)) := Finset.univ.filter (fun p => p.1.1 ≠ p.2.1)

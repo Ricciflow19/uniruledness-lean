@@ -2203,4 +2203,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_change
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallCanonicalCubeDensity_curvature_pullback
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_canonicalCubeCurvatureIntegral_eq_degree
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_smooth_closed_of_closed
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_swap
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_two_sub
+          #print axioms Uniruledness.AbelianCover.canonicalCubeReferenceCurvature_contDiffOn
+          #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_curvatureIntegral_eq_of_exact_difference
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_canonicalCubeCurvaturePairing_eq_of_exact_difference
           LEAN

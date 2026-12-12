@@ -33,12 +33,52 @@ theorem coordinateTwoFormPower_pullback (A : E →L[ℝ] F) (η : Form F 2) (k :
   | succ k ih =>
     rw [coordinateTwoFormPower, coordinateTwoFormPower, ih, coordinateWedgeTwo_pullback]
 
-private theorem contDiffOn_extDeriv_smooth {n : ℕ} {U : Set E} {η : E → Form E n}
+/-- Exterior differentiation preserves smoothness on open sets. -/
+theorem contDiffOn_extDeriv_smooth {n : ℕ} {U : Set E} {η : E → Form E n}
     (hU : IsOpen U) (hη : ContDiffOn ℝ ∞ η U) : ContDiffOn ℝ ∞ (extDeriv η) U := by
   let A : (E →L[ℝ] Form E n) →L[ℝ] Form E (n + 1) := alternatizeUncurryFinCLM ℝ E ℝ
   have hD : ContDiffOn ℝ ∞ (fderiv ℝ η) U := hη.fderiv_of_isOpen hU (by simp)
   change ContDiffOn ℝ ∞ (A ∘ fderiv ℝ η) U
   exact A.contDiff.comp_contDiffOn hD
+
+/-- Wedging a locally exact two-form with a smooth closed form gives a
+smooth closed form. -/
+theorem coordinateWedgeTwo_smooth_closed_of_locally_exact {n : ℕ} {U : Set E}
+    (hU : IsOpen U) (η : E → Form E 2) (β : E → Form E n)
+    (hLocal : ∀ x ∈ U, ∃ θ : E → E →L[ℝ] ℝ, ContDiff ℝ ∞ θ ∧
+      η =ᶠ[𝓝 x] extDeriv (fun y => ofSubsingleton ℝ E ℝ 0 (θ y)))
+    (hβ : ContDiffOn ℝ ∞ β U) (hClosed : ∀ x ∈ U, extDeriv β x = 0) :
+    ContDiffOn ℝ ∞ (fun x => coordinateWedgeTwo (η x) (β x)) U ∧
+      ∀ x ∈ U, extDeriv (fun y => coordinateWedgeTwo (η y) (β y)) x = 0 := by
+  have hStep (x : E) (hx : x ∈ U) : ∃ γ : E → Form E (n + 1),
+      ContDiffOn ℝ ∞ γ U ∧ (fun y => coordinateWedgeTwo (η y) (β y)) =ᶠ[𝓝 x] extDeriv γ := by
+    obtain ⟨θ, hθ, hEq⟩ := hLocal x hx
+    let γ := fun y => coordinateWedgeOne (θ y) (β y)
+    refine ⟨γ, coordinateWedgeOne_contDiffOn hθ.contDiffOn hβ, ?_⟩
+    filter_upwards [hEq, hU.eventually_mem hx] with y hy hyU
+    rw [hy]
+    exact (extDeriv_coordinateWedgeOne_of_closed θ β y (hθ.differentiable (by simp) y)
+      (hβ.differentiableOn (by simp) y hyU |>.differentiableAt (hU.mem_nhds hyU))
+      (hClosed y hyU)).symm
+  constructor
+  · refine hU.contDiffOn_iff.mpr fun x hx => ?_
+    obtain ⟨γ, hγ, hNear⟩ := hStep x hx
+    exact ((contDiffOn_extDeriv_smooth hU hγ).contDiffAt (hU.mem_nhds hx)).congr_of_eventuallyEq hNear
+  · intro x hx
+    obtain ⟨γ, hγ, hNear⟩ := hStep x hx
+    rw [hNear.extDeriv_eq]
+    exact extDeriv_extDeriv_apply (hγ.contDiffAt (hU.mem_nhds hx)) (by simp)
+
+/-- The wedge of a smooth closed two-form and a smooth closed form is
+smooth and closed. -/
+theorem coordinateWedgeTwo_smooth_closed_of_closed [HasContDiffBump E] {n : ℕ} {U : Set E}
+    (hU : IsOpen U) (η : E → Form E 2) (β : E → Form E n)
+    (hη : ContDiffOn ℝ ∞ η U) (hηClosed : ∀ x ∈ U, extDeriv η x = 0)
+    (hβ : ContDiffOn ℝ ∞ β U) (hβClosed : ∀ x ∈ U, extDeriv β x = 0) :
+    ContDiffOn ℝ ∞ (fun x => coordinateWedgeTwo (η x) (β x)) U ∧
+      ∀ x ∈ U, extDeriv (fun y => coordinateWedgeTwo (η y) (β y)) x = 0 :=
+  coordinateWedgeTwo_smooth_closed_of_locally_exact hU η β
+    (exists_smooth_localPrimitive_of_closedTwoForm hU η hη hηClosed) hβ hβClosed
 
 /-- Wedge powers of a locally exact two-form are smooth and closed.
 Local one-form primitives suffice, since exterior differentiation
@@ -55,27 +95,8 @@ theorem coordinateTwoFormPower_smooth_closed {U : Set E} (hU : IsOpen U) (η : E
     rw [extDeriv, fderiv_fun_const, ← alternatizeUncurryFinCLM_apply]
     exact map_zero (alternatizeUncurryFinCLM ℝ E ℝ)
   | succ k ih =>
-    let B (y : E) := coordinateTwoFormPower (η y) k
-    have hStep (x : E) (hx : x ∈ U) : ∃ γ : E → Form E (2 * k + 1),
-        ContDiffOn ℝ ∞ γ U ∧
-        (fun y => coordinateTwoFormPower (η y) (k + 1)) =ᶠ[𝓝 x] extDeriv γ := by
-      obtain ⟨θ, hθ, hEq⟩ := hLocal x hx
-      let γ := fun y => coordinateWedgeOne (θ y) (B y)
-      refine ⟨γ, coordinateWedgeOne_contDiffOn hθ.contDiffOn ih.1, ?_⟩
-      filter_upwards [hEq, hU.eventually_mem hx] with y hy hyU
-      change coordinateWedgeTwo (η y) (B y) = extDeriv γ y
-      rw [hy]
-      exact (extDeriv_coordinateWedgeOne_of_closed θ B y (hθ.differentiable (by simp) y)
-        (ih.1.differentiableOn (by simp) y hyU |>.differentiableAt (hU.mem_nhds hyU))
-        (ih.2 y hyU)).symm
-    constructor
-    · refine hU.contDiffOn_iff.mpr fun x hx => ?_
-      obtain ⟨γ, hγ, hNear⟩ := hStep x hx
-      exact ((contDiffOn_extDeriv_smooth hU hγ).contDiffAt (hU.mem_nhds hx)).congr_of_eventuallyEq hNear
-    · intro x hx
-      obtain ⟨γ, hγ, hNear⟩ := hStep x hx
-      rw [hNear.extDeriv_eq]
-      exact extDeriv_extDeriv_apply (hγ.contDiffAt (hU.mem_nhds hx)) (by simp)
+    exact coordinateWedgeTwo_smooth_closed_of_locally_exact hU η
+      (fun y => coordinateTwoFormPower (η y) k) hLocal ih.1 ih.2
 
 /-- Smooth closed two-forms have smooth closed wedge powers on open sets. -/
 theorem coordinateTwoFormPower_smooth_closed_of_closed [HasContDiffBump E]

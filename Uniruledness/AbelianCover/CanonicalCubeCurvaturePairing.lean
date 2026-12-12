@@ -111,6 +111,18 @@ theorem canonicalCubeReferenceCurvature_continuousOn {U : Set E} (hU : IsOpen U)
   simpa only [hermitianLogDeterminantCurvature, H, hermitianLineDensityMatrix_det_re] using
     hermitianLogDeterminantCurvature_continuousOn hU H hH hHPos
 
+/-- A positive smooth reference density has smooth curvature. -/
+theorem canonicalCubeReferenceCurvature_contDiffOn {U : Set E} (hU : IsOpen U)
+    (r : E → ℝ) (hr : ContDiffOn ℝ ∞ r U) (hPos : ∀ y ∈ U, 0 < r y) :
+    ContDiffOn ℝ ∞ (extDeriv (complexPotentialOneForm (fun y => Real.log (r y)))) U := by
+  have hLog := hr.log (fun y hy => (hPos y hy).ne')
+  have hCov : ContDiffOn ℝ ∞ (complexPotentialCovector (fun y => Real.log (r y))) U :=
+    complexPotentialCovector_contDiffOn_of_succ hU (by simpa using hLog)
+  let L := (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ)
+    (0 : Fin 1)).toContinuousLinearEquiv
+  apply contDiffOn_extDeriv_smooth hU
+  exact L.contDiff.comp_contDiffOn hCov
+
 variable {M : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M]
   [FiniteDimensional ℝ E] [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]
   [ChartedSpace E M] [IsManifold (𝓘(ℝ, E)) ∞ M] [HasContDiffBump E]

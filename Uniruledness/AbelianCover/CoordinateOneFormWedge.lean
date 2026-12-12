@@ -256,6 +256,22 @@ def coordinateWedgeTwoLinearLeft {n : ℕ} (β : Form E n) : Form E 2 →ₗ[ℝ
     simp only [RingHom.id_apply, coordinateWedgeTwo, h, ContinuousLinearMap.comp_smul,
       twiceAlternatize, ← alternatizeUncurryFinCLM_apply, map_smul, smul_comm (2 : ℝ)⁻¹ r]
 
+/-- Wedging a fixed two-form with an alternating form is linear. -/
+def coordinateWedgeTwoLinearRight {n : ℕ} (η : Form E 2) : Form E n →ₗ[ℝ] Form E (n + 2) where
+  toFun β := coordinateWedgeTwo η β
+  map_add' β γ := by
+    have h : multiplyCovector (β + γ) = multiplyCovector β + multiplyCovector γ := by
+      ext θ u
+      simp only [multiplyCovector_apply, _root_.add_apply, smul_add]
+    simp only [coordinateWedgeTwo, h, ContinuousLinearMap.add_comp, twiceAlternatize_add, smul_add]
+  map_smul' r β := by
+    have h : multiplyCovector (r • β) = r • multiplyCovector β := by
+      ext θ u
+      simp only [multiplyCovector_apply, _root_.smul_apply, smul_comm (θ u) r β]
+    simp only [RingHom.id_apply, coordinateWedgeTwo, h, ContinuousLinearMap.smul_comp,
+      twiceAlternatize, ← alternatizeUncurryFinCLM_apply, ContinuousLinearMap.comp_smul,
+      map_smul, smul_comm (2 : ℝ)⁻¹ r]
+
 /-- Evaluating the wedge of continuous coordinate forms on fixed
 vectors gives a continuous coefficient. -/
 theorem coordinateWedgeTwo_apply_continuousOn {X : Type*} [TopologicalSpace X]

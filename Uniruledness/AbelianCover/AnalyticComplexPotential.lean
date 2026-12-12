@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 namespace Uniruledness.AbelianCover
 
 open Complex ContinuousAlternatingMap Filter
-open scoped Topology
+open scoped ContDiff Topology
 
 noncomputable section
 
@@ -40,15 +40,22 @@ theorem complexPotentialCovector_congr {f g : E → ℝ} {x : E} (h : f =ᶠ[�
     complexPotentialCovector f x = complexPotentialCovector g x := by
   rw [complexPotentialCovector, complexPotentialCovector, h.fderiv_eq (𝕜 := ℝ)]
 
+/-- The conjugate covector loses one derivative from its real potential. -/
+theorem complexPotentialCovector_contDiffOn_of_succ {r : ℕ∞ω} {f : E → ℝ} {U : Set E}
+    (hU : IsOpen U) (hf : ContDiffOn ℝ (r + 1) f U) :
+    ContDiffOn ℝ r (complexPotentialCovector f) U := by
+  let L : (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] ℝ :=
+    (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
+  have hd : ContDiffOn ℝ r (fderiv ℝ f) U := hf.fderiv_of_isOpen hU le_rfl
+  exact (L.contDiff.comp_contDiffOn hd).neg
+
 /-- A twice smoothly differentiable potential has a continuously
 differentiable conjugate covector in the same coordinates. -/
 theorem complexPotentialCovector_contDiffOn {f : E → ℝ} {U : Set E}
     (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) :
     ContDiffOn ℝ 1 (complexPotentialCovector f) U := by
-  let L : (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] ℝ :=
-    (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
-  have hd : ContDiffOn ℝ 1 (fderiv ℝ f) U := hf.fderiv_of_isOpen hU (by norm_num)
-  exact (L.contDiff.comp_contDiffOn hd).neg
+  apply complexPotentialCovector_contDiffOn_of_succ hU
+  rwa [show (1 : ℕ∞ω) + 1 = 2 by norm_num]
 
 private def imaginaryPotentialZeroForm (g : E → ℂ) (x : E) : E [⋀^Fin 0]→L[ℝ] ℝ :=
   constOfIsEmpty ℝ E (Fin 0) ((g x).im)
