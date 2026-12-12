@@ -2248,4 +2248,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kahlerChartClasses_finite_average
           #print axioms Uniruledness.AbelianCover.holomorphicProjection_cubedJacobian_eq_branchProduct
           #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_has_holomorphic_branchCorrection
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoPullback_comp
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoPullback_mem_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationDeck_chart_fderiv_injective
+          #print axioms Uniruledness.AbelianCover.normalizationDeck_deRhamAverage_mem_kahler
+          #print axioms Uniruledness.AbelianCover.normalizationDeck_deRhamAverage_fixed
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_pos
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_eq_integral
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDeckDeRhamPeriod_average
           LEAN
