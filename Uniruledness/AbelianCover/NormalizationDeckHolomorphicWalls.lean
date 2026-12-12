@@ -49,8 +49,13 @@ def normalizationExceptionalWallDeckAffineLift (g : G) (e : Fin 2) : C(ℂ, Z) :
 
 /-- The wall lifts on all the sheets are holomorphic. -/
 theorem normalizationExceptionalWallDeckAffineLift_contMDiff (g : G) (e : Fin 2) :
-    ContMDiff (𝓘(ℂ, ℂ)) (𝓘(ℂ, V)) ω (normalizationExceptionalWallDeckAffineLift g e) :=
-  ContMDiff.comp (normalizationComplexDeck_contMDiff g) (normalizationExceptionalWallAffineLift_contMDiff e)
+    ContMDiff (𝓘(ℂ, ℂ)) (𝓘(ℂ, V)) ω (normalizationExceptionalWallDeckAffineLift g e) := by
+  let φ : Z → Z := fun p => g • p
+  let L : ℂ → Z := normalizationExceptionalWallAffineLift e
+  have hφ : ContMDiff (𝓘(ℂ, V)) (𝓘(ℂ, V)) ω φ := normalizationComplexDeck_contMDiff g
+  have hL : ContMDiff (𝓘(ℂ, ℂ)) (𝓘(ℂ, V)) ω L := normalizationExceptionalWallAffineLift_contMDiff e
+  change ContMDiff (𝓘(ℂ, ℂ)) (𝓘(ℂ, V)) ω (φ ∘ L)
+  exact ContMDiff.comp (f := L) (g := φ) hφ hL
 
 /-- The whole compact wall sphere on a sheet labeled by a deck element. -/
 def normalizationExceptionalWallDeckSphere (g : G) : C(OnePoint ℂ, Z) :=
