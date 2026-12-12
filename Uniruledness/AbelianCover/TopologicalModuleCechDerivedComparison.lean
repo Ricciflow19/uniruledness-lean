@@ -91,11 +91,14 @@ variable [HasExt.{u} (C (K := K) (T := T))] [Fintype I]
 
 set_option maxHeartbeats 6700000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- For any finite open cover, the first Čech group injects linearly
-into first sheaf cohomology. No acyclicity of the cover is required. -/
-def topologicalModuleCechHOneToDerivedOfPresentation
+private def topologicalModuleCechHOneToDerivedOfPresentationWithLift
     {S : ShortComplex (C (K := K) (T := T))} (hS : S.ShortExact) [Injective S.X₂] (hU : iSup U = ⊤) :
-    {L : ModulePresheafCechHOne S.X₁.obj U →ₗ[K] topologicalModuleHOne S.X₁ // Function.Injective L} := by
+    {L : ModulePresheafCechHOne S.X₁.obj U →ₗ[K] topologicalModuleHOne S.X₁ //
+      Function.Injective L ∧
+        ∀ (v : (d₁ U S.X₁).ker) (y : ModulePresheafCechZero S.X₂.obj U) (z : Γtop S.X₃),
+          d₀ U S.X₂ y = c₁ U S.f v.val →
+          c₀ U S.g y = (topologicalModuleCechGlobalSectionsEquiv U S.X₃ hU z).val →
+          L (Submodule.Quotient.mk v) = topologicalModuleHOneCokernelEquiv hS (Submodule.Quotient.mk z)} := by
   have hInj : Function.Injective (c₁ U S.f) := by
     intro a b hab
     funext i j
@@ -132,8 +135,44 @@ def topologicalModuleCechHOneToDerivedOfPresentation
     (c₀ U S.f) (c₁ U S.f) (c₂ U S.f) (c₀ U S.g) (c₁ U S.g)
     (modulePresheafCech_square S.X₁.obj U) (c₀_comm U S.f) (c₁_comm U S.f) (c₀_comm U S.g)
     hInj hExact₀ hExact₁ hMiddle
-  let E := (globalCokernelEquiv U (S := S) hU).symm.trans (topologicalModuleHOneCokernelEquiv hS)
-  exact ⟨E.toLinearMap.comp L.val, E.injective.comp L.property⟩
+  let G := globalCokernelEquiv U (S := S) hU
+  let E := G.symm.trans (topologicalModuleHOneCokernelEquiv hS)
+  refine ⟨E.toLinearMap.comp L.val, E.injective.comp L.property.1, ?_⟩
+  intro v y z hy hz
+  let J := cyclesZeroMap U S.g
+  let E₃ := topologicalModuleCechGlobalSectionsEquiv U S.X₃ hU
+  have hClosed : d₀ U S.X₃ (c₀ U S.g y) = 0 := by
+    rw [← c₀_comm U S.g, hy]
+    exact (hExact₁ _).mpr ⟨v.val, rfl⟩
+  let w : (d₀ U S.X₃).ker := ⟨c₀ U S.g y, hClosed⟩
+  have hLift : L.val (Submodule.Quotient.mk v) = J.range.mkQ w := L.property.2 v y hy
+  have hGz : G (Submodule.Quotient.mk z) = J.range.mkQ w := by
+    change J.range.mkQ (E₃ z) = J.range.mkQ w
+    exact congrArg J.range.mkQ (Subtype.ext hz.symm)
+  have hBack : G.symm (J.range.mkQ w) = Submodule.Quotient.mk z := by
+    exact (LinearEquiv.symm_apply_eq G).mpr hGz.symm
+  calc
+    E (L.val (Submodule.Quotient.mk v)) = E (J.range.mkQ w) := congrArg E hLift
+    _ = _ := congrArg (topologicalModuleHOneCokernelEquiv hS) hBack
+
+/-- For any finite open cover, the first Čech group injects linearly
+into first sheaf cohomology. -/
+def topologicalModuleCechHOneToDerivedOfPresentation
+    {S : ShortComplex (C (K := K) (T := T))} (hS : S.ShortExact) [Injective S.X₂] (hU : iSup U = ⊤) :
+    {L : ModulePresheafCechHOne S.X₁.obj U →ₗ[K] topologicalModuleHOne S.X₁ // Function.Injective L} :=
+  let E := topologicalModuleCechHOneToDerivedOfPresentationWithLift U hS hU
+  ⟨E.val, E.property.1⟩
+
+/-- The Čech-to-derived map is represented by the global section
+obtained from any local primitive of the given Čech cocycle. -/
+theorem topologicalModuleCechHOneToDerivedOfPresentation_apply_lift
+    {S : ShortComplex (C (K := K) (T := T))} (hS : S.ShortExact) [Injective S.X₂] (hU : iSup U = ⊤)
+    (v : (d₁ U S.X₁).ker) (y : ModulePresheafCechZero S.X₂.obj U) (z : Γtop S.X₃)
+    (hy : d₀ U S.X₂ y = c₁ U S.f v.val)
+    (hz : c₀ U S.g y = (topologicalModuleCechGlobalSectionsEquiv U S.X₃ hU z).val) :
+    (topologicalModuleCechHOneToDerivedOfPresentation U hS hU).val (Submodule.Quotient.mk v) =
+      topologicalModuleHOneCokernelEquiv hS (Submodule.Quotient.mk z) :=
+  (topologicalModuleCechHOneToDerivedOfPresentationWithLift U hS hU).property.2 v y z hy hz
 
 variable [EnoughInjectives (C (K := K) (T := T))]
 

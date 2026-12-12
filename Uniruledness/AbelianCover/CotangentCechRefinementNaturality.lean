@@ -13,10 +13,13 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X : Scheme.{u}}
-variable {I J : Type} [DecidableEq I] [DecidableEq J]
-variable (U : I → X.Opens) (V : J → X.Opens) (φ : J → I) (h : ∀ j, V j ≤ U (φ j))
-variable {P Q : X.Opensᵒᵖ ⥤ ModuleCat.{u} K} (η : P ⟶ Q)
+variable {K : Type u} [CommRing K] {I J : Type} [DecidableEq I] [DecidableEq J]
+
+section Coefficients
+
+variable {L : Type u} [CompleteLattice L]
+variable (U : I → L) (V : J → L) (φ : J → I) (h : ∀ j, V j ≤ U (φ j))
+variable {P Q : Lᵒᵖ ⥤ ModuleCat.{u} K} (η : P ⟶ Q)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem modulePresheafCechRefinementRes_natural {S : Finset I} {T : Finset J}
@@ -45,6 +48,11 @@ theorem modulePresheafCechRefinement_natural_one (x : ModulePresheafCechOne P U)
   funext j k
   exact modulePresheafCechRefinementRes_natural U V φ h η
     (S := {φ j, φ k}) (T := {j, k}) (by simp) (x (φ j) (φ k))
+
+end Coefficients
+
+variable {X : Scheme.{u}}
+variable (U : I → X.Opens) (V : J → X.Opens) (φ : J → I) (h : ∀ j, V j ≤ U (φ j))
 
 set_option backward.isDefEq.respectTransparency false in
 theorem schemeModuleCechGlobalSectionsEquiv_refinement (f : X ⟶ Spec (CommRingCat.of K))

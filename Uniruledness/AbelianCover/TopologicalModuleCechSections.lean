@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.CotangentCechFamilyDecomposition
+import Uniruledness.AbelianCover.CotangentCechCoverRefinement
 import Uniruledness.AbelianCover.FlasqueModuleCechVanishing
 import Uniruledness.AbelianCover.InjectiveTopologicalModuleRestrictions
 
@@ -95,6 +95,51 @@ def topologicalModuleCechOneCycle
   rw [hv]
   abel
 
+/-- Interpret a first Čech cocycle as sections on pairwise overlaps. -/
+def topologicalModuleCechCycleToOverlaps :
+    (modulePresheafCechDifferentialOne P U).ker →ₗ[K] (∀ i j, P.obj (op (U i ⊓ U j))) :=
+  LinearMap.pi fun i => LinearMap.pi fun j =>
+    (pairSection U P i j).toLinearMap.comp
+      ((LinearMap.proj j).comp ((LinearMap.proj i).comp (modulePresheafCechDifferentialOne P U).ker.subtype))
+
+theorem topologicalModuleCechCycleToOverlaps_injective :
+    Function.Injective (topologicalModuleCechCycleToOverlaps U P) := by
+  intro b d h
+  apply Subtype.ext
+  funext i j
+  apply (pairSection U P i j).injective
+  exact congrFun (congrFun h i) j
+
+theorem topologicalModuleCechCycleToOverlaps_apply
+    (v : ∀ i j, P.obj (op (U i ⊓ U j)))
+    (hv : ∀ i j k,
+      restrict P (le_inf (inf_le_left.trans inf_le_left) inf_le_right) (v i k) =
+        (restrict P inf_le_left (v i j) +
+          restrict P (le_inf (inf_le_left.trans inf_le_right) inf_le_right) (v j k) :
+            P.obj (op (U i ⊓ U j ⊓ U k)))) :
+    topologicalModuleCechCycleToOverlaps U P (topologicalModuleCechOneCycle U P v hv) = v := by
+  funext i j
+  exact (pairSection U P i j).apply_symm_apply (v i j)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A Čech cocycle whose class is zero is the difference of sections
+on the covering opens. -/
+theorem topologicalModuleCechCycle_exists_boundary
+    (b : (modulePresheafCechDifferentialOne P U).ker)
+    (hb : (Submodule.Quotient.mk b : ModulePresheafCechHOne P U) = 0) :
+    ∃ a : ∀ i, P.obj (op (U i)), ∀ i j,
+      topologicalModuleCechCycleToOverlaps U P b i j =
+        restrict P inf_le_right (a j) - restrict P inf_le_left (a i) := by
+  let d := cechOneBoundaries (modulePresheafCechDifferentialZero P U)
+    (modulePresheafCechDifferentialOne P U) (modulePresheafCech_square P U)
+  obtain ⟨u, hu⟩ := (Submodule.Quotient.mk_eq_zero d.range).mp hb
+  refine ⟨fun i => singleSection U P i (u i), ?_⟩
+  intro i j
+  have h := congrFun (congrFun (congrArg Subtype.val hu) i) j
+  change modulePresheafCechDifferentialZero P U u i j = b.val i j at h
+  change pairSection U P i j (b.val i j) = _
+  rw [← h, zeroth_eq_difference]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Adding the differences of restrictions of a zero-cochain leaves
 the first Čech class unchanged. -/
@@ -131,6 +176,43 @@ theorem topologicalModuleCechOneCycle_class_eq_of_boundary
   apply sub_eq_zero.mp
   rw [← map_sub, ← hDiff]
   exact (Submodule.Quotient.mk_eq_zero d.range).mpr ⟨u, rfl⟩
+
+
+set_option maxHeartbeats 4400000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting intrinsic overlap cocycles agrees with the refinement
+map on finite-intersection Čech cocycles. -/
+theorem topologicalModuleCechOneCycle_refinement
+    {J : Type} [DecidableEq J] (V : J → Opens T) (ρ : J → I) (hρ : ∀ j, V j ≤ U (ρ j))
+    (v : ∀ i j, P.obj (op (U i ⊓ U j))) (w : ∀ i j, P.obj (op (V i ⊓ V j)))
+    (hv : ∀ i j k,
+      restrict P (le_inf (inf_le_left.trans inf_le_left) inf_le_right) (v i k) =
+        (restrict P inf_le_left (v i j) +
+          restrict P (le_inf (inf_le_left.trans inf_le_right) inf_le_right) (v j k) :
+            P.obj (op (U i ⊓ U j ⊓ U k))))
+    (hw : ∀ i j k,
+      restrict P (le_inf (inf_le_left.trans inf_le_left) inf_le_right) (w i k) =
+        (restrict P inf_le_left (w i j) +
+          restrict P (le_inf (inf_le_left.trans inf_le_right) inf_le_right) (w j k) :
+            P.obj (op (V i ⊓ V j ⊓ V k))))
+    (h : ∀ j k, w j k = restrict P (inf_le_inf (hρ j) (hρ k)) (v (ρ j) (ρ k))) :
+    modulePresheafCechRefinementCyclesOne P U V ρ hρ (topologicalModuleCechOneCycle U P v hv) =
+      topologicalModuleCechOneCycle V P w hw := by
+  apply Subtype.ext
+  funext j k
+  let d : ({j, k} : Finset J).inf V ≤ ({ρ j, ρ k} : Finset I).inf U := by
+    simpa only [Finset.inf_insert, Finset.inf_singleton] using inf_le_inf (hρ j) (hρ k)
+  let b := (pairSection U P (ρ j) (ρ k)).symm (v (ρ j) (ρ k))
+  change P.map (homOfLE d).op b = (pairSection V P j k).symm (w j k)
+  apply (pairSection V P j k).injective
+  rw [LinearEquiv.apply_symm_apply]
+  have ht := modulePresheafSectionCongr_restrict P
+    (show ({ρ j, ρ k} : Finset I).inf U = U (ρ j) ⊓ U (ρ k) by simp)
+    (show ({j, k} : Finset J).inf V = V j ⊓ V k by simp)
+    d (inf_le_inf (hρ j) (hρ k)) b
+  change pairSection V P j k (P.map (homOfLE d).op b) =
+    restrict P (inf_le_inf (hρ j) (hρ k)) (pairSection U P (ρ j) (ρ k) b) at ht
+  rw [ht, show pairSection U P (ρ j) (ρ k) b = v (ρ j) (ρ k) from LinearEquiv.apply_symm_apply _ _, h]
 
 private theorem restrict_comp {U V W : Opens T} (h : U ≤ V) (g : V ≤ W) (x : P.obj (op W)) :
     restrict P h (restrict P g x) = restrict P (h.trans g) x := by
@@ -190,6 +272,21 @@ def topologicalModuleCechGlobalSectionsEquiv (hU : iSup U = ⊤) :
     funext i
     exact (singleSection U F.obj i).injective
       (((singleSection U F.obj i).apply_symm_apply _).trans (hz i))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The global-section equivalence restricts the section to each
+single-chart term. -/
+theorem topologicalModuleCechGlobalSectionsEquiv_apply (hU : iSup U = ⊤)
+    (x : F.obj.obj (op (⊤ : Opens T))) (i : I) :
+    (topologicalModuleCechGlobalSectionsEquiv U F hU x).val i =
+      F.obj.map (homOfLE (le_top : ({i} : Finset I).inf U ≤ ⊤)).op x := by
+  let W := ({i} : Finset I).inf U
+  change cochainGlobalRestriction U F.obj x i = _
+  apply (singleSection U F.obj i).injective
+  rw [show cochainGlobalRestriction U F.obj x i =
+    (singleSection U F.obj i).symm (restrict F.obj le_top x) from rfl, LinearEquiv.apply_symm_apply]
+  exact (modulePresheafSectionCongr_restrict F.obj rfl
+    (Finset.inf_singleton (f := U) (b := i)) (le_top : W ≤ ⊤) le_top x).symm
 
 set_option maxHeartbeats 4000000 in
 set_option backward.isDefEq.respectTransparency false in

@@ -29,7 +29,14 @@ def cechHOneInjectiveComparison
     (hi₁ : Function.Injective f₁) (hx₀ : Function.Exact f₀ r₀) (hx₁ : Function.Exact f₁ r₁)
     (hMiddle : Function.Exact e₀ e₁) :
     {L : CechHOne d₀ d₁ hd →ₗ[R] (↥s₀.ker ⧸ (cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range) //
-      Function.Injective L} := by
+      Function.Injective L ∧
+        ∀ (v : d₁.ker) (y : B₀) (hy : e₀ y = f₁ v.val),
+          L ((cechOneBoundaries d₀ d₁ hd).range.mkQ v) =
+            (cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀).range.mkQ
+              ⟨r₀ y, by
+                change s₀ (r₀ y) = 0
+                rw [← hr₀, hy]
+                exact (hx₁ _).mpr ⟨v.val, rfl⟩⟩} := by
   let p := (cechOneBoundaries d₀ d₁ hd).range
   let J := cechZeroCyclesMap e₀ s₀ r₀ r₁ hr₀
   have hPrimitive (v : d₁.ker) : ∃ b : B₀, e₀ b = f₁ v.val := by
@@ -78,18 +85,20 @@ def cechHOneInjectiveComparison
       exact (hx₀ _).mpr ⟨x, rfl⟩
     rw [hx, map_zero]
   let L := p.liftQ δ hRange
-  refine ⟨L, (injective_iff_map_eq_zero L).mpr ?_⟩
-  intro w hw
-  obtain ⟨v, rfl⟩ := p.mkQ_surjective w
-  change J.range.mkQ (z v) = 0 at hw
-  obtain ⟨y, hy⟩ := (Submodule.Quotient.mk_eq_zero J.range).mp hw
-  have hEq : r₀ y.val = r₀ (b v) := congrArg Subtype.val hy
-  have hB : r₀ (b v - y.val) = 0 := by rw [map_sub, hEq, sub_self]
-  obtain ⟨x, hx⟩ := (hx₀ _).mp hB
-  have hX : d₀ x = v.val := by
-    apply hi₁
-    rw [hf₀, hx, map_sub, hb, LinearMap.mem_ker.mp y.property, sub_zero]
-  exact (Submodule.Quotient.mk_eq_zero p).mpr ⟨x, Subtype.ext hX⟩
+  refine ⟨L, (injective_iff_map_eq_zero L).mpr ?_, ?_⟩
+  · intro w hw
+    obtain ⟨v, rfl⟩ := p.mkQ_surjective w
+    change J.range.mkQ (z v) = 0 at hw
+    obtain ⟨y, hy⟩ := (Submodule.Quotient.mk_eq_zero J.range).mp hw
+    have hEq : r₀ y.val = r₀ (b v) := congrArg Subtype.val hy
+    have hB : r₀ (b v - y.val) = 0 := by rw [map_sub, hEq, sub_self]
+    obtain ⟨x, hx⟩ := (hx₀ _).mp hB
+    have hX : d₀ x = v.val := by
+      apply hi₁
+      rw [hf₀, hx, map_sub, hb, LinearMap.mem_ker.mp y.property, sub_zero]
+    exact (Submodule.Quotient.mk_eq_zero p).mpr ⟨x, Subtype.ext hX⟩
+  · intro v y hy
+    exact hChoice v y hy
 
 end
 

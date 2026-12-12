@@ -12,10 +12,10 @@ universe u
 
 noncomputable section
 
-variable {K : Type u} [CommRing K] {X : Scheme.{u}}
-variable (P : X.Opensᵒᵖ ⥤ ModuleCat.{u} K)
+variable {K : Type u} [CommRing K] {L : Type u} [CompleteLattice L]
+variable (P : Lᵒᵖ ⥤ ModuleCat.{u} K)
 variable {I J : Type} [DecidableEq I] [DecidableEq J]
-variable (U : I → X.Opens) (V : J → X.Opens) (φ : J → I)
+variable (U : I → L) (V : J → L) (φ : J → I)
 variable (h : ∀ j, V j ≤ U (φ j))
 
 include h in

@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.PluriharmonicPotentialCotangent
+import Uniruledness.AbelianCover.CotangentCechCoverRefinement
 import Uniruledness.AbelianCover.TopologicalModuleCechSections
 
 /-!
@@ -7,7 +8,7 @@ import Uniruledness.AbelianCover.TopologicalModuleCechSections
 
 namespace Uniruledness.AbelianCover
 
-open Opposite TopologicalSpace
+open CategoryTheory Opposite TopologicalSpace
 open scoped ContDiff
 
 noncomputable section
@@ -56,6 +57,7 @@ variable (hT : ∀ i j x, x ∈ ((c i).symm.trans (c j)).source →
 private abbrev cotangentDifference (p : LocalCurvaturePotentials c U η) :=
   potentialDifferenceCotangent c U p.potential hT p.smooth p.difference_flat
 
+omit [DecidableEq J] in
 private theorem cotangentDifference_isCocycle (p : LocalCurvaturePotentials c U η) (j l m : J) :
     holomorphicCotangentRestrict c (show U j ⊓ U l ⊓ U m ≤ U j ⊓ U m from
       le_inf (inf_le_left.trans inf_le_left) inf_le_right) (cotangentDifference hT p j m) =
@@ -65,18 +67,37 @@ private theorem cotangentDifference_isCocycle (p : LocalCurvaturePotentials c U 
       le_inf (inf_le_left.trans inf_le_right) inf_le_right) (cotangentDifference hT p l m) :=
   (potentialDifferenceCotangent_cocycle c U p.potential hT p.smooth p.difference_flat j l m).symm
 
+/-- The holomorphic cocycle obtained by taking the complex differentials
+of the differences of local potentials. -/
+def localCurvaturePotentialCechCycle (p : LocalCurvaturePotentials c U η) :
+    (modulePresheafCechDifferentialOne (holomorphicCotangentPresheaf c) U).ker :=
+  topologicalModuleCechOneCycle (T := TopCat.of M) U (holomorphicCotangentPresheaf c)
+    (cotangentDifference hT p) (cotangentDifference_isCocycle hT p)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem localCurvaturePotentialCechCycle_overlap_apply (p : LocalCurvaturePotentials c U η)
+    (j l : J) (i : I) (x : cotangentChartDomain c (U j ⊓ U l) i) :
+    let b : holomorphicCotangentSections c (U j ⊓ U l) :=
+      topologicalModuleCechCycleToOverlaps (T := TopCat.of M) U (holomorphicCotangentPresheaf c)
+        (localCurvaturePotentialCechCycle hT p) j l
+    b.val i x =
+      potentialComplexCovector (fun y => p.potential l ((c i).symm y) - p.potential j ((c i).symm y)) x := by
+  change
+    (topologicalModuleCechCycleToOverlaps (T := TopCat.of M) U (holomorphicCotangentPresheaf c)
+      (localCurvaturePotentialCechCycle hT p) j l : holomorphicCotangentSections c (U j ⊓ U l)).val i x = _
+  let P : TopCat.Presheaf (ModuleCat ℂ) (TopCat.of M) := holomorphicCotangentPresheaf c
+  have h := topologicalModuleCechCycleToOverlaps_apply (T := TopCat.of M) U P
+    (cotangentDifference hT p) (cotangentDifference_isCocycle hT p)
+  exact congrArg (fun a : ∀ j l, P.obj (op (U j ⊓ U l)) =>
+    (a j l : holomorphicCotangentSections c (U j ⊓ U l)).val i x) h
+
 set_option maxHeartbeats 5500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Local potentials for a real two-form determine a degree-one
 holomorphic cotangent Čech class. -/
 def localCurvaturePotentialCechClass (p : LocalCurvaturePotentials c U η) :
-    ModulePresheafCechHOne (holomorphicCotangentPresheaf c) U := by
-  let P : TopCat.Presheaf (ModuleCat ℂ) (TopCat.of M) := holomorphicCotangentPresheaf c
-  let d := cechOneBoundaries (modulePresheafCechDifferentialZero P U)
-    (modulePresheafCechDifferentialOne P U) (modulePresheafCech_square P U)
-  let b := topologicalModuleCechOneCycle (T := TopCat.of M) U P
-    (cotangentDifference hT p) (cotangentDifference_isCocycle hT p)
-  exact d.range.mkQ b
+    ModulePresheafCechHOne (holomorphicCotangentPresheaf c) U :=
+  Submodule.Quotient.mk (localCurvaturePotentialCechCycle hT p)
 
 set_option maxHeartbeats 5700000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -115,6 +136,39 @@ theorem localCurvaturePotentialCechClass_eq (p q : LocalCurvaturePotentials c U 
   rw [potentialComplexDifferential_sub hPl hPj, potentialComplexDifferential_sub hQl hQj,
     potentialComplexDifferential_sub hPl hQl, potentialComplexDifferential_sub hPj hQj]
   abel
+
+variable {L : Type} [DecidableEq L]
+
+/-- Restrict local potentials along a refinement of open families. -/
+def LocalCurvaturePotentials.refine {V : L → Opens M} (ρ : L → J) (hρ : ∀ l, V l ≤ U (ρ l))
+    (p : LocalCurvaturePotentials c U η) : LocalCurvaturePotentials c V η where
+  potential l := p.potential (ρ l)
+  smooth l i x hx := p.smooth (ρ l) i x (cotangentChartDomain_mono c (hρ l) i hx)
+  curvature l i x hx := p.curvature (ρ l) i x (cotangentChartDomain_mono c (hρ l) i hx)
+
+set_option maxHeartbeats 6100000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting local potentials gives the restriction of their
+holomorphic Čech class to the same refinement. -/
+theorem localCurvaturePotentialCechClass_refinement {V : L → Opens M} (ρ : L → J)
+    (hρ : ∀ l, V l ≤ U (ρ l)) (p : LocalCurvaturePotentials c U η) :
+    modulePresheafCechRefinementHOne (holomorphicCotangentPresheaf c) U V ρ hρ
+      (localCurvaturePotentialCechClass hT p) =
+      localCurvaturePotentialCechClass hT (p.refine ρ hρ) := by
+  let P : TopCat.Presheaf (ModuleCat ℂ) (TopCat.of M) := holomorphicCotangentPresheaf c
+  let q := p.refine ρ hρ
+  let b := topologicalModuleCechOneCycle (T := TopCat.of M) U P
+    (cotangentDifference hT p) (cotangentDifference_isCocycle hT p)
+  let d := topologicalModuleCechOneCycle (T := TopCat.of M) V P
+    (cotangentDifference hT q) (cotangentDifference_isCocycle hT q)
+  change modulePresheafCechRefinementHOne P U V ρ hρ (Submodule.Quotient.mk b) = Submodule.Quotient.mk d
+  rw [modulePresheafCechRefinementHOne_apply_mk]
+  apply congrArg Submodule.Quotient.mk
+  apply topologicalModuleCechOneCycle_refinement (T := TopCat.of M) U P V ρ hρ
+  intro j k
+  apply Subtype.ext
+  funext i x
+  rfl
 
 end
 

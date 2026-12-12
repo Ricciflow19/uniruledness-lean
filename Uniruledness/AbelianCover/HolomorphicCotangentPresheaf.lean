@@ -109,6 +109,22 @@ def holomorphicCotangentSections (U : Opens M) : Submodule ℂ (Coefficients c U
       rfl
 
 
+/-- Chart coefficients of a holomorphic cotangent section, extended
+by zero outside the part of the chart in its open set. -/
+def holomorphicCotangentCoordinates (U : Opens M) (b : holomorphicCotangentSections c U)
+    (i : I) : V → V →L[ℂ] ℂ :=
+  zeroExtension c U b.val i
+
+theorem holomorphicCotangentCoordinates_apply (U : Opens M) (b : holomorphicCotangentSections c U)
+    (i : I) (x : V) (hx : x ∈ cotangentChartDomain c U i) :
+    holomorphicCotangentCoordinates c U b i x = b.val i ⟨x, hx⟩ :=
+  zeroExtension_apply c U b.val i x hx
+
+theorem holomorphicCotangentCoordinates_differentiableOn
+    (U : Opens M) (b : holomorphicCotangentSections c U) (i : I) :
+    DifferentiableOn ℂ (holomorphicCotangentCoordinates c U b i) (cotangentChartDomain c U i) :=
+  b.property.1 i
+
 /-- A compatible family of holomorphic chart covectors gives a cotangent section. -/
 def holomorphicCotangentSectionOfCoefficients (U : Opens M) (ω : I → V → V →L[ℂ] ℂ)
     (hω : ∀ i, DifferentiableOn ℂ (ω i) (cotangentChartDomain c U i))
