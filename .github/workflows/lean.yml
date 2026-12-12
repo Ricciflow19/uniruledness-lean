@@ -12,14 +12,13 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.HermitianCurvaturePairing"
-      - name: Audit the Poincaré lemma and the closed-form curvature pairing
+          build-args: "+Uniruledness.AbelianCover.KahlerCoordinateScalarWedge"
+      - name: Audit the coordinate scalar-curvature wedge identity
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.HermitianCurvaturePairing
-          #print axioms Uniruledness.AbelianCover.radialTwoFormPrimitive_contDiffOn
-          #print axioms Uniruledness.AbelianCover.extDeriv_radialTwoFormPrimitive_eqOn
-          #print axioms Uniruledness.AbelianCover.exists_smooth_localPrimitive_of_closedTwoForm
-          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed_of_closed
-          #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_of_closed_eq_zero
+          import Uniruledness.AbelianCover.KahlerCoordinateScalarWedge
+          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_decomposable
+          #print axioms Uniruledness.AbelianCover.coordinateExteriorAction_pow_apply
+          #print axioms Uniruledness.AbelianCover.coordinateTwoForm_eq_plane_and_cross_sum
+          #print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_wedge_identity_of_basis
           LEAN
