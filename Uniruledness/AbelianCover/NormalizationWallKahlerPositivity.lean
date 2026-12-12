@@ -172,7 +172,7 @@ theorem normalizationExceptionalWall_unitDisk_kahlerArea_pos
     intro r _
     change (∫ t : ℝ in 0..2 * Real.pi, r * f (circleMap 0 r t)) =
       r * ∫ t : ℝ in 0..2 * Real.pi, f (circleMap 0 r t)
-    exact intervalIntegral.integral_const_mul r
+    exact intervalIntegral.integral_const_mul r (fun t : ℝ => f (circleMap 0 r t))
   change 0 < ∫ z in ball (0 : ℂ) 1, f z
   rw [hEq]
   exact wallDiskArea_pos hC hP

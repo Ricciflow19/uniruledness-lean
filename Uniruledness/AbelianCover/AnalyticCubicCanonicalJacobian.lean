@@ -63,7 +63,8 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_canonicalCu
   obtain ⟨B, e, z, decode, encode, hDec, hEnc, hAD, hAE, hRight, hLeft, hBase⟩ :=
     C.complexPolynomialSolutions_has_analyticLocalMaps p
   refine ⟨B, e, z, decode, encode, hDec, hEnc, hAD, hAE, hRight, hLeft, ?_⟩
-  filter_upwards [hBase.fderiv (𝕜 := ℂ), hBase] with v hD hV
+  have hNear : (fun v => e (decode v).1) =ᶠ[𝓝 z] mixedCubicBaseCoordinates B := hBase
+  filter_upwards [hNear.fderiv (𝕜 := ℂ), hNear] with v hD hV
   rw [hD, hV]
   exact mixedCubicBaseCoordinates_canonicalCubeJacobian B v
 
