@@ -18,12 +18,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationNonspin +Uniruledness.AbelianCover.NormalizationRiemannianMetricPullback"
+          build-args: "+Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin"
       - name: Report axioms of the Appendix A theorems
         run: |
           lake env lean --stdin <<'LEAN'
           import Uniruledness.AbelianCover.NormalizationNonspin
-          import Uniruledness.AbelianCover.NormalizationRiemannianMetricPullback
+          import Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_orthonormal
           #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_boundary
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDiscFrame_base
@@ -32,6 +32,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalization_no_ambientSpinCovering
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_nonspin
           #print axioms Uniruledness.AbelianCover.normalizationRealMetricOnComplexTangent
+          #print axioms Uniruledness.AbelianCover.normalizationOrientedFramesToReal
+          #print axioms Uniruledness.AbelianCover.normalizationRealPoints_nonspin
           LEAN
       - name: Save compiled Spin proof dependencies
         if: ${{ always() && hashFiles('.lake/build/lib/lean/Uniruledness/AbelianCover/WallComplexAffineCoordinates.olean') != '' }}
