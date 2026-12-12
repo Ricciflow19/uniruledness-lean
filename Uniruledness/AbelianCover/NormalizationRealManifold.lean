@@ -1,7 +1,6 @@
 import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Calculus.FDeriv.Congr
-import Mathlib.LinearAlgebra.Complex.Determinant
-import Mathlib.RingTheory.Norm.Transitivity
+import Uniruledness.AbelianCover.ComplexRealDeterminant
 import Uniruledness.AbelianCover.NormalizationComplexAnalyticAtlas
 
 /-!
@@ -39,11 +38,6 @@ theorem normalizationComplexPoints_isRealManifold :
 theorem normalizationRealChart_finrank : Module.finrank ℝ V = 6 := by
   rw [Module.finrank_pi_fintype]
   simp [Complex.finrank_real_complex]
-
-theorem complex_algebraNorm_eq_normSq (z : ℂ) : Algebra.norm ℝ z = Complex.normSq z := by
-  change Algebra.norm ℝ z = z.re * z.re + z.im * z.im
-  rw [Algebra.norm_eq_matrix_det Complex.basisOneI z, Matrix.det_fin_two]
-  simp [Algebra.leftMulMatrix_eq_repr_mul, Complex.coe_basisOneI_repr, Complex.mul_re, Complex.mul_im]
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 17000000 in

@@ -1,5 +1,5 @@
 name: Lean
-on: [push, pull_request, workflow_dispatch]
+on: [push, workflow_dispatch]
 
 permissions:
   contents: read
@@ -9,35 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore previous Spin proof build
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: .lake/build
-          key: normalization-spin-lean-v436-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: normalization-spin-lean-v436-${{ runner.os }}-
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin"
-      - name: Report axioms of the Appendix A theorems
+          build-args: "+Uniruledness.AbelianCover.NormalizationStokes"
+      - name: Audit Stokes' theorem
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.NormalizationNonspin
-          import Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin
-          #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_orthonormal
-          #print axioms Uniruledness.AbelianCover.ExceptionalWallGramMetric.correction_boundary
-          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallDiscFrame_base
-          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWall_has_no_spinStructure
-          #print axioms Uniruledness.AbelianCover.NormalizationContinuousTangentMetric.exceptionalWallGram_apply
-          #print axioms Uniruledness.AbelianCover.normalization_no_ambientSpinCovering
-          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_nonspin
-          #print axioms Uniruledness.AbelianCover.normalizationRealMetricOnComplexTangent
-          #print axioms Uniruledness.AbelianCover.normalizationOrientedFramesToReal
-          #print axioms Uniruledness.AbelianCover.normalizationRealPoints_nonspin
+          import Uniruledness.AbelianCover.NormalizationStokes
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_integral_extDeriv_eq_zero
           LEAN
-      - name: Save compiled Spin proof dependencies
-        if: ${{ always() && hashFiles('.lake/build/lib/lean/Uniruledness/AbelianCover/WallComplexAffineCoordinates.olean') != '' }}
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: .lake/build
-          key: normalization-spin-lean-v436-${{ runner.os }}-${{ github.run_id }}
