@@ -2158,4 +2158,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.finiteAtlasKahlerScalarIntegral_eq_determinantCurvaturePairing
           #print axioms Uniruledness.AbelianCover.finiteAtlasCurvaturePairing_eq_of_difference_integral_eq_zero
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegral_eq_referenceCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.hermitianCanonicalCubeDensity_change
+          #print axioms Uniruledness.AbelianCover.hermitianCanonicalCubeDensity_curvature_eq
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegral_eq_canonicalCubeCurvaturePairing
           LEAN
