@@ -75,11 +75,11 @@ theorem normalizationExceptionalWallDeRhamPeriod_add (a b : AtlasDeRhamTwo c A) 
       normalizationExceptionalWallDeRhamPeriod a + normalizationExceptionalWallDeRhamPeriod b := by
   refine Quotient.inductionOn a fun η => Quotient.inductionOn b fun ξ => ?_
   change wallPeriodRepresentative (η + ξ) = wallPeriodRepresentative η + wallPeriodRepresentative ξ
-  have hInt (ω : closedChartTwoForms c A) (e : Fin 2) :
-      IntegrableOn (normalizationExceptionalWallAreaDensity ω.val e) (ball (0 : ℂ) 1) := by
-    have hC := normalizationExceptionalWallAreaDensity_continuous ω.val
-      (fun i => (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible ω) i).continuousOn)
-      (smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible ω)) e
+  have hInt (α : closedChartTwoForms c A) (e : Fin 2) :
+      IntegrableOn (normalizationExceptionalWallAreaDensity α.val e) (ball (0 : ℂ) 1) := by
+    have hC := normalizationExceptionalWallAreaDensity_continuous α.val
+      (fun i => (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible α) i).continuousOn)
+      (smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible α)) e
     exact (hC.continuousOn.integrableOn_compact (isCompact_closedBall (0 : ℂ) 1)).mono_set ball_subset_closedBall
   unfold wallPeriodRepresentative
   rw [← Finset.sum_add_distrib]

@@ -173,14 +173,16 @@ theorem normalizationComplexProjection_has_holomorphic_branchCorrection
       exact hj (Finset.mem_image.mpr ⟨k, (hVanishing k).mpr hZero, rfl⟩)
   have hDet := complexChartTransitionMatrix_det_ne_zero e (P z) hs he.differentiableAt heInv.differentiableAt
   have hEq : ∀ᶠ v in 𝓝 z, (complexChartTransitionMatrix (e ∘ P) v).det ^ 3 = k * ∏ j ∈ S, b j (P v) ^ 2 := by
-    filter_upwards [hJ] with v hv
-    have hV : ((fderiv ℂ (e ∘ P) v).toLinearMap.det) ^ 3 =
-        k * ∏ j ∈ B, b (r j) (P v) ^ 2 := hv.2
+    have hJ' : ∀ᶠ v in 𝓝 z, ((fderiv ℂ (e ∘ P) v).toLinearMap.det) ^ 3 =
+        k * ∏ j ∈ B, b (r j) (P v) ^ 2 := hJ.mono (fun _ hv => hv.2)
+    filter_upwards [hJ'] with v hV
     rw [complexChartTransitionMatrix_det_eq_fderiv_det, hV, Finset.prod_image hr.injOn]
   have hk : k ≠ 0 := pow_ne_zero _ (by norm_num : (3 : ℂ) ^ 3 ≠ 0)
   have hb (j : Fin 4) : AnalyticAt ℂ (b j) (P z) :=
     complexPolynomial_analyticAt (hBranchPolynomialSection ℂ C.baseIndex j) (P z)
   refine ⟨C, hC, ?_⟩
+  change ∃ U : (Fin 3 → ℂ) → ℂ, AnalyticAt ℂ U (P z) ∧ U (P z) ≠ 0 ∧
+    ∀ᶠ v in 𝓝 z, (complexChartTransitionMatrix P v).det ^ 3 = U (P v) * ∏ j, b j (P v) ^ 2
   exact holomorphicProjection_cubedJacobian_eq_branchProduct (P := P) (e := e) (z := z)
     (b := b) (k := k) S hk hP he hDet hb hOff hEq
 
