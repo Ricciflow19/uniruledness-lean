@@ -987,3 +987,5 @@ import Uniruledness.AbelianCover.KahlerCoordinateScalarWedge
 import Uniruledness.AbelianCover.KahlerDeterminantScalarWedge
 import Uniruledness.AbelianCover.KahlerScalarCurvatureIntegral
 import Uniruledness.AbelianCover.CanonicalCubeCurvaturePairing
+import Uniruledness.AbelianCover.KahlerMetricScalarIntegral
+import Uniruledness.AbelianCover.KahlerMetricFrameChange

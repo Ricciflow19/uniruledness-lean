@@ -2161,4 +2161,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianCanonicalCubeDensity_change
           #print axioms Uniruledness.AbelianCover.hermitianCanonicalCubeDensity_curvature_eq
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_scalarIntegral_eq_canonicalCubeCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.exists_kahlerMetricCoordinateScalarWedge
+          #print axioms Uniruledness.AbelianCover.compactKahlerMetric_exists_scalarIntegral_eq_canonicalCubeCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.hermitianCoordinateMatrix_eq_of_twoForm_pullback
           LEAN
