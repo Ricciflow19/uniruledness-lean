@@ -2129,4 +2129,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_pullback
           #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_pullback
           #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_to_oneForm
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_contDiffOn
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_comp_of_holomorphic
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
+          #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero
           LEAN

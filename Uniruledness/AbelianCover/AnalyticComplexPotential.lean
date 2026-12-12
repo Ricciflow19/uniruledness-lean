@@ -26,6 +26,30 @@ private def complexStructure : E →L[ℝ] E :=
 def complexPotentialOneForm (f : E → ℝ) (x : E) : E [⋀^Fin 1]→L[ℝ] ℝ :=
   ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ 0 (-((fderiv ℝ f x).comp complexStructure))
 
+/-- The continuous linear map underlying the conjugate differential. -/
+def complexPotentialCovector (f : E → ℝ) (x : E) : E →L[ℝ] ℝ :=
+  -((fderiv ℝ f x).comp complexStructure)
+
+@[simp]
+theorem complexPotentialCovector_to_oneForm (f : E → ℝ) (x : E) :
+    ofSubsingleton ℝ E ℝ 0 (complexPotentialCovector f x) = complexPotentialOneForm f x :=
+  rfl
+
+/-- Germ equality of functions gives equality of their conjugate differentials. -/
+theorem complexPotentialCovector_congr {f g : E → ℝ} {x : E} (h : f =ᶠ[𝓝 x] g) :
+    complexPotentialCovector f x = complexPotentialCovector g x := by
+  rw [complexPotentialCovector, complexPotentialCovector, h.fderiv_eq (𝕜 := ℝ)]
+
+/-- A twice smoothly differentiable potential has a continuously
+differentiable conjugate covector in the same coordinates. -/
+theorem complexPotentialCovector_contDiffOn {f : E → ℝ} {U : Set E}
+    (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) :
+    ContDiffOn ℝ 1 (complexPotentialCovector f) U := by
+  let L : (E →L[ℝ] ℝ) →L[ℝ] E →L[ℝ] ℝ :=
+    (ContinuousLinearMap.compL ℝ E E ℝ).flip complexStructure
+  have hd : ContDiffOn ℝ 1 (fderiv ℝ f) U := hf.fderiv_of_isOpen hU (by norm_num)
+  exact (L.contDiff.comp_contDiffOn hd).neg
+
 private def imaginaryPotentialZeroForm (g : E → ℂ) (x : E) : E [⋀^Fin 0]→L[ℝ] ℝ :=
   constOfIsEmpty ℝ E (Fin 0) ((g x).im)
 
@@ -294,6 +318,15 @@ theorem complexPotentialOneForm_comp_of_holomorphic {f : F → ℝ} {u : E → F
   change -(fderiv ℝ f (u x)) (L (Complex.I • v 0)) =
     -(fderiv ℝ f (u x)) (Complex.I • L (v 0))
   rw [map_smul]
+
+/-- The conjugate covector commutes with holomorphic coordinate changes. -/
+theorem complexPotentialCovector_comp_of_holomorphic {f : F → ℝ} {u : E → F} {x : E}
+    (hf : DifferentiableAt ℝ f (u x)) (hu : DifferentiableAt ℂ u x) :
+    complexPotentialCovector (f ∘ u) x =
+      (complexPotentialCovector f (u x)).comp (fderiv ℝ u x) := by
+  ext v
+  have h := complexPotentialOneForm_comp_of_holomorphic hf hu
+  exact congrArg (fun a : E [⋀^Fin 1]→L[ℝ] ℝ => a (fun _ => v)) h
 
 set_option maxHeartbeats 10000000 in
 set_option backward.isDefEq.respectTransparency false in
