@@ -2264,4 +2264,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricComplexVertexChart_jacobian_eq_canonicalCartierUnit
           #print axioms Uniruledness.AbelianCover.toricComplexCanonicalCubeCartierFrameChange_normSq
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_eq_of_changeFrameNormSq
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalCorrectionAtlas_isRealManifold
+          #print axioms Uniruledness.AbelianCover.normalizationCorrectionCube_frameNormEq
+          #print axioms Uniruledness.AbelianCover.normalizationCorrectionCartierCubeCurvatureClass_eq
           LEAN
