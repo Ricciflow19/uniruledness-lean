@@ -17,9 +17,9 @@ noncomputable section
 
 private abbrev E := fermatProjectiveComplexCurve
 
-local instance : ChartedSpace ℂ E := fermatTranslationChartedSpace
-local instance : IsManifold (𝓘(ℝ, ℂ)) ω E := fermatTranslationChartedSpace_isManifold ℝ
-local instance : T2Space (ℙ ℂ (Fin 3 → ℂ)) := complexProjectivization_t2Space (Fin 3)
+local instance fermatCurveIntegrationCharted : ChartedSpace ℂ E := fermatTranslationChartedSpace
+local instance fermatCurveIntegrationManifold : IsManifold (𝓘(ℝ, ℂ)) ω E := fermatTranslationChartedSpace_isManifold ℝ
+local instance fermatCurveIntegrationProjectiveT2 : T2Space (ℙ ℂ (Fin 3 → ℂ)) := complexProjectivization_t2Space (Fin 3)
 
 /-- A finite family of Fermat translation charts with a smooth partition. -/
 structure FermatCurveIntegrationAtlas where

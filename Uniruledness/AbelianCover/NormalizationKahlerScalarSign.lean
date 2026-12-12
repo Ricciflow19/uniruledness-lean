@@ -15,7 +15,7 @@ noncomputable section
 private abbrev Z := normalizationComplexPoints
 private abbrev V := Fin 3 → ℂ
 
-local instance : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
+local instance kahlerScalarSignCharted : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
 private abbrev c (i : Z) := chartAt V i
 private abbrev A := holomorphicAtlasDerivative c
 

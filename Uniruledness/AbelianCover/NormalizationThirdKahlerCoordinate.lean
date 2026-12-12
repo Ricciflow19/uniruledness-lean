@@ -19,7 +19,7 @@ private abbrev Z := normalizationComplexPoints
 private abbrev V := Fin 3 → ℂ
 private abbrev G := ULift CoverCharacter
 
-local instance : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
+local instance thirdKahlerCoordinateCharted : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
 private abbrev c (i : Z) := chartAt V i
 private abbrev A := holomorphicAtlasDerivative c
 private abbrev d (R : NormalizationExceptionalDivisorAtlas) (i : R.indices) := (R.analyticChart i).chart
