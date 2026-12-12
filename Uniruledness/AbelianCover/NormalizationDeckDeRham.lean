@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.HolomorphicAtlasPullbackComposition
 import Uniruledness.AbelianCover.NormalizationDeckHolomorphicWalls
+import Uniruledness.AbelianCover.NormalizationStokes
 
 /-!
 # Pullback and Kähler averaging by the analytic deck action
@@ -126,7 +127,7 @@ theorem normalizationDeck_deRhamAverage_fixed (g : G) (a : AtlasDeRhamTwo c A) :
   rw [(normalizationDeck_deRhamPullback g).map_smul, map_sum]
   congr 1
   simp_rw [normalizationDeck_deRhamPullback_comp]
-  exact (Equiv.mulRight g).sum_comp (fun h : G => normalizationDeck_deRhamPullback h a)
+  exact Equiv.sum_comp (Equiv.mulRight g) (fun h : G => normalizationDeck_deRhamPullback h a)
 
 end
 
