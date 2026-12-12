@@ -18,7 +18,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ
 def hermitianLineCurvature (m : E → ℝ) (x : E) : E [⋀^Fin 2]→L[ℝ] ℝ :=
   extDeriv (complexPotentialOneForm (fun y => Real.log (m y))) x
 
-private theorem conjugatePotentialCurvature_congr {f g : E → ℝ} {x : E} (h : f =ᶠ[𝓝 x] g) :
+/-- The curvature of a real potential depends only on its germ. -/
+theorem conjugatePotentialCurvature_congr {f g : E → ℝ} {x : E} (h : f =ᶠ[𝓝 x] g) :
     extDeriv (complexPotentialOneForm f) x = extDeriv (complexPotentialOneForm g) x := by
   have hForms : complexPotentialOneForm f =ᶠ[𝓝 x] complexPotentialOneForm g := by
     filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy

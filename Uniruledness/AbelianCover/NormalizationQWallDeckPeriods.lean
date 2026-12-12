@@ -83,7 +83,7 @@ private theorem deckArea_eq (g : G) (η : Z → V → V [⋀^Fin 2]→L[ℝ] ℝ
   change (η j (v z)).compContinuousLinearMap (fderiv ℝ v z) ![1, Complex.I] =
     ((atlasChartFormPullback c (fun q => g • q) id η i (u z)).compContinuousLinearMap
       (fderiv ℝ u z)) ![1, Complex.I]
-  unfold atlasChartFormPullback
+  unfold atlasChartFormPullback HolomorphicAtlasMap.chartFormPullback
   rw [hIndex, hValue, hD]
   rfl
 

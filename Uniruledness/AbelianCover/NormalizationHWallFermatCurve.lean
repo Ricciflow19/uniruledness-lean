@@ -96,6 +96,13 @@ private theorem numerator_or_denominator (q : E) :
   · exact h₂
   · exact h₃
 
+/-- At least one homogeneous denominator is nonzero on the Fermat cubic. -/
+theorem hWallFermatLift_has_parameterDomain (q : E) :
+    ((hWallFermatRadicalLinearMap q.val.rep) 2 ^ 3 -
+      (hWallFermatRadicalLinearMap q.val.rep) 0 ^ 3 ≠ 0) ∨
+      (hWallFermatRadicalLinearMap q.val.rep) 0 ^ 3 ≠ 0 :=
+  numerator_or_denominator q
+
 /-- The parameter of the wall's finite chart, for nonzero denominator. -/
 def hWallFermatLeftParameter (q : E) : ℂ := numerator q / denominator q
 

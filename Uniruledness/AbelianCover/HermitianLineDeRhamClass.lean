@@ -120,6 +120,37 @@ theorem chartHermitianLineMetric_curvatureClass_eq (m n : ChartHermitianLineMetr
   rw [hF, extDeriv_complexPotentialOneForm_add hm (contDiffAt_const.mul hn),
     extDeriv_complexPotentialOneForm_const_mul (-1) hn, neg_one_smul, sub_eq_add_neg]
 
+
+/-- The complex differential of a global smooth potential is a
+compatible real one-form in every holomorphic chart. -/
+def globalComplexPotentialOneForm (f : M → ℝ)
+    (hf : ∀ i, ContDiffOn ℝ ∞ (f ∘ (c i).symm) (c i).target) :
+    smoothCompatibleChartForms c A 1 := by
+  refine ⟨fun i => complexPotentialOneForm (f ∘ (c i).symm),
+    ⟨fun i => complexPotentialOneForm_smooth (c i).open_target (hf i), ?_⟩⟩
+  intro i j x hx
+  let T := (c i).symm.trans (c j)
+  have hNear : f ∘ (c i).symm =ᶠ[𝓝 x] (f ∘ (c j).symm) ∘ T := by
+    filter_upwards [T.open_source.eventually_mem hx] with y hy
+    exact (congrArg f ((c j).left_inv hy.2)).symm
+  have hDiff := ((hf j).contDiffAt ((c j).open_target.mem_nhds (T.map_source hx).1)).differentiableAt
+    (by simp)
+  have hComp := complexPotentialOneForm_comp_of_holomorphic hDiff (hT i j x hx).differentiableAt
+  rw [(hA i j x hx).restrictScalars ℝ |>.fderiv] at hComp
+  exact (congrArg (ofSubsingleton ℝ E ℝ (0 : Fin 1)) (complexPotentialCovector_congr hNear)).trans hComp
+
+include hT hA in
+/-- A difference that is the complex curvature of one global potential
+represents zero in real degree-two de Rham cohomology. -/
+theorem atlasDeRhamTwo_eq_of_globalComplexPotential (f : M → ℝ)
+    (hf : ∀ i, ContDiffOn ℝ ∞ (f ∘ (c i).symm) (c i).target)
+    (η ξ : closedChartTwoForms c A)
+    (hDifference : ∀ i x, x ∈ (c i).target → η.val i x - ξ.val i x =
+      extDeriv (complexPotentialOneForm (f ∘ (c i).symm)) x) :
+    (Submodule.Quotient.mk η : AtlasDeRhamTwo c A) = Submodule.Quotient.mk ξ := by
+  rw [atlasDeRhamTwo_classes_eq_iff]
+  exact ⟨globalComplexPotentialOneForm c A hT hA f hf, hDifference⟩
+
 end
 
 end Uniruledness.AbelianCover

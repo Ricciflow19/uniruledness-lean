@@ -76,7 +76,7 @@ theorem atlasChartFormPullback_comp_at {n : ℕ}
     (hNear.fderiv_eq (𝕜 := ℝ)).trans (fderiv_comp x hQ hP)
   change (η k (R x)).compContinuousLinearMap (fderiv ℝ R x) =
     (atlasChartFormPullback c ψ s η j (P x)).compContinuousLinearMap (fderiv ℝ P x)
-  unfold atlasChartFormPullback
+  unfold atlasChartFormPullback HolomorphicAtlasMap.chartFormPullback
   rw [hK, hAt, hD]
   rfl
 

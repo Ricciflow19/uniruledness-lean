@@ -2424,4 +2424,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hWallFermatLift_avoids_rayZero
           #print axioms Uniruledness.AbelianCover.hWallFermatLift_chart_analyticAt
           #print axioms Uniruledness.AbelianCover.hWallFermatLift_chart_fderiv_one_ne_zero
+          #print axioms Uniruledness.AbelianCover.complexCurveDeRhamIntegral
+          #print axioms Uniruledness.AbelianCover.FermatCurveIntegrationAtlas.hWallPeriod_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.FermatCurveIntegrationAtlas.projectiveCurvature_integral_neg
+          #print axioms Uniruledness.AbelianCover.FermatCurveIntegrationAtlas.referenceDensity_curvature
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.hWallPullback_adaptedToricDivisorCurvatureClass
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.hWallPullback_curvatureClass_exceptional
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.thirdToricCoordinate_pos_of_kahler
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exists_positive_kahlerChernCoordinates_of_finrank
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg_of_finrank
           LEAN

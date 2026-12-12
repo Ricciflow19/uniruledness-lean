@@ -118,6 +118,49 @@ theorem toricRayZeroProjectiveCurvature_apply (x u v : X) :
     (-2 * imPart v u / N x + 4 * imPart x u * rePart x v / (N x) ^ 2) = _
   ring
 
+
+set_option maxHeartbeats 2600000 in
+/-- The real projective curvature is strictly negative on each complex line. -/
+theorem toricRayZeroProjectiveCurvature_apply_complexLine_neg (x u : X) (hu : u ≠ 0) :
+    hermitianLineCurvature (fun y => (N y)⁻¹) x ![u, Complex.I • u] < 0 := by
+  rw [toricRayZeroProjectiveCurvature_apply]
+  let U := Complex.normSq (u 0) + Complex.normSq (u 1)
+  let S := Complex.normSq (x 0 * u 1 - x 1 * u 0)
+  have hU : 0 < U := by
+    have h : u 0 ≠ 0 ∨ u 1 ≠ 0 := by
+      by_contra! h
+      apply hu
+      ext i
+      fin_cases i
+      · exact h.1
+      · exact h.2
+    rcases h with h | h
+    · exact add_pos_of_pos_of_nonneg (Complex.normSq_pos.mpr h) (Complex.normSq_nonneg _)
+    · exact add_pos_of_nonneg_of_pos (Complex.normSq_nonneg _) (Complex.normSq_pos.mpr h)
+  have hR (j : Fin 2) : ((Complex.I • u) j).re = -(u j).im := Complex.I_mul_re _
+  have hI (j : Fin 2) : ((Complex.I • u) j).im = (u j).re := Complex.I_mul_im _
+  have hLine : imPart u (Complex.I • u) = U := by
+    dsimp only [imPart]
+    simp only [U, hR, hI, Complex.normSq_apply]
+    ring
+  have hLagrange :
+      rePart x u * imPart x (Complex.I • u) - rePart x (Complex.I • u) * imPart x u =
+        (N x - 1) * U - S := by
+    dsimp only [rePart, imPart]
+    simp only [N, toricRayZeroProjectiveNormSq, U, S, hR, hI, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+      Complex.mul_re, Complex.mul_im]
+    ring
+  rw [hLine, hLagrange]
+  have hN := toricRayZeroProjectiveNormSq_pos x
+  have hEq : -4 * U / N x + 4 * ((N x - 1) * U - S) / (N x) ^ 2 =
+      -4 * (U + S) / (N x) ^ 2 := by
+    field_simp [hN.ne']
+    ring
+  rw [hEq]
+  exact div_neg_of_neg_of_pos
+    (mul_neg_of_neg_of_pos (by norm_num) (add_pos_of_pos_of_nonneg hU (Complex.normSq_nonneg _)))
+    (pow_pos hN _)
+
 private theorem twoForm_apply_flip (η : X [⋀^Fin 2]→L[ℝ] ℝ) (u v : X) :
     η ![v, u] = -η ![u, v] := by
   have h := η.toAlternatingMap.map_swap (![u, v]) (i := 0) (j := 1) Fin.zero_ne_one
