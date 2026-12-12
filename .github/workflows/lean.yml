@@ -12,16 +12,19 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.KahlerMetricCoordinateRicci"
-      - name: Audit the local Kähler Ricci form
+          build-args: "+Uniruledness.AbelianCover.CompactSupportCoordinateStokes +Uniruledness.AbelianCover.FiniteAtlasTopFormIntegral"
+      - name: Audit chart integration and local Stokes
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.KahlerMetricCoordinateRicci
-          #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_metric_skew
-          #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_bianchi
-          #print axioms Uniruledness.AbelianCover.kahlerMatrixCurvature_imTrace_eq_half_logDeterminantCurvature
-          #print axioms Uniruledness.AbelianCover.kahlerRicciForm_eq_neg_half_logDeterminantCurvature
-          #print axioms Uniruledness.AbelianCover.kahlerMetricMatrixRicciForm_eq_neg_imaginaryTrace
-          #print axioms Uniruledness.AbelianCover.kahlerCoordinateMatrixConnection_differentiableAt
-          #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateRicciForm_eq_neg_half_logDeterminantCurvature
+          import Uniruledness.AbelianCover.CompactSupportCoordinateStokes
+          import Uniruledness.AbelianCover.FiniteAtlasTopFormIntegral
+          #print axioms Uniruledness.AbelianCover.complex_algebraNorm_eq_normSq
+          #print axioms Uniruledness.AbelianCover.integral_extDeriv_apply_of_hasCompactSupport
+          #print axioms Uniruledness.AbelianCover.setIntegral_extDeriv_apply_of_compactSubset
+          #print axioms Uniruledness.AbelianCover.topForm_apply_linear
+          #print axioms Uniruledness.AbelianCover.integral_topForm_pullback_holomorphic
+          #print axioms Uniruledness.AbelianCover.extDeriv_eq_pullback_on_chart
+          #print axioms Uniruledness.AbelianCover.integral_extDeriv_pullback_holomorphic
+          #print axioms Uniruledness.AbelianCover.integral_weightedTopForm_eq_on_overlap
+          #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq
           LEAN
