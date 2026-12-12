@@ -161,72 +161,6 @@ theorem toricRayZeroProjectiveCurvature_apply_complexLine_neg (x u : X) (hu : u 
     (mul_neg_of_neg_of_pos (by norm_num) (add_pos_of_pos_of_nonneg hU (Complex.normSq_nonneg _)))
     (pow_pos hN _)
 
-private theorem twoForm_apply_flip (η : X [⋀^Fin 2]→L[ℝ] ℝ) (u v : X) :
-    η ![v, u] = -η ![u, v] := by
-  have h := η.toAlternatingMap.map_swap (![u, v]) (i := 0) (j := 1) Fin.zero_ne_one
-  have hSwap : (![u, v] : Fin 2 → X) ∘ Equiv.swap 0 1 = ![v, u] := by
-    funext i
-    fin_cases i <;> simp
-  change η ((![u, v] : Fin 2 → X) ∘ Equiv.swap 0 1) = -η ![u, v] at h
-  rwa [hSwap] at h
-
-private theorem twoFormPower_one (η : X [⋀^Fin 2]→L[ℝ] ℝ) : coordinateTwoFormPower η 1 = η := by
-  ext v
-  rw [coordinateTwoFormPower, coordinateWedgeTwo_apply_eq_sum]
-  have hI : Finset.Ici (0 : Fin 1) = Finset.univ := by decide
-  rw [Fin.sum_univ_one, hI, Fin.sum_univ_one]
-  norm_num only [Fin.val_zero, Nat.zero_add, pow_zero, one_zsmul]
-  change (1 / 2 : ℝ) * (η ![v 0, v 1] * 1 - η ![v 1, v 0] * 1) = η v
-  have hV : ![v 0, v 1] = v := by funext i; fin_cases i <;> rfl
-  rw [twoForm_apply_flip η (v 0) (v 1), hV]
-  ring
-
-set_option maxHeartbeats 3500000 in
-private theorem twoFormSquare_evaluation (η : X [⋀^Fin 2]→L[ℝ] ℝ) (v : Fin 4 → X) :
-    coordinateTwoFormPower η 2 v = 2 *
-      (η ![v 0, v 1] * η ![v 2, v 3] - η ![v 0, v 2] * η ![v 1, v 3] + η ![v 0, v 3] * η ![v 1, v 2]) := by
-  rw [coordinateTwoFormPower, twoFormPower_one, coordinateWedgeTwo_apply_eq_sum]
-  have h₀ : Finset.Ici (0 : Fin 3) = Finset.univ := by decide
-  have h₁ : Finset.Ici (1 : Fin 3) = {1, 2} := by decide
-  have h₂ : Finset.Ici (2 : Fin 3) = {2} := by decide
-  rw [Fin.sum_univ_three, h₀, h₁, h₂, Fin.sum_univ_three, Finset.sum_insert (by decide), Finset.sum_singleton,
-    Finset.sum_singleton]
-  norm_num only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.zero_add, pow_zero, pow_one, Nat.reduceAdd,
-    Int.reducePow, one_zsmul, neg_one_zsmul, ← sub_eq_add_neg]
-  have hTerms (i j k l : Fin 4) :
-      η ![v i, v j] * η ![v k, v l] - η ![v j, v i] * η ![v k, v l] =
-        2 * η ![v i, v j] * η ![v k, v l] := by
-    rw [twoForm_apply_flip]
-    ring
-  have h01 : (0 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 2, v 3] := by
-    funext i
-    fin_cases i <;> rfl
-  have h02 : (1 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 1, v 3] := by
-    funext i
-    fin_cases i <;> rfl
-  have h03 : (2 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 1, v 2] := by
-    funext i
-    fin_cases i <;> rfl
-  have h12 : (1 : Fin 3).removeNth ((1 : Fin 3).castSucc.removeNth v) = ![v 0, v 3] := by
-    funext i
-    fin_cases i <;> rfl
-  have h13 : (2 : Fin 3).removeNth ((1 : Fin 3).castSucc.removeNth v) = ![v 0, v 2] := by
-    funext i
-    fin_cases i <;> rfl
-  have h23 : (2 : Fin 3).removeNth ((2 : Fin 3).castSucc.removeNth v) = ![v 0, v 1] := by
-    funext i
-    fin_cases i <;> rfl
-  simp only [h01, h02, h03, h12, h13, h23]
-  change (1 / 2 : ℝ) *
-    (( (η ![v 0, v 1] * η ![v 2, v 3] - η ![v 1, v 0] * η ![v 2, v 3]) -
-        (η ![v 0, v 2] * η ![v 1, v 3] - η ![v 2, v 0] * η ![v 1, v 3]) +
-        (η ![v 0, v 3] * η ![v 1, v 2] - η ![v 3, v 0] * η ![v 1, v 2])) +
-      ((η ![v 1, v 2] * η ![v 0, v 3] - η ![v 2, v 1] * η ![v 0, v 3]) -
-        (η ![v 1, v 3] * η ![v 0, v 2] - η ![v 3, v 1] * η ![v 0, v 2])) +
-      (η ![v 2, v 3] * η ![v 0, v 1] - η ![v 3, v 2] * η ![v 0, v 1])) = _
-  simp only [hTerms]
-  ring
-
 /-- Real coordinates ordered by the real and imaginary direction of
 the first complex coordinate, then of the second. -/
 def toricProjectiveRealBasis : Module.Basis (Fin 4) ℝ X :=
@@ -268,7 +202,7 @@ theorem toricRayZeroProjectiveCurvature_square (x : X) :
   rw [toricProjectiveRealBasis_coe]
   let e : Fin 4 → X := ![![1, 0], ![Complex.I, 0], ![0, 1], ![0, Complex.I]]
   change coordinateTwoFormPower (hermitianLineCurvature (fun y => (N y)⁻¹) x) 2 e = _
-  rw [twoFormSquare_evaluation]
+  rw [coordinateTwoFormPower_two_apply]
   have h₀ : e 0 = ![1, 0] := rfl
   have h₁ : e 1 = ![Complex.I, 0] := rfl
   have h₂ : e 2 = ![0, 1] := rfl
@@ -312,7 +246,7 @@ private theorem wedgeTwoForms_evaluation (η θ : X [⋀^Fin 2]→L[ℝ] ℝ) :
       coordinateWedgeTwo η (coordinateTwoFormPower η 1) e +
         coordinateWedgeTwo θ (coordinateTwoFormPower θ 1) e +
           2 * coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e
-    simp only [twoFormPower_one]
+    simp only [coordinateTwoFormPower_one]
     change coordinateWedgeTwoLinearRight (η + θ) (η + θ) e =
       coordinateWedgeTwoLinearRight η η e + coordinateWedgeTwoLinearRight θ θ e +
         2 * coordinateWedgeTwoLinearRight η θ e
@@ -323,11 +257,11 @@ private theorem wedgeTwoForms_evaluation (η θ : X [⋀^Fin 2]→L[ℝ] ℝ) :
     change coordinateWedgeTwo η η e + coordinateWedgeTwo θ η e +
       (coordinateWedgeTwo η θ e + coordinateWedgeTwo θ θ e) =
       coordinateWedgeTwo η η e + coordinateWedgeTwo θ θ e + 2 * coordinateWedgeTwo η θ e
-    simp only [twoFormPower_one] at hSwap
+    simp only [coordinateTwoFormPower_one] at hSwap
     rw [← hSwap]
     ring
   change coordinateWedgeTwo η (coordinateTwoFormPower θ 1) e = _
-  simp only [twoFormSquare_evaluation, ContinuousAlternatingMap.add_apply] at ha
+  simp only [coordinateTwoFormPower_two_apply, ContinuousAlternatingMap.add_apply] at ha
   linarith only [ha]
 
 set_option maxHeartbeats 10000000 in
@@ -352,7 +286,7 @@ theorem toricRayZeroProjectiveCurvature_wedge_neg (x : X) (η : X [⋀^Fin 2]→
     ext j
     fin_cases j <;> simp [e, Complex.real_smul, Complex.re_add_im]
   have hSkew (u v : X) : B v u = -B u v := by
-    simp only [B, pairedTwoForm_apply, twoForm_apply_flip η u v]
+    simp only [B, pairedTwoForm_apply, coordinateTwoForm_apply_flip η u v]
   have hDiag (u : X) : B u u = 0 := by
     change pairedTwoForm η u u = _
     rw [pairedTwoForm_apply]

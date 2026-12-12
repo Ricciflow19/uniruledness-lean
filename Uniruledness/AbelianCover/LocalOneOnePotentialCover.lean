@@ -69,13 +69,15 @@ set_option maxHeartbeats 8400000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A closed real (1,1)-form on a compact complex atlas has local
 real potentials on a finite covering family. -/
-theorem exists_finite_chartCurvaturePotentials {M : Type} [TopologicalSpace M] [CompactSpace M] {n : ℕ}
+theorem exists_finite_smoothChartCurvaturePotentials {M : Type} [TopologicalSpace M] [CompactSpace M] {n : ℕ}
     (c : M → OpenPartialHomeomorph M (C n)) (hSource : ∀ q, q ∈ (c q).source)
     (hTrans : ∀ i j x, x ∈ ((c i).symm.trans (c j)).source →
       AnalyticAt ℂ ((c i).symm.trans (c j)) x)
     (η : closedChartTwoForms c (holomorphicAtlasDerivative c))
     (hType : η ∈ realOneOneChartForms c (holomorphicAtlasDerivative c)) :
-    ∃ (s : Finset M) (U : s → Opens M), iSup U = ⊤ ∧ Nonempty (LocalCurvaturePotentials c U η.val) := by
+    ∃ (s : Finset M) (U : s → Opens M), iSup U = ⊤ ∧
+      ∃ p : LocalCurvaturePotentials c U η.val,
+        ∀ j i x, x ∈ cotangentChartDomain c (U j) i → ContDiffAt ℝ ∞ (p.potential j ∘ (c i).symm) x := by
   classical
   have hLocal (q : M) : ∃ (r : ℝ), 0 < r ∧ ball (c q q) r ⊆ (c q).target ∧
       ∃ p : C n → ℝ, ContDiffOn ℝ ∞ p (ball (c q q) r) ∧
@@ -104,24 +106,39 @@ theorem exists_finite_chartCurvaturePotentials {M : Type} [TopologicalSpace M] [
       x ∈ ((c i).symm.trans (c j.val)).source ∧
         ((c i).symm.trans (c j.val)) x ∈ ball (c j.val j.val) (r j.val) :=
     ⟨⟨hx.1, hx.2.1⟩, hx.2.2⟩
-  refine ⟨s, V, hV, ⟨{ potential := f, smooth := ?_, curvature := ?_ }⟩⟩
-  · intro j i x hx
-    let T := (c i).symm.trans (c j.val)
+  have hSmooth (j : s) (i : M) (x : C n) (hx : x ∈ cotangentChartDomain c (V j) i) :
+      ContDiffAt ℝ ∞ (f j ∘ (c i).symm) x := by
     have h := hIn j i x hx
     have ht := hTrans i j.val x h.1
     have hφ := (hp j.val).contDiffAt (isOpen_ball.mem_nhds h.2)
-    exact (hφ.comp x (ht.contDiffAt.restrict_scalars ℝ)).of_le (by simp)
-  · intro j i x hx
-    let T := (c i).symm.trans (c j.val)
-    have h := hIn j i x hx
-    have ht := hTrans i j.val x h.1
-    have hφ : ContDiffAt ℝ 2 (p j.val) (T x) :=
-      ((hp j.val).of_le (by simp)).contDiffAt (isOpen_ball.mem_nhds h.2)
-    have hR : fderiv ℝ T x = (fderiv ℂ T x).restrictScalars ℝ :=
-      (ht.differentiableAt.hasFDerivAt.restrictScalars ℝ).fderiv
-    change extDeriv (complexPotentialOneForm (p j.val ∘ T)) x = _
-    rw [extDeriv_complexPotentialOneForm_comp_of_holomorphic hφ ht, hEq j.val h.2, hR]
-    exact (smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible η) i j.val x h.1).symm
+    exact hφ.comp x (ht.contDiffAt.restrict_scalars ℝ)
+  refine ⟨s, V, hV, ?_⟩
+  refine ⟨{ potential := f, smooth := fun j i x hx => (hSmooth j i x hx).of_le (by simp),
+            curvature := ?_ }, hSmooth⟩
+  intro j i x hx
+  let T := (c i).symm.trans (c j.val)
+  have h := hIn j i x hx
+  have ht := hTrans i j.val x h.1
+  have hφ : ContDiffAt ℝ 2 (p j.val) (T x) :=
+    ((hp j.val).of_le (by simp)).contDiffAt (isOpen_ball.mem_nhds h.2)
+  have hR : fderiv ℝ T x = (fderiv ℂ T x).restrictScalars ℝ :=
+    (ht.differentiableAt.hasFDerivAt.restrictScalars ℝ).fderiv
+  change extDeriv (complexPotentialOneForm (p j.val ∘ T)) x = _
+  rw [extDeriv_complexPotentialOneForm_comp_of_holomorphic hφ ht, hEq j.val h.2, hR]
+  exact (smoothCompatibleChartForms_pullback (closedChartTwoForms_compatible η) i j.val x h.1).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A closed real (1,1)-form on a compact complex atlas has real
+curvature potentials on a finite covering family. -/
+theorem exists_finite_chartCurvaturePotentials {M : Type} [TopologicalSpace M] [CompactSpace M] {n : ℕ}
+    (c : M → OpenPartialHomeomorph M (C n)) (hSource : ∀ q, q ∈ (c q).source)
+    (hTrans : ∀ i j x, x ∈ ((c i).symm.trans (c j)).source →
+      AnalyticAt ℂ ((c i).symm.trans (c j)) x)
+    (η : closedChartTwoForms c (holomorphicAtlasDerivative c))
+    (hType : η ∈ realOneOneChartForms c (holomorphicAtlasDerivative c)) :
+    ∃ (s : Finset M) (U : s → Opens M), iSup U = ⊤ ∧ Nonempty (LocalCurvaturePotentials c U η.val) := by
+  obtain ⟨s, U, hU, p, _⟩ := exists_finite_smoothChartCurvaturePotentials c hSource hTrans η hType
+  exact ⟨s, U, hU, ⟨p⟩⟩
 
 end
 

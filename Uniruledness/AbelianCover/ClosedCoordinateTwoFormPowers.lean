@@ -24,6 +24,75 @@ def coordinateTwoFormPower (η : Form E 2) : (k : ℕ) → Form E (2 * k)
   | 0 => constOfIsEmpty ℝ E (Fin 0) 1
   | k + 1 => coordinateWedgeTwo η (coordinateTwoFormPower η k)
 
+/-- Interchanging the two entries of a two-form changes its sign. -/
+theorem coordinateTwoForm_apply_flip (η : E [⋀^Fin 2]→L[ℝ] ℝ) (u v : E) :
+    η ![v, u] = -η ![u, v] := by
+  have h := η.toAlternatingMap.map_swap (![u, v]) (i := 0) (j := 1) Fin.zero_ne_one
+  have hSwap : (![u, v] : Fin 2 → E) ∘ Equiv.swap 0 1 = ![v, u] := by
+    funext i
+    fin_cases i <;> simp
+  change η ((![u, v] : Fin 2 → E) ∘ Equiv.swap 0 1) = -η ![u, v] at h
+  rwa [hSwap] at h
+
+/-- The first wedge power is the original two-form. -/
+theorem coordinateTwoFormPower_one (η : E [⋀^Fin 2]→L[ℝ] ℝ) : coordinateTwoFormPower η 1 = η := by
+  ext v
+  rw [coordinateTwoFormPower, coordinateWedgeTwo_apply_eq_sum]
+  have hI : Finset.Ici (0 : Fin 1) = Finset.univ := by decide
+  rw [Fin.sum_univ_one, hI, Fin.sum_univ_one]
+  norm_num only [Fin.val_zero, Nat.zero_add, pow_zero, one_zsmul]
+  change (1 / 2 : ℝ) * (η ![v 0, v 1] * 1 - η ![v 1, v 0] * 1) = η v
+  have hV : ![v 0, v 1] = v := by funext i; fin_cases i <;> rfl
+  rw [coordinateTwoForm_apply_flip η (v 0) (v 1), hV]
+  ring
+
+set_option maxHeartbeats 3500000 in
+/-- The square of a two-form evaluated on four fixed vectors. -/
+theorem coordinateTwoFormPower_two_apply (η : E [⋀^Fin 2]→L[ℝ] ℝ) (v : Fin 4 → E) :
+    coordinateTwoFormPower η 2 v = 2 *
+      (η ![v 0, v 1] * η ![v 2, v 3] - η ![v 0, v 2] * η ![v 1, v 3] + η ![v 0, v 3] * η ![v 1, v 2]) := by
+  rw [coordinateTwoFormPower, coordinateTwoFormPower_one, coordinateWedgeTwo_apply_eq_sum]
+  have h₀ : Finset.Ici (0 : Fin 3) = Finset.univ := by decide
+  have h₁ : Finset.Ici (1 : Fin 3) = {1, 2} := by decide
+  have h₂ : Finset.Ici (2 : Fin 3) = {2} := by decide
+  rw [Fin.sum_univ_three, h₀, h₁, h₂, Fin.sum_univ_three, Finset.sum_insert (by decide), Finset.sum_singleton,
+    Finset.sum_singleton]
+  norm_num only [Fin.val_zero, Fin.val_one, Fin.val_two, Nat.zero_add, pow_zero, pow_one, Nat.reduceAdd,
+    Int.reducePow, one_zsmul, neg_one_zsmul, ← sub_eq_add_neg]
+  have hTerms (i j k l : Fin 4) :
+      η ![v i, v j] * η ![v k, v l] - η ![v j, v i] * η ![v k, v l] =
+        2 * η ![v i, v j] * η ![v k, v l] := by
+    rw [coordinateTwoForm_apply_flip]
+    ring
+  have h01 : (0 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 2, v 3] := by
+    funext i
+    fin_cases i <;> rfl
+  have h02 : (1 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 1, v 3] := by
+    funext i
+    fin_cases i <;> rfl
+  have h03 : (2 : Fin 3).removeNth ((0 : Fin 3).castSucc.removeNth v) = ![v 1, v 2] := by
+    funext i
+    fin_cases i <;> rfl
+  have h12 : (1 : Fin 3).removeNth ((1 : Fin 3).castSucc.removeNth v) = ![v 0, v 3] := by
+    funext i
+    fin_cases i <;> rfl
+  have h13 : (2 : Fin 3).removeNth ((1 : Fin 3).castSucc.removeNth v) = ![v 0, v 2] := by
+    funext i
+    fin_cases i <;> rfl
+  have h23 : (2 : Fin 3).removeNth ((2 : Fin 3).castSucc.removeNth v) = ![v 0, v 1] := by
+    funext i
+    fin_cases i <;> rfl
+  simp only [h01, h02, h03, h12, h13, h23]
+  change (1 / 2 : ℝ) *
+    (( (η ![v 0, v 1] * η ![v 2, v 3] - η ![v 1, v 0] * η ![v 2, v 3]) -
+        (η ![v 0, v 2] * η ![v 1, v 3] - η ![v 2, v 0] * η ![v 1, v 3]) +
+        (η ![v 0, v 3] * η ![v 1, v 2] - η ![v 3, v 0] * η ![v 1, v 2])) +
+      ((η ![v 1, v 2] * η ![v 0, v 3] - η ![v 2, v 1] * η ![v 0, v 3]) -
+        (η ![v 1, v 3] * η ![v 0, v 2] - η ![v 3, v 1] * η ![v 0, v 2])) +
+      (η ![v 2, v 3] * η ![v 0, v 1] - η ![v 3, v 2] * η ![v 0, v 1])) = _
+  simp only [hTerms]
+  ring
+
 /-- The coordinate wedge powers are compatible with changes of frame. -/
 theorem coordinateTwoFormPower_pullback (A : E →L[ℝ] F) (η : Form F 2) (k : ℕ) :
     coordinateTwoFormPower (η.compContinuousLinearMap A) k =

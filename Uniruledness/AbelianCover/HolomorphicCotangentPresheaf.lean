@@ -125,6 +125,16 @@ theorem holomorphicCotangentCoordinates_differentiableOn
     DifferentiableOn ℂ (holomorphicCotangentCoordinates c U b i) (cotangentChartDomain c U i) :=
   b.property.1 i
 
+theorem holomorphicCotangentCoordinates_chartChange
+    (U : Opens M) (b : holomorphicCotangentSections c U) (i j : I) (x : V)
+    (hx : x ∈ cotangentChartDomain c U i) (hj : (c i).symm x ∈ (c j).source) :
+    holomorphicCotangentCoordinates c U b i x =
+      (holomorphicCotangentCoordinates c U b j (c j ((c i).symm x))).comp
+        (fderiv ℂ ((c i).symm.trans (c j)) x) := by
+  rw [holomorphicCotangentCoordinates_apply c U b i x hx,
+    holomorphicCotangentCoordinates_apply c U b j _ (overlap_mem c U i j x hx hj)]
+  exact b.property.2 i j x hx hj
+
 /-- A compatible family of holomorphic chart covectors gives a cotangent section. -/
 def holomorphicCotangentSectionOfCoefficients (U : Opens M) (ω : I → V → V →L[ℂ] ℂ)
     (hω : ∀ i, DifferentiableOn ℂ (ω i) (cotangentChartDomain c U i))

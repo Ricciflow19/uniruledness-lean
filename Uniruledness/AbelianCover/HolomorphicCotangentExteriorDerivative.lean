@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.ComplexCoordinateRegularity
+import Uniruledness.AbelianCover.ComplexPotentialDolbeaultDifferential
 import Uniruledness.AbelianCover.CoordinateTwoFormPoincare
 import Uniruledness.AbelianCover.HolomorphicCotangentPresheaf
 
@@ -38,11 +39,18 @@ theorem complexCovectorRealComponent_apply (P : ℂ →L[ℝ] ℝ)
     complexCovectorRealComponent P A v = P (A v) :=
   rfl
 
+/-- Taking a real component of a complex covector as an alternating
+one-form is a continuous real-linear operation. -/
+def complexCovectorRealOneFormMap (P : ℂ →L[ℝ] ℝ) :
+    (E →L[ℂ] ℂ) →L[ℝ] (E [⋀^Fin 1]→L[ℝ] ℝ) :=
+  ((ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv.toContinuousLinearMap).comp
+    (complexCovectorRealComponent P)
+
 /-- The real one-form obtained by applying a real component to a complex
 covector field. -/
 def complexCovectorRealOneForm (P : ℂ →L[ℝ] ℝ) (b : E → E →L[ℂ] ℂ) (x : E) :
     E [⋀^Fin 1]→L[ℝ] ℝ :=
-  ofSubsingleton ℝ E ℝ (0 : Fin 1) (complexCovectorRealComponent P (b x))
+  complexCovectorRealOneFormMap P (b x)
 
 /-- The real and imaginary components of the exterior derivative
 of a holomorphic one-form are anti-invariant under the complex structure. -/
@@ -61,6 +69,37 @@ theorem extDeriv_complexCovectorRealOneForm_antiInvariant
   change P (D (I • v) (I • w)) - P (D (I • w) (I • v)) = -(P (D v w) - P (D w v))
   simp only [map_smul, _root_.smul_apply, smul_smul, I_mul_I, neg_one_smul, map_neg]
   abel
+
+/-- The real component of twice the (1,0) differential is the ordinary
+real differential. -/
+theorem complexCovectorRealOneForm_re_potential (p : E → ℝ) :
+    complexCovectorRealOneForm reCLM (potentialComplexCovector p) =
+      fun x => ofSubsingleton ℝ E ℝ (0 : Fin 1) (fderiv ℝ p x) := by
+  funext x
+  ext v
+  change (potentialComplexCovector p x (v 0)).re = fderiv ℝ p x (v 0)
+  simp [potentialComplexDifferential]
+
+/-- The imaginary component of twice the (1,0) differential is the
+real conjugate differential. -/
+theorem complexCovectorRealOneForm_im_potential (p : E → ℝ) :
+    complexCovectorRealOneForm imCLM (potentialComplexCovector p) = complexPotentialOneForm p := by
+  funext x
+  ext v
+  change (potentialComplexCovector p x (v 0)).im = -(fderiv ℝ p x (I • v 0))
+  simp [potentialComplexDifferential]
+
+theorem extDeriv_complexCovectorRealOneForm_re_potential {p : E → ℝ} {x : E}
+    (hp : ContDiffAt ℝ 2 p x) :
+    extDeriv (complexCovectorRealOneForm reCLM (potentialComplexCovector p)) x = 0 := by
+  rw [complexCovectorRealOneForm_re_potential]
+  apply ContinuousAlternatingMap.ext
+  intro v
+  have hv : ![v 0, v 1] = v := by funext j; fin_cases j <;> rfl
+  nth_rw 1 [← hv]
+  rw [extDeriv_covector_apply _ (contDiffAt_fderiv_complexPotential hp).differentiableAt_one.hasFDerivAt]
+  change fderiv ℝ (fderiv ℝ p) x (v 0) (v 1) - fderiv ℝ (fderiv ℝ p) x (v 1) (v 0) = 0
+  exact sub_eq_zero.mpr ((hp.isSymmSndFDerivAt (by norm_num)).eq _ _)
 
 end
 

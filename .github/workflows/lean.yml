@@ -2471,4 +2471,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.contDiffOn_real_of_complexDifferentiableOn
           #print axioms Uniruledness.AbelianCover.holomorphicCotangentCoordinates_contDiffOn
           #print axioms Uniruledness.AbelianCover.extDeriv_complexCovectorRealOneForm_antiInvariant
+          #print axioms Uniruledness.AbelianCover.exists_finite_smoothChartCurvaturePotentials
+          #print axioms Uniruledness.AbelianCover.chartOneOneAnalyticCotangentLinearMap
+          #print axioms Uniruledness.AbelianCover.exists_holomorphicCurvatureCoboundary
+          #print axioms Uniruledness.AbelianCover.exists_gluedSmoothComplexChartCovectors
+          #print axioms Uniruledness.AbelianCover.exists_correctedCurvaturePotentialCovectors
+          #print axioms Uniruledness.AbelianCover.extDeriv_correctedComplexPotential_components
+          #print axioms Uniruledness.AbelianCover.exists_antiInvariantCurvatureDecomposition
+          #print axioms Uniruledness.AbelianCover.invariant_antiInvariant_twoForm_topWedge_eq_zero
+          #print axioms Uniruledness.AbelianCover.antiInvariantTwoForm_square_wedge_pos
+          #print axioms Uniruledness.AbelianCover.atlasCurvatureSquareIntegral_pos_of_density
+          #print axioms Uniruledness.AbelianCover.oneOneChartForm_exact_of_antiInvariantRepresentative
+          #print axioms Uniruledness.AbelianCover.normalizationOneOneAnalyticKernel_exact_of_kahler
           LEAN

@@ -137,6 +137,23 @@ private theorem covector_eq_sum_coordinate {n : ℕ} (L : (Fin n → ℂ) →L[�
       intro j _
       exact mul_comm _ _
 
+/-- The complex covector of a smooth local potential is smooth. -/
+theorem potentialComplexCovector_contDiffAt {n : ℕ} {p : (Fin n → ℂ) → ℝ}
+    {x : Fin n → ℂ} (hp : ContDiffAt ℝ ∞ p x) :
+    ContDiffAt ℝ ∞ (potentialComplexCovector p) x := by
+  have hDeriv : ContDiffAt ℝ ∞ (fderiv ℝ p) x := hp.fderiv_right (by simp)
+  have hEval (j : Fin n) : ContDiffAt ℝ ∞
+      (fun y => potentialComplexCovector p y (Pi.single j (1 : ℂ))) x := by
+    simpa only [Function.comp_def, potentialComplexCovector_apply, evalComplex_apply, potentialComplexDifferential] using
+      (evalComplex (Pi.single j (1 : ℂ))).contDiff.contDiffAt.comp x hDeriv
+  have hSum : potentialComplexCovector p = fun y =>
+      ∑ j : Fin n, potentialComplexCovector p y (Pi.single j 1) •
+        (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin n => ℂ) j) := by
+    funext y
+    exact covector_eq_sum_coordinate _
+  rw [hSum]
+  exact ContDiffAt.sum fun j _ => (hEval j).smul contDiffAt_const
+
 /-- On a finite complex coordinate space, the covector itself is
 holomorphic wherever the real potential is pluriharmonic. -/
 theorem potentialComplexCovector_differentiableAt_of_curvature_eq_zero {n : ℕ} {p : (Fin n → ℂ) → ℝ}

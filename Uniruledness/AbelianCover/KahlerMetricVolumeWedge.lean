@@ -18,12 +18,15 @@ local notation "V" => I → ℂ
 local notation "Mat" => Matrix I I ℂ
 local notation "TwoForm" => V [⋀^Fin 2]→L[ℝ] ℝ
 
-/-- A positive Hermitian form has a nonzero top wedge. -/
-theorem hermitianCoordinateTopWedge_ne_zero (n : ℕ) (hDim : Fintype.card I = n)
+/-- A positive Hermitian coordinate form admits an orthonormal
+real basis ordered by its complex planes. -/
+theorem exists_hermitianCoordinatePlaneBasis (n : ℕ) (hDim : Fintype.card I = n)
     (H : Mat) (η : TwoForm) (hp : H.PosDef)
     (hAssoc : ∀ i j : I, ∀ a b : ℂ, η ![Pi.single i a, Pi.single j b] = (star a * H i j * b).im) :
-    coordinateTwoFormPower η n ≠ 0 := by
-  have hWedge := coordinateTwoFormPower_ne_zero_of_plane_basis (E := V) (n := n)
+    ∃ b : Module.Basis (Fin n × Fin 2) ℝ V,
+      (∀ i, b (i, 1) = Complex.I • b (i, 0)) ∧
+      (∀ i, η ![b (i, 0), b (i, 1)] = 1) ∧
+      (∀ u v : Fin n × Fin 2, u.1 ≠ v.1 → η ![b u, b v] = 0) := by
   have hDot := hermitianCoordinateTwoForm_apply H η hAssoc
   letI : NormedAddCommGroup V := H.toNormedAddCommGroup hp
   letI : SeminormedAddCommGroup V := H.toSeminormedAddCommGroup hp.posSemidef
@@ -47,7 +50,15 @@ theorem hermitianCoordinateTopWedge_ne_zero (n : ℕ) (hDim : Fintype.card I = n
     change i ≠ j at h
     fin_cases p <;> fin_cases q <;>
       simp [hHerm, hZero, hOne, b.inner_eq_ite, h, inner_smul_left, inner_smul_right]
-  exact hWedge B.toBasis η hDiag hCross
+  exact ⟨B.toBasis, fun i => (hOne i).trans (congrArg (Complex.I • ·) (hZero i).symm), hDiag, hCross⟩
+
+/-- A positive Hermitian form has a nonzero top wedge. -/
+theorem hermitianCoordinateTopWedge_ne_zero (n : ℕ) (hDim : Fintype.card I = n)
+    (H : Mat) (η : TwoForm) (hp : H.PosDef)
+    (hAssoc : ∀ i j : I, ∀ a b : ℂ, η ![Pi.single i a, Pi.single j b] = (star a * H i j * b).im) :
+    coordinateTwoFormPower η n ≠ 0 := by
+  obtain ⟨b, _, hDiag, hCross⟩ := exists_hermitianCoordinatePlaneBasis n hDim H η hp hAssoc
+  exact coordinateTwoFormPower_ne_zero_of_plane_basis b η hDiag hCross
 
 /-- The scalar in the pointwise wedge identity is the real Ricci trace
 in every unitary frame of the positive Hermitian metric. -/

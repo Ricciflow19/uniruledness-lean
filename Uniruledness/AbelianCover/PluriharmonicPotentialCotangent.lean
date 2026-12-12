@@ -24,7 +24,8 @@ theorem potentialComplexDifferential_sub {f g : (Fin n → ℂ) → ℝ} {x : (F
 
 variable (c : I → OpenPartialHomeomorph M (Fin n → ℂ))
 
-private theorem cotangent_potential_transition {U : Opens M} {p : M → ℝ}
+/-- The complex covector of a local real potential transforms by pullback. -/
+theorem potentialComplexCovector_chartChange {U : Opens M} {p : M → ℝ}
     (hT : ∀ i j x, x ∈ ((c i).symm.trans (c j)).source →
       DifferentiableAt ℂ ((c i).symm.trans (c j)) x)
     (hp : ∀ i x, x ∈ cotangentChartDomain c U i →
@@ -60,7 +61,7 @@ def pluriharmonicPotentialCotangent (U : Opens M) (p : M → ℝ)
     (fun i => potentialComplexCovector (p ∘ (c i).symm))
     (fun i x hx => (potentialComplexCovector_differentiableAt_of_curvature_eq_zero
       (hp i x hx) (hFlat i x hx)).differentiableWithinAt)
-    (cotangent_potential_transition c hT (fun i x hx => (hp i x hx).differentiableAt (by norm_num)))
+    (potentialComplexCovector_chartChange c hT (fun i x hx => (hp i x hx).differentiableAt (by norm_num)))
 
 variable {J : Type} (U : J → Opens M) (p : J → M → ℝ)
 
