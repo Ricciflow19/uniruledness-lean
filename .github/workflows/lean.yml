@@ -2338,4 +2338,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.rayZeroNormalProductEquiv_measurePreserving
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_rayZeroProductEquation
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_localized_curvature_zero_on_compact
+          #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.localizedCurvature_eq_normalReferenceDensity
+          #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.localizedCurvature_testIntegral_tendsto
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisorAtlas_exists_normalRefinement
           LEAN
