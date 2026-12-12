@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.AnalyticCubicCanonicalJacobian
 import Uniruledness.AbelianCover.CanonicalCubeBranchCorrectionTransition
-import Uniruledness.AbelianCover.ToricComplexOverlapEvaluation
+import Uniruledness.AbelianCover.ToricCanonicalCubeCartierNorm
 
 /-!
 # The analytic canonical branch correction on actual chart overlaps
@@ -93,11 +93,14 @@ theorem normalizationCanonicalCubeBranchCorrection_changeFrame
     let P := normalizationChartVertexProjection C
     let Q := normalizationChartVertexProjection D
     let S := (toricComplexVertexChart C.baseIndex).symm.trans (toricComplexVertexChart D.baseIndex)
-    ∃ m : V → ℂ, AnalyticAt ℂ m (P x) ∧ m (P x) ≠ 0 ∧
+    let m := toricComplexBranchFrameChange C.baseIndex D.baseIndex
+    AnalyticAt ℂ m (P x) ∧ m (P x) ≠ 0 ∧
       (∀ b, MvPolynomial.aeval (P x) (hBranchPolynomialSection ℂ C.baseIndex b) =
         m (P x) * MvPolynomial.aeval (Q (T x)) (hBranchPolynomialSection ℂ D.baseIndex b)) ∧
-      ((complexChartTransitionMatrix T x).det⁻¹) ^ 3 * u x =
-        v (T x) * (((complexChartTransitionMatrix S (P x)).det⁻¹) ^ 3 * ((m (P x))⁻¹) ^ 8) := by
+      (((complexChartTransitionMatrix T x).det⁻¹) ^ 3 * u x =
+        v (T x) * (((complexChartTransitionMatrix S (P x)).det⁻¹) ^ 3 * ((m (P x))⁻¹) ^ 8)) ∧
+      Complex.normSq (((complexChartTransitionMatrix T x).det⁻¹) ^ 3 * u x) =
+        Complex.normSq (v (T x) * toricComplexCanonicalCubeCartierFrameChange C.baseIndex D.baseIndex (P x)) := by
   let T := C.chart.symm.trans D.chart
   let P := normalizationChartVertexProjection C
   let Q := normalizationChartVertexProjection D
@@ -125,7 +128,8 @@ theorem normalizationCanonicalCubeBranchCorrection_changeFrame
     filter_upwards [T.open_source.eventually_mem hx] with y hy
     change Q (T y) = toricComplexVertexChart D.baseIndex (toricComplexVertexMap C.baseIndex (P y))
     rw [hProjEq y hy, toricComplexVertexChart_apply_vertexMap]
-  obtain ⟨m, hm⟩ := toricComplexVertexMap_exists_analytic_branchFrameChange C.baseIndex D.baseIndex
+  let m := toricComplexBranchFrameChange C.baseIndex D.baseIndex
+  let hm := toricComplexBranchFrameChange_spec C.baseIndex D.baseIndex
   obtain ⟨hM, hm₀, hmEq⟩ := hm (P x) (Q (T x)) (hProjEq x hx)
   let U := unramifiedChartCoordinates C
   have hB : ∀ᶠ y in 𝓝[U] x, toricBranchEquationProduct C.baseIndex (P y) =
@@ -147,7 +151,10 @@ theorem normalizationCanonicalCubeBranchCorrection_changeFrame
     (D.transition_analyticAt C (T x) (T.map_source hx).1 (T.map_source hx).2).differentiableAt
   have hS₀ := complexChartTransitionMatrix_det_ne_zero S (P x) hBaseRegion hS.differentiableAt
     (toricComplexVertexChart_transition_analyticAt _ _ _ (S.map_source hBaseRegion)).differentiableAt
-  exact ⟨m, hM, hm₀, hmEq, canonicalCubeBranchCorrection_changeFrame hT₀ hS₀ hm₀ hClear⟩
+  have hFrame := canonicalCubeBranchCorrection_changeFrame hT₀ hS₀ hm₀ hClear
+  refine ⟨hM, hm₀, hmEq, hFrame, ?_⟩
+  have hNorm := toricComplexCanonicalCubeCartierFrameChange_normSq C.baseIndex D.baseIndex (P x) hBaseRegion
+  rw [hFrame, map_mul, map_mul, hNorm]
 
 end
 

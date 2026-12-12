@@ -2260,4 +2260,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_exists_overlapEvaluation
           #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_exists_analytic_branchFrameChange
           #print axioms Uniruledness.AbelianCover.normalizationCanonicalCubeBranchCorrection_changeFrame
+          #print axioms Uniruledness.AbelianCover.toricMonomialMap_jacobian_det
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexChart_jacobian_eq_canonicalCartierUnit
+          #print axioms Uniruledness.AbelianCover.toricComplexCanonicalCubeCartierFrameChange_normSq
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_eq_of_changeFrameNormSq
           LEAN

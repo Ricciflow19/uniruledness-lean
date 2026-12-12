@@ -21,7 +21,8 @@ private theorem divisorTransition_zero {i j : MaximalChart} {s : Finset (Fin 6)}
   unfold divisorTransition
   exact characterUnit_eq_one_of_zero K _ (by rw [h, h, sub_self]) _
 
-private theorem divisorTransition_nsmul (d : InvariantDivisor) {i j : MaximalChart}
+/-- A positive tensor power raises the Cartier transition to the same power. -/
+theorem divisorTransition_nsmul (d : InvariantDivisor) {i j : MaximalChart}
     {s : Finset (Fin 6)} (hi : s ⊆ chartFacets i) (hj : s ⊆ chartFacets j) (n : ℕ) :
     divisorTransition K (n • d) hi hj = divisorTransition K d hi hj ^ n := by
   induction n with

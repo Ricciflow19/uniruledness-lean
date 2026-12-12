@@ -74,7 +74,8 @@ theorem toricComplexVertexMap_exists_overlapEvaluation (i j : MaximalChart) (z w
     rw [Spec.preimage_comp, Spec.preimage_map, Spec.preimage_map] at he
     exact congrArg CommRingCat.Hom.hom he
 
-private abbrev branchUnit (i j : MaximalChart) : (ChartRing ℂ (chartOverlap i j))ˣ :=
+/-- The Cartier unit of the common branch line on the shared affine face. -/
+def toricBranchCartierOverlapUnit (i j : MaximalChart) : (ChartRing ℂ (chartOverlap i j))ˣ :=
   divisorTransition ℂ (boundaryDivisor 5) Finset.inter_subset_left Finset.inter_subset_right
 
 set_option maxRecDepth 3072 in
@@ -87,17 +88,17 @@ theorem toricComplexVertexMap_branchEquations_changeFrame (i j : MaximalChart) (
     ∃ e : ChartRing ℂ (chartOverlap i j) →+* ℂ,
       e.comp (restrictChartRing ℂ Finset.inter_subset_left).toRingHom = toricComplexChartEvaluation i z ∧
       ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) =
-        e (branchUnit i j) * MvPolynomial.aeval w (hBranchPolynomialSection ℂ j b) := by
+        e (toricBranchCartierOverlapUnit i j) * MvPolynomial.aeval w (hBranchPolynomialSection ℂ j b) := by
   obtain ⟨e, hl, hr⟩ := toricComplexVertexMap_exists_overlapEvaluation i j z w h
   refine ⟨e, hl, fun b => ?_⟩
   have h₁ := DFunLike.congr_fun hl (hBranchChartSections ℂ i b)
   have h₂ := DFunLike.congr_fun hr (hBranchChartSections ℂ j b)
   have hC := congrArg e (congrFun (hBranchChartSections_overlap ℂ i j) b)
-  change e ((branchUnit i j : ChartRing ℂ (chartOverlap i j)) *
+  change e ((toricBranchCartierOverlapUnit i j : ChartRing ℂ (chartOverlap i j)) *
     restrictChartRing ℂ Finset.inter_subset_right (hBranchChartSections ℂ j b)) =
       e (restrictChartRing ℂ Finset.inter_subset_left (hBranchChartSections ℂ i b)) at hC
   rw [map_mul] at hC
-  exact h₁.symm.trans (hC.symm.trans (congrArg (e (branchUnit i j) * ·) h₂))
+  exact h₁.symm.trans (hC.symm.trans (congrArg (e (toricBranchCartierOverlapUnit i j) * ·) h₂))
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
@@ -134,26 +135,44 @@ theorem toricComplexVertexMap_exists_analytic_overlapFunction (i j : MaximalChar
   rw [map_mul, map_pow, hA, hD] at hEq
   exact hEq.symm
 
+/-- The analytic function representing the branch Cartier unit on the vertex overlap. -/
+def toricComplexBranchFrameChange (i j : MaximalChart) : V → ℂ :=
+  (toricComplexVertexMap_exists_analytic_overlapFunction i j (toricBranchCartierOverlapUnit i j)).choose
+
+/-- The analytic frame change agrees with evaluation of the algebraic unit. -/
+theorem toricComplexBranchFrameChange_eq_evaluation (i j : MaximalChart) (z : V)
+    (e : ChartRing ℂ (chartOverlap i j) →+* ℂ)
+    (he : e.comp (restrictChartRing ℂ Finset.inter_subset_left).toRingHom = toricComplexChartEvaluation i z) :
+    AnalyticAt ℂ (toricComplexBranchFrameChange i j) z ∧
+      toricComplexBranchFrameChange i j z = e (toricBranchCartierOverlapUnit i j) :=
+  (toricComplexVertexMap_exists_analytic_overlapFunction i j (toricBranchCartierOverlapUnit i j)).choose_spec z e he
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 17000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The branch Cartier unit is represented by a nonvanishing
-holomorphic function on the overlap of the two vertex charts. -/
+/-- The analytic Cartier unit describes the change of all four branch equations. -/
+theorem toricComplexBranchFrameChange_spec (i j : MaximalChart) (z w : V)
+    (h : toricComplexVertexMap i z = toricComplexVertexMap j w) :
+    AnalyticAt ℂ (toricComplexBranchFrameChange i j) z ∧ toricComplexBranchFrameChange i j z ≠ 0 ∧
+      ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) =
+        toricComplexBranchFrameChange i j z * MvPolynomial.aeval w (hBranchPolynomialSection ℂ j b) := by
+  obtain ⟨e, he, hB⟩ := toricComplexVertexMap_branchEquations_changeFrame i j z w h
+  obtain ⟨hM, hE⟩ := toricComplexBranchFrameChange_eq_evaluation i j z e he
+  have hm₀ : toricComplexBranchFrameChange i j z ≠ 0 := by
+    rw [hE]
+    exact ((toricBranchCartierOverlapUnit i j).isUnit.map e).ne_zero
+  refine ⟨hM, hm₀, ?_⟩
+  intro b
+  rw [hE, hB b]
+
+/-- The four branch equations have a common, nonvanishing holomorphic
+change of frame on every vertex overlap. -/
 theorem toricComplexVertexMap_exists_analytic_branchFrameChange (i j : MaximalChart) :
     ∃ m : V → ℂ, ∀ z w, toricComplexVertexMap i z = toricComplexVertexMap j w →
       AnalyticAt ℂ m z ∧ m z ≠ 0 ∧
         ∀ b, MvPolynomial.aeval z (hBranchPolynomialSection ℂ i b) =
-          m z * MvPolynomial.aeval w (hBranchPolynomialSection ℂ j b) := by
-  obtain ⟨m, hm⟩ := toricComplexVertexMap_exists_analytic_overlapFunction i j (branchUnit i j)
-  refine ⟨m, fun z w h => ?_⟩
-  obtain ⟨e, he, hB⟩ := toricComplexVertexMap_branchEquations_changeFrame i j z w h
-  obtain ⟨hM, hE⟩ := hm z e he
-  have hm₀ : m z ≠ 0 := by
-    rw [hE]
-    exact ((branchUnit i j).isUnit.map e).ne_zero
-  refine ⟨hM, hm₀, ?_⟩
-  intro b
-  rw [hE, hB b]
+          m z * MvPolynomial.aeval w (hBranchPolynomialSection ℂ j b) :=
+  ⟨toricComplexBranchFrameChange i j, toricComplexBranchFrameChange_spec i j⟩
 
 end
 
