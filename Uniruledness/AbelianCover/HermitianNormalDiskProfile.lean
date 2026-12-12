@@ -115,6 +115,50 @@ theorem hermitianNormalDiskCurvature_integral : (∫ z, hermitianNormalDiskCurva
       linarith
     rw [Real.smoothTransition.zero_of_nonpos hNonpos, mul_zero, add_zero, one_div]
 
+/-- The model metric localized at radius proportional to a positive scale. -/
+def scaledNormalDiskMetric (r : ℝ) (hr : 0 < r) : ℂ → ℝ :=
+  (referenceMetric.localizeAtSection normalCoordinate (r ^ 2 * (1 / 2)) (by positivity)).density ()
+
+set_option maxHeartbeats 11000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Rescaling the model cutoff produces the dilated curvature
+coefficient, including the inverse-square area factor. -/
+theorem scaledNormalDiskMetric_curvature (r : ℝ) (hr : 0 < r) (z : ℂ) :
+    hermitianLineCurvature (scaledNormalDiskMetric r hr) z ![(1 : ℂ), Complex.I] =
+      (r ^ 2)⁻¹ * hermitianNormalDiskCurvature (r⁻¹ • z) := by
+  let T : ℂ →L[ℂ] ℂ := (↑(r⁻¹) : ℂ) • ContinuousLinearMap.id ℂ ℂ
+  have hT (y : ℂ) : T y = r⁻¹ • y := by
+    simp only [T, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, Complex.real_smul]
+  have hN (y : ℂ) : Complex.normSq (T y) = (r ^ 2)⁻¹ * Complex.normSq y := by
+    rw [hT, Complex.real_smul, map_mul, Complex.normSq_ofReal, pow_two, mul_inv_rev]
+  have hFrame : scaledNormalDiskMetric r hr =ᶠ[𝓝 z]
+      (fun y => normalMetric.density () (T y) * Complex.normSq (↑(r⁻¹) : ℂ)) := by
+    filter_upwards with y
+    simp only [scaledNormalDiskMetric, normalMetric, ChartHermitianLineMetric.localizeAtSection,
+      chartLineSectionNormSq, referenceMetric, normalCoordinate, one_mul]
+    have hSq : r ^ 2 * Complex.normSq (T y) = Complex.normSq y := by
+      rw [hN, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hr.ne'), one_mul]
+    have hC : Complex.normSq (↑(r⁻¹) : ℂ) = (r ^ 2)⁻¹ := by
+      rw [Complex.normSq_ofReal, pow_two, mul_inv_rev]
+    rw [← hSq, localizedSectionDensity_scale (pow_ne_zero _ hr.ne'), hC, mul_comm]
+  have hM : ContDiffAt ℝ 2 (normalMetric.density ()) (T z) :=
+    ((contDiffOn_univ.mp (normalMetric.smooth ())).of_le (by simp)).contDiffAt
+  have hCurv := hermitianLineCurvature_pullback (T.analyticAt z) hM
+    (normalMetric.positive () (T z) (by simp [c])) analyticAt_const
+    (Complex.ofReal_ne_zero.mpr (inv_ne_zero hr.ne')) hFrame
+  rw [hCurv]
+  have hDiff : fderiv ℝ (T : ℂ → ℂ) z = T.restrictScalars ℝ :=
+    (T.hasFDerivAt.restrictScalars ℝ).fderiv
+  rw [hDiff, ContinuousAlternatingMap.compContinuousLinearMap_apply]
+  have hVec : (T.restrictScalars ℝ : ℂ → ℂ) ∘ ![(1 : ℂ), Complex.I] = r⁻¹ • ![(1 : ℂ), Complex.I] := by
+    funext i
+    exact hT _
+  rw [hVec]
+  change (hermitianLineCurvature (normalMetric.density ()) (T z))
+    (fun i => r⁻¹ • (![1, Complex.I] : Fin 2 → ℂ) i) = _
+  rw [ContinuousAlternatingMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin, hT z,
+    hermitianNormalDiskCurvature, inv_pow, smul_eq_mul]
+
 /-- Integrating the localized normal curvature against a bounded
 continuous test function converges to its mass times restriction to the
 zero section. -/
@@ -128,6 +172,21 @@ theorem hermitianNormalDiskCurvature_tendsto_dilation
   simpa only [hermitianNormalDiskCurvature_integral] using
     tendsto_normalCoordinate_dilatedDensity μ volume hermitianNormalDiskCurvature
       hermitianNormalDiskCurvature_integrable φ hφ C hC
+
+/-- The actual constant-reference metric with a collapsing cutoff
+has the expected weak normal curvature limit. -/
+theorem scaledNormalDiskMetric_curvature_tendsto
+    {X : Type*} [TopologicalSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    (μ : Measure X) [IsFiniteMeasure μ] (φ : X × ℂ → ℝ) (hφ : Continuous φ)
+    (C : ℝ) (hC : ∀ q, ‖φ q‖ ≤ C) :
+    Tendsto (fun r : ℝ => if hr : 0 < r then ∫ q : X × ℂ,
+      φ q * hermitianLineCurvature (scaledNormalDiskMetric r hr) q.2 ![(1 : ℂ), Complex.I] ∂μ.prod volume
+      else 0) (𝓝[>] (0 : ℝ)) (𝓝 ((∫ x, φ (x, 0) ∂μ) * (-4 * Real.pi))) := by
+  apply (hermitianNormalDiskCurvature_tendsto_dilation μ φ hφ C hC).congr'
+  filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with r hr
+  change 0 < r at hr
+  rw [dite_eq_left hr]
+  simp only [scaledNormalDiskMetric_curvature r hr]
 
 end
 

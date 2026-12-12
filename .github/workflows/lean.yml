@@ -2325,4 +2325,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwo_change_comp
           #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_restrictCharts
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalDivisor_curvatureClassOrdinary_sum
+          #print axioms Uniruledness.AbelianCover.localizedMetricLogDifference_bounded
+          #print axioms Uniruledness.AbelianCover.localizedReferenceDensity_curvature_sub
+          #print axioms Uniruledness.AbelianCover.integral_test_mul_secondDerivative
+          #print axioms Uniruledness.AbelianCover.tendsto_integral_test_localizedMetricCurvature_difference
+          #print axioms Uniruledness.AbelianCover.scaledNormalDiskMetric_curvature
+          #print axioms Uniruledness.AbelianCover.scaledNormalDiskMetric_curvature_tendsto
           LEAN

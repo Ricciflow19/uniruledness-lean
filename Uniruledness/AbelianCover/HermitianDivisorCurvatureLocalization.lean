@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Uniruledness.AbelianCover.HermitianLineDeRhamClass
 
 /-!
@@ -65,6 +66,167 @@ private theorem positiveSectionCutoff_eq_of_le {δ t : ℝ} (hδ : 0 < δ) (ht :
   have h : 1 - t / δ ≤ 0 := sub_nonpos.mpr ((le_div_iff₀ hδ).mpr (by simpa using ht))
   rw [positiveSectionCutoff, Real.smoothTransition.zero_of_nonpos h, mul_zero, add_zero]
 
+private theorem positiveSectionCutoff_scale {r δ t : ℝ} (hr : r ≠ 0) :
+    positiveSectionCutoff (r * δ) (r * t) = r * positiveSectionCutoff δ t := by
+  unfold positiveSectionCutoff
+  rw [mul_div_mul_left _ _ hr, mul_add, mul_assoc]
+
+private theorem positiveSectionCutoff_bounds {δ t : ℝ} (hδ : 0 < δ) (ht : 0 ≤ t) :
+    let c := min (1 / 3 : ℝ) (Real.smoothTransition (1 / 2) / 2)
+    c * (t + δ) ≤ positiveSectionCutoff δ t ∧ positiveSectionCutoff δ t ≤ t + δ := by
+  let c := min (1 / 3 : ℝ) (Real.smoothTransition (1 / 2) / 2)
+  have hc : c ≤ 1 / 3 := min_le_left _ _
+  refine ⟨?_, add_le_add_right (mul_le_of_le_one_right hδ.le (Real.smoothTransition.le_one _)) t⟩
+  rcases le_or_gt (δ / 2) t with h | h
+  · calc
+      c * (t + δ) ≤ (1 / 3) * (t + δ) := mul_le_mul_of_nonneg_right hc (by positivity)
+      _ ≤ t := by linarith
+      _ ≤ positiveSectionCutoff δ t :=
+        le_add_of_nonneg_right (mul_nonneg hδ.le (Real.smoothTransition.nonneg _))
+  · have hHalf : (1 / 2 : ℝ) ≤ 1 - t / δ := by
+      have hDiv : t / δ < (1 / 2 : ℝ) := (div_lt_iff₀ hδ).mpr (by linarith)
+      linarith
+    let s := Real.smoothTransition (1 / 2)
+    have hs : 0 ≤ s := Real.smoothTransition.nonneg _
+    calc
+      c * (t + δ) ≤ (s / 2) * (t + δ) := mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)
+      _ ≤ (s / 2) * (2 * δ) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = δ * s := by ring
+      _ ≤ δ * Real.smoothTransition (1 - t / δ) :=
+        mul_le_mul_of_nonneg_left (Real.smoothTransition.monotone hHalf) hδ.le
+      _ ≤ positiveSectionCutoff δ t := le_add_of_nonneg_left ht
+
+/-- The local density of the rescaled metric as a function of the
+reference density and squared absolute value of the section coefficient. -/
+def localizedReferenceDensity (δ m t : ℝ) : ℝ :=
+  m / positiveSectionCutoff δ (m * t)
+
+/-- The difference of localized logarithmic densities for a positive
+reference density and the constant reference density. -/
+def localizedMetricLogDifference (δ m t : ℝ) : ℝ :=
+  Real.log (m * positiveSectionCutoff δ t / positiveSectionCutoff δ (m * t))
+
+/-- The logarithmic difference can be integrated against measurable test functions. -/
+theorem measurable_localizedMetricLogDifference {X : Type*} [MeasurableSpace X]
+    (δ : ℝ) {m t : X → ℝ} (hm : Measurable m) (ht : Measurable t) :
+    Measurable (fun x => localizedMetricLogDifference δ (m x) (t x)) := by
+  have hCut : Measurable (positiveSectionCutoff δ) := (positiveSectionCutoff_smooth δ).continuous.measurable
+  exact Real.measurable_log.comp ((hm.mul (hCut.comp ht)).div (hCut.comp (hm.mul ht)))
+
+/-- For a positive cutoff the logarithmic difference is as smooth as
+the reference density and squared normal coordinate. -/
+theorem localizedMetricLogDifference_contDiff {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {m t : X → ℝ} (hm : ContDiff ℝ 2 m) (ht : ContDiff ℝ 2 t)
+    (hm₀ : ∀ x, 0 < m x) (ht₀ : ∀ x, 0 ≤ t x) {δ : ℝ} (hδ : 0 < δ) :
+    ContDiff ℝ 2 (fun x => localizedMetricLogDifference δ (m x) (t x)) := by
+  have hCut := (positiveSectionCutoff_smooth δ).of_le (show (2 : ℕ∞ω) ≤ ∞ by simp)
+  have hD (x : X) : 0 < positiveSectionCutoff δ (m x * t x) :=
+    positiveSectionCutoff_pos hδ (mul_nonneg (hm₀ x).le (ht₀ x))
+  have h := (hm.mul (hCut.comp ht)).div (hCut.comp (hm.mul ht)) (fun x => (hD x).ne')
+  exact h.log (fun x => (div_pos (mul_pos (hm₀ x) (positiveSectionCutoff_pos hδ (ht₀ x))) (hD x)).ne')
+
+/-- The potential given by the logarithmic difference represents
+the curvature difference of the two rescaled reference metrics. -/
+theorem localizedReferenceDensity_curvature_sub {m t : E → ℝ} {x : E} {δ : ℝ}
+    (hδ : 0 < δ) (hm : ContDiffAt ℝ 2 m x) (ht : ContDiffAt ℝ 2 t x)
+    (hm₀ : ∀ᶠ z in 𝓝 x, 0 < m z) (ht₀ : ∀ᶠ z in 𝓝 x, 0 ≤ t z) :
+    hermitianLineCurvature (fun z => localizedReferenceDensity δ (m z) (t z)) x -
+      hermitianLineCurvature (fun z => localizedReferenceDensity δ 1 (t z)) x =
+      extDeriv (complexPotentialOneForm (fun z => localizedMetricLogDifference δ (m z) (t z))) x := by
+  let L (z : E) := Real.log (localizedReferenceDensity δ (m z) (t z))
+  let U (z : E) := Real.log (localizedReferenceDensity δ 1 (t z))
+  have hNear : (fun z => L z + (-1 : ℝ) * U z) =ᶠ[𝓝 x]
+      (fun z => localizedMetricLogDifference δ (m z) (t z)) := by
+    filter_upwards [hm₀, ht₀] with z hz htZ
+    have hC := (positiveSectionCutoff_pos hδ htZ).ne'
+    have hD := (positiveSectionCutoff_pos hδ (mul_nonneg hz.le htZ)).ne'
+    unfold L U localizedMetricLogDifference localizedReferenceDensity
+    simp only [one_mul]
+    rw [Real.log_div hz.ne' hD, Real.log_div one_ne_zero hC,
+      Real.log_div (mul_ne_zero hz.ne' hC) hD, Real.log_mul hz.ne' hC, Real.log_one]
+    ring
+  have hCt (f : E → ℝ) (hf : ContDiffAt ℝ 2 f x) :
+      ContDiffAt ℝ 2 (positiveSectionCutoff δ ∘ f) x :=
+    ((positiveSectionCutoff_smooth δ).of_le (by simp : (2 : ℕ∞ω) ≤ ∞)).contDiffAt.comp x hf
+  have htX : 0 ≤ t x := ht₀.self_of_nhds
+  have hM : 0 < m x := hm₀.self_of_nhds
+  have hD := (positiveSectionCutoff_pos hδ (mul_nonneg hM.le htX)).ne'
+  have hC := (positiveSectionCutoff_pos hδ htX).ne'
+  have hL : ContDiffAt ℝ 2 L x :=
+    (hm.div (hCt _ (hm.mul ht)) hD).log (div_ne_zero hM.ne' hD)
+  have hU : ContDiffAt ℝ 2 U x := by
+    change ContDiffAt ℝ 2 (fun z => Real.log (1 / positiveSectionCutoff δ (1 * t z))) x
+    simp only [one_mul]
+    exact (contDiffAt_const.div (hCt _ ht) hC).log (div_ne_zero one_ne_zero hC)
+  have hConj : complexPotentialOneForm (fun z => L z + (-1 : ℝ) * U z) =ᶠ[𝓝 x]
+      complexPotentialOneForm (fun z => localizedMetricLogDifference δ (m z) (t z)) := by
+    filter_upwards [hNear.fderiv (𝕜 := ℝ)] with z hZ
+    simp only [complexPotentialOneForm, hZ]
+  rw [← hConj.extDeriv_eq, extDeriv_complexPotentialOneForm_add hL (contDiffAt_const.mul hU),
+    extDeriv_complexPotentialOneForm_const_mul (-1) hU, neg_one_smul]
+  rfl
+
+/-- Away from the normal zero, sufficiently small cutoffs give the
+same logarithmic density for either reference metric. -/
+theorem localizedMetricLogDifference_eq_zero {δ m t : ℝ}
+    (hδ : 0 < δ) (hm : 0 < m) (ht : 0 < t) (h₁ : δ ≤ t) (h₂ : δ ≤ m * t) :
+    localizedMetricLogDifference δ m t = 0 := by
+  rw [localizedMetricLogDifference, positiveSectionCutoff_eq_of_le hδ h₁,
+    positiveSectionCutoff_eq_of_le hδ h₂, div_self (mul_pos hm ht).ne', Real.log_one]
+
+/-- The logarithmic density difference stays uniformly bounded as the
+localization cutoff shrinks, when the reference density is bounded
+above and away from zero. -/
+theorem localizedMetricLogDifference_bounded {a b : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1) (hb : 1 ≤ b) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ {δ m t : ℝ}, 0 < δ → a ≤ m → m ≤ b → 0 ≤ t →
+      ‖localizedMetricLogDifference δ m t‖ ≤ B := by
+  let c := min (1 / 3 : ℝ) (Real.smoothTransition (1 / 2) / 2)
+  have hc : 0 < c := lt_min (by norm_num)
+    (div_pos (Real.smoothTransition.pos_of_pos (by norm_num)) (by norm_num))
+  have hb₀ : 0 < b := zero_lt_one.trans_le hb
+  let L := a * c / b
+  let U := b / (c * a)
+  refine ⟨max ‖Real.log L‖ ‖Real.log U‖, (norm_nonneg _).trans (le_max_left _ _), ?_⟩
+  intro δ m t hδ hm hmb ht
+  have hm₀ : 0 < m := ha.trans_le hm
+  have htδ : 0 < t + δ := add_pos_of_nonneg_of_pos ht hδ
+  have hD : 0 < positiveSectionCutoff δ (m * t) := positiveSectionCutoff_pos hδ (mul_nonneg hm₀.le ht)
+  have hN : 0 < m * positiveSectionCutoff δ t := mul_pos hm₀ (positiveSectionCutoff_pos hδ ht)
+  have hT := positiveSectionCutoff_bounds hδ ht
+  have hM := positiveSectionCutoff_bounds hδ (mul_nonneg hm₀.le ht)
+  have hLowerD : (c * a) * (t + δ) ≤ positiveSectionCutoff δ (m * t) := by
+    rw [mul_assoc]
+    apply le_trans _ hM.1
+    apply mul_le_mul_of_nonneg_left _ hc.le
+    rw [mul_add]
+    exact add_le_add (mul_le_mul_of_nonneg_right hm ht) (mul_le_of_le_one_left hδ.le ha₁)
+  have hUpperD : positiveSectionCutoff δ (m * t) ≤ b * (t + δ) := by
+    apply le_trans hM.2
+    rw [mul_add]
+    exact add_le_add (mul_le_mul_of_nonneg_right hmb ht) (le_mul_of_one_le_left hδ.le hb)
+  have hLower : L ≤ m * positiveSectionCutoff δ t / positiveSectionCutoff δ (m * t) := by
+    apply (le_div_iff₀ hD).mpr
+    calc
+      L * positiveSectionCutoff δ (m * t) ≤ L * (b * (t + δ)) :=
+        mul_le_mul_of_nonneg_left hUpperD (by positivity)
+      _ = a * (c * (t + δ)) := by dsimp [L]; field_simp <;> ring
+      _ ≤ m * positiveSectionCutoff δ t := mul_le_mul hm hT.1 (by positivity) hm₀.le
+  have hUpper : m * positiveSectionCutoff δ t / positiveSectionCutoff δ (m * t) ≤ U := by
+    apply (div_le_iff₀ hD).mpr
+    calc
+      m * positiveSectionCutoff δ t ≤ b * (t + δ) :=
+        mul_le_mul hmb hT.2 (positiveSectionCutoff_pos hδ ht).le hb₀.le
+      _ = U * ((c * a) * (t + δ)) := by dsimp [U]; field_simp <;> ring
+      _ ≤ U * positiveSectionCutoff δ (m * t) := mul_le_mul_of_nonneg_left hLowerD (by positivity)
+  rw [localizedMetricLogDifference, Real.norm_eq_abs, abs_le]
+  refine ⟨?_, ?_⟩
+  · have hLog : -‖Real.log L‖ ≤ Real.log L := by
+      simpa only [Real.norm_eq_abs] using neg_abs_le (Real.log L)
+    exact (neg_le_neg (le_max_left _ _)).trans (hLog.trans (Real.log_le_log (by positivity) hLower))
+  · have hLog : Real.log U ≤ ‖Real.log U‖ := by
+      simpa only [Real.norm_eq_abs] using le_abs_self (Real.log U)
+    exact (Real.log_le_log (div_pos hN hD) hUpper).trans (hLog.trans (le_max_right _ _))
+
 set_option maxHeartbeats 10000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Rescale the metric so that its curvature vanishes outside a
@@ -80,6 +242,13 @@ def ChartHermitianLineMetric.localizeAtSection (δ : ℝ) (hδ : 0 < δ) : Chart
       (positiveSectionCutoff_pos hδ (mul_nonneg (m.positive i x hx).le (Complex.normSq_nonneg _)))
   transition i j p hi hj := by
     rw [chartLineSectionNormSq_transition m s i j p hi hj, m.transition i j p hi hj, mul_div_right_comm]
+
+/-- Scaling the cutoff and the squared coefficient by the same
+positive factor divides the localized density by that factor. -/
+theorem localizedSectionDensity_scale {r δ t : ℝ} (hr : r ≠ 0) :
+    1 / positiveSectionCutoff (r * δ) (r * t) = r⁻¹ * (1 / positiveSectionCutoff δ t) := by
+  rw [positiveSectionCutoff_scale hr]
+  simp [one_div, mul_inv_rev, mul_comm]
 
 set_option maxHeartbeats 11000000 in
 set_option backward.isDefEq.respectTransparency false in
