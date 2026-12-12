@@ -12,14 +12,16 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.NormalizationFermatProductTopology"
-      - name: Report axioms of the Appendix A theorems
+          build-args: "+Uniruledness.AbelianCover.FermatPowerNativeProductScalarCurvature"
+      - name: Audit the native Fermat scalar curvature proof
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.NormalizationFermatProductTopology
-          #print axioms Uniruledness.AbelianCover.complexSegrePointImageHomeomorph
-          #print axioms Uniruledness.AbelianCover.exists_complexProjectiveProductPointModel
-          #print axioms Uniruledness.AbelianCover.fermatPower_has_analyticProjectiveModel
-          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_has_analyticProjectiveModel
-          #print axioms Uniruledness.AbelianCover.complexProjectivePullbackMap_fst
+          import Uniruledness.AbelianCover.FermatPowerNativeProductScalarCurvature
+          #print axioms Uniruledness.AbelianCover.tangentMetricChartForm_apply
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_apply
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_posDef
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_contDiffAt
+          #print axioms Uniruledness.AbelianCover.riemannianProductMetricCoordinateMatrix_eq
+          #print axioms Uniruledness.AbelianCover.fermatPowerSmoothRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.fermatPowerNativeProductCoordinateScalarCurvature_eq
           LEAN
