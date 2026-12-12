@@ -18,7 +18,7 @@ variable {I M : Type*} [DecidableEq I] [AddCommGroup M] [Module ℝ M]
 def exteriorCovectorPair (a b : M) : ExteriorAlgebra ℝ M :=
   ExteriorAlgebra.ιMulti ℝ 2 ![a, b]
 
-private theorem exteriorCovectorPair_square_zero (a b : M) : exteriorCovectorPair a b ^ 2 = 0 := by
+theorem exteriorCovectorPair_square_zero (a b : M) : exteriorCovectorPair a b ^ 2 = 0 := by
   unfold exteriorCovectorPair
   rw [pow_two, ExteriorAlgebra.ιMulti_mul_ιMulti]
   apply ExteriorAlgebra.ιMulti_eq_zero_of_not_inj
@@ -28,12 +28,43 @@ private theorem exteriorCovectorPair_square_zero (a b : M) : exteriorCovectorPai
   apply h
   rfl
 
-private theorem exteriorCovectorPair_commute (a b c d : M) :
+theorem exteriorCovectorPair_commute (a b c d : M) :
     Commute (exteriorCovectorPair a b) (exteriorCovectorPair c d) := by
   have h := ExteriorAlgebra.ιMulti_mul_ιMulti_anticomm (R := ℝ) ![a, b] ![c, d]
   have hSign : (-1 : ℤˣ) ^ (2 * 2 : ℕ) = 1 := by decide
   rw [hSign, one_smul] at h
   exact h
+
+private def diagonalExteriorSubalgebra (a b : I → M) : Subalgebra ℝ (ExteriorAlgebra ℝ M) :=
+  Algebra.adjoin ℝ (Set.range (fun i => exteriorCovectorPair (a i) (b i)))
+
+local instance diagonalExteriorSubalgebra_commutative (a b : I → M) :
+    IsMulCommutative (diagonalExteriorSubalgebra a b) :=
+  Algebra.isMulCommutative_adjoin ℝ (by
+    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
+    exact exteriorCovectorPair_commute (a i) (b i) (a j) (b j))
+
+private def diagonalExteriorPair (a b : I → M) (i : I) : diagonalExteriorSubalgebra a b :=
+  ⟨exteriorCovectorPair (a i) (b i), Algebra.subset_adjoin (Set.mem_range_self i)⟩
+
+/-- The degree immediately above the top diagonal exterior power vanishes. -/
+theorem exteriorDiagonalWedge_pow_card_succ_eq_zero (s : Finset I) (a b : I → M) (w : I → ℝ) :
+    (∑ i ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i)) ^
+      (s.card + 1) = 0 := by
+  let A := diagonalExteriorSubalgebra a b
+  letI : CommRing A :=
+    { (inferInstance : Ring A) with mul_comm := fun x y => Subtype.ext (setLike_mul_comm x.property y.property) }
+  let u (i : I) : A := algebraMap ℝ A (w i) * diagonalExteriorPair a b i
+  have hZero (i : I) : u i ^ 2 = 0 := by
+    apply Subtype.ext
+    change (algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i)) ^ 2 = 0
+    have hc : Commute (algebraMap ℝ (ExteriorAlgebra ℝ M) (w i))
+        (exteriorCovectorPair (a i) (b i)) := Algebra.commutes (w i) _
+    rw [hc.mul_pow, exteriorCovectorPair_square_zero, mul_zero]
+  have hu (i : I) : A.val (u i) =
+      algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * exteriorCovectorPair (a i) (b i) := rfl
+  have h := congrArg A.val (sum_squareZero_pow_card s u hZero).2
+  simpa only [map_pow, map_sum, map_zero, hu] using h
 
 /-- The relative trace identity holds for wedges of the actual
 exterior covector pairs, using the commutative subalgebra that they
@@ -45,15 +76,11 @@ theorem exteriorDiagonalWedge_relativeTrace (s : Finset I) (a b : I → M) (w r 
         (∑ i ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * v i) ^ (s.card - 1)) =
       algebraMap ℝ (ExteriorAlgebra ℝ M) (∑ i ∈ s, r i / w i) *
         (∑ i ∈ s, algebraMap ℝ (ExteriorAlgebra ℝ M) (w i) * v i) ^ s.card := by
-  let v (i : I) := exteriorCovectorPair (a i) (b i)
-  let A := Algebra.adjoin ℝ (Set.range v)
-  letI : IsMulCommutative A := Algebra.isMulCommutative_adjoin ℝ (by
-    rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _
-    exact exteriorCovectorPair_commute (a i) (b i) (a j) (b j))
+  let A := diagonalExteriorSubalgebra a b
   letI : CommRing A :=
     { (inferInstance : Ring A) with
       mul_comm := fun x y => Subtype.ext (setLike_mul_comm x.property y.property) }
-  let u (i : I) : A := ⟨v i, Algebra.subset_adjoin (Set.mem_range_self i)⟩
+  let u (i : I) : A := diagonalExteriorPair a b i
   have hZero (i : I) : u i ^ 2 = 0 := Subtype.ext (exteriorCovectorPair_square_zero (a i) (b i))
   have hv (i : I) : A.val (u i) = exteriorCovectorPair (a i) (b i) := rfl
   have h := congrArg A.val (diagonalWedge_relativeTrace s u w r hs hZero hW)

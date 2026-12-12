@@ -16,8 +16,8 @@ private abbrev V (m : ℕ) := Fin m → ℂ
 private abbrev T (m : ℕ) := Fin m → fermatProjectiveComplexCurve
 private abbrev C (m : ℕ) := 𝓘(ℂ, V m)
 
-local instance (m : ℕ) : ChartedSpace (V m) (T m) := fermatPowerChartedSpace m
-local instance (m : ℕ) : IsManifold (C m) ω (T m) := fermatPower_isManifold m ℂ
+local instance fermatPowerCanonicalCharts (m : ℕ) : ChartedSpace (V m) (T m) := fermatPowerChartedSpace m
+local instance fermatPowerCanonicalComplexManifold (m : ℕ) : IsManifold (C m) ω (T m) := fermatPower_isManifold m ℂ
 
 private abbrev TV (m : ℕ) := TangentSpace (M := T m) (C m)
 

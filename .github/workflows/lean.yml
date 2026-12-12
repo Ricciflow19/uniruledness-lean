@@ -2044,4 +2044,23 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationContinuousTangentMetric.exceptionalWallGram_apply
           #print axioms Uniruledness.AbelianCover.normalization_no_ambientSpinCovering
           #print axioms Uniruledness.AbelianCover.normalizationRealMetricOnComplexTangent
+          #print axioms Uniruledness.AbelianCover.complexSegrePointImageHomeomorph
+          #print axioms Uniruledness.AbelianCover.exists_complexProjectiveProductPointModel
+          #print axioms Uniruledness.AbelianCover.fermatPower_has_analyticProjectiveModel
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_has_analyticProjectiveModel
+          #print axioms Uniruledness.AbelianCover.complexProjectivePullbackMap_fst
+          #print axioms Uniruledness.AbelianCover.exteriorDiagonalWedge_pow_card_succ_eq_zero
+          #print axioms Uniruledness.AbelianCover.exteriorOffDiagonal_wedge_top_eq_zero
+          #print axioms Uniruledness.AbelianCover.exteriorMixedWedge_relativeTrace
+          #print axioms Uniruledness.AbelianCover.kahlerPlaneRicci_trace
+          #print axioms Uniruledness.AbelianCover.kahlerScalar_wedge_identity
+          #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_eq_curvature
+          #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_symmetric
+          #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_complexStructure
+          #print axioms Uniruledness.AbelianCover.localDeterminantRicciTensor_trace
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_apply
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_complexStructure_invariant
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialOneForm_const_mul
+          #print axioms Uniruledness.AbelianCover.canonicalCubeDeterminantCurvature_eq_neg_three
+          #print axioms Uniruledness.AbelianCover.extDeriv_complexPotentialCurvature_eq_zero
           LEAN
