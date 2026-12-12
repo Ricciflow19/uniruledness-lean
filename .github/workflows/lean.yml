@@ -2361,4 +2361,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalSheetBoundaryAtlas_nonempty
           #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictForms_extDeriv
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalRestrictionIntegral_eq_sum_boundaryIntegral
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_changeAtlas
+          #print axioms Uniruledness.AbelianCover.ChartHermitianLineMetric.reframeAtlas_density
+          #print axioms Uniruledness.AbelianCover.linearChartRestrictionDeRhamTwo_curvature
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedToricDivisorCurvatureClass_eq_ordinary
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_adaptedToricDivisorCurvatureClass
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictDeRhamTwo_canonicalCube
           LEAN

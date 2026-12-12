@@ -1,0 +1,164 @@
+import Uniruledness.AbelianCover.HermitianLineCurvatureAtlasChange
+import Uniruledness.AbelianCover.HolomorphicLineMetricReframeAtlas
+import Uniruledness.AbelianCover.NormalizationCanonicalCurvatureAtlasComparison
+import Uniruledness.AbelianCover.NormalizationRayZeroLocalCurvature
+import Uniruledness.AbelianCover.ToricVertexChartDivisorTransitions
+
+/-!
+# The ambient toric metric in the charts adapted to the exceptional divisor
+-/
+
+namespace Uniruledness.AbelianCover
+
+open AlgebraicGeometry Set Uniruledness.AppendixA
+open scoped Manifold
+
+noncomputable section
+
+local instance : IsIntegral (toricScheme ℂ) := toricScheme_isIntegral ℂ
+local instance : CharZero (toricScheme ℂ).functionField := hBranchToricFunctionField_charZero ℂ
+
+private abbrev M := normalizationComplexPoints
+private abbrev V := Fin 3 → ℂ
+private abbrev C := normalizationCanonicalCorrectionChart
+private abbrev d (q : M) := (C q).chart
+private abbrev c (R : NormalizationExceptionalDivisorAtlas) (i : R.indices) := (R.analyticChart i).chart
+
+private def chartVertexData (A : NormalizationComplexAnalyticChart) :
+    ToricVertexChartData A.chart normalizationComplexProjection where
+  vertex := A.baseIndex
+  coordinates := normalizationChartVertexProjection A
+  coordinates_analyticAt := normalizationChartVertexProjection_analyticAt A
+  projects := normalizationChartVertexProjection_vertexMap A
+
+private def correctionVertexData (q : M) : ToricVertexChartData (d q) normalizationComplexProjection where
+  vertex := (C q).ambient.baseIndex
+  coordinates := normalizationChartVertexProjection (C q).ambient
+  coordinates_analyticAt x hx := normalizationChartVertexProjection_analyticAt (C q).ambient x
+    ((C q).domain_subset ((C q).target_subset_domain hx))
+  projects x hx := by
+    rw [normalizationChartVertexProjection_vertexMap (C q).ambient x
+      ((C q).domain_subset ((C q).target_subset_domain hx))]
+    rfl
+
+namespace NormalizationExceptionalDivisorAtlas
+
+variable (R : NormalizationExceptionalDivisorAtlas)
+
+/-- The toric vertex data of an ambient chart. On a normal chart the
+affine coordinates are exactly the ambient coordinates. -/
+def toricVertexChartData (i : R.indices) : ToricVertexChartData (c R i) normalizationComplexProjection := by
+  classical
+  exact if h : Nonempty (NormalizationRayZeroFrameData R i) then
+    let D := Classical.choice h
+    ⟨D.vertex, id, fun x _ => analyticAt_id, fun x hx => (D.vertexProjection x hx).symm⟩
+  else chartVertexData (R.analyticChart i)
+
+theorem toricVertexChartData_eq_of_normal {i : R.indices} (h : Nonempty (NormalizationRayZeroFrameData R i)) :
+    (R.toricVertexChartData i).vertex = (Classical.choice h).vertex ∧
+      (R.toricVertexChartData i).coordinates = id := by
+  rw [toricVertexChartData, dite_eq_left h]
+  exact ⟨rfl, rfl⟩
+
+private def combinedChart : R.indices ⊕ M → OpenPartialHomeomorph M V := Sum.elim (c R) d
+
+private def combinedVertexData (i : R.indices ⊕ M) :
+    ToricVertexChartData (R.combinedChart i) normalizationComplexProjection :=
+  match i with
+  | .inl j => R.toricVertexChartData j
+  | .inr q => correctionVertexData q
+
+private theorem correction_cover (q : M) : q ∈ (d q).source := by
+  let := normalizationCanonicalCorrectionChartedSpace
+  exact mem_chart_source V q
+
+private theorem transition_to_correction (i : R.indices) (q : M) (x : V)
+    (hx : x ∈ ((c R i).symm.trans (d q)).source) : AnalyticAt ℂ ((c R i).symm.trans (d q)) x :=
+  (R.analyticChart i).transition_analyticAt (C q).ambient x hx.1 ((C q).source_subset_ambient hx.2)
+
+/-- A toric divisor line metric in the finite adapted atlas, obtained from
+the original pullback metric by holomorphic frame changes. -/
+def toricDivisorMetric (D : InvariantDivisor) :
+    ChartHermitianLineMetric (c R) (ToricVertexChartData.transition R.toricVertexChartData D) := by
+  let m : ChartHermitianLineMetric (fun q => R.combinedChart (.inr q))
+      (fun i j => ToricVertexChartData.transition R.combinedVertexData D (.inr i) (.inr j)) :=
+    normalizationToricDivisorReferenceMetric D
+  exact m.reframeAtlas (s := id) correction_cover
+    (ToricVertexChartData.transition_analyticAt_ne_zero R.combinedVertexData D)
+    (ToricVertexChartData.transition_cocycle R.combinedVertexData D) R.transition_to_correction
+
+private theorem ambient_transition (i j : R.indices) (x : V)
+    (hx : x ∈ ((c R i).symm.trans (c R j)).source) : AnalyticAt ℂ ((c R i).symm.trans (c R j)) x :=
+  (R.analyticChart i).transition_analyticAt (R.analyticChart j) x hx.1 hx.2
+
+/-- The real curvature class of the toric line in the finite adapted atlas. -/
+def adaptedToricDivisorCurvatureClass (D : InvariantDivisor) :
+    AtlasDeRhamTwo (c R) (holomorphicAtlasDerivative (c R)) :=
+  Submodule.Quotient.mk (chartHermitianLineMetricCurvature (c R) (holomorphicAtlasDerivative (c R))
+    (ToricVertexChartData.transition R.toricVertexChartData D) R.ambient_transition
+    (fun i j x hx => (R.ambient_transition i j x hx).differentiableAt.hasFDerivAt)
+    (fun i j x hx => (ToricVertexChartData.transition_analyticAt_ne_zero R.toricVertexChartData D i j x hx).1)
+    (fun i j x hx => (ToricVertexChartData.transition_analyticAt_ne_zero R.toricVertexChartData D i j x hx).2)
+    (R.toricDivisorMetric D))
+
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The metric in the adapted charts represents the original toric curvature class. -/
+theorem adaptedToricDivisorCurvatureClass_eq_change (D : InvariantDivisor) :
+    R.adaptedToricDivisorCurvatureClass D =
+      atlasDeRhamTwo_change R.ambient_transition normalizationCanonicalCorrectionCharts_transition_analyticAt
+        R.transition_to_correction correction_cover (normalizationToricDivisorCurvatureClass D) := by
+  let h := ToricVertexChartData.transition_analyticAt_ne_zero R.combinedVertexData D
+  let n : ChartHermitianLineMetric (fun q => R.combinedChart (.inr q))
+      (fun i j => ToricVertexChartData.transition R.combinedVertexData D (.inr i) (.inr j)) :=
+    normalizationToricDivisorReferenceMetric D
+  symm
+  exact chartHermitianLineMetric_curvatureClass_changeAtlas R.ambient_transition
+    normalizationCanonicalCorrectionCharts_transition_analyticAt R.transition_to_correction correction_cover
+    (fun i j x hx => (h (.inl i) (.inl j) x hx).1) (fun i j x hx => (h (.inl i) (.inl j) x hx).2)
+    (fun i j x hx => (h (.inr i) (.inr j) x hx).1) (fun i j x hx => (h (.inr i) (.inr j) x hx).2)
+    (fun i j x hx => (h (.inl i) (.inr j) x hx).1) (fun i j x hx => (h (.inl i) (.inr j) x hx).2)
+    (R.toricDivisorMetric D) n
+    (n.reframeAtlas_density correction_cover h
+      (ToricVertexChartData.transition_cocycle R.combinedVertexData D) R.transition_to_correction)
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 14000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The adapted metric represents the pullback class in the ordinary de Rham space. -/
+theorem adaptedToricDivisorCurvatureClass_eq_ordinary (D : InvariantDivisor) :
+    R.adaptedToricDivisorCurvatureClass D =
+      normalizationDeRhamEquiv_refinedAtlas R.analyticChart R.cover
+        (normalizationToricDivisorCurvatureClassOrdinary D) := by
+  let O (q : M) := (normalizationComplexPoint_has_analyticChart q).choose
+  let o (q : M) := (O q).chart
+  have hOO (i j : M) (x : V) (hx : x ∈ ((o i).symm.trans (o j)).source) :
+      AnalyticAt ℂ ((o i).symm.trans (o j)) x := (O i).transition_analyticAt (O j) x hx.1 hx.2
+  have hCO (i : R.indices) (j : M) (x : V) (hx : x ∈ ((c R i).symm.trans (o j)).source) :
+      AnalyticAt ℂ ((c R i).symm.trans (o j)) x :=
+    (R.analyticChart i).transition_analyticAt (O j) x hx.1 hx.2
+  have hOD (i j : M) (x : V) (hx : x ∈ ((o i).symm.trans (d j)).source) :
+      AnalyticAt ℂ ((o i).symm.trans (d j)) x :=
+    (O i).transition_analyticAt (C j).ambient x hx.1 ((C j).source_subset_ambient hx.2)
+  have hO (q : M) : q ∈ (o q).source := (normalizationComplexPoint_has_analyticChart q).choose_spec
+  let β := normalizationToricDivisorCurvatureClass D
+  change R.adaptedToricDivisorCurvatureClass D =
+    atlasDeRhamTwo_change R.ambient_transition hOO hCO hO
+      (atlasDeRhamTwo_change hOO normalizationCanonicalCorrectionCharts_transition_analyticAt hOD correction_cover β)
+  rw [atlasDeRhamTwo_change_comp R.ambient_transition hOO hCO hO
+    normalizationCanonicalCorrectionCharts_transition_analyticAt R.transition_to_correction hOD correction_cover]
+  exact R.adaptedToricDivisorCurvatureClass_eq_change D
+
+/-- In the adapted atlas the toric representative of the canonical cube
+is the actual analytic canonical curvature class. -/
+theorem adaptedToricDivisorCurvatureClass_canonicalCube :
+    R.adaptedToricDivisorCurvatureClass canonicalCubeBaseDivisor =
+      normalizationDeRhamEquiv_refinedAtlas R.analyticChart R.cover normalizationCanonicalCubeCurvatureClass := by
+  rw [R.adaptedToricDivisorCurvatureClass_eq_ordinary, normalizationToricDivisorCurvatureClassOrdinary,
+    normalizationToricDivisorCurvatureClass_canonicalCube, normalizationCanonicalCubeCurvatureClass_changeAtlas]
+
+end NormalizationExceptionalDivisorAtlas
+
+end
+
+end Uniruledness.AbelianCover
