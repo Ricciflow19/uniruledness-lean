@@ -2138,4 +2138,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_eq
           #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_pos
           #print axioms Uniruledness.AbelianCover.puncturedCylinderScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.radialTwoFormPrimitive_contDiffOn
+          #print axioms Uniruledness.AbelianCover.extDeriv_radialTwoFormPrimitive_eqOn
+          #print axioms Uniruledness.AbelianCover.exists_smooth_localPrimitive_of_closedTwoForm
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed_of_closed
+          #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_of_closed_eq_zero
           LEAN

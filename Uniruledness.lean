@@ -975,6 +975,7 @@ import Uniruledness.AbelianCover.FiniteSmoothChartPartition
 import Uniruledness.AbelianCover.CompactHolomorphicStokes
 import Uniruledness.AbelianCover.CoordinateOneFormWedge
 import Uniruledness.AbelianCover.ExactWedgeIntegral
+import Uniruledness.AbelianCover.CoordinateTwoFormPoincare
 import Uniruledness.AbelianCover.ClosedCoordinateTwoFormPowers
 import Uniruledness.AbelianCover.ConjugatePotentialIntegral
 import Uniruledness.AbelianCover.HermitianCurvaturePairing

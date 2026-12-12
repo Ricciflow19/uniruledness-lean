@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.CoordinateOneFormWedge
+import Uniruledness.AbelianCover.CoordinateTwoFormPoincare
 
 /-!
 # Wedge powers of locally exact two-forms
@@ -75,6 +76,15 @@ theorem coordinateTwoFormPower_smooth_closed {U : Set E} (hU : IsOpen U) (η : E
       obtain ⟨γ, hγ, hNear⟩ := hStep x hx
       rw [hNear.extDeriv_eq]
       exact extDeriv_extDeriv_apply (hγ.contDiffAt (hU.mem_nhds hx)) (by simp)
+
+/-- Smooth closed two-forms have smooth closed wedge powers on open sets. -/
+theorem coordinateTwoFormPower_smooth_closed_of_closed [HasContDiffBump E]
+    {U : Set E} (hU : IsOpen U) (η : E → Form E 2) (hη : ContDiffOn ℝ ∞ η U)
+    (hClosed : ∀ x ∈ U, extDeriv η x = 0) (k : ℕ) :
+    ContDiffOn ℝ ∞ (fun x => coordinateTwoFormPower (η x) k) U ∧
+      ∀ x ∈ U, extDeriv (fun y => coordinateTwoFormPower (η y) k) x = 0 :=
+  coordinateTwoFormPower_smooth_closed hU η
+    (exists_smooth_localPrimitive_of_closedTwoForm hU η hη hClosed) k
 
 end
 
