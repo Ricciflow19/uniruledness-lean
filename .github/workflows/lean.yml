@@ -2091,4 +2091,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatPowerSmoothRiemannianMetric
           #print axioms Uniruledness.AbelianCover.fermatPowerNativeProductCoordinateScalarCurvature_eq
           #print axioms Uniruledness.AbelianCover.relativeHermitianCurvature_from_globalRatio
+          #print axioms Uniruledness.AbelianCover.conformalCoordinateMetric_christoffel_eq
+          #print axioms Uniruledness.AbelianCover.conformalRicci_trace
+          #print axioms Uniruledness.AbelianCover.conformalCoordinateMetric_scalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.roundStereographicScalarCurvature
+          #print axioms Uniruledness.AbelianCover.roundStereographicScalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartialLinear
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_symm_of_closedForm
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixPartial_connection_torsionFree_of_closedForm
           LEAN
