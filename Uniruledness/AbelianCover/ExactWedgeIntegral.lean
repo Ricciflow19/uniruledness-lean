@@ -12,6 +12,54 @@ open scoped BigOperators ContDiff Manifold Topology
 
 noncomputable section
 
+section FiniteAtlas
+
+variable {M E ι : Type*} [TopologicalSpace M] [CompactSpace M] [Fintype ι]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E]
+  [FiniteDimensional ℝ E] [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]
+  {μ : Measure E} [IsAddHaarMeasure μ]
+
+/-- The integral of an exact two-form wedged with a closed form vanishes
+in any finite smooth subordinate chart partition. -/
+theorem finiteHolomorphicAtlas_integral_exact_wedge_closed {n : ℕ}
+    (b : Module.Basis (Fin (n + 2)) ℝ E) (c : ι → OpenPartialHomeomorph M E)
+    (A : ι → ι → E → E →L[ℂ] E) (p : ι → M → ℝ)
+    (θ : ι → E → E →L[ℝ] ℝ) (β : ι → E → E [⋀^Fin n]→L[ℝ] ℝ)
+    (hpOne : ∀ x, ∑ i, p i x = 1) (hpSupp : ∀ i, tsupport (p i) ⊆ (c i).source)
+    (hpSmooth : ∀ i j, ContDiffOn ℝ 1 (fun x => p j ((c i).symm x)) (c i).target)
+    (hθ : ∀ i, ContDiffOn ℝ 1 (θ i) (c i).target)
+    (hβ : ∀ i, ContDiffOn ℝ 1 (β i) (c i).target)
+    (hClosed : ∀ i x, x ∈ (c i).target → extDeriv (β i) x = 0)
+    (hTrans : ∀ i j, ∀ x ∈ ((c i).symm.trans (c j)).source,
+      ContDiffAt ℂ 2 ((c i).symm.trans (c j)) x)
+    (hDeriv : ∀ i j, ∀ x ∈ ((c i).symm.trans (c j)).source,
+      HasFDerivAt ((c i).symm.trans (c j)) (A i j x) x)
+    (hθForm : ∀ i j, ∀ x ∈ ((c i).symm.trans (c j)).source,
+      θ i x = (θ j (((c i).symm.trans (c j)) x)).comp ((A i j x).restrictScalars ℝ))
+    (hβForm : ∀ i j, ∀ x ∈ ((c i).symm.trans (c j)).source,
+      β i x = (β j (((c i).symm.trans (c j)) x)).compContinuousLinearMap ((A i j x).restrictScalars ℝ)) :
+    (∑ i, ∫ x in (c i).target, p i ((c i).symm x) * coordinateWedgeTwo
+      (extDeriv (fun y => ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ 0 (θ i y)) x) (β i x) b ∂μ) = 0 := by
+  let η (i : ι) (x : E) := coordinateWedgeOne (θ i x) (β i x)
+  have hCompat (i j : ι) (x : E) (hx : x ∈ ((c i).symm.trans (c j)).source) :
+      η i x = (η j (((c i).symm.trans (c j)) x)).compContinuousLinearMap ((A i j x).restrictScalars ℝ) := by
+    dsimp only [η]
+    rw [hθForm i j x hx, hβForm i j x hx, coordinateWedgeOne_pullback]
+  have hZero := finiteHolomorphicAtlas_integral_extDeriv_eq_zero (μ := μ) b c A p η hpOne hpSupp hpSmooth
+    (fun i => coordinateWedgeOne_contDiffOn (hθ i) (hβ i)) hTrans hDeriv hCompat
+  rw [← hZero]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply setIntegral_congr_fun (c i).open_target.measurableSet
+  intro x hx
+  have hU := (c i).open_target.mem_nhds hx
+  have hExact := extDeriv_coordinateWedgeOne_of_closed (θ i) (β i) x
+    ((hθ i).contDiffAt hU |>.differentiableAt (by norm_num))
+    ((hβ i).contDiffAt hU |>.differentiableAt (by norm_num)) (hClosed i x hx)
+  exact congrArg (fun h : E [⋀^Fin (n + 2)]→L[ℝ] ℝ => p i ((c i).symm x) * h b) hExact.symm
+
+end FiniteAtlas
+
 variable {M E : Type*} [TopologicalSpace M] [T2Space M] [CompactSpace M]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E]
   [FiniteDimensional ℝ E] [FiniteDimensional ℂ E] [MeasurableSpace E] [BorelSpace E]

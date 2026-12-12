@@ -2218,4 +2218,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_pullback
           #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_mul
           #print axioms Uniruledness.AbelianCover.hermitianLineCurvature_zpow
+          #print axioms Uniruledness.AbelianCover.finiteHolomorphicAtlas_integral_exact_wedge_closed
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwo_classes_eq_iff
+          #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoCurvatureSquarePairing
+          #print axioms Uniruledness.AbelianCover.chartHermitianLineMetric_curvatureClass_eq
           LEAN
