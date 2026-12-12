@@ -58,6 +58,12 @@ private theorem normalizationProjection_pointMorphism (q : M) :
     _ = toricComplexPointMorphism (toricComplexVertexMap i z) := (toricComplexPointMorphism_vertex i z).symm
     _ = toricComplexPointMorphism (normalizationComplexProjection q) := congrArg toricComplexPointMorphism hZ
 
+/-- Projection of algebraic support coincides with the support of the
+ordinary complex projection. -/
+theorem toricComplexPointSupport_normalizationProjection (q : M) :
+    toricComplexPointSupport (normalizationComplexProjection q) = p (normalizationComplexPointSupport q) :=
+  congrArg (fun u : K ⟶ S => u (IsLocalRing.closedPoint ℂ)) (normalizationProjection_pointMorphism q).symm
+
 /-- The points of the closed toric boundary inside the complex projective toric space. -/
 abbrev toricRayZeroComplexPoints := {q : T // toricComplexPointSupport q ∈ rayBoundarySet ℂ 0}
 

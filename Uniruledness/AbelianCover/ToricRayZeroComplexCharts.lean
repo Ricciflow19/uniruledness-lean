@@ -156,12 +156,36 @@ private theorem boundaryChart_cover (q : B) : ∃ a : BoundaryChartIndex, q ∈ 
   obtain ⟨i, k, hk, hq⟩ := toricRayZeroTangentCharts_cover q
   exact ⟨⟨(i, k), hk⟩, hq⟩
 
+/-- The index of the chosen affine vertex chart at a boundary point. -/
+def toricRayZeroChartIndexAt (q : B) : BoundaryChartIndex := (boundaryChart_cover q).choose
+
+/-- The normal-zero affine coordinates underlying a tangential chart. -/
+def toricRayZeroChartAffineCoordinates (q : B) (x : X) : V :=
+  (rayZeroNormalProductEquiv (toricRayZeroChartIndexAt q).val.2).symm (x, 0)
+
 /-- The boundary with the ordinary complex charted topology. -/
 def toricRayZeroComplexChartedSpace : ChartedSpace X B where
   atlas := range boundaryChart
-  chartAt q := boundaryChart (boundaryChart_cover q).choose
+  chartAt q := boundaryChart (toricRayZeroChartIndexAt q)
   mem_chart_source q := (boundaryChart_cover q).choose_spec
   chart_mem_atlas q := mem_range_self _
+
+/-- The vertex evaluation of the normal-zero affine coordinates is
+the inverse of the chosen boundary chart. -/
+theorem toricRayZeroChartAffineCoordinates_vertexMap (q : B) (x : X) :
+    letI := toricRayZeroComplexChartedSpace
+    toricComplexVertexMap (toricRayZeroChartIndexAt q).val.1 (toricRayZeroChartAffineCoordinates q x) =
+      ((chartAt X q).symm x).val :=
+  rfl
+
+/-- Taking the complex derivative of a transition in the chosen
+tangential atlas is valid throughout the overlap. -/
+theorem toricRayZeroChartAt_transition_analyticAt (i j : B) (x : X) :
+    letI := toricRayZeroComplexChartedSpace
+    x ∈ ((chartAt X i).symm.trans (chartAt X j)).source →
+      AnalyticAt ℂ ((chartAt X i).symm.trans (chartAt X j)) x :=
+  fun hx => toricRayZeroTangentChart_transition_analyticAt _ _ _ _
+    (toricRayZeroChartIndexAt i).property (toricRayZeroChartIndexAt j).property x hx
 
 /-- The boundary complex charts define a two-dimensional complex manifold. -/
 theorem toricRayZeroComplexPoints_isComplexManifold :

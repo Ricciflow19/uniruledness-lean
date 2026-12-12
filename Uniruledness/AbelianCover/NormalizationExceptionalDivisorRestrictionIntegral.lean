@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.NormalizationExceptionalDivisorNormalRefinement
+import Uniruledness.AbelianCover.NormalizationNormalFrameOrientation
 
 /-!
 # Global restriction of closed forms to the exceptional preimage
@@ -71,7 +72,7 @@ def exceptionalRestrictionChartIntegral (b : Module.Basis (Fin 6) ℝ V) (v : Mo
     (i : R.indices) (D : NormalizationRayZeroFrameData R i) : ℝ :=
   let e := rayZeroNormalProductEquiv D.index
   let N := normalizationRayZeroProductChart (R.analyticChart i) D.index
-  let bN : Module.Basis (Fin 6) ℝ V := (normalProductBasis v).map (e.symm.toLinearEquiv.restrictScalars ℝ)
+  let bN := rayZeroNormalRealBasis D.index v
   bN.det b * (∫ x in {x | (x, 0) ∈ N.target}, R.weightedTest B i (e.symm (x, 0)) (fun j => e.symm (v j, 0)))
 
 set_option maxRecDepth 3072 in
@@ -83,7 +84,7 @@ private theorem localTestIntegral_tendsto_normal
     Tendsto (R.localTestIntegral B b i) (𝓝[>] (0 : ℝ))
       (𝓝 (R.exceptionalRestrictionChartIntegral B b v i D * (-4 * Real.pi))) := by
   let e := rayZeroNormalProductEquiv D.index
-  let bN : Module.Basis (Fin 6) ℝ V := (normalProductBasis v).map (e.symm.toLinearEquiv.restrictScalars ℝ)
+  let bN := rayZeroNormalRealBasis D.index v
   have hBasis : (bN : Fin 6 → V) = e.symm ∘ normalProductFrame v := by
     funext j
     change e.symm (normalProductBasis v j) = e.symm (normalProductFrame v j)
@@ -206,6 +207,17 @@ theorem exceptionalRestrictionIntegral_eq
   apply tendsto_const_nhds.congr'
   filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with r hr
   exact (hConst r hr).symm
+
+/-- With an oriented normal basis there is no change-of-basis factor
+in the tangential restriction integral. -/
+theorem exceptionalRestrictionChartIntegral_oriented (k : Fin 3) (v : Module.Basis (Fin 4) ℝ X)
+    (i : R.indices) (D : NormalizationRayZeroFrameData R i) :
+    R.exceptionalRestrictionChartIntegral B (rayZeroNormalRealBasis k v) v i D =
+      ∫ x in {x | (x, 0) ∈ (normalizationRayZeroProductChart (R.analyticChart i) D.index).target},
+        R.weightedTest B i ((rayZeroNormalProductEquiv D.index).symm (x, 0))
+          (fun j => (rayZeroNormalProductEquiv D.index).symm (v j, 0)) := by
+  dsimp only [exceptionalRestrictionChartIntegral]
+  rw [rayZeroNormalRealBasis_det, one_mul]
 
 end NormalizationExceptionalDivisorAtlas
 

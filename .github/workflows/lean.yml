@@ -2351,4 +2351,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.projection_mem_rayZero_existsUnique_sheet
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalComplexBoundaryHomeomorph
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalSheet_tangentCoordinates
+          #print axioms Uniruledness.AbelianCover.rayZeroNormalRealBasis_det
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalRestrictionChartIntegral_oriented
+          #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.restrictionChart_target
+          #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.restrictionChart_symm_lift
+          #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_branch
+          #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_canonicalCube
           LEAN

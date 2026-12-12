@@ -84,12 +84,14 @@ set_option maxHeartbeats 1600000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Every point of the exceptional preimage has product coordinates in
 which an actual affine generator of the pullback ideal is the normal variable. -/
-theorem normalizationComplexPoint_has_rayZeroProductEquation (q : M)
+theorem normalizationComplexPoint_has_rayZeroProductEquation_withVertex (q : M)
     (hq : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0) :
     ∃ (A : NormalizationComplexAnalyticChart) (i : MaximalChart) (k : Fin 3),
       q ∈ (normalizationRayZeroProductChart A k).source ∧
         (normalizationRayZeroProductChart A k q).2 = 0 ∧
       normalizationComplexPointSupport q ∈ p ⁻¹ᵁ toricCechChartOpen ℂ i ∧
+      chartFacet i k = 0 ∧
+      (∀ y ∈ A.chart.target, normalizationComplexProjection (A.chart.symm y) = toricComplexVertexMap i y) ∧
       ∀ {U : Z.Opens} (hU : IsAffineOpen U) (_hRef : U ≤ p ⁻¹ᵁ toricCechChartOpen ℂ i),
         ∃ r : Γ(Z, U), ((rayBoundaryIdeal ℂ 0).comap p).ideal ⟨U, hU⟩ = Ideal.span {r} ∧
           ∀ z ∈ (normalizationRayZeroProductChart A k).target,
@@ -103,7 +105,7 @@ theorem normalizationComplexPoint_has_rayZeroProductEquation (q : M)
   let D := normalizationRayZeroProductChart A k
   let e := rayZeroNormalProductEquiv k
   refine ⟨A, i, k, (normalizationRayZeroProductChart_source A k).symm ▸ hA, ?_,
-    normalizationComplexPointSupport_mem_vertex q i x hx.symm, ?_⟩
+    normalizationComplexPointSupport_mem_vertex q i x hx.symm, hk, hBase, ?_⟩
   · change (A.chart q) k = 0
     rw [hAx, hX]
   · intro U hU hRef
@@ -118,6 +120,23 @@ theorem normalizationComplexPoint_has_rayZeroProductEquation (q : M)
     rw [← hk, maximalChartRingEquiv_rayEquation, MvPolynomial.aeval_X,
       rayZeroNormalProductEquiv_symm_apply_normal] at hVal
     exact hVal
+
+/-- The pulled-back ray-zero ideal has an actual affine generator
+whose evaluated coefficient is the normal product coordinate. -/
+theorem normalizationComplexPoint_has_rayZeroProductEquation (q : M)
+    (hq : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0) :
+    ∃ (A : NormalizationComplexAnalyticChart) (i : MaximalChart) (k : Fin 3),
+      q ∈ (normalizationRayZeroProductChart A k).source ∧
+        (normalizationRayZeroProductChart A k q).2 = 0 ∧
+      normalizationComplexPointSupport q ∈ p ⁻¹ᵁ toricCechChartOpen ℂ i ∧
+      ∀ {U : Z.Opens} (hU : IsAffineOpen U) (_hRef : U ≤ p ⁻¹ᵁ toricCechChartOpen ℂ i),
+        ∃ r : Γ(Z, U), ((rayBoundaryIdeal ℂ 0).comap p).ideal ⟨U, hU⟩ = Ideal.span {r} ∧
+          ∀ z ∈ (normalizationRayZeroProductChart A k).target,
+            ∀ hZ : normalizationComplexPointSupport ((normalizationRayZeroProductChart A k).symm z) ∈ U,
+              normalizationAffineOpenEvaluation hU ((normalizationRayZeroProductChart A k).symm z) hZ r = z.2 := by
+  obtain ⟨A, i, k, hA, h0, hCenter, _, _, hR⟩ :=
+    normalizationComplexPoint_has_rayZeroProductEquation_withVertex q hq
+  exact ⟨A, i, k, hA, h0, hCenter, hR⟩
 
 end
 

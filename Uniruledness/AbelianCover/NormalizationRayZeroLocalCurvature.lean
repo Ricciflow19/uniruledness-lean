@@ -28,6 +28,13 @@ private abbrev c (R : NormalizationExceptionalDivisorAtlas) (i : R.indices) := (
 coordinate on the chosen chart. -/
 structure NormalizationRayZeroFrameData (R : NormalizationExceptionalDivisorAtlas) (i : R.indices) where
   index : Fin 3
+  vertex : MaximalChart
+  facet_eq : chartFacet vertex index = 0
+  vertexProjection : ∀ y ∈ (c R i).target,
+    normalizationComplexProjection ((c R i).symm y) = toricComplexVertexMap vertex y
+  sheet : ULift CoverCharacter
+  avoidOtherSheets : ∀ q ∈ (c R i).source, ∀ a : ULift CoverCharacter, a ≠ sheet →
+    normalizationComplexPointSupport q ∉ (R.sheet a).ker.support
   center_mem : i.val ∈ (c R i).source
   generator : Γ(Z, R.algebraicOpen i)
   generator_span : ((rayBoundaryIdeal ℂ 0).comap p).ideal ⟨R.algebraicOpen i, R.isAffineOpen i⟩ =

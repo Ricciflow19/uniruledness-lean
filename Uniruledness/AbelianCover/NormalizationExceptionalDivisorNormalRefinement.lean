@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.NormalizationRayZeroLocalCurvature
+import Uniruledness.AbelianCover.NormalizationExceptionalSheetSupport
 
 /-!
 # A finite analytic atlas adapted to the exceptional divisor preimage
@@ -28,7 +29,11 @@ private structure RefinementChart (R : NormalizationExceptionalDivisorAtlas) (q 
   subordinate : ∀ z ∈ chart.chart.source, normalizationComplexPointSupport z ∈ sectionDomain
   adapted :
     (∀ z ∈ chart.chart.source, p (normalizationComplexPointSupport z) ∉ rayBoundarySet ℂ 0) ∨
-    ∃ (k : Fin 3) (r : Γ(Z, sectionDomain)),
+    ∃ (k : Fin 3) (i : MaximalChart) (a : ULift CoverCharacter) (r : Γ(Z, sectionDomain)),
+      chartFacet i k = 0 ∧
+      (∀ y ∈ chart.chart.target, normalizationComplexProjection (chart.chart.symm y) = toricComplexVertexMap i y) ∧
+      (∀ q ∈ chart.chart.source, ∀ b : ULift CoverCharacter, b ≠ a →
+        normalizationComplexPointSupport q ∉ (R.sheet b).ker.support) ∧
       ((rayBoundaryIdeal ℂ 0).comap p).ideal ⟨sectionDomain, affine⟩ = Ideal.span {r} ∧
       ∀ z ∈ chart.chart.source, normalizationAffineSectionValue affine r z = chart.chart z k
 
@@ -42,7 +47,8 @@ private theorem refinementChart_exists (R : NormalizationExceptionalDivisorAtlas
   let U := R.algebraicOpen j
   have hU : normalizationComplexPointSupport q ∈ U := R.subordinate j q (R.cover q).choose_spec
   by_cases hq : p (normalizationComplexPointSupport q) ∈ rayBoundarySet ℂ 0
-  · obtain ⟨A, i, k, hA, _, hi, hGen⟩ := normalizationComplexPoint_has_rayZeroProductEquation q hq
+  · obtain ⟨a, ha⟩ := (R.projection_mem_rayZero_iff_exists_sheet (normalizationComplexPointSupport q)).mp hq
+    obtain ⟨A, i, k, hA, _, hi, hk, hP, hGen⟩ := normalizationComplexPoint_has_rayZeroProductEquation_withVertex q hq
     have hA' : q ∈ A.chart.source := (normalizationRayZeroProductChart_source A k) ▸ hA
     let W := U ⊓ p ⁻¹ᵁ toricCechChartOpen ℂ i
     letI : IsFinite p := toricKummerCoverMap_isFinite ℂ (hBranchRatio ℂ)
@@ -54,16 +60,21 @@ private theorem refinementChart_exists (R : NormalizationExceptionalDivisorAtlas
     have hW : IsAffineOpen W :=
       (isAffineHom_diagonal_iff (f := p ≫ toricStructureMap ℂ)).mp inferInstance
         ⊤ (isAffineOpen_top _) U (by simp) _ (by simp) (R.isAffineOpen j) (hV.preimage p)
-    let B := A.restrictToAlgebraicOpen W
+    let S := R.exceptionalOtherSheetsOpen a
+    let B := A.restrictToAlgebraicOpen (W ⊓ S)
     let D := normalizationRayZeroProductChart A k
     obtain ⟨r, hr, hEval⟩ := hGen hW (show W ≤ p ⁻¹ᵁ toricCechChartOpen ℂ i from inf_le_right)
-    refine ⟨⟨j, W, inf_le_left, hW, B, ⟨hA', hU, hi⟩, (fun _ hz => hz.2), Or.inr ⟨k, r, hr, ?_⟩⟩⟩
+    have hS : normalizationComplexPointSupport q ∈ S := R.exceptionalSheet_mem_exceptionalOtherSheetsOpen a _ ha
+    have hB : q ∈ B.chart.source := ⟨hA', ⟨⟨hU, hi⟩, hS⟩⟩
+    refine ⟨⟨j, W, inf_le_left, hW, B, hB, (fun _ hz => hz.2.1), Or.inr ⟨k, i, a, r, hk,
+      (fun y hy => hP y hy.1),
+      (fun y hy b hb => (R.mem_exceptionalOtherSheetsOpen_iff a _).mp hy.2.2 b hb), hr, ?_⟩⟩⟩
     intro z hz
     have hZin : z ∈ D.source := by
       rw [show D.source = A.chart.source from normalizationRayZeroProductChart_source A k]
       exact hz.1
     have hInv : D.symm (D z) = z := D.left_inv hZin
-    have hZ : normalizationComplexPointSupport (D.symm (D z)) ∈ W := hInv.symm ▸ hz.2
+    have hZ : normalizationComplexPointSupport (D.symm (D z)) ∈ W := hInv.symm ▸ hz.2.1
     have hValue : normalizationAffineSectionValue hW r (D.symm (D z)) = (D z).2 := by
       unfold normalizationAffineSectionValue
       rw [dite_eq_left hZ]
@@ -111,9 +122,9 @@ theorem normalizationExceptionalDivisorAtlas_exists_normalRefinement :
       (fun a i => SchemeLineFrame.restrict _ (R.frame a (D i.val).prior) (D i.val).refineAffine),
       w, hw, hSum, hSupp, hSmooth⟩
   refine ⟨T, fun i => ?_⟩
-  rcases (D i.val).adapted with h | ⟨k, r, hSpan, hVal⟩
+  rcases (D i.val).adapted with h | ⟨k, j, a, r, hk, hP, hOff, hSpan, hVal⟩
   · exact Or.inl h
-  · exact Or.inr ⟨⟨k, (D i.val).center, r, hSpan, hVal⟩⟩
+  · exact Or.inr ⟨⟨k, j, hk, hP, a, hOff, (D i.val).center, r, hSpan, hVal⟩⟩
 
 end
 
