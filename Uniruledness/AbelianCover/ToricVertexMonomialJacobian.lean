@@ -58,9 +58,9 @@ theorem toricComplexOverlapEvaluation_single (i j : MaximalChart) (z : V) (hz : 
       a (r (AddMonoidAlgebra.single t c)) = toricComplexChartEvaluation i z (AddMonoidAlgebra.single t c) := by
     rw [restrictChartRing_single, toricCharacterEvaluation_single]
     change c * (∏ k, z k ^ chartCoordinates i t.val k) =
-      (MvPolynomial.aeval z).toRingHom (maximalChartRingEquiv ℂ i (AddMonoidAlgebra.single t c))
-    rw [maximalChartRingEquiv_single, hBranchMonomial_map]
-    simp only [MvPolynomial.aeval_C, Algebra.algebraMap_self_apply, MvPolynomial.aeval_X]
+      MvPolynomial.aeval (R := ℂ) z (maximalChartRingEquiv ℂ i (AddMonoidAlgebra.single t c))
+    rw [maximalChartRingEquiv_single, MvPolynomial.aeval_monomial, Algebra.algebraMap_self_apply,
+      Finsupp.prod_fintype _ _ (fun k => pow_zero (z k))]
     congr 1
     apply Finset.prod_congr rfl
     intro k _

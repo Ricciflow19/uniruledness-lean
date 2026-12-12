@@ -64,6 +64,11 @@ theorem toricComplexVertexMap_exists_tripleOverlapEvaluation (i j k : MaximalCha
   let f := toricFaceInclusion ℂ F
   let a := toricVertexAffineMorphism i z ≫ maximalChartInclusion ℂ i
   letI : IsOpenImmersion f := toricFaceInclusion_isOpenImmersion ℂ F
+  letI : IsOpenImmersion (toricFaceInclusion ℂ I) := toricFaceInclusion_isOpenImmersion ℂ I
+  letI : IsOpenImmersion (toricFaceInclusion ℂ J) := toricFaceInclusion_isOpenImmersion ℂ J
+  letI : IsOpenImmersion (toricFaceInclusion ℂ K) := toricFaceInclusion_isOpenImmersion ℂ K
+  letI : IsOpenImmersion (maximalChartInclusion ℂ j) := maximalChartInclusion_isOpenImmersion ℂ j
+  letI : IsOpenImmersion (maximalChartInclusion ℂ k) := maximalChartInclusion_isOpenImmersion ℂ k
   have hIJ := toricVertexAffineMorphism_comp_eq i j z w hij
   have hIK := toricVertexAffineMorphism_comp_eq i k z t hik
   have hF : f.opensRange = ((toricFaceInclusion ℂ I).opensRange ⊓ (toricFaceInclusion ℂ J).opensRange) ⊓
@@ -140,7 +145,10 @@ theorem toricComplexDivisorFrameChange_cocycle (d : InvariantDivisor) (i j k : M
       (h : e.comp (restrictChartRing ℂ ha).toRingHom = toricComplexChartEvaluation a v) :
       (E ha hb).comp (restrictChartRing ℂ Finset.inter_subset_left).toRingHom = toricComplexChartEvaluation a v := by
     unfold E
-    rw [RingHom.comp_assoc, ← AlgHom.comp_toRingHom, ← restrictChartRing_comp]
+    rw [RingHom.comp_assoc]
+    change e.comp (((restrictChartRing ℂ (Finset.subset_inter ha hb)).comp
+      (restrictChartRing ℂ Finset.inter_subset_left)).toRingHom) = _
+    rw [← restrictChartRing_comp]
     exact h
   have hI := (toricComplexDivisorFrameChange_eq_evaluation d i j z (E hi hj) (hRes z hi hj heI)).2
   have hJ := (toricComplexDivisorFrameChange_eq_evaluation d j k w (E hj hk) (hRes w hj hk heJ)).2
