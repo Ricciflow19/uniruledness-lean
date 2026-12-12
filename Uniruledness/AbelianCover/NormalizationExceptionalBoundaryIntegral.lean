@@ -33,7 +33,9 @@ def boundaryIntegral (β : smoothCompatibleChartForms (c R) (A R) 4) (v : Module
 
 set_option maxHeartbeats 9000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem local_boundaryIntegral_eq
+/-- The normal contribution in one ambient chart equals its projected
+boundary integral. -/
+theorem local_boundaryIntegral_eq
     (β : smoothCompatibleChartForms (c R) (A R) 4) (k : Fin 3) (v : Module.Basis (Fin 4) ℝ X)
     (i : F.indices) :
     R.exceptionalRestrictionChartIntegral β (rayZeroNormalRealBasis k v) v i.val (F.data i) =

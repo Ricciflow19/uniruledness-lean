@@ -84,45 +84,54 @@ theorem boundaryPreimageSection_mul_factor (y : V) (hy : y ∈ (c R i).target) :
   unfold normalizationAffineSectionValue
   rw [dite_eq_left hQ, dite_eq_left hQ, dite_eq_left hQ, ← map_mul, D.factorUnit_eq]
 
+section NormalSection
+
+variable {g : R.indices → R.indices → V → ℂ} (m : ChartHermitianLineMetric (c R) g)
+  (s : ChartHolomorphicLineSection (c R) g) (u : V → ℂ)
+  (hu : ∀ y ∈ (c R i).target, AnalyticAt ℂ u y ∧ u y ≠ 0)
+  (hSection : ∀ y ∈ (c R i).target, s.coefficient i y * u y = y D.index)
+
 /-- The reference metric expressed in the frame with normal-coordinate
 section coefficient. -/
-def normalReferenceDensity (z : W) : ℝ :=
+def referenceDensityInNormalFrame (z : W) : ℝ :=
   let y := (rayZeroNormalProductEquiv D.index).symm z
-  R.boundaryPreimageMetric.density i y / Complex.normSq (D.factor y)
+  m.density i y / Complex.normSq (u y)
 
+include hu in
 /-- This density is smooth and positive throughout the chart target. -/
-theorem normalReferenceDensity_smooth_pos :
-    ContDiffOn ℝ 2 D.normalReferenceDensity ((normalizationRayZeroProductChart (R.analyticChart i) D.index).target) ∧
-    ∀ z ∈ (normalizationRayZeroProductChart (R.analyticChart i) D.index).target, 0 < D.normalReferenceDensity z := by
+theorem referenceDensityInNormalFrame_smooth_pos :
+    ContDiffOn ℝ 2 (D.referenceDensityInNormalFrame m u) ((normalizationRayZeroProductChart (R.analyticChart i) D.index).target) ∧
+    ∀ z ∈ (normalizationRayZeroProductChart (R.analyticChart i) D.index).target, 0 < (D.referenceDensityInNormalFrame m u) z := by
   let e := rayZeroNormalProductEquiv D.index
   let T := (normalizationRayZeroProductChart (R.analyticChart i) D.index).target
   have hT (z : W) (hz : z ∈ T) : e.symm z ∈ (c R i).target := hz
   have hE : ContDiff ℝ 2 (e.symm : W → V) := (e.symm.toContinuousLinearMap.restrictScalars ℝ).contDiff
-  have hRef : ContDiffOn ℝ 2 (fun z => R.boundaryPreimageMetric.density i (e.symm z)) T :=
-    ((R.boundaryPreimageMetric.smooth i).of_le (by simp)).comp
+  have hRef : ContDiffOn ℝ 2 (fun z => m.density i (e.symm z)) T :=
+    ((m.smooth i).of_le (by simp)).comp
       hE.contDiffOn hT
-  have hU : ContDiffOn ℝ 2 (fun z => D.factor (e.symm z)) T := by
+  have hU : ContDiffOn ℝ 2 (fun z => u (e.symm z)) T := by
     intro z hz
-    have hA : AnalyticAt ℂ (fun z => D.factor (e.symm z)) z :=
-      (D.factor_analyticAt_ne_zero _ (hT z hz)).1.comp (e.symm.toContinuousLinearMap.analyticAt z)
+    have hA : AnalyticAt ℂ (fun z => u (e.symm z)) z :=
+      (hu _ (hT z hz)).1.comp (e.symm.toContinuousLinearMap.analyticAt z)
     exact ((hA.contDiffAt : ContDiffAt ℂ 2 _ _).restrict_scalars ℝ).contDiffWithinAt
   have hR := Complex.reCLM.contDiff.comp_contDiffOn hU
   have hI := Complex.imCLM.contDiff.comp_contDiffOn hU
-  have hNorm : ContDiffOn ℝ 2 (fun z => Complex.normSq (D.factor (e.symm z))) T :=
+  have hNorm : ContDiffOn ℝ 2 (fun z => Complex.normSq (u (e.symm z))) T :=
     (hR.mul hR).add (hI.mul hI)
-  refine ⟨hRef.div hNorm (fun z hz => (Complex.normSq_pos.mpr (D.factor_analyticAt_ne_zero _ (hT z hz)).2).ne'), ?_⟩
+  refine ⟨hRef.div hNorm (fun z hz => (Complex.normSq_pos.mpr (hu _ (hT z hz)).2).ne'), ?_⟩
   intro z hz
-  exact div_pos (R.boundaryPreimageMetric.positive i _ (hT z hz))
-    (Complex.normSq_pos.mpr (D.factor_analyticAt_ne_zero _ (hT z hz)).2)
+  exact div_pos (m.positive i _ (hT z hz))
+    (Complex.normSq_pos.mpr (hu _ (hT z hz)).2)
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 15000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Localizing the actual exceptional product section gives the same
-curvature as localizing the normal coordinate in its normal frame. -/
-theorem localizedCurvature_eq_normalReferenceDensity {δ : ℝ} (hδ : 0 < δ) (y : V) (hy : y ∈ (c R i).target) :
-    hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection R.boundaryPreimageSection δ hδ).density i) y =
-      (hermitianLineCurvature (fun z => localizedReferenceDensity δ (D.normalReferenceDensity z) (normalProductNormSq z))
+include hu hSection in
+/-- Localizing a section that defines the normal coordinate up to a holomorphic
+unit gives the curvature of that normal coordinate in its own frame. -/
+theorem localizedSectionCurvature_eq_normalFrame {δ : ℝ} (hδ : 0 < δ) (y : V) (hy : y ∈ (c R i).target) :
+    hermitianLineCurvature ((m.localizeAtSection s δ hδ).density i) y =
+      (hermitianLineCurvature (fun z => localizedReferenceDensity δ ((D.referenceDensityInNormalFrame m u) z) (normalProductNormSq z))
         (rayZeroNormalProductEquiv D.index y)).compContinuousLinearMap
           ((rayZeroNormalProductEquiv D.index).toContinuousLinearMap.restrictScalars ℝ) := by
   let e := rayZeroNormalProductEquiv D.index
@@ -130,35 +139,36 @@ theorem localizedCurvature_eq_normalReferenceDensity {δ : ℝ} (hδ : 0 < δ) (
   have hA : e y ∈ A.target := by
     change e.symm (e y) ∈ (c R i).target
     rwa [e.symm_apply_apply]
-  obtain ⟨hSmooth, hPos⟩ := D.normalReferenceDensity_smooth_pos
+  obtain ⟨hSmooth, hPos⟩ := D.referenceDensityInNormalFrame_smooth_pos m u hu
   have hM := hSmooth.contDiffAt (A.open_target.mem_nhds hA)
   have hT : ContDiffAt ℝ 2 (normalProductNormSq (X := Fin 2 → ℂ)) (e y) :=
     normalProductNormSq_contDiff.contDiffAt
-  have hNear : (R.boundaryPreimageMetric.localizeAtSection R.boundaryPreimageSection δ hδ).density i =ᶠ[𝓝 y]
-      fun v => localizedReferenceDensity δ (D.normalReferenceDensity (e v)) (normalProductNormSq (e v)) *
-        Complex.normSq (D.factor v) := by
+  have hNear : (m.localizeAtSection s δ hδ).density i =ᶠ[𝓝 y]
+      fun v => localizedReferenceDensity δ ((D.referenceDensityInNormalFrame m u) (e v)) (normalProductNormSq (e v)) *
+        Complex.normSq (u v) := by
     filter_upwards [(c R i).open_target.eventually_mem hy] with v hv
-    have hEq := congrArg Complex.normSq (D.boundaryPreimageSection_mul_factor v hv)
+    have hEq := congrArg Complex.normSq (hSection v hv)
     rw [map_mul] at hEq
-    unfold normalProductNormSq normalReferenceDensity
-    change _ = localizedReferenceDensity δ (R.boundaryPreimageMetric.density i (e.symm (e v)) /
-      Complex.normSq (D.factor (e.symm (e v)))) (Complex.normSq (v D.index)) * Complex.normSq (D.factor v)
+    unfold normalProductNormSq referenceDensityInNormalFrame
+    change _ = localizedReferenceDensity δ (m.density i (e.symm (e v)) /
+      Complex.normSq (u (e.symm (e v)))) (Complex.normSq (v D.index)) * Complex.normSq (u v)
     rw [e.symm_apply_apply, ← hEq]
-    exact localizedReferenceDensity_frameChange hδ (R.boundaryPreimageMetric.positive i v hv)
-      (Complex.normSq_nonneg _) (Complex.normSq_pos.mpr (D.factor_analyticAt_ne_zero v hv).2)
+    exact localizedReferenceDensity_frameChange hδ (m.positive i v hv)
+      (Complex.normSq_nonneg _) (Complex.normSq_pos.mpr (hu v hv).2)
   have hCurv := hermitianLineCurvature_pullback (e.toContinuousLinearMap.analyticAt y)
     (localizedReferenceDensity_contDiffAt hδ hM hT (hPos _ hA) (Complex.normSq_nonneg _))
     (localizedReferenceDensity_pos hδ (hPos _ hA) (Complex.normSq_nonneg _))
-    (D.factor_analyticAt_ne_zero y hy).1 (D.factor_analyticAt_ne_zero y hy).2 hNear
+    (hu y hy).1 (hu y hy).2 hNear
   rw [(e.toContinuousLinearMap.hasFDerivAt.restrictScalars ℝ).fderiv] at hCurv
   exact hCurv
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 17000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- With a compactly supported test in an actual exceptional chart,
-the localized curvature integral tends to the tangential restriction. -/
-theorem localizedCurvature_testIntegral_tendsto {n : ℕ}
+include hu hSection in
+/-- A line section defining the normal coordinate up to a unit has the
+normal-coordinate restriction limit against any compactly supported test. -/
+theorem localizedSectionCurvature_testIntegral_tendsto_normal {n : ℕ}
     {β : V → V [⋀^Fin n]→L[ℝ] ℝ} {K : Set V}
     (hK : IsCompact K) (hKU : K ⊆ (c R i).target)
     (hβ : ContDiffOn ℝ 2 β (c R i).target) (hβ₀ : ∀ y ∈ (c R i).target, y ∉ K → β y = 0)
@@ -167,7 +177,7 @@ theorem localizedCurvature_testIntegral_tendsto {n : ℕ}
     let A := normalizationRayZeroProductChart (R.analyticChart i) D.index
     Tendsto (fun r : ℝ => if hr : 0 < r then
       ∫ y in (c R i).target, coordinateWedgeTwo
-        (hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection R.boundaryPreimageSection
+        (hermitianLineCurvature ((m.localizeAtSection s
           (normalDiskCutoffScale r) (by unfold normalDiskCutoffScale; positivity)).density i) y)
         (β y) (e.symm ∘ normalProductFrame v)
       else 0)
@@ -192,7 +202,7 @@ theorem localizedCurvature_testIntegral_tendsto {n : ℕ}
   have hZero (z : W) (hz : z ∈ A.target) (hZ : z ∉ e '' K) : β' z = 0 := by
     have hNK : e.symm z ∉ K := fun h => hZ ⟨e.symm z, h, e.apply_symm_apply z⟩
     simp only [β', hβ₀ (e.symm z) (hInv z hz) hNK, _root_.map_zero]
-  obtain ⟨hM, hM₀⟩ := D.normalReferenceDensity_smooth_pos
+  obtain ⟨hM, hM₀⟩ := D.referenceDensityInNormalFrame_smooth_pos m u hu
   have hLim := localizedReferenceDensity_productCurvature_setIntegral_tendsto volume A.open_target
     (hK.image e.continuous) (hA ▸ image_mono hKU) hM hM₀ hβ' hZero v
   apply hLim.congr'
@@ -200,31 +210,80 @@ theorem localizedCurvature_testIntegral_tendsto {n : ℕ}
   change 0 < r at hr
   let δ := normalDiskCutoffScale r
   have hδ : 0 < δ := by unfold δ normalDiskCutoffScale; positivity
-  let κ := hermitianLineCurvature (fun z : W => localizedReferenceDensity δ (D.normalReferenceDensity z) (normalProductNormSq z))
+  let κ := hermitianLineCurvature (fun z : W => localizedReferenceDensity δ ((D.referenceDensityInNormalFrame m u) z) (normalProductNormSq z))
   let w := normalProductFrame v
   change (∫ z in A.target, coordinateWedgeTwo (κ z) (β' z) w) =
     if h : 0 < r then ∫ y in (c R i).target,
-      coordinateWedgeTwo (hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection
-        R.boundaryPreimageSection δ hδ).density i) y) (β y) (e.symm ∘ w)
+      coordinateWedgeTwo (hermitianLineCurvature ((m.localizeAtSection
+        s δ hδ).density i) y) (β y) (e.symm ∘ w)
     else 0
   rw [dite_eq_left hr, hA, (rayZeroNormalProductEquiv_measurePreserving D.index).setIntegral_image_emb
     e.toHomeomorph.isClosedEmbedding.measurableEmbedding]
   apply setIntegral_congr_fun (c R i).open_target.measurableSet
   intro y hy
   change coordinateWedgeTwo (κ (e y)) (β' (e y)) w =
-    coordinateWedgeTwo (hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection
-      R.boundaryPreimageSection δ hδ).density i) y) (β y) (e.symm ∘ w)
-  rw [D.localizedCurvature_eq_normalReferenceDensity hδ y hy]
+    coordinateWedgeTwo (hermitianLineCurvature ((m.localizeAtSection
+      s δ hδ).density i) y) (β y) (e.symm ∘ w)
+  rw [D.localizedSectionCurvature_eq_normalFrame m s u hu hSection hδ y hy]
   let F := e.toContinuousLinearMap.restrictScalars ℝ
   have hPull : β y = (β' (e y)).compContinuousLinearMap F := by
-    ext u
-    change β y u = β (e.symm (e y)) (B ∘ F ∘ u)
+    ext a
+    change β y a = β (e.symm (e y)) (B ∘ F ∘ a)
     rw [e.symm_apply_apply]
     congr 1
     funext j
-    exact (e.symm_apply_apply (u j)).symm
+    exact (e.symm_apply_apply (a j)).symm
   have hFrame : F ∘ (e.symm ∘ w) = w := funext fun j => e.apply_symm_apply (w j)
   rw [hPull, coordinateWedgeTwo_pullback, ContinuousAlternatingMap.compContinuousLinearMap_apply, hFrame]
+
+end NormalSection
+
+/-- The reference metric expressed in the frame with normal-coordinate
+section coefficient. -/
+def normalReferenceDensity (z : W) : ℝ :=
+  D.referenceDensityInNormalFrame R.boundaryPreimageMetric D.factor z
+
+set_option maxHeartbeats 9500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- This density is smooth and positive throughout the chart target. -/
+theorem normalReferenceDensity_smooth_pos :
+    ContDiffOn ℝ 2 D.normalReferenceDensity ((normalizationRayZeroProductChart (R.analyticChart i) D.index).target) ∧
+    ∀ z ∈ (normalizationRayZeroProductChart (R.analyticChart i) D.index).target, 0 < D.normalReferenceDensity z :=
+  D.referenceDensityInNormalFrame_smooth_pos R.boundaryPreimageMetric D.factor D.factor_analyticAt_ne_zero
+
+set_option maxHeartbeats 9500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Localizing the actual exceptional product section gives the same
+curvature as localizing the normal coordinate in its normal frame. -/
+theorem localizedCurvature_eq_normalReferenceDensity {δ : ℝ} (hδ : 0 < δ) (y : V) (hy : y ∈ (c R i).target) :
+    hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection R.boundaryPreimageSection δ hδ).density i) y =
+      (hermitianLineCurvature (fun z => localizedReferenceDensity δ (D.normalReferenceDensity z) (normalProductNormSq z))
+        (rayZeroNormalProductEquiv D.index y)).compContinuousLinearMap
+          ((rayZeroNormalProductEquiv D.index).toContinuousLinearMap.restrictScalars ℝ) :=
+  D.localizedSectionCurvature_eq_normalFrame R.boundaryPreimageMetric R.boundaryPreimageSection
+    D.factor D.factor_analyticAt_ne_zero D.boundaryPreimageSection_mul_factor hδ y hy
+
+set_option maxHeartbeats 9500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- With a compactly supported test in an actual exceptional chart,
+the localized curvature integral tends to the tangential restriction. -/
+theorem localizedCurvature_testIntegral_tendsto {n : ℕ}
+    {β : V → V [⋀^Fin n]→L[ℝ] ℝ} {K : Set V}
+    (hK : IsCompact K) (hKU : K ⊆ (c R i).target)
+    (hβ : ContDiffOn ℝ 2 β (c R i).target) (hβ₀ : ∀ y ∈ (c R i).target, y ∉ K → β y = 0)
+    (v : Fin n → Fin 2 → ℂ) :
+    let e := rayZeroNormalProductEquiv D.index
+    let A := normalizationRayZeroProductChart (R.analyticChart i) D.index
+    Tendsto (fun r : ℝ => if hr : 0 < r then
+      ∫ y in (c R i).target, coordinateWedgeTwo
+        (hermitianLineCurvature ((R.boundaryPreimageMetric.localizeAtSection R.boundaryPreimageSection
+          (normalDiskCutoffScale r) (by unfold normalDiskCutoffScale; positivity)).density i) y)
+        (β y) (e.symm ∘ normalProductFrame v)
+      else 0)
+      (𝓝[>] (0 : ℝ)) (𝓝 ((∫ x in {x | (x, 0) ∈ A.target},
+        β (e.symm (x, 0)) (fun j => e.symm (v j, 0))) * (-4 * Real.pi))) :=
+  D.localizedSectionCurvature_testIntegral_tendsto_normal R.boundaryPreimageMetric R.boundaryPreimageSection
+    D.factor D.factor_analyticAt_ne_zero D.boundaryPreimageSection_mul_factor hK hKU hβ hβ₀ v
 
 end NormalizationRayZeroFrameData
 

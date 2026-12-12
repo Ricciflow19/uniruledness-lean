@@ -2388,4 +2388,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.atlasDeRhamTwoMixedCurvaturePairing_eq_zero_of_no_common_section_zero
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedMixedCurvaturePairing_toric_rayZero_P_square
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.adaptedCanonicalCubePairing_toric_coordinates
+          #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.localizedSectionCurvature_testIntegral_tendsto_normal
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.sectionRestrictionIntegral_eq
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.mixedCurvaturePairing_single_exceptional
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_single_exceptional_toric
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_coordinate_formula
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.normalizedCanonicalCubePairing_coordinate_pos
           LEAN
