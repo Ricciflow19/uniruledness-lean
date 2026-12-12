@@ -1,6 +1,6 @@
 import Uniruledness.AbelianCover.CompactHolomorphicStokes
 import Uniruledness.AbelianCover.NormalizationRealManifold
-import Uniruledness.AppendixA.ComplexProjectiveHausdorff
+import Uniruledness.AppendixA.ComplexSegreTopology
 
 /-!
 # Stokes' theorem on the complex points of the normalization
