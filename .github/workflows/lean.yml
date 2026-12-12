@@ -2357,4 +2357,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.NormalizationRayZeroFrameData.restrictionChart_symm_lift
           #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_branch
           #print axioms Uniruledness.AbelianCover.toricRayZeroDivisorCurvatureClass_canonicalCube
+          #print axioms Uniruledness.AbelianCover.linearChartRestrictionForms_extDeriv
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalSheetBoundaryAtlas_nonempty
+          #print axioms Uniruledness.AbelianCover.ExceptionalSheetBoundaryAtlas.restrictForms_extDeriv
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalRestrictionIntegral_eq_sum_boundaryIntegral
           LEAN
