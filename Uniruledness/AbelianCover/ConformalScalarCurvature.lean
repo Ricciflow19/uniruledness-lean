@@ -7,8 +7,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 namespace Uniruledness.AbelianCover
 
-open Matrix
-open scoped BigOperators
+open Filter Matrix
+open scoped BigOperators Topology
 
 noncomputable section
 
@@ -29,6 +29,41 @@ private theorem conformalConnection_coordinateDerivative (a : (I → ℝ) → I 
     smul_apply, smul_eq_mul, D]
   ring
 
+/-- The conformal scalar curvature formula only uses the conformal
+factor and the connection in a neighborhood of the point. -/
+theorem conformalCoordinateMetric_scalarCurvature_eq_of_eventually (scale : (I → ℝ) → ℝ)
+    (x : I → ℝ) (hScale : ∀ᶠ y in 𝓝 x, scale y ≠ 0) (a : (I → ℝ) → I → ℝ)
+    (hA : ∀ᶠ y in 𝓝 x, ∀ i, a y i = coordinatePartial scale y i / (2 * scale y))
+    (ha : ∀ i, DifferentiableAt ℝ (fun y => a y i) x) :
+    coordinateScalarCurvature (conformalCoordinateMetric scale)
+        (coordinateChristoffel (conformalCoordinateMetric scale)) x =
+      (scale x)⁻¹ * (-2 * (Fintype.card I - 1 : ℝ) *
+          (∑ i, coordinatePartial (fun y => a y i) x i) -
+        (Fintype.card I - 1 : ℝ) * (Fintype.card I - 2 : ℝ) * (a x ⬝ᵥ a x)) := by
+  have hConnection : coordinateChristoffel (conformalCoordinateMetric scale) =ᶠ[𝓝 x]
+      fun y => conformalConnectionCoefficients (a y) := by
+    filter_upwards [hScale, hA] with y hy hAy
+    rw [show a y = fun i => coordinatePartial scale y i / (2 * scale y) from funext hAy]
+    funext k i j
+    exact conformalCoordinateMetric_christoffel_eq scale y hy k i j
+  have hDerivative : connectionCoordinateDerivative
+      (coordinateChristoffel (conformalCoordinateMetric scale)) x =
+        connectionCoordinateDerivative (fun y => conformalConnectionCoefficients (a y)) x := by
+    funext l k i j
+    have hCoeff : (fun y => coordinateChristoffel (conformalCoordinateMetric scale) y k i j) =ᶠ[𝓝 x]
+        fun y => conformalConnectionCoefficients (a y) k i j :=
+      hConnection.mono (fun _ h => congrFun (congrFun (congrFun h k) i) j)
+    unfold connectionCoordinateDerivative coordinatePartial
+    rw [hCoeff.fderiv_eq (𝕜 := ℝ)]
+  have hInverse : (conformalCoordinateMetric scale x)⁻¹ =
+      (scale x)⁻¹ • (1 : Matrix I I ℝ) := by
+    let : Invertible (scale x) := invertibleOfNonzero hScale.self_of_nhds
+    rw [conformalCoordinateMetric, Matrix.inv_smul (1 : Matrix I I ℝ) (scale x) (by simp),
+      invOf_eq_inv, inv_one]
+  unfold coordinateScalarCurvature
+  rw [hConnection.self_of_nhds, hInverse, hDerivative, conformalConnection_coordinateDerivative a x ha,
+    Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, conformalRicci_trace, smul_eq_mul]
+
 /-- The scalar curvature of a conformal Euclidean metric is the
 Ricci trace divided by the metric factor. -/
 theorem conformalCoordinateMetric_scalarCurvature_eq (scale : (I → ℝ) → ℝ)
@@ -40,21 +75,9 @@ theorem conformalCoordinateMetric_scalarCurvature_eq (scale : (I → ℝ) → �
         (coordinateChristoffel (conformalCoordinateMetric scale)) x =
       (scale x)⁻¹ * (-2 * (Fintype.card I - 1 : ℝ) *
           (∑ i, coordinatePartial (fun y => a y i) x i) -
-        (Fintype.card I - 1 : ℝ) * (Fintype.card I - 2 : ℝ) * (a x ⬝ᵥ a x)) := by
-  have hConnection : coordinateChristoffel (conformalCoordinateMetric scale) =
-      fun y => conformalConnectionCoefficients (a y) := by
-    funext y
-    rw [show a y = fun i => coordinatePartial scale y i / (2 * scale y) from funext (hA y)]
-    funext k i j
-    exact conformalCoordinateMetric_christoffel_eq scale y (hScale y) k i j
-  have hInverse : (conformalCoordinateMetric scale x)⁻¹ =
-      (scale x)⁻¹ • (1 : Matrix I I ℝ) := by
-    let : Invertible (scale x) := invertibleOfNonzero (hScale x)
-    rw [conformalCoordinateMetric, Matrix.inv_smul (1 : Matrix I I ℝ) (scale x) (by simp),
-      invOf_eq_inv, inv_one]
-  unfold coordinateScalarCurvature
-  rw [hConnection, hInverse, conformalConnection_coordinateDerivative a x ha,
-    Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, conformalRicci_trace, smul_eq_mul]
+        (Fintype.card I - 1 : ℝ) * (Fintype.card I - 2 : ℝ) * (a x ⬝ᵥ a x)) :=
+  conformalCoordinateMetric_scalarCurvature_eq_of_eventually scale x
+    (Eventually.of_forall hScale) a (Eventually.of_forall hA) ha
 
 end
 

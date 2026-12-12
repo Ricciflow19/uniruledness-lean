@@ -2134,4 +2134,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.complexPotentialCovector_comp_of_holomorphic
           #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
           #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_integral_extDeriv_eq_zero
+          #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_eq
+          #print axioms Uniruledness.AbelianCover.cylindricalCapScalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.puncturedCylinderScalarCurvature_eq
           LEAN
