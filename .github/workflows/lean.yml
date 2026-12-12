@@ -2110,4 +2110,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kahlerMetricMatrixRicciForm_eq_neg_imaginaryTrace
           #print axioms Uniruledness.AbelianCover.kahlerCoordinateMatrixConnection_differentiableAt
           #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateRicciForm_eq_neg_half_logDeterminantCurvature
+          #print axioms Uniruledness.AbelianCover.integral_extDeriv_apply_of_hasCompactSupport
+          #print axioms Uniruledness.AbelianCover.setIntegral_extDeriv_apply_of_compactSubset
+          #print axioms Uniruledness.AbelianCover.topForm_apply_linear
+          #print axioms Uniruledness.AbelianCover.integral_topForm_pullback_holomorphic
+          #print axioms Uniruledness.AbelianCover.extDeriv_eq_pullback_on_chart
+          #print axioms Uniruledness.AbelianCover.integral_extDeriv_pullback_holomorphic
+          #print axioms Uniruledness.AbelianCover.integral_weightedTopForm_eq_on_overlap
+          #print axioms Uniruledness.AbelianCover.finiteAtlasTopFormIntegral_eq
           LEAN
