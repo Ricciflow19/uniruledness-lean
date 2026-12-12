@@ -114,11 +114,16 @@ theorem normalizationComplexProjection_has_canonicalCubeJacobianChart (q : norma
     rw [hv]
     exact hV
   refine ⟨B, e, C, hC, hP, ?_, ?_, ?_, ?_⟩
-  · rw [hAt]
+  · change P (C.chart q) ∈ e.source ∧ AnalyticAt ℂ e (P (C.chart q)) ∧
+      AnalyticAt ℂ e.symm (e (P (C.chart q)))
+    rw [hAt]
     exact hE
-  · rw [hAt]
+  · change ∀ j, j ∈ B ↔ MvPolynomial.aeval (P (C.chart q))
+      (hBranchPolynomialSection ℂ C.baseIndex (C.radicalOrder j.castSucc)) = 0
+    rw [hAt]
     exact hVanishing
-  · rw [hAt]
+  · change MvPolynomial.aeval (P (C.chart q)) (hBranchPolynomialSection ℂ C.baseIndex (C.radicalOrder 3)) ≠ 0
+    rw [hAt]
     exact hPivot
   filter_upwards [hNear.fderiv (𝕜 := ℂ), hNear] with v hD hv
   refine ⟨hv, ?_⟩
@@ -130,7 +135,7 @@ theorem normalizationComplexProjection_has_canonicalCubeJacobianChart (q : norma
   exact congrArg (· ^ (2 : ℕ)) (hBranch j hj (P v))
 
 set_option maxRecDepth 3072 in
-set_option maxHeartbeats 18000000 in
+set_option maxHeartbeats 25000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In an ordinary complex chart of the normalization, the cubed
 Jacobian of the toric projection factors by all four squared branch
@@ -145,13 +150,19 @@ theorem normalizationComplexProjection_has_holomorphic_branchCorrection
           U (P v) * ∏ j : Fin 4, (MvPolynomial.aeval (P v)
             (hBranchPolynomialSection ℂ C.baseIndex j)) ^ 2 := by
   classical
-  obtain ⟨B, e, C, hC, hP, ⟨hs, he, heInv⟩, hVanishing, hPivot, hJ⟩ :=
+  obtain ⟨B, e, C, hC, hP, hE, hVanishing, hPivot, hJ⟩ :=
     normalizationComplexProjection_has_canonicalCubeJacobianChart q
   let P (v : Fin 3 → ℂ) := toricComplexVertexChart C.baseIndex (normalizationComplexProjection (C.chart.symm v))
   let z := C.chart q
   let b (j : Fin 4) (p : Fin 3 → ℂ) := MvPolynomial.aeval p (hBranchPolynomialSection ℂ C.baseIndex j)
   let r (j : Fin 3) := C.radicalOrder j.castSucc
   let S := B.image r
+  let k : ℂ := ((3 : ℂ) ^ 3) ^ B.card
+  change AnalyticAt ℂ P z at hP
+  change P z ∈ e.source ∧ AnalyticAt ℂ e (P z) ∧ AnalyticAt ℂ e.symm (e (P z)) at hE
+  obtain ⟨hs, he, heInv⟩ := hE
+  change (∀ j, j ∈ B ↔ b (r j) (P z) = 0) at hVanishing
+  change b (C.radicalOrder 3) (P z) ≠ 0 at hPivot
   have hr : Function.Injective r := C.radicalOrder.injective.comp (Fin.castSucc_injective 3)
   have hOff (j : Fin 4) (hj : j ∉ S) : b j (P z) ≠ 0 := by
     obtain ⟨k, rfl⟩ := C.radicalOrder.surjective j
@@ -161,13 +172,17 @@ theorem normalizationComplexProjection_has_holomorphic_branchCorrection
       intro hZero
       exact hj (Finset.mem_image.mpr ⟨k, (hVanishing k).mpr hZero, rfl⟩)
   have hDet := complexChartTransitionMatrix_det_ne_zero e (P z) hs he.differentiableAt heInv.differentiableAt
-  have hEq : ∀ᶠ v in 𝓝 z, (complexChartTransitionMatrix (e ∘ P) v).det ^ 3 =
-      ((3 : ℂ) ^ 3) ^ B.card * ∏ j ∈ S, b j (P v) ^ 2 := by
+  have hEq : ∀ᶠ v in 𝓝 z, (complexChartTransitionMatrix (e ∘ P) v).det ^ 3 = k * ∏ j ∈ S, b j (P v) ^ 2 := by
     filter_upwards [hJ] with v hv
-    rw [complexChartTransitionMatrix_det_eq_fderiv_det, hv.2, Finset.prod_image hr.injOn]
-  exact ⟨C, hC, holomorphicProjection_cubedJacobian_eq_branchProduct S
-    (pow_ne_zero _ (by norm_num : (3 : ℂ) ^ 3 ≠ 0)) hP he hDet
-    (fun j => complexPolynomial_analyticAt (hBranchPolynomialSection ℂ C.baseIndex j) (P z)) hOff hEq⟩
+    have hV : ((fderiv ℂ (e ∘ P) v).toLinearMap.det) ^ 3 =
+        k * ∏ j ∈ B, b (r j) (P v) ^ 2 := hv.2
+    rw [complexChartTransitionMatrix_det_eq_fderiv_det, hV, Finset.prod_image hr.injOn]
+  have hk : k ≠ 0 := pow_ne_zero _ (by norm_num : (3 : ℂ) ^ 3 ≠ 0)
+  have hb (j : Fin 4) : AnalyticAt ℂ (b j) (P z) :=
+    complexPolynomial_analyticAt (hBranchPolynomialSection ℂ C.baseIndex j) (P z)
+  refine ⟨C, hC, ?_⟩
+  exact holomorphicProjection_cubedJacobian_eq_branchProduct (P := P) (e := e) (z := z)
+    (b := b) (k := k) S hk hP he hDet hb hOff hEq
 
 end
 
