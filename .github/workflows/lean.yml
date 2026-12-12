@@ -2415,4 +2415,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationDeck_deRhamPullback_toricDivisor
           #print axioms Uniruledness.AbelianCover.normalizationDeckFiberEquiv
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exists_qWallDeckOrigin
+          #print axioms Uniruledness.AbelianCover.normalizationWallDeRhamPeriod_of_section_order
+          #print axioms Uniruledness.AbelianCover.normalizationQWallDeckDeRhamPeriod_eq_pullback
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.qWallDeckPeriod_exceptional
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.secondToricCoordinate_pos_of_kahler
           LEAN
