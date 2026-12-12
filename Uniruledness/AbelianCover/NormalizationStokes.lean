@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.CompactHolomorphicStokes
 import Uniruledness.AbelianCover.NormalizationRealManifold
+import Uniruledness.AppendixA.ComplexProjectiveHausdorff
 
 /-!
 # Stokes' theorem on the complex points of the normalization
@@ -8,12 +9,15 @@ import Uniruledness.AbelianCover.NormalizationRealManifold
 namespace Uniruledness.AbelianCover
 
 open MeasureTheory MeasureTheory.Measure
-open scoped BigOperators ContDiff Manifold Topology
+open scoped BigOperators ContDiff LinearAlgebra.Projectivization Manifold Topology
 
 noncomputable section
 
 private abbrev V := Fin 3 → ℂ
 private abbrev Z := normalizationComplexPoints
+
+local instance normalizationStokes_projectiveHausdorff (I : Type) [Fintype I] :
+    T2Space (ℙ ℂ (I → ℂ)) := Uniruledness.AppendixA.complexProjectivization_t2Space I
 
 local instance normalizationStokes_charted : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
 
