@@ -12,18 +12,14 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: true
-          build-args: "+Uniruledness.AbelianCover.ClosedCoordinateTwoFormPowers +Uniruledness.AbelianCover.ExactWedgeIntegral"
-      - name: Audit exterior products and exact wedge integrals
+          build-args: "+Uniruledness.AbelianCover.HermitianCurvaturePairing"
+      - name: Audit the global Hermitian curvature pairing
         run: |
           lake env lean --stdin <<'LEAN'
-          import Uniruledness.AbelianCover.ClosedCoordinateTwoFormPowers
-          import Uniruledness.AbelianCover.ExactWedgeIntegral
-          #print axioms Uniruledness.AbelianCover.coordinateWedgeOne_pullback
-          #print axioms Uniruledness.AbelianCover.coordinateWedgeOne_contDiffOn
-          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateWedgeOne
-          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateWedgeOne_of_closed
-          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_exact_wedge_closed
-          #print axioms Uniruledness.AbelianCover.coordinateWedgeTwo_pullback
-          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_pullback
-          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_smooth_closed
+          import Uniruledness.AbelianCover.HermitianCurvaturePairing
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_to_oneForm
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_contDiffOn
+          #print axioms Uniruledness.AbelianCover.complexPotentialCovector_comp_of_holomorphic
+          #print axioms Uniruledness.AbelianCover.compactHolomorphicChartedSpace_integral_conjugatePotential_wedge_power_eq_zero
+          #print axioms Uniruledness.AbelianCover.integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero
           LEAN
