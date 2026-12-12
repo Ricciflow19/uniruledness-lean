@@ -76,9 +76,6 @@ private def normalizationFrameMetricCondition (g : NormalizationContinuousTangen
   (∀ a b, g.inner q (v a).2 (v b).2 = (1 : Matrix J J ℝ) a b) ∧
     0 < normalizationRawFrameOrientation (q, v)
 
-private def normalizationFrameInverse (A : V →L[ℂ] V) : E →ₗ[ℝ] V :=
-  (A.inverse.toLinearMap.restrictScalars ℝ).comp exceptionalWallComplexToReal.symm.toLinearEquiv.toLinearMap
-
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 12000000 in
 set_option linter.constructorNameAsVariable false in
@@ -87,12 +84,12 @@ private theorem normalizationFrameMetricCondition_of_matrix
     (g : NormalizationContinuousTangentMetric) (q : normalizationComplexPoints) (v : J → TB)
     (A : V →L[ℂ] V) (hA : A.IsInvertible) (M : Matrix J J ℝ)
     (hM : ∀ a b, M a b = exceptionalWallComplexToReal (A (v b).2) a)
-    (hGram : Mᴴ * ((g.inner q).comp (normalizationFrameInverse A)
-      (normalizationFrameInverse A)).toMatrix' * M = 1) (hMdet : 0 < M.det) :
+    (B : E →ₗ[ℝ] V)
+    (hInverse : ∀ u, B u = A.inverse (exceptionalWallComplexToReal.symm u))
+    (hGram : Mᴴ * ((g.inner q).comp B B).toMatrix' * M = 1) (hMdet : 0 < M.det) :
     normalizationFrameMetricCondition g q v := by
   let R := exceptionalWallComplexToReal
   let F := normalizationRawFrameLinear (q, v)
-  let B := normalizationFrameInverse A
   let D := R.toLinearEquiv.toLinearMap.comp (A.toLinearMap.restrictScalars ℝ)
   have hDF : D.comp F = M.mulVecLin := by
     apply exceptionalWallRealBasis.ext
@@ -106,8 +103,8 @@ private theorem normalizationFrameMetricCondition_of_matrix
     rw [← hDF]
     apply LinearMap.ext
     intro u
-    change F u = A.inverse (R.symm (R (A (F u))))
-    rw [R.symm_apply_apply, hA.inverse_apply_self]
+    change F u = B (R (A (F u)))
+    rw [hInverse, R.symm_apply_apply, hA.inverse_apply_self]
   have hT : M.mulVecLin.toMatrix' = M := by
     rw [← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
   have hFrameGram : ((g.inner q).comp F F).toMatrix' = 1 := by
@@ -161,15 +158,18 @@ private theorem normalizationWallFrameMetricCondition
   have hA : A.IsInvertible := normalizationProjectionInVertex_mfderiv_isInvertible i q
     (normalizationExceptionalWallAffineLift_unramified e z.val)
     (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
-  have hGram : Mᴴ * g.exceptionalWallGram.gram e z * M = 1 := h.1
-  rw [g.exceptionalWallGram_apply e z] at hGram
+  let B := normalizationWallRawFrame e z
+  have hInverse (u : E) : B u = A.inverse (exceptionalWallComplexToReal.symm u) := rfl
   have hCoordinate (a b : J) : M a b = exceptionalWallComplexToReal (A (v b).2) a := by
     rw [exceptionalWallComplexToReal_apply]
     rfl
   have hOriented : 0 < M.det := h.2
-  change Mᴴ * ((g.inner q).comp (normalizationFrameInverse A)
-    (normalizationFrameInverse A)).toMatrix' * M = 1 at hGram
-  exact normalizationFrameMetricCondition_of_matrix g q v A hA M hCoordinate hGram hOriented
+  have hGram : Mᴴ * ((g.inner q).comp B B).toMatrix' * M = 1 :=
+    (congrArg (fun G : Matrix J J ℝ => Mᴴ * G * M)
+      (g.exceptionalWallGram_apply e z).symm).trans h.1
+  exact normalizationFrameMetricCondition_of_matrix g q v A hA M hCoordinate
+    B hInverse hGram hOriented
+
 
 private theorem normalizationWallFrames_are_ambient (g : NormalizationContinuousTangentMetric)
     (p : NormalizationExceptionalWallOrientedFrames g.exceptionalWallGram) :
