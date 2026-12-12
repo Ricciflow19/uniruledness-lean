@@ -2104,4 +2104,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_eq_christoffel_of_closedForm
           #print axioms Uniruledness.AbelianCover.kahlerRealCoordinateConnection_curvature_eq
           #print axioms Uniruledness.AbelianCover.kahlerRealChristoffel_curvature_eq
+          #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_metric_skew
+          #print axioms Uniruledness.AbelianCover.localComplexConnectionCurvature_bianchi
+          #print axioms Uniruledness.AbelianCover.kahlerMatrixCurvature_imTrace_eq_half_logDeterminantCurvature
+          #print axioms Uniruledness.AbelianCover.kahlerMetricMatrixRicciForm_eq_neg_imaginaryTrace
+          #print axioms Uniruledness.AbelianCover.kahlerCoordinateMatrixConnection_differentiableAt
+          #print axioms Uniruledness.AbelianCover.kahlerMetricCoordinateRicciForm_eq_neg_half_logDeterminantCurvature
           LEAN
