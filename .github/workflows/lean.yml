@@ -2344,4 +2344,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalProductBasis_coe
           #print axioms Uniruledness.AbelianCover.atlasClosedTwoForm_wedgeIntegral_eq_of_exact
           #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalRestrictionIntegral_eq
+          #print axioms Uniruledness.AbelianCover.closedImmersion_exists_lift_of_range_subset
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalSheetComplexHomeomorph
+          #print axioms Uniruledness.AbelianCover.toricRayZeroComplexPoints_isComplexManifold
+          #print axioms Uniruledness.AbelianCover.toricRayZeroComplexPoints_isRealManifold
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.projection_mem_rayZero_existsUnique_sheet
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.exceptionalComplexBoundaryHomeomorph
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalSheet_tangentCoordinates
           LEAN
