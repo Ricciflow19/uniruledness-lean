@@ -84,6 +84,38 @@ theorem integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero
   exact congrArg (fun η : E [⋀^Fin 2]→L[ℝ] ℝ =>
     p i ((c i).symm x) * coordinateWedgeTwo η (coordinateTwoFormPower (ωForm i x) k) b) hExact
 
+/-- The curvature difference also integrates to zero against powers of a
+smooth closed two-form, by the local Poincaré lemma. -/
+theorem integral_hermitianLogDeterminantCurvature_difference_wedge_power_of_closed_eq_zero
+    [HasContDiffBump E] (k : ℕ) (b : Module.Basis (Fin (2 * k + 2)) ℝ E)
+    (H G : M → E → Matrix I I ℂ) (ωForm : M → E → E [⋀^Fin 2]→L[ℝ] ℝ)
+    (hH : ∀ i : M, ContDiffOn ℝ 2 (fun y => (H i y).det.re) (chartAt E i).target)
+    (hG : ∀ i : M, ContDiffOn ℝ 2 (fun y => (G i y).det.re) (chartAt E i).target)
+    (hHPos : ∀ i : M, ∀ y ∈ (chartAt E i).target, 0 < (H i y).det.re)
+    (hGPos : ∀ i : M, ∀ y ∈ (chartAt E i).target, 0 < (G i y).det.re)
+    (hChange : ∀ i j : M, ∀ x ∈ (chartAt E i).source, x ∈ (chartAt E j).source →
+      ∃ P : Matrix I I ℂ, P.det ≠ 0 ∧
+        H i (chartAt E i x) = Pᴴ * H j (chartAt E j x) * P ∧
+        G i (chartAt E i x) = Pᴴ * G j (chartAt E j x) * P)
+    (hSmooth : ∀ i : M, ContDiffOn ℝ ∞ (ωForm i) (chartAt E i).target)
+    (hClosed : ∀ i : M, ∀ x ∈ (chartAt E i).target, extDeriv (ωForm i) x = 0)
+    (hTrans : ∀ i j : M, ∀ x ∈ ((chartAt E i).symm.trans (chartAt E j)).source,
+      ContDiffAt ℂ 2 ((chartAt E i).symm.trans (chartAt E j)) x)
+    (hForm : ∀ i j : M, ∀ x ∈ ((chartAt E i).symm.trans (chartAt E j)).source,
+      ωForm i x = (ωForm j (((chartAt E i).symm.trans (chartAt E j)) x)).compContinuousLinearMap
+        ((fderiv ℂ ((chartAt E i).symm.trans (chartAt E j)) x).restrictScalars ℝ)) :
+    ∃ t : Finset M, ∃ p : t → M → ℝ,
+      (∀ i y, 0 ≤ p i y) ∧ (∀ y, ∑ i : t, p i y = 1) ∧
+      (∀ i : t, tsupport (p i) ⊆ (chartAt E (i : M)).source) ∧
+      (∑ i : t, ∫ x in (chartAt E (i : M)).target,
+        p i ((chartAt E (i : M)).symm x) *
+          coordinateWedgeTwo (hermitianLogDeterminantCurvature (H i) x -
+            hermitianLogDeterminantCurvature (G i) x) (coordinateTwoFormPower (ωForm i x) k) b ∂μ) = 0 :=
+  integral_hermitianLogDeterminantCurvature_difference_wedge_power_eq_zero k b H G ωForm
+    hH hG hHPos hGPos hChange
+    (fun i => exists_smooth_localPrimitive_of_closedTwoForm (chartAt E i).open_target
+      (ωForm i) (hSmooth i) (hClosed i)) hTrans hForm
+
 end
 
 end Uniruledness.AbelianCover
