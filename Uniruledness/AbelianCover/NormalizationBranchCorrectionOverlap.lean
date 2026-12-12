@@ -144,6 +144,7 @@ theorem normalizationCanonicalCubeBranchCorrection_changeFrame
     refine ⟨?_, Finset.prod_ne_zero_iff.mpr fun b _ =>
       (toricComplexBranchComplement_chart D.baseIndex _ (toricComplexVertexMap_schemePoint D.baseIndex) _).mp hD b⟩
     simp only [toricBranchEquationProduct, hEq, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rfl
   have hClear := canonicalCubeBranchCorrection_overlap (D := U)
     (normalizationChart_nonempty_unramified_near C x hSrc.1) hP hQ hT hS hu hv
     (hM.continuousAt.comp hP.continuousAt) hMap (mem_nhdsWithin_of_mem_nhds h₁)
@@ -155,7 +156,12 @@ theorem normalizationCanonicalCubeBranchCorrection_changeFrame
   have hFrame := canonicalCubeBranchCorrection_changeFrame hT₀ hS₀ hm₀ hClear
   refine ⟨hM, hm₀, hmEq, hFrame, ?_⟩
   have hNorm := toricComplexCanonicalCubeCartierFrameChange_normSq C.baseIndex D.baseIndex (P x) hBaseRegion
-  rw [hFrame, map_mul, map_mul, hNorm]
+  change Complex.normSq (((complexChartTransitionMatrix S (P x)).det⁻¹) ^ 3 * ((m (P x))⁻¹) ^ 8) =
+    Complex.normSq (toricComplexCanonicalCubeCartierFrameChange C.baseIndex D.baseIndex (P x)) at hNorm
+  rw [hFrame]
+  exact (map_mul Complex.normSq _ _).trans
+    ((congrArg (fun r => Complex.normSq (v (T x)) * r) hNorm).trans
+      (map_mul Complex.normSq _ _).symm)
 
 end
 
