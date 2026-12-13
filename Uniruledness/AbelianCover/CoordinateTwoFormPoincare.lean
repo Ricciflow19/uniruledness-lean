@@ -30,13 +30,13 @@ local instance covectorOperatorTopology : TopologicalSpace (E →L[ℝ] Covector
 local instance covectorOperatorNorm : NormedAddCommGroup (E →L[ℝ] Covector (E := E)) :=
   ContinuousLinearMap.toNormedAddCommGroup
 
-private def insertTwo : Form (E := E) 2 →L[ℝ] E →L[ℝ] Covector (E := E) :=
+def coordinateTwoFormInsert : Form (E := E) 2 →L[ℝ] E →L[ℝ] Covector (E := E) :=
   let L := (ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).symm
   (ContinuousLinearMap.compL ℝ E (Form (E := E) 1) (Covector (E := E))
     L.toContinuousLinearEquiv.toContinuousLinearMap).comp curryLeftLI.toContinuousLinearMap
 
-private theorem insertTwo_apply (η : Form (E := E) 2) (u v : E) :
-    insertTwo η u v = η ![u, v] := by
+theorem coordinateTwoFormInsert_apply (η : Form (E := E) 2) (u v : E) :
+    coordinateTwoFormInsert η u v = η ![u, v] := by
   change (η.curryLeft u) (fun _ => v) = _
   rw [curryLeft_apply_apply]
   congr 1
@@ -45,7 +45,7 @@ private theorem insertTwo_apply (η : Form (E := E) 2) (u v : E) :
 
 private def radialTwoFormIntegrand (η : E → Form (E := E) 2) (x : E) (t : ℝ) :
     Covector (E := E) :=
-  t • insertTwo (η (t • x)) x
+  t • coordinateTwoFormInsert (η (t • x)) x
 
 /-- The covector obtained by integrating the contraction along radial segments. -/
 def radialTwoFormPrimitive (η : E → Form (E := E) 2) (x : E) : Covector (E := E) :=
@@ -59,8 +59,8 @@ private theorem radialTwoFormIntegrand_contDiffOn {U : Set E} {r : ℕ∞}
     contDiffOn_snd.smul contDiffOn_fst
   have hMap : MapsTo (fun p : E × ℝ => p.2 • p.1) (U ×ˢ Icc (0 : ℝ) 1) U :=
     fun p hp => hStar p.1 hp.1 p.2 hp.2
-  let L := insertTwo (E := E)
-  have hInsert : ContDiffOn ℝ r (fun p : E × ℝ => insertTwo (η (p.2 • p.1)))
+  let L := coordinateTwoFormInsert (E := E)
+  have hInsert : ContDiffOn ℝ r (fun p : E × ℝ => coordinateTwoFormInsert (η (p.2 • p.1)))
       (U ×ˢ Icc (0 : ℝ) 1) := by
     change ContDiffOn ℝ r (L ∘ η ∘ fun p : E × ℝ => p.2 • p.1) _
     exact L.contDiff.comp_contDiffOn (hη.comp hRadial hMap)
@@ -75,7 +75,7 @@ theorem radialTwoFormPrimitive_contDiffOn {U : Set E} {r : ℕ∞}
   rw [uIcc_of_le zero_le_one]
   exact radialTwoFormIntegrand_contDiffOn hη hStar
 
-private theorem twoForm_swap (η : Form (E := E) 2) (u v : E) :
+theorem coordinateTwoForm_swap (η : Form (E := E) 2) (u v : E) :
     η ![v, u] = -η ![u, v] := by
   have h : ![v, u] = ![u, v] ∘ Equiv.swap (0 : Fin 2) 1 := by
     funext i
@@ -83,7 +83,7 @@ private theorem twoForm_swap (η : Form (E := E) 2) (u v : E) :
   rw [h]
   exact η.toAlternatingMap.map_swap _ Fin.zero_ne_one
 
-private theorem closedTwoForm_fderiv (η : E → Form (E := E) 2) (x u v z : E)
+theorem coordinateTwoForm_closed_fderiv (η : E → Form (E := E) 2) (x u v z : E)
     (hDiff : DifferentiableAt ℝ η x) (hClosed : extDeriv η x = 0) :
     fderiv ℝ η x u ![z, v] - fderiv ℝ η x v ![z, u] = fderiv ℝ η x z ![u, v] := by
   have h := congrArg (fun η : Form (E := E) 3 => η ![z, u, v]) hClosed
@@ -104,7 +104,7 @@ private theorem closedTwoForm_fderiv (η : E → Form (E := E) 2) (x u v z : E)
 private def radialTwoFormIntegrandDerivative (η : E → Form (E := E) 2) (x : E) (t : ℝ) :
     E →L[ℝ] Covector (E := E) :=
   t • ((ContinuousLinearMap.apply ℝ (Covector (E := E)) x).comp
-    (insertTwo.comp (t • fderiv ℝ η (t • x))) + insertTwo (η (t • x)))
+    (coordinateTwoFormInsert.comp (t • fderiv ℝ η (t • x))) + coordinateTwoFormInsert (η (t • x)))
 
 private theorem radialTwoFormIntegrand_hasFDerivAt (η : E → Form (E := E) 2) (x : E) (t : ℝ)
     (hη : DifferentiableAt ℝ η (t • x)) :
@@ -114,7 +114,7 @@ private theorem radialTwoFormIntegrand_hasFDerivAt (η : E → Form (E := E) 2) 
     (hasFDerivAt_id x).const_smul t
   have hRadial := hη.hasFDerivAt.comp x hScale
   rw [ContinuousLinearMap.comp_smul, ContinuousLinearMap.comp_id] at hRadial
-  have hInsert := (insertTwo (E := E)).hasFDerivAt.comp x hRadial
+  have hInsert := (coordinateTwoFormInsert (E := E)).hasFDerivAt.comp x hRadial
   have h := (hInsert.clm_apply (hasFDerivAt_id x)).const_smul t
   rw [ContinuousLinearMap.comp_id, add_comm] at h
   change HasFDerivAt (fun y => radialTwoFormIntegrand η y t) _ x at h
@@ -127,7 +127,7 @@ private theorem radialTwoFormIntegrandDerivative_continuousOn {U : Set E}
     (hStar : ∀ x ∈ U, ∀ t ∈ Icc (0 : ℝ) 1, t • x ∈ U) :
     ContinuousOn (Function.uncurry (radialTwoFormIntegrandDerivative η))
       (U ×ˢ Icc (0 : ℝ) 1) := by
-  let L := insertTwo (E := E)
+  let L := coordinateTwoFormInsert (E := E)
   let rad (p : E × ℝ) := p.2 • p.1
   have hRad : Continuous rad := continuous_snd.smul continuous_fst
   have hMap : MapsTo rad (U ×ˢ Icc (0 : ℝ) 1) U := fun p hp => hStar p.1 hp.1 p.2 hp.2
@@ -194,7 +194,7 @@ private theorem radialTwoFormIntegrandDerivative_apply (η : E → Form (E := E)
       t ^ 2 * fderiv ℝ η (t • x) u ![x, v] + t * η (t • x) ![u, v] := by
   simp only [radialTwoFormIntegrandDerivative, _root_.smul_apply,
     _root_.add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply,
-    map_smul, insertTwo_apply, smul_eq_mul]
+    map_smul, coordinateTwoFormInsert_apply, smul_eq_mul]
   ring
 
 /-- A differentiable closed two-form on an open set containing its radial segments
@@ -234,10 +234,10 @@ theorem extDeriv_radialTwoFormPrimitive_eqOn {U : Set E}
     have hFTC := ((hasDerivAt_id t).pow 2).mul hVal
     change HasDerivAt F _ t at hFTC
     convert hFTC using 1
-    simp only [D, radialTwoFormIntegrandDerivative_apply, twoForm_swap (η (t • x)) u v,
+    simp only [D, radialTwoFormIntegrandDerivative_apply, coordinateTwoForm_swap (η (t • x)) u v,
       id_eq, one_smul, ContinuousLinearMap.comp_apply]
     change _ = 2 * t ^ (2 - 1) * 1 * η (t • x) ![u, v] + t ^ 2 * fderiv ℝ η (t • x) x ![u, v]
-    have hD := closedTwoForm_fderiv η (t • x) u v x hDiff (hClosed _ htx)
+    have hD := coordinateTwoForm_closed_fderiv η (t • x) u v x hDiff (hClosed _ htx)
     rw [show (2 - 1 : ℕ) = 1 by decide, pow_one]
     linear_combination t ^ 2 * hD
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hDeriv ((hEval₂ u v).sub (hEval₂ v u))]

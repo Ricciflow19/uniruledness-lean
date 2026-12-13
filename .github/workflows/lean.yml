@@ -2785,4 +2785,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationOneOne_finrank_eq
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg
           #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularCovectorCechZero_eq_zero
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechZero_residue_closed
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechZero_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentVertexCharacter_eq_zero
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentGlobal_eq_zero
+          #print axioms Uniruledness.AbelianCover.HolomorphicAtlasMap.deRhamTwoPullback_comp
+          #print axioms Uniruledness.AbelianCover.HolomorphicAtlasMap.deRhamTwoPullback_id
+          #print axioms Uniruledness.AbelianCover.HolomorphicAtlasMap.deRhamTwoPullback_const
+          #print axioms Uniruledness.AbelianCover.holomorphicProductCharts_transition_analyticAt
+          #print axioms Uniruledness.AbelianCover.holomorphicProductCharts_leftFiber_derivative_injective
+          #print axioms Uniruledness.AbelianCover.holomorphicProductCharts_rightFiber_derivative_injective
+          #print axioms Uniruledness.AbelianCover.productDeRhamTwoFiberRestrictions_leftInverse
+          #print axioms Uniruledness.AbelianCover.productDeRhamTwoFiberRestrictions_mem_kahler
+          #print axioms Uniruledness.AbelianCover.coordinateRelativeTwoFormPrimitive_contDiffOn
+          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateRelativeTwoFormPrimitive_eqOn
           LEAN
