@@ -34,7 +34,9 @@ private theorem map_complex_smul_of_map_I (L : E →L[ℝ] F)
     _ = a.re • L v + a.im • (I • L v) := by rw [L.map_add, L.map_smul, L.map_smul, hI]
     _ = a • L v := (complex_smul_decompose a (L v)).symm
 
-private def complexLinearOfCommutesI (L : E →L[ℝ] F)
+/-- A continuous real-linear map that commutes with multiplication by
+`I` is complex-linear. -/
+def complexLinearOfCommutesI (L : E →L[ℝ] F)
     (hI : ∀ v, L (I • v) = I • L v) : E →L[ℂ] F where
   __ := L
   map_smul' := map_complex_smul_of_map_I L hI

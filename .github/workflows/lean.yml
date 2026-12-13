@@ -2593,4 +2593,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.negativeH_analyticLaurentFrameSection_differentiableOn
           #print axioms Uniruledness.AbelianCover.negativeH_analyticCechOne_exact_on_commonTorus
           #print axioms Uniruledness.AbelianCover.negativeH_analyticCechTwo_exact_on_commonTorus
+          #print axioms Uniruledness.AbelianCover.antiHolomorphicFunctionDifferential_eq_zero_of_differentiableAt
+          #print axioms Uniruledness.AbelianCover.differentiableAt_complex_of_antiHolomorphicFunctionDifferential_eq_zero
+          #print axioms Uniruledness.AbelianCover.radialTaylorCoefficient_differentiable
+          #print axioms Uniruledness.AbelianCover.radialTaylorCoefficient_hasSum
+          #print axioms Uniruledness.AbelianCover.exists_entire_approximation_on_closedBall
+          #print axioms Uniruledness.AbelianCover.exists_dolbeaultPotential_entire
+          #print axioms Uniruledness.AbelianCover.exists_smoothCechOnePrimitive
+          #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_affineSpace
           LEAN
