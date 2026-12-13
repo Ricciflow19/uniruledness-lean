@@ -2647,4 +2647,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_polynomialCoordinate
           #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_root
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_affineRegularChart_and_coordinates
+          #print axioms Uniruledness.AbelianCover.coordinateDifferentials_span_of_eventually_leftInverse
+          #print axioms Uniruledness.AbelianCover.normalizationRegularCotangentEvaluation_range_basicOpen
+          #print axioms Uniruledness.AbelianCover.normalizationRegularCotangentEvaluation_surjective
+          #print axioms Uniruledness.AbelianCover.specializeFreeEnd_range_finrank
+          #print axioms Uniruledness.AbelianCover.analyticAt_projector_rightInverse
+          #print axioms Uniruledness.AbelianCover.analyticAt_finiteColumnOperator
+          #print axioms Uniruledness.AbelianCover.normalizationAffineFunctionSection_inChart_analyticAt
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentCoordinates_analyticAt
+          #print axioms Uniruledness.AbelianCover.NormalizationCotangentProjectorData.frame_surjective
+          #print axioms Uniruledness.AbelianCover.NormalizationCotangentProjectorData.inverse_analyticAt
+          #print axioms Uniruledness.AbelianCover.NormalizationCotangentProjectorData.inverse_chartChange
+          #print axioms Uniruledness.AbelianCover.NormalizationCotangentProjectorData.sum_fromFunction_toFunction
+          #print axioms Uniruledness.AbelianCover.topologicalModule_hasCechOnePrimitivesOn_of_local_finite_retract
+          #print axioms Uniruledness.AbelianCover.closedFiniteModuleSheafPushforward_shortExact
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDirectImage_hasCechOnePrimitivesOn_vertex
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangent_injectiveQuotient_sections_lift
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification_surjective_of_regularCech
           LEAN

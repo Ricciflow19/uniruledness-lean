@@ -112,8 +112,56 @@ theorem topologicalModule_sections_surjective_of_cechOnePrimitivesOn
       simp only [restrict_restrict])
   exact (hUnique _ hImg).trans (hUnique s (fun _ => rfl)).symm
 
-set_option maxHeartbeats 7800000 in
+set_option maxHeartbeats 10500000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A finite splitting defined on every subopen of the given open
+transfers degree-one Čech primitives there. -/
+theorem topologicalModule_hasCechOnePrimitivesOn_of_local_finite_retract
+    {F G : C (K := K) (T := T)} {W : Opens T} {ι : Type*} [Fintype ι]
+    (hG : TopologicalModuleHasCechOnePrimitivesOn G W)
+    (u : ∀ (r : ι) (U : Opens T), U ≤ W → F.obj.obj (op U) →ₗ[K] G.obj.obj (op U))
+    (v : ∀ (r : ι) (U : Opens T), U ≤ W → G.obj.obj (op U) →ₗ[K] F.obj.obj (op U))
+    (hu : ∀ (r : ι) {U V : Opens T} (h : U ≤ V) (hV : V ≤ W) (x : F.obj.obj (op V)),
+      u r U (h.trans hV) (x |_ₗ U ⟪h⟫) = (u r V hV x) |_ₗ U ⟪h⟫)
+    (hv : ∀ (r : ι) {U V : Opens T} (h : U ≤ V) (hV : V ≤ W) (x : G.obj.obj (op V)),
+      v r U (h.trans hV) (x |_ₗ U ⟪h⟫) = (v r V hV x) |_ₗ U ⟪h⟫)
+    (hSplit : ∀ (U : Opens T) (hU : U ≤ W) (x : F.obj.obj (op U)),
+      (∑ j, v j U hU (u j U hU x)) = x) :
+    TopologicalModuleHasCechOnePrimitivesOn F W := by
+  classical
+  intro U hCover b hb
+  have hU (i : W) : U i ≤ W := hCover ▸ le_iSup U i
+  have hB (i j : W) : U i ⊓ U j ≤ W := inf_le_left.trans (hU i)
+  let c (r : ι) (i j : W) := u r (U i ⊓ U j) (hB i j) (b i j)
+  have hC (r : ι) (i j k : W) :
+      c r i k |_ₗ (U i ⊓ U j ⊓ U k) ⟪le_inf (inf_le_left.trans inf_le_left) inf_le_right⟫ =
+        (c r i j |_ (U i ⊓ U j ⊓ U k)) +
+        (c r j k |_ₗ (U i ⊓ U j ⊓ U k) ⟪le_inf (inf_le_left.trans inf_le_right) inf_le_right⟫) := by
+    let D := U i ⊓ U j ⊓ U k
+    have hik : D ≤ U i ⊓ U k := le_inf (inf_le_left.trans inf_le_left) inf_le_right
+    have hij : D ≤ U i ⊓ U j := inf_le_left
+    have hjk : D ≤ U j ⊓ U k := le_inf (inf_le_left.trans inf_le_right) inf_le_right
+    change (c r i k |_ₗ D ⟪hik⟫) = (c r i j |_ₗ D ⟪hij⟫) + (c r j k |_ₗ D ⟪hjk⟫)
+    rw [← hu r hik (hB i k), ← hu r hij (hB i j), ← hu r hjk (hB j k), ← map_add]
+    exact congrArg (u r D (hik.trans (hB i k))) (hb i j k)
+  choose a ha using fun r => hG U hCover (c r) (hC r)
+  let t (i : W) := ∑ r, v r (U i) (hU i) (a r i)
+  refine ⟨t, fun i j => ?_⟩
+  let D := U i ⊓ U j
+  have hR (i₀ : W) (h : D ≤ U i₀) :
+      t i₀ |_ₗ D ⟪h⟫ = ∑ r, v r D (hB i j) (a r i₀ |_ₗ D ⟪h⟫) := by
+    change (F.obj.map (homOfLE h).op).hom (t i₀) = _
+    rw [show t i₀ = _ from rfl, map_sum]
+    exact Finset.sum_congr rfl (fun r _ => (hv r h (hU i₀) (a r i₀)).symm)
+  change b i j = (t j |_ₗ D ⟪inf_le_right⟫) - (t i |_ₗ D ⟪inf_le_left⟫)
+  rw [hR j inf_le_right, hR i inf_le_left, ← Finset.sum_sub_distrib]
+  calc
+    b i j = ∑ r, v r D (hB i j) (c r i j) := (hSplit D (hB i j) (b i j)).symm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro r _
+      rw [ha, map_sub]
+
 /-- Degree-one primitives pass to a sheaf whose identity is a finite
 sum of maps factoring through a sheaf with degree-one primitives. -/
 theorem topologicalModule_hasCechOnePrimitivesOn_of_finite_retract
@@ -122,46 +170,11 @@ theorem topologicalModule_hasCechOnePrimitivesOn_of_finite_retract
     (u : ι → (F ⟶ G)) (v : ι → (G ⟶ F))
     (hSplit : ∀ (U : Opens T), U ≤ W → ∀ x : F.obj.obj (op U),
       (∑ j, (v j).hom.app (op U) ((u j).hom.app (op U) x)) = x) :
-    TopologicalModuleHasCechOnePrimitivesOn F W := by
-  classical
-  intro U hCover b hb
-  let c (r : ι) (i j : W) := (u r).hom.app (op (U i ⊓ U j)) (b i j)
-  have hC (r : ι) (i j k : W) :
-      c r i k |_ₗ (U i ⊓ U j ⊓ U k) ⟪le_inf (inf_le_left.trans inf_le_left) inf_le_right⟫ =
-        (c r i j |_ (U i ⊓ U j ⊓ U k)) +
-        (c r j k |_ₗ (U i ⊓ U j ⊓ U k) ⟪le_inf (inf_le_left.trans inf_le_right) inf_le_right⟫) := by
-    let D := U i ⊓ U j ⊓ U k
-    have hik : D ≤ U i ⊓ U k := le_inf (inf_le_left.trans inf_le_left) inf_le_right
-    have hjk : D ≤ U j ⊓ U k := le_inf (inf_le_left.trans inf_le_right) inf_le_right
-    have hi : (c r i k |_ₗ D ⟪hik⟫) =
-        (u r).hom.app (op D) (b i k |_ₗ D ⟪hik⟫) :=
-      (map_restrict (u r).hom hik (b i k)).symm
-    have hj : (c r j k |_ₗ D ⟪hjk⟫) =
-        (u r).hom.app (op D) (b j k |_ₗ D ⟪hjk⟫) :=
-      (map_restrict (u r).hom hjk (b j k)).symm
-    change (c r i k |_ₗ D ⟪hik⟫) = (c r i j |_ D) + (c r j k |_ₗ D ⟪hjk⟫)
-    rw [hi, hj, ← map_restrict, ← map_add]
-    exact congrArg ((u r).hom.app (op D)) (hb i j k)
-  choose a ha using fun r => hG U hCover (c r) (hC r)
-  let t (i : W) := ∑ r, (v r).hom.app (op (U i)) (a r i)
-  refine ⟨t, fun i j => ?_⟩
-  let D := U i ⊓ U j
-  have hD : D ≤ W := inf_le_left.trans (hCover ▸ le_iSup U i)
-  have hR (i₀ : W) (h : D ≤ U i₀) :
-      t i₀ |_ₗ D ⟪h⟫ = ∑ r, (v r).hom.app (op D) (a r i₀ |_ₗ D ⟪h⟫) := by
-    change (F.obj.map (homOfLE h).op).hom (t i₀) = _
-    rw [show t i₀ = _ from rfl, map_sum]
-    apply Finset.sum_congr rfl
-    intro r _
-    exact (map_restrict (v r).hom h (a r i₀)).symm
-  change b i j = (t j |_ₗ D ⟪inf_le_right⟫) - (t i |_ₗ D ⟪inf_le_left⟫)
-  rw [hR j inf_le_right, hR i inf_le_left, ← Finset.sum_sub_distrib]
-  calc
-    b i j = ∑ r, (v r).hom.app (op D) (c r i j) := (hSplit D hD (b i j)).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro r _
-      rw [ha, map_sub]
+    TopologicalModuleHasCechOnePrimitivesOn F W :=
+  topologicalModule_hasCechOnePrimitivesOn_of_local_finite_retract hG
+    (fun r U _ => ((u r).hom.app (op U)).hom) (fun r U _ => ((v r).hom.app (op U)).hom)
+    (fun r _ _ h _ x => map_restrict (u r).hom h x)
+    (fun r _ _ h _ x => map_restrict (v r).hom h x) hSplit
 
 variable [HasExt.{u} (C (K := K) (T := T))] [EnoughInjectives (C (K := K) (T := T))]
 

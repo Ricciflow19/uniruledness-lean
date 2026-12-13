@@ -50,7 +50,9 @@ private theorem moduleSheafPushforward_preservesInjectiveObjects
     (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} R) f)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem closedFiniteModuleSheafPushforward_shortExact [T2Space X]
+/-- A closed map with finite fibers preserves short exact sequences
+of module sheaves under direct image. -/
+theorem closedFiniteModuleSheafPushforward_shortExact [T2Space X]
     (f : X ⟶ Y) (hClosed : IsClosedMap f) (hFinite : ∀ y : Y, (⇑f ⁻¹' ({y} : Set Y)).Finite)
     (S : ShortComplex (C (R := R) X)) (hS : S.ShortExact) :
     (S.map (TopCat.Sheaf.pushforward (ModuleCat.{u} R) f)).ShortExact := by

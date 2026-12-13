@@ -151,6 +151,21 @@ def normalizationAffineFunctionSection (hU : IsAffineOpen U) :
     funext q
     exact affineEvaluation_ground_apply hU q.val q.property a
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Chart coordinates of a regular function are analytic on the actual
+complex open on which it is defined. -/
+theorem normalizationAffineFunctionSection_inChart_analyticAt (hU : IsAffineOpen U) (r : Γ(X, U))
+    (i : Z) (x : V) (hx : x ∈ cotangentChartDomain c (normalizationComplexOpen U) i) :
+    AnalyticAt ℂ (holomorphicFunctionInChart c (normalizationComplexOpen U)
+      (normalizationAffineFunctionSection hU r).val i) x := by
+  apply (chartFunction_analyticAt hU r i x hx).congr
+  filter_upwards [(cotangentChartDomain_open c (normalizationComplexOpen U) i).eventually_mem hx] with y hy
+  rw [holomorphicFunctionInChart_apply c _ i y hy]
+  change normalizationAffineSectionValue hU r ((c i).symm y) =
+    normalizationAffineOpenEvaluation hU ((c i).symm y) hy.2 r
+  have hyU : normalizationComplexPointSupport ((c i).symm y) ∈ U := hy.2
+  rw [normalizationAffineSectionValue, dite_eq_left hyU]
+
 private theorem chartFunction_eventually_eval (i : Z) (x : V)
     (hx : x ∈ cotangentChartDomain c (normalizationComplexOpen U) i) :
     ∀ᶠ y in 𝓝 x, normalizationComplexPointSupport ((c i).symm y) ∈ U :=
@@ -359,6 +374,59 @@ private theorem normalizationAffineCotangentSection_smul (hU : IsAffineOpen U) (
   rw [(normalizationAffineCotangentFiberMap hU i x.val x.property).map_smul,
     chartFunction_eq_eval hU r i x.val x.property.2]
   rfl
+
+set_option maxHeartbeats 5600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The chart coefficients of an analytified regular differential are
+analytic at each point of its affine complex open. -/
+theorem normalizationAffineCotangentCoordinates_analyticAt
+    (hU : IsAffineOpen U) (i : Z) (x : V)
+    (hx : x ∈ cotangentChartDomain c (normalizationComplexOpen U) i) :
+    letI := sectionAlgebra U
+    ∀ α : Ω[Γ(X, U)⁄ℂ], AnalyticAt ℂ (holomorphicCotangentCoordinates c (normalizationComplexOpen U)
+      (normalizationAffineCotangentSection hU α) i) x := by
+  letI := sectionAlgebra U
+  let D := KaehlerDifferential.D ℂ Γ(X, U)
+  let U₀ := normalizationComplexOpen U
+  let F (α : Ω[Γ(X, U)⁄ℂ]) := holomorphicCotangentCoordinates c U₀ (normalizationAffineCotangentSection hU α) i
+  have hOpen := (cotangentChartDomain_open c U₀ i).eventually_mem hx
+  intro α
+  have hα : α ∈ Submodule.span Γ(X, U) (Set.range D) := by
+    rw [KaehlerDifferential.span_range_derivation]
+    exact Submodule.mem_top
+  change AnalyticAt ℂ (F α) x
+  induction hα using Submodule.span_induction with
+  | mem α hα =>
+    obtain ⟨r, rfl⟩ := hα
+    apply (chartFunction_analyticAt hU r i x hx).fderiv.congr
+    filter_upwards [hOpen] with y hy
+    change fderiv ℂ (chartFunction hU r i) y =
+      holomorphicCotangentCoordinates c U₀ (normalizationAffineCotangentSection hU (D r)) i y
+    rw [normalizationAffineCotangentSection_D, holomorphicCotangentCoordinates_apply c U₀ _ i y hy]
+    rfl
+  | zero =>
+    apply (analyticAt_const (v := (0 : V →L[ℂ] ℂ))).congr
+    filter_upwards [hOpen] with y hy
+    change _ = holomorphicCotangentCoordinates c U₀ (normalizationAffineCotangentSection hU 0) i y
+    rw [map_zero, holomorphicCotangentCoordinates_apply c U₀ _ i y hy]
+    rfl
+  | add α β hα hβ ha hb =>
+    apply (ha.add hb).congr
+    filter_upwards [hOpen] with y hy
+    change holomorphicCotangentCoordinates c U₀ _ i y + holomorphicCotangentCoordinates c U₀ _ i y =
+      holomorphicCotangentCoordinates c U₀ (normalizationAffineCotangentSection hU (α + β)) i y
+    rw [map_add, holomorphicCotangentCoordinates_apply c U₀ _ i y hy,
+      holomorphicCotangentCoordinates_apply c U₀ _ i y hy, holomorphicCotangentCoordinates_apply c U₀ _ i y hy]
+    rfl
+  | smul r α hα ha =>
+    apply ((chartFunction_analyticAt hU r i x hx).smul ha).congr
+    filter_upwards [hOpen] with y hy
+    change chartFunction hU r i y • F α y =
+      holomorphicCotangentCoordinates c U₀ (normalizationAffineCotangentSection hU (r • α)) i y
+    rw [normalizationAffineCotangentSection_smul, holomorphicCotangentCoordinates_apply c U₀ _ i y hy]
+    change chartFunction hU r i y • holomorphicCotangentCoordinates c U₀ _ i y = _
+    rw [holomorphicCotangentCoordinates_apply c U₀ _ i y hy]
+    rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Analytification of the algebraic first Chern cocycle is the
