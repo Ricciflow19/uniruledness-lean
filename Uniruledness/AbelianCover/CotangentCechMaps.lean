@@ -33,23 +33,24 @@ set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Maps on nonempty intersections that commute with restrictions
 induce a cochain map, without requiring a map over any other opens. -/
-def modulePresheafCechMapOnCover
+def modulePresheafCechMapBetweenCovers
+    {L₁ : Type u} [CompleteLattice L₁] {Q₁ : L₁ᵒᵖ ⥤ ModuleCat.{u} K} (V : Index → L₁)
     (part : ∀ J : Finset Index, J.Nonempty →
-      ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J)
+      ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q₁ V J)
     (hPart : ∀ {J T : Finset Index} (h : J ⊆ T) (hJ : J.Nonempty) (hT : T.Nonempty)
       (y : ModulePresheafCechSection P U J),
-      modulePresheafCechRes Q U h (part J hJ y) =
+      modulePresheafCechRes Q₁ V h (part J hJ y) =
         part T hT (modulePresheafCechRes P U h y)) :
-    modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U where
-  τ₁ := ModuleCat.ofHom (show ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechZero Q U from
+    modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q₁ V where
+  τ₁ := ModuleCat.ofHom (show ModulePresheafCechZero P U →ₗ[K] ModulePresheafCechZero Q₁ V from
     { toFun := fun c i => part {i} (by simp) (c i)
       map_add' := fun c b => funext fun i => (part {i} (by simp)).map_add (c i) (b i)
       map_smul' := fun r c => funext fun i => (part {i} (by simp)).map_smul r (c i) })
-  τ₂ := ModuleCat.ofHom (show ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechOne Q U from
+  τ₂ := ModuleCat.ofHom (show ModulePresheafCechOne P U →ₗ[K] ModulePresheafCechOne Q₁ V from
     { toFun := fun c i j => part {i, j} (by simp) (c i j)
       map_add' := fun c b => funext fun i => funext fun j => (part {i, j} (by simp)).map_add (c i j) (b i j)
       map_smul' := fun r c => funext fun i => funext fun j => (part {i, j} (by simp)).map_smul r (c i j) })
-  τ₃ := ModuleCat.ofHom (show ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechTwo Q U from
+  τ₃ := ModuleCat.ofHom (show ModulePresheafCechTwo P U →ₗ[K] ModulePresheafCechTwo Q₁ V from
     { toFun := fun c i j k => part {i, j, k} (by simp) (c i j k)
       map_add' := fun c b => funext fun i => funext fun j => funext fun k =>
         (part {i, j, k} (by simp)).map_add (c i j k) (b i j k)
@@ -63,8 +64,8 @@ def modulePresheafCechMapOnCover
     let T : Finset Index := {i, j}
     let hi : ({i} : Finset Index) ⊆ T := by simp [T]
     let hj : ({j} : Finset Index) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hj (part {j} (by simp) (c j)) -
-      modulePresheafCechRes Q U hi (part {i} (by simp) (c i)) =
+    change modulePresheafCechRes Q₁ V hj (part {j} (by simp) (c j)) -
+      modulePresheafCechRes Q₁ V hi (part {i} (by simp) (c i)) =
         part T (by simp [T]) (modulePresheafCechRes P U hj (c j) - modulePresheafCechRes P U hi (c i))
     rw [map_sub, hPart hj (by simp) (by simp [T]), hPart hi (by simp) (by simp [T])]
   comm₂₃ := by
@@ -76,13 +77,24 @@ def modulePresheafCechMapOnCover
     let hjk : ({j, k} : Finset Index) ⊆ T := by simp [T]
     let hik : ({i, k} : Finset Index) ⊆ T := by simp [T]
     let hij : ({i, j} : Finset Index) ⊆ T := by simp [T]
-    change modulePresheafCechRes Q U hjk (part {j, k} (by simp) (c j k)) -
-      modulePresheafCechRes Q U hik (part {i, k} (by simp) (c i k)) +
-      modulePresheafCechRes Q U hij (part {i, j} (by simp) (c i j)) =
+    change modulePresheafCechRes Q₁ V hjk (part {j, k} (by simp) (c j k)) -
+      modulePresheafCechRes Q₁ V hik (part {i, k} (by simp) (c i k)) +
+      modulePresheafCechRes Q₁ V hij (part {i, j} (by simp) (c i j)) =
         part T (by simp [T]) (modulePresheafCechRes P U hjk (c j k) -
           modulePresheafCechRes P U hik (c i k) + modulePresheafCechRes P U hij (c i j))
     rw [map_add, map_sub, hPart hjk (by simp) (by simp [T]), hPart hik (by simp) (by simp [T]),
       hPart hij (by simp) (by simp [T])]
+
+/-- A comparison on the nonempty intersections of a single cover. -/
+def modulePresheafCechMapOnCover
+    (part : ∀ J : Finset Index, J.Nonempty →
+      ModulePresheafCechSection P U J →ₗ[K] ModulePresheafCechSection Q U J)
+    (hPart : ∀ {J T : Finset Index} (h : J ⊆ T) (hJ : J.Nonempty) (hT : T.Nonempty)
+      (y : ModulePresheafCechSection P U J),
+      modulePresheafCechRes Q U h (part J hJ y) =
+        part T hT (modulePresheafCechRes P U h y)) :
+    modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U :=
+  modulePresheafCechMapBetweenCovers U U part hPart
 
 /-- A presheaf map induces a map of the affine Čech complexes through degree two. -/
 def modulePresheafCechMap : modulePresheafCechComplex P U ⟶ modulePresheafCechComplex Q U :=

@@ -2762,4 +2762,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricComplexFaceEvaluation_single
           #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficientEvaluation_chart
           #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficientEvaluation_coordinate
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechOne_exists_closed_family
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneMap_surjective_of_closed_family
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentChartEvaluation_smul
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangentChartEvaluation_D
+          #print axioms Uniruledness.AbelianCover.toricFaceComplexCovector_logVector
+          #print axioms Uniruledness.AbelianCover.toricComplexFaceEvaluation_constant_of_sectionOnTorus
+          #print axioms Uniruledness.AbelianCover.normalizationCechRegularCotangentLift_evaluation
+          #print axioms Uniruledness.AbelianCover.toricAnalyticCovectorLogVector_injective
+          #print axioms Uniruledness.AbelianCover.toricRegularCovectorCech_compare_constant
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentChartEvaluation_chartChange
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentChartEvaluation_chosen
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentSection_eq_of_dense_charts
+          #print axioms Uniruledness.AbelianCover.normalizationToricCechAnalyticIntersection_eq
+          #print axioms Uniruledness.AbelianCover.normalizationToricCechAnalytificationSection_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationToricCechAnalytificationSection_evaluate
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentCechVertexBoundary_quotient
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterCech_exists_algebraic_representative
           LEAN
