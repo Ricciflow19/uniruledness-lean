@@ -2601,4 +2601,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_dolbeaultPotential_entire
           #print axioms Uniruledness.AbelianCover.exists_smoothCechOnePrimitive
           #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_affineSpace
+          #print axioms Uniruledness.AbelianCover.mem_holomorphicFunctions_identity_iff
+          #print axioms Uniruledness.AbelianCover.topologicalModule_sections_surjective_of_cechOnePrimitivesOn
+          #print axioms Uniruledness.AbelianCover.topologicalModule_hasCechOnePrimitivesOn_of_finite_retract
+          #print axioms Uniruledness.AbelianCover.topologicalModuleHOne_subsingleton_of_cechOnePrimitives
+          #print axioms Uniruledness.AbelianCover.affineHolomorphicFunctionSheaf_hasCechOnePrimitives
+          #print axioms Uniruledness.AbelianCover.affineHolomorphicFunctionHOne_subsingleton
+          #print axioms Uniruledness.AbelianCover.hBranchVertexAlgebra_smooth
+          #print axioms Uniruledness.AbelianCover.hBranchVertexCotangent_finite_projective
+          #print axioms Uniruledness.AbelianCover.hBranchVertexCotangent_retract_finiteFree
           LEAN

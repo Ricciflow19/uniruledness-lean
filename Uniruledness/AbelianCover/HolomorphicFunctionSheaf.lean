@@ -149,6 +149,32 @@ def holomorphicFunctionModuleSheaf : TopCat.Sheaf (ModuleCat ℂ) (TopCat.of M) 
         intro J U s h
         exact holomorphicFunction_existsUnique_gluing c U (fun j => s j) (fun i j => h i j))⟩
 
+/-- For the identity atlas of a complex vector space, a function on an
+open set is holomorphic exactly when a representative on the ambient
+space is complex differentiable there. -/
+theorem mem_holomorphicFunctions_identity_iff (U : Opens V) (f : U → ℂ) (g : V → ℂ)
+    (hg : ∀ x : U, g x.val = f x) :
+    f ∈ holomorphicFunctions (fun _ : Unit => OpenPartialHomeomorph.refl V) U ↔
+      DifferentiableOn ℂ g U := by
+  let c₀ (_ : Unit) := OpenPartialHomeomorph.refl V
+  have hDom (i : Unit) : cotangentChartDomain c₀ U i = (U : Set V) := by
+    change Set.univ ∩ id ⁻¹' (U : Set V) = _
+    simp
+  have hChart (i : Unit) : Set.EqOn (chartFunction c₀ U f i) g (U : Set V) := by
+    intro x hx
+    have h : x ∈ cotangentChartDomain c₀ U i := (hDom i).symm ▸ hx
+    rw [chartFunction_apply c₀ f i x h]
+    exact (hg ⟨x, hx⟩).symm
+  constructor
+  · intro h
+    have hD : DifferentiableOn ℂ (chartFunction c₀ U f ()) (cotangentChartDomain c₀ U ()) := h ()
+    rw [hDom] at hD
+    exact hD.congr (hChart ()).symm
+  · intro h i
+    change DifferentiableOn ℂ (chartFunction c₀ U f i) (cotangentChartDomain c₀ U i)
+    rw [hDom]
+    exact h.congr (hChart i)
+
 end
 
 end Uniruledness.AbelianCover
