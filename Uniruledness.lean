@@ -1151,3 +1151,5 @@ import Uniruledness.AbelianCover.CollarBending
 import Uniruledness.AbelianCover.DiagonalAffineScalarCurvature
 import Uniruledness.AbelianCover.ThinTubeSliceCoordinates
 import Uniruledness.AbelianCover.ThinTubeSliceCurvature
+import Uniruledness.AbelianCover.ThinTubeMeanCurvature
+import Uniruledness.AbelianCover.ThinTubeBendingEstimate

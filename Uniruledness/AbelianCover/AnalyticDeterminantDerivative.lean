@@ -15,8 +15,10 @@ noncomputable section
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
+variable {𝕂 : Type*} [RCLike 𝕂]
+
 private def differentiableAtRing {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (s : E) : Subring (E → ℂ) where
+    (s : E) : Subring (E → 𝕂) where
   carrier := {f | DifferentiableAt ℝ f s}
   zero_mem' := differentiableAt_const 0
   one_mem' := differentiableAt_const 1
@@ -25,14 +27,14 @@ private def differentiableAtRing {E : Type*} [NormedAddCommGroup E] [NormedSpace
   neg_mem' := fun hf => hf.neg
 
 private def differentiableAtMatrix {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (H : E → Matrix I I ℂ) (s : E) (hH : ∀ i j, DifferentiableAt ℝ (fun t => H t i j) s) :
-    Matrix I I (differentiableAtRing s) := fun i j => ⟨fun t => H t i j, hH i j⟩
+    (H : E → Matrix I I 𝕂) (s : E) (hH : ∀ i j, DifferentiableAt ℝ (fun t => H t i j) s) :
+    Matrix I I (differentiableAtRing (𝕂 := 𝕂) s) := fun i j => ⟨fun t => H t i j, hH i j⟩
 
 private theorem differentiableAtMatrix_det_val {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (H : E → Matrix I I ℂ) (s : E) (hH : ∀ i j, DifferentiableAt ℝ (fun t => H t i j) s) :
+    (H : E → Matrix I I 𝕂) (s : E) (hH : ∀ i j, DifferentiableAt ℝ (fun t => H t i j) s) :
     (differentiableAtMatrix H s hH).det.val = fun t => (H t).det := by
   funext t
-  let eval : differentiableAtRing s →+* ℂ :=
+  let eval : differentiableAtRing (𝕂 := 𝕂) s →+* 𝕂 :=
     { toFun := fun f => f.val t
       map_zero' := rfl
       map_one' := rfl
@@ -40,7 +42,7 @@ private theorem differentiableAtMatrix_det_val {E : Type*} [NormedAddCommGroup E
       map_mul' := fun _ _ => rfl }
   exact eval.map_det (differentiableAtMatrix H s hH)
 
-private def realCurveFirstJet (s : ℝ) : differentiableAtRing s →+* DualNumber ℂ where
+private def realCurveFirstJet (s : ℝ) : differentiableAtRing (𝕂 := 𝕂) s →+* DualNumber 𝕂 where
   toFun f := ⟨f.val s, deriv f.val s⟩
   map_zero' := by apply TrivSqZeroExt.ext <;> simp
   map_one' := by apply TrivSqZeroExt.ext <;> simp
@@ -58,15 +60,14 @@ private def realCurveFirstJet (s : ℝ) : differentiableAtRing s →+* DualNumbe
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 11500000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Jacobi's identity for a complex matrix along a real differentiable
-curve, using the same determinant first jet as the algebraic connection. -/
-theorem matrixDet_hasDerivAt_realCurve (H : ℝ → Matrix I I ℂ) (s : ℝ)
+/-- Jacobi's identity along a real differentiable curve of real or complex matrices. -/
+theorem matrixDet_hasDerivAt_realCurve (H : ℝ → Matrix I I 𝕂) (s : ℝ)
     (hH : ∀ i j, DifferentiableAt ℝ (fun t => H t i j) s) (h₀ : IsUnit (H s).det) :
     HasDerivAt (fun t => (H t).det)
       ((H s).det * ((H s)⁻¹ * Matrix.of (fun i j => deriv (fun t => H t i j) s)).trace) s := by
-  let R := differentiableAtRing s
+  let R := differentiableAtRing (𝕂 := 𝕂) s
   let A : Matrix I I R := differentiableAtMatrix H s hH
-  let D : Matrix I I ℂ := fun i j => deriv (fun t => H t i j) s
+  let D : Matrix I I 𝕂 := fun i j => deriv (fun t => H t i j) s
   have hDet : (A.det : R).val = fun t => (H t).det := differentiableAtMatrix_det_val H s hH
   have hDiff : DifferentiableAt ℝ (fun t => (H t).det) s := hDet ▸ A.det.property
   have hJet : TrivSqZeroExt.snd ((realCurveFirstJet s) A.det) =
@@ -74,7 +75,7 @@ theorem matrixDet_hasDerivAt_realCurve (H : ℝ → Matrix I I ℂ) (s : ℝ)
     congrArg TrivSqZeroExt.snd ((realCurveFirstJet s).map_det A)
   have hDeriv : deriv (fun t => (H t).det) s = (H s).det * ((H s)⁻¹ * D).trace := by
     change deriv A.det.val s =
-      TrivSqZeroExt.snd (Matrix.det (R := DualNumber ℂ) (fun i j => ⟨H s i j, D i j⟩)) at hJet
+      TrivSqZeroExt.snd (Matrix.det (R := DualNumber 𝕂) (fun i j => ⟨H s i j, D i j⟩)) at hJet
     rw [hDet, dualNumberDeterminant_snd, mixedDeterminant_coeff_one _ _ h₀] at hJet
     exact hJet
   exact hDeriv ▸ hDiff.hasDerivAt

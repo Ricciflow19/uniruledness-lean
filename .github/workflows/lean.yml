@@ -2923,4 +2923,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.thinTubeNormalizedSliceMetric_contDiffAt_anchor
           #print axioms Uniruledness.AbelianCover.thinTubeSliceScalarCurvature_eventually_gt_inv_sq
           #print axioms Uniruledness.AbelianCover.thinTubeRoundSliceScalarCurvature_exists_positive_lower_bound
+          #print axioms Uniruledness.AbelianCover.coordinateMatrixDet_contDiffAt
+          #print axioms Uniruledness.AbelianCover.collarFamily_radialDerivative_contDiffAt
+          #print axioms Uniruledness.AbelianCover.thinTubeSliceMetric_det
+          #print axioms Uniruledness.AbelianCover.thinTubeShapeTrace_mul_eq
+          #print axioms Uniruledness.AbelianCover.thinTubeShapeTrace_scaled_eventually_near_dimension
+          #print axioms Uniruledness.AbelianCover.thinTubeShapeTrace_eventually_abs_le_inv_radius
+          #print axioms Uniruledness.AbelianCover.thinTubeBending_eventually_scalarCurvature_lower_bound
           LEAN

@@ -90,6 +90,20 @@ theorem collarCoordinatePartial_tangent (f : ℝ → V (I := I) → ℝ)
     coordinatePartial, h]
   rfl
 
+omit [DecidableEq I] in
+/-- The radial derivative of a jointly twice differentiable family
+is jointly continuously differentiable. -/
+theorem collarFamily_radialDerivative_contDiffAt (f : ℝ → V (I := I) → ℝ) (p : ℝ × V (I := I))
+    (hf : ContDiffAt ℝ 2 (Function.uncurry f) p) :
+    ContDiffAt ℝ 1 (fun z => deriv (fun t => f t z.2) z.1) p := by
+  have h₂ : ContDiffAt ℝ (1 + 1) (Function.uncurry f) p := by
+    have hn : (1 + 1 : ℕ∞ω) = 2 := by norm_num
+    rwa [hn]
+  have hD : ContDiffAt ℝ 1 (fun z => fderiv ℝ (Function.uncurry f) z (1, 0)) p :=
+    h₂.fderiv_right_succ.clm_apply contDiffAt_const
+  exact hD.congr_of_eventuallyEq ((hf.eventually (by norm_num)).mono fun z hz =>
+    collarFamily_radialDerivative_eq f z (hz.differentiableAt (by norm_num)))
+
 /-- The derivative of the slice metric with respect to the radial coordinate. -/
 def collarSliceMetricDerivative (h : ℝ → V (I := I) → Matrix I I ℝ) (t : ℝ) (x : V (I := I)) : Matrix I I ℝ :=
   Matrix.of fun i j => deriv (fun s => h s x i j) t
@@ -97,16 +111,8 @@ def collarSliceMetricDerivative (h : ℝ → V (I := I) → Matrix I I ℝ) (t :
 theorem collarSliceMetricDerivative_contDiffAt (h : ℝ → V (I := I) → Matrix I I ℝ)
     (p : ℝ × V (I := I)) (i j : I)
     (hh : ContDiffAt ℝ 2 (fun z : ℝ × V (I := I) => h z.1 z.2 i j) p) :
-    ContDiffAt ℝ 1 (fun z => collarSliceMetricDerivative h z.1 z.2 i j) p := by
-  let f (t : ℝ) (x : V (I := I)) := h t x i j
-  have h₂ : ContDiffAt ℝ (1 + 1) (Function.uncurry f) p := by
-    have hn : (1 + 1 : ℕ∞ω) = 2 := by norm_num
-    rw [hn]
-    exact hh
-  have hD : ContDiffAt ℝ 1 (fun z => fderiv ℝ (Function.uncurry f) z (1, 0)) p :=
-    h₂.fderiv_right_succ.clm_apply contDiffAt_const
-  exact hD.congr_of_eventuallyEq ((hh.eventually (by norm_num)).mono fun z hz =>
-    collarFamily_radialDerivative_eq f z (hz.differentiableAt (by norm_num)))
+    ContDiffAt ℝ 1 (fun z => collarSliceMetricDerivative h z.1 z.2 i j) p :=
+  collarFamily_radialDerivative_contDiffAt (fun t x => h t x i j) p hh
 
 /-- The mixed connection coefficients of a collar are the shape operator. -/
 def collarShapeOperator (h : ℝ → V (I := I) → Matrix I I ℝ) (t : ℝ) (x : V (I := I)) : Matrix I I ℝ :=
