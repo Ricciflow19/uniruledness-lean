@@ -28,6 +28,88 @@ private theorem chosenChart_source (p : Z) : p ∈ (c p).source :=
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14600000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Deck pullback in compatible auxiliary source and target charts. -/
+theorem normalizationAnalyticCotangentDeckPullback_apply_auxiliaryCharts
+    (A B : NormalizationComplexAnalyticChart) (g : NormalizationComplexDeckGroup)
+    (U : Opens Z) (hU : MapsTo (fun p : Z => g • p) (U : Set Z) U)
+    (b : holomorphicCotangentSections c U) (x : V)
+    (hx : x ∈ holomorphicCotangentExtraChartDomain A.chart U)
+    (hg : g • A.chart.symm x ∈ B.chart.source) :
+    let S := fun y => B.chart (g • A.chart.symm y)
+    normalizationAnalyticCotangentChartCoordinates A U
+      (normalizationAnalyticCotangentDeckPullback g U hU b) x =
+      (normalizationAnalyticCotangentChartCoordinates B U b (S x)).comp (fderiv ℂ S x) := by
+  let φ (p : Z) := g • p
+  let i := A.chart.symm x
+  let j := φ i
+  let P := A.chart.symm.trans (c i)
+  let Q := c j ∘ φ ∘ (c i).symm
+  let S (y : V) := B.chart (φ (A.chart.symm y))
+  let T := B.chart.symm.trans (c j)
+  have hi : A.chart.symm x ∈ (c i).source := chosenChart_source i
+  have hj : φ (A.chart.symm x) ∈ (c j).source := chosenChart_source j
+  have hiInv : (c i).symm (P x) = A.chart.symm x := (c i).left_inv hi
+  have hjInv : B.chart.symm (S x) = φ (A.chart.symm x) := B.chart.left_inv hg
+  have hPx : P x ∈ cotangentChartDomain c U i := by
+    refine ⟨(c i).map_source hi, ?_⟩
+    change (c i).symm (P x) ∈ U
+    rw [hiInv]
+    exact hx.2
+  have hSx : S x ∈ holomorphicCotangentExtraChartDomain B.chart U := by
+    refine ⟨B.chart.map_source hg, ?_⟩
+    change B.chart.symm (S x) ∈ U
+    rw [hjInv]
+    exact hU hx.2
+  have hExtra (C : NormalizationComplexAnalyticChart) (b' : holomorphicCotangentSections c U) (k : Z) (v : V)
+      (hv : v ∈ holomorphicCotangentExtraChartDomain C.chart U) (hk : C.chart.symm v ∈ (c k).source) :
+      let L := C.chart.symm.trans (c k)
+      normalizationAnalyticCotangentChartCoordinates C U b' v =
+        (holomorphicCotangentCoordinates c U b' k (L v)).comp (fderiv ℂ (L : V → V) v) :=
+    holomorphicCotangentExtraChartCoordinates_eq C.chart id normChartTransition
+      (fun k z hz => C.transition_analyticAt (D k) z hz.1 hz.2) chosenChart_source b' k v hv hk
+  have hPull := normalizationAnalyticCotangentDeckPullback_apply_chart g U hU b i j (P x)
+    hPx (by rw [hiInv]; exact hj)
+  have hEq : Q (P x) = T (S x) := by
+    change c j (φ ((c i).symm (P x))) = c j (B.chart.symm (S x))
+    rw [hiInv, hjInv]
+  have hNear : Q ∘ (P : V → V) =ᶠ[𝓝 x] (T : V → V) ∘ S := by
+    have hContinuous : ContinuousAt (φ ∘ A.chart.symm) x :=
+      (continuous_const_smul g).continuousAt.comp (A.chart.symm.continuousAt hx.1)
+    filter_upwards [P.open_source.eventually_mem (show x ∈ P.source from ⟨hx.1, hi⟩),
+      hContinuous.eventually (B.chart.open_source.eventually_mem hg)] with y hy hy'
+    have hiy : A.chart.symm y ∈ (c i).source := hy.2
+    have hjy : φ (A.chart.symm y) ∈ B.chart.source := hy'
+    change c j (φ ((c i).symm (c i (A.chart.symm y)))) =
+      c j (B.chart.symm (B.chart (φ (A.chart.symm y))))
+    rw [(c i).left_inv hiy, B.chart.left_inv hjy]
+  have hDP := A.transition_analyticAt (D i) x hx.1 hi
+  have hPj : φ ((c i).symm (P x)) ∈ (c j).source := by
+    rw [hiInv]
+    exact hj
+  have hDQ : AnalyticAt ℂ Q (P x) :=
+    (normalizationDeck_holomorphicAtlasChartMap g).analyticAt i j (P x) hPx.1 hPj
+  have hDS : AnalyticAt ℂ S x :=
+    A.transition_analyticAt_of_diagonal B φ (continuous_const_smul g) (homogeneousMultiplier g)
+      (normalizationComplexDeck_proj g) (fun _ => rfl) x hx.1 hg
+  have hDT := B.transition_analyticAt (D j) (S x) hSx.1 (by rw [hjInv]; exact hj)
+  have hChain :
+      (fderiv ℂ Q (P x)).comp (fderiv ℂ (P : V → V) x) =
+        (fderiv ℂ (T : V → V) (S x)).comp (fderiv ℂ S x) :=
+    (fderiv_comp x hDQ.differentiableAt hDP.differentiableAt).symm.trans
+      ((hNear.fderiv_eq (𝕜 := ℂ)).trans (fderiv_comp x hDT.differentiableAt hDS.differentiableAt))
+  change normalizationAnalyticCotangentChartCoordinates A U
+    (normalizationAnalyticCotangentDeckPullback g U hU b) x =
+      (normalizationAnalyticCotangentChartCoordinates B U b (S x)).comp (fderiv ℂ S x)
+  rw [hExtra A _ i x hx hi, hExtra B _ j (S x) hSx (by rw [hjInv]; exact hj), hPull]
+  change ((holomorphicCotangentCoordinates c U b j (Q (P x))).comp
+    (fderiv ℂ Q (P x))).comp (fderiv ℂ (P : V → V) x) =
+      ((holomorphicCotangentCoordinates c U b j (T (S x))).comp
+        (fderiv ℂ (T : V → V) (S x))).comp (fderiv ℂ S x)
+  rw [hEq, ContinuousLinearMap.comp_assoc, hChain, ContinuousLinearMap.comp_assoc]
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 14600000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- The actual cotangent pullback can also be computed in a common
 auxiliary mixed cubic chart. -/
 theorem normalizationAnalyticCotangentDeckPullback_apply_mixedChart
@@ -39,74 +121,8 @@ theorem normalizationAnalyticCotangentDeckPullback_apply_mixedChart
     let S := fun y => A.chart (g • A.chart.symm y)
     normalizationAnalyticCotangentChartCoordinates A U
       (normalizationAnalyticCotangentDeckPullback g U hU b) x =
-      (normalizationAnalyticCotangentChartCoordinates A U b (S x)).comp (fderiv ℂ S x) := by
-  let φ (p : Z) := g • p
-  let i := A.chart.symm x
-  let j := φ i
-  let P := A.chart.symm.trans (c i)
-  let Q := c j ∘ φ ∘ (c i).symm
-  let S (y : V) := A.chart (φ (A.chart.symm y))
-  let T := A.chart.symm.trans (c j)
-  have hi : A.chart.symm x ∈ (c i).source := chosenChart_source i
-  have hj : φ (A.chart.symm x) ∈ (c j).source := chosenChart_source j
-  have hiInv : (c i).symm (P x) = A.chart.symm x := (c i).left_inv hi
-  have hjInv : A.chart.symm (S x) = φ (A.chart.symm x) := A.chart.left_inv hg
-  have hPx : P x ∈ cotangentChartDomain c U i := by
-    refine ⟨(c i).map_source hi, ?_⟩
-    change (c i).symm (P x) ∈ U
-    rw [hiInv]
-    exact hx.2
-  have hSx : S x ∈ holomorphicCotangentExtraChartDomain A.chart U := by
-    refine ⟨A.chart.map_source hg, ?_⟩
-    change A.chart.symm (S x) ∈ U
-    rw [hjInv]
-    exact hU hx.2
-  have hExtra (b' : holomorphicCotangentSections c U) (k : Z) (v : V)
-      (hv : v ∈ holomorphicCotangentExtraChartDomain A.chart U) (hk : A.chart.symm v ∈ (c k).source) :
-      let L := A.chart.symm.trans (c k)
-      normalizationAnalyticCotangentChartCoordinates A U b' v =
-        (holomorphicCotangentCoordinates c U b' k (L v)).comp (fderiv ℂ (L : V → V) v) :=
-    holomorphicCotangentExtraChartCoordinates_eq A.chart id normChartTransition
-      (fun k z hz => A.transition_analyticAt (D k) z hz.1 hz.2) chosenChart_source b' k v hv hk
-  have hPull := normalizationAnalyticCotangentDeckPullback_apply_chart g U hU b i j (P x)
-    hPx (by rw [hiInv]; exact hj)
-  have hEq : Q (P x) = T (S x) := by
-    change c j (φ ((c i).symm (P x))) = c j (A.chart.symm (S x))
-    rw [hiInv, hjInv]
-  have hNear : Q ∘ (P : V → V) =ᶠ[𝓝 x] (T : V → V) ∘ S := by
-    have hContinuous : ContinuousAt (φ ∘ A.chart.symm) x :=
-      (continuous_const_smul g).continuousAt.comp (A.chart.symm.continuousAt hx.1)
-    filter_upwards [P.open_source.eventually_mem (show x ∈ P.source from ⟨hx.1, hi⟩),
-      hContinuous.eventually (A.chart.open_source.eventually_mem hg)] with y hy hy'
-    have hiy : A.chart.symm y ∈ (c i).source := hy.2
-    have hjy : φ (A.chart.symm y) ∈ A.chart.source := hy'
-    change c j (φ ((c i).symm (c i (A.chart.symm y)))) =
-      c j (A.chart.symm (A.chart (φ (A.chart.symm y))))
-    rw [(c i).left_inv hiy, A.chart.left_inv hjy]
-  have hDP := A.transition_analyticAt (D i) x hx.1 hi
-  have hPj : φ ((c i).symm (P x)) ∈ (c j).source := by
-    rw [hiInv]
-    exact hj
-  have hDQ : AnalyticAt ℂ Q (P x) :=
-    (normalizationDeck_holomorphicAtlasChartMap g).analyticAt i j (P x) hPx.1 hPj
-  have hDS : AnalyticAt ℂ S x :=
-    A.transition_analyticAt_of_diagonal A φ (continuous_const_smul g) (homogeneousMultiplier g)
-      (normalizationComplexDeck_proj g) (fun _ => rfl) x hx.1 hg
-  have hDT := A.transition_analyticAt (D j) (S x) hSx.1 (by rw [hjInv]; exact hj)
-  have hChain :
-      (fderiv ℂ Q (P x)).comp (fderiv ℂ (P : V → V) x) =
-        (fderiv ℂ (T : V → V) (S x)).comp (fderiv ℂ S x) :=
-    (fderiv_comp x hDQ.differentiableAt hDP.differentiableAt).symm.trans
-      ((hNear.fderiv_eq (𝕜 := ℂ)).trans (fderiv_comp x hDT.differentiableAt hDS.differentiableAt))
-  change normalizationAnalyticCotangentChartCoordinates A U
-    (normalizationAnalyticCotangentDeckPullback g U hU b) x =
-      (normalizationAnalyticCotangentChartCoordinates A U b (S x)).comp (fderiv ℂ S x)
-  rw [hExtra _ i x hx hi, hExtra _ j (S x) hSx (by rw [hjInv]; exact hj), hPull]
-  change ((holomorphicCotangentCoordinates c U b j (Q (P x))).comp
-    (fderiv ℂ Q (P x))).comp (fderiv ℂ (P : V → V) x) =
-      ((holomorphicCotangentCoordinates c U b j (T (S x))).comp
-        (fderiv ℂ (T : V → V) (S x))).comp (fderiv ℂ S x)
-  rw [hEq, ContinuousLinearMap.comp_assoc, hChain, ContinuousLinearMap.comp_assoc]
+      (normalizationAnalyticCotangentChartCoordinates A U b (S x)).comp (fderiv ℂ S x) :=
+  normalizationAnalyticCotangentDeckPullback_apply_auxiliaryCharts A A g U hU b x hx hg
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 9800000 in

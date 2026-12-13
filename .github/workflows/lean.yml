@@ -2700,4 +2700,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_logCoordinates
           #print axioms Uniruledness.AbelianCover.exists_toricCotangentCechOne_constantWeight
           #print axioms Uniruledness.AbelianCover.toricAnalyticRegularCotangentCech_exists_algebraic
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDeckPullback_apply_auxiliaryCharts
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_projectionCharts_weight
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_exists_unramified_quotient
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentUnramifiedQuotient_pullback
+          #print axioms Uniruledness.AbelianCover.mixedCubicCotangent_eq_smul_baseLogCovector
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.cotangentCharacter_mixedDescent
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseLogCovector_eq_quotient
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_exists_local_logExpression
+          #print axioms Uniruledness.AbelianCover.toricAnalyticBranchDLog_exists_local_decomposition
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_exists_local_branchResidues
+          #print axioms Uniruledness.AbelianCover.toricAnalyticBranch_mem_closure_simple
           LEAN
