@@ -2689,4 +2689,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.negativeH_analyticCechZero_eq_zero_on_vertices
           #print axioms Uniruledness.AbelianCover.hBranchNegativeAnalyticResidueCech_exact_one
           #print axioms Uniruledness.AbelianCover.hBranchNegativeAnalyticResidueCech_zero
+          #print axioms Uniruledness.AbelianCover.nonpositiveH_toricSummableLaurentCechOne_exact_reindex
+          #print axioms Uniruledness.AbelianCover.toricRegularLaurentCechPrimitive_zero_residue
+          #print axioms Uniruledness.AbelianCover.toricRegularLaurentCechOne_exact_off_zero
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_map
+          #print axioms Uniruledness.AbelianCover.toricAnalyticNormalizeFrame_mul_rayCoordinate
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_zero_residue
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_laurentFrameSection
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLaurentCech_reduce_to_zero
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_logCoordinates
+          #print axioms Uniruledness.AbelianCover.exists_toricCotangentCechOne_constantWeight
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularCotangentCech_exists_algebraic
           LEAN

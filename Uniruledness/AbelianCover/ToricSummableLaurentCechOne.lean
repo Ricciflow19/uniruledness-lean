@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Uniruledness.AbelianCover.NegativeHRelativeCechVanishing
+import Uniruledness.AbelianCover.ToricTrivialCech
 
 /-!
 # Convergent weight primitives for the toric Čech complex
@@ -31,12 +31,12 @@ theorem toricLaurentRadiusWeight_nonneg {r : Fin 3 → ℝ} (hr : ∀ j, 0 < r j
   mul_nonneg (mul_nonneg (zpow_nonneg (hr 0).le _) (zpow_nonneg (hr 1).le _)) (zpow_nonneg (hr 2).le _)
 
 set_option maxHeartbeats 6500000 in
-/-- For negative multiples of H, the degree-one weight primitives
+/-- For nonpositive multiples of H, the degree-one weight primitives
 can be chosen with absolute summability at every radius. At each weight
 the primitive is taken from one of the input edge coefficients, so
 its norm is controlled by a finite sum of the input norms. -/
-theorem negativeH_toricSummableLaurentCechOne_exact_reindex
-    (e : Ray ≃ Ray) (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → Ray → E)
+theorem nonpositiveH_toricSummableLaurentCechOne_exact_reindex
+    (e : Ray ≃ Ray) (k : ℤ) (hk : 0 ≤ k) (b : MaximalChart → MaximalChart → Ray → E)
     (hSum : ∀ i j, ToricLaurentNormallySummable (b i j ∘ e))
     (hCocycle : ∀ i j l m, b i l m = b i j m + b j l m)
     (hZero : ∀ i j m, {i, j} ∈ excludedCechFaces (negativeHBadRays k m) → b i j m = 0) :
@@ -60,8 +60,15 @@ theorem negativeH_toricSummableLaurentCechOne_exact_reindex
       (fun j _ => mul_nonneg (norm_nonneg _) (toricLaurentRadiusWeight_nonneg hr m))
       (Finset.mem_univ (anchor (e m)))
   · intro i m hi
-    obtain ⟨a₀, hA₀, hPrimitive⟩ := negativeHRelativeCechOne_exact k hk m (fun i j => b i j m)
-      (fun i j l => hCocycle i j l m) (fun i j => hZero i j m)
+    have hP : ∃ a₀ : MaximalChart → E, (∀ j, excluded m j → a₀ j = 0) ∧
+        ∀ j l, b j l m = a₀ l - a₀ j := by
+      rcases eq_or_lt_of_le hk with h | h
+      · subst k
+        exact toricTrivialRelativeCechOne_exact m (fun i j => b i j m)
+          (fun i j l => hCocycle i j l m) (fun i j => hZero i j m)
+      · exact negativeHRelativeCechOne_exact k h m (fun i j => b i j m)
+          (fun i j l => hCocycle i j l m) (fun i j => hZero i j m)
+    obtain ⟨a₀, hA₀, hPrimitive⟩ := hP
     have hNonempty : ∃ j, excluded m j := ⟨i, hi⟩
     have hA : excluded m (anchor m) := by
       simp only [anchor, dif_pos hNonempty]
@@ -71,6 +78,18 @@ theorem negativeH_toricSummableLaurentCechOne_exact_reindex
   · intro i j m
     change b i j m = b (anchor m) j m - b (anchor m) i m
     rw [hCocycle (anchor m) i j m, add_sub_cancel_left]
+
+/-- Negative twists retain the original strict-inequality interface. -/
+theorem negativeH_toricSummableLaurentCechOne_exact_reindex
+    (e : Ray ≃ Ray) (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → Ray → E)
+    (hSum : ∀ i j, ToricLaurentNormallySummable (b i j ∘ e))
+    (hCocycle : ∀ i j l m, b i l m = b i j m + b j l m)
+    (hZero : ∀ i j m, {i, j} ∈ excludedCechFaces (negativeHBadRays k m) → b i j m = 0) :
+    ∃ a : MaximalChart → Ray → E,
+      (∀ i, ToricLaurentNormallySummable (a i ∘ e)) ∧
+      (∀ i m, {i} ∈ excludedCechFaces (negativeHBadRays k m) → a i m = 0) ∧
+      (∀ i j m, b i j m = a j m - a i m) :=
+  nonpositiveH_toricSummableLaurentCechOne_exact_reindex e k hk.le b hSum hCocycle hZero
 
 /-- Degree-one weight primitives preserve absolute summability in the
 original global coordinate basis. -/
