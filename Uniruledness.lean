@@ -1148,3 +1148,6 @@ import Uniruledness.AbelianCover.CollarRicciCoordinates
 import Uniruledness.AbelianCover.CollarCoordinateConnection
 import Uniruledness.AbelianCover.CollarScalarCurvature
 import Uniruledness.AbelianCover.CollarBending
+import Uniruledness.AbelianCover.DiagonalAffineScalarCurvature
+import Uniruledness.AbelianCover.ThinTubeSliceCoordinates
+import Uniruledness.AbelianCover.ThinTubeSliceCurvature
