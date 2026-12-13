@@ -2938,4 +2938,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.thinTubeBendRadius_eq_outer
           #print axioms Uniruledness.AbelianCover.exists_smooth_thinTubeBend_profile
           #print axioms Uniruledness.AbelianCover.thinTubeBending_exists_positiveScalarCurvature_profile
+          #print axioms Uniruledness.AbelianCover.fromBlocks_zero_posDef
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_product_of_contDiffAt
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_continuousAt_of_contDiffAt
+          #print axioms Uniruledness.AbelianCover.torpedoProductMetric_exists_small_scale_positive
+          #print axioms Uniruledness.AbelianCover.exists_slow_smooth_transition
+          #print axioms Uniruledness.AbelianCover.exists_positiveScalarCurvature_slow_collar
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_family_eventually_gt_at_compact_points
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_zero
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_one
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_eventually_scalarCurvature_gt
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightening_eventually_exists_positiveScalarCurvature_collar
           LEAN

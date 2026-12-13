@@ -26,10 +26,9 @@ private theorem torpedoConformalMetric_scalarCurvature_continuous :
       coordinateScalarCurvature torpedoConformalMetric (coordinateChristoffel torpedoConformalMetric) x := by
   rw [continuous_iff_continuousAt]
   intro x
-  have h := coordinateScalarCurvature_family_continuousAt (fun _ : ℝ => torpedoConformalMetric) (0, x)
-    (fun i j => ((torpedoConformalMetric_contDiff i j).of_le (by simp)).contDiffAt.comp
-      (0, x) contDiffAt_snd) (torpedoConformalMetric_isUnit_det x)
-  exact h.comp (continuousAt_const.prodMk continuousAt_id)
+  exact coordinateScalarCurvature_continuousAt_of_contDiffAt torpedoConformalMetric x
+    (fun i j => (torpedoConformalMetric_contDiff i j).contDiffAt.of_le (by simp))
+    (torpedoConformalMetric_isUnit_det x)
 
 /-- One positive scaling constant makes the metric smooth and positive
 definite everywhere and gives a prescribed scalar-curvature lower bound

@@ -109,6 +109,16 @@ theorem coordinateScalarCurvature_family_continuousAt
   intro j _
   exact (hInv i j).mul (hR j i)
 
+/-- The scalar curvature of a twice continuously differentiable
+coordinate metric is continuous at every nonsingular point. -/
+theorem coordinateScalarCurvature_continuousAt_of_contDiffAt
+    (g : V (I := I) → Matrix I I ℝ) (x : V (I := I))
+    (hg : ∀ i j, ContDiffAt ℝ 2 (fun z => g z i j) x) (hDet : IsUnit (g x).det) :
+    ContinuousAt (fun z => coordinateScalarCurvature g (coordinateChristoffel g) z) x := by
+  have h := coordinateScalarCurvature_family_continuousAt (fun _ : ℝ => g) (0, x)
+    (fun i j => (hg i j).comp (0, x) contDiffAt_snd) hDet
+  exact h.comp (continuousAt_const.prodMk continuousAt_id)
+
 /-- Strictly positive scalar curvature persists near a parameter
 and point of a smooth family with an invertible metric there. -/
 theorem coordinateScalarCurvature_family_eventually_pos
