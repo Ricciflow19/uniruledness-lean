@@ -2735,4 +2735,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_exists_covector
           #print axioms Uniruledness.AbelianCover.toricRegularCovectorCech_exists_algebraic
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterCech_exists_algebraic_quotient
+          #print axioms Uniruledness.AbelianCover.exists_holomorphic_weighted_cubicDLog
+          #print axioms Uniruledness.AbelianCover.normalizationProjectionInVertex_chart_analyticAt
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterFunctionInChart_apply
+          #print axioms Uniruledness.AbelianCover.normalizationWeightedBranchDLog_exists_local_extension
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCovectorPullbackInChart_chartChange
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCovectorPullbackInChart_differentiableOn
+          #print axioms Uniruledness.AbelianCover.normalizationWeightedBranchDLogInChart_eq_pullback
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentSection_exists_of_unramified_extensions
+          #print axioms Uniruledness.AbelianCover.normalizationWeightedBranchDLogInChart_exists_local_extension
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticLogCotangentVertexAssembly_exists
           LEAN
