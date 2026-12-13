@@ -2816,4 +2816,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.closedProductOneForm_verticalDerivative_eq_zero
           #print axioms Uniruledness.AbelianCover.isLocallyConstant_of_chart_fderiv_eq_zero
           #print axioms Uniruledness.AbelianCover.exists_productChartOneFormPotential
+          #print axioms Uniruledness.AbelianCover.productLeftFiber_chartFormPullback_at
+          #print axioms Uniruledness.AbelianCover.productLeftFiber_deRhamTwoPullback_eqOn_convex
+          #print axioms Uniruledness.AbelianCover.productLeftFiber_deRhamTwoPullback_eq
+          #print axioms Uniruledness.AbelianCover.productRightFiber_chartFormPullback_at
+          #print axioms Uniruledness.AbelianCover.productSnd_chartFormPullback_at
+          #print axioms Uniruledness.AbelianCover.exists_closedProductTwoFormRepresentative_zero_onRightFiber
+          #print axioms Uniruledness.AbelianCover.exists_productLocalTwoFormPrimitive
+          #print axioms Uniruledness.AbelianCover.productRightCoordinateMap_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.productTransition_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.productRightCoordinateFormPullback_contDiffAt
+          #print axioms Uniruledness.AbelianCover.productRightCoordinateFormPullback_extDeriv
+          #print axioms Uniruledness.AbelianCover.productRightCoordinateFormPullback_eq_at
+          #print axioms Uniruledness.AbelianCover.exists_productLocalPrimitive_overlapPotential
+          #print axioms Uniruledness.AbelianCover.exists_productNormalizedLocalPrimitives_of_zeroFiberRestrictions
           LEAN

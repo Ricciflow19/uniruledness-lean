@@ -1125,3 +1125,4 @@ import Uniruledness.AbelianCover.ProductKahlerFiberRestrictions
 import Uniruledness.AbelianCover.CoordinateRelativeTwoFormHomotopy
 import Uniruledness.AbelianCover.ProductVerticalChartPrimitives
 import Uniruledness.AbelianCover.ProductChartOneFormPotential
+import Uniruledness.AbelianCover.ProductNormalizedLocalPrimitives
