@@ -2885,4 +2885,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_kahlerVolume_pos
           #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_kahlerScalar_exists_negative_point
           #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_riemannianScalarPositive
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_radialPotential
+          #print axioms Uniruledness.AbelianCover.torpedoProfileAverage_contDiff
+          #print axioms Uniruledness.AbelianCover.torpedoProfileHeight_eq_mul_average
+          #print axioms Uniruledness.AbelianCover.torpedoConformalPotential_contDiff
+          #print axioms Uniruledness.AbelianCover.torpedoConformalPotential_cylindricalEnd
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_scalarCurvature
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_scalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_posDef
+          #print axioms Uniruledness.AbelianCover.torpedoFlatProduct_scalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.logarithmicPolarMap_fderiv
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_logarithmicPolar_end
+          #print axioms Uniruledness.AbelianCover.positiveSmoothCoordinateMetricAt_congr
+          #print axioms Uniruledness.AbelianCover.coordinateMetricGlue_positive
           LEAN
