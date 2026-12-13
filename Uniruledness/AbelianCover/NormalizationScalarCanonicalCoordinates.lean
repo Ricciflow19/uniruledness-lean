@@ -84,6 +84,49 @@ theorem normalizationCurvaturePairingLinearLeft_eq_adapted (R : NormalizationExc
   exact hOrd.symm.trans hPair.symm
 
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical cube pairing is negative on a class in the positive
+toric cone with zero-sum exceptional coordinates. -/
+theorem canonicalCubeCurvaturePairing_neg_of_canonicalCoordinates (R : NormalizationExceptionalDivisorAtlas)
+    (k : Fin 3) (hAdapted : ∀ i : R.indices,
+      (∀ q ∈ (d R i).source, toricKummerCoverMap ℂ (hBranchRatio ℂ) (normalizationComplexPointSupport q) ∉
+        rayBoundarySet ℂ 0) ∨ Nonempty (NormalizationRayZeroFrameData R i))
+    (a : AtlasDeRhamTwo c A) (t : Finset Z) (w : t → Z → ℝ)
+    (hwOne : ∀ x, ∑ i : t, w i x = 1) (hwSupp : ∀ i : t, tsupport (w i) ⊆ (c (i : Z)).source)
+    (hwSmooth : ∀ i j : t, ContDiffOn ℝ 1 (fun x => w j ((c (i : Z)).symm x)) (c (i : Z)).target)
+    (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (u : G → ℝ) (hSum : ∑ a, u a = 0)
+    (hClass : (-4 * Real.pi) • Rm R a =
+      R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a) :
+    normalizationCurvaturePairingLinearLeft (μ := volume) (rayZeroNormalRealBasis k toricProjectiveRealBasis)
+      t w hwOne hwSupp hwSmooth a normalizationCanonicalCubeCurvatureClass < 0 := by
+  let b := rayZeroNormalRealBasis k toricProjectiveRealBasis
+  let C := normalizationCanonicalCubeCurvatureClass
+  rw [R.normalizationCurvaturePairingLinearLeft_eq_adapted b t w hwOne hwSupp hwSmooth a C]
+  let T := R.adaptedMixedCurvaturePairing b (Rm R C)
+  let v := Rm R a
+  let r := -4 * Real.pi
+  change T v v < 0
+  have hr : r < 0 := mul_neg_of_neg_of_pos (by norm_num) Real.pi_pos
+  have hPos := R.normalizedCanonicalCubePairing_coordinate_pos k hAdapted x y z hx hy hz u hSum
+  change 0 < T (R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a)
+    (R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a) / r ^ 3 at hPos
+  change r • v = _ at hClass
+  rw [← hClass] at hPos
+  have hScale (p q : AtlasDeRhamTwo (d R) (D R)) : T (r • p) q = r * T p q :=
+    (R.adaptedMixedCurvaturePairingLinear b (Rm R C) q).map_smul r p
+  have hSymm (p q : AtlasDeRhamTwo (d R) (D R)) : T p q = T q p :=
+    atlasDeRhamTwoMixedCurvaturePairing_symm (μ := volume) b (d R) (D R) R.weight R.weight_sum R.weight_support
+      (fun i j => (R.weight_smooth i j).of_le (by simp))
+      (fun i j x hx => ((R.analyticChart i).transition_analyticAt (R.analyticChart j) x hx.1 hx.2).contDiffAt)
+      (fun i j x hx => ((R.analyticChart i).transition_analyticAt (R.analyticChart j) x hx.1 hx.2).differentiableAt.hasFDerivAt)
+      (Rm R C) p q
+  rw [hScale v (r • v), hSymm v (r • v), hScale v v, ← mul_assoc, ← pow_two] at hPos
+  have hNeg := mul_neg_of_pos_of_neg hPos ((Odd.pow_neg_iff (by decide : Odd 3)).2 hr)
+  rw [div_mul_cancel₀ _ (pow_ne_zero _ hr.ne)] at hNeg
+  exact neg_of_mul_neg_right hNeg (sq_nonneg _)
+
+set_option maxRecDepth 4096 in
 set_option maxHeartbeats 21000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A Kähler class with positive toric coordinates and zero-sum
@@ -128,29 +171,8 @@ theorem kahlerScalarIntegral_neg_of_canonicalCoordinates (R : NormalizationExcep
       (Nat.factorial 3 : ℝ))) = (1 / 12 : ℝ) * F C at hIntegral
   rw [hIntegral]
   apply mul_neg_of_pos_of_neg (by norm_num)
-  rw [R.normalizationCurvaturePairingLinearLeft_eq_adapted b t w hwOne hwSupp hwSmooth a C]
-  let T := R.adaptedMixedCurvaturePairing b (Rm R C)
-  let v := Rm R a
-  let r := -4 * Real.pi
-  change T v v < 0
-  have hr : r < 0 := mul_neg_of_neg_of_pos (by norm_num) Real.pi_pos
-  have hPos := R.normalizedCanonicalCubePairing_coordinate_pos k hAdapted x y z hx hy hz u hSum
-  change 0 < T (R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a)
-    (R.adaptedToricBackground x y z + ∑ a, u a • R.curvatureClass a) / r ^ 3 at hPos
-  change r • v = _ at hClass
-  rw [← hClass] at hPos
-  have hScale (p q : AtlasDeRhamTwo (d R) (D R)) : T (r • p) q = r * T p q :=
-    (R.adaptedMixedCurvaturePairingLinear b (Rm R C) q).map_smul r p
-  have hSymm (p q : AtlasDeRhamTwo (d R) (D R)) : T p q = T q p :=
-    atlasDeRhamTwoMixedCurvaturePairing_symm (μ := volume) b (d R) (D R) R.weight R.weight_sum R.weight_support
-      (fun i j => (R.weight_smooth i j).of_le (by simp))
-      (fun i j x hx => ((R.analyticChart i).transition_analyticAt (R.analyticChart j) x hx.1 hx.2).contDiffAt)
-      (fun i j x hx => ((R.analyticChart i).transition_analyticAt (R.analyticChart j) x hx.1 hx.2).differentiableAt.hasFDerivAt)
-      (Rm R C) p q
-  rw [hScale v (r • v), hSymm v (r • v), hScale v v, ← mul_assoc, ← pow_two] at hPos
-  have hNeg := mul_neg_of_pos_of_neg hPos ((Odd.pow_neg_iff (by decide : Odd 3)).2 hr)
-  rw [div_mul_cancel₀ _ (pow_ne_zero _ hr.ne)] at hNeg
-  exact neg_of_mul_neg_right hNeg (sq_nonneg _)
+  exact R.canonicalCubeCurvaturePairing_neg_of_canonicalCoordinates k hAdapted a t w hwOne hwSupp hwSmooth
+    x y z hx hy hz u hSum hClass
 
 end NormalizationExceptionalDivisorAtlas
 

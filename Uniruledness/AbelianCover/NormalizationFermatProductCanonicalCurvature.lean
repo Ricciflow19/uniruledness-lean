@@ -84,18 +84,44 @@ def normalizationFermatProductCanonicalReferenceMetric {m : ℕ} (F : FermatPowe
   positive i x hx := normalizationCanonicalLineReferenceMetric.positive i.1 x.1 hx.1
   transition i j x hi hj := normalizationCanonicalLineReferenceMetric.transition i.1 j.1 x.1 hi.1 hj.1
 
+private theorem normalizationFermatProduct_frameFactor_analyticAt {m : ℕ} (F : FermatPowerConvexAtlas m)
+    (i j : Z × F.points) (x : V × W m) (hx : x ∈ (transition (C F) i j).source) :
+    AnalyticAt ℂ (normalizationFermatProductCanonicalFrameFactor F i j) x :=
+  ((complexChartTransitionMatrix_det_analyticAt
+    (normalizationComplexPoints_chartTransition_analyticAt i.1 j.1 x.1 ⟨hx.1.1, hx.2.1⟩)).inv
+      (normalizationFermatProduct_frameFactor_det_ne_zero F i j x hx)).comp analyticAt_fst
+
+private abbrev hT {m : ℕ} (F : FermatPowerConvexAtlas m) :=
+  holomorphicProductCharts_transition_analyticAt c F.chart
+    normalizationComplexPoints_chartTransition_analyticAt F.analyticTransition
+
+/-- A Hermitian metric on the product canonical line supplies a
+closed chart representative of its curvature. -/
+def normalizationFermatProductCanonicalMetricCurvature {m : ℕ} (F : FermatPowerConvexAtlas m)
+    (H : ChartHermitianLineMetric (C F) (normalizationFermatProductCanonicalFrameFactor F)) :
+    closedChartTwoForms (C F) (fun i j x => fderiv ℂ (transition (C F) i j) x) :=
+  chartHermitianLineMetricCurvature (C F) _ (normalizationFermatProductCanonicalFrameFactor F) (hT F)
+    (fun i j x hx => (hT F i j x hx).differentiableAt.hasFDerivAt)
+    (normalizationFermatProduct_frameFactor_analyticAt F)
+    (fun i j x hx => inv_ne_zero (normalizationFermatProduct_frameFactor_det_ne_zero F i j x hx)) H
+
 /-- The curvature representative of the canonical class on the product. -/
 def normalizationFermatProductCanonicalCurvature {m : ℕ} (F : FermatPowerConvexAtlas m) :
     closedChartTwoForms (C F) (fun i j x => fderiv ℂ (transition (C F) i j) x) :=
-  let hT := holomorphicProductCharts_transition_analyticAt c F.chart
-    normalizationComplexPoints_chartTransition_analyticAt F.analyticTransition
-  chartHermitianLineMetricCurvature (C F) _ (normalizationFermatProductCanonicalFrameFactor F) hT
-    (fun i j x hx => (hT i j x hx).differentiableAt.hasFDerivAt)
-    (fun i j x hx => ((complexChartTransitionMatrix_det_analyticAt
-      (normalizationComplexPoints_chartTransition_analyticAt i.1 j.1 x.1 ⟨hx.1.1, hx.2.1⟩)).inv
-        (normalizationFermatProduct_frameFactor_det_ne_zero F i j x hx)).comp analyticAt_fst)
+  normalizationFermatProductCanonicalMetricCurvature F (normalizationFermatProductCanonicalReferenceMetric F)
+
+/-- The canonical metric induced by any Kähler form has the same
+curvature class as the fixed reference metric. -/
+theorem normalizationFermatProductCanonicalMetricCurvature_class_eq {m : ℕ} (F : FermatPowerConvexAtlas m)
+    (H : ChartHermitianLineMetric (C F) (normalizationFermatProductCanonicalFrameFactor F)) :
+    (Submodule.Quotient.mk (normalizationFermatProductCanonicalMetricCurvature F H) :
+      AtlasDeRhamTwo (C F) (fun i j x => fderiv ℂ (transition (C F) i j) x)) =
+      Submodule.Quotient.mk (normalizationFermatProductCanonicalCurvature F) :=
+  chartHermitianLineMetric_curvatureClass_eq (C F) _ (normalizationFermatProductCanonicalFrameFactor F) (hT F)
+    (fun i j x hx => (hT F i j x hx).differentiableAt.hasFDerivAt)
+    (normalizationFermatProduct_frameFactor_analyticAt F)
     (fun i j x hx => inv_ne_zero (normalizationFermatProduct_frameFactor_det_ne_zero F i j x hx))
-    (normalizationFermatProductCanonicalReferenceMetric F)
+    H (normalizationFermatProductCanonicalReferenceMetric F)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The product canonical curvature acts only on the threefold coordinates. -/

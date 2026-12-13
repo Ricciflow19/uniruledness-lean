@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.KahlerMetricVolumeWedge
 import Uniruledness.AbelianCover.NormalizationNormalFrameOrientation
 import Uniruledness.AbelianCover.ToricProjectiveCurvatureCoordinates
+import Uniruledness.AbelianCover.StandardHermitianRealBasis
 
 /-!
 # Positivity of Kähler volume in the integration basis
@@ -46,6 +47,17 @@ private theorem standardCoordinatePlaneFrame_eq :
     (first | funext a; fin_cases a | skip) <;>
     norm_num [e, rayZeroNormalProductEquiv, planeOrderedFrame, coordinatePlaneFrame,
       standardComplexCoordinateBasis, Pi.basisFun_apply, hs₀, hs₁]
+
+/-- The standard complex coordinate order agrees with the orientation
+used for the threefold curvature integrals. -/
+theorem normalizationStandardHermitianRealBasis_eq_rayZero :
+    ⇑(standardHermitianRealBasis (Equiv.refl (Fin 3))) = ⇑(rayZeroNormalRealBasis 0 toricProjectiveRealBasis) := by
+  have hFrame : standardHermitianPlaneFrame (Equiv.refl (Fin 3)) =
+      coordinatePlaneFrame standardComplexCoordinateBasis := by
+    funext j a
+    simp [standardHermitianPlaneFrame, coordinatePlaneFrame, standardComplexCoordinateBasis, Pi.basisFun_apply]
+  exact (standardHermitianRealBasis_apply_eq_planeOrderedFrame (Equiv.refl (Fin 3))).trans
+    ((congrArg planeOrderedFrame hFrame).trans standardCoordinatePlaneFrame_eq)
 
 set_option maxHeartbeats 7000000 in
 set_option backward.isDefEq.respectTransparency false in

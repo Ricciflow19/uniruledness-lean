@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.ProductKahlerWedgeTrace
 import Uniruledness.AbelianCover.ProductKahlerVolumeDensity
+import Mathlib.Data.Nat.Choose.Basic
 
 /-!
 # The top-degree mixed curvature density on a Kähler product
@@ -20,6 +21,15 @@ private abbrev Form (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] (r : 
 def productHermitianRealBasisOfDim {n m N : ℕ} (h : n + m = N) :
     Module.Basis (Fin (2 * N)) ℝ (V n × V m) :=
   (productHermitianRealBasis n m).reindex (finCongr (congrArg (2 * ·) h))
+
+/-- The integration basis is the standard basis mapped into the product model. -/
+theorem productHermitianRealBasisOfDim_apply_eq_map {n m N : ℕ} (h : n + m = N) :
+    ⇑(productHermitianRealBasisOfDim h) = productHermitianCoordinateEquiv ℝ n m ∘
+      ⇑(standardHermitianRealBasis ((finCongr h.symm).trans finSumFinEquiv.symm)) := by
+  subst N
+  simp only [productHermitianRealBasisOfDim, finCongr_refl, Module.Basis.reindex_refl, Equiv.refl_trans,
+    productHermitianRealBasis, Module.Basis.coe_map]
+  rfl
 
 private theorem productKahlerVolumeDensity_eq_of_dim {n m N : ℕ} (h : n + m = N)
     (H : Matrix (Fin n) (Fin n) ℂ) (K : Matrix (Fin m) (Fin m) ℂ)
@@ -94,6 +104,47 @@ theorem productKahlerCurvatureDensity_factorization {k m : ℕ}
   change coordinateWedgeTwo R (coordinateTwoFormPower ω (k + m)) b / ((k + m).factorial : ℝ) =
     (coordinateWedgeTwo ρ (coordinateTwoFormPower η k) a / (k.factorial : ℝ)) * K.det.re
   rw [div_factorial_eq_of_coeff hLE, div_factorial_eq_of_coeff hPE, mul_assoc]
+
+set_option maxHeartbeats 12000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Before dividing by factorials, the mixed Kähler density carries
+the binomial coefficient for choosing the first factor's wedge powers. -/
+theorem productKahlerCurvatureDensity_binomial {k m : ℕ}
+    (H : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) (K : Matrix (Fin m) (Fin m) ℂ)
+    (hH : H.PosDef) (hK : K.PosDef)
+    (η ρ : Form (V (k + 1)) 2) (ξ : Form (V m) 2)
+    (hη : ∀ i j : Fin (k + 1), ∀ a b : ℂ, η ![Pi.single i a, Pi.single j b] = (star a * H i j * b).im)
+    (hξ : ∀ i j : Fin m, ∀ a b : ℂ, ξ ![Pi.single i a, Pi.single j b] = (star a * K i j * b).im) :
+    let ω := η.compContinuousLinearMap (ContinuousLinearMap.fst ℝ (V (k + 1)) (V m)) +
+      ξ.compContinuousLinearMap (ContinuousLinearMap.snd ℝ (V (k + 1)) (V m))
+    let R := ρ.compContinuousLinearMap (ContinuousLinearMap.fst ℝ (V (k + 1)) (V m))
+    let b := productHermitianRealBasisOfDim (Nat.add_right_comm k 1 m)
+    coordinateWedgeTwo R (coordinateTwoFormPower ω (k + m)) b =
+      ((k + m).choose k : ℝ) *
+        coordinateWedgeTwo ρ (coordinateTwoFormPower η k) (standardHermitianRealBasis (Equiv.refl (Fin (k + 1)))) *
+        coordinateTwoFormPower ξ m (standardHermitianRealBasis (Equiv.refl (Fin m))) := by
+  intro ω R b
+  let X := coordinateWedgeTwo ρ (coordinateTwoFormPower η k) (standardHermitianRealBasis (Equiv.refl (Fin (k + 1))))
+  let Y := coordinateTwoFormPower ξ m (standardHermitianRealBasis (Equiv.refl (Fin m)))
+  have hY : Y = (m.factorial : ℝ) * K.det.re := by
+    unfold Y
+    rw [standardHermitianRealBasis_apply_eq_planeOrderedFrame]
+    exact hermitianCoordinateTopWedge_apply_standard _ K ξ hK hξ
+  have hCoeff : ((k + m).choose k : ℝ) * (k.factorial : ℝ) * (m.factorial : ℝ) =
+      ((k + m).factorial : ℝ) := by
+    have h := Nat.add_choose_mul_factorial_mul_factorial m k
+    rw [Nat.add_comm m k, Nat.mul_right_comm ((k + m).choose k) m.factorial k.factorial] at h
+    exact_mod_cast h
+  have h := productKahlerCurvatureDensity_factorization H K hH hK η ρ ξ hη hξ
+  change coordinateWedgeTwo R (coordinateTwoFormPower ω (k + m)) b / ((k + m).factorial : ℝ) =
+    X / (k.factorial : ℝ) * K.det.re at h
+  calc
+    _ = (X / (k.factorial : ℝ) * K.det.re) * ((k + m).factorial : ℝ) :=
+      (div_eq_iff (by positivity)).mp h
+    _ = _ := by
+      change _ = ((k + m).choose k : ℝ) * X * Y
+      rw [hY, ← hCoeff]
+      field_simp
 
 end
 

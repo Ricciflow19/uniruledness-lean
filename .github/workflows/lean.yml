@@ -2870,4 +2870,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.finiteChartIntegral_pos
           #print axioms Uniruledness.AbelianCover.productClosedChartTwoFormAssembly_class
           #print axioms Uniruledness.AbelianCover.productClosedChartTwoFormAssembly_val
+          #print axioms Uniruledness.AbelianCover.NormalizationExceptionalDivisorAtlas.canonicalCubeCurvaturePairing_neg_of_canonicalCoordinates
+          #print axioms Uniruledness.AbelianCover.normalizationStandardHermitianRealBasis_eq_rayZero
+          #print axioms Uniruledness.AbelianCover.normalizationCanonicalLineCurvature_pairing_neg
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCanonicalMetricCurvature_class_eq
+          #print axioms Uniruledness.AbelianCover.productHermitianRealBasisOfDim_apply_eq_map
+          #print axioms Uniruledness.AbelianCover.productKahlerCurvatureDensity_binomial
+          #print axioms Uniruledness.AbelianCover.atlasKahlerCanonicalMetric_curvature_eq_neg
+          #print axioms Uniruledness.AbelianCover.exists_atlasKahlerScalarWedge
           LEAN
