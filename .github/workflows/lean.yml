@@ -2949,4 +2949,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_one
           #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_eventually_scalarCurvature_gt
           #print axioms Uniruledness.AbelianCover.thinTubeStraightening_eventually_exists_positiveScalarCurvature_collar
+          #print axioms Uniruledness.AbelianCover.smoothRadialQuotient_contDiff
+          #print axioms Uniruledness.AbelianCover.smoothRadialQuotient_factor
+          #print axioms Uniruledness.AbelianCover.scaledStereographicEmbedding_eq_stereoInvFun
+          #print axioms Uniruledness.AbelianCover.scaledStereographicEmbedding_fderiv_inner
+          #print axioms Uniruledness.AbelianCover.scaledStereographicEmbedding_fderiv_orthogonal
+          #print axioms Uniruledness.AbelianCover.polarTubeSliceBlocks_contDiff
+          #print axioms Uniruledness.AbelianCover.polarTubeSlicePullbackMetric_eq_thinTubeSliceMetric
+          #print axioms Uniruledness.AbelianCover.polarTubeAngularBlock_zero_round
+          #print axioms Uniruledness.AbelianCover.polarTubeSlicePullbackMetric_eventually_scalarCurvature_gt_inv_sq
+          #print axioms Uniruledness.AbelianCover.polarTubePullbackMetric_eq_collarCoordinateMetric
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_contDiffAt
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_exists_local_flow
+          #print axioms Uniruledness.AbelianCover.coordinateMetricDirectionalDerivative_connection
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPairAlong_covariant_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicEnergy_hasDerivAt_zero
           LEAN
