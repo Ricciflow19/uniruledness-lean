@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.CechHOneChainEquiv
 import Uniruledness.AbelianCover.CotangentCechHOneMap
 import Uniruledness.AbelianCover.TopologicalModuleCechSections
 
@@ -90,6 +91,39 @@ def modulePresheafCechChangeOpenLattice :
 def modulePresheafCechHOneChangeOpenLattice :
     ModulePresheafCechHOne (P₀ m P) U →ₗ[K] ModulePresheafCechHOne P (m ∘ U) :=
   modulePresheafCechHOneMap (modulePresheafCechChangeOpenLattice m P U)
+
+set_option maxHeartbeats 5100000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The Čech cohomology of a direct image on a cover is the Čech
+cohomology of the original presheaf on the inverse-image cover. -/
+def modulePresheafCechHOneChangeOpenLatticeEquiv :
+    ModulePresheafCechHOne (P₀ m P) U ≃ₗ[K] ModulePresheafCechHOne P (m ∘ U) := by
+  let F₀ : ModulePresheafCechZero (P₀ m P) U ≃ₗ[K] ModulePresheafCechZero P (m ∘ U) :=
+    LinearEquiv.piCongrRight fun i => imageSection m P U {i}
+  let F₁ : ModulePresheafCechOne (P₀ m P) U ≃ₗ[K] ModulePresheafCechOne P (m ∘ U) :=
+    LinearEquiv.piCongrRight fun i =>
+      LinearEquiv.piCongrRight fun j => imageSection m P U {i, j}
+  let F₂ : ModulePresheafCechTwo (P₀ m P) U ≃ₗ[K] ModulePresheafCechTwo P (m ∘ U) :=
+    LinearEquiv.piCongrRight fun i =>
+      LinearEquiv.piCongrRight fun j =>
+        LinearEquiv.piCongrRight fun k => imageSection m P U {i, j, k}
+  let f := modulePresheafCechChangeOpenLattice m P U
+  exact cechHOneEquivOfChain _ _ _ _
+    (modulePresheafCech_square (P₀ m P) U)
+    (modulePresheafCech_square P (m ∘ U)) F₀ F₁ F₂
+    (fun a => (ConcreteCategory.congr_hom f.comm₁₂ a).symm)
+    (fun a => (ConcreteCategory.congr_hom f.comm₂₃ a).symm)
+
+set_option maxHeartbeats 5300000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse-image equivalence implements the canonical comparison. -/
+theorem modulePresheafCechHOneChangeOpenLatticeEquiv_toLinearMap :
+    (modulePresheafCechHOneChangeOpenLatticeEquiv m P U).toLinearMap =
+      modulePresheafCechHOneChangeOpenLattice m P U := by
+  apply LinearMap.ext
+  intro x
+  obtain ⟨v, rfl⟩ := (cechOneBoundaries _ _ (modulePresheafCech_square (P₀ m P) U)).range.mkQ_surjective x
+  rfl
 
 end
 

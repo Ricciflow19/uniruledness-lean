@@ -174,6 +174,57 @@ theorem topologicalModuleCechHOneToDerivedOfPresentation_apply_lift
       topologicalModuleHOneCokernelEquiv hS (Submodule.Quotient.mk z) :=
   (topologicalModuleCechHOneToDerivedOfPresentationWithLift U hS hU).property.2 v y z hy hz
 
+set_option maxHeartbeats 6200000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The finite-cover comparison is surjective when sections of the
+quotient sheaf lift on every member of the cover. -/
+theorem topologicalModuleCechHOneToDerivedOfPresentation_surjective
+    {S : ShortComplex (C (K := K) (T := T))} (hS : S.ShortExact) [Injective S.X₂]
+    (hU : iSup U = ⊤)
+    (hLift : ∀ i : I, Function.Surjective (S.g.hom.app (op (({i} : Finset I).inf U)))) :
+    Function.Surjective (topologicalModuleCechHOneToDerivedOfPresentation U hS hU).val := by
+  intro x
+  let E := topologicalModuleHOneCokernelEquiv hS
+  let G := topologicalModuleCechGlobalSectionsEquiv U S.X₃ hU
+  obtain ⟨z, hz⟩ := (S.g.hom.app (op ⊤)).hom.range.mkQ_surjective (E.symm x)
+  choose y hy using fun i => hLift i ((G z).val i)
+  have hy' : c₀ U S.g y = (G z).val := funext hy
+  have hd : c₁ U S.g (d₀ U S.X₂ y) = 0 := by
+    rw [c₀_comm U S.g, hy']
+    exact LinearMap.mem_ker.mp (G z).property
+  choose v hv using fun i j =>
+    ((topologicalModule_shortExact_sections_kernel hS (({i, j} : Finset I).inf U)).2
+      (d₀ U S.X₂ y i j)).mp (congrArg (fun w : ModulePresheafCechOne S.X₃.obj U => w i j) hd)
+  have hv' : c₁ U S.f v = d₀ U S.X₂ y := funext fun i => funext (hv i)
+  have hvClosed : d₁ U S.X₁ v = 0 := by
+    have hf : c₂ U S.f (d₁ U S.X₁ v) = 0 := by
+      rw [c₁_comm U S.f, hv']
+      exact modulePresheafCech_square S.X₂.obj U y
+    funext i j k
+    apply (topologicalModule_shortExact_sections_kernel hS (({i, j, k} : Finset I).inf U)).1
+    have hi := congrArg (fun w : ModulePresheafCechTwo S.X₂.obj U => w i j k) hf
+    change (S.f.hom.app (op (({i, j, k} : Finset I).inf U))).hom (d₁ U S.X₁ v i j k) = 0 at hi
+    change (S.f.hom.app (op (({i, j, k} : Finset I).inf U))).hom (d₁ U S.X₁ v i j k) =
+      (S.f.hom.app (op (({i, j, k} : Finset I).inf U))).hom 0
+    rw [map_zero, hi]
+  refine ⟨Submodule.Quotient.mk ⟨v, hvClosed⟩, ?_⟩
+  rw [topologicalModuleCechHOneToDerivedOfPresentation_apply_lift U hS hU
+    ⟨v, hvClosed⟩ y z hv'.symm hy']
+  exact (congrArg E hz).trans (E.apply_symm_apply x)
+
+set_option maxHeartbeats 4600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The finite-cover comparison is an isomorphism for a presentation
+whose quotient sections lift on every member of the cover. -/
+def topologicalModuleCechHOneEquivDerivedOfPresentation
+    {S : ShortComplex (C (K := K) (T := T))} (hS : S.ShortExact) [Injective S.X₂]
+    (hU : iSup U = ⊤)
+    (hLift : ∀ i : I, Function.Surjective (S.g.hom.app (op (({i} : Finset I).inf U)))) :
+    ModulePresheafCechHOne S.X₁.obj U ≃ₗ[K] topologicalModuleHOne S.X₁ :=
+  LinearEquiv.ofBijective (topologicalModuleCechHOneToDerivedOfPresentation U hS hU).val
+    ⟨(topologicalModuleCechHOneToDerivedOfPresentation U hS hU).property,
+      topologicalModuleCechHOneToDerivedOfPresentation_surjective U hS hU hLift⟩
+
 variable [EnoughInjectives (C (K := K) (T := T))]
 
 set_option maxHeartbeats 4500000 in
@@ -186,6 +237,20 @@ def topologicalModuleCechHOneToDerived (F : C (K := K) (T := T)) (hU : iSup U = 
   have hS : S.ShortExact :=
     { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel S.f) }
   exact topologicalModuleCechHOneToDerivedOfPresentation U hS hU
+
+set_option maxHeartbeats 4600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Sectionwise lifting for the canonical injective presentation
+makes the canonical finite-cover comparison surjective. -/
+theorem topologicalModuleCechHOneToDerived_surjective_of_sections_lift
+    (F : C (K := K) (T := T)) (hU : iSup U = ⊤)
+    (hLift : ∀ i : I, Function.Surjective
+      ((cokernel.π (Injective.ι F)).hom.app (op (({i} : Finset I).inf U)))) :
+    Function.Surjective (topologicalModuleCechHOneToDerived U F hU).val := by
+  let S := ShortComplex.mk _ _ (cokernel.condition (Injective.ι F))
+  have hS : S.ShortExact :=
+    { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel S.f) }
+  exact topologicalModuleCechHOneToDerivedOfPresentation_surjective U hS hU hLift
 
 end
 

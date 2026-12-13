@@ -1084,3 +1084,4 @@ import Uniruledness.AbelianCover.NormalizationKahlerScalarFromAnalytification
 import Uniruledness.AbelianCover.NormalizationAnalyticCotangentDirectImage
 import Uniruledness.AbelianCover.HolomorphicFunctionSheaf
 import Uniruledness.AbelianCover.AnnularLaurentExpansion
+import Uniruledness.AbelianCover.CoordinatePuncturedLaurent

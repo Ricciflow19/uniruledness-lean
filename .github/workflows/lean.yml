@@ -2501,4 +2501,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.annularCauchyIntegral_formula
           #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_eq_of_differentiable
           #print axioms Uniruledness.AbelianCover.annularLaurentExpansion
+          #print axioms Uniruledness.AbelianCover.topologicalModuleCechHOneToDerivedOfPresentation_surjective
+          #print axioms Uniruledness.AbelianCover.topologicalModuleCechHOneEquivDerivedOfPresentation
+          #print axioms Uniruledness.AbelianCover.topologicalModuleCechHOneToDerived_surjective_of_sections_lift
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneChangeOpenLatticeEquiv
+          #print axioms Uniruledness.AbelianCover.modulePresheafCechHOneChangeOpenLatticeEquiv_toLinearMap
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification_surjective_of_cech
+          #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_norm_le
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentCoefficient_eq
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentPositive_analyticAt
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentNegative_analyticAt
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentSplitting
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentPositive_eq_circleIntegral
+          #print axioms Uniruledness.AbelianCover.puncturedLaurentNegative_eq_circleIntegral
+          #print axioms Uniruledness.AbelianCover.differentiableAt_complex_parametric_intervalIntegral
+          #print axioms Uniruledness.AbelianCover.differentiableAt_complex_parametric_circleIntegral
+          #print axioms Uniruledness.AbelianCover.parametricPuncturedLaurentPositive_differentiableOn
+          #print axioms Uniruledness.AbelianCover.parametricPuncturedLaurentNegative_differentiableOn
+          #print axioms Uniruledness.AbelianCover.contDiffOn_real_of_complexDifferentiableOn_prod_coordinate
+          #print axioms Uniruledness.AbelianCover.coordinatePuncturedLaurentPositive_differentiableOn
+          #print axioms Uniruledness.AbelianCover.coordinatePuncturedLaurentNegative_differentiableOn
           LEAN
