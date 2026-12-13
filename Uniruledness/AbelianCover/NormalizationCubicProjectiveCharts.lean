@@ -29,7 +29,7 @@ set_option maxHeartbeats 17000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On each transverse affine chart the global branch projective map
 is represented by the three cubic radical coordinates and the chosen denominator. -/
-theorem ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart
+theorem ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart_withGenericPoint
     {i : MaximalChart} (C : ExplicitBranchTransverseChart K i)
     {ζ : (X K).functionField} (hζ : IsPrimitiveRoot ζ 3)
     (f : Z K ⟶ branchProjectiveSpace K) (hf : f ≫ p K = n K ≫ toricStructureMap K)
@@ -41,7 +41,8 @@ theorem ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart
     let B := BranchCubicQuotient (C.branchSections ∘ C.perm)
     ∃ e : V.toScheme ≅ Spec (CommRingCat.of B),
       e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap C.ring B)) ≫ C.chart = V.ι ≫ n K ∧
-      e.hom ≫ branchCubicToProjective K C.ring C.branchSections C.perm = V.ι ≫ f := by
+      e.hom ≫ branchCubicToProjective K C.ring C.branchSections C.perm = V.ι ≫ f ∧
+      Spec.map (CommRingCat.ofHom (C.genericCubicEvaluation K hζ)) ≫ e.inv ≫ V.ι = d K := by
   letI := C.chartOpenImmersion
   letI := C.ground
   let U := C.chart ''ᵁ ⊤
@@ -85,11 +86,29 @@ theorem ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart
     exact hG
   letI : IsDominant (t ≫ V.ι) := hT.symm ▸ inferInstanceAs (IsDominant (d K))
   letI : IsDominant t := IsDominant.of_comp_of_isOpenImmersion t V.ι
-  refine ⟨e, hB, ext_of_isDominant_of_isSeparated (p K) hEq t ?_⟩
+  refine ⟨e, hB, ext_of_isDominant_of_isSeparated (p K) hEq t ?_, hG⟩
   calc
     t ≫ (e.hom ≫ g) = a ≫ g := by simp only [t, Category.assoc, Iso.inv_hom_id_assoc]
     _ = hBranchNormalization_genericProjectivePoint K hζ := C.genericCubicEvaluation_toProjective K hζ
     _ = t ≫ (V.ι ≫ f) := by rw [← Category.assoc, hT, hGeneric]
+
+/-- The compatible cubic chart with its base and projective maps. -/
+theorem ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart K i)
+    {ζ : (X K).functionField} (hζ : IsPrimitiveRoot ζ 3)
+    (f : Z K ⟶ branchProjectiveSpace K) (hf : f ≫ p K = n K ≫ toricStructureMap K)
+    (hGeneric : d K ≫ f = hBranchNormalization_genericProjectivePoint K hζ) :
+    letI := C.chartOpenImmersion
+    letI := C.ground
+    let U := C.chart ''ᵁ ⊤
+    let V := n K ⁻¹ᵁ U
+    let B := BranchCubicQuotient (C.branchSections ∘ C.perm)
+    ∃ e : V.toScheme ≅ Spec (CommRingCat.of B),
+      e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap C.ring B)) ≫ C.chart = V.ι ≫ n K ∧
+      e.hom ≫ branchCubicToProjective K C.ring C.branchSections C.perm = V.ι ≫ f := by
+  obtain ⟨e, hBase, hProj, _⟩ :=
+    C.has_compatibleGlobalCubicSpecChart_withGenericPoint K hζ f hf hGeneric
+  exact ⟨e, hBase, hProj⟩
 
 end
 

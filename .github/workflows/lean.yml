@@ -2745,4 +2745,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationCotangentSection_exists_of_unramified_extensions
           #print axioms Uniruledness.AbelianCover.normalizationWeightedBranchDLogInChart_exists_local_extension
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticLogCotangentVertexAssembly_exists
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.has_compatibleGlobalCubicSpecChart_withGenericPoint
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegularModel_withGenericPoint
+          #print axioms Uniruledness.AbelianCover.normalizationAffineOpenEvaluation_of_genericValue
+          #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficient_equiv
+          #print axioms Uniruledness.AbelianCover.normalizationCechCharacterFrame_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCechCharacterFrame_changeFrame
+          #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficient_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCechCharacterFrame_toField
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.genericCubicEvaluation_injective
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.genericCubicEvaluation_characterBasis
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_characterBasis
+          #print axioms Uniruledness.AbelianCover.normalizationCechRegularCotangentLift_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationCechRegularCotangentLiftOne_closed
+          #print axioms Uniruledness.AbelianCover.normalizationCechCharacterFrame_evaluation
+          #print axioms Uniruledness.AbelianCover.toricComplexFaceEvaluation_single
+          #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficientEvaluation_chart
+          #print axioms Uniruledness.AbelianCover.normalizationCechBaseCoefficientEvaluation_coordinate
           LEAN

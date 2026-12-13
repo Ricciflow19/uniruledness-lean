@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.ExplicitCubicRegularSchemeEvaluation
 import Uniruledness.AbelianCover.NormalizationComplexAnalyticAtlas
+import Uniruledness.AbelianCover.NormalizationCubicProjectiveCharts
 
 /-!
 # An analytic atlas subordinate to affine opens of the normalization
@@ -32,7 +33,7 @@ set_option maxHeartbeats 2500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The complex points of a transverse cubic chart have compatible
 evaluation morphisms in its actual affine open of the normalization. -/
-theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegularModel
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegularModel_withGenericPoint
     {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i)
     (a : V → toricComplexPoints)
     (E : C.complexPolynomialSolutions → normalizationComplexPoints)
@@ -42,27 +43,31 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegul
       complexProjectiveSchemePoint I (a z).val) :
     let B := BranchCubicQuotient (C.branchSections ∘ C.perm)
     ∃ j : Spec (CommRingCat.of B) ⟶ Z, IsOpenImmersion j ∧
-      ∀ q, (normalizationComplexPointEquiv.symm (E q)).val =
-        Spec.map (CommRingCat.ofHom (C.complexCubicQuotientEvaluation q)) ≫ j := by
+      (∀ q, (normalizationComplexPointEquiv.symm (E q)).val =
+        Spec.map (CommRingCat.ofHom (C.complexCubicQuotientEvaluation q)) ≫ j) ∧
+      j ≫ n = Spec.map (CommRingCat.ofHom (algebraMap C.ring B)) ≫ C.chart ∧
+      Spec.map (CommRingCat.ofHom (C.genericCubicEvaluation ℂ hBranchComplexCubeRoot_primitive)) ≫ j =
+        extensionToNormalization (toricScheme ℂ) (KummerField (hBranchRatio ℂ)) := by
   letI := C.chartOpenImmersion
   letI := C.ground
   let U := C.chart ''ᵁ ⊤
   let W := n ⁻¹ᵁ U
   let B := BranchCubicQuotient (C.branchSections ∘ C.perm)
   let b := Spec.map (CommRingCat.ofHom (algebraMap C.ring B))
-  obtain ⟨e, he, hBranch⟩ := C.has_compatibleGlobalCubicSpecChart ℂ hBranchComplexCubeRoot_primitive
-    normalizationComplexBranchMap normalizationComplexBranchMap_over_ground normalizationComplexBranchMap_at_genericPoint
+  obtain ⟨e, he, hBranch, hGeneric⟩ :=
+    C.has_compatibleGlobalCubicSpecChart_withGenericPoint ℂ hBranchComplexCubeRoot_primitive
+      normalizationComplexBranchMap normalizationComplexBranchMap_over_ground normalizationComplexBranchMap_at_genericPoint
   let j := e.inv ≫ W.ι
-  refine ⟨j, inferInstance, ?_⟩
+  have hJ : j ≫ n = b ≫ C.chart := by
+    change (e.inv ≫ W.ι) ≫ n = _
+    rw [Category.assoc, ← he, Iso.inv_hom_id_assoc]
+  refine ⟨j, inferInstance, ?_, hJ, hGeneric⟩
   intro q
   let x := Spec.map (CommRingCat.ofHom (C.complexCubicQuotientEvaluation q))
   let y := (normalizationComplexPointEquiv.symm (E q)).val
   have hY : y ≫ F = complexProjectiveProductPoint (E q).val :=
     normalizationComplexPointEquiv_symm_comp (E q)
   obtain ⟨hX, hRoot⟩ := C.complexCubicQuotientEvaluation_schemeCoordinates q
-  have hJ : j ≫ n = b ≫ C.chart := by
-    change (e.inv ≫ W.ι) ≫ n = _
-    rw [Category.assoc, ← he, Iso.inv_hom_id_assoc]
   have hJB : j ≫ normalizationComplexBranchMap = branchCubicToProjective ℂ C.ring C.branchSections C.perm := by
     change (e.inv ≫ W.ι) ≫ normalizationComplexBranchMap = _
     rw [Category.assoc, ← hBranch, Iso.inv_hom_id_assoc]
@@ -90,6 +95,24 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegul
   have hProj : complexProjectiveProductPoint (E q).val = (x ≫ j) ≫ F :=
     pullback.hom_ext hFst hSnd
   exact (cancel_mono F).mp (hY.trans hProj)
+
+/-- The complex points of a transverse cubic chart have compatible
+evaluation morphisms in its actual affine open of the normalization. -/
+theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegularModel
+    {i : MaximalChart} (C : ExplicitBranchTransverseChart ℂ i)
+    (a : V → toricComplexPoints)
+    (E : C.complexPolynomialSolutions → normalizationComplexPoints)
+    (hBase : ∀ q, normalizationComplexProjection (E q) = a q.val.1)
+    (hRad : ∀ q, (E q).val.2 = branchComplexProjectiveChart C.perm q.val.2)
+    (hA : ∀ z, (complexAffinePoint z ≫ hBranchPolynomialChart ℂ i) ≫ p =
+      complexProjectiveSchemePoint I (a z).val) :
+    let B := BranchCubicQuotient (C.branchSections ∘ C.perm)
+    ∃ j : Spec (CommRingCat.of B) ⟶ Z, IsOpenImmersion j ∧
+      ∀ q, (normalizationComplexPointEquiv.symm (E q)).val =
+        Spec.map (CommRingCat.ofHom (C.complexCubicQuotientEvaluation q)) ≫ j := by
+  obtain ⟨j, hj, hEval, _, _⟩ :=
+    C.complexPolynomialSolutions_has_affineRegularModel_withGenericPoint a E hBase hRad hA
+  exact ⟨j, hj, hEval⟩
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 1800000 in

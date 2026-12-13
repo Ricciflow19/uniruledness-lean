@@ -43,17 +43,18 @@ set_option maxHeartbeats 12500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- At a torus point, the analytic polynomial evaluation extends
 to the evaluation of all Laurent characters on the common face. -/
-theorem toricComplexOverlapEvaluation_single (i j : MaximalChart) (z : V) (hz : ∀ k, z k ≠ 0)
-    (e : ChartRing ℂ (chartOverlap i j) →+* ℂ)
-    (he : e.comp (restrictChartRing ℂ Finset.inter_subset_left).toRingHom = toricComplexChartEvaluation i z)
-    (m : characterMonoid (chartOverlap i j)) (c : ℂ) :
+theorem toricComplexFaceEvaluation_single (i : MaximalChart) {s : Finset (Fin 6)}
+    (hi : s ⊆ chartFacets i) (z : V) (hz : ∀ k, z k ≠ 0)
+    (e : ChartRing ℂ s →+* ℂ)
+    (he : e.comp (restrictChartRing ℂ hi).toRingHom = toricComplexChartEvaluation i z)
+    (m : characterMonoid s) (c : ℂ) :
     e (AddMonoidAlgebra.single m c) = c * ∏ k, z k ^ chartCoordinates i m.val k := by
-  let r := restrictChartRing ℂ (Finset.inter_subset_left : chartOverlap i j ⊆ chartFacets i)
-  let d := faceMonomial ℂ (Finset.Subset.rfl : chartFacets i ⊆ chartFacets i) (chartOverlap i j)
-  let a := toricCharacterEvaluation i z hz (chartOverlap i j)
+  let r := restrictChartRing ℂ hi
+  let d := faceMonomial ℂ (Finset.Subset.rfl : chartFacets i ⊆ chartFacets i) s
+  let a := toricCharacterEvaluation i z hz s
   letI := r.toRingHom.toAlgebra
-  letI : IsLocalization.Away d (ChartRing ℂ (chartOverlap i j)) :=
-    faceIsLocalization ℂ (Finset.Subset.rfl : chartFacets i ⊆ chartFacets i) Finset.inter_subset_left
+  letI : IsLocalization.Away d (ChartRing ℂ s) :=
+    faceIsLocalization ℂ (Finset.Subset.rfl : chartFacets i ⊆ chartFacets i) hi
   have hSingle (t : characterMonoid (chartFacets i)) (c : ℂ) :
       a (r (AddMonoidAlgebra.single t c)) = toricComplexChartEvaluation i z (AddMonoidAlgebra.single t c) := by
     rw [restrictChartRing_single, toricCharacterEvaluation_single]
@@ -73,6 +74,13 @@ theorem toricComplexOverlapEvaluation_single (i j : MaximalChart) (z : V) (hz : 
   have hE : e = a := IsLocalization.ringHom_ext (Submonoid.powers d) (he.trans hA.symm)
   rw [hE]
   exact toricCharacterEvaluation_single i z hz _ m c
+
+theorem toricComplexOverlapEvaluation_single (i j : MaximalChart) (z : V) (hz : ∀ k, z k ≠ 0)
+    (e : ChartRing ℂ (chartOverlap i j) →+* ℂ)
+    (he : e.comp (restrictChartRing ℂ Finset.inter_subset_left).toRingHom = toricComplexChartEvaluation i z)
+    (m : characterMonoid (chartOverlap i j)) (c : ℂ) :
+    e (AddMonoidAlgebra.single m c) = c * ∏ k, z k ^ chartCoordinates i m.val k :=
+  toricComplexFaceEvaluation_single i Finset.inter_subset_left z hz e he m c
 
 /-- Exponents of the vertex coordinates of chart (j) in the
 monomial coordinates of chart (i). -/
