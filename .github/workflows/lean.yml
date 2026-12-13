@@ -2724,4 +2724,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechOne_residue_closed
           #print axioms Uniruledness.AbelianCover.toricAnalyticCovectorCechDOne_comp_zero
           #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechOne_exists_regular_representative
+          #print axioms Uniruledness.AbelianCover.IsUnramifiedVertexCotangentQuotient.transport_evaluate
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentChartEvaluation_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentSection_eq_of_dense
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechOne_exists_regular_representative_with_support
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCechQuotients_closed
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterCech_exists_regular_quotient
+          #print axioms Uniruledness.AbelianCover.toricAnalyticCovectorLogVector_chartChange
+          #print axioms Uniruledness.AbelianCover.toricAnalyticCovectorLogVector_normalize_transport
+          #print axioms Uniruledness.AbelianCover.toricAnalyticRegularLogCoefficients_exists_covector
+          #print axioms Uniruledness.AbelianCover.toricRegularCovectorCech_exists_algebraic
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterCech_exists_algebraic_quotient
           LEAN

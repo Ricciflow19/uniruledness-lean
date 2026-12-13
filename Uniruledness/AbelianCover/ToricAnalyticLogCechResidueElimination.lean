@@ -42,16 +42,17 @@ set_option backward.isDefEq.respectTransparency false in
 /-- A twisted logarithmic cocycle with the allowed branch residues is
 cohomologous to a regular analytic covector cocycle. The correction is
 the coboundary of logarithmic vertex forms with holomorphic coefficients. -/
-theorem toricAnalyticLogCechOne_exists_regular_representative
-    (k : ℤ) (hk : 0 ≤ k)
+theorem toricAnalyticLogCechOne_exists_regular_representative_with_support
+    (k : ℤ) (hk : 0 ≤ k) (B : Finset (Fin 4))
     (η p : MaximalChart → MaximalChart → V → Ω)
     (r : MaximalChart → MaximalChart → Fin 4 → V → ℂ)
     (h : ∀ i j, ToricAnalyticLogExpression i (overlap i {i, j}) (η i j) (p i j) (r i j))
     (hClosed : ∀ i j l, EqOn (toricAnalyticCovectorCechDOne (twist k) η i j l) 0
       (overlap i {i, j, l} ∩ toricAnalyticUnbranchedCoordinates i))
-    (hZero : k = 0 → ∀ i j b, EqOn (r i j b) 0 (toricAnalyticBranchOnIntersection b i {i, j})) :
+    (hZero : ∀ b, k = 0 ∨ b ∉ B → ∀ i j, EqOn (r i j b) 0 (toricAnalyticBranchOnIntersection b i {i, j})) :
     ∃ (u : MaximalChart → Fin 4 → V → ℂ) (v : MaximalChart → MaximalChart → V → Ω),
       (∀ i b, Differentiable ℂ (u i b)) ∧
+      (∀ i b, b ∉ B → u i b = 0) ∧
       (∀ i j, DifferentiableOn ℂ (v i j) (overlap i {i, j})) ∧
       (∀ i j l, EqOn (toricAnalyticCovectorCechDOne (twist k) v i j l) 0 (overlap i {i, j, l})) ∧
       ∀ i j, EqOn (η i j)
@@ -59,19 +60,20 @@ theorem toricAnalyticLogCechOne_exists_regular_representative
         (overlap i {i, j} ∩ toricAnalyticUnbranchedCoordinates i) := by
   have hR := toricAnalyticLogCechOne_residue_closed (twist k) η p r h hClosed
   have hPrimitive (b : Fin 4) : ∃ f : MaximalChart → V → ℂ, (∀ i, Differentiable ℂ (f i)) ∧
+      (b ∉ B → f = 0) ∧
       ∀ i j, EqOn (r i j b) (toricAnalyticFrameCechDZero (twist k) f i j)
         (toricAnalyticBranchOnIntersection b i {i, j}) := by
-    by_cases hK : k = 0
-    · refine ⟨0, fun _ => differentiable_const _, fun i j x hx => ?_⟩
-      rw [hZero hK i j b hx]
+    by_cases hK : k = 0 ∨ b ∉ B
+    · refine ⟨0, fun _ => differentiable_const _, fun _ => rfl, fun i j x hx => ?_⟩
+      rw [hZero b hK i j hx]
       change (0 : ℂ) = toricAnalyticTransportFrame (twist k) i j 0 x - 0
       simp [toricAnalyticTransportFrame]
-    · have hk' : 0 < k := lt_of_le_of_ne hk (Ne.symm hK)
+    · have hk' : 0 < k := lt_of_le_of_ne hk (fun he => hK (Or.inl he.symm))
       obtain ⟨f, hf, he⟩ := hBranchNegativeAnalyticResidueCech_exact_one_of_lifts b k hk'
         (fun i j => r i j b) (fun i j => (h i j).2.1 b)
         (fun i j l x hx hxB => hR b i j l ⟨hx, hxB⟩)
-      exact ⟨f, hf, fun i j x hx => he i j x hx.1 hx.2⟩
-  choose f hf hEq using hPrimitive
+      exact ⟨f, hf, fun hb => (hK (Or.inr hb)).elim, fun i j x hx => he i j x hx.1 hx.2⟩
+  choose f hf hSupp hEq using hPrimitive
   let u := fun i b => f b i
   let g := fun i => toricAnalyticLogCovectorOfResidues i (u i)
   let Δη := toricAnalyticCovectorCechDZero (twist k) g
@@ -90,7 +92,7 @@ theorem toricAnalyticLogCechOne_exists_regular_representative
     change r i j b x - (toricAnalyticTransportFrame (twist k) i j (u j b) x - u i b x) = 0
     rw [he, sub_self]
   choose v hv hV using hReg
-  refine ⟨u, v, fun i b => hf b i, hv, ?_, ?_⟩
+  refine ⟨u, v, fun i b => hf b i, fun i b hn => congrFun (hSupp b hn) i, hv, ?_, ?_⟩
   · intro i j l
     let J : Finset MaximalChart := {i, j, l}
     have hDiff : DifferentiableOn ℂ (toricAnalyticCovectorCechDOne (twist k) v i j l) (overlap i J) :=
@@ -119,6 +121,34 @@ theorem toricAnalyticLogCechOne_exists_regular_representative
     change η i j x - Δη i j x = v i j x at he
     change η i j x = v i j x + Δη i j x
     rw [← he, sub_add_cancel]
+
+set_option maxHeartbeats 24000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A twisted logarithmic cocycle with the allowed branch residues is
+cohomologous to a regular analytic covector cocycle. The correction is
+the coboundary of logarithmic vertex forms with holomorphic coefficients. -/
+theorem toricAnalyticLogCechOne_exists_regular_representative
+    (k : ℤ) (hk : 0 ≤ k)
+    (η p : MaximalChart → MaximalChart → V → Ω)
+    (r : MaximalChart → MaximalChart → Fin 4 → V → ℂ)
+    (h : ∀ i j, ToricAnalyticLogExpression i (overlap i {i, j}) (η i j) (p i j) (r i j))
+    (hClosed : ∀ i j l, EqOn (toricAnalyticCovectorCechDOne (twist k) η i j l) 0
+      (overlap i {i, j, l} ∩ toricAnalyticUnbranchedCoordinates i))
+    (hZero : k = 0 → ∀ i j b, EqOn (r i j b) 0 (toricAnalyticBranchOnIntersection b i {i, j})) :
+    ∃ (u : MaximalChart → Fin 4 → V → ℂ) (v : MaximalChart → MaximalChart → V → Ω),
+      (∀ i b, Differentiable ℂ (u i b)) ∧
+      (∀ i j, DifferentiableOn ℂ (v i j) (overlap i {i, j})) ∧
+      (∀ i j l, EqOn (toricAnalyticCovectorCechDOne (twist k) v i j l) 0 (overlap i {i, j, l})) ∧
+      ∀ i j, EqOn (η i j)
+        (v i j + toricAnalyticCovectorCechDZero (twist k) (fun i => toricAnalyticLogCovectorOfResidues i (u i)) i j)
+        (overlap i {i, j} ∩ toricAnalyticUnbranchedCoordinates i) := by
+  obtain ⟨u, v, hu, _, hv, hClosedV, he⟩ := toricAnalyticLogCechOne_exists_regular_representative_with_support
+    k hk Finset.univ η p r h hClosed (by
+      intro b hb
+      rcases hb with hK | hn
+      · exact fun i j => hZero hK i j b
+      · exact (hn (Finset.mem_univ b)).elim)
+  exact ⟨u, v, hu, hv, hClosedV, he⟩
 
 end
 
