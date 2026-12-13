@@ -85,7 +85,8 @@ theorem NormalizationComplexAnalyticChart.deck_mixedCubicCoordinates_hasFDerivAt
 def cubicSingleCoordinateRotation (j : Fin 3) (m : ℂ) : V →L[ℂ] V :=
   mixedCubicCoordinateScale {j} (fun _ => m)
 
-private theorem branchInertia_mixedCoordinateScale
+/-- Inertia rescales exactly the chart coordinate of its branch. -/
+theorem normalizationBranchInertia_mixedCoordinateScale
     (π : Equiv.Perm (Fin 4)) (B : Finset (Fin 3)) {j : Fin 3} (hj : j ∈ B)
     (μ : rootsOfUnity 3 ℂ) :
     mixedCubicCoordinateScale B (normalizationDeckRadicalRatios
@@ -103,6 +104,32 @@ private theorem branchInertia_mixedCoordinateScale
     simp [cubicSingleCoordinateRotation, mixedCubicCoordinateScale, hj, h]
   · by_cases hB : k ∈ B <;>
       simp [cubicSingleCoordinateRotation, mixedCubicCoordinateScale, hB, hk, h]
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 10500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Inertia fixes the point when the corresponding radical vanishes. -/
+theorem NormalizationComplexAnalyticChart.branchInertia_fixes
+    (A : NormalizationComplexAnalyticChart) {q : normalizationComplexPoints} (hq : q ∈ A.chart.source)
+    {j : Fin 3} (hj : (A.decode (A.chart q)).2 j = 0) (μ : rootsOfUnity 3 ℂ) :
+    normalizationComplexBranchMultiplier (A.radicalOrder j.castSucc) μ • q = q := by
+  let b := A.radicalOrder j.castSucc
+  let g := normalizationComplexBranchMultiplier b μ
+  have hRad := A.radical_coordinate (A.chart q) (A.chart.map_source hq)
+  rw [A.chart.left_inv hq] at hRad
+  have hp : A.radicalOrder 3 ≠ b :=
+    fun h => Fin.castSucc_ne_last j (A.radicalOrder.injective h).symm
+  apply (normalizationComplexDeck_smul_eq_self_iff g q _ _ hRad).mpr
+  intro k hk
+  have hkj : k ≠ j := fun he => hk (he.symm ▸ hj)
+  have hb : A.radicalOrder k.castSucc ≠ b :=
+    fun he => hkj (Fin.castSucc_inj.mp (A.radicalOrder.injective he))
+  have hRatio : (homogeneousMultiplier g (A.radicalOrder k.castSucc) : ℂ) /
+      (homogeneousMultiplier g (A.radicalOrder 3) : ℂ) = 1 := by
+    rw [normalizationComplexBranchMultiplier_ratio b _ _ hp μ, if_neg hb]
+  apply Units.ext
+  simpa only [one_mul] using
+    (div_eq_iff (homogeneousMultiplier g (A.radicalOrder 3)).ne_zero).mp hRatio
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14500000 in
@@ -123,22 +150,7 @@ theorem normalizationComplexPoint_has_inertia_linearization (q : normalizationCo
   let b := A.radicalOrder j.castSucc
   let g := normalizationComplexBranchMultiplier b μ
   have hCenter : A.chart q ∈ A.chart.target := A.chart.map_source hq
-  have hRad := A.radical_coordinate (A.chart q) hCenter
-  rw [A.chart.left_inv hq] at hRad
-  have hp : A.radicalOrder 3 ≠ b :=
-    fun h => Fin.castSucc_ne_last j (A.radicalOrder.injective h).symm
-  have hFix : g • q = q := by
-    apply (normalizationComplexDeck_smul_eq_self_iff g q _ _ hRad).mpr
-    intro k hk
-    have hkj : k ≠ j := fun he => hk (he.symm ▸ (hRoots j).mpr hj)
-    have hb : A.radicalOrder k.castSucc ≠ b :=
-      fun he => hkj (Fin.castSucc_inj.mp (A.radicalOrder.injective he))
-    have hRatio : (homogeneousMultiplier g (A.radicalOrder k.castSucc) : ℂ) /
-        (homogeneousMultiplier g (A.radicalOrder 3) : ℂ) = 1 := by
-      rw [normalizationComplexBranchMultiplier_ratio b _ _ hp μ, if_neg hb]
-    apply Units.ext
-    simpa only [one_mul] using
-      (div_eq_iff (homogeneousMultiplier g (A.radicalOrder 3)).ne_zero).mp hRatio
+  have hFix : g • q = q := A.branchInertia_fixes hq ((hRoots j).mpr hj) μ
   have hDeck : Continuous (fun r : normalizationComplexPoints => g • r) := continuous_const_smul g
   have hSource : g • A.chart.symm (A.chart q) ∈ A.chart.source := by
     rw [A.chart.left_inv hq, hFix]
@@ -147,7 +159,7 @@ theorem normalizationComplexPoint_has_inertia_linearization (q : normalizationCo
     (A.chart.open_source.eventually_mem hSource)
   filter_upwards [A.chart.open_target.eventually_mem hCenter, hNear] with v hv hgv
   exact (A.deck_mixedCubicCoordinates B hScale g hv hgv).trans
-    (congrArg (fun L : V →L[ℂ] V => L v) (branchInertia_mixedCoordinateScale A.radicalOrder B hj μ))
+    (congrArg (fun L : V →L[ℂ] V => L v) (normalizationBranchInertia_mixedCoordinateScale A.radicalOrder B hj μ))
 
 end
 

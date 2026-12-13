@@ -40,6 +40,31 @@ theorem normalizationAnalyticCotangentChartCoordinates_differentiableOn
   · intro p
     exact (normalizationComplexPoint_has_analyticChart p).choose_spec
 
+set_option maxHeartbeats 6900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual holomorphic cotangent coordinates are complex-linear in
+the section on its chart domain. -/
+theorem normalizationAnalyticCotangentChartCoordinates_smul
+    (A : NormalizationComplexAnalyticChart) (U : Opens Z)
+    (r : ℂ) (b : holomorphicCotangentSections c U) (v : V)
+    (hv : v ∈ holomorphicCotangentExtraChartDomain A.chart U) :
+    normalizationAnalyticCotangentChartCoordinates A U (r • b) v =
+      r • normalizationAnalyticCotangentChartCoordinates A U b v := by
+  let j := A.chart.symm v
+  let T := A.chart.symm.trans (c j)
+  have hj : A.chart.symm v ∈ (c j).source :=
+    (normalizationComplexPoint_has_analyticChart j).choose_spec
+  have hU : T v ∈ cotangentChartDomain c U j := by
+    refine ⟨(c j).map_source hj, ?_⟩
+    change (c j).symm (c j (A.chart.symm v)) ∈ U
+    rw [(c j).left_inv hj]
+    exact hv.2
+  change (holomorphicCotangentCoordinates c U (r • b) j (T v)).comp (fderiv ℂ (T : V → V) v) =
+    r • (holomorphicCotangentCoordinates c U b j (T v)).comp (fderiv ℂ (T : V → V) v)
+  rw [holomorphicCotangentCoordinates_apply c U (r • b) j _ hU,
+    holomorphicCotangentCoordinates_apply c U b j _ hU]
+  rfl
+
 end
 
 end Uniruledness.AbelianCover

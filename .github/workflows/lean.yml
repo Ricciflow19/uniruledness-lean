@@ -2536,4 +2536,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.holomorphicCotangentExtraChartCoordinates_eq
           #print axioms Uniruledness.AbelianCover.holomorphicCotangentExtraChartCoordinates_differentiableOn
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentChartCoordinates_differentiableOn
+          #print axioms Uniruledness.AbelianCover.holomorphicCotangentPullback_apply_chart
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDirectImageDeckPullback
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDeckPullback_mixedCubic
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDeckPullback_one
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDeckPullback_comp
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDeckPullback_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDirectImageDeck
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterAssembly_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCechHOneCharacterDecomposition
+          #print axioms Uniruledness.AbelianCover.complexCubeRootParameterOfPrimitive_value
+          #print axioms Uniruledness.AbelianCover.cubicDeckWeight_branchMultiplier
+          #print axioms Uniruledness.AbelianCover.rayZeroNormalProductEquiv_symm_rotation
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_branchChart_weight
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_branchDescent
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.exists_branch_product_domain
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_branch_product_domains
           LEAN
