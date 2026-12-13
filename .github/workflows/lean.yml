@@ -2964,4 +2964,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateMetricDirectionalDerivative_connection
           #print axioms Uniruledness.AbelianCover.coordinateMetricPairAlong_covariant_hasDerivAt
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicEnergy_hasDerivAt_zero
+          #print axioms Uniruledness.AbelianCover.coordinateVariationCovariantDerivative_symm
+          #print axioms Uniruledness.AbelianCover.coordinateVariationMetricPair_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.coordinateGaussVariation_hasDerivAt_zero
+          #print axioms Uniruledness.AbelianCover.coordinateGaussVariation_on_interval
           LEAN

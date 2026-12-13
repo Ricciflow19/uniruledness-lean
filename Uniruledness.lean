@@ -1170,3 +1170,4 @@ import Uniruledness.AbelianCover.PolarTubeSliceMetric
 import Uniruledness.AbelianCover.PolarTubeCollarMetric
 import Uniruledness.AbelianCover.CoordinateGeodesicFlow
 import Uniruledness.AbelianCover.CoordinateMetricAlongCurve
+import Uniruledness.AbelianCover.CoordinateGaussVariation
