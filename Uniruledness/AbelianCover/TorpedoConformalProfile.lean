@@ -87,6 +87,51 @@ theorem deriv_torpedoProfileHeight_nonneg (s : ℝ) : 0 ≤ deriv torpedoProfile
   rw [(torpedoProfileHeight_hasDerivAt s).deriv]
   exact div_nonneg (torpedoProfileWeight_nonneg s) torpedoProfileMass_pos.le
 
+/-- The cap height is smooth at the origin as well as at saturation. -/
+theorem torpedoProfileHeight_contDiff : ContDiff ℝ ∞ torpedoProfileHeight := by
+  rw [show torpedoProfileHeight = fun s => s * torpedoProfileAverage s from
+    funext torpedoProfileHeight_eq_mul_average]
+  exact contDiff_id.mul torpedoProfileAverage_contDiff
+
+theorem torpedoProfileHeight_zero : torpedoProfileHeight 0 = 0 := by
+  simp only [torpedoProfileHeight_eq_mul_average, zero_mul]
+
+theorem torpedoProfileHeight_nonneg {s : ℝ} (hs : 0 ≤ s) : 0 ≤ torpedoProfileHeight s := by
+  rw [torpedoProfileHeight_eq_mul_average]
+  exact mul_nonneg hs (torpedoProfileAverage_pos s).le
+
+theorem torpedoProfileHeight_deriv_antitone : Antitone (deriv torpedoProfileHeight) := by
+  intro a b hab
+  rw [(torpedoProfileHeight_hasDerivAt a).deriv, (torpedoProfileHeight_hasDerivAt b).deriv]
+  exact div_le_div_of_nonneg_right (expNegInvGlue.monotone (sub_le_sub_left hab 1)) torpedoProfileMass_pos.le
+
+theorem torpedoProfileHeight_deriv_zero_pos : 0 < deriv torpedoProfileHeight 0 := by
+  rw [(torpedoProfileHeight_hasDerivAt 0).deriv]
+  exact div_pos (torpedoProfileWeight_pos zero_lt_one) torpedoProfileMass_pos
+
+/-- The nonincreasing derivative bounds the height between the two
+rectangles formed by its endpoint values on `[0,s]`. -/
+theorem torpedoProfileHeight_deriv_bounds {s : ℝ} (hs : 0 ≤ s) :
+    s * deriv torpedoProfileHeight s ≤ torpedoProfileHeight s ∧
+      torpedoProfileHeight s ≤ s * deriv torpedoProfileHeight 0 := by
+  have hDeriv (t : ℝ) : deriv torpedoProfileHeight t = torpedoProfileWeight t / torpedoProfileMass :=
+    (torpedoProfileHeight_hasDerivAt t).deriv
+  have hW : Antitone torpedoProfileWeight := fun a b hab =>
+    expNegInvGlue.monotone (sub_le_sub_left hab 1)
+  have hInt : IntervalIntegrable torpedoProfileWeight volume 0 s :=
+    torpedoProfileWeight_contDiff.continuous.intervalIntegrable 0 s
+  constructor
+  · rw [hDeriv, ← mul_div_assoc]
+    apply div_le_div_of_nonneg_right _ torpedoProfileMass_pos.le
+    have h := intervalIntegral.integral_mono_on hs (intervalIntegrable_const (μ := volume) (c := torpedoProfileWeight s)) hInt
+      (fun t ht => hW ht.2)
+    simpa [intervalIntegral.integral_const, smul_eq_mul] using h
+  · rw [hDeriv, ← mul_div_assoc]
+    apply div_le_div_of_nonneg_right _ torpedoProfileMass_pos.le
+    have h := intervalIntegral.integral_mono_on hs hInt (intervalIntegrable_const (μ := volume) (c := torpedoProfileWeight 0))
+      (fun t ht => hW ht.1)
+    simpa [intervalIntegral.integral_const, smul_eq_mul] using h
+
 theorem torpedoProfileHeight_eq_one {s : ℝ} (hs : 1 ≤ s) : torpedoProfileHeight s = 1 := by
   have hC := torpedoProfileWeight_contDiff.continuous
   have hZero : ∫ t in (1 : ℝ)..s, torpedoProfileWeight t = 0 := by

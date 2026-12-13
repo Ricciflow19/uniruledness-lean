@@ -2930,4 +2930,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.thinTubeShapeTrace_scaled_eventually_near_dimension
           #print axioms Uniruledness.AbelianCover.thinTubeShapeTrace_eventually_abs_le_inv_radius
           #print axioms Uniruledness.AbelianCover.thinTubeBending_eventually_scalarCurvature_lower_bound
+          #print axioms Uniruledness.AbelianCover.torpedoProfileHeight_contDiff
+          #print axioms Uniruledness.AbelianCover.torpedoProfileHeight_deriv_bounds
+          #print axioms Uniruledness.AbelianCover.thinTubeBendTurn_deriv_le_div
+          #print axioms Uniruledness.AbelianCover.thinTubeBendVelocity_contDiff
+          #print axioms Uniruledness.AbelianCover.thinTubeBendRadius_eq_inner
+          #print axioms Uniruledness.AbelianCover.thinTubeBendRadius_eq_outer
+          #print axioms Uniruledness.AbelianCover.exists_smooth_thinTubeBend_profile
+          #print axioms Uniruledness.AbelianCover.thinTubeBending_exists_positiveScalarCurvature_profile
           LEAN

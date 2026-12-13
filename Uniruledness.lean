@@ -1153,3 +1153,7 @@ import Uniruledness.AbelianCover.ThinTubeSliceCoordinates
 import Uniruledness.AbelianCover.ThinTubeSliceCurvature
 import Uniruledness.AbelianCover.ThinTubeMeanCurvature
 import Uniruledness.AbelianCover.ThinTubeBendingEstimate
+import Uniruledness.AbelianCover.ThinTubeBendTurn
+import Uniruledness.AbelianCover.ThinTubeBendRadius
+import Uniruledness.AbelianCover.ThinTubePositiveBendProfile
+import Uniruledness.AbelianCover.ThinTubePositiveMetricBend
