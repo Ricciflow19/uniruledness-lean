@@ -22,13 +22,15 @@ private abbrev V := Fin 3 → ℂ
 private abbrev T (m : ℕ) := Fin m → fermatProjectiveComplexCurve
 private abbrev W (m : ℕ) := Fin m → ℂ
 
-local instance : T2Space (ℙ ℂ (Fin 3 → ℂ)) :=
+local instance splitting_projectivizationT2Space : T2Space (ℙ ℂ (Fin 3 → ℂ)) :=
   Uniruledness.AppendixA.complexProjectivization_t2Space (Fin 3)
 
-local instance : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
-local instance (m : ℕ) : ChartedSpace (W m) (T m) := fermatPowerChartedSpace m
-local instance (m : ℕ) : IsManifold (𝓘(ℝ, W m)) ω (T m) := fermatPower_isManifold m ℝ
-local instance (m : ℕ) : IsManifold (𝓘(ℝ, W m)) ∞ (T m) := IsManifold.of_le (n := ω) le_top
+local instance splitting_normalizationChartedSpace : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
+local instance splitting_fermatPowerChartedSpace (m : ℕ) : ChartedSpace (W m) (T m) := fermatPowerChartedSpace m
+local instance splitting_fermatPowerAnalyticManifold (m : ℕ) : IsManifold (𝓘(ℝ, W m)) ω (T m) :=
+  fermatPower_isManifold m ℝ
+local instance splitting_fermatPowerSmoothManifold (m : ℕ) : IsManifold (𝓘(ℝ, W m)) ∞ (T m) :=
+  IsManifold.of_le (n := ω) le_top
 
 private abbrev c (p : Z) := chartAt V p
 
