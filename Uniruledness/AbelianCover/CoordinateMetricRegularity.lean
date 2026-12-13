@@ -14,7 +14,8 @@ noncomputable section
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-private theorem coordinateDet_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ} {n : ℕ∞ω}
+private theorem coordinateDet_contDiffAt {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {g : X → Matrix I I ℝ} {x : X} {n : ℕ∞ω}
     (hg : ∀ i j, ContDiffAt ℝ n (fun y => g y i j) x) :
     ContDiffAt ℝ n (fun y => (g y).det) x := by
   simp only [Matrix.det_apply']
@@ -22,7 +23,10 @@ private theorem coordinateDet_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x
   intro σ _
   exact contDiffAt_const.mul (contDiffAt_prod (fun i _ => hg (σ i) i))
 
-private theorem coordinateInverse_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ} {n : ℕ∞ω}
+/-- The inverse coefficients are as regular as the matrix family near
+any nonsingular matrix. -/
+theorem coordinateMatrixInverse_contDiffAt {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {g : X → Matrix I I ℝ} {x : X} {n : ℕ∞ω}
     (hg : ∀ i j, ContDiffAt ℝ n (fun y => g y i j) x) (hDet : IsUnit (g x).det)
     (i j : I) : ContDiffAt ℝ n (fun y => (g y)⁻¹ i j) x := by
   have hAdj : ContDiffAt ℝ n (fun y => ((g y).updateRow j (Pi.single i 1)).det) x := by
@@ -52,7 +56,7 @@ theorem coordinateChristoffel_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x
   apply contDiffAt_const.mul
   apply ContDiffAt.sum
   intro l _
-  have hInv := coordinateInverse_contDiffAt (n := 1) (fun s t => (hg s t).of_le (by norm_num)) hDet k l
+  have hInv := coordinateMatrixInverse_contDiffAt (n := 1) (fun s t => (hg s t).of_le (by norm_num)) hDet k l
   exact hInv.mul (((coordinateMetricDerivative_contDiffAt hg i j l).add
     (coordinateMetricDerivative_contDiffAt hg j i l)).sub (coordinateMetricDerivative_contDiffAt hg l i j))
 

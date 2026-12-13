@@ -76,7 +76,8 @@ theorem torpedoConformalMetric_scalarCurvature_pos (hI : 3 ≤ Fintype.card I) (
 theorem torpedoConformalMetric_posDef (x : I → ℝ) : (torpedoConformalMetric x).PosDef := by
   exact Matrix.PosDef.smul Matrix.PosDef.one (Real.exp_pos _)
 
-private theorem torpedoConformalMetric_contDiff (i j : I) :
+/-- The cap metric is smooth everywhere, including its center. -/
+theorem torpedoConformalMetric_contDiff (i j : I) :
     ContDiff ℝ ∞ (fun x => torpedoConformalMetric x i j) := by
   have hR : ContDiff ℝ ∞ (quadraticRadialDenominator (I := I) 0) := by
     unfold quadraticRadialDenominator

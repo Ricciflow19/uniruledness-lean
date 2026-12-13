@@ -2898,4 +2898,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_logarithmicPolar_end
           #print axioms Uniruledness.AbelianCover.positiveSmoothCoordinateMetricAt_congr
           #print axioms Uniruledness.AbelianCover.coordinateMetricGlue_positive
+          #print axioms Uniruledness.AbelianCover.coordinateMatrixInverse_contDiffAt
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_family_continuousAt
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_family_eventually_pos_on_compact
+          #print axioms Uniruledness.AbelianCover.matrixPosDef_eventually_of_contDiffAt_zero
+          #print axioms Uniruledness.AbelianCover.positiveSmoothCoordinateMetric_family_eventually_on_compact
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_const_smul
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_const_smul
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_contDiff
+          #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_exists_rescale_scalarCurvature_ge
           LEAN
