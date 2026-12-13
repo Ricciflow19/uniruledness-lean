@@ -51,6 +51,26 @@ private theorem fermatPower_transition_eventuallyEq {m : ℕ}
   change B (A.symm v) = A (A.symm v) + b at hv
   exact hv.trans (congrArg (fun u => u + b) (A.right_inv hvT))
 
+/-- The ordinary atlas transitions of a finite Fermat power are holomorphic. -/
+theorem fermatPowerChartAt_transition_analyticAt (m : ℕ) (p q : T m) (z : V m)
+    (hz : z ∈ ((chartAt (V m) p).symm.trans (chartAt (V m) q)).source) :
+    AnalyticAt ℂ ((chartAt (V m) p).symm.trans (chartAt (V m) q)) z := by
+  obtain ⟨C, hC⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) p)
+  obtain ⟨D, hD⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) q)
+  rw [← hC, ← hD] at hz ⊢
+  obtain ⟨b, hb⟩ := fermatPower_transition_eventuallyEq C D z hz
+  exact (analyticAt_id.add (analyticAt_const (v := b))).congr hb.symm
+
+/-- The ordinary atlas transitions of a finite Fermat power have identity complex differential. -/
+theorem fermatPowerChartAt_transition_fderiv (m : ℕ) (p q : T m) (z : V m)
+    (hz : z ∈ ((chartAt (V m) p).symm.trans (chartAt (V m) q)).source) :
+    fderiv ℂ ((chartAt (V m) p).symm.trans (chartAt (V m) q)) z = ContinuousLinearMap.id ℂ (V m) := by
+  obtain ⟨C, hC⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) p)
+  obtain ⟨D, hD⟩ := fermatPower_atlas_chart _ (chart_mem_atlas (V m) q)
+  rw [← hC, ← hD] at hz ⊢
+  obtain ⟨b, hb⟩ := fermatPower_transition_eventuallyEq C D z hz
+  exact (hb.fderiv_eq (𝕜 := ℂ)).trans ((hasFDerivAt_id z).add_const b).fderiv
+
 /-- With its product charts, every finite Fermat power is a real and
 complex analytic manifold. -/
 theorem fermatPower_isManifold (m : ℕ) (𝕜 : Type*) [NontriviallyNormedField 𝕜]

@@ -2846,4 +2846,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateWedgePowerDifferenceFactor_smooth_closed
           #print axioms Uniruledness.AbelianCover.atlasCurvaturePowerIntegral_eq_of_exact_left
           #print axioms Uniruledness.AbelianCover.atlasCurvaturePowerIntegral_eq_of_exact_right
+          #print axioms Uniruledness.AbelianCover.exists_continuousCubeRoot_segment
+          #print axioms Uniruledness.AbelianCover.affineFermatComplexCurve_pathConnectedSpace
+          #print axioms Uniruledness.AbelianCover.fermatProjectiveComplexCurve_pathConnectedSpace
+          #print axioms Uniruledness.AbelianCover.fermatPowerChartAt_transition_analyticAt
+          #print axioms Uniruledness.AbelianCover.fermatPowerChartAt_transition_fderiv
+          #print axioms Uniruledness.AbelianCover.exists_fermatPowerConvexAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductKahlerClass_split
           LEAN
