@@ -78,6 +78,21 @@ theorem coordinateRelativeTwoFormPrimitive_contDiffOn (Q : End (E := E)) {U : Se
   rw [uIcc_of_le zero_le_one]
   exact integrand_contDiffOn Q hη hStar
 
+/-- The value of the relative primitive is the integral of the two-form
+along the homotopy, evaluated on its velocity and the transported vector. -/
+theorem coordinateRelativeTwoFormPrimitive_apply (Q : End (E := E)) {U : Set E}
+    {η : E → Form (E := E) 2} (hη : ContDiffOn ℝ 0 η U)
+    (hStar : ∀ x ∈ U, ∀ t ∈ Icc (0 : ℝ) 1, coordinateLinearHomotopy Q t x ∈ U)
+    {x : E} (hx : x ∈ U) (v : E) :
+    coordinateRelativeTwoFormPrimitive Q η x v =
+      ∫ t in (0 : ℝ)..1, η (coordinateLinearHomotopy Q t x)
+        ![direction Q x, coordinateLinearHomotopy Q t v] := by
+  have hD : ContinuousOn (integrand Q η x) (Icc (0 : ℝ) 1) :=
+    (integrand_contDiffOn Q hη hStar).continuousOn.uncurry_left x hx
+  unfold coordinateRelativeTwoFormPrimitive
+  rw [ContinuousLinearMap.intervalIntegral_apply (hD.intervalIntegrable_of_Icc zero_le_one) v]
+  simp only [integrand, precomp_apply, ContinuousLinearMap.comp_apply, coordinateTwoFormInsert_apply]
+
 private def derivative (Q : End (E := E)) (η : E → Form (E := E) 2) (x : E) (t : ℝ) :
     E →L[ℝ] Ω (E := E) :=
   let R := coordinateLinearHomotopy Q t

@@ -2800,4 +2800,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.productDeRhamTwoFiberRestrictions_mem_kahler
           #print axioms Uniruledness.AbelianCover.coordinateRelativeTwoFormPrimitive_contDiffOn
           #print axioms Uniruledness.AbelianCover.extDeriv_coordinateRelativeTwoFormPrimitive_eqOn
+          #print axioms Uniruledness.AbelianCover.coordinateRelativeTwoFormPrimitive_apply
+          #print axioms Uniruledness.AbelianCover.extDeriv_coordinateVerticalTwoFormPrimitive_eqOn
+          #print axioms Uniruledness.AbelianCover.coordinateVerticalTwoFormPrimitive_apply
+          #print axioms Uniruledness.AbelianCover.coordinateVerticalTwoFormPrimitive_changeHorizontal
+          #print axioms Uniruledness.AbelianCover.productVerticalPrimitive_changeHorizontal
+          #print axioms Uniruledness.AbelianCover.coordinateHorizontalOneFormPotential_contDiffOn
+          #print axioms Uniruledness.AbelianCover.hasFDerivAt_coordinateHorizontalOneFormPotential
+          #print axioms Uniruledness.AbelianCover.exists_coordinateHorizontalPotentialOnConvex
+          #print axioms Uniruledness.AbelianCover.exists_function_of_locallyConstant_differences
+          #print axioms Uniruledness.AbelianCover.exists_gluedHorizontalPotential
+          #print axioms Uniruledness.AbelianCover.exists_horizontalAtlasOneFormPotential
+          #print axioms Uniruledness.AbelianCover.coordinateDifferential_closed
+          #print axioms Uniruledness.AbelianCover.closedProductOneForm_horizontalDerivative_symmetric
+          #print axioms Uniruledness.AbelianCover.closedProductOneForm_verticalDerivative_eq_zero
+          #print axioms Uniruledness.AbelianCover.isLocallyConstant_of_chart_fderiv_eq_zero
+          #print axioms Uniruledness.AbelianCover.exists_productChartOneFormPotential
           LEAN
