@@ -19,7 +19,8 @@ private abbrev W := H × ℂ
 
 set_option maxHeartbeats 6900000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem NormalizationComplexAnalyticChart.branch_coordinate_zero
+/-- The chart coordinate of a vanishing active radical is zero. -/
+theorem NormalizationComplexAnalyticChart.branch_coordinate_zero
     (A : NormalizationComplexAnalyticChart) (B : Finset (Fin 3))
     (hScale : MixedCubicEncodeEquivariant B A.encode)
     {q : Z} (hq : q ∈ A.chart.source) {j : Fin 3} (hj : j ∈ B)

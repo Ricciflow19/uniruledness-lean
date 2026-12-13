@@ -21,7 +21,9 @@ its coefficient's character by one. -/
 def cubicNormalWeight (a : Fin 3) : Fin 3 :=
   ⟨((a : ℕ) + 2) % 3, Nat.mod_lt _ (by decide)⟩
 
-private theorem cubicNormalWeight_character {ξ : ℂ} (hξ : IsPrimitiveRoot ξ 3)
+/-- The normal coordinate rotation restores the original character
+after the coefficient weight has been lowered. -/
+theorem cubicNormalWeight_character {ξ : ℂ} (hξ : IsPrimitiveRoot ξ 3)
     (a j : Fin 3) :
     ξ ^ (j : ℕ) * ξ ^ ((j : ℕ) * (cubicNormalWeight a : ℕ)) =
       ξ ^ ((j : ℕ) * (a : ℕ)) := by

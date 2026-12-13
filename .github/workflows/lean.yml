@@ -2610,4 +2610,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.hBranchVertexAlgebra_smooth
           #print axioms Uniruledness.AbelianCover.hBranchVertexCotangent_finite_projective
           #print axioms Uniruledness.AbelianCover.hBranchVertexCotangent_retract_finiteFree
+          #print axioms Uniruledness.AbelianCover.holomorphicFunctionInChart_differentiableOn_of_compatible
+          #print axioms Uniruledness.AbelianCover.holomorphicFunctionPullback
+          #print axioms Uniruledness.AbelianCover.coordinateCubicCauchyDescent_differentiableOn
+          #print axioms Uniruledness.AbelianCover.coordinateCubicCauchyDescent_factor
+          #print axioms Uniruledness.AbelianCover.coordinateCubicCauchyDescent_other_weight
+          #print axioms Uniruledness.AbelianCover.mixedCubicPolydisc_weightedDescent
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_mixedCubicPolydisc
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacterAssembly_bijective
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacter_mixedDescent
+          #print axioms Uniruledness.AbelianCover.mixedCubicCotangentPolydisc_weightedDescent
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_mixedDescent
+          #print axioms Uniruledness.AbelianCover.mixedCubicCotangent_apply_logFrame
           LEAN
