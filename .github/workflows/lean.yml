@@ -2552,4 +2552,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_branchDescent
           #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.exists_branch_product_domain
           #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_branch_product_domains
+          #print axioms Uniruledness.AbelianCover.coordinateUpdate_mem_ball
+          #print axioms Uniruledness.AbelianCover.differentiableOn_tsum_of_local_norm_bound
+          #print axioms Uniruledness.AbelianCover.puncturedLaurent_hasSum
+          #print axioms Uniruledness.AbelianCover.twistedPuncturedLaurentSplitting
+          #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_parametric_differentiableOn
+          #print axioms Uniruledness.AbelianCover.coordinateLaurentCoefficient_differentiableOn
+          #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_hasSum_of_uniform_bound
+          #print axioms Uniruledness.AbelianCover.annularLaurentCoefficient_monomial
+          #print axioms Uniruledness.AbelianCover.negativeH_toricSummableLaurentCechOne_exact
+          #print axioms Uniruledness.AbelianCover.toricLaurentNormallySummable_of_radius_bound
+          #print axioms Uniruledness.AbelianCover.toricCoordinateLaurentStep_hasSum
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficientAtRadii_eq
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_normallySummable
+          #print axioms Uniruledness.AbelianCover.toricLaurentExpansion_hasSum
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficientAtRadii_eq_zero_of_filled
+          #print axioms Uniruledness.AbelianCover.toricLaurent_tsum_differentiableOn_of_support
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficientAtRadii_hasSum_of_uniform_bound
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_tsum_monomial
+          #print axioms Uniruledness.AbelianCover.normalizationToricAnalyticOpen_eq_vertexPreimage
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentToricCechDirectImageEquiv
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_mem_analyticCech_intersection
           LEAN

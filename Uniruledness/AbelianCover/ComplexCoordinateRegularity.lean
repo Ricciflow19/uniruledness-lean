@@ -34,7 +34,9 @@ private theorem contDiff_update {n : ℕ} (i : Fin n) {k : ℕ∞ω} :
     ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin n => ℂ) i).restrictScalars ℝ).contDiff.comp contDiff_fst
   exact contDiff_fst.add (((updateDirection i).restrictScalars ℝ).contDiff.comp (contDiff_snd.sub hP))
 
-private theorem update_mem_ball {n : ℕ} (i : Fin n) {c x : V n} {R ρ : ℝ}
+/-- Replacing one coordinate by a point of a smaller closed disk keeps
+the vector in the larger polydisk. -/
+theorem coordinateUpdate_mem_ball {n : ℕ} (i : Fin n) {c x : V n} {R ρ : ℝ}
     (hR : 0 < R) (hρR : ρ < R) (hx : x ∈ ball c ρ) {z : ℂ} (hz : z ∈ closedBall (c i) ρ) :
     Function.update x i z ∈ ball c R := by
   have hnorm : ‖x - c‖ < R := by
@@ -92,7 +94,7 @@ theorem complexDerivative_coordinate_circleIntegral {n : ℕ} {f : V n → F} {S
     rw [mem_ball, dist_eq_norm]
     exact (pi_norm_lt_iff hρ).mp (by simpa only [mem_ball, dist_eq_norm] using hx) i
   have hSlice : DifferentiableOn ℂ (fun z => f (Function.update x i z)) (closedBall (c i) ρ) :=
-    differentiableOn_coordinate_slice hS hf i x fun z hz => hBall (update_mem_ball i hR hρR hx hz)
+    differentiableOn_coordinate_slice hS hf i x fun z hz => hBall (coordinateUpdate_mem_ball i hR hρR hx hz)
   have hDeriv := (hasDerivAt_coordinate_slice ((hf x hxS).differentiableAt (hS.mem_nhds hxS)) i).deriv
   have hCauchy := hSlice.circleIntegral_one_div_sub_pow_smul 1 hCoord
   simpa only [Nat.reduceAdd, Nat.factorial_one, Nat.cast_one, div_one, iteratedDeriv_one, hDeriv] using hCauchy
@@ -112,7 +114,7 @@ private theorem contDiffOn_coordinateDerivative_ball {n : ℕ} {f : V n → F} {
   have onSphere (θ : ℝ) : arc θ ∈ sphere (c i) ρ := circleMap_mem_sphere _ hρ.le _
   have hMaps : MapsTo g D S := by
     intro q hq
-    exact hBall (update_mem_ball i (hρ.trans hρR) hρR hq.1 (sphere_subset_closedBall (onSphere q.2)))
+    exact hBall (coordinateUpdate_mem_ball i (hρ.trans hρR) hρR hq.1 (sphere_subset_closedBall (onSphere q.2)))
   have hf' : ContDiffOn ℝ k (f ∘ g) D := hSmooth.comp hg.contDiffOn hMaps
   let δ (q : V n × ℝ) := arc q.2 - q.1 i
   have hd : ContDiff ℝ k δ :=

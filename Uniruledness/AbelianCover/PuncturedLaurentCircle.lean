@@ -24,6 +24,7 @@ private theorem punctured_circleIntegrable {f : ℂ → E}
     exact hr.ne' he.symm
   exact (hf z hz₀).continuousAt.continuousWithinAt
 
+omit [CompleteSpace E] in
 /-- On a disk strictly inside an outer circle, the nonnegative Laurent
 part is the Cauchy transform of the original function along that circle. -/
 theorem puncturedLaurentPositive_eq_circleIntegral {f : ℂ → E}
@@ -62,6 +63,36 @@ theorem puncturedLaurentNegative_eq_circleIntegral {f : ℂ → E}
       (-(v * (z * v - 1)⁻¹)) • f z = (-1 : ℂ) • ((z - v⁻¹)⁻¹ • f z) := by
     rw [hKernel, neg_smul, neg_one_smul]
   simp_rw [hIntegrand, circleIntegral.integral_smul, neg_one_smul, smul_neg]
+
+set_option maxHeartbeats 4650000 in
+/-- The Laurent expansion is a single summable series indexed by all
+integer powers of the nonzero complex coordinate. -/
+theorem puncturedLaurent_hasSum {f : ℂ → E}
+    (hf : ∀ z : ℂ, z ≠ 0 → DifferentiableAt ℂ f z) {w : ℂ} (hw : w ≠ 0) :
+    HasSum (fun n : ℤ => w ^ n • annularLaurentCoefficient f 1 n) (f w) := by
+  have hNorm := norm_pos_iff.mpr hw
+  let r := ‖w‖ / 2
+  let R := ‖w‖ + 1
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hR : 0 < R := by dsimp [R]; positivity
+  have hrw : r < ‖w‖ := by dsimp [r]; linarith
+  have hwR : ‖w‖ < R := by dsimp [R]; linarith
+  have hp0 := (annularLaurent_positive_hasSum (punctured_circleIntegrable hf hR) hwR).summable
+  have hn0 := (annularLaurent_negative_hasSum hr (punctured_circleIntegrable hf hr) hrw).summable
+  have hp : HasSum (fun n : ℕ => w ^ ((n : ℕ) : ℤ) • annularLaurentCoefficient f 1 (n : ℤ))
+      (puncturedLaurentPositive f w) := by
+    simpa only [zpow_natCast, puncturedLaurentPositive, puncturedLaurentCoefficient_eq hf hR zero_lt_one]
+      using hp0.hasSum
+  have hn : HasSum (fun n : ℕ => w ^ (-((n : ℤ) + 1)) • annularLaurentCoefficient f 1 (-((n : ℤ) + 1)))
+      (puncturedLaurentNegative f w⁻¹) := by
+    have hExp (n : ℕ) : w ^ (-((n : ℤ) + 1)) = w⁻¹ ^ (n + 1) := by
+      rw [show -((n : ℤ) + 1) = -((n + 1 : ℕ) : ℤ) by omega, zpow_neg,
+        zpow_natCast, ← inv_pow]
+    simpa only [hExp, puncturedLaurentNegative, puncturedLaurentCoefficient_eq hf hr zero_lt_one]
+      using hn0.hasSum
+  have h := HasSum.of_nat_of_neg_add_one
+    (f := fun n : ℤ => w ^ n • annularLaurentCoefficient f 1 n) hp hn
+  rwa [puncturedLaurentSplitting hf hw] at h
 
 end
 
