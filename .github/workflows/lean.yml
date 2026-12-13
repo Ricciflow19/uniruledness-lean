@@ -2907,4 +2907,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_const_smul
           #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_contDiff
           #print axioms Uniruledness.AbelianCover.torpedoConformalMetric_exists_rescale_scalarCurvature_ge
+          #print axioms Uniruledness.AbelianCover.coordinateMatrix_eventually_nonsingular_differentiable
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_family_contDiffAt
+          #print axioms Uniruledness.AbelianCover.collarScalarFromConnection
+          #print axioms Uniruledness.AbelianCover.collarScalarCurvatureExpression_reparametrize
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_collar
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_collar
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_collar_reparametrize
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_collar_bending_lower_bound
           LEAN

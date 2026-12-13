@@ -60,8 +60,10 @@ theorem coordinateChristoffel_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x
   exact hInv.mul (((coordinateMetricDerivative_contDiffAt hg i j l).add
     (coordinateMetricDerivative_contDiffAt hg j i l)).sub (coordinateMetricDerivative_contDiffAt hg l i j))
 
-private theorem coordinateMetric_eventually_nonsingular_differentiable
-    {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ}
+/-- Jointly twice continuously differentiable coefficients with nonsingular
+value have differentiable coefficients and nonsingular values nearby. -/
+theorem coordinateMatrix_eventually_nonsingular_differentiable
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {g : X → Matrix I I ℝ} {x : X}
     (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) (hDet : IsUnit (g x).det) :
     ∀ᶠ y in 𝓝 x, IsUnit (g y).det ∧ ∀ i j, DifferentiableAt ℝ (fun z => g z i j) y := by
   have hNear := (coordinateDet_contDiffAt hg).continuousAt.eventually
@@ -80,7 +82,7 @@ theorem coordinateScalarCurvature_product_const_of_contDiffAt
       (coordinateChristoffel (productCoordinateMetric g (fun _ => h))) x =
       coordinateScalarCurvature g (coordinateChristoffel g) (firstCoordinateProjection x) :=
   coordinateScalarCurvature_product_const_local g h x
-    (coordinateMetric_eventually_nonsingular_differentiable hg hDet) hh
+    (coordinateMatrix_eventually_nonsingular_differentiable hg hDet) hh
     (fun k i j => (coordinateChristoffel_contDiffAt hg hDet k i j).differentiableAt (by norm_num))
 
 local instance : ChartedSpace ℂ fermatProjectiveComplexCurve := fermatTranslationChartedSpace
@@ -96,7 +98,7 @@ theorem fermatProductCoordinateScalarCurvature_eq_of_contDiffAt
       (coordinateChristoffel (productCoordinateMetric g (fermatCoordinateMetric p))) x =
       coordinateScalarCurvature g (coordinateChristoffel g) (firstCoordinateProjection x) :=
   fermatProductCoordinateScalarCurvature_eq g p x hF
-    (coordinateMetric_eventually_nonsingular_differentiable hg hDet)
+    (coordinateMatrix_eventually_nonsingular_differentiable hg hDet)
     (fun k i j => (coordinateChristoffel_contDiffAt hg hDet k i j).differentiableAt (by norm_num))
 
 end

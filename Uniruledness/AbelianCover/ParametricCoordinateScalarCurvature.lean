@@ -47,15 +47,13 @@ private theorem coordinatePartial_family_contDiffAt_zero (f : X → V (I := I) �
   simpa only [Nat.cast_zero, zero_add] using
     coordinatePartial_family_contDiffAt f p i (n := 0) (by simpa only [Nat.cast_zero, zero_add])
 
-set_option maxHeartbeats 2000000 in
-set_option backward.isDefEq.respectTransparency false in
-/-- Scalar curvature varies continuously with the point and parameter
-in a jointly twice continuously differentiable family of nonsingular metrics. -/
-theorem coordinateScalarCurvature_family_continuousAt
+/-- The Christoffel symbols of a jointly twice continuously differentiable
+family of coordinate metrics are jointly continuously differentiable. -/
+theorem coordinateChristoffel_family_contDiffAt
     (g : X → V (I := I) → Matrix I I ℝ) (p : X × V (I := I))
     (hg : ∀ i j, ContDiffAt ℝ 2 (fun z => g z.1 z.2 i j) p)
-    (hDet : IsUnit (g p.1 p.2).det) :
-    ContinuousAt (fun z => coordinateScalarCurvature (g z.1) (coordinateChristoffel (g z.1)) z.2) p := by
+    (hDet : IsUnit (g p.1 p.2).det) (k i j : I) :
+    ContDiffAt ℝ 1 (fun z => coordinateChristoffel (g z.1) z.2 k i j) p := by
   let A (z : X × V (I := I)) := g z.1 z.2
   have hInv (i j : I) : ContDiffAt ℝ 1 (fun z => (A z)⁻¹ i j) p :=
     coordinateMatrixInverse_contDiffAt (fun a b => (hg a b).of_le (by norm_num)) hDet i j
@@ -67,13 +65,25 @@ theorem coordinateScalarCurvature_family_continuousAt
         convert hg j k using 1
         norm_num)
     simpa only [metricCoordinateDerivative, Nat.cast_one] using h
-  have hΓ (k i j : I) : ContDiffAt ℝ 1
-      (fun z => coordinateChristoffel (g z.1) z.2 k i j) p := by
-    unfold coordinateChristoffel
-    apply contDiffAt_const.mul
-    apply ContDiffAt.sum
-    intro l _
-    exact (hInv k l).mul (((hPart i j l).add (hPart j i l)).sub (hPart l i j))
+  unfold coordinateChristoffel
+  apply contDiffAt_const.mul
+  apply ContDiffAt.sum
+  intro l _
+  exact (hInv k l).mul (((hPart i j l).add (hPart j i l)).sub (hPart l i j))
+
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Scalar curvature varies continuously with the point and parameter
+in a jointly twice continuously differentiable family of nonsingular metrics. -/
+theorem coordinateScalarCurvature_family_continuousAt
+    (g : X → V (I := I) → Matrix I I ℝ) (p : X × V (I := I))
+    (hg : ∀ i j, ContDiffAt ℝ 2 (fun z => g z.1 z.2 i j) p)
+    (hDet : IsUnit (g p.1 p.2).det) :
+    ContinuousAt (fun z => coordinateScalarCurvature (g z.1) (coordinateChristoffel (g z.1)) z.2) p := by
+  let A (z : X × V (I := I)) := g z.1 z.2
+  have hInv (i j : I) : ContDiffAt ℝ 0 (fun z => (A z)⁻¹ i j) p :=
+    coordinateMatrixInverse_contDiffAt (fun a b => (hg a b).of_le (by norm_num)) hDet i j
+  have hΓ := coordinateChristoffel_family_contDiffAt g p hg hDet
   have hDΓ (l k i j : I) : ContDiffAt ℝ 0
       (fun z => connectionCoordinateDerivative (coordinateChristoffel (g z.1)) z.2 l k i j) p := by
     let F (t : X) (y : V (I := I)) : ℝ := coordinateChristoffel (g t) y k i j
@@ -97,7 +107,7 @@ theorem coordinateScalarCurvature_family_continuousAt
   intro i _
   apply ContDiffAt.sum
   intro j _
-  exact ((hInv i j).of_le (by simp)).mul (hR j i)
+  exact (hInv i j).mul (hR j i)
 
 /-- Strictly positive scalar curvature persists near a parameter
 and point of a smooth family with an invertible metric there. -/
