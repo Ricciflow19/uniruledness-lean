@@ -25,7 +25,8 @@ def ToricLaurentNormallySummable (a : Ray → E) : Prop :=
   ∀ r : Fin 3 → ℝ, (∀ j, 0 < r j) →
     Summable (fun m => ‖a m‖ * toricLaurentRadiusWeight r m)
 
-private theorem toricLaurentRadiusWeight_nonneg {r : Fin 3 → ℝ} (hr : ∀ j, 0 < r j) (m : Ray) :
+/-- Laurent radius weights are nonnegative for positive radii. -/
+theorem toricLaurentRadiusWeight_nonneg {r : Fin 3 → ℝ} (hr : ∀ j, 0 < r j) (m : Ray) :
     0 ≤ toricLaurentRadiusWeight r m :=
   mul_nonneg (mul_nonneg (zpow_nonneg (hr 0).le _) (zpow_nonneg (hr 1).le _)) (zpow_nonneg (hr 2).le _)
 
@@ -34,13 +35,13 @@ set_option maxHeartbeats 6500000 in
 can be chosen with absolute summability at every radius. At each weight
 the primitive is taken from one of the input edge coefficients, so
 its norm is controlled by a finite sum of the input norms. -/
-theorem negativeH_toricSummableLaurentCechOne_exact
-    (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → Ray → E)
-    (hSum : ∀ i j, ToricLaurentNormallySummable (b i j))
+theorem negativeH_toricSummableLaurentCechOne_exact_reindex
+    (e : Ray ≃ Ray) (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → Ray → E)
+    (hSum : ∀ i j, ToricLaurentNormallySummable (b i j ∘ e))
     (hCocycle : ∀ i j l m, b i l m = b i j m + b j l m)
     (hZero : ∀ i j m, {i, j} ∈ excludedCechFaces (negativeHBadRays k m) → b i j m = 0) :
     ∃ a : MaximalChart → Ray → E,
-      (∀ i, ToricLaurentNormallySummable (a i)) ∧
+      (∀ i, ToricLaurentNormallySummable (a i ∘ e)) ∧
       (∀ i m, {i} ∈ excludedCechFaces (negativeHBadRays k m) → a i m = 0) ∧
       (∀ i j m, b i j m = a j m - a i m) := by
   classical
@@ -51,13 +52,13 @@ theorem negativeH_toricSummableLaurentCechOne_exact
   let a (i : MaximalChart) (m : Ray) := b (anchor m) i m
   refine ⟨a, ?_, ?_, ?_⟩
   · intro i r hr
-    have hF : Summable (fun m => ∑ j : MaximalChart, ‖b j i m‖ * toricLaurentRadiusWeight r m) :=
+    have hF : Summable (fun m => ∑ j : MaximalChart, ‖b j i (e m)‖ * toricLaurentRadiusWeight r m) :=
       summable_sum (fun j _ => hSum j i r hr)
     apply hF.of_nonneg_of_le (fun m => mul_nonneg (norm_nonneg _) (toricLaurentRadiusWeight_nonneg hr m))
     intro m
     exact Finset.single_le_sum
       (fun j _ => mul_nonneg (norm_nonneg _) (toricLaurentRadiusWeight_nonneg hr m))
-      (Finset.mem_univ (anchor m))
+      (Finset.mem_univ (anchor (e m)))
   · intro i m hi
     obtain ⟨a₀, hA₀, hPrimitive⟩ := negativeHRelativeCechOne_exact k hk m (fun i j => b i j m)
       (fun i j l => hCocycle i j l m) (fun i j => hZero i j m)
@@ -70,6 +71,19 @@ theorem negativeH_toricSummableLaurentCechOne_exact
   · intro i j m
     change b i j m = b (anchor m) j m - b (anchor m) i m
     rw [hCocycle (anchor m) i j m, add_sub_cancel_left]
+
+/-- Degree-one weight primitives preserve absolute summability in the
+original global coordinate basis. -/
+theorem negativeH_toricSummableLaurentCechOne_exact
+    (k : ℤ) (hk : 0 < k) (b : MaximalChart → MaximalChart → Ray → E)
+    (hSum : ∀ i j, ToricLaurentNormallySummable (b i j))
+    (hCocycle : ∀ i j l m, b i l m = b i j m + b j l m)
+    (hZero : ∀ i j m, {i, j} ∈ excludedCechFaces (negativeHBadRays k m) → b i j m = 0) :
+    ∃ a : MaximalChart → Ray → E,
+      (∀ i, ToricLaurentNormallySummable (a i)) ∧
+      (∀ i m, {i} ∈ excludedCechFaces (negativeHBadRays k m) → a i m = 0) ∧
+      (∀ i j m, b i j m = a j m - a i m) :=
+  negativeH_toricSummableLaurentCechOne_exact_reindex (Equiv.refl Ray) k hk b hSum hCocycle hZero
 
 end
 

@@ -2573,4 +2573,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationToricAnalyticOpen_eq_vertexPreimage
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentToricCechDirectImageEquiv
           #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_mem_analyticCech_intersection
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_monomial_change
+          #print axioms Uniruledness.AbelianCover.toricVertexMonomialChange_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricLaurentRadiusWeight_vertex_change
+          #print axioms Uniruledness.AbelianCover.toricLaurentNormallySummable_vertex_change
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_vertex_transport
+          #print axioms Uniruledness.AbelianCover.toricLaurentNormallySummable_translate
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_smul_translate
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_normalizeFrame
+          #print axioms Uniruledness.AbelianCover.toricLaurent_normalizeFrame_support
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLaurentFrameSection_differentiableOn
+          #print axioms Uniruledness.AbelianCover.toricAnalyticNormalizeFrame_laurentFrameSection
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_add
+          #print axioms Uniruledness.AbelianCover.toricLaurentCoefficient_sub
+          #print axioms Uniruledness.AbelianCover.negativeH_toricSummableLaurentCechOne_exact_reindex
+          #print axioms Uniruledness.AbelianCover.negativeHRelativeCechTwo_exact_bounded
+          #print axioms Uniruledness.AbelianCover.negativeH_toricSummableLaurentCechTwo_exact_reindex
+          #print axioms Uniruledness.AbelianCover.negativeH_analyticFrameCoefficient_eq_zero
+          #print axioms Uniruledness.AbelianCover.negativeH_analyticLaurentFrameSection_differentiableOn
+          #print axioms Uniruledness.AbelianCover.negativeH_analyticCechOne_exact_on_commonTorus
+          #print axioms Uniruledness.AbelianCover.negativeH_analyticCechTwo_exact_on_commonTorus
           LEAN
