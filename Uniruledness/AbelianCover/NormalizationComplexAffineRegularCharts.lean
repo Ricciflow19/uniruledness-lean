@@ -94,14 +94,17 @@ theorem ExplicitBranchTransverseChart.complexPolynomialSolutions_has_affineRegul
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 1800000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- Around each ordinary complex point there is a holomorphic chart and
-a compatible affine scheme chart in which all regular functions are holomorphic. -/
-theorem normalizationComplexPoint_has_affineRegularChart (q : normalizationComplexPoints) :
+/-- Every complex point has a compatible affine chart whose regular
+functions include the coordinates decoded from the analytic chart. -/
+theorem normalizationComplexPoint_has_affineRegularChart_and_coordinates (q : normalizationComplexPoints) :
     ∃ (A : NormalizationComplexAnalyticChart) (R : CommRingCat) (j : Spec R ⟶ Z) (ev : V → R →+* ℂ),
       q ∈ A.chart.source ∧ IsOpenImmersion j ∧
       (∀ z ∈ A.chart.target, (normalizationComplexPointEquiv.symm (A.chart.symm z)).val =
         Spec.map (CommRingCat.ofHom (ev z)) ≫ j) ∧
-      ∀ z ∈ A.chart.target, ∀ r : R, AnalyticAt ℂ (fun v => ev v r) z := by
+      (∀ z ∈ A.chart.target, ∀ r : R, AnalyticAt ℂ (fun v => ev v r) z) ∧
+      ∃ (base root : Fin 3 → R), ∀ z,
+        (fun j => ev z (base j)) = (A.decode z).1 ∧
+        (fun j => ev z (root j)) = (A.decode z).2 := by
   obtain ⟨i, C, a, E, t, _, hE, rfl, hBase, hRad, hA⟩ :=
     normalizationComplexPoint_has_cubicChart_with_projective_coordinates q
   obtain ⟨j, hj, hEval⟩ := C.complexPolynomialSolutions_has_affineRegularModel a E hBase hRad hA
@@ -137,11 +140,31 @@ theorem normalizationComplexPoint_has_affineRegularChart (q : normalizationCompl
     · change W.symm (E t) ∈ d.source
       rwa [hE.toOpenPartialHomeomorph_left_inv E]
   let ev (v : V) := C.complexCubicQuotientEvaluation (d.symm v)
-  refine ⟨A, _, j, ev, hChart, hj, ?_, ?_⟩
+  refine ⟨A, _, j, ev, hChart, hj, ?_, ?_, ?_⟩
   · intro v _
     exact hEval (d.symm v)
   · intro v hv r
     exact C.complexCubicQuotientEvaluation_analyticAt d.symm v (hDecode v (hT v hv)) r
+  · letI := C.ground
+    refine ⟨fun j => algebraMap C.ring (BranchCubicQuotient (C.branchSections ∘ C.perm))
+      (C.complexPolynomialRestriction (MvPolynomial.X j)),
+      branchQuotientRoot (C.branchSections ∘ C.perm), fun z => ⟨?_, ?_⟩⟩
+    · funext j
+      exact C.complexCubicQuotientEvaluation_polynomialCoordinate (d.symm z) j
+    · funext j
+      exact C.complexCubicQuotientEvaluation_root (d.symm z) j
+
+/-- Around each ordinary complex point there is a holomorphic chart and
+a compatible affine scheme chart in which all regular functions are holomorphic. -/
+theorem normalizationComplexPoint_has_affineRegularChart (q : normalizationComplexPoints) :
+    ∃ (A : NormalizationComplexAnalyticChart) (R : CommRingCat) (j : Spec R ⟶ Z) (ev : V → R →+* ℂ),
+      q ∈ A.chart.source ∧ IsOpenImmersion j ∧
+      (∀ z ∈ A.chart.target, (normalizationComplexPointEquiv.symm (A.chart.symm z)).val =
+        Spec.map (CommRingCat.ofHom (ev z)) ≫ j) ∧
+      ∀ z ∈ A.chart.target, ∀ r : R, AnalyticAt ℂ (fun v => ev v r) z := by
+  obtain ⟨A, R, j, ev, hA, hj, hEval, hHol, _⟩ :=
+    normalizationComplexPoint_has_affineRegularChart_and_coordinates q
+  exact ⟨A, R, j, ev, hA, hj, hEval, hHol⟩
 
 end
 

@@ -76,31 +76,49 @@ theorem hBranchVertexCotangent_finite_projective (i : MaximalChart) {ζ : (toric
 
 set_option maxHeartbeats 5200000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The vertex cotangent module is exhibited as a retract of a finite
-free module over the vertex ring. -/
-theorem hBranchVertexCotangent_retract_finiteFree (i : MaximalChart) {ζ : (toricScheme K).functionField}
-    (hζ : IsPrimitiveRoot ζ 3) :
-    ∃ (m : ℕ) (inclusion : Ω[B K i⁄K] →ₗ[A K i] (Fin m → A K i))
-      (projection : (Fin m → A K i) →ₗ[A K i] Ω[B K i⁄K]),
+/-- A finite projective module is a retract of a finite coordinate module. -/
+theorem moduleFiniteProjective_exists_finiteFreeRetract
+    {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M]
+    (hF : Module.Finite R M) [Module.Projective R M] :
+    ∃ (m : ℕ) (inclusion : M →ₗ[R] (Fin m → R))
+      (projection : (Fin m → R) →ₗ[R] M),
       projection.comp inclusion = LinearMap.id := by
   classical
-  obtain ⟨hF, hP⟩ := hBranchVertexCotangent_finite_projective K i hζ
-  have := hP
   obtain ⟨s, hs⟩ := Module.finite_def.mp hF
   let e := Fintype.equivFin s
-  let v (j : Fin (Fintype.card s)) : Ω[B K i⁄K] := (e.symm j).val
-  have hRange : Set.range v = (↑s : Set Ω[B K i⁄K]) := by
+  let v (j : Fin (Fintype.card s)) : M := (e.symm j).val
+  have hRange : Set.range v = (↑s : Set M) := by
     ext x
     constructor
     · rintro ⟨j, rfl⟩
       exact (e.symm j).property
     · intro hx
       exact ⟨e ⟨x, hx⟩, congrArg Subtype.val (e.symm_apply_apply ⟨x, hx⟩)⟩
-  let p := Fintype.linearCombination (A K i) v
+  let p := Fintype.linearCombination R v
   have hp : LinearMap.range p = ⊤ := by
     rw [Fintype.range_linearCombination, hRange, hs]
   obtain ⟨l, hl⟩ := p.exists_rightInverse_of_surjective hp
   exact ⟨Fintype.card s, l, p, hl⟩
+
+/-- The vertex cotangent module is a retract of a finite free module
+over the base vertex ring. -/
+theorem hBranchVertexCotangent_retract_finiteFree (i : MaximalChart) {ζ : (toricScheme K).functionField}
+    (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ (m : ℕ) (inclusion : Ω[B K i⁄K] →ₗ[A K i] (Fin m → A K i))
+      (projection : (Fin m → A K i) →ₗ[A K i] Ω[B K i⁄K]),
+      projection.comp inclusion = LinearMap.id := by
+  obtain ⟨hF, hP⟩ := hBranchVertexCotangent_finite_projective K i hζ
+  exact moduleFiniteProjective_exists_finiteFreeRetract hF
+
+/-- The vertex cotangent module is a retract of a finite free module
+over the normalization vertex ring itself. -/
+theorem hBranchVertexCotangent_retract_finiteFree_overNormalization
+    (i : MaximalChart) {ζ : (toricScheme K).functionField} (hζ : IsPrimitiveRoot ζ 3) :
+    ∃ (m : ℕ) (inclusion : Ω[B K i⁄K] →ₗ[B K i] (Fin m → B K i))
+      (projection : (Fin m → B K i) →ₗ[B K i] Ω[B K i⁄K]),
+      projection.comp inclusion = LinearMap.id := by
+  have : Algebra.Smooth K (B K i) := hBranchVertexAlgebra_smooth K i hζ
+  exact moduleFiniteProjective_exists_finiteFreeRetract (R := B K i) (M := Ω[B K i⁄K]) inferInstance
 
 end
 

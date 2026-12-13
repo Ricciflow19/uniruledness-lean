@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.HermitianLogPotentialDolbeault
 import Uniruledness.AbelianCover.HolomorphicCotangentPresheaf
+import Uniruledness.AbelianCover.HolomorphicFunctionSheaf
 import Uniruledness.AbelianCover.NormalizationAffineCotangentEvaluation
 import Uniruledness.AbelianCover.SchemeCotangentAffineOpenGround
 import Uniruledness.AbelianCover.ToricCartierChernCocycles
@@ -102,6 +103,53 @@ private theorem affineEvaluation_ground_apply (hU : IsAffineOpen U) (q : Z)
     (hq : normalizationComplexPointSupport q ∈ U) (a : ℂ) :
     normalizationAffineOpenEvaluation hU q hq (schemeSectionsGroundHom ℂ ground U a) = a :=
   ConcreteCategory.congr_hom (normalizationAffineOpenEvaluation_ground hU q hq) a
+
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation of regular sections is an algebra homomorphism into
+the holomorphic functions on the corresponding complex open. -/
+def normalizationAffineFunctionSection (hU : IsAffineOpen U) :
+    letI : Algebra ℂ Γ(X, U) := (schemeSectionsGroundHom ℂ ground U).hom.toAlgebra
+    Γ(X, U) →ₐ[ℂ] holomorphicFunctions c (normalizationComplexOpen U) := by
+  letI : Algebra ℂ Γ(X, U) := (schemeSectionsGroundHom ℂ ground U).hom.toAlgebra
+  let e (r : Γ(X, U)) (q : normalizationComplexOpen U) :=
+    normalizationAffineOpenEvaluation hU q.val q.property r
+  have he (r : Γ(X, U)) : e r ∈ holomorphicFunctions c (normalizationComplexOpen U) := by
+    intro i x hx
+    have hAt := (chartFunction_analyticAt hU r i x hx).differentiableAt
+    apply DifferentiableAt.differentiableWithinAt
+    apply hAt.congr_of_eventuallyEq
+    filter_upwards [(cotangentChartDomain_open c (normalizationComplexOpen U) i).eventually_mem hx] with y hy
+    rw [holomorphicFunctionInChart_apply c (e r) i y hy]
+    change normalizationAffineOpenEvaluation hU ((c i).symm y) hy.2 r =
+      normalizationAffineSectionValue hU r ((c i).symm y)
+    have hyU : normalizationComplexPointSupport ((c i).symm y) ∈ U := hy.2
+    rw [normalizationAffineSectionValue, dite_eq_left hyU]
+  refine
+    { toFun := fun r => ⟨e r, he r⟩
+      map_one' := ?_
+      map_mul' := ?_
+      map_zero' := ?_
+      map_add' := ?_
+      commutes' := ?_ }
+  · apply Subtype.ext
+    funext q
+    exact map_one (normalizationAffineOpenEvaluation hU q.val q.property)
+  · intro r s
+    apply Subtype.ext
+    funext q
+    exact map_mul (normalizationAffineOpenEvaluation hU q.val q.property) r s
+  · apply Subtype.ext
+    funext q
+    exact map_zero (normalizationAffineOpenEvaluation hU q.val q.property)
+  · intro r s
+    apply Subtype.ext
+    funext q
+    exact map_add (normalizationAffineOpenEvaluation hU q.val q.property) r s
+  · intro a
+    apply Subtype.ext
+    funext q
+    exact affineEvaluation_ground_apply hU q.val q.property a
 
 private theorem chartFunction_eventually_eval (i : Z) (x : V)
     (hx : x ∈ cotangentChartDomain c (normalizationComplexOpen U) i) :

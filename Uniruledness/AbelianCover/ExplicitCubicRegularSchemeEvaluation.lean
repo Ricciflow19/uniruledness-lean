@@ -42,6 +42,51 @@ theorem ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_analyticAt
   let a := branchCubicQuotientRelabelEquiv C.branchSections C.perm C.denominator C.denominator_eq
   exact C.complexPolynomialSolutionEvaluation_analyticAt q x hq (a u)
 
+set_option maxHeartbeats 3500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The original polynomial variables evaluate to the decoded base
+coordinates in the regular cubic chart. -/
+theorem ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_polynomialCoordinate
+    (q : C.complexPolynomialSolutions) (j : Fin 3) :
+    letI := C.ground
+    C.complexCubicQuotientEvaluation q
+      (algebraMap C.ring (B C) (C.complexPolynomialRestriction (MvPolynomial.X j))) =
+      q.val.1 j := by
+  letI := C.ground
+  let g := C.complexPolynomialSolutionsEquiv.symm q
+  let k := C.complexCharacterEvaluationsEquiv g
+  let r := branchLocalRatio (C.branchSections ∘ C.perm) C.denominator
+  let e := branchMixedModelEquiv C.branchSections C.perm C.denominator C.denominator_eq
+  let m := branchCubicQuotientRelabelEquiv C.branchSections C.perm C.denominator C.denominator_eq
+  let u := C.complexPolynomialRestriction (MvPolynomial.X j)
+  have hQ : (C.complexPolynomialCoordinates k.val.1, k.val.2) = q.val :=
+    congrArg Subtype.val (C.complexPolynomialSolutionsEquiv.apply_symm_apply q)
+  change g (m (algebraMap C.ring (B C) u)) = q.val.1 j
+  rw [m.commutes]
+  have h := congrFun (congrArg Prod.fst hQ) j
+  change g (e.symm (algebraMap C.ring (CubicRootAlgebra r) u)) = _ at h
+  rwa [e.symm.commutes] at h
+
+set_option maxHeartbeats 3500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The regular quotient generators evaluate to the decoded radicals. -/
+theorem ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_root
+    (q : C.complexPolynomialSolutions) (j : Fin 3) :
+    C.complexCubicQuotientEvaluation q (branchQuotientRoot (C.branchSections ∘ C.perm) j) = q.val.2 j := by
+  letI := C.ground
+  let g := C.complexPolynomialSolutionsEquiv.symm q
+  let k := C.complexCharacterEvaluationsEquiv g
+  let r := branchLocalRatio (C.branchSections ∘ C.perm) C.denominator
+  let e := branchMixedModelEquiv C.branchSections C.perm C.denominator C.denominator_eq
+  let m := branchCubicQuotientRelabelEquiv C.branchSections C.perm C.denominator C.denominator_eq
+  have hQ : (C.complexPolynomialCoordinates k.val.1, k.val.2) = q.val :=
+    congrArg Subtype.val (C.complexPolynomialSolutionsEquiv.apply_symm_apply q)
+  have h := congrFun (congrArg Prod.snd hQ) j
+  change g (e.symm (cubicRoot r j)) = q.val.2 j at h
+  rw [branchMixedModelEquiv_symm_root] at h
+  change g (m (branchQuotientRoot (C.branchSections ∘ C.perm) j)) = q.val.2 j
+  rwa [branchCubicQuotientRelabelEquiv_root]
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -67,13 +112,8 @@ theorem ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_schemeCoord
   have hBase (u : C.ring) : α (algebraMap C.ring (B C) u) = k.val.1 u := by
     change g (m (algebraMap C.ring (B C) u)) = g (e.symm (algebraMap C.ring (CubicRootAlgebra r) u))
     rw [m.commutes, e.symm.commutes]
-  have hRoot (j : Fin 3) : α (branchQuotientRoot (C.branchSections ∘ C.perm) j) = q.val.2 j := by
-    change g (m (branchQuotientRoot (C.branchSections ∘ C.perm) j)) = q.val.2 j
-    have h := congrFun (congrArg Prod.snd hQ) j
-    change g (e.symm (cubicRoot r j)) = q.val.2 j at h
-    rw [branchCubicQuotientRelabelEquiv_root]
-    rw [branchMixedModelEquiv_symm_root] at h
-    exact h
+  have hRoot (j : Fin 3) : α (branchQuotientRoot (C.branchSections ∘ C.perm) j) = q.val.2 j :=
+    C.complexCubicQuotientEvaluation_root q j
   change Spec.map (CommRingCat.ofHom α) ≫ Spec.map (CommRingCat.ofHom (algebraMap C.ring (B C))) ≫
     C.chart = _ ∧ Spec.map (CommRingCat.ofHom α) ≫ branchCubicToProjective ℂ C.ring C.branchSections C.perm = _
   constructor

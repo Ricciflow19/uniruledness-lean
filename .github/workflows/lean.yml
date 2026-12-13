@@ -2635,4 +2635,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_holomorphic_extension_of_local_dense_extensions
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacter_vertexQuotient_local
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacter_exists_vertexCoefficient
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterCoefficient_eqOn
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionVertexAssembly_apply
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionVertexEquiv_restrict
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionDirectImage_hasCechOnePrimitivesOn_vertex
+          #print axioms Uniruledness.AbelianCover.normalizationAffineFunctionSection
+          #print axioms Uniruledness.AbelianCover.hBranchVertexCotangent_retract_finiteFree_overNormalization
+          #print axioms Uniruledness.AbelianCover.trace_projectiveSummand_eq_genericFinrank
+          #print axioms Uniruledness.AbelianCover.finrank_range_projector_specialization
+          #print axioms Uniruledness.AbelianCover.normalizationAffineCotangent_retract_with_trace_three
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_polynomialCoordinate
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexCubicQuotientEvaluation_root
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_affineRegularChart_and_coordinates
           LEAN
