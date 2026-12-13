@@ -2711,4 +2711,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricAnalyticBranchDLog_exists_local_decomposition
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_exists_local_branchResidues
           #print axioms Uniruledness.AbelianCover.toricAnalyticBranch_mem_closure_simple
+          #print axioms Uniruledness.AbelianCover.exists_holomorphic_extension_of_local_dense_extensions_normed
+          #print axioms Uniruledness.AbelianCover.toricAnalyticBranchCoefficient_fderiv_ne_zero
+          #print axioms Uniruledness.AbelianCover.toricAnalyticBranchResidue_zero_of_zero_expression
+          #print axioms Uniruledness.AbelianCover.ToricAnalyticLogExpression.residue_eq
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogExpression_exists_residues
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogExpression_exists_on_intersection
+          #print axioms Uniruledness.AbelianCover.toricComplexDivisorFrameChange_negativeH
+          #print axioms Uniruledness.AbelianCover.toricAnalyticBranchDLog_transport
+          #print axioms Uniruledness.AbelianCover.ToricAnalyticLogExpression.transport
+          #print axioms Uniruledness.AbelianCover.IsUnramifiedVertexCotangentQuotient.transport
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechOne_residue_closed
+          #print axioms Uniruledness.AbelianCover.toricAnalyticCovectorCechDOne_comp_zero
+          #print axioms Uniruledness.AbelianCover.toricAnalyticLogCechOne_exists_regular_representative
           LEAN

@@ -12,7 +12,7 @@ open Set
 
 noncomputable section
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F]
 
 omit [NormedSpace ℂ E] in
 /-- An open neighborhood of a point meets a dense set arbitrarily
@@ -26,8 +26,8 @@ theorem mem_closure_inter_dense {s U : Set E} (hs : Dense s) (hU : IsOpen U) {x 
 
 /-- Continuous functions on an open set agree whenever they agree
 on its intersection with a dense set. -/
-theorem continuousOn_eqOn_of_dense {s U : Set E} (hs : Dense s) (hU : IsOpen U)
-    {f g : E → ℂ} (hf : ContinuousOn f U) (hg : ContinuousOn g U)
+theorem continuousOn_eqOn_of_dense_normed {s U : Set E} (hs : Dense s) (hU : IsOpen U)
+    {f g : E → F} (hf : ContinuousOn f U) (hg : ContinuousOn g U)
     (h : EqOn f g (U ∩ s)) : EqOn f g U := by
   intro x hx
   apply sub_eq_zero.mp
@@ -37,17 +37,24 @@ theorem continuousOn_eqOn_of_dense {s U : Set E} (hs : Dense s) (hU : IsOpen U)
   intro y hy
   exact sub_eq_zero.mpr (h hy)
 
+theorem continuousOn_eqOn_of_dense {s U : Set E} (hs : Dense s) (hU : IsOpen U)
+    {f g : E → ℂ} (hf : ContinuousOn f U) (hg : ContinuousOn g U)
+    (h : EqOn f g (U ∩ s)) : EqOn f g U :=
+  continuousOn_eqOn_of_dense_normed hs hU hf hg h
+
+variable [NormedSpace ℂ F]
+
 /-- Holomorphic local extensions of a function on a dense set agree
 on overlaps and give a holomorphic function on the whole open set. -/
-theorem exists_holomorphic_extension_of_local_dense_extensions
-    {s U : Set E} (hs : Dense s) (f : E → ℂ)
-    (hLocal : ∀ x ∈ U, ∃ (W : Set E) (g : E → ℂ), IsOpen W ∧ x ∈ W ∧ W ⊆ U ∧
+theorem exists_holomorphic_extension_of_local_dense_extensions_normed
+    {s U : Set E} (hs : Dense s) (f : E → F)
+    (hLocal : ∀ x ∈ U, ∃ (W : Set E) (g : E → F), IsOpen W ∧ x ∈ W ∧ W ⊆ U ∧
       DifferentiableOn ℂ g W ∧ EqOn g f (W ∩ s)) :
-    ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ EqOn g f (U ∩ s) := by
+    ∃ g : E → F, DifferentiableOn ℂ g U ∧ EqOn g f (U ∩ s) := by
   classical
   have hChoice (x : U) := hLocal x.val x.property
   choose W g hW hxW hSub hD hEq using hChoice
-  let G (x : E) : ℂ := if hx : x ∈ U then g ⟨x, hx⟩ x else 0
+  let G (x : E) : F := if hx : x ∈ U then g ⟨x, hx⟩ x else 0
   have agree {i j : U} {x : E} (hi : x ∈ W i) (hj : x ∈ W j) : g i x = g j x := by
     have hDiff (k : U) (hk : x ∈ W k) : DifferentiableAt ℂ (g k) x :=
       (hD k x hk).differentiableAt ((hW k).mem_nhds hk)
@@ -73,6 +80,13 @@ theorem exists_holomorphic_extension_of_local_dense_extensions
   · intro x hx
     let i : U := ⟨x, hx.1⟩
     exact (dite_eq_left hx.1).trans (hEq i ⟨hxW i, hx.2⟩)
+
+theorem exists_holomorphic_extension_of_local_dense_extensions
+    {s U : Set E} (hs : Dense s) (f : E → ℂ)
+    (hLocal : ∀ x ∈ U, ∃ (W : Set E) (g : E → ℂ), IsOpen W ∧ x ∈ W ∧ W ⊆ U ∧
+      DifferentiableOn ℂ g W ∧ EqOn g f (W ∩ s)) :
+    ∃ g : E → ℂ, DifferentiableOn ℂ g U ∧ EqOn g f (U ∩ s) :=
+  exists_holomorphic_extension_of_local_dense_extensions_normed hs f hLocal
 
 end
 
