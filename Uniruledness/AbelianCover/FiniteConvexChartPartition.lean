@@ -20,6 +20,7 @@ structure FiniteConvexChartPartition (d : J → OpenPartialHomeomorph N F) where
   center_mem : ∀ j, center j ∈ (d j).source
   convex : ∀ j, Convex ℝ (d j).target
   weight : J → N → ℝ
+  weight_nonneg : ∀ j q, 0 ≤ weight j q
   support_subset : ∀ j, tsupport (weight j) ⊆ (d j).source
   sum_one : ∀ q, ∑ j, weight j q = 1
   smooth : ∀ j k, ContDiffOn ℝ ∞ (fun y => weight k ((d j).symm y)) (d j).target

@@ -108,12 +108,16 @@ def normalizationCanonicalLineReferenceMetric : ChartHermitianLineMetric c norma
     have h := (normalizationComplexPoints_exists_smoothCanonicalPowerReferenceDensity 1).choose_spec.2.2 i j x hi hj
     simpa only [normalizationCanonicalLineFrameFactor, pow_one] using h
 
-/-- The real curvature class of the analytic canonical line. -/
-def normalizationCanonicalLineCurvatureClass : AtlasDeRhamTwo c A :=
-  Submodule.Quotient.mk (chartHermitianLineMetricCurvature c A normalizationCanonicalLineFrameFactor
+/-- The closed curvature form of the canonical line reference metric. -/
+def normalizationCanonicalLineCurvatureRepresentative : closedChartTwoForms c A :=
+  chartHermitianLineMetricCurvature c A normalizationCanonicalLineFrameFactor
     normalizationComplexPoints_chartTransition_analyticAt
     (fun i j x hx => (normalizationComplexPoints_chartTransition_analyticAt i j x hx).differentiableAt.hasFDerivAt)
-    canonicalLineFrameFactor_analyticAt canonicalLineFrameFactor_ne_zero normalizationCanonicalLineReferenceMetric)
+    canonicalLineFrameFactor_analyticAt canonicalLineFrameFactor_ne_zero normalizationCanonicalLineReferenceMetric
+
+/-- The real curvature class of the analytic canonical line. -/
+def normalizationCanonicalLineCurvatureClass : AtlasDeRhamTwo c A :=
+  Submodule.Quotient.mk normalizationCanonicalLineCurvatureRepresentative
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 20000000 in

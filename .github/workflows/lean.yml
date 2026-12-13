@@ -2853,4 +2853,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fermatPowerChartAt_transition_fderiv
           #print axioms Uniruledness.AbelianCover.exists_fermatPowerConvexAtlas
           #print axioms Uniruledness.AbelianCover.normalizationFermatProductKahlerClass_split
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_transition_det
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCanonicalFrameFactor_eq_inv_det
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCanonicalCurvature_val
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixFromKahlerForm_assoc
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixFromKahlerForm_posDef
+          #print axioms Uniruledness.AbelianCover.hermitianMatrixFromKahlerForm_contDiffOn
+          #print axioms Uniruledness.AbelianCover.hermitianCoordinateTopWedge_apply_standard
+          #print axioms Uniruledness.AbelianCover.standardHermitianRealBasis_apply_eq_planeOrderedFrame
+          #print axioms Uniruledness.AbelianCover.hermitianFromBlocks_det_re
+          #print axioms Uniruledness.AbelianCover.hermitianLogDeterminantCurvature_fromBlocks
+          #print axioms Uniruledness.AbelianCover.productKahlerWedge_trace_fst
+          #print axioms Uniruledness.AbelianCover.productKahlerVolumeDensity_eq
+          #print axioms Uniruledness.AbelianCover.productKahlerCurvatureDensity_factorization
+          #print axioms Uniruledness.AbelianCover.productChartIntegral_factorization
+          #print axioms Uniruledness.AbelianCover.finiteChartIntegral_pos
+          #print axioms Uniruledness.AbelianCover.productClosedChartTwoFormAssembly_class
+          #print axioms Uniruledness.AbelianCover.productClosedChartTwoFormAssembly_val
           LEAN

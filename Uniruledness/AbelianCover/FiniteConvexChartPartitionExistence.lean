@@ -40,8 +40,8 @@ theorem exists_finite_ballTargetChart_partition
     exact restr_mem_maximalAtlas (contDiffGroupoid ∞ (𝓘(ℝ, F))) (hAtlas (s q))
       ((d (s q)).isOpen_inter_preimage isOpen_ball)
   have hCover' : (univ : Set N) ⊆ ⋃ q, (e q).source := fun p _ => mem_iUnion.mpr (hCover p)
-  obtain ⟨ρ, _, hSum, hSupp, hSmooth⟩ := exists_finite_smooth_chart_partition_infty e he hCover'
-  refine ⟨K, r, hCover, ?_, ⟨⟨Subtype.val, ?_, ?_, ρ, hSupp, hSum, hSmooth⟩⟩⟩
+  obtain ⟨ρ, hNonneg, hSum, hSupp, hSmooth⟩ := exists_finite_smooth_chart_partition_infty e he hCover'
+  refine ⟨K, r, hCover, ?_, ⟨⟨Subtype.val, ?_, ?_, ρ, hNonneg, hSupp, hSum, hSmooth⟩⟩⟩
   · intro j k y hy
     exact ballTargetChart_transition_analyticAt d hd (s j) (s k) _ _ _ _ y (hT j) hy
   · intro j
