@@ -2521,4 +2521,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.contDiffOn_real_of_complexDifferentiableOn_prod_coordinate
           #print axioms Uniruledness.AbelianCover.coordinatePuncturedLaurentPositive_differentiableOn
           #print axioms Uniruledness.AbelianCover.coordinatePuncturedLaurentNegative_differentiableOn
+          #print axioms Uniruledness.AbelianCover.cubicCauchyKernel_average
+          #print axioms Uniruledness.AbelianCover.cubicCauchyDescent_factor
+          #print axioms Uniruledness.AbelianCover.cubicCauchyDescent_differentiableOn
+          #print axioms Uniruledness.AbelianCover.cubicCotangentCharacterDescent
+          #print axioms Uniruledness.AbelianCover.cubicCotangentCharacter_logFormula
+          #print axioms Uniruledness.AbelianCover.cubicChartSolution_has_analyticLocalCoordinateMaps_with_diagonalEncoding
+          #print axioms Uniruledness.AbelianCover.ExplicitBranchTransverseChart.complexPolynomialSolutions_has_analyticOpenChart_with_baseProjection_and_diagonalEncoding
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding
+          #print axioms Uniruledness.AbelianCover.normalizationComplexBranchMultiplier_ratio
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.deck_mixedCubicCoordinates
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.deck_mixedCubicCoordinates_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_inertia_linearization
+          #print axioms Uniruledness.AbelianCover.holomorphicCotangentExtraChartCoordinates_eq
+          #print axioms Uniruledness.AbelianCover.holomorphicCotangentExtraChartCoordinates_differentiableOn
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentChartCoordinates_differentiableOn
           LEAN

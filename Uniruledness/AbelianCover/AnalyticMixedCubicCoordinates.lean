@@ -26,13 +26,23 @@ def cubicChartSolution (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
 def mixedCubicBaseCoordinates (B : Finset I) (v : V (I := I)) (i : I) : ℂ :=
   if i ∈ B then v i ^ 3 else v i
 
+/-- Rescale the coordinates corresponding to the ramified roots. -/
+def mixedCubicCoordinateScale (B : Finset I) (m : V (I := I)) : V (I := I) →L[ℂ] V (I := I) :=
+  ContinuousLinearMap.pi fun i =>
+    if i ∈ B then m i • ContinuousLinearMap.proj i else ContinuousLinearMap.proj i
+
+/-- The local encoder respects diagonal rescaling of the radical coordinates. -/
+def MixedCubicEncodeEquivariant (B : Finset I) (encode : V (I := I) × V (I := I) → V (I := I)) : Prop :=
+  ∀ (m : V (I := I)) (p : V (I := I) × V (I := I)),
+    encode (p.1, m * p.2) = mixedCubicCoordinateScale B m (encode p)
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Replace active cubic coordinates by the rescaled roots, and solve
 the other cubic equations by their analytic branches. The two maps
 give inverse coordinates in neighborhoods of the chosen solution. -/
-theorem cubicChartSolution_has_analyticLocalCoordinateMaps
+theorem cubicChartSolution_has_analyticLocalCoordinateMaps_with_diagonalEncoding
     (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
     (B : Finset I) (e : OpenPartialHomeomorph (V (I := I)) (V (I := I)))
     (a u : V (I := I)) (ha : a ∈ e.source)
@@ -48,7 +58,8 @@ theorem cubicChartSolution_has_analyticLocalCoordinateMaps
       (∀ᶠ p in 𝓝 (a, u), cubicChartSolution d s p → decode (encode p) = p) ∧
       (∀ᶠ v in 𝓝 q, e (decode v).1 = mixedCubicBaseCoordinates B v) ∧
       (AnalyticAt ℂ e a → AnalyticAt ℂ encode (a, u)) ∧
-      (AnalyticAt ℂ e.symm (e a) → AnalyticAt ℂ decode q) := by
+      (AnalyticAt ℂ e.symm (e a) → AnalyticAt ℂ decode q) ∧
+      MixedCubicEncodeEquivariant B encode := by
   have hd₀ : d a ≠ 0 := hu.1
   let v₀ := Complex.exp (Complex.log (d a) / 3)
   have hv₀ : v₀ ^ 3 = d a := by
@@ -152,7 +163,7 @@ theorem cubicChartSolution_has_analyticLocalCoordinateMaps
     by_cases hi : i ∈ B
     · exact Eventually.of_forall (fun _ h => (h hi).elim)
     · exact (hXt.eventually ((hψ i).2.2 hi).1).mono (fun _ h _ => h)
-  refine ⟨q, decode, encode, hDQ, rfl, hDecCont, hEncCont, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨q, decode, encode, hDQ, rfl, hDecCont, hEncCont, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · filter_upwards [hIn, hXt.eventually hRootDPow, hXt.eventually hRootDNZ, hXt.eventually hdNZ, hOffPow]
       with v hT hRootDE hRootDNe hdNe hψE
     have hEX : e (x v) = cubic v := e.right_inv hT
@@ -244,6 +255,34 @@ theorem cubicChartSolution_has_analyticLocalCoordinateMaps
     · simp only [if_neg hi]
       have hΨ : AnalyticAt ℂ (ψ i) (x q) := hXQ.symm ▸ (hψ i).2.1
       exact hΨ.comp hX
+
+  · intro m p
+    funext i
+    by_cases hi : i ∈ B
+    · simp [encode, mixedCubicCoordinateScale, hi, mul_left_comm]
+    · simp [encode, mixedCubicCoordinateScale, hi]
+
+/-- The local coordinate maps give the analytic mixed cubic projection. -/
+theorem cubicChartSolution_has_analyticLocalCoordinateMaps
+    (d : V (I := I) → ℂ) (s : I → V (I := I) → ℂ)
+    (B : Finset I) (e : OpenPartialHomeomorph (V (I := I)) (V (I := I)))
+    (a u : V (I := I)) (ha : a ∈ e.source)
+    (hd : AnalyticAt ℂ d a) (hs : ∀ i, AnalyticAt ℂ (s i) a)
+    (he : ∀ i ∈ B, ∀ x, e x i = s i x)
+    (hu : cubicChartSolution d s (a, u)) (hOff : ∀ i ∉ B, u i ≠ 0) :
+    ∃ (q : V (I := I)) (decode : V (I := I) → V (I := I) × V (I := I))
+      (encode : V (I := I) × V (I := I) → V (I := I)),
+      decode q = (a, u) ∧ encode (a, u) = q ∧
+      (∀ᶠ v in 𝓝 q, ContinuousAt decode v) ∧
+      (∀ᶠ p in 𝓝 (a, u), ContinuousAt encode p) ∧
+      (∀ᶠ v in 𝓝 q, cubicChartSolution d s (decode v) ∧ encode (decode v) = v) ∧
+      (∀ᶠ p in 𝓝 (a, u), cubicChartSolution d s p → decode (encode p) = p) ∧
+      (∀ᶠ v in 𝓝 q, e (decode v).1 = mixedCubicBaseCoordinates B v) ∧
+      (AnalyticAt ℂ e a → AnalyticAt ℂ encode (a, u)) ∧
+      (AnalyticAt ℂ e.symm (e a) → AnalyticAt ℂ decode q) := by
+  obtain ⟨q, decode, encode, hQ, hP, hD, hE, hL, hR, hProj, hEA, hDA, _⟩ :=
+    cubicChartSolution_has_analyticLocalCoordinateMaps_with_diagonalEncoding d s B e a u ha hd hs he hu hOff
+  exact ⟨q, decode, encode, hQ, hP, hD, hE, hL, hR, hProj, hEA, hDA⟩
 
 /-- The local solution coordinates expose the mixed cubic base projection. -/
 theorem cubicChartSolution_has_continuousLocalCoordinates_with_baseProjection

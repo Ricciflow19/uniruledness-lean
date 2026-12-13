@@ -53,6 +53,30 @@ private theorem rootMultiplier_branchMultiplier_off (b c : Fin 4) (h : c ≠ b) 
   · intro h
     simp only [rootMultiplier_castSucc, normalizationComplexBranchMultiplier, if_neg h]
 
+private theorem rootMultiplier_branchMultiplier_self (b : Fin 4) (μ : R) :
+    rootMultiplier (normalizationComplexBranchMultiplier b μ) b = if b = 3 then 1 else μ := by
+  refine Fin.lastCases ?_ (fun j => ?_) b
+  · simp [rootMultiplier_three]
+  · have h : j.castSucc ≠ (3 : Fin 4) := Fin.castSucc_ne_last j
+    simp only [rootMultiplier_castSucc, normalizationComplexBranchMultiplier, h, if_false, if_true]
+
+/-- Normalizing by any denominator radical distinct from the given branch
+makes the inertia action multiply exactly that branch ratio. -/
+theorem normalizationComplexBranchMultiplier_ratio (b c d : Fin 4) (hd : d ≠ b) (μ : R) :
+    (homogeneousMultiplier (normalizationComplexBranchMultiplier b μ) c : ℂ) /
+      (homogeneousMultiplier (normalizationComplexBranchMultiplier b μ) d : ℂ) =
+      if c = b then (μ.val : ℂ) else 1 := by
+  let g := normalizationComplexBranchMultiplier b μ
+  have hR : rootMultiplier g c / rootMultiplier g d = if c = b then μ else 1 := by
+    rw [rootMultiplier_branchMultiplier_off b d hd μ]
+    by_cases h : c = b
+    · subst c
+      rw [if_pos rfl, rootMultiplier_branchMultiplier_self b μ]
+      split <;> simp
+    · rw [if_neg h, rootMultiplier_branchMultiplier_off b c h μ, div_self']
+  by_cases h : c = b <;>
+    simpa [h, rootMultiplier_val] using congrArg (fun a : R => (a.val : ℂ)) hR
+
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 /-- At a point above exactly one branch divisor, its deck stabilizer
