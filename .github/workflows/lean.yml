@@ -2830,4 +2830,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.productRightCoordinateFormPullback_eq_at
           #print axioms Uniruledness.AbelianCover.exists_productLocalPrimitive_overlapPotential
           #print axioms Uniruledness.AbelianCover.exists_productNormalizedLocalPrimitives_of_zeroFiberRestrictions
+          #print axioms Uniruledness.AbelianCover.exists_normalizedProductOverlapPotentials
+          #print axioms Uniruledness.AbelianCover.normalizedProductOverlapPotential_cocycle
+          #print axioms Uniruledness.AbelianCover.productPrimitivePartitionCorrection_contDiffOn
+          #print axioms Uniruledness.AbelianCover.productPrimitivePartitionCorrection_sub
+          #print axioms Uniruledness.AbelianCover.productClosedTwoForm_exact_of_normalizedPrimitives
+          #print axioms Uniruledness.AbelianCover.productDeRhamTwo_eq_zero_of_fiberRestrictions_eq_zero
+          #print axioms Uniruledness.AbelianCover.productDeRhamTwoFiberRestrictions_rightInverse
+          #print axioms Uniruledness.AbelianCover.productKahlerClass_eq_assembly
+          #print axioms Uniruledness.AbelianCover.exists_finite_ballTargetChart_cover
+          #print axioms Uniruledness.AbelianCover.ballTargetChart_transition_analyticAt
+          #print axioms Uniruledness.AbelianCover.exists_finite_ballTargetChart_partition
+          #print axioms Uniruledness.AbelianCover.coordinateTwoFormPower_succ_sub
+          #print axioms Uniruledness.AbelianCover.coordinateWedgePowerDifferenceFactor_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateWedgePowerDifferenceFactor_smooth_closed
+          #print axioms Uniruledness.AbelianCover.atlasCurvaturePowerIntegral_eq_of_exact_left
+          #print axioms Uniruledness.AbelianCover.atlasCurvaturePowerIntegral_eq_of_exact_right
           LEAN
