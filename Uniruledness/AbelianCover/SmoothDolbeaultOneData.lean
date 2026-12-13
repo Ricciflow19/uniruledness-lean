@@ -60,6 +60,37 @@ variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
 
 set_option maxHeartbeats 6300000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- A compactly supported plane cutoff eliminates one coordinate of
+a smooth closed Dolbeault datum on the smaller product. -/
+theorem exists_smoothDolbeaultOneCoordinateReduction_of_cutoff {s : Set P} (hs : IsOpen s)
+    {U V K : Set ℂ} (hU : IsOpen U) (hV : IsOpen V) (hUV : U ⊆ V) (hK : IsCompact K) (hKV : K ⊆ V)
+    (b : ℂ → ℝ) (hb : ContDiff ℝ ∞ b) (hOne : ∀ z ∈ U, b z = 1) (hZero : ∀ z ∉ K, b z = 0)
+    (a : SmoothDolbeaultOneData (s ×ˢ V)) :
+    ∃ u : P × ℂ → ℂ, ContDiffOn ℝ ∞ u (s ×ˢ univ) ∧
+      (∀ q ∈ s ×ˢ U, antiHolomorphicFunctionDifferential u (0, 1) q = a.coeff q (0, 1)) ∧
+      (∀ (v : P × ℂ) q, q ∈ s ×ˢ U →
+        antiHolomorphicFunctionDifferential
+          (fun y => a.coeff y v - antiHolomorphicFunctionDifferential u v y) (0, 1) q = 0) ∧
+      (∀ v : P, (∀ q ∈ s ×ˢ V,
+        antiHolomorphicFunctionDifferential (fun y => a.coeff y (0, 1)) (v, 0) q = 0) →
+        ∀ q ∈ s ×ˢ univ, antiHolomorphicFunctionDifferential u (v, 0) q = 0) := by
+  obtain ⟨u, hu, huEq, huPreserve⟩ :=
+    exists_localPlaneDolbeaultSolution_of_cutoff hs hV hK hKV b hb hOne hZero (a.smooth (0, 1))
+  refine ⟨u, hu, huEq, ?_, huPreserve⟩
+  intro v q hq
+  let W := s ×ˢ U
+  have hW : IsOpen W := hs.prod hU
+  have hSmall : W ⊆ s ×ˢ V := Set.prod_mono Subset.rfl hUV
+  have huSmall : ContDiffOn ℝ ∞ u W := hu.mono (Set.prod_mono Subset.rfl (subset_univ _))
+  let b := (a.mono hSmall).subDifferential hW u huSmall
+  have hZero : ∀ᶠ y in 𝓝 q, b.coeff y (0, 1) = 0 := by
+    filter_upwards [hW.eventually_mem hq] with y hy
+    rw [show b.coeff y (0, 1) = a.coeff y (0, 1) - antiHolomorphicFunctionDifferential u (0, 1) y from rfl]
+    exact sub_eq_zero.mpr (huEq y hy).symm
+  exact (b.closed q hq).coefficients_antiDerivative_eq_zero hZero v
+
+set_option maxHeartbeats 6300000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Solve the disk component of a smooth closed datum on a smaller
 disk. The residual datum has zero disk coefficient and all its
 coefficients are holomorphic in the disk variable. -/
@@ -74,19 +105,12 @@ theorem exists_smoothDolbeaultOneCoordinateReduction {s : Set P} (hs : IsOpen s)
       (∀ v : P, (∀ q ∈ s ×ˢ ball (0 : ℂ) R,
         antiHolomorphicFunctionDifferential (fun y => a.coeff y (0, 1)) (v, 0) q = 0) →
         ∀ q ∈ s ×ˢ univ, antiHolomorphicFunctionDifferential u (v, 0) q = 0) := by
-  obtain ⟨u, hu, huEq, huPreserve⟩ := exists_localPlaneDolbeaultSolution hs hr hrR (a.smooth (0, 1))
-  refine ⟨u, hu, huEq, ?_, huPreserve⟩
-  intro v q hq
-  let W := s ×ˢ ball (0 : ℂ) r
-  have hW : IsOpen W := hs.prod isOpen_ball
-  have hSmall : W ⊆ s ×ˢ ball (0 : ℂ) R := Set.prod_mono Subset.rfl (ball_subset_ball hrR.le)
-  have huSmall : ContDiffOn ℝ ∞ u W := hu.mono (Set.prod_mono Subset.rfl (subset_univ _))
-  let b := (a.mono hSmall).subDifferential hW u huSmall
-  have hZero : ∀ᶠ y in 𝓝 q, b.coeff y (0, 1) = 0 := by
-    filter_upwards [hW.eventually_mem hq] with y hy
-    rw [show b.coeff y (0, 1) = a.coeff y (0, 1) - antiHolomorphicFunctionDifferential u (0, 1) y from rfl]
-    exact sub_eq_zero.mpr (huEq y hy).symm
-  exact (b.closed q hq).coefficients_antiDerivative_eq_zero hZero v
+  let b : ContDiffBump (0 : ℂ) := ⟨r, (r + R) / 2, hr, by linarith⟩
+  exact exists_smoothDolbeaultOneCoordinateReduction_of_cutoff hs isOpen_ball isOpen_ball
+    (ball_subset_ball hrR.le) (isCompact_closedBall 0 b.rOut)
+    (closedBall_subset_ball (show b.rOut < R by dsimp [b]; linarith))
+    b b.contDiff (fun z hz => b.one_of_mem_closedBall (ball_subset_closedBall hz))
+    (fun z hz => b.zero_of_le_dist (le_of_lt (lt_of_not_ge hz))) a
 
 end
 

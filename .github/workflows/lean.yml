@@ -2664,4 +2664,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentDirectImage_hasCechOnePrimitivesOn_vertex
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangent_injectiveQuotient_sections_lift
           #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification_surjective_of_regularCech
+          #print axioms Uniruledness.AbelianCover.exists_localPlaneDolbeaultSolution_of_cutoff
+          #print axioms Uniruledness.AbelianCover.exists_smoothDolbeaultOneCoordinateReduction_of_cutoff
+          #print axioms Uniruledness.AbelianCover.planeCoordinateCutoff_annulus
+          #print axioms Uniruledness.AbelianCover.exists_dolbeaultSolutionOnCoordinateProduct
+          #print axioms Uniruledness.AbelianCover.localAnnularLaurent_hasSum
+          #print axioms Uniruledness.AbelianCover.boundedToricLaurentExpansion_hasSum
+          #print axioms Uniruledness.AbelianCover.exists_laurent_approximation_on_inner_product
+          #print axioms Uniruledness.AbelianCover.exists_dolbeaultPotential_puncturedProduct
+          #print axioms Uniruledness.AbelianCover.exists_smoothCechOnePrimitive_on_open
+          #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_of_dolbeault
+          #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_puncturedProduct
           LEAN
