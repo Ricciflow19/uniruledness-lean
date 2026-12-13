@@ -2675,4 +2675,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smoothCechOnePrimitive_on_open
           #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_of_dolbeault
           #print axioms Uniruledness.AbelianCover.exists_holomorphicCechOnePrimitive_puncturedProduct
+          #print axioms Uniruledness.AbelianCover.differentiableAt_laurentContourTransform_of_circle_subset
+          #print axioms Uniruledness.AbelianCover.exists_holomorphic_coordinate_quotient
+          #print axioms Uniruledness.AbelianCover.exists_local_holomorphic_coordinate_division
+          #print axioms Uniruledness.AbelianCover.exists_holomorphic_hypersurface_extension_puncturedProduct
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_has_analytic_coordinate_at_zero
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_holomorphic_division
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_extend_holomorphic_on_intersection
+          #print axioms Uniruledness.AbelianCover.toricAnalyticTransportFrame_differentiableOn
+          #print axioms Uniruledness.AbelianCover.toricAnalyticNormalizeFrame_transport
+          #print axioms Uniruledness.AbelianCover.toricAnalyticFrame_eqOn_of_normalize_eq
+          #print axioms Uniruledness.AbelianCover.toricAnalyticNormalizeFrame_branchCoefficient
+          #print axioms Uniruledness.AbelianCover.negativeH_analyticCechZero_eq_zero_on_vertices
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeAnalyticResidueCech_exact_one
+          #print axioms Uniruledness.AbelianCover.hBranchNegativeAnalyticResidueCech_zero
           LEAN

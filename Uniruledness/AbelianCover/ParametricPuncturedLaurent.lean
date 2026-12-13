@@ -17,6 +17,43 @@ variable [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 private def puncturedPlane : Set ℂ := {z | z ≠ 0}
 
 set_option maxHeartbeats 5200000 in
+/-- A Laurent contour transform is holomorphic in its parameters when
+the integration circle lies in the domain of the family. -/
+theorem differentiableAt_laurentContourTransform_of_circle_subset
+    {B : Set H} {W S : Set ℂ} (hB : IsOpen B) (hW : IsOpen W) {p : H × ℂ}
+    (hp : p ∈ B ×ˢ W) {f : H × ℂ → E}
+    (hf : DifferentiableOn ℂ f (B ×ˢ S))
+    (hfSmooth : ContDiffOn ℝ 1 f (B ×ˢ S))
+    {r : ℝ} (hr : 0 < r) (hCircle : sphere 0 r ⊆ S) {k : ℂ → ℂ → ℂ}
+    (hkSmooth : ContDiffOn ℝ 1 k.uncurry (W ×ˢ sphere 0 r))
+    (hk : ∀ z ∈ sphere (0 : ℂ) r, DifferentiableOn ℂ (fun w => k w z) W) :
+    DifferentiableAt ℂ (fun q : H × ℂ =>
+      (2 * Real.pi * I : ℂ)⁻¹ • ∮ z in C(0, r), k q.2 z • f (q.1, z)) p := by
+  let F (q : H × ℂ) (z : ℂ) := k q.2 z • f (q.1, z)
+  have hSmooth : ContDiffOn ℝ 1 F.uncurry ((B ×ˢ W) ×ˢ sphere 0 r) := by
+    have hFirst : ContDiff ℝ 1 (fun q : (H × ℂ) × ℂ => (q.1.1, q.2)) :=
+      (contDiff_fst.comp contDiff_fst).prodMk contDiff_snd
+    have hSecond : ContDiff ℝ 1 (fun q : (H × ℂ) × ℂ => (q.1.2, q.2)) :=
+      (contDiff_snd.comp contDiff_fst).prodMk contDiff_snd
+    have hMapFirst : MapsTo (fun q : (H × ℂ) × ℂ => (q.1.1, q.2))
+        ((B ×ˢ W) ×ˢ sphere 0 r) (B ×ˢ S) :=
+      fun _ hq => ⟨hq.1.1, hCircle hq.2⟩
+    have hMapSecond : MapsTo (fun q : (H × ℂ) × ℂ => (q.1.2, q.2))
+        ((B ×ˢ W) ×ˢ sphere 0 r) (W ×ˢ sphere 0 r) :=
+      fun _ hq => ⟨hq.1.2, hq.2⟩
+    exact (hkSmooth.comp hSecond.contDiffOn hMapSecond).smul
+      (hfSmooth.comp hFirst.contDiffOn hMapFirst)
+  have hDiff (z : ℂ) (hz : z ∈ sphere 0 r) :
+      DifferentiableOn ℂ (fun q => F q z) (B ×ˢ W) := by
+    intro q hq
+    have hk' := (hk z hz q.2 hq.2).differentiableAt (hW.mem_nhds hq.2)
+    have hf' : DifferentiableOn ℂ (fun y : H × ℂ => f (y.1, z)) (B ×ˢ W) :=
+      hf.comp ((differentiable_fst.prodMk (differentiable_const z)).differentiableOn)
+        (fun _ hy => ⟨hy.1, hCircle hz⟩)
+    exact (hk'.comp q differentiableAt_snd).differentiableWithinAt.smul (hf' q hq)
+  exact (differentiableAt_complex_parametric_circleIntegral (hB.prod hW) hp hr.le
+    (fun _ h => h) hSmooth hDiff).const_smul _
+
 private theorem differentiableAt_laurentContourTransform
     {B : Set H} {W : Set ℂ} (hB : IsOpen B) (hW : IsOpen W) {p : H × ℂ}
     (hp : p ∈ B ×ˢ W) {f : H × ℂ → E}
@@ -27,38 +64,11 @@ private theorem differentiableAt_laurentContourTransform
     (hk : ∀ z ∈ sphere (0 : ℂ) r, DifferentiableOn ℂ (fun w => k w z) W) :
     DifferentiableAt ℂ (fun q : H × ℂ =>
       (2 * Real.pi * I : ℂ)⁻¹ • ∮ z in C(0, r), k q.2 z • f (q.1, z)) p := by
-  let F (q : H × ℂ) (z : ℂ) := k q.2 z • f (q.1, z)
-  have hDomain : IsOpen (B ×ˢ puncturedPlane) :=
-    hB.prod (isClosed_singleton (X := ℂ) (x := 0)).isOpen_compl
-  have hNotZero {z : ℂ} (hz : z ∈ sphere 0 r) : z ∈ puncturedPlane := by
-    intro he
-    subst z
-    have hEq : (0 : ℝ) = r := by simpa using hz
-    exact hr.ne' hEq.symm
-  have hSmooth : ContDiffOn ℝ 1 F.uncurry ((B ×ˢ W) ×ˢ sphere 0 r) := by
-    have hFirst : ContDiff ℝ 1 (fun q : (H × ℂ) × ℂ => (q.1.1, q.2)) :=
-      (contDiff_fst.comp contDiff_fst).prodMk contDiff_snd
-    have hSecond : ContDiff ℝ 1 (fun q : (H × ℂ) × ℂ => (q.1.2, q.2)) :=
-      (contDiff_snd.comp contDiff_fst).prodMk contDiff_snd
-    have hMapFirst : MapsTo (fun q : (H × ℂ) × ℂ => (q.1.1, q.2))
-        ((B ×ˢ W) ×ˢ sphere 0 r) (B ×ˢ puncturedPlane) :=
-      fun _ hq => ⟨hq.1.1, hNotZero hq.2⟩
-    have hMapSecond : MapsTo (fun q : (H × ℂ) × ℂ => (q.1.2, q.2))
-        ((B ×ˢ W) ×ˢ sphere 0 r) (W ×ˢ sphere 0 r) :=
-      fun _ hq => ⟨hq.1.2, hq.2⟩
-    exact (hkSmooth.comp hSecond.contDiffOn hMapSecond).smul
-      (hfSmooth.comp hFirst.contDiffOn hMapFirst)
-  have hDiff (z : ℂ) (hz : z ∈ sphere 0 r) :
-      DifferentiableOn ℂ (fun q => F q z) (B ×ˢ W) := by
-    intro q hq
-    have hk' := (hk z hz q.2 hq.2).differentiableAt (hW.mem_nhds hq.2)
-    have hf' := (hf (q.1, z) ⟨hq.1, hNotZero hz⟩).differentiableAt
-      (hDomain.mem_nhds ⟨hq.1, hNotZero hz⟩)
-    have hj : DifferentiableAt ℂ (fun x : H × ℂ => (x.1, z)) q :=
-      differentiableAt_fst.prodMk (differentiableAt_const z)
-    exact ((hk'.comp q differentiableAt_snd).smul (hf'.comp q hj)).differentiableWithinAt
-  exact (differentiableAt_complex_parametric_circleIntegral (hB.prod hW) hp hr.le
-    (fun _ h => h) hSmooth hDiff).const_smul _
+  refine differentiableAt_laurentContourTransform_of_circle_subset hB hW hp hf hfSmooth hr ?_ hkSmooth hk
+  intro z hz he
+  subst z
+  have hEq : (0 : ℝ) = r := by simpa using mem_sphere_iff_norm.mp hz
+  exact hr.ne' hEq.symm
 
 set_option maxHeartbeats 4600000 in
 /-- The nonnegative Laurent projection is jointly holomorphic in the
