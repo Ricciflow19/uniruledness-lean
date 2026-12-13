@@ -38,7 +38,9 @@ theorem normalizationAnalyticFunctionInChart_differentiableOn
 set_option maxHeartbeats 12500000 in
 set_option maxRecDepth 3072 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem normalizationAnalyticFunctionCharacter_inertiaWeight
+/-- The scalar character in the local chart has the prescribed
+coordinate weight under each branch rotation. -/
+theorem normalizationAnalyticFunctionCharacter_inertiaWeight
     {ξ : ℂ} (hξ : IsPrimitiveRoot ξ 3) (a : CoverCharacter) (U : Opens Y)
     (b : holomorphicFunctions c (f.frameHom U))
     (hEigen : ∀ g : CoverCharacter,

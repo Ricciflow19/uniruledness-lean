@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.CoordinateCubicCauchyDescent
 import Uniruledness.AbelianCover.AnalyticMixedCubicCoordinates
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Joint weighted holomorphic descent at intersections of cubic branches
@@ -117,6 +118,36 @@ theorem mixedCubicPolydisc_weightedDescent {ξ : ℂ} (hξ : IsPrimitiveRoot ξ 
         rw [show y i = x i from Function.update_of_ne (hjNe hi) _ _]
       rw [Finset.prod_insert hj, mul_assoc, ← hCoord, ← hProd, hFactor y hY]
       exact hF₀
+
+/-- The mixed cubic projection maps the source polydisc onto the
+base polydisc with cubed radii in the active coordinates. -/
+theorem mixedCubicBaseCoordinates_surjOn_polydisc
+    (B : Finset (Fin 3)) (c : V) (s r : R)
+    (hC : ∀ j ∈ B, c j = 0) (hs : ∀ j ∈ B, 0 < s j) :
+    SurjOn (mixedCubicBaseCoordinates B)
+      (complexCoordinatePolydisc c (mixedCubicPolydiscRadii B s r))
+      (complexCoordinatePolydisc c (mixedCubicPolydiscRadii B (fun j => s j ^ 3) r)) := by
+  classical
+  intro x hx
+  choose y₀ hy₀ using fun j : Fin 3 => IsAlgClosed.exists_pow_nat_eq (x j) (by decide : 0 < (3 : ℕ))
+  let y (j : Fin 3) := if j ∈ B then y₀ j else x j
+  refine ⟨y, ?_, ?_⟩
+  · intro j
+    have h := hx j
+    by_cases hj : j ∈ B
+    · have h' : ‖x j‖ < s j ^ 3 := by simpa [mixedCubicPolydiscRadii, hj, hC j hj, mem_ball_zero_iff] using h
+      have hn : ‖y₀ j‖ ^ 3 = ‖x j‖ := by rw [← norm_pow, hy₀]
+      have hR : ‖y₀ j‖ < s j := by
+        by_contra hn'
+        have hGe : s j ≤ ‖y₀ j‖ := le_of_not_gt hn'
+        have hPow : s j ^ 3 ≤ ‖y₀ j‖ ^ 3 := by gcongr; exact (hs j hj).le
+        exact h'.not_ge (hn ▸ hPow)
+      simpa only [y, hj, ite_true, mixedCubicPolydiscRadii, hC j hj, mem_ball_zero_iff] using hR
+    · simpa only [y, hj, ite_false, mixedCubicPolydiscRadii] using h
+  · funext j
+    by_cases hj : j ∈ B
+    · simp [mixedCubicBaseCoordinates, y, hj, hy₀]
+    · simp [mixedCubicBaseCoordinates, y, hj]
 
 end
 

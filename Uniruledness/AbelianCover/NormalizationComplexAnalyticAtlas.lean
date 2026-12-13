@@ -38,8 +38,9 @@ set_option maxRecDepth 3072 in
 set_option maxHeartbeats 13000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Every point of the normalization has an analytic chart with the
-base projection in mixed cubic form. -/
-theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding (q : normalizationComplexPoints) :
+base projection in mixed cubic form and the decoded radical ratios
+satisfying the explicit polynomial equations. -/
+theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding_and_equations (q : normalizationComplexPoints) :
     ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (A : NormalizationComplexAnalyticChart),
       q ∈ A.chart.source ∧
       let p := (A.decode (A.chart q)).1
@@ -51,7 +52,12 @@ theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diag
         (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc))) ∧
       (∀ᶠ v in 𝓝 (A.chart q), e (A.decode v).1 = mixedCubicBaseCoordinates B v) ∧
       MixedCubicEncodeEquivariant B A.encode ∧
-      (∀ j, (A.decode (A.chart q)).2 j = 0 ↔ j ∈ B) := by
+      (∀ j, (A.decode (A.chart q)).2 j = 0 ↔ j ∈ B) ∧
+      ∀ v ∈ A.chart.target,
+        cubicChartSolution
+          (fun z => MvPolynomial.aeval z (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder 3)))
+          (fun j z => MvPolynomial.aeval z (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc)))
+          (A.decode v) := by
   obtain ⟨i, C, a, E, t, _, hE, rfl, hBase, hRad, hA⟩ :=
     normalizationComplexPoint_has_cubicChart_with_projective_coordinates q
   obtain ⟨B, e, g, encode, ht, hEncode, hDecode, hLocal, hVanishing, hPivot, hBranch, hProj, hScale⟩ :=
@@ -93,7 +99,7 @@ theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diag
     rw [hCenter]
     change (g.symm (g t)).val.1 = t.val.1
     rw [g.left_inv ht]
-  refine ⟨B, e, A, hChart, ?_, ?_, ?_, hBranch, ?_, hScale, ?_⟩
+  refine ⟨B, e, A, hChart, ?_, ?_, ?_, hBranch, ?_, hScale, ?_, ?_⟩
   · rw [hPoint]
     exact hLocal
   · rw [hPoint]
@@ -119,6 +125,28 @@ theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diag
       rw [h, zero_div] at hEquation
       by_contra hRoot
       exact (pow_ne_zero 3 hRoot) hEquation
+
+  · intro v _
+    exact (g.symm v).property.2
+
+/-- The decoded chart gives mixed cubic coordinates and a diagonal
+encoding for the branch inertia. -/
+theorem normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding (q : normalizationComplexPoints) :
+    ∃ (B : Finset (Fin 3)) (e : OpenPartialHomeomorph V V) (A : NormalizationComplexAnalyticChart),
+      q ∈ A.chart.source ∧
+      let p := (A.decode (A.chart q)).1
+      (p ∈ e.source ∧ AnalyticAt ℂ e p ∧ AnalyticAt ℂ e.symm (e p)) ∧
+      (∀ j, j ∈ B ↔ MvPolynomial.aeval p
+        (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc)) = 0) ∧
+      MvPolynomial.aeval p (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder 3)) ≠ 0 ∧
+      (∀ j ∈ B, ∀ x, e x j = MvPolynomial.aeval x
+        (hBranchPolynomialSection ℂ A.baseIndex (A.radicalOrder j.castSucc))) ∧
+      (∀ᶠ v in 𝓝 (A.chart q), e (A.decode v).1 = mixedCubicBaseCoordinates B v) ∧
+      MixedCubicEncodeEquivariant B A.encode ∧
+      (∀ j, (A.decode (A.chart q)).2 j = 0 ↔ j ∈ B) := by
+  obtain ⟨B, e, A, hq, he, hVanishing, hPivot, hBranch, hProj, hScale, hRoots, _⟩ :=
+    normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding_and_equations q
+  exact ⟨B, e, A, hq, he, hVanishing, hPivot, hBranch, hProj, hScale, hRoots⟩
 
 /-- Every point has a holomorphic chart realizing the mixed cubic projection. -/
 theorem normalizationComplexPoint_has_analyticChart_with_baseProjection (q : normalizationComplexPoints) :

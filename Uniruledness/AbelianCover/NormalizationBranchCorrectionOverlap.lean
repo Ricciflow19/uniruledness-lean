@@ -25,7 +25,9 @@ def normalizationChartVertexProjection (C : NormalizationComplexAnalyticChart) :
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 14000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem normalizationChart_baseChart_eq_vertexMap (C : NormalizationComplexAnalyticChart) :
+/-- The base map recorded in the normalization chart is the
+parametrization of its toric vertex chart. -/
+theorem normalizationChart_baseChart_eq_vertexMap (C : NormalizationComplexAnalyticChart) :
     C.baseChart = toricComplexVertexMap C.baseIndex := by
   funext v
   apply Subtype.ext

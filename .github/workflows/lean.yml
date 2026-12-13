@@ -890,7 +890,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.pulledBackDivisor_liftedWallDegree
           #print axioms Uniruledness.AbelianCover.pulledBackExceptionalBoundary_liftedWallDegree
           #print axioms Uniruledness.AbelianCover.branchCharacterRationalLattice_away
-          #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_basis
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterFrameValue_mixedChart
           #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogCotangent_eq
           #print axioms Uniruledness.AbelianCover.mixedChartRegularCharacterImage_iff
           #print axioms Uniruledness.AbelianCover.mixedBranchCharacterLogImage_iff
@@ -2622,4 +2622,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mixedCubicCotangentPolydisc_weightedDescent
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacter_mixedDescent
           #print axioms Uniruledness.AbelianCover.mixedCubicCotangent_apply_logFrame
+          #print axioms Uniruledness.AbelianCover.branchMixedModelEquiv_basis
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoint_has_analyticChart_with_baseProjection_and_diagonalEncoding_and_equations
+          #print axioms Uniruledness.AbelianCover.mixedCubicEncodingFactor_analyticAt
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.activeEncodingFactor_cubeAt
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterFrameValue_changeFrame
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.vertexCharacterFrame_unit
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterFrameValue_eigen
+          #print axioms Uniruledness.AbelianCover.normalizationVertexCharacterFrameValue_ne_zero
+          #print axioms Uniruledness.AbelianCover.mixedCubicBaseCoordinates_surjOn_polydisc
+          #print axioms Uniruledness.AbelianCover.normalizationComplexProjection_fiber_deck_smul
+          #print axioms Uniruledness.AbelianCover.exists_holomorphic_extension_of_local_dense_extensions
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacter_vertexQuotient_local
+          #print axioms Uniruledness.AbelianCover.normalizationAnalyticFunctionCharacter_exists_vertexCoefficient
           LEAN
