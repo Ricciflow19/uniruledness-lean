@@ -2878,4 +2878,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.productKahlerCurvatureDensity_binomial
           #print axioms Uniruledness.AbelianCover.atlasKahlerCanonicalMetric_curvature_eq_neg
           #print axioms Uniruledness.AbelianCover.exists_atlasKahlerScalarWedge
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCurvatureIntegral_eq_of_classes_eq
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCanonicalIntegral_split_neg
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProductCanonicalIntegral_neg
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_exists_scalarIntegral_neg
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_kahlerVolume_pos
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_kahlerScalar_exists_negative_point
+          #print axioms Uniruledness.AbelianCover.normalizationFermatProduct_riemannianScalarPositive
           LEAN
