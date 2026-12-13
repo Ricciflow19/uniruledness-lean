@@ -2779,4 +2779,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationToricCechAnalytificationSection_evaluate
           #print axioms Uniruledness.AbelianCover.normalizationCotangentCechVertexBoundary_quotient
           #print axioms Uniruledness.AbelianCover.normalizationAnalyticCotangentCharacterCech_exists_algebraic_representative
+          #print axioms Uniruledness.AbelianCover.normalizationToricCechAnalytificationOnBase_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationToricPreimageCechAnalytification_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationCotangentDerivedHOneAnalytification_surjective
+          #print axioms Uniruledness.AbelianCover.normalizationOneOne_finrank_eq
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalarIntegral_neg
+          #print axioms Uniruledness.AbelianCover.normalizationKahlerScalar_exists_negative_point
           LEAN
