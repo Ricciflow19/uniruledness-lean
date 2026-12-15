@@ -13,7 +13,7 @@ noncomputable section
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
-local instance : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
+local instance disjointFramedCircleTubes_coreDim : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
 
 variable {H M : Type} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
 

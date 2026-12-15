@@ -16,8 +16,8 @@ private abbrev Zmodel := Fin 3 → ℂ
 private abbrev Model := 𝓡∂ 7
 private abbrev Time := Set.Ico (0 : ℝ) 1
 
-local instance : ChartedSpace Zmodel Z := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold 𝓘(ℝ, Zmodel) ω Z := normalizationComplexPoints_isRealManifold
+local instance normalizationCollarTransfer_zCharts : ChartedSpace Zmodel Z := normalizationComplexAnalyticChartedSpace
+local instance normalizationCollarTransfer_zSmooth : IsManifold 𝓘(ℝ, Zmodel) ω Z := normalizationComplexPoints_isRealManifold
 
 /-- Both collars transport through the smooth open embedding of the
 retained region. The incoming normalization has the same marked
