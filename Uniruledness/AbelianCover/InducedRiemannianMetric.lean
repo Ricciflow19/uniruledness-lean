@@ -27,20 +27,22 @@ private def inducedInnerProductSection (f : M → F) (q : M) : T (E := E) q →L
   let D := mvfderiv 𝓘(ℝ, E) f q
   (innerSL ℝ (E := F)).bilinearComp D D
 
-private theorem contDiffAt_bilinearComp
-    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {n : ℕ∞ω}
-    (Q : Form F) (A : X → E →L[ℝ] F) (x : X) (hA : ContDiffAt ℝ n A x) :
-    ContDiffAt ℝ n (fun y => Q.bilinearComp (A y) (A y)) x := by
-  let flip₁ := (ContinuousLinearMap.flipₗᵢ ℝ E F ℝ).toContinuousLinearEquiv.toContinuousLinearMap
-  let flip₂ := (ContinuousLinearMap.flipₗᵢ ℝ E E ℝ).toContinuousLinearEquiv.toContinuousLinearMap
-  have hFlip₁ : ContDiff ℝ n (flip₁ : (E →L[ℝ] F →L[ℝ] ℝ) → (F →L[ℝ] E →L[ℝ] ℝ)) :=
-    ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := E →L[ℝ] F →L[ℝ] ℝ) (F := F →L[ℝ] E →L[ℝ] ℝ) flip₁
-  have hFlip₂ : ContDiff ℝ n (flip₂ : Form E → Form E) :=
-    ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := Form E) (F := Form E) flip₂
-  have h₁ : ContDiffAt ℝ n (fun y => Q.comp (A y)) x :=
-    (contDiffAt_const (c := Q)).clm_comp hA
-  have h₂ : ContDiffAt ℝ n (fun y => (Q.comp (A y)).flip) x := hFlip₁.contDiffAt.comp x h₁
-  have h₃ : ContDiffAt ℝ n (fun y => (Q.comp (A y)).flip.comp (A y)) x := h₂.clm_comp hA
+theorem contDiffAt_bilinearComp
+    {U W X : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup X] [NormedSpace ℝ X] {n : ℕ∞ω}
+    (Q : X → Form W) (A : X → U →L[ℝ] W) (x : X)
+    (hQ : ContDiffAt ℝ n Q x) (hA : ContDiffAt ℝ n A x) :
+    ContDiffAt ℝ n (fun y => (Q y).bilinearComp (A y) (A y)) x := by
+  let flip₁ := (ContinuousLinearMap.flipₗᵢ ℝ U W ℝ).toContinuousLinearEquiv.toContinuousLinearMap
+  let flip₂ := (ContinuousLinearMap.flipₗᵢ ℝ U U ℝ).toContinuousLinearEquiv.toContinuousLinearMap
+  have hFlip₁ : ContDiff ℝ n (flip₁ : (U →L[ℝ] W →L[ℝ] ℝ) → (W →L[ℝ] U →L[ℝ] ℝ)) :=
+    ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := U →L[ℝ] W →L[ℝ] ℝ) (F := W →L[ℝ] U →L[ℝ] ℝ) flip₁
+  have hFlip₂ : ContDiff ℝ n (flip₂ : Form U → Form U) :=
+    ContinuousLinearMap.contDiff (𝕜 := ℝ) (E := Form U) (F := Form U) flip₂
+  have h₁ : ContDiffAt ℝ n (fun y => (Q y).comp (A y)) x :=
+    hQ.clm_comp hA
+  have h₂ : ContDiffAt ℝ n (fun y => ((Q y).comp (A y)).flip) x := hFlip₁.contDiffAt.comp x h₁
+  have h₃ : ContDiffAt ℝ n (fun y => ((Q y).comp (A y)).flip.comp (A y)) x := h₂.clm_comp hA
   exact hFlip₂.contDiffAt.comp x h₃
 
 private theorem inducedInnerProductSection_chart
@@ -121,7 +123,7 @@ def inducedInnerProductRiemannianMetric [FiniteDimensional ℝ E]
     have hD := hF.fderiv_right (m := ∞) (by simp)
     have hChart : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ e p :=
       (contMDiffOn_chart (I := 𝓘(ℝ, E)) (n := ∞) (x := p) p hp).contMDiffAt (e.open_source.mem_nhds hp)
-    have hPull := (contDiffAt_bilinearComp (innerSL ℝ) _ (e p) hD).contMDiffAt.comp p hChart
+    have hPull := (contDiffAt_bilinearComp (fun _ : E => innerSL ℝ (E := F)) _ (e p) contDiffAt_const hD).contMDiffAt.comp p hChart
     apply hPull.congr_of_eventuallyEq
     filter_upwards [e.open_source.eventually_mem hp] with q hq
     exact inducedInnerProductSection_chart f hf p q hq

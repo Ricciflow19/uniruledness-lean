@@ -40,6 +40,32 @@ private theorem realChart_inverse_mfderiv (p : M) (x : V (I := I))
     show (OpenPartialHomeomorph.refl (V (I := I)) : V (I := I) → V (I := I)) = id from rfl]
   rfl
 
+/-- A coordinate matrix in a chosen linear basis pairs the actual
+tangent vectors given by the derivative of the inverse chart. -/
+theorem riemannianMetricCoordinateMatrix_pair_of_chartInverse
+    {E P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace P]
+    [ChartedSpace E P] [IsManifold 𝓘(ℝ, E) ∞ P]
+    (G : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (TangentSpace (M := P) 𝓘(ℝ, E)))
+    (p : P) (B : (I → ℝ) ≃L[ℝ] E) (x v w : I → ℝ)
+    (hx : B x ∈ (chartAt E p).target) :
+    let c := chartAt E p
+    let D := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (B x)
+    v ⬝ᵥ (riemannianMetricCoordinateMatrix G p B x *ᵥ w) =
+      G.inner (c.symm (B x)) (D (B v)) (D (B w)) := by
+  let c := chartAt E p
+  let D : E →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (B x)
+  rw [riemannianMetricCoordinateMatrix_pair]
+  change tangentMetricChartForm G p (c.symm (B x)) (B v) (B w) =
+    G.inner (c.symm (B x)) (D (B v)) (D (B w))
+  have hD := TangentBundle.symmL_trivializationAt (I := 𝓘(ℝ, E)) (c.map_target hx)
+  have hT := TangentBundle.symmL_trivializationAt_eq_core (I := 𝓘(ℝ, E)) (c.map_target hx)
+  simp only [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm,
+    range_id, mfderivWithin_univ, Function.id_comp, Function.comp_id] at hD
+  rw [show chartAt E p (c.symm (B x)) = B x from c.right_inv hx] at hD
+  rw [tangentMetricChartForm_apply G p (c.symm (B x)) (c.map_target hx)]
+  have hC : tangentCoordChange 𝓘(ℝ, E) p (c.symm (B x)) (c.symm (B x)) = D := hT.symm.trans hD
+  rw [hC]
+
 /-- The preferred coordinate matrix pairs vectors by applying the
 derivative of the inverse chart and evaluating the native metric. -/
 theorem realMetricCoordinateMatrix_pair_chartInverse (G : Metric I M)
@@ -47,12 +73,8 @@ theorem realMetricCoordinateMatrix_pair_chartInverse (G : Metric I M)
     let c := chartAt (V (I := I)) p
     let D := mfderiv (Model I) (Model I) c.symm x
     v ⬝ᵥ (riemannianPreferredChartMatrix G p x *ᵥ w) = G.inner (c.symm x) (D v) (D w) := by
-  let c := chartAt (V (I := I)) p
-  let A : V (I := I) →L[ℝ] V (I := I) := mfderiv (Model I) (Model I) c.symm x
-  simp only [riemannianPreferredChartMatrix, riemannianMetricCoordinateMatrix_pair, ContinuousLinearEquiv.refl_apply]
-  change tangentMetricChartForm G p (c.symm x) v w = G.inner (c.symm x) (A v) (A w)
-  have hA : A = tangentCoordChange (Model I) p (c.symm x) (c.symm x) := realChart_inverse_mfderiv p x hx
-  rw [hA, tangentMetricChartForm_apply G p (c.symm x) (c.map_target hx)]
+  exact riemannianMetricCoordinateMatrix_pair_of_chartInverse G p
+    (ContinuousLinearEquiv.refl ℝ (V (I := I))) x v w hx
 
 /-- A native tangent isometry gives the pullback relation in any charts
 covering the two points. -/

@@ -94,7 +94,9 @@ theorem riemannianMetricCoordinateMatrix_posDef (g : NativeMetric E M n)
     have hZero' : A (e (0 : J → ℝ)) = 0 := by simp only [map_zero]
     exact hv ((A.injective.comp e.injective) (hZero.trans hZero'.symm))
 
-private theorem tangentMetricChartForm_contMDiffAt_of_mem [IsManifold (𝓘(ℝ, E)) (n + 1) M]
+/-- The tangent form of a smooth metric in a chart is smooth wherever
+the chart is defined. -/
+theorem tangentMetricChartForm_contMDiffAt_of_mem [IsManifold (𝓘(ℝ, E)) (n + 1) M]
     (g : NativeMetric E M n) (p q : M) (hq : q ∈ (chartAt E p).source) :
     ContMDiffAt 𝓘(ℝ, E) (𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (tangentMetricChartForm g p) q := by
   letI : ContMDiffVectorBundle n E (TangentSpace (M := M) 𝓘(ℝ, E)) 𝓘(ℝ, E) := TangentBundle.contMDiffVectorBundle

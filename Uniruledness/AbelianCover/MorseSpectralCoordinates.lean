@@ -12,12 +12,22 @@ noncomputable section
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
+/-- The negative eigenvalue indices of a real symmetric matrix. -/
+def morseNegativeEigenvalue (Q : Matrix I I ℝ) (hQ : Q.IsSymm) (i : I) : Prop :=
+  (isHermitian_iff_isSymm.mpr hQ).eigenvalues i < 0
+
+instance morseNegativeEigenvalue_decidable (Q : Matrix I I ℝ) (hQ : Q.IsSymm) :
+    DecidablePred (morseNegativeEigenvalue Q hQ) := fun i => by
+  unfold morseNegativeEigenvalue
+  infer_instance
+
 set_option maxHeartbeats 2900000 in
 /-- In linear coordinates a nonsingular real symmetric form is the
 signed sum of squares determined by its negative eigenspace. -/
-theorem exists_morseSpectralCoordinates (Q : Matrix I I ℝ) (hQ : Q.IsSymm) (hDet : IsUnit Q.det) :
-    ∃ (negative : I → Prop) (_ : DecidablePred negative) (L : (I → ℝ) ≃L[ℝ] (I → ℝ)),
-      ∀ x, x ⬝ᵥ (Q *ᵥ x) = ∑ i, if negative i then -(L x i ^ 2) else L x i ^ 2 := by
+theorem exists_morseSpectralCoordinates_with_signature
+    (Q : Matrix I I ℝ) (hQ : Q.IsSymm) (hDet : IsUnit Q.det) :
+    ∃ L : (I → ℝ) ≃L[ℝ] (I → ℝ), ∀ x,
+      x ⬝ᵥ (Q *ᵥ x) = ∑ i, if morseNegativeEigenvalue Q hQ i then -(L x i ^ 2) else L x i ^ 2 := by
   classical
   let hHerm : Q.IsHermitian := isHermitian_iff_isSymm.mpr hQ
   let eig := hHerm.eigenvalues
@@ -44,20 +54,29 @@ theorem exists_morseSpectralCoordinates (Q : Matrix I I ℝ) (hQ : Q.IsSymm) (hD
     change Matrix.toLin (Pi.basisFun ℝ I) (Pi.basisFun ℝ I) D x = _
     rw [Matrix.toLin_eq_toLin']
     rfl
-  refine ⟨fun i => eig i < 0, inferInstance, L, ?_⟩
+  refine ⟨L, ?_⟩
   intro x
   have hStar : x ᵥ* U = Uᵀ *ᵥ x := by
     simpa only [transpose_transpose] using Matrix.vecMul_transpose Uᵀ x
-  rw [hDiag, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec x U, hStar]
+  conv_lhs => rw [hDiag]
+  rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec x U, hStar]
   simp only [hL, D, ← mulVec_mulVec, mulVec_diagonal, dotProduct]
   apply Finset.sum_congr rfl
   intro i _
+  unfold morseNegativeEigenvalue
   have hSq : s i ^ 2 = |eig i| := Real.sq_sqrt (abs_nonneg _)
   by_cases hi : eig i < 0
   · rw [ite_eq_left hi, mul_pow, hSq, abs_of_neg hi]
     ring
   · rw [ite_eq_right hi, mul_pow, hSq, abs_of_nonneg (le_of_not_gt hi)]
     ring
+
+/-- The quadratic form admits a signed square decomposition. -/
+theorem exists_morseSpectralCoordinates (Q : Matrix I I ℝ) (hQ : Q.IsSymm) (hDet : IsUnit Q.det) :
+    ∃ (negative : I → Prop) (_ : DecidablePred negative) (L : (I → ℝ) ≃L[ℝ] (I → ℝ)),
+      ∀ x, x ⬝ᵥ (Q *ᵥ x) = ∑ i, if negative i then -(L x i ^ 2) else L x i ^ 2 := by
+  obtain ⟨L, hL⟩ := exists_morseSpectralCoordinates_with_signature Q hQ hDet
+  exact ⟨morseNegativeEigenvalue Q hQ, morseNegativeEigenvalue_decidable Q hQ, L, hL⟩
 
 end
 

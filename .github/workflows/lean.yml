@@ -3287,4 +3287,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_roundSphere
           #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand_from_roundSphere
+          #print axioms Uniruledness.AbelianCover.diffeomorphPullbackNativeMetric
+          #print axioms Uniruledness.AbelianCover.diffeomorphPullbackNativeMetric_inner
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_pair_of_chartInverse
+          #print axioms Uniruledness.AbelianCover.exists_nativeMetric_of_linearModelMetric
+          #print axioms Uniruledness.AbelianCover.exists_morseSpectralCoordinates_with_signature
+          #print axioms Uniruledness.AbelianCover.exists_smoothMorseNormalForm_with_signature
+          #print axioms Uniruledness.AbelianCover.exists_manifoldSmoothMorseNormalForm_with_signature
+          #print axioms Uniruledness.AbelianCover.HasAdmissiblePSCMorseHessian.toPSCMorseChart
+          #print axioms Uniruledness.AbelianCover.psc_of_compact_morseHessianBand
+          #print axioms Uniruledness.AbelianCover.RoundMorseBandPresentation.exists_pscMetric
+          #print axioms Uniruledness.AbelianCover.normalization_exists_nativePSC_of_roundMorsePresentation
           LEAN
