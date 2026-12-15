@@ -3095,4 +3095,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateNormalEndpoint_eventuallyEq_change_coordinates
           #print axioms Uniruledness.AbelianCover.exists_coordinateNormalExponential_localInverse_with_trajectory_control
           #print axioms Uniruledness.AbelianCover.exists_compact_tube_of_compatible_local_endpoints
+          #print axioms Uniruledness.AbelianCover.exists_framed_surgeryAnnulus_swap
+          #print axioms Uniruledness.AbelianCover.exists_framedTube_radial_cutoff
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_compactHausdorff
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_compact_smooth
+          #print axioms Uniruledness.AbelianCover.conformalRiemannianMetric_coordinateMatrix
           LEAN

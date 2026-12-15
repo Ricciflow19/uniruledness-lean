@@ -1196,3 +1196,5 @@ import Uniruledness.AbelianCover.CoordinateGeodesicNaturality
 import Uniruledness.AbelianCover.CoordinateGeodesicSliceNaturality
 import Uniruledness.AbelianCover.CoordinateExponentialNaturality
 import Uniruledness.AbelianCover.CompactNormalTube
+import Uniruledness.AbelianCover.FramedSurgerySmoothGluing
+import Uniruledness.AbelianCover.ConformalRiemannianMetric
