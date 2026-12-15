@@ -24,20 +24,20 @@ private theorem clampI_one : clampI 1 = 1 := projIcc_right _
 
 private theorem clampI_val (x : I) : clampI x.val = x := projIcc_val _ x
 
-private def squarePad (t : I) (z : Square) : Square :=
+def squarePad (t : I) (z : Square) : Square :=
   fun i => clampI ((1 + t.val) * (z i).val - t.val / 2)
 
-private theorem continuous_squarePad : Continuous (fun z : I × Square => squarePad z.1 z.2) := by
+theorem continuous_squarePad : Continuous (fun z : I × Square => squarePad z.1 z.2) := by
   apply continuous_pi
   intro i
   exact continuous_clampI.comp (by fun_prop)
 
-private theorem squarePad_zero (z : Square) : squarePad 0 z = z := by
+theorem squarePad_zero (z : Square) : squarePad 0 z = z := by
   funext i
   change clampI ((1 + (0 : ℝ)) * (z i).val - 0 / 2) = z i
   simpa only [add_zero, one_mul, zero_div, sub_zero] using clampI_val (z i)
 
-private theorem squarePad_mem_boundary (t : I) {z : Square} (hz : z ∈ Cube.boundary (Fin 2)) :
+theorem squarePad_mem_boundary (t : I) {z : Square} (hz : z ∈ Cube.boundary (Fin 2)) :
     squarePad t z ∈ Cube.boundary (Fin 2) := by
   obtain ⟨i, hi⟩ := hz
   refine ⟨i, ?_⟩
@@ -51,14 +51,14 @@ private theorem squarePad_mem_boundary (t : I) {z : Square} (hz : z ∈ Cube.bou
     rw [hi]
     exact projIcc_of_right_le zero_le_one (by have ht := t.property.1; change 1 ≤ (1 + t.val) * 1 - t.val / 2; nlinarith)
 
-private def squareCollarDepth (z : Square) : ℝ :=
+def squareCollarDepth (z : Square) : ℝ :=
   4 * min (min (z 0).val (1 - (z 0).val)) (min (z 1).val (1 - (z 1).val))
 
-private theorem continuous_squareCollarDepth : Continuous squareCollarDepth := by
+theorem continuous_squareCollarDepth : Continuous squareCollarDepth := by
   unfold squareCollarDepth
   fun_prop
 
-private theorem squareCollarDepth_zero_of_boundary {z : Square} (hz : z ∈ Cube.boundary (Fin 2)) :
+theorem squareCollarDepth_zero_of_boundary {z : Square} (hz : z ∈ Cube.boundary (Fin 2)) :
     squareCollarDepth z = 0 := by
   obtain ⟨i, hi⟩ := hz
   have h₀ : 0 ≤ min (z 0).val (1 - (z 0).val) :=
@@ -75,7 +75,7 @@ private theorem squareCollarDepth_zero_of_boundary {z : Square} (hz : z ∈ Cube
       rcases hi with h | h <;> rw [h] <;> norm_num
     simp only [squareCollarDepth, he, min_eq_right h₀, mul_zero]
 
-private theorem squarePad_one_mem_boundary_of_depth_le {z : Square}
+theorem squarePad_one_mem_boundary_of_depth_le {z : Square}
     (hz : squareCollarDepth z ≤ 1) : squarePad 1 z ∈ Cube.boundary (Fin 2) := by
   unfold squareCollarDepth at hz
   have h : min (min (z 0).val (1 - (z 0).val)) (min (z 1).val (1 - (z 1).val)) ≤ 1 / 4 := by
@@ -109,6 +109,18 @@ private theorem continuous_squareRebaseMap (g : GenLoop (Fin 2) M y) (γ : Path 
   intro z h
   rw [← h, clampI_one, γ.target]
   exact GenLoop.boundary g _ (squarePad_one_mem_boundary_of_depth_le h.ge)
+
+theorem squarePad_apply_eq_zero (t : I) {z : Square} {i : Fin 2} (h : z i = 0) :
+    squarePad t z i = 0 := by
+  change clampI ((1 + t.val) * (z i).val - t.val / 2) = 0
+  rw [h]
+  exact projIcc_of_le_left zero_le_one (by change (1 + t.val) * 0 - t.val / 2 ≤ 0; linarith [t.property.1])
+
+theorem squarePad_apply_eq_one (t : I) {z : Square} {i : Fin 2} (h : z i = 1) :
+    squarePad t z i = 1 := by
+  change clampI ((1 + t.val) * (z i).val - t.val / 2) = 1
+  rw [h]
+  exact projIcc_of_right_le zero_le_one (by change 1 ≤ (1 + t.val) * 1 - t.val / 2; linarith [t.property.1])
 
 /-- Change the basepoint of a square loop by padding the square with
 a collar that follows the chosen path. -/

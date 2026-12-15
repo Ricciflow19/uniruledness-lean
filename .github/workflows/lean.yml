@@ -3578,4 +3578,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedTubeTranslatedSphere_homotopic_core
           #print axioms Uniruledness.AbelianCover.exists_secondHomotopy_lift_killed_by_framedSphereSurgery
           #print axioms Uniruledness.AbelianCover.exists_secondHomotopy_surgery_surjection_killing_core
+          #print axioms Uniruledness.AbelianCover.exists_finite_squareGrid_approximation_for_compact_image
+          #print axioms Uniruledness.AbelianCover.squareGridInterpolate_cell_eq
+          #print axioms Uniruledness.AbelianCover.transAt_genLoopHalf
+          #print axioms Uniruledness.AbelianCover.pathEdgeContraction
+          #print axioms Uniruledness.AbelianCover.continuous_squareBoundarySweep
+          #print axioms Uniruledness.AbelianCover.CompatibleSquareEdgeSweeps.boundarySweep
+          #print axioms Uniruledness.AbelianCover.retractedPatchHomotopy_apply_side
+          #print axioms Uniruledness.AbelianCover.exists_squareGrid_glued_sweep
+          #print axioms Uniruledness.AbelianCover.genLoop_squareClass_mem_subgroup_of_dyadic_grid
+          #print axioms Uniruledness.AbelianCover.exists_retractedGrid_cellContraction
+          #print axioms Uniruledness.AbelianCover.retractedGrid_dyadicClass_mem
+          #print axioms Uniruledness.AbelianCover.secondHomotopy_fg_of_compact_retracted_lifts
           LEAN
