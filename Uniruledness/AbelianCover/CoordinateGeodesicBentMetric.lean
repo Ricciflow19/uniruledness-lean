@@ -95,7 +95,7 @@ omit [Fintype J] [DecidableEq J] in
     coordinateCollarRadialShift d (collarCoordinatePoint t x) = collarCoordinatePoint (t + d) x := rfl
 
 omit [Fintype J] [DecidableEq J] in
-private theorem coordinateCollarRadialShift_eq_add (d : ℝ) (z : Collar J) :
+theorem coordinateCollarRadialShift_eq_add (d : ℝ) (z : Collar J) :
     coordinateCollarRadialShift d z = z + collarCoordinatePoint d 0 := by
   funext i
   cases i with

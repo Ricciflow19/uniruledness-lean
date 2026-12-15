@@ -3051,4 +3051,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateMetricTangentSection_contMDiffAt
           #print axioms Uniruledness.AbelianCover.coordinateMetricTangentSection_eq_of_pullback
           #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_of_positive_coordinate_atlas
+          #print axioms Uniruledness.AbelianCover.roundStereographicMetric_smoothAt
+          #print axioms Uniruledness.AbelianCover.coordinateReindexEquiv
+          #print axioms Uniruledness.AbelianCover.inducedInnerProductRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.inducedInnerProductRiemannianMetric_coordinateMatrix
+          #print axioms Uniruledness.AbelianCover.unitSphereRoundRiemannianMetric_coordinateMatrix
+          #print axioms Uniruledness.AbelianCover.unitSphereRoundRiemannianMetric_scalarCurvature_pos
+          #print axioms Uniruledness.AbelianCover.coordinateProductMetric_family_exists_small_positive_factor
+          #print axioms Uniruledness.AbelianCover.coordinateSurgery_family_eventually_exists_base_straightening
+          #print axioms Uniruledness.AbelianCover.exists_positiveSurgeryHandleCap_overlap
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_collarSwap
+          #print axioms Uniruledness.AbelianCover.exists_positiveSurgeryHandleCap_normal_first_overlap
+          #print axioms Uniruledness.AbelianCover.exists_coordinateSurgeryCollar_glue_baseChange
+          #print axioms Uniruledness.AbelianCover.exists_coordinateSurgeryHandle_of_normalCylinder
+          #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicSurgeryHandle
           LEAN

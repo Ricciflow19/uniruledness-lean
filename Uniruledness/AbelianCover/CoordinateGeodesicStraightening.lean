@@ -18,8 +18,8 @@ private abbrev Param (I J : Type*) := ℝ × Slice I J
 private abbrev Collar (J : Type*) := V (PUnit.{1} ⊕ J)
 private abbrev roundMetric : V I → Matrix I I ℝ := conformalCoordinateMetric roundStereographicScale
 
-private theorem roundMetric_contDiffAt (x : V I) (i j : I) :
-    ContDiffAt ℝ ∞ (fun y => roundMetric y i j) x := by
+theorem roundStereographicMetric_smoothAt (x : V I) (i j : I) :
+    ContDiffAt ℝ ∞ (fun y => conformalCoordinateMetric roundStereographicScale y i j) x := by
   have hDen : ContDiff ℝ ∞ (quadraticRadialDenominator (I := I) 1) := by
     unfold quadraticRadialDenominator
     exact contDiff_const.add (ContDiff.sum fun k _ => (contDiff_apply ℝ _ k).pow 2)
@@ -111,7 +111,7 @@ theorem coordinateGeodesicSlice_eventually_exists_positive_straightening
     simp [Matrix.one_apply, eq_comm]
   have hStraight := thinTubeStraightening_eventually_exists_positiveSmooth_local_collar G A C B a b z₀ hβ
     hEq hSlicePD hA₀ hB₀ hBlocksSymm haSymm hbSymm hA
-    (fun i j => .of_forall fun _ => (hC i j).contDiffAt) hB (roundMetric_contDiffAt x)
+    (fun i j => .of_forall fun _ => (hC i j).contDiffAt) hB (roundStereographicMetric_smoothAt x)
     hbSmooth hApos hbPD hLt
   filter_upwards [hStraight, hSliceSymm] with r hr hSymmR hne
   obtain ⟨T, τ, hT, _, _, hInner, hOuter, hPos, _, _⟩ := hr hne

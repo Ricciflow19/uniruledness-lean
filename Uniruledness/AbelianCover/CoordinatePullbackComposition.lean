@@ -33,6 +33,21 @@ theorem coordinateMetricPullback_id (g : V I → Matrix I I ℝ) :
 def coordinateReindex (e : I ≃ J) : V I →L[ℝ] V J :=
   ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (e.symm j)
 
+/-- Reindexing coordinates and reindexing back are continuous linear inverses. -/
+def coordinateReindexEquiv (e : I ≃ J) : V I ≃L[ℝ] V J where
+  toFun := coordinateReindex e
+  invFun := coordinateReindex e.symm
+  left_inv x := by
+    funext i
+    simp [coordinateReindex]
+  right_inv x := by
+    funext j
+    simp [coordinateReindex]
+  map_add' := (coordinateReindex e).map_add
+  map_smul' := (coordinateReindex e).map_smul
+  continuous_toFun := (coordinateReindex e).continuous
+  continuous_invFun := (coordinateReindex e.symm).continuous
+
 omit [Fintype I] [Fintype J] in
 theorem coordinateReindex_single (e : I ≃ J) (i : I) :
     coordinateReindex e (Pi.single i 1) = Pi.single (e i) 1 := by
