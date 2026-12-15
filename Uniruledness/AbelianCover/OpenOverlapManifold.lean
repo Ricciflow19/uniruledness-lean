@@ -1,3 +1,4 @@
+import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Uniruledness.AbelianCover.OpenOverlapGluing
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 
@@ -13,13 +14,12 @@ noncomputable section
 universe u
 
 variable {M N : Type u} [TopologicalSpace M] [TopologicalSpace N]
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ChartedSpace E M] [ChartedSpace E N]
+variable {E : Type*} [TopologicalSpace E] [Nonempty E] [ChartedSpace E M] [ChartedSpace E N]
 
 private def openOverlapAtlas (e : OpenPartialHomeomorph M N) : Set (OpenPartialHomeomorph (OpenOverlapGlue e) E) :=
   {c | (∃ d ∈ atlas E M, c = d.lift_openEmbedding (openOverlapGlueInl_isOpenEmbedding e)) ∨
        ∃ d ∈ atlas E N, c = d.lift_openEmbedding (openOverlapGlueInr_isOpenEmbedding e)}
 
-omit [NormedSpace ℝ E] in
 private theorem openOverlapAtlas_cover (e : OpenPartialHomeomorph M N) (z : OpenOverlapGlue e) :
     ∃ c : OpenPartialHomeomorph (OpenOverlapGlue e) E, z ∈ c.source ∧
       ((∃ x : M, openOverlapGlueInl e x = z ∧
@@ -46,7 +46,6 @@ def openOverlapChartedSpace (e : OpenPartialHomeomorph M N) : ChartedSpace E (Op
     · exact Or.inl ⟨chartAt E x, chart_mem_atlas E x, hc⟩
     · exact Or.inr ⟨chartAt E x, chart_mem_atlas E x, hc⟩
 
-omit [NormedSpace ℝ E] in
 /-- Each preferred chart on the gluing is a preferred chart of one
 of the two pieces transported through its inclusion. -/
 theorem openOverlapChartAt_from_piece (e : OpenPartialHomeomorph M N) (z : OpenOverlapGlue e) :
@@ -57,6 +56,7 @@ theorem openOverlapChartAt_from_piece (e : OpenPartialHomeomorph M N) (z : OpenO
         chartAt E z = (chartAt E x).lift_openEmbedding (openOverlapGlueInr_isOpenEmbedding e) :=
   (openOverlapAtlas_cover (E := E) e z).choose_spec.2
 
+omit [ChartedSpace E M] [ChartedSpace E N] in
 private theorem liftedCharts_cross_transition {P : Type*} [TopologicalSpace P]
     (f : M → P) (g : N → P) (hf : IsOpenEmbedding f) (hg : IsOpenEmbedding g)
     (e : OpenPartialHomeomorph M N) (hEq : ∀ x y, f x = g y ↔ x ∈ e.source ∧ e x = y)
@@ -82,51 +82,60 @@ private theorem liftedCharts_cross_transition {P : Type*} [TopologicalSpace P]
   change (d.lift_openEmbedding hg) (f (c.symm x)) = d (e (c.symm x))
   rw [(hEq _ _).mpr ⟨hSrc', rfl⟩, d.lift_openEmbedding_apply]
 
-private theorem liftedCharts_cross_transition_contDiffOn {P : Type*} [TopologicalSpace P] {n : ℕ∞ω}
-    [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n N]
+private theorem liftedCharts_cross_transition_contDiffOn {F P : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace P] {n : ℕ∞ω}
+    (I : ModelWithCorners ℝ F E) [IsManifold I n M] [IsManifold I n N]
     (f : M → P) (g : N → P) (hf : IsOpenEmbedding f) (hg : IsOpenEmbedding g)
     (e : OpenPartialHomeomorph M N) (hEq : ∀ x y, f x = g y ↔ x ∈ e.source ∧ e x = y)
-    (he : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e e.source)
-    (c : OpenPartialHomeomorph M E) (d : OpenPartialHomeomorph N E) (hc : c ∈ atlas E M) (hd : d ∈ atlas E N) :
+    (he : ContMDiffOn I I n e e.source)
+    (c : OpenPartialHomeomorph M E) (d : OpenPartialHomeomorph N E)
+    (hc : c ∈ atlas E M) (hd : d ∈ atlas E N) :
     let T := (c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hg)
-    ContDiffOn ℝ n T T.source := by
+    ContDiffOn ℝ n (I ∘ T ∘ I.symm) (I.symm ⁻¹' T.source ∩ range I) := by
   let T := (c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hg)
   obtain ⟨hSrc, hFun⟩ := liftedCharts_cross_transition f g hf hg e hEq c d
-  have hc' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n c.symm c.target :=
-    contMDiffOn_symm_of_mem_maximalAtlas ((contDiffGroupoid n 𝓘(ℝ, E)).subset_maximalAtlas hc)
-  have hd' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n d d.source :=
-    contMDiffOn_of_mem_maximalAtlas ((contDiffGroupoid n 𝓘(ℝ, E)).subset_maximalAtlas hd)
-  let S := {x | x ∈ c.target ∧ c.symm x ∈ e.source ∧ e (c.symm x) ∈ d.source}
-  have hS (x : E) (hx : x ∈ T.source) : x ∈ S := by
-    change x ∈ {x | x ∈ c.target ∧ c.symm x ∈ e.source ∧ e (c.symm x) ∈ d.source}
-    rw [← hSrc]
-    exact hx
-  have hTrans := hd'.comp
-    (he.comp (hc'.mono (fun x hx => (hS x hx).1)) (fun x hx => (hS x hx).2.1))
-    (fun x hx => (hS x hx).2.2)
-  exact (contMDiffOn_iff_contDiffOn.mp hTrans).congr hFun
+  let S := {x | x ∈ c.source ∧ x ∈ e.source ∧ e x ∈ d.source}
+  have hSmooth := (contMDiffOn_iff_of_mem_maximalAtlas'
+      ((contDiffGroupoid n I).subset_maximalAtlas hc) ((contDiffGroupoid n I).subset_maximalAtlas hd)
+      (show S ⊆ c.source from fun _ hx => hx.1)
+      (show MapsTo e S d.source from fun _ hx => hx.2.2)).mp
+    (he.mono (show S ⊆ e.source from fun _ hx => hx.2.1))
+  have hSub : I.symm ⁻¹' T.source ∩ range I ⊆ (c.extend I) '' S := by
+    rintro _ ⟨hz, y, rfl⟩
+    have hY : y ∈ T.source := by
+      change I.symm (I y) ∈ T.source at hz
+      rwa [I.left_inv y] at hz
+    have hy : y ∈ {x | x ∈ c.target ∧ c.symm x ∈ e.source ∧ e (c.symm x) ∈ d.source} := by
+      rw [← hSrc]
+      exact hY
+    exact ⟨c.symm y, ⟨c.map_target hy.1, hy.2.1, hy.2.2⟩, congrArg I (c.right_inv hy.1)⟩
+  refine (hSmooth.mono hSub).congr ?_
+  intro x hx
+  change I (T (I.symm x)) = I (d (e (c.symm (I.symm x))))
+  exact congrArg I (hFun hx.1)
 
-private theorem samePiece_transition_contDiffOn {P : Type*} [TopologicalSpace P] {n : ℕ∞ω}
-    [IsManifold 𝓘(ℝ, E) n M] (f : M → P) (hf : IsOpenEmbedding f)
+private theorem samePiece_transition_contDiffOn {F P : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace P] {n : ℕ∞ω}
+    (I : ModelWithCorners ℝ F E) [IsManifold I n M] (f : M → P) (hf : IsOpenEmbedding f)
     (c d : OpenPartialHomeomorph M E) (hc : c ∈ atlas E M) (hd : d ∈ atlas E M) :
     let T := (c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hf)
-    ContDiffOn ℝ n T T.source := by
+    ContDiffOn ℝ n (I ∘ T ∘ I.symm) (I.symm ⁻¹' T.source ∩ range I) := by
   let T := (c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hf)
-  change ContDiffOn ℝ n T T.source
+  change ContDiffOn ℝ n (I ∘ T ∘ I.symm) (I.symm ⁻¹' T.source ∩ range I)
   rw [show T = c.symm.trans d from OpenPartialHomeomorph.lift_openEmbedding_trans c d hf]
-  have h := StructureGroupoid.compatible (contDiffGroupoid n 𝓘(ℝ, E)) hc hd
+  have h := StructureGroupoid.compatible (contDiffGroupoid n I) hc hd
   rw [contDiffGroupoid, mem_groupoid_of_pregroupoid, contDiffPregroupoid] at h
-  simpa only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, id_comp, comp_id, preimage_id, range_id, inter_univ] using h.1
+  exact h.1
 
-/-- Gluing along a smooth open overlap yields a smooth manifold
-structure whose atlas consists of the transported charts. -/
-theorem openOverlapGlue_isManifold (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
-    [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n N]
-    (he : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e e.source)
-    (he' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e.symm e.target) :
+/-- Gluing along a smooth open overlap preserves a common model
+with corners. -/
+theorem openOverlapGlue_isManifold_withCorners {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (I : ModelWithCorners ℝ F E) (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
+    [IsManifold I n M] [IsManifold I n N]
+    (he : ContMDiffOn I I n e e.source) (he' : ContMDiffOn I I n e.symm e.target) :
     letI := openOverlapChartedSpace (E := E) e
-    IsManifold 𝓘(ℝ, E) n (OpenOverlapGlue e) := by
-  letI := openOverlapChartedSpace (E := E) e
+    IsManifold I n (OpenOverlapGlue e) := by
+  let := openOverlapChartedSpace (E := E) e
   let f := openOverlapGlueInl e
   let g := openOverlapGlueInr e
   let hf := openOverlapGlueInl_isOpenEmbedding e
@@ -143,51 +152,115 @@ theorem openOverlapGlue_isManifold (e : OpenPartialHomeomorph M N) {n : ℕ∞ω
   intro c d hc hd
   have hc' : c ∈ openOverlapAtlas (E := E) e := hc
   have hd' : d ∈ openOverlapAtlas (E := E) e := hd
-  have h : ContDiffOn ℝ n (c.symm.trans d) (c.symm.trans d).source := by
-    rcases hc' with ⟨c', hc', rfl⟩ | ⟨c', hc', rfl⟩ <;>
-      rcases hd' with ⟨d', hd', rfl⟩ | ⟨d', hd', rfl⟩
-    · exact samePiece_transition_contDiffOn f hf c' d' hc' hd'
-    · exact liftedCharts_cross_transition_contDiffOn f g hf hg e hEq he c' d' hc' hd'
-    · exact liftedCharts_cross_transition_contDiffOn g f hg hf e.symm hEq' he' c' d' hc' hd'
-    · exact samePiece_transition_contDiffOn g hg c' d' hc' hd'
-  simpa only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, id_comp, comp_id, preimage_id, range_id, inter_univ] using h
+  rcases hc' with ⟨c', hc', rfl⟩ | ⟨c', hc', rfl⟩ <;>
+    rcases hd' with ⟨d', hd', rfl⟩ | ⟨d', hd', rfl⟩
+  · exact samePiece_transition_contDiffOn I f hf c' d' hc' hd'
+  · exact liftedCharts_cross_transition_contDiffOn I f g hf hg e hEq he c' d' hc' hd'
+  · exact liftedCharts_cross_transition_contDiffOn I g f hg hf e.symm hEq' he' c' d' hc' hd'
+  · exact samePiece_transition_contDiffOn I g hg c' d' hc' hd'
+
+/-- Gluing boundaryless manifolds along a smooth open overlap gives a
+boundaryless manifold. -/
+theorem openOverlapGlue_isManifold {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [ChartedSpace E M] [ChartedSpace E N] (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
+    [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n N]
+    (he : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e e.source)
+    (he' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e.symm e.target) :
+    letI := openOverlapChartedSpace (E := E) e
+    IsManifold 𝓘(ℝ, E) n (OpenOverlapGlue e) :=
+  openOverlapGlue_isManifold_withCorners 𝓘(ℝ, E) e he he'
 
 /-- An open embedding is smooth when the target atlas contains its
 transported charts. -/
-theorem contMDiff_of_lifted_charts {P : Type*} [TopologicalSpace P] [ChartedSpace E P] {n : ℕ∞ω}
-    [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n P] {f : M → P} (hf : IsOpenEmbedding f)
+theorem contMDiff_of_lifted_charts_withCorners {F P : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [TopologicalSpace P] [ChartedSpace E P] {n : ℕ∞ω} (I : ModelWithCorners ℝ F E)
+    [IsManifold I n M] [IsManifold I n P] {f : M → P} (hf : IsOpenEmbedding f)
     (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E P) :
-    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n f := by
+    ContMDiff I I n f := by
   intro x
   let c := chartAt E x
   let d := c.lift_openEmbedding hf
   have hx : x ∈ c.source := mem_chart_source E x
   have hcx : c x ∈ d.target := c.map_source hx
-  have hd : d ∈ (contDiffGroupoid n 𝓘(ℝ, E)).maximalAtlas P :=
-    (contDiffGroupoid n 𝓘(ℝ, E)).subset_maximalAtlas (hAtlas c (chart_mem_atlas E x))
+  have hd : d ∈ (contDiffGroupoid n I).maximalAtlas P :=
+    (contDiffGroupoid n I).subset_maximalAtlas (hAtlas c (chart_mem_atlas E x))
   have hInv := (contMDiffOn_symm_of_mem_maximalAtlas hd _ hcx).contMDiffAt (d.open_target.mem_nhds hcx)
-  have hChart := (contMDiffOn_chart (I := 𝓘(ℝ, E)) (n := n) (x := x) x hx).contMDiffAt
+  have hChart := (contMDiffOn_chart (I := I) (n := n) (x := x) x hx).contMDiffAt
     (c.open_source.mem_nhds hx)
   apply (hInv.comp x hChart).congr_of_eventuallyEq
   filter_upwards [c.open_source.eventually_mem hx] with y hy
   change f y = f (c.symm (c y))
   rw [c.left_inv hy]
 
+/-- An open embedding that transports source charts into the target
+atlas is a local diffeomorphism. -/
+theorem isLocalDiffeomorph_of_lifted_charts_withCorners {F P : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace P] [ChartedSpace E P]
+    (I : ModelWithCorners ℝ F E) [IsManifold I ∞ M] [IsManifold I ∞ P]
+    {f : M → P} (hf : IsOpenEmbedding f)
+    (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E P) :
+    IsLocalDiffeomorph I I ∞ f := by
+  intro x
+  let c := chartAt E x
+  let d := c.lift_openEmbedding hf
+  have hd : d ∈ (contDiffGroupoid ∞ I).maximalAtlas P :=
+    (contDiffGroupoid ∞ I).subset_maximalAtlas (hAtlas c (chart_mem_atlas E x))
+  let C : PartialDiffeomorph I I M E ∞ :=
+    { toPartialEquiv := c.toPartialEquiv
+      open_source := c.open_source
+      open_target := c.open_target
+      contMDiffOn_toFun := contMDiffOn_chart
+      contMDiffOn_invFun := contMDiffOn_chart_symm }
+  let D : PartialDiffeomorph I I P E ∞ :=
+    { toPartialEquiv := d.toPartialEquiv
+      open_source := d.open_source
+      open_target := d.open_target
+      contMDiffOn_toFun := contMDiffOn_of_mem_maximalAtlas hd
+      contMDiffOn_invFun := contMDiffOn_symm_of_mem_maximalAtlas hd }
+  have hx : x ∈ c.source := mem_chart_source E x
+  refine ⟨C.trans D.symm, ⟨hx, c.map_source hx⟩, ?_⟩
+  intro y hy
+  have hy₁ : y ∈ c.source := hy.1
+  change f y = f (c.symm (c y))
+  rw [c.left_inv hy₁]
+
+/-- An open embedding between real-coordinate manifolds is smooth
+when the target atlas contains its transported charts. -/
+theorem contMDiff_of_lifted_charts {E P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace P] [ChartedSpace E M] [ChartedSpace E P] {n : ℕ∞ω}
+    [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n P] {f : M → P} (hf : IsOpenEmbedding f)
+    (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E P) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n f :=
+  contMDiff_of_lifted_charts_withCorners 𝓘(ℝ, E) hf hAtlas
+
 /-- Both canonical inclusions into the smooth overlap gluing are
 smooth open embeddings. -/
-theorem openOverlapGlue_contMDiff_inclusions (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
+theorem openOverlapGlue_contMDiff_inclusions_withCorners {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (I : ModelWithCorners ℝ F E) (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
+    [IsManifold I n M] [IsManifold I n N]
+    (he : ContMDiffOn I I n e e.source)
+    (he' : ContMDiffOn I I n e.symm e.target) :
+    letI := openOverlapChartedSpace (E := E) e
+    ContMDiff I I n (openOverlapGlueInl e) ∧
+    ContMDiff I I n (openOverlapGlueInr e) := by
+  let := openOverlapChartedSpace (E := E) e
+  let := openOverlapGlue_isManifold_withCorners I e he he'
+  exact ⟨contMDiff_of_lifted_charts_withCorners I (openOverlapGlueInl_isOpenEmbedding e)
+      (fun c hc => Or.inl ⟨c, hc, rfl⟩),
+    contMDiff_of_lifted_charts_withCorners I (openOverlapGlueInr_isOpenEmbedding e)
+      (fun c hc => Or.inr ⟨c, hc, rfl⟩)⟩
+
+
+/-- Both inclusions into a boundaryless gluing are smooth. -/
+theorem openOverlapGlue_contMDiff_inclusions {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [ChartedSpace E M] [ChartedSpace E N] (e : OpenPartialHomeomorph M N) {n : ℕ∞ω}
     [IsManifold 𝓘(ℝ, E) n M] [IsManifold 𝓘(ℝ, E) n N]
     (he : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e e.source)
     (he' : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n e.symm e.target) :
     letI := openOverlapChartedSpace (E := E) e
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (openOverlapGlueInl e) ∧
-    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (openOverlapGlueInr e) := by
-  letI := openOverlapChartedSpace (E := E) e
-  letI := openOverlapGlue_isManifold e he he'
-  exact ⟨contMDiff_of_lifted_charts (openOverlapGlueInl_isOpenEmbedding e)
-      (fun c hc => Or.inl ⟨c, hc, rfl⟩),
-    contMDiff_of_lifted_charts (openOverlapGlueInr_isOpenEmbedding e)
-      (fun c hc => Or.inr ⟨c, hc, rfl⟩)⟩
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (openOverlapGlueInr e) :=
+  openOverlapGlue_contMDiff_inclusions_withCorners 𝓘(ℝ, E) e he he'
 
 end
 

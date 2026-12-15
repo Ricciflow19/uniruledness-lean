@@ -3298,4 +3298,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.psc_of_compact_morseHessianBand
           #print axioms Uniruledness.AbelianCover.RoundMorseBandPresentation.exists_pscMetric
           #print axioms Uniruledness.AbelianCover.normalization_exists_nativePSC_of_roundMorsePresentation
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_isManifold
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_mfderiv_inclusion
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.productCollarDiffeomorph
+          #print axioms Uniruledness.AbelianCover.halfSpaceBoundary_isManifold
+          #print axioms Uniruledness.AbelianCover.linearBoundaryDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_openOverlapGlue_boundaryDiffeomorph_of_interiorRight
+          #print axioms Uniruledness.AbelianCover.exists_interiorFramedSurgery_preserves_boundary
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_comp
+          #print axioms Uniruledness.AbelianCover.relativePiTwo_has_zero_modTwo_representatives
+          #print axioms Uniruledness.AbelianCover.genLoop_of_compactifiedComplexPlane
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallPiTwo
+          #print axioms Uniruledness.AbelianCover.normalization_relativePiTwo_zeroObstruction_representatives
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallStableTransition_no_spinLift
           LEAN

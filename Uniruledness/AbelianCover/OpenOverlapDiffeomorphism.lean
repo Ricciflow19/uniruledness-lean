@@ -20,34 +20,6 @@ variable {E F M N P : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private abbrev Model (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 
-private theorem isLocalDiffeomorph_of_lifted_charts {Q : Type u} [TopologicalSpace Q] [ChartedSpace E Q] [IsManifold 𝓘(ℝ, E) ∞ Q]
-    {f : M → Q} (hf : IsOpenEmbedding f)
-    (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E Q) :
-    IsLocalDiffeomorph (Model E) (Model E) ∞ f := by
-  intro x
-  let c := chartAt E x
-  let d := c.lift_openEmbedding hf
-  have hd : d ∈ (contDiffGroupoid ∞ (Model E)).maximalAtlas Q :=
-    (contDiffGroupoid ∞ (Model E)).subset_maximalAtlas (hAtlas c (chart_mem_atlas E x))
-  let C : PartialDiffeomorph (Model E) (Model E) M E ∞ :=
-    { toPartialEquiv := c.toPartialEquiv
-      open_source := c.open_source
-      open_target := c.open_target
-      contMDiffOn_toFun := contMDiffOn_chart
-      contMDiffOn_invFun := contMDiffOn_chart_symm }
-  let D : PartialDiffeomorph (Model E) (Model E) Q E ∞ :=
-    { toPartialEquiv := d.toPartialEquiv
-      open_source := d.open_source
-      open_target := d.open_target
-      contMDiffOn_toFun := contMDiffOn_of_mem_maximalAtlas hd
-      contMDiffOn_invFun := contMDiffOn_symm_of_mem_maximalAtlas hd }
-  have hx : x ∈ c.source := mem_chart_source E x
-  refine ⟨C.trans D.symm, ⟨hx, c.map_source hx⟩, ?_⟩
-  intro y hy
-  have hy₁ : y ∈ c.source := hy.1
-  change f y = f (c.symm (c y))
-  rw [c.left_inv hy₁]
-
 /-- Both gluing inclusions are local diffeomorphisms for the glued atlas. -/
 theorem openOverlapGlue_isLocalDiffeomorph_inclusions (e : OpenPartialHomeomorph M N)
     (he : ContMDiffOn (Model E) (Model E) ∞ e e.source)
@@ -57,9 +29,9 @@ theorem openOverlapGlue_isLocalDiffeomorph_inclusions (e : OpenPartialHomeomorph
       IsLocalDiffeomorph (Model E) (Model E) ∞ (openOverlapGlueInr e) := by
   let := openOverlapChartedSpace (E := E) e
   let := openOverlapGlue_isManifold e he hei
-  exact ⟨isLocalDiffeomorph_of_lifted_charts (openOverlapGlueInl_isOpenEmbedding e)
+  exact ⟨isLocalDiffeomorph_of_lifted_charts_withCorners (Model E) (openOverlapGlueInl_isOpenEmbedding e)
       (fun c hc => Or.inl ⟨c, hc, rfl⟩),
-    isLocalDiffeomorph_of_lifted_charts (openOverlapGlueInr_isOpenEmbedding e)
+    isLocalDiffeomorph_of_lifted_charts_withCorners (Model E) (openOverlapGlueInr_isOpenEmbedding e)
       (fun c hc => Or.inr ⟨c, hc, rfl⟩)⟩
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, F) ∞ P] in
