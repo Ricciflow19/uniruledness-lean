@@ -1191,3 +1191,5 @@ import Uniruledness.AbelianCover.OpenOverlapPositiveMetric
 import Uniruledness.AbelianCover.CompactPositiveSurgeryGluing
 import Uniruledness.AbelianCover.LogarithmicPolarHomeomorph
 import Uniruledness.AbelianCover.RealLinearManifoldModel
+import Uniruledness.AbelianCover.CompactGeodesicSurgeryProfiles
+import Uniruledness.AbelianCover.CoordinateGeodesicNaturality

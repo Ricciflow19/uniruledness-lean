@@ -17,11 +17,19 @@ private abbrev V := J → ℝ
 private abbrev Indices := PUnit.{1} ⊕ J
 private abbrev Collar := Indices (J := J) → ℝ
 
+/-- Glue the bend to the reflected straightening inside their common cylinder. -/
+def coordinateSurgeryCollarMetric
+    (G : ℝ → V (J := J) → Matrix J J ℝ) (P : V (J := J) → Matrix J J ℝ) (r₀ : ℝ) (r τ : ℝ → ℝ) :
+    Collar (J := J) → Matrix (Indices (J := J)) (Indices (J := J)) ℝ :=
+  coordinateMetricGlue {z | r₀ / 2 < (collarCoordinateComponents z).1}
+    (collarCoordinateMetric (fun t => G (r t)))
+    (collarCoordinateMetric (fun t x => (1 - τ (-t)) • G r₀ x + τ (-t) • P x))
+
 set_option maxHeartbeats 1700000 in
 /-- The bend and the reflected straightening glue through their common
 cylinder. The glued metric has positive scalar curvature, the prescribed
 outer germ and an exact product cylinder on the inside. -/
-theorem exists_coordinateSurgeryCollar_glue_straightening
+theorem coordinateSurgeryCollarMetric_positiveSmooth
     (G : ℝ → V (J := J) → Matrix J J ℝ) (P : V (J := J) → Matrix J J ℝ) (x₀ : V (J := J))
     (g : Collar (J := J) → Matrix (Indices (J := J)) (Indices (J := J)) ℝ)
     (S r₀ T : ℝ) (r τ : ℝ → ℝ) (h₀ : 0 < r₀) (hS : r₀ < S) (hT : 0 < T)
@@ -34,7 +42,7 @@ theorem exists_coordinateSurgeryCollar_glue_straightening
       coordinateMetricPullback g (coordinateCollarRadialShift (r S - S)))
     (hStraight : ∀ t, positiveSmoothCoordinateMetricAt
       (collarCoordinateMetric (fun s x => (1 - τ s) • G r₀ x + τ s • P x)) (collarCoordinatePoint t x₀)) :
-    ∃ H : Collar (J := J) → Matrix (Indices (J := J)) (Indices (J := J)) ℝ,
+    let H := coordinateSurgeryCollarMetric G P r₀ r τ;
       (∀ s < 2 * S, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x₀)) ∧
       (∀ s ∈ Ioo S (2 * S), H =ᶠ[𝓝 (collarCoordinatePoint s x₀)]
         coordinateMetricPullback g (coordinateCollarRadialShift (r S - S))) ∧
@@ -82,7 +90,7 @@ theorem exists_coordinateSurgeryCollar_glue_straightening
     · simp only [collarCoordinateMetric, Matrix.fromBlocks_apply₂₂, Matrix.add_apply, Matrix.smul_apply]
       rw [show G r₀ (collarCoordinateComponents z).2 i j = _ from hzG i j,
         show P (collarCoordinateComponents z).2 i j = _ from hzP i j]
-  refine ⟨H, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro s hs
     by_cases h : c < s
     · exact (positiveSmoothCoordinateMetricAt_congr (hAbove s h)).mpr (hBend s hs)
@@ -97,6 +105,29 @@ theorem exists_coordinateSurgeryCollar_glue_straightening
     have hτ := hτOuter (-(C y).1) (by linarith [show (C y).1 < -T from hy])
     simp only [A, collarCoordinateMetric, ← show C = collarCoordinateComponents (I := J) from rfl,
       hτ, sub_self, zero_smul, one_smul, zero_add]
+
+/-- Existence form of the positive smooth glued surgery collar. -/
+theorem exists_coordinateSurgeryCollar_glue_straightening
+    (G : ℝ → V (J := J) → Matrix J J ℝ) (P : V (J := J) → Matrix J J ℝ) (x₀ : V (J := J))
+    (g : Collar (J := J) → Matrix (Indices (J := J)) (Indices (J := J)) ℝ)
+    (S r₀ T : ℝ) (r τ : ℝ → ℝ) (h₀ : 0 < r₀) (hS : r₀ < S) (hT : 0 < T)
+    (hInner : ∀ s ≤ r₀, r s = r₀) (hτInner : ∀ t ≤ 0, τ t = 0) (hτOuter : ∀ t ≥ T, τ t = 1)
+    (hG : ∀ᶠ x in 𝓝 x₀, ∀ i j, G r₀ x i j = G r₀ x j i)
+    (hP : ∀ᶠ x in 𝓝 x₀, ∀ i j, P x i j = P x j i)
+    (hBend : ∀ s < 2 * S, positiveSmoothCoordinateMetricAt
+      (collarCoordinateMetric (fun t => G (r t))) (collarCoordinatePoint s x₀))
+    (hOuter : ∀ s ∈ Ioo S (2 * S), (collarCoordinateMetric (fun t => G (r t))) =ᶠ[𝓝 (collarCoordinatePoint s x₀)]
+      coordinateMetricPullback g (coordinateCollarRadialShift (r S - S)))
+    (hStraight : ∀ t, positiveSmoothCoordinateMetricAt
+      (collarCoordinateMetric (fun s x => (1 - τ s) • G r₀ x + τ s • P x)) (collarCoordinatePoint t x₀)) :
+    ∃ H : Collar (J := J) → Matrix (Indices (J := J)) (Indices (J := J)) ℝ,
+      (∀ s < 2 * S, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x₀)) ∧
+      (∀ s ∈ Ioo S (2 * S), H =ᶠ[𝓝 (collarCoordinatePoint s x₀)]
+        coordinateMetricPullback g (coordinateCollarRadialShift (r S - S))) ∧
+      ∀ s < -T, H =ᶠ[𝓝 (collarCoordinatePoint s x₀)] collarCoordinateMetric (fun _ => P) :=
+  ⟨coordinateSurgeryCollarMetric G P r₀ r τ,
+    coordinateSurgeryCollarMetric_positiveSmooth G P x₀ g S r₀ T r τ h₀ hS hT hInner hτInner hτOuter
+      hG hP hBend hOuter hStraight⟩
 
 end
 

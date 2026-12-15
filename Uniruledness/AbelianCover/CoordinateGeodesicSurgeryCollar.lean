@@ -17,6 +17,33 @@ private abbrev Slice (I J : Type*) := V (I ⊕ J)
 private abbrev Param (I J : Type*) := ℝ × Slice I J
 private abbrev Collar (J : Type*) := V (PUnit.{1} ⊕ J)
 
+/-- A unit-speed portion of a bend agrees near the specified point with
+radial translation of the original collar. -/
+theorem coordinateBentCollar_eventuallyEq_radialShift
+    (G : ℝ → V J → Matrix J J ℝ) (H : Collar J → Matrix (PUnit.{1} ⊕ J) (PUnit.{1} ⊕ J) ℝ)
+    (r : ℝ → ℝ) (s d : ℝ) (q : V J) (hr : r =ᶠ[𝓝 s] fun t => t + d)
+    (h : ∀ᶠ p : ℝ × V J in 𝓝 (s + d, q),
+      H (collarCoordinatePoint p.1 p.2) = collarCoordinateMetric G (collarCoordinatePoint p.1 p.2)) :
+    collarCoordinateMetric (fun t => G (r t)) =ᶠ[𝓝 (collarCoordinatePoint s q)]
+      coordinateMetricPullback H (coordinateCollarRadialShift d) := by
+  let W := collarCoordinateComponents (I := J)
+  let Z (z : Collar J) := ((W z).1 + d, (W z).2)
+  have hW : Tendsto (fun z => (W z).1) (𝓝 (collarCoordinatePoint s q)) (𝓝 s) :=
+    W.continuous.continuousAt.fst.tendsto
+  have hZ : Tendsto Z (𝓝 (collarCoordinatePoint s q)) (𝓝 (s + d, q)) :=
+    ((W.continuous.fst.add continuous_const).prodMk W.continuous.snd).continuousAt
+  filter_upwards [hW.eventually hr, hZ.eventually h] with z hz hEq
+  let z' := collarCoordinatePoint (W z).1 (W z).2
+  have hzz : z' = z := by
+    funext i
+    rcases i with k | j
+    · cases k
+      rfl
+    · rfl
+  rw [← hzz, coordinateBentCollar_eq_radialShift G r _ d _ hz,
+    coordinateMetricPullback_radialShift, coordinateMetricPullback_radialShift, coordinateCollarRadialShift_point]
+  exact hEq.symm
+
 set_option maxHeartbeats 2200000 in
 /-- A local geodesic surgery collar carries a smooth positive definite PSC
 metric, equal to the cylindrical metric at the inner end and to a radial
@@ -53,7 +80,6 @@ theorem exists_coordinateGeodesicSurgeryCollar
       ∀ s ∈ Ioo S (2 * S), h =ᶠ[𝓝 (collarCoordinatePoint s z₀)]
         coordinateMetricPullback (coordinateGeodesicCollarPullbackMetric g Ψ) (coordinateCollarRadialShift (r S - S)) := by
   let Z (p : Param I J) := collarCoordinatePoint p.1 p.2
-  let P := collarCoordinateComponents (I := I ⊕ J)
   let hOld := coordinateGeodesicCollarPullbackMetric g Ψ
   let hColl := collarCoordinateMetric (coordinateGeodesicSlicePullbackMetric g Ψ)
   have hG : IsUnit (g (Ψ (0, z₀)).1).det :=
@@ -85,50 +111,14 @@ theorem exists_coordinateGeodesicSurgeryCollar
     exact coordinateBentCollar_eq_cylinder (coordinateGeodesicSlicePullbackMetric g Ψ) r s r₀ z (hInner s hs)
   · intro s hs
     let d := r S - S
-    let K := coordinateCollarRadialShift (J := I ⊕ J) d
     have hR (u : ℝ) (hu : S ≤ u) : r u = u + d := by
       rw [hOuter u hu]
       dsimp [d]
       ring
-    have hPr (p : Param I J) : P (Z p) = p := collarCoordinateComponents_point p.1 p.2
-    have hZn (p : Collar (I ⊕ J)) : Z (P p) = p := by
-      funext i
-      cases i with
-      | inl k => cases k; rfl
-      | inr k => rfl
-    have hShift (y : Collar (I ⊕ J)) : P (K y) = ((P y).1 + d, (P y).2) := by
-      change P (Z ((P y).1 + d, (P y).2)) = ((P y).1 + d, (P y).2)
-      exact hPr ((P y).1 + d, (P y).2)
-    have hK : Continuous K := by
-      have hZ : Continuous Z := by
-        apply continuous_pi
-        intro i
-        cases i with
-        | inl k => exact continuous_fst
-        | inr k => exact (continuous_apply k).comp continuous_snd
-      exact hZ.comp (((continuous_fst.comp P.continuous).add continuous_const).prodMk
-        (continuous_snd.comp P.continuous))
-    have hP : Tendsto (P ∘ K) (𝓝 (Z (s, z₀))) (𝓝 (r s, z₀)) := by
-      have hPK : (P ∘ K) (Z (s, z₀)) = (r s, z₀) := by
-        rw [Function.comp_apply, hShift, hPr, hR s hs.1.le]
-      rw [← hPK]
-      exact (P.continuous.comp hK).continuousAt
-    have hAbove : S < (P (Z (s, z₀))).1 := by simpa only [hPr] using hs.1
-    have hOuterGerm := (P.continuous.continuousAt.fst).eventually (isOpen_Ioi.eventually_mem hAbove)
-    have hOverlap := hP.eventually (hNear (hDist s hs.2)).2.2.2
-    change h =ᶠ[𝓝 (Z (s, z₀))] coordinateMetricPullback hOld K
-    filter_upwards [hOuterGerm, hOverlap] with y hy hEqy
-    have hOldEq : hOld (K y) = hColl (K y) := by
-      change hOld (Z (P (K y))) = hColl (Z (P (K y))) at hEqy
-      rwa [hZn] at hEqy
-    have hPull := coordinateMetricPullback_radialShift hOld d y
-    change h y = coordinateMetricPullback hOld (coordinateCollarRadialShift d) y
-    rw [hPull]
-    change h y = hOld (K y)
-    rw [hOldEq]
-    change fromBlocks _ _ _ (coordinateGeodesicSlicePullbackMetric g Ψ (r (P y).1) (P y).2) =
-      fromBlocks _ _ _ (coordinateGeodesicSlicePullbackMetric g Ψ (P (K y)).1 (P (K y)).2)
-    rw [hShift, hR _ (le_of_lt hy)]
+    apply coordinateBentCollar_eventuallyEq_radialShift _ hOld r s d z₀
+      ((isOpen_Ioi.eventually_mem hs.1).mono fun t ht => hR t ht.le)
+    rw [← hR s hs.1.le]
+    exact (hNear (hDist s hs.2)).2.2.2
 
 end
 

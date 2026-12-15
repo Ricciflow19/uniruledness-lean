@@ -18,6 +18,35 @@ private abbrev V (I : Type*) := I → ℝ
 private abbrev Slice (I J : Type*) := V (I ⊕ J)
 private abbrev Param (I J : Type*) := ℝ × Slice I J
 
+/-- A smooth convex interpolation of two positive definite slices gives a
+smooth positive definite collar metric with the specified scalar curvature. -/
+theorem collarCoordinateMetric_blend_positiveSmoothAt {L : Type*} [Fintype L] [DecidableEq L]
+    (G P : V L → Matrix L L ℝ) (τ : ℝ → ℝ) (s : ℝ) (q : V L)
+    (hGPD : (G q).PosDef) (hPPD : (P q).PosDef)
+    (hG : ∀ i j, ContDiffAt ℝ ∞ (fun z => G z i j) q)
+    (hP : ∀ i j, ContDiffAt ℝ ∞ (fun z => P z i j) q)
+    (hτ : ContDiffAt ℝ ∞ τ s) (hRange : τ s ∈ Icc (0 : ℝ) 1)
+    (hScalar : let h := collarCoordinateMetric (fun t z => (1 - τ t) • G z + τ t • P z)
+      0 < coordinateScalarCurvature h (coordinateChristoffel h) (collarCoordinatePoint s q)) :
+    positiveSmoothCoordinateMetricAt
+      (collarCoordinateMetric (fun t z => (1 - τ t) • G z + τ t • P z)) (collarCoordinatePoint s q) := by
+  have hSlicePD : ((1 - τ s) • G q + τ s • P q).PosDef := by
+    by_cases hτs : τ s = 1
+    · simpa only [hτs, sub_self, zero_smul, one_smul, zero_add] using hPPD
+    · exact (hGPD.smul (sub_pos.mpr (lt_of_le_of_ne hRange.2 hτs))).add_posSemidef
+        (hPPD.posSemidef.smul hRange.1)
+  have hBlend (i j : L) : ContDiffAt ℝ ∞
+      (fun p : ℝ × V L => ((1 - τ p.1) • G p.2 + τ p.1 • P p.2) i j) (s, q) := by
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    have hτ' : ContDiffAt ℝ ∞ (fun p : ℝ × V L => τ p.1) (s, q) := hτ.comp (s, q) contDiffAt_fst
+    exact ((contDiffAt_const.sub hτ').mul ((hG i j).comp (s, q) contDiffAt_snd)).add
+      (hτ'.mul ((hP i j).comp (s, q) contDiffAt_snd))
+  refine ⟨?_, ?_, hScalar⟩
+  · simpa only [collarCoordinateMetric, collarCoordinateComponents_point] using
+      fromBlocks_zero_posDef Matrix.PosDef.one hSlicePD
+  · exact fun i j => collarCoordinateMetric_contDiffAt _ _ _
+      (fun a b => by simpa only [collarCoordinateComponents_point] using hBlend a b) i j
+
 set_option maxHeartbeats 2200000 in
 /-- For a sufficiently thin actual slice, a slow interpolation to the exact
 product has positive scalar curvature. The overlap metrics are exact at both
@@ -117,27 +146,13 @@ theorem thinTubeStraightening_eventually_exists_positiveSmooth_local_collar
         continuous_snd.continuousAt.tendsto.comp hC
       filter_upwards [hT.eventually hEqFixed] with z hz
       simp only [h, h', collarCoordinateMetric, thinTubeStraightenedSliceMetric_eq_blend, hz, P]
-    have hSlicePD : ((1 - τ s) • G r z₀ + τ s • P z₀).PosDef := by
-      by_cases hτs : τ s = 1
-      · simpa only [hτs, sub_self, zero_smul, one_smul, zero_add] using hProd
-      · exact ((hPD hr).smul (sub_pos.mpr (lt_of_le_of_ne (hRange s).2 hτs))).add_posSemidef
-          (hProd.posSemidef.smul (hRange s).1)
     have hGsm (i j : I ⊕ J) : ContDiffAt ℝ ∞ (fun z => G r z i j) z₀ :=
       (hSmoothr i j).comp z₀ (contDiffAt_const.prodMk contDiffAt_id)
-    have hBlend (i j : I ⊕ J) : ContDiffAt ℝ ∞
-        (fun p : Param I J => ((1 - τ p.1) • G r p.2 + τ p.1 • P p.2) i j) (s, z₀) := by
-      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-      have hτ' : ContDiffAt ℝ ∞ (fun p : Param I J => τ p.1) (s, z₀) := hτ.contDiffAt.comp (s, z₀) contDiffAt_fst
-      exact ((contDiffAt_const.sub hτ').mul ((hGsm i j).comp (s, z₀) contDiffAt_snd)).add
-        (hτ'.mul ((hProdSmooth i j).comp (s, z₀) contDiffAt_snd))
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [h, collarCoordinateMetric, collarCoordinateComponents_point] using
-        fromBlocks_zero_posDef Matrix.PosDef.one hSlicePD
-    · exact fun i j => collarCoordinateMetric_contDiffAt _ _ _
-        (fun a b => by simpa only [collarCoordinateComponents_point] using hBlend a b) i j
-    · change 0 < coordinateScalarCurvature h (coordinateChristoffel h) (collarCoordinatePoint s z₀)
-      rw [coordinateScalarCurvature_metric_congr hEg]
-      exact hScalar s z₀ (mem_singleton z₀)
+    apply collarCoordinateMetric_blend_positiveSmoothAt (G r) P τ s z₀ (hPD hr) hProd hGsm hProdSmooth
+      hτ.contDiffAt (hRange s)
+    change 0 < coordinateScalarCurvature h (coordinateChristoffel h) (collarCoordinatePoint s z₀)
+    rw [coordinateScalarCurvature_metric_congr hEg]
+    exact hScalar s z₀ (mem_singleton z₀)
   · intro s hs z
     simp only [collarCoordinateMetric, collarCoordinateComponents_point, hInner s hs, sub_zero, one_smul,
       zero_smul, add_zero]

@@ -3083,4 +3083,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.realLinearChartedSpace_isManifold
           #print axioms Uniruledness.AbelianCover.contMDiff_id_to_realLinearChartedSpace
           #print axioms Uniruledness.AbelianCover.contMDiff_id_from_realLinearChartedSpace
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_exists_compact_thinTubeBlocks
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicCollar_compact_exists_positive_uniform_lower_bound
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSurgery_family_exists_common_profiles
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhaseMap_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhaseMap_eventuallyEq
           LEAN
