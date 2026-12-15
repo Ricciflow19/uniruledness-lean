@@ -19,7 +19,8 @@ private theorem clifford_negativeUnit_inverse (u : M) (hu : Q u = -1) :
   · rw [neg_mul, ι_sq_scalar, hu, map_neg, map_one, neg_neg]
   · rw [mul_neg, ι_sq_scalar, hu, map_neg, map_one, neg_neg]
 
-private theorem clifford_negativeUnit_mem_pin (u : M) (hu : Q u = -1) : ι Q u ∈ pinGroup Q := by
+/-- A vector of quadratic value minus one is a unitary Pin element. -/
+theorem clifford_negativeUnit_mem_pin (u : M) (hu : Q u = -1) : ι Q u ∈ pinGroup Q := by
   have h := clifford_negativeUnit_inverse Q u hu
   let a : (CliffordAlgebra Q)ˣ := ⟨ι Q u, -ι Q u, h.2, h.1⟩
   have ha : a ∈ lipschitzGroup Q := Subgroup.subset_closure ⟨u, rfl⟩
@@ -61,7 +62,8 @@ theorem cliffordPlaneRotor_pi (u v : M) (hu : Q u = -1) :
     cliffordPlaneRotor Q u v Real.pi = 1 := by
   simp [cliffordPlaneRotor, ι_sq_scalar, hu]
 
-private theorem clifford_negativeUnit_conjugation (w x : M) (hw : Q w = -1) :
+/-- Ordinary Clifford conjugation by a negative unit vector. -/
+theorem clifford_negativeUnit_conjugation (w x : M) (hw : Q w = -1) :
     ι Q w * ι Q x * star (ι Q w) = ι Q (-(QuadraticMap.polar Q w x • w + x)) := by
   rw [star_ι, mul_neg, ι_mul_ι_mul_ι, hw, neg_one_smul, sub_neg_eq_add, map_neg]
 

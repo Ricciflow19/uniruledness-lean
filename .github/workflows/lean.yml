@@ -3336,4 +3336,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_homotopyEquiv
           #print axioms Uniruledness.AbelianCover.interiorFramedSurgery_simplyConnected
           #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_fundamentalGroup_bijective
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_kills_fundamentalGroup_range
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_simplyConnected_of_normalGenerators_in_overlap
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_maps_conjugate_of_homotopy
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_normalGenerators_of_homotopy
+          #print axioms Uniruledness.AbelianCover.interiorFramedSurgery_simplyConnected_of_normalGenerators
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_lift_of_det_one
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_same_euclidean_action_eq_or_neg
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_euclidean_action_exactly_two_lifts
           LEAN
