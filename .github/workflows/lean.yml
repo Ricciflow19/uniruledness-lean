@@ -3529,4 +3529,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.affinePerturbation_collision_regular
           #print axioms Uniruledness.AbelianCover.fderiv_affinePerturbedValue_direction
           #print axioms Uniruledness.AbelianCover.affinePerturbation_direction_regular
+          #print axioms Uniruledness.AbelianCover.continuous_projectionFrame_transport_of_homotopyRel
+          #print axioms Uniruledness.AbelianCover.dimH_affineCollisionParameters_le
+          #print axioms Uniruledness.AbelianCover.dimH_affineChartDegeneracyParameters_le
+          #print axioms Uniruledness.AbelianCover.exists_dense_affine_immersed_embedding_parameters
+          #print axioms Uniruledness.AbelianCover.compactManifold_smooth_exists_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.compactManifold_exists_immersed_embedding_homotopic
           LEAN

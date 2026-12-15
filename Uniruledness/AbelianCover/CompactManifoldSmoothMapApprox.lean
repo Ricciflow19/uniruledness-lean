@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.CompactImmersionSmoothRetraction
-import Uniruledness.AbelianCover.ContinuousOrthonormalProjectionFrames
+import Uniruledness.AbelianCover.ProjectionHomotopyFrameTransfer
 import Mathlib.Geometry.Manifold.SmoothApprox
 import Mathlib.Geometry.Manifold.WhitneyEmbedding
 import Mathlib.Topology.MetricSpace.Thickening
@@ -102,33 +102,9 @@ theorem compactManifold_exists_smooth_framed_homotopicRel
     ∃ (g : C(Y, M)) (c : C(Y, ι → F)), ContMDiff J 𝓘(ℝ, D) ∞ g ∧
       f.HomotopicRel g S ∧ EqOn c b S ∧ (∀ y, Orthonormal ℝ (c y)) ∧
       ∀ y, Submodule.span ℝ (range (c y)) = (P (g y)).range := by
-  classical
   obtain ⟨g, hg, ⟨H⟩⟩ := compactManifold_exists_smooth_homotopicRel f hS hU hf
-  let A := P.comp H.toContinuousMap
-  obtain ⟨B, hOrtho, hFixed, _, hStationary⟩ :=
-    continuous_orthonormal_frame_transport_of_projection_homotopy A
-      (fun z v => hP (H z) v) b hB (fun y i => by
-        change P (H (0, y)) (b y i) = b y i
-        rw [H.apply_zero]
-        exact hFix y i)
-  let c := B.comp ⟨fun y => (1, y), continuous_const.prodMk continuous_id⟩
-  refine ⟨g, c, hg, ⟨H⟩, ?_, fun y => hOrtho (1, y), ?_⟩
-  · intro y hy
-    change B (1, y) = b y
-    apply hStationary y _ 1
-    intro t
-    change P (H (t, y)) = P (H (0, y))
-    rw [H.eq_fst t hy, H.apply_zero]
-  · intro y
-    apply Submodule.eq_of_le_of_finrank_le
-    · apply Submodule.span_le.mpr
-      rintro _ ⟨i, rfl⟩
-      have h := hFixed (1, y) i
-      change P (H (1, y)) (c y i) = c y i at h
-      rw [H.apply_one] at h
-      exact ⟨c y i, h⟩
-    · change finrank ℝ (P (g y)).range ≤ finrank ℝ (Submodule.span ℝ (range (B (1, y))))
-      rw [finrank_span_eq_card (hOrtho (1, y)).linearIndependent, hRank]
+  obtain ⟨c, hc, hOrtho, hSpan⟩ := continuous_projectionFrame_transport_of_homotopyRel H P hP hRank b hB hFix
+  exact ⟨g, c, hg, ⟨H⟩, hc, hOrtho, hSpan⟩
 
 end ProjectionFrame
 
