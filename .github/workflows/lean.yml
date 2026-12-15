@@ -3500,4 +3500,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.sphereImmersion_has_smooth_projected_normal_frame
           #print axioms Uniruledness.AbelianCover.framedSphereNormalEmbedding_of_projectedFrame
           #print axioms Uniruledness.AbelianCover.sphereEmbedding_exists_framed_normal_tube
+          #print axioms Uniruledness.AbelianCover.contDiffAt_immersionNormalResidual
+          #print axioms Uniruledness.AbelianCover.immersionNormalResidual_partial_at_image
+          #print axioms Uniruledness.AbelianCover.exists_smooth_local_immersion_footpoint
+          #print axioms Uniruledness.AbelianCover.compactNearestPoint_minimal
+          #print axioms Uniruledness.AbelianCover.compactNearestPoint_leftInverse
+          #print axioms Uniruledness.AbelianCover.compactNearestPoint_continuousAt_of_unique
+          #print axioms Uniruledness.AbelianCover.compactNearestPoint_continuousAt_image
+          #print axioms Uniruledness.AbelianCover.compact_eventually_all_nearestPoints_mem
+          #print axioms Uniruledness.AbelianCover.compact_immersion_nearestPoint_smooth_on_neighborhood
+          #print axioms Uniruledness.AbelianCover.compactManifold_exists_smooth_homotopicRel
+          #print axioms Uniruledness.AbelianCover.compactManifold_exists_smooth_framed_homotopicRel
+          #print axioms Uniruledness.AbelianCover.exists_lipschitz_parametrization_of_regular_fiber
+          #print axioms Uniruledness.AbelianCover.dimH_image_le_of_local_bound
+          #print axioms Uniruledness.AbelianCover.dimH_le_finrank_sub_of_regular_zeros
+          #print axioms Uniruledness.AbelianCover.dense_avoiding_regular_zero_parameters
+          #print axioms Uniruledness.AbelianCover.dense_avoiding_locally_regular_zero_parameters
           LEAN
