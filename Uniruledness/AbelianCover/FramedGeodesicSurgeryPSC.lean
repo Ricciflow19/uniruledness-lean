@@ -35,7 +35,11 @@ def HasFramedSurgeryPSCMetric
     (eDisk : (I → ℝ) ≃L[ℝ] E) (tube : OpenPartialHomeomorph (Sphere E × V) M) : Prop :=
     ∃ (R' : ℝ) (tube' : OpenPartialHomeomorph (Sphere E × V) M),
       Real.exp 2 < R' ∧ tube'.target = tube.target ∧ tube'.source = univ ×ˢ ball (0 : V) R' ∧
+      IsFramedTubeRadialReparametrization tube tube' ∧
       ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
+        {x | Real.exp 1 < ρ x} = (tube' '' (univ ×ˢ closedBall (0 : V) (Real.exp 1)))ᶜ ∧
+        (∀ p v, ‖v‖ ≤ Real.exp 2 → ρ (tube' (p, v)) = ‖v‖) ∧
+        ρ ⁻¹' Iio (Real.exp 2) = tube' '' (univ ×ˢ ball (0 : V) (Real.exp 2)) ∧
         let U : Opens M := ⟨{x | Real.exp 1 < ρ x}, isOpen_lt continuous_const hρ⟩
         let D := nativeSurgeryHandleOpen (E := E) (V := V) (Real.exp 2)
         letI : ChartedSpace (E × Euc n) (E × Sphere V) := productSelfChartedSpace
@@ -81,11 +85,11 @@ theorem exists_framedGeodesicSurgery_psc
   let b := Real.exp 2
   let l := Real.exp (P.T + 2 + P.S)
   let u := Real.exp (P.T + 2 + P.S + P.S / 2)
-  obtain ⟨ha, haδ, hδb, hbl, hlu, huR, tube', hSrc, hTgt, hSm, hInv, hInner, hUpper, hOuter⟩ :=
+  obtain ⟨ha, haδ, hδb, hbl, hlu, huR, tube', hSrc, hTgt, hRadial, hSm, hInv, hInner, hUpper, hOuter⟩ :=
     exists_surgeryTube_profileCoordinates ((𝓡 m)) (Model I n) tube
       P.S_pos P.T_pos P.outerRadius_pos P.outerRadius_add_half_lt hSource
       (by exact hTube) (by exact hTubeInv)
-  obtain ⟨ρ, hρ, e, he, hei, F, W, hES, hSwap, hFS, hFE, hF, hFi, hCover, hW, hPSC⟩ :=
+  obtain ⟨ρ, hρ, hExterior, hCutRadius, hBelow, e, he, hei, F, W, hES, hSwap, hFS, hFE, hF, hFi, hCover, hW, hPSC⟩ :=
     hAttach tube' hSm hInv ha haδ hδb hbl hlu huR hSrc
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   have hI : Fintype.card I = m + 1 := by
@@ -114,7 +118,7 @@ theorem exists_framedGeodesicSurgery_psc
       rw [show Real.log b = 2 from Real.log_exp 2] at hs
       dsimp [d] at hs
       linarith))
-  exact ⟨R', tube', hbl.trans (hlu.trans huR), hTgt, hSrc, ρ, hρ, e, he, hei, hES, hSwap,
+  exact ⟨R', tube', hbl.trans (hlu.trans huR), hTgt, hSrc, hRadial, ρ, hρ, hExterior, hCutRadius, hBelow, e, he, hei, hES, hSwap,
     hPSC (P.ρ ^ 2) (sq_pos_of_pos P.ρ_pos) P.scale_lt.le G₀ hPos hCyl⟩
 
 /-- Positive scalar curvature survives the actual framed surgery when

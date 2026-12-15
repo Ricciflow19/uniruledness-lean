@@ -42,6 +42,9 @@ theorem exists_framedSurgery_psc_from_exterior_cover
       {a R δ l r : ℝ} (_ : 1 < a) (_ : a < δ) (_ : δ < b) (_ : b < l) (_ : l < r) (_ : r < R)
       (_ : tube.source = univ ×ˢ ball (0 : V) R),
       ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
+        {x | a < ρ x} = (tube '' (univ ×ˢ closedBall (0 : V) a))ᶜ ∧
+        (∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖) ∧
+        ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b) ∧
         let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
         let D := nativeSurgeryHandleOpen (E := E) (V := V) b
         letI : ChartedSpace (E × Euc n) (E × Sphere V) := productSelfChartedSpace
@@ -78,7 +81,7 @@ theorem exists_framedSurgery_psc_from_exterior_cover
   intro tube hTube hTubeInv a R δ l r ha haδ hδb hbl hlr hrR hSource
   have ha' := zero_lt_one.trans ha
   have hal := haδ.trans (hδb.trans hbl)
-  obtain ⟨ρ, hρ, hExterior, e, he, hei, F₀, hES, hSwap, hFS₀, hFE₀, _, _, hCap⟩ :=
+  obtain ⟨ρ, hρ, hExterior, hRadius, hBelow, e, he, hei, F₀, hES, hSwap, hFS₀, hFE₀, _, _, hCap⟩ :=
     hAttach tube hTube hTubeInv ha haδ hδb (hbl.trans (hlr.trans hrR)) hSource
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   let U' := framedTubeExterior tube (hal.trans (hlr.trans hrR)) hSource
@@ -96,7 +99,7 @@ theorem exists_framedSurgery_psc_from_exterior_cover
       ha' hal hlr hrR hSource
   have hLong : Data U := hU.symm ▸ hLong'
   obtain ⟨F, hFS, hFE, hFSmooth, hFInv, hCover, hW⟩ := hLong
-  refine ⟨ρ, hρ, e, he, hei, F, W, hES, hSwap, hFS, hFE, hFSmooth, hFInv, hCover, hW, ?_⟩
+  refine ⟨ρ, hρ, hExterior, hRadius, hBelow, e, he, hei, F, W, hES, hSwap, hFS, hFE, hFSmooth, hFInv, hCover, hW, ?_⟩
   intro c hc hc₀' G₀ hPSC hCyl
   apply hCap c hc hc₀' G₀ hPSC
   intro y hy u w

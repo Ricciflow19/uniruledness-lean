@@ -1252,3 +1252,6 @@ import Uniruledness.AbelianCover.FramedSphereNormalTube
 import Uniruledness.AbelianCover.LocalFramedGeodesicChart
 import Uniruledness.AbelianCover.CompactFramedGeodesicFromLocal
 import Uniruledness.AbelianCover.FramedSphereSurgeryPSC
+import Uniruledness.AbelianCover.DiffeomorphismPSC
+import Uniruledness.AbelianCover.QuadraticMorseSurgery
+import Uniruledness.AbelianCover.UnitSphereNativePSC

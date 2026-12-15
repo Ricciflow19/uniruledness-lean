@@ -3169,4 +3169,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_localFramedGeodesicChart
           #print axioms Uniruledness.AbelianCover.exists_compactFramedGeodesicData_of_local
           #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.exists_surgeryPSC
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.normal_mfderiv_of_normalEndpoint
+          #print axioms Uniruledness.AbelianCover.diffeomorphPullbackRiemannianMetric_positive
+          #print axioms Uniruledness.AbelianCover.negativeQuadraticMorseClosedPiece
+          #print axioms Uniruledness.AbelianCover.positiveQuadraticMorseClosedPiece
+          #print axioms Uniruledness.AbelianCover.quadraticMorseOutsideExchange_radius
+          #print axioms Uniruledness.AbelianCover.negativeQuadraticMorseLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.positiveQuadraticMorseLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.unitSphere_exists_nativePSC
           LEAN

@@ -38,6 +38,8 @@ theorem FramedSphereNormalEmbedding.exists_localExponential {G : NativeMetric (I
     ∃ X : (I → ℝ) × (I → ℝ) → I → ℝ,
       let F := c.symm ∘ X ∘ S.phase (S.embedding p)
       IsLocalDiffeomorphAt ((𝓡 m).prod (𝓘(ℝ, V))) (Model I) ∞ F (p, 0) ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (I → ℝ) (I → ℝ) +
+        ContinuousLinearMap.snd ℝ (I → ℝ) (I → ℝ)) (c (S.embedding p), 0) ∧
       (∀ᶠ y in 𝓝 p, F (y, 0) = S.embedding y) ∧
       ∀ᶠ y in 𝓝 p, coordinateGeodesicEndpointsStayNear g X (c (S.embedding y)) 1 := by
   intro c g
@@ -67,7 +69,7 @@ theorem FramedSphereNormalEmbedding.exists_localExponential {G : NativeMetric (I
   let : IsManifold (Model I) (∞ + 1) M := by simpa using (inferInstance : IsManifold (Model I) ∞ M)
   have hg (i j : I) : ContDiffOn ℝ ∞ (fun y => g y i j) c.target := fun y hy =>
     (riemannianMetricCoordinateMatrix_contDiffAt G a (ContinuousLinearEquiv.refl ℝ (I → ℝ)) y hy i j).contDiffWithinAt
-  obtain ⟨X, P, hP, hP₀, hPX, hPSm, hPInv, hZero, hStay⟩ :=
+  obtain ⟨X, P, hP, hP₀, hPX, hPSm, hPInv, hDX, hZero, hStay⟩ :=
     exists_coordinateNormalExponential_openChart g c.open_target b ν z hbz hDet hg hb hν
       (fderiv ℝ b z) ((hb.self_of_nhds.differentiableAt (by simp)).hasFDerivAt) L hL
   let C := B.prod (OpenPartialHomeomorph.refl V)
@@ -107,11 +109,13 @@ theorem FramedSphereNormalEmbedding.exists_localExponential {G : NativeMetric (I
       mfderiv (Model I) (Model I) c (S.embedding (B.symm (B w.1))) (S.normal (B.symm (B w.1)) w.2)))
     rw [B.left_inv hwB]
     rfl
-  refine ⟨X, ⟨D', hD₀, hEq⟩, ?_, ?_⟩
-  · have hP₀' : c (S.embedding p) = b z := by
-      change c (S.embedding p) = c (S.embedding (B.symm z))
-      rw [hz]
-    have hN : ∀ᶠ y in 𝓝 p, S.embedding y ∈ c.source :=
+  have hP₀' : c (S.embedding p) = b z := by
+    change c (S.embedding p) = c (S.embedding (B.symm z))
+    rw [hz]
+  refine ⟨X, ⟨D', hD₀, hEq⟩, ?_, ?_, ?_⟩
+  · rw [hP₀']
+    exact hDX
+  · have hN : ∀ᶠ y in 𝓝 p, S.embedding y ∈ c.source :=
       (S.smooth p).continuousAt.eventually (c.open_source.eventually_mem (mem_chart_source _ _))
     have hC : Tendsto (c ∘ S.embedding) (𝓝 p) (𝓝 (b z)) := hP₀' ▸
       ((c.continuousAt (mem_chart_source _ _)).comp (S.smooth p).continuousAt).tendsto
@@ -120,10 +124,7 @@ theorem FramedSphereNormalEmbedding.exists_localExponential {G : NativeMetric (I
     change c.symm (X (S.phase a (y, 0))) = _
     rw [S.phase_zero]
     exact (congrArg c.symm hy).trans (c.left_inv hyc)
-  · have hP₀' : c (S.embedding p) = b z := by
-      change c (S.embedding p) = c (S.embedding (B.symm z))
-      rw [hz]
-    have hC : Tendsto (c ∘ S.embedding) (𝓝 p) (𝓝 (b z)) := hP₀' ▸
+  · have hC : Tendsto (c ∘ S.embedding) (𝓝 p) (𝓝 (b z)) := hP₀' ▸
       ((c.continuousAt (mem_chart_source _ _)).comp (S.smooth p).continuousAt).tendsto
     exact hC.eventually hStay
 

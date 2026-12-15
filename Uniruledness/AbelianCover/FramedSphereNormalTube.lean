@@ -27,6 +27,56 @@ private abbrev Model (I : Type u) [Fintype I] := 𝓘(ℝ, I → ℝ)
 private abbrev NativeMetric :=
   ContMDiffRiemannianMetric (Model I) ∞ (I → ℝ) (TangentSpace (M := M) (Model I))
 
+set_option maxHeartbeats 2400000 in
+/-- A vertical slice of the normal exponential has the prescribed
+normal framing as its derivative at the zero section. -/
+theorem FramedSphereNormalEmbedding.normal_mfderiv_of_normalEndpoint {G : NativeMetric (I := I) (M := M)}
+    (S : FramedSphereNormalEmbedding G E V m) (y : Sphere E)
+    (T : V → M) (hZero : T 0 = S.embedding y) (hT : MDifferentiableAt (𝓘(ℝ, V)) (Model I) T 0)
+    (X : (I → ℝ) × (I → ℝ) → I → ℝ) :
+    let c := chartAt (I → ℝ) (S.embedding y)
+    HasFDerivAt X (ContinuousLinearMap.fst ℝ (I → ℝ) (I → ℝ) +
+        ContinuousLinearMap.snd ℝ (I → ℝ) (I → ℝ)) (c (S.embedding y), 0) →
+    (c ∘ T) =ᶠ[𝓝 (0 : V)] (fun v => X (S.phase (S.embedding y) (y, v))) →
+    (mfderiv (𝓘(ℝ, V)) (Model I) T 0 : V →L[ℝ] (I → ℝ)) = S.normal y := by
+  intro c hDX hEq
+  let a := S.embedding y
+  let L : (I → ℝ) →L[ℝ] (I → ℝ) := mfderiv (Model I) (Model I) c a
+  let N : V →L[ℝ] (I → ℝ) := S.normal y
+  let Z : V →L[ℝ] (I → ℝ) := L.comp N
+  let P (v : V) := (c a, Z v)
+  let A := ContinuousLinearMap.fst ℝ (I → ℝ) (I → ℝ) + ContinuousLinearMap.snd ℝ (I → ℝ) (I → ℝ)
+  have hP : HasFDerivAt P ((0 : V →L[ℝ] (I → ℝ)).prod Z) 0 :=
+    (hasFDerivAt_const (c a) (0 : V)).prodMk Z.hasFDerivAt
+  have hP₀ : P 0 = (c a, 0) := by change (c a, Z 0) = _; rw [map_zero]
+  have hX : HasFDerivAt X A (P 0) := hP₀.symm ▸ hDX
+  have hAZ : A.comp ((0 : V →L[ℝ] (I → ℝ)).prod Z) = Z := by
+    ext v i
+    simp [A]
+  have hTZ : fderiv ℝ (c ∘ T) 0 = Z := by
+    have h := hX.comp 0 hP
+    rw [hAZ] at h
+    exact (h.congr_of_eventuallyEq hEq).fderiv
+  have ha : a ∈ c.source := mem_chart_source _ _
+  have hc : MDifferentiableAt (Model I) (Model I) c (T 0) :=
+    hZero.symm ▸ mdifferentiableAt_atlas (chart_mem_atlas _ _) ha
+  have hD : L.comp (mfderiv (𝓘(ℝ, V)) (Model I) T 0) = L.comp N := by
+    have h := (mfderiv_comp 0 hc hT).symm.trans ((mfderiv_eq_fderiv (f := c ∘ T) (x := (0 : V))).trans hTZ)
+    change (mfderiv (Model I) (Model I) c (T 0)).comp (mfderiv (𝓘(ℝ, V)) (Model I) T 0) = Z at h
+    rw [hZero] at h
+    exact h
+  obtain ⟨D, hL⟩ := isInvertible_mfderiv_extChartAt (I := Model I)
+    (x := a) (y := a) (by simpa only [extChartAt_source] using ha)
+  let D' : (I → ℝ) ≃L[ℝ] (I → ℝ) := D
+  have hLin : (D' : (I → ℝ) →L[ℝ] (I → ℝ)) = L := by
+    simp only [extChartAt_coe, modelWithCornersSelf_coe, Function.id_comp] at hL
+    exact hL
+  have hInj : Function.Injective L := hLin ▸ D'.injective
+  apply ContinuousLinearMap.ext
+  intro v
+  apply hInj
+  exact congrArg (fun B : V →L[ℝ] (I → ℝ) => B v) hD
+
 set_option maxHeartbeats 3900000 in
 /-- Compatible local exponential endpoints of a framed sphere produce
 one smooth tube of uniform radius. At every base point its native
@@ -38,14 +88,17 @@ theorem FramedSphereNormalEmbedding.exists_normalTube {G : NativeMetric (I := I)
       tube.source = univ ×ˢ ball (0 : V) R ∧ (∀ y, tube (y, 0) = S.embedding y) ∧
       ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I) ∞ tube tube.source ∧
       ContMDiffOn (Model I) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target ∧
-      ∀ y, ∃ (a : M) (X : (I → ℝ) × (I → ℝ) → I → ℝ),
-        S.embedding y ∈ (chartAt (I → ℝ) a).source ∧
-        coordinateGeodesicEndpointsStayNear (riemannianPreferredChartMatrix G a) X (chartAt (I → ℝ) a (S.embedding y)) 1 ∧
-        (chartAt (I → ℝ) a ∘ tube : Sphere E × V → I → ℝ) =ᶠ[𝓝 (y, (0 : V))] X ∘ S.phase a := by
+      ∀ y, ∃ X : (I → ℝ) × (I → ℝ) → I → ℝ,
+        let a := S.embedding y
+        let c := chartAt (I → ℝ) a
+        coordinateGeodesicEndpointsStayNear (riemannianPreferredChartMatrix G a) X (c a) 1 ∧
+        HasFDerivAt X (ContinuousLinearMap.fst ℝ (I → ℝ) (I → ℝ) +
+          ContinuousLinearMap.snd ℝ (I → ℝ) (I → ℝ)) (c a, 0) ∧
+        (c ∘ tube : Sphere E × V → I → ℝ) =ᶠ[𝓝 (y, (0 : V))] X ∘ S.phase a := by
   classical
   let : Nonempty (Sphere E) := ⟨p₀⟩
   let : CompactSpace (Sphere E) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
-  choose X hLoc hZero hStay using fun p => S.exists_localExponential p hRank
+  choose X hLoc hDX hZero hStay using fun p => S.exists_localExponential p hRank
   let a (p : Sphere E) := S.embedding p
   let c (p : Sphere E) := chartAt (I → ℝ) (a p)
   let g (p : Sphere E) := riemannianPreferredChartMatrix G (a p)
@@ -94,19 +147,25 @@ theorem FramedSphereNormalEmbedding.exists_normalTube {G : NativeMetric (I := I)
   intro y
   obtain ⟨i, hi⟩ := hKC y
   have hd := hKD i y hi
-  let C := c i.1
+  have hY : S.embedding y ∈ (c y).source := mem_chart_source _ _
+  have hStayY : coordinateGeodesicEndpointsStayNear (g y) (X y) (c y (S.embedding y)) 1 :=
+    (hStay y).self_of_nhds
+  have hTubeGerm : (tube : Sphere E × V → M) =ᶠ[𝓝 (y, (0 : V))] F y :=
+    (hEq i y hi 0 (mem_ball_self hR)).trans
+      (S.normalEndpoint_overlap (a i.1) (a y) y (X i.1) (X y) hd.2.2.1 hY hd.2.2.2 hStayY)
+  let C := c y
   let z := C (S.embedding y)
-  have hz : z ∈ C.target := C.map_source hd.2.2.1
-  have hQ := S.phase_continuousAt (a i.1) y 0 hd.2.2.1
-  have hQ₀ : S.phase (a i.1) (y, 0) = (z, 0) := S.phase_zero (a i.1) y
-  have hQ' : Tendsto (S.phase (a i.1)) (𝓝 (y, (0 : V))) (𝓝 (z, 0)) := hQ₀ ▸ hQ.tendsto
-  have hX : Tendsto (X i.1) (𝓝 (z, (0 : I → ℝ))) (𝓝 z) :=
-    coordinateGeodesicEndpointsStayNear_tendsto (g i.1) (X i.1) z hd.2.2.2
+  have hz : z ∈ C.target := C.map_source hY
+  have hQ := S.phase_continuousAt (a y) y 0 hY
+  have hQ₀ : S.phase (a y) (y, 0) = (z, 0) := S.phase_zero (a y) y
+  have hQ' : Tendsto (S.phase (a y)) (𝓝 (y, (0 : V))) (𝓝 (z, 0)) := hQ₀ ▸ hQ.tendsto
+  have hX : Tendsto (X y) (𝓝 (z, (0 : I → ℝ))) (𝓝 z) :=
+    coordinateGeodesicEndpointsStayNear_tendsto (g y) (X y) z hStayY
   have hNear := (hX.comp hQ').eventually (C.open_target.eventually_mem hz)
-  refine ⟨a i.1, X i.1, hd.2.2.1, hd.2.2.2, ?_⟩
-  filter_upwards [hEq i y hi 0 (mem_ball_self hR), hNear] with w hw hw'
-  change C (tube w) = X i.1 (S.phase (a i.1) w)
-  change tube w = C.symm (X i.1 (S.phase (a i.1) w)) at hw
+  refine ⟨X y, hStayY, hDX y, ?_⟩
+  filter_upwards [hTubeGerm, hNear] with w hw hw'
+  change C (tube w) = X y (S.phase (a y) w)
+  change tube w = C.symm (X y (S.phase (a y) w)) at hw
   exact (congrArg C hw).trans (C.right_inv hw')
 
 end

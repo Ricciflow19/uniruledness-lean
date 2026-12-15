@@ -30,6 +30,7 @@ theorem exists_coordinateNormalExponential_openChart
     ∃ X : V I × V I → V I, ∃ e : OpenPartialHomeomorph (P × N) (V I),
       (p, 0) ∈ e.source ∧ e (p, 0) = s p ∧ (e : P × N → V I) = (fun a => X (s a.1, ν a.1 a.2)) ∧
       ContDiffOn ℝ ∞ e e.source ∧ ContDiffOn ℝ ∞ e.symm e.target ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (V I) (V I) + ContinuousLinearMap.snd ℝ (V I) (V I)) (s p, 0) ∧
       (∀ᶠ y in 𝓝 (s p), X (y, 0) = y) ∧
       ∀ᶠ y in 𝓝 (s p), coordinateGeodesicEndpointsStayNear g X y 1 := by
   obtain ⟨X, hX, hZero, hDX, hStay⟩ := exists_coordinateExponentialMap_with_trajectory_control g hU (s p) hsU hDet hg
@@ -64,7 +65,7 @@ theorem exists_coordinateNormalExponential_openChart
     (hF.and (hT.eventually hX)).mono fun a ha => ha.2.comp a ha.1
   obtain ⟨e, he, hE, hEsm, hEinv⟩ := exists_normed_openLocalDiffeomorph (X ∘ F) a₀ L hSmooth hJ
   have hAt : e a₀ = s p := by rw [hE, Function.comp_apply, hF₀]; exact hZero.self_of_nhds
-  exact ⟨X, e, he, hAt, hE, hEsm, hEinv, hZero, hStay⟩
+  exact ⟨X, e, he, hAt, hE, hEsm, hEinv, hDX, hZero, hStay⟩
 
 end
 

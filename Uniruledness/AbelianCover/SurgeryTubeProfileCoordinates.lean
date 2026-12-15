@@ -36,6 +36,7 @@ theorem exists_surgeryTube_profileCoordinates
     1 < a ∧ a < δ ∧ δ < b ∧ b < l ∧ l < u ∧ u < R' ∧
     ∃ tube' : OpenPartialHomeomorph (P × V) M,
       tube'.source = univ ×ˢ ball (0 : V) R' ∧ tube'.target = tube.target ∧
+      IsFramedTubeRadialReparametrization tube tube' ∧
       ContMDiffOn (I.prod (𝓘(ℝ, V))) J ∞ tube' tube'.source ∧
       ContMDiffOn J (I.prod (𝓘(ℝ, V))) ∞ tube'.symm tube'.target ∧
       (∀ t ∈ Ioo (Real.log a) (Real.log b), t - (T + 2) < -T) ∧
@@ -46,12 +47,12 @@ theorem exists_surgeryTube_profileCoordinates
   let d := rS - S - (T + 2)
   have hε : 0 < rS / 2 := half_pos hrS
   have hεR : 2 * (rS / 2) ≤ R := by linarith
-  obtain ⟨_, tube', _, _, _, hSource, hTarget, hSm, hInv, _, hOuter⟩ :=
+  obtain ⟨_, tube', _, _, _, hSource, hTarget, hRadial, hSm, hInv, _, hOuter⟩ :=
     exists_surgeryTube_reparametrized I J tube hε hεR d hTube hSmooth hInverse
   refine ⟨Real.one_lt_exp_iff.mpr (by norm_num), Real.exp_lt_exp.mpr (by norm_num),
     Real.exp_lt_exp.mpr (by norm_num), Real.exp_lt_exp.mpr (by linarith),
     Real.exp_lt_exp.mpr (by linarith), Real.exp_lt_exp.mpr (by linarith),
-    tube', hSource, hTarget, hSm, hInv, ?_, ?_, ?_⟩
+    tube', hSource, hTarget, hRadial, hSm, hInv, ?_, ?_, ?_⟩
   · intro t ht
     rw [Real.log_exp, Real.log_exp] at ht
     linarith [ht.2]
