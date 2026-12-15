@@ -12,20 +12,22 @@ noncomputable section
 
 universe u
 
-variable {E M N P : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {E F M N P : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
   [TopologicalSpace M] [ChartedSpace E M] [TopologicalSpace N] [ChartedSpace E N]
-  [TopologicalSpace P] [ChartedSpace E P]
-  [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, E) ∞ P]
+  [TopologicalSpace P] [ChartedSpace F P]
+  [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, F) ∞ P]
 
 private abbrev Model (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 
-private theorem isLocalDiffeomorph_of_lifted_charts {f : M → P} (hf : IsOpenEmbedding f)
-    (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E P) :
+private theorem isLocalDiffeomorph_of_lifted_charts {Q : Type u} [TopologicalSpace Q] [ChartedSpace E Q] [IsManifold 𝓘(ℝ, E) ∞ Q]
+    {f : M → Q} (hf : IsOpenEmbedding f)
+    (hAtlas : ∀ c ∈ atlas E M, c.lift_openEmbedding hf ∈ atlas E Q) :
     IsLocalDiffeomorph (Model E) (Model E) ∞ f := by
   intro x
   let c := chartAt E x
   let d := c.lift_openEmbedding hf
-  have hd : d ∈ (contDiffGroupoid ∞ (Model E)).maximalAtlas P :=
+  have hd : d ∈ (contDiffGroupoid ∞ (Model E)).maximalAtlas Q :=
     (contDiffGroupoid ∞ (Model E)).subset_maximalAtlas (hAtlas c (chart_mem_atlas E x))
   let C : PartialDiffeomorph (Model E) (Model E) M E ∞ :=
     { toPartialEquiv := c.toPartialEquiv
@@ -33,7 +35,7 @@ private theorem isLocalDiffeomorph_of_lifted_charts {f : M → P} (hf : IsOpenEm
       open_target := c.open_target
       contMDiffOn_toFun := contMDiffOn_chart
       contMDiffOn_invFun := contMDiffOn_chart_symm }
-  let D : PartialDiffeomorph (Model E) (Model E) P E ∞ :=
+  let D : PartialDiffeomorph (Model E) (Model E) Q E ∞ :=
     { toPartialEquiv := d.toPartialEquiv
       open_source := d.open_source
       open_target := d.open_target
@@ -46,12 +48,26 @@ private theorem isLocalDiffeomorph_of_lifted_charts {f : M → P} (hf : IsOpenEm
   change f y = f (c.symm (c y))
   rw [c.left_inv hy₁]
 
-omit [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, E) ∞ P] in
-private theorem localDiffeomorph_lift_from_piece {a : M → N} {f : M → P} {F : N → P}
-    (hF : ∀ x, F (a x) = f x) (x : M)
+/-- Both gluing inclusions are local diffeomorphisms for the glued atlas. -/
+theorem openOverlapGlue_isLocalDiffeomorph_inclusions (e : OpenPartialHomeomorph M N)
+    (he : ContMDiffOn (Model E) (Model E) ∞ e e.source)
+    (hei : ContMDiffOn (Model E) (Model E) ∞ e.symm e.target) :
+    letI := openOverlapChartedSpace (E := E) e
+    IsLocalDiffeomorph (Model E) (Model E) ∞ (openOverlapGlueInl e) ∧
+      IsLocalDiffeomorph (Model E) (Model E) ∞ (openOverlapGlueInr e) := by
+  let := openOverlapChartedSpace (E := E) e
+  let := openOverlapGlue_isManifold e he hei
+  exact ⟨isLocalDiffeomorph_of_lifted_charts (openOverlapGlueInl_isOpenEmbedding e)
+      (fun c hc => Or.inl ⟨c, hc, rfl⟩),
+    isLocalDiffeomorph_of_lifted_charts (openOverlapGlueInr_isOpenEmbedding e)
+      (fun c hc => Or.inr ⟨c, hc, rfl⟩)⟩
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, F) ∞ P] in
+private theorem localDiffeomorph_lift_from_piece {a : M → N} {f : M → P} {lift : N → P}
+    (hF : ∀ x, lift (a x) = f x) (x : M)
     (ha : IsLocalDiffeomorphAt (Model E) (Model E) ∞ a x)
-    (hf : IsLocalDiffeomorphAt (Model E) (Model E) ∞ f x) :
-    IsLocalDiffeomorphAt (Model E) (Model E) ∞ F (a x) := by
+    (hf : IsLocalDiffeomorphAt (Model E) (Model F) ∞ f x) :
+    IsLocalDiffeomorphAt (Model E) (Model F) ∞ lift (a x) := by
   obtain ⟨A, hx, hA⟩ := ha
   obtain ⟨B, hx', hB⟩ := hf
   have hAx : a x = A x := hA hx
@@ -64,14 +80,14 @@ private theorem localDiffeomorph_lift_from_piece {a : M → N} {f : M → P} {F 
     have hY : y ∈ A.target := hy.1
     have hy' : A.symm y ∈ A.source := A.map_target hY
     have hAY : a (A.symm y) = y := (hA hy').trans (A.right_inv hY)
-    change F y = B (A.symm y)
+    change lift y = B (A.symm y)
     calc
-      F y = F (a (A.symm y)) := (congrArg F hAY).symm
+      lift y = lift (a (A.symm y)) := (congrArg lift hAY).symm
       _ = f (A.symm y) := hF _
       _ = B (A.symm y) := hB hy.2
 
 set_option maxHeartbeats 2300000 in
-omit [IsManifold 𝓘(ℝ, E) ∞ P] in
+omit [IsManifold 𝓘(ℝ, F) ∞ P] in
 
 /-- An existing smooth manifold covered by the two pieces, with
 exactly the prescribed overlap, is diffeomorphic to the glued manifold. -/
@@ -81,13 +97,13 @@ theorem exists_openOverlapGlue_diffeomorph_of_open_cover
     (hei : ContMDiffOn (Model E) (Model E) ∞ e.symm e.target)
     (f : M → P) (g : N → P)
     (hf : Injective f) (hg : Injective g)
-    (hfD : IsLocalDiffeomorph (Model E) (Model E) ∞ f)
-    (hgD : IsLocalDiffeomorph (Model E) (Model E) ∞ g)
+    (hfD : IsLocalDiffeomorph (Model E) (Model F) ∞ f)
+    (hgD : IsLocalDiffeomorph (Model E) (Model F) ∞ g)
     (hEq : ∀ x y, f x = g y ↔ x ∈ e.source ∧ e x = y)
     (hCover : ∀ z : P, z ∈ range f ∪ range g) :
     letI := openOverlapChartedSpace (E := E) e
     letI := openOverlapGlue_isManifold e he hei
-    ∃ D : OpenOverlapGlue e ≃ₘ^∞⟮Model E, Model E⟯ P,
+    ∃ D : OpenOverlapGlue e ≃ₘ^∞⟮Model E, Model F⟯ P,
       (∀ x, D (openOverlapGlueInl e x) = f x) ∧ (∀ y, D (openOverlapGlueInr e y) = g y) := by
   classical
   let := openOverlapChartedSpace (E := E) e
@@ -118,12 +134,12 @@ theorem exists_openOverlapGlue_diffeomorph_of_open_cover
       cases y with
       | inl b => exact eq_comm.trans ((openOverlapGlueInl_eq_inr_iff e b a).trans ((hEq b a).symm.trans eq_comm))
       | inr b => exact ⟨fun h => congrArg g (hr.injective h), fun h => congrArg r (hg h)⟩
-  let F := p ∘ surjInv hq
+  let gluedMap := p ∘ surjInv hq
   have hRight := rightInverse_surjInv hq
-  have hF (x : M ⊕ N) : F (q x) = p x := (hRel _ _).mp (hRight (q x))
-  have hFl (x : M) : F (l x) = f x := hF (Sum.inl x)
-  have hFr (y : N) : F (r y) = g y := hF (Sum.inr y)
-  have hFbij : Bijective F := by
+  have hF (x : M ⊕ N) : gluedMap (q x) = p x := (hRel _ _).mp (hRight (q x))
+  have hFl (x : M) : gluedMap (l x) = f x := hF (Sum.inl x)
+  have hFr (y : N) : gluedMap (r y) = g y := hF (Sum.inr y)
+  have hFbij : Bijective gluedMap := by
     refine ⟨?_, fun z => ?_⟩
     · intro x y h
       obtain ⟨a, rfl⟩ := hq x
@@ -132,11 +148,8 @@ theorem exists_openOverlapGlue_diffeomorph_of_open_cover
       exact (hRel a b).mpr h
     · obtain ⟨a, rfl⟩ := hp z
       exact ⟨q a, hF a⟩
-  have hlD : IsLocalDiffeomorph (Model E) (Model E) ∞ l :=
-    isLocalDiffeomorph_of_lifted_charts hl (fun c hc => Or.inl ⟨c, hc, rfl⟩)
-  have hrD : IsLocalDiffeomorph (Model E) (Model E) ∞ r :=
-    isLocalDiffeomorph_of_lifted_charts hr (fun c hc => Or.inr ⟨c, hc, rfl⟩)
-  have hFD : IsLocalDiffeomorph (Model E) (Model E) ∞ F := by
+  obtain ⟨hlD, hrD⟩ := openOverlapGlue_isLocalDiffeomorph_inclusions e he hei
+  have hFD : IsLocalDiffeomorph (Model E) (Model F) ∞ gluedMap := by
     intro z
     rcases openOverlapGlue_cover e z with ⟨x, rfl⟩ | ⟨y, rfl⟩
     · exact localDiffeomorph_lift_from_piece hFl x (hlD x) (hfD x)

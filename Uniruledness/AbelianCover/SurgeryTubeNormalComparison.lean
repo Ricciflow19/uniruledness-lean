@@ -28,7 +28,7 @@ set_option maxHeartbeats 4700000 in
 /-- A smooth framed tube containing its zero section agrees on a small disk
 with a normal exponential tube, after an ambient diffeomorphism. The normal
 exponential surgery can be carried out within that disk. -/
-theorem exists_surgeryPSC_alignedToTube
+theorem exists_surgeryPSC_alignedToTube_withRadius
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
     (G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n)))
     (T : OpenPartialHomeomorph (Sphere E × V) M)
@@ -45,7 +45,7 @@ theorem exists_surgeryPSC_alignedToTube
       (∀ p v, ‖v‖ ≤ r → (p, v) ∈ T.source ∧ D (tube (p, v)) = T (p, v)) ∧
       ContMDiffOn (TubeModel m V) (Model I n) ∞ tube tube.source ∧
       ContMDiffOn (Model I n) (TubeModel m V) ∞ tube.symm tube.target ∧
-      HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+      HasFramedSurgeryPSCMetricWithRadius (n := n) eDisk tube := by
   let S := FramedSphereNormalEmbedding.ofTube G T hT hTi hZero b hb
   have hI : Fintype.card I = m + 1 := by
     rw [← Module.finrank_fintype_fun_eq_card ℝ, eDisk.toLinearEquiv.finrank_eq]
@@ -89,7 +89,30 @@ theorem exists_surgeryPSC_alignedToTube
   · intro p v hv
     exact ⟨hUB ⟨hU (mem_univ _), hBall (mem_ball_zero_iff.mpr (hv.trans_lt hrs))⟩,
       hD p v (hv.trans (min_le_left _ _))⟩
-  · exact S.surgeryPSC_of_tubeEndpoints tube' hSection hTube' hTubeInv' hr hSrc' hExp hG eDisk hDisk hn p₀ q₀
+  · exact S.surgeryPSC_of_tubeEndpoints_withRadius tube' hSection hTube' hTubeInv' hr hSrc' hExp hG eDisk hDisk hn p₀ q₀
+
+/-- A PSC surgery in a normal tube aligned to the given framed tube. -/
+theorem exists_surgeryPSC_alignedToTube
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    (G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n)))
+    (T : OpenPartialHomeomorph (Sphere E × V) M)
+    (hT : ContMDiffOn (TubeModel m V) (Model I n) ∞ T T.source)
+    (hTi : ContMDiffOn (Model I n) (TubeModel m V) ∞ T.symm T.target)
+    (hZero : ∀ p : Sphere E, (p, 0) ∈ T.source)
+    (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y)
+    (b : (J → ℝ) ≃L[ℝ] V) (hb : ∀ x y, ⟪b x, b y⟫_ℝ = x ⬝ᵥ y)
+    (hn : 1 < n) (p₀ : Sphere E) (q₀ : Sphere V) :
+    ∃ (r : ℝ) (tube : OpenPartialHomeomorph (Sphere E × V) M)
+      (D : M ≃ₘ^∞⟮Model I n, Model I n⟯ M),
+      0 < r ∧ tube.source = univ ×ˢ ball (0 : V) r ∧
+      (∀ p v, ‖v‖ ≤ r → (p, v) ∈ T.source ∧ D (tube (p, v)) = T (p, v)) ∧
+      ContMDiffOn (TubeModel m V) (Model I n) ∞ tube tube.source ∧
+      ContMDiffOn (Model I n) (TubeModel m V) ∞ tube.symm tube.target ∧
+      HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+  obtain ⟨r, tube, D, hr, hSrc, hD, hSm, hInv, hPSC⟩ :=
+    exists_surgeryPSC_alignedToTube_withRadius G T hT hTi hZero hG eDisk hDisk b hb hn p₀ q₀
+  exact ⟨r, tube, D, hr, hSrc, hD, hSm, hInv, hPSC.toSurgeryPSCMetric⟩
 
 end
 

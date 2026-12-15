@@ -57,42 +57,44 @@ theorem realMetricCoordinateMatrix_pair_chartInverse (G : Metric I M)
 /-- A native tangent isometry gives the pullback relation in any charts
 covering the two points. -/
 theorem riemannianPreferredChartMatrix_pullback_of_tangent_isometry
-    (G₀ : Metric I M) (G₁ : Metric I N) (e : M → N) (p : M) (p' : N) (x : V (I := I))
+    {J : Type*} [Fintype J] [DecidableEq J]
+    {Q : Type*} [TopologicalSpace Q] [ChartedSpace (J → ℝ) Q] [IsManifold (Model J) ∞ Q]
+    (G₀ : Metric I M) (G₁ : Metric J Q) (e : M → Q) (p : M) (p' : Q) (x : V (I := I))
     (hx : x ∈ (chartAt (V (I := I)) p).target)
-    (hy : e ((chartAt (V (I := I)) p).symm x) ∈ (chartAt (V (I := I)) p').source)
-    (he : MDifferentiableAt (Model I) (Model I) e ((chartAt (V (I := I)) p).symm x))
+    (hy : e ((chartAt (V (I := I)) p).symm x) ∈ (chartAt (V (I := J)) p').source)
+    (he : MDifferentiableAt (Model I) (Model J) e ((chartAt (V (I := I)) p).symm x))
     (hIso : let q := (chartAt (V (I := I)) p).symm x
-      let L := mfderiv (Model I) (Model I) e q;
+      let L := mfderiv (Model I) (Model J) e q;
       ∀ u w, G₁.inner (e q) (L u) (L w) = G₀.inner q u w) :
     riemannianPreferredChartMatrix G₀ p x =
       coordinateMetricPullback (riemannianPreferredChartMatrix G₁ p')
-        ((chartAt (V (I := I)) p') ∘ e ∘ (chartAt (V (I := I)) p).symm) x := by
+        ((chartAt (V (I := J)) p') ∘ e ∘ (chartAt (V (I := I)) p).symm) x := by
   let c := chartAt (V (I := I)) p
-  let d := chartAt (V (I := I)) p'
+  let d := chartAt (V (I := J)) p'
   let q := c.symm x
   let y := d (e q)
   let A : V (I := I) →L[ℝ] V (I := I) := mfderiv (Model I) (Model I) c.symm x
-  let B : V (I := I) →L[ℝ] V (I := I) := mfderiv (Model I) (Model I) e q
-  let C : V (I := I) →L[ℝ] V (I := I) := mfderiv (Model I) (Model I) d (e q)
-  let D : V (I := I) →L[ℝ] V (I := I) := mfderiv (Model I) (Model I) d.symm y
+  let B : V (I := I) →L[ℝ] V (I := J) := mfderiv (Model I) (Model J) e q
+  let C : V (I := J) →L[ℝ] V (I := J) := mfderiv (Model J) (Model J) d (e q)
+  let D : V (I := J) →L[ℝ] V (I := J) := mfderiv (Model J) (Model J) d.symm y
   let F := d ∘ e ∘ c.symm
   have hc' : MDifferentiableAt (Model I) (Model I) c.symm x :=
     mdifferentiableAt_atlas_symm (chart_mem_atlas _ _) hx
-  have hd : MDifferentiableAt (Model I) (Model I) d (e q) := mdifferentiableAt_atlas (chart_mem_atlas _ _) hy
-  have hMF : mfderiv (Model I) (Model I) F x = C.comp (B.comp A) := by
-    change mfderiv (Model I) (Model I) (d ∘ e ∘ c.symm) x = _
+  have hd : MDifferentiableAt (Model J) (Model J) d (e q) := mdifferentiableAt_atlas (chart_mem_atlas _ _) hy
+  have hMF : mfderiv (Model I) (Model J) F x = C.comp (B.comp A) := by
+    change mfderiv (Model I) (Model J) (d ∘ e ∘ c.symm) x = _
     rw [mfderiv_comp x hd (he.comp x hc'), mfderiv_comp x he hc']
     rfl
   have hF : fderiv ℝ F x = C.comp (B.comp A) := (mfderiv_eq_fderiv (f := F) (x := x)).symm.trans hMF
   have hy' : y ∈ d.target := d.map_source hy
-  have hDC (v : V (I := I)) : D (C v) = v := by
-    have h := mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' (I := Model I)
+  have hDC (v : V (I := J)) : D (C v) = v := by
+    have h := mfderivWithin_extChartAt_symm_comp_mfderiv_extChartAt' (I := Model J)
       (x := p') (y := e q) (by simpa only [extChartAt_source] using hy)
-    have h' : D.comp C = ContinuousLinearMap.id ℝ (V (I := I)) := by
+    have h' : D.comp C = ContinuousLinearMap.id ℝ (V (I := J)) := by
       simp only [range_id, mfderivWithin_univ, extChartAt_coe, extChartAt_coe_symm,
         modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.id_comp, Function.comp_id] at h
       exact h
-    exact congrArg (fun L : V (I := I) →L[ℝ] V (I := I) => L v) h'
+    exact congrArg (fun L : V (I := J) →L[ℝ] V (I := J) => L v) h'
   ext i j
   rw [coordinateMetricPullback_apply]
   change riemannianPreferredChartMatrix G₀ p x i j =

@@ -30,12 +30,13 @@ private abbrev Metric (I : Type u) (n : ℕ) [Fintype I] (P : Type u) [Topologic
 /-- A compact smooth PSC gluing along the actual annulus of a reparametrized
 framed tube. The exterior and handle are attached by exchanging the two
 sphere factors at the matching radius. -/
-def HasFramedSurgeryPSCMetric
+def HasFramedSurgeryPSCMetricWith
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
-    (eDisk : (I → ℝ) ≃L[ℝ] E) (tube : OpenPartialHomeomorph (Sphere E × V) M) : Prop :=
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (radial : OpenPartialHomeomorph (Sphere E × V) M → Prop) : Prop :=
     ∃ (R' : ℝ) (tube' : OpenPartialHomeomorph (Sphere E × V) M),
       Real.exp 2 < R' ∧ tube'.target = tube.target ∧ tube'.source = univ ×ˢ ball (0 : V) R' ∧
-      IsFramedTubeRadialReparametrization tube tube' ∧
+      radial tube' ∧
       ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
         {x | Real.exp 1 < ρ x} = (tube' '' (univ ×ˢ closedBall (0 : V) (Real.exp 1)))ᶜ ∧
         (∀ p v, ‖v‖ ≤ Real.exp 2 → ρ (tube' (p, v)) = ‖v‖) ∧
@@ -59,12 +60,33 @@ def HasFramedSurgeryPSCMetric
             ∃ G' : Metric I n (OpenOverlapGlue e), ∀ q : OpenOverlapGlue e,
               positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G' q) (chartAt (Coord I n) q q)
 
+/-- A compact PSC surgery with a smooth radial reparametrization of the tube. -/
+abbrev HasFramedSurgeryPSCMetric
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (tube : OpenPartialHomeomorph (Sphere E × V) M) : Prop :=
+  HasFramedSurgeryPSCMetricWith (n := n) eDisk tube (IsFramedTubeRadialReparametrization tube)
+
+/-- The surgery metric together with the common radius needed to
+reparametrize the other disk factor of the handle. -/
+abbrev HasFramedSurgeryPSCMetricWithRadius
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (tube : OpenPartialHomeomorph (Sphere E × V) M) : Prop :=
+  HasFramedSurgeryPSCMetricWith (n := n) eDisk tube (fun tube' => Nonempty (FramedTubeRadiusProfile tube tube'))
+
+theorem HasFramedSurgeryPSCMetricWithRadius.toSurgeryPSCMetric
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    {eDisk : (I → ℝ) ≃L[ℝ] E} {tube : OpenPartialHomeomorph (Sphere E × V) M}
+    (h : HasFramedSurgeryPSCMetricWithRadius (n := n) eDisk tube) :
+    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+  obtain ⟨R, tube', hR, hTarget, hSource, ⟨A⟩, hRest⟩ := h
+  exact ⟨R, tube', hR, hTarget, hSource, A.isRadialReparametrization, hRest⟩
+
 set_option maxHeartbeats 3900000 in
 /-- A family of sufficiently thin geodesic profiles produces a native
 PSC metric after the framed surgery. The profile aligns the logarithmic
 handle annulus with the round end and the outer strip with the original
 normal geodesic radius. -/
-theorem exists_framedGeodesicSurgery_psc
+theorem exists_framedGeodesicSurgery_psc_withRadius
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M] {Λ : Type*}
     (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
     (p₀ : Sphere E) (q₀ : Sphere V) (G : Metric I n M)
@@ -74,7 +96,7 @@ theorem exists_framedGeodesicSurgery_psc
     (hTubeInv : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
     (hSource : tube.source = univ ×ˢ ball (0 : V) R)
     (hProfiles : ∀ c₀ > 0, Nonempty (FramedGeodesicProfile (m := m) (n := n) G tube R c₀ Λ)) :
-    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+    HasFramedSurgeryPSCMetricWithRadius (n := n) eDisk tube := by
   obtain ⟨c₀, hc₀, hAttach⟩ := exists_framedSurgery_psc_from_exterior_cover
     (M := M) (m := m) (n := n) eDisk hDisk hn p₀ q₀ (Real.exp 2) (Real.exp_pos _)
   obtain ⟨P⟩ := hProfiles c₀ hc₀
@@ -86,7 +108,7 @@ theorem exists_framedGeodesicSurgery_psc
   let l := Real.exp (P.T + 2 + P.S)
   let u := Real.exp (P.T + 2 + P.S + P.S / 2)
   obtain ⟨ha, haδ, hδb, hbl, hlu, huR, tube', hSrc, hTgt, hRadial, hSm, hInv, hInner, hUpper, hOuter⟩ :=
-    exists_surgeryTube_profileCoordinates ((𝓡 m)) (Model I n) tube
+    exists_surgeryTube_profileCoordinates_withRadius ((𝓡 m)) (Model I n) tube
       P.S_pos P.T_pos P.outerRadius_pos P.outerRadius_add_half_lt hSource
       (by exact hTube) (by exact hTubeInv)
   obtain ⟨ρ, hρ, hExterior, hCutRadius, hBelow, e, he, hei, F, W, hES, hSwap, hFS, hFE, hF, hFi, hCover, hW, hPSC⟩ :=
@@ -124,6 +146,41 @@ theorem exists_framedGeodesicSurgery_psc
 /-- Positive scalar curvature survives the actual framed surgery when
 the normal geodesics are represented on a compatible finite compact
 chart cover of the original normal tube. -/
+theorem exists_framedGeodesicSurgery_psc_of_compact_charts_withRadius
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M] {Λ : Type*} [Finite Λ]
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
+    (p₀ : Sphere E) (q₀ : Sphere V) (G : Metric I n M)
+    (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
+    (tube : OpenPartialHomeomorph (Sphere E × V) M) {R : ℝ}
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    (hSource : tube.source = univ ×ˢ ball (0 : V) R)
+    (A : CompactFramedGeodesicData (m := m) (n := n) G tube R Λ) :
+    HasFramedSurgeryPSCMetricWithRadius (n := n) eDisk tube := by
+  have hI : Fintype.card I = m + 1 := by
+    rw [← Module.finrank_fintype_fun_eq_card ℝ, eDisk.toLinearEquiv.finrank_eq]
+    exact Fact.out
+  have hDim : Fintype.card (PUnit.{1} ⊕ (Fin n ⊕ Fin m)) = Fintype.card (I ⊕ Fin n) := by
+    simp only [Fintype.card_sum, Fintype.card_punit, Fintype.card_fin, hI]
+    omega
+  exact exists_framedGeodesicSurgery_psc_withRadius eDisk hDisk hn p₀ q₀ G hG tube hTube hTubeInv hSource
+    (fun _ hc₀ => CompactFramedGeodesicData.exists_framedGeodesicProfile G hG tube hSource A hn hDim hc₀)
+
+/-- The framed PSC surgery with its underlying radial reparametrization. -/
+theorem exists_framedGeodesicSurgery_psc
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M] {Λ : Type*}
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
+    (p₀ : Sphere E) (q₀ : Sphere V) (G : Metric I n M)
+    (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
+    (tube : OpenPartialHomeomorph (Sphere E × V) M) {R : ℝ}
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    (hSource : tube.source = univ ×ˢ ball (0 : V) R)
+    (hProfiles : ∀ c₀ > 0, Nonempty (FramedGeodesicProfile (m := m) (n := n) G tube R c₀ Λ)) :
+    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+  exact (exists_framedGeodesicSurgery_psc_withRadius eDisk hDisk hn p₀ q₀ G hG tube hTube hTubeInv hSource hProfiles).toSurgeryPSCMetric
+
+/-- The framed PSC surgery with its underlying radial reparametrization. -/
 theorem exists_framedGeodesicSurgery_psc_of_compact_charts
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M] {Λ : Type*} [Finite Λ]
     (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
@@ -135,14 +192,7 @@ theorem exists_framedGeodesicSurgery_psc_of_compact_charts
     (hSource : tube.source = univ ×ˢ ball (0 : V) R)
     (A : CompactFramedGeodesicData (m := m) (n := n) G tube R Λ) :
     HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
-  have hI : Fintype.card I = m + 1 := by
-    rw [← Module.finrank_fintype_fun_eq_card ℝ, eDisk.toLinearEquiv.finrank_eq]
-    exact Fact.out
-  have hDim : Fintype.card (PUnit.{1} ⊕ (Fin n ⊕ Fin m)) = Fintype.card (I ⊕ Fin n) := by
-    simp only [Fintype.card_sum, Fintype.card_punit, Fintype.card_fin, hI]
-    omega
-  exact exists_framedGeodesicSurgery_psc eDisk hDisk hn p₀ q₀ G hG tube hTube hTubeInv hSource
-    (fun _ hc₀ => CompactFramedGeodesicData.exists_framedGeodesicProfile G hG tube hSource A hn hDim hc₀)
+  exact (exists_framedGeodesicSurgery_psc_of_compact_charts_withRadius eDisk hDisk hn p₀ q₀ G hG tube hTube hTubeInv hSource A).toSurgeryPSCMetric
 
 end
 

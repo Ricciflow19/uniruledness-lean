@@ -58,7 +58,7 @@ theorem FramedSphereNormalEmbedding.normal_mfderiv_of_tubeEndpoints
 set_option maxHeartbeats 4300000 in
 /-- Normal exponential endpoint germs suffice for the framed PSC
 construction in any disk on which the tube is a diffeomorphism. -/
-theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
+theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints_withRadius
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
     {G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n))}
     (S : FramedSphereNormalEmbedding G E V m)
@@ -77,7 +77,7 @@ theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
     (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
     (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y)
     (hn : 1 < n) (p₀ : Sphere E) (q₀ : Sphere V) :
-    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+    HasFramedSurgeryPSCMetricWithRadius (n := n) eDisk tube := by
   have hLocal (y : Sphere E × Sphere V) :
       Nonempty (LocalFramedGeodesicChart (m := m) (n := n) G tube y) := by
     obtain ⟨X, hX, _, hEq⟩ := hExp y.1
@@ -125,7 +125,32 @@ theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
       rw [hPhase]
       exact hw
   obtain ⟨Y, ⟨A⟩⟩ := exists_compactFramedGeodesicData_of_local G tube hTube hTi hR hSrc hLocal
-  exact exists_framedGeodesicSurgery_psc_of_compact_charts eDisk hDisk hn p₀ q₀ G hG tube hTube hTi hSrc A
+  exact exists_framedGeodesicSurgery_psc_of_compact_charts_withRadius eDisk hDisk hn p₀ q₀ G hG tube hTube hTi hSrc A
+
+/-- The normal exponential endpoint construction with its underlying
+radial reparametrization. -/
+theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    {G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n))}
+    (S : FramedSphereNormalEmbedding G E V m)
+    (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (hSection : ∀ y, tube (y, 0) = S.embedding y)
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (hTi : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    {R : ℝ} (hR : 0 < R) (hSrc : tube.source = univ ×ˢ ball (0 : V) R)
+    (hExp : ∀ y, ∃ X : Coord I n × Coord I n → Coord I n,
+      let a := S.embedding y
+      let c := chartAt (Coord I n) a
+      coordinateGeodesicEndpointsStayNear (riemannianPreferredChartMatrix G a) X (c a) 1 ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (Coord I n) (Coord I n) +
+        ContinuousLinearMap.snd ℝ (Coord I n) (Coord I n)) (c a, 0) ∧
+      (c ∘ tube : Sphere E × V → Coord I n) =ᶠ[𝓝 (y, (0 : V))] X ∘ S.phase a)
+    (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y)
+    (hn : 1 < n) (p₀ : Sphere E) (q₀ : Sphere V) :
+    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+  exact (S.surgeryPSC_of_tubeEndpoints_withRadius tube hSection hTube hTi hR hSrc hExp hG eDisk hDisk
+    hn p₀ q₀).toSurgeryPSCMetric
 
 set_option maxHeartbeats 4300000 in
 /-- A smooth orthonormally framed sphere of codimension at least three

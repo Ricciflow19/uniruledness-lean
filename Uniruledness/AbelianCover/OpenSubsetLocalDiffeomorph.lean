@@ -48,6 +48,17 @@ theorem isLocalDiffeomorph_inclusion_comp_diffeomorph (U : Opens N)
   let T := D.toPartialDiffeomorph.trans e
   exact ⟨T, ⟨mem_univ _, mem_univ _⟩, fun _ _ => rfl⟩
 
+/-- Restrict a diffeomorphism to corresponding open subsets of the source
+and target. -/
+def diffeomorphRestrictOpens (D : M ≃ₘ^∞⟮I, J⟯ N) (U : Opens M) (V : Opens N)
+    (h : ∀ x, D x ∈ V ↔ x ∈ U) : U ≃ₘ^∞⟮I, J⟯ V where
+  toFun x := ⟨D x.1, (h x.1).mpr x.2⟩
+  invFun y := ⟨D.symm y.1, (h (D.symm y.1)).mp (by rw [D.apply_symm_apply]; exact y.2)⟩
+  left_inv x := Subtype.ext (D.symm_apply_apply x.1)
+  right_inv y := Subtype.ext (D.apply_symm_apply y.1)
+  contMDiff_toFun := (ContMDiff.subtypeVal_comp_iff V _).mp (D.contMDiff.comp contMDiff_subtype_val)
+  contMDiff_invFun := (ContMDiff.subtypeVal_comp_iff U _).mp (D.symm.contMDiff.comp contMDiff_subtype_val)
+
 /-- Restricting the source of a smooth open partial homeomorphism to
 an open subset of its domain gives a local diffeomorphism. -/
 theorem isLocalDiffeomorph_openPartialHomeomorph_on_opens

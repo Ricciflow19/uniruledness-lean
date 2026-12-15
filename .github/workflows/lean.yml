@@ -3261,4 +3261,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.normal_mfderiv_of_tubeEndpoints
           #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
           #print axioms Uniruledness.AbelianCover.exists_surgeryPSC_alignedToTube
+          #print axioms Uniruledness.AbelianCover.radialMap_norm_of_ray
+          #print axioms Uniruledness.AbelianCover.radialDiffeomorph_image_closedBall
+          #print axioms Uniruledness.AbelianCover.radialDiffeomorph_image_ball
+          #print axioms Uniruledness.AbelianCover.exists_radialDiffeomorph_partner
+          #print axioms Uniruledness.AbelianCover.FramedTubeRadiusProfile.exists_handleDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_surgeryTube_reparametrized_withRadius
+          #print axioms Uniruledness.AbelianCover.FramedTubeRadiusProfile.aligned_ray
+          #print axioms Uniruledness.AbelianCover.FramedTubeRadiusProfile.aligned_closedDisk
+          #print axioms Uniruledness.AbelianCover.exists_surgeryPSC_alignedToTube_withRadius
+          #print axioms Uniruledness.AbelianCover.diffeomorphRestrictOpens
+          #print axioms Uniruledness.AbelianCover.exists_morseCollar_ambientDiffeomorph_asymmetric
+          #print axioms Uniruledness.AbelianCover.exists_morseSurgeryTransition_asymmetric
+          #print axioms Uniruledness.AbelianCover.exists_morseSurgeryTransition_of_room
+          #print axioms Uniruledness.AbelianCover.framedSurgeryTransition_target_and_polar
+          #print axioms Uniruledness.AbelianCover.exists_radialMorseSurgeryGlue_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_pscMetric_across_morseSurgery
           LEAN

@@ -1309,3 +1309,7 @@ import Uniruledness.AbelianCover.CoordinateNormalFrameSmoothness
 import Uniruledness.AbelianCover.NativeTubeNormalFrameSmoothness
 import Uniruledness.AbelianCover.FramedSphereFromTube
 import Uniruledness.AbelianCover.SurgeryTubeNormalComparison
+import Uniruledness.AbelianCover.AlignedTubeRadius
+import Uniruledness.AbelianCover.FramedSurgeryTransitionCoordinates
+import Uniruledness.AbelianCover.RadialMorseSurgeryGluing
+import Uniruledness.AbelianCover.MorseSurgeryPSC
