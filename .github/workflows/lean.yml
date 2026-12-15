@@ -3423,4 +3423,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationStableWall_projectionSpinSign_ne_one
           #print axioms Uniruledness.AbelianCover.normalizationStableWall_projectionObstruction_odd_in_image
           #print axioms Uniruledness.AbelianCover.normalizationStableWall_relativePiTwo_has_framed_representatives
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.levelTangentLift
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.continuous_levelTangentLift
+          #print axioms Uniruledness.AbelianCover.complexTangentToReal_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationStableWallRawFrame_realTangent_continuous
+          #print axioms Uniruledness.AbelianCover.compactRiemannianVectorBundle_exists_based_projection_family
+          #print axioms Uniruledness.AbelianCover.onePointComplexSphereOfGenLoop_apply_square
+          #print axioms Uniruledness.AbelianCover.onePointComplexSphereOfGenLoop_apply_infty
+          #print axioms Uniruledness.AbelianCover.onePointComplexGenLoop_sphereOfGenLoop
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.exists_framed_sphere_of_relative_frame
+          #print axioms Uniruledness.AbelianCover.normalizationHeightCollar_relativePiTwo_has_framed_representatives
+          #print axioms Uniruledness.AbelianCover.normalizationHeightCollar_exists_projection_with_framed_representatives
+          #print axioms Uniruledness.AbelianCover.exists_smooth_projection_frame_eqOn
+          #print axioms Uniruledness.AbelianCover.exists_smooth_orthogonal_projection_frame_eqOn
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff_orthogonal_restriction
           LEAN
