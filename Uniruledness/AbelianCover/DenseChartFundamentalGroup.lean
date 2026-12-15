@@ -94,6 +94,38 @@ private theorem path_trans_mem {D S : Set X} {a b c : D} (p : Path a b) (q : Pat
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
 set_option backward.isDefEq.respectTransparency false in
+/-- Vanishing of the transported perimeter loop gives the relation
+between the two edge routes of a grid cell. -/
+theorem perturbedPathGrid_cell_labels_of_perimeter {D : Set X} {ι : Type*} {U : ι → Set X}
+    {H : C(I × I, X)} (grid : PerturbedPathGrid D U H) {o : D}
+    (χ : FundamentalGroup D o →* G) (r : ∀ x : D, Path o x) (i j : ℕ)
+    (hLoop : let a := grid.vertex i j
+      let p := (grid.horizontal i j).trans (grid.vertical i (j + 1))
+      let q := (grid.vertical i j).trans (grid.horizontal (i + 1) j)
+      χ (FundamentalGroup.fromPath (mk (((r a).trans (p.trans q.symm)).trans (r a).symm))) = 1) :
+    fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.horizontal i j)) *
+      fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.vertical i (j + 1))) =
+    fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.vertical i j)) *
+      fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.horizontal (i + 1) j)) := by
+  let p := (grid.horizontal i j).trans (grid.vertical i (j + 1))
+  let q := (grid.vertical i j).trans (grid.horizontal (i + 1) j)
+  change χ (FundamentalGroup.fromPath
+    (mk (((r (grid.vertex i j)).trans (p.trans q.symm)).trans (r (grid.vertex i j)).symm))) = 1 at hLoop
+  let label {a b : D} (w : Path.Homotopic.Quotient a b) := fundamentalGroupPathLabel χ (fun x => mk (r x)) w
+  have h : label ((mk p).trans (mk q).symm) = 1 := by
+    simpa only [label, fundamentalGroupPathLabel, ← mk_trans, ← mk_symm, hLoop, MulOpposite.op_one]
+  change fundamentalGroupPathLabel χ (fun x => mk (r x)) ((mk p).trans (mk q).symm) = 1 at h
+  rw [fundamentalGroupPathLabel_trans, fundamentalGroupPathLabel_symm] at h
+  change label (mk p) * (label (mk q))⁻¹ = 1 at h
+  have hpq : label (mk p) = label (mk q) := by
+    calc
+      _ = (label (mk p) * (label (mk q))⁻¹) * label (mk q) := by simp [mul_assoc]
+      _ = _ := by rw [h, one_mul]
+  simpa only [p, q, label, mk_trans, fundamentalGroupPathLabel_trans] using hpq
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 16000000 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem perturbedPathGrid_cell_labels {D : Set X} {ι : Type*} {U : ι → Set X}
     {H : C(I × I, X)} (grid : PerturbedPathGrid D U H) {o : D}
     (χ : FundamentalGroup D o →* G) (r : ∀ x : D, Path o x)
@@ -112,17 +144,7 @@ private theorem perturbedPathGrid_cell_labels {D : Set X} {ι : Type*} {U : ι �
     path_trans_mem _ _ (fun s => (grid.cell_edges i j s).2.2.2) (fun s => (grid.cell_edges i j s).2.2.1)
   have hLoop := hKill (grid.cell i j) _ (p.trans q.symm)
     (path_trans_mem _ _ hp (fun s => hq (σ s)))
-  let label {a b : D} (w : Path.Homotopic.Quotient a b) := fundamentalGroupPathLabel χ (fun x => mk (r x)) w
-  have h : label ((mk p).trans (mk q).symm) = 1 := by
-    simpa only [label, fundamentalGroupPathLabel, ← mk_trans, ← mk_symm, hLoop, MulOpposite.op_one]
-  change fundamentalGroupPathLabel χ (fun x => mk (r x)) ((mk p).trans (mk q).symm) = 1 at h
-  rw [fundamentalGroupPathLabel_trans, fundamentalGroupPathLabel_symm] at h
-  change label (mk p) * (label (mk q))⁻¹ = 1 at h
-  have hpq : label (mk p) = label (mk q) := by
-    calc
-      _ = (label (mk p) * (label (mk q))⁻¹) * label (mk q) := by simp [mul_assoc]
-      _ = _ := by rw [h, one_mul]
-  simpa only [p, q, label, mk_trans, fundamentalGroupPathLabel_trans] using hpq
+  exact perturbedPathGrid_cell_labels_of_perimeter grid χ r i j hLoop
 
 private theorem pathLabel_cast_based_loop (χ : FundamentalGroup X o →* G)
     (r : ∀ x : X, Path o x) (hr : r o = Path.refl o)
@@ -137,18 +159,19 @@ private theorem pathLabel_cast_based_loop (χ : FundamentalGroup X o →* G)
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 24000000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- A homomorphism killing transported loops in the chosen open sets
-also kills every loop admitting a null homotopy in the ambient space. -/
-theorem fundamentalGroup_hom_eq_one_of_nullHomotopic_in_ambient
-    [LocallyPathConnectedSpace X] {D : Set X} (hDense : Dense D)
-    (hInter : ∀ W : Set X, IsOpen W → IsPathConnected W → IsPathConnected (D ∩ W))
-    {ι : Type*} (U : ι → Set X) (hOpen : ∀ i, IsOpen (U i)) (hCover : ∀ x : X, ∃ i, x ∈ U i)
-    {o : D} (χ : FundamentalGroup D o →* G) (r : ∀ a : D, Path o a) (hr : r o = Path.refl o)
-    (hKill : ∀ i (a : D) (q : Path a a), (∀ s, (q s).val ∈ U i) →
-      χ (FundamentalGroup.fromPath (mk (((r a).trans q).trans (r a).symm))) = 1)
-    (p : Path o o) (hp : (p.map continuous_subtype_val).Homotopic (Path.refl o.val)) :
+/-- A grid whose cells satisfy the path-label relations computes the
+trivial label for the boundary of an ambient null homotopy. -/
+theorem fundamentalGroup_hom_eq_one_of_nullHomotopyGrid
+    {D : Set X} {ι : Type*} {U : ι → Set X} {o : D}
+    (χ : FundamentalGroup D o →* G) (r : ∀ a : D, Path o a) (hr : r o = Path.refl o)
+    (p : Path o o) (F : (p.map continuous_subtype_val).Homotopy (Path.refl o.val))
+    (grid : PerturbedPathGrid D U ⟨fun z => F z, F.continuous⟩)
+    (hCells : ∀ i j,
+      fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.horizontal i j)) *
+        fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.vertical i (j + 1))) =
+      fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.vertical i j)) *
+        fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk (grid.horizontal (i + 1) j))) :
     χ (FundamentalGroup.fromPath (mk p)) = 1 := by
-  obtain ⟨F⟩ := hp
   let H : C(I × I, X) := ⟨fun u => F u, F.continuous⟩
   have hStart (s : I) : H (0, s) = (p s).val :=
     congrArg (fun q : Path o.val o.val => q s) F.eval_zero
@@ -156,15 +179,6 @@ theorem fundamentalGroup_hom_eq_one_of_nullHomotopic_in_ambient
     congrArg (fun q : Path o.val o.val => q s) F.eval_one
   have hLeft (s : I) : H (s, 0) = o.val := F.source s
   have hRight (s : I) : H (s, 1) = o.val := F.target s
-  have hBoundary (v : I × I) : squareBoundary v → H v ∈ D := by
-    obtain ⟨s, t⟩ := v
-    change (s = 0 ∨ s = 1) ∨ (t = 0 ∨ t = 1) → H (s, t) ∈ D
-    rintro ((rfl | rfl) | (rfl | rfl))
-    · rw [hStart]; exact (p t).property
-    · rw [hEnd]; exact o.property
-    · rw [hLeft]; exact o.property
-    · rw [hRight]; exact o.property
-  obtain ⟨grid⟩ := perturbedPathGrid_exists D hDense hInter U hOpen hCover H hBoundary
   let L {a b : D} (q : Path a b) := fundamentalGroupPathLabel χ (fun x => mk (r x)) (mk q)
   let h i j := L (grid.horizontal i j)
   let v i j := L (grid.vertical i j)
@@ -197,9 +211,43 @@ theorem fundamentalGroup_hom_eq_one_of_nullHomotopic_in_ambient
     apply Subtype.ext
     rw [grid.vertical_boundary i n (.inr grid.t_last), grid.t_last, hRight]
   have hGrid := gridPathProduct_boundary_eq h v n n
-    (fun i _ j _ => perturbedPathGrid_cell_labels grid χ r hKill i j)
+    (fun i _ j _ => hCells i j)
   rw [hFirst, hLast, hLeftProd, hRightProd, mul_one, mul_one] at hGrid
   exact congrArg MulOpposite.unop hGrid
+
+set_option maxRecDepth 3072 in
+set_option maxHeartbeats 24000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A homomorphism killing transported loops in the chosen open sets
+also kills every loop admitting a null homotopy in the ambient space. -/
+theorem fundamentalGroup_hom_eq_one_of_nullHomotopic_in_ambient
+    [LocallyPathConnectedSpace X] {D : Set X} (hDense : Dense D)
+    (hInter : ∀ W : Set X, IsOpen W → IsPathConnected W → IsPathConnected (D ∩ W))
+    {ι : Type*} (U : ι → Set X) (hOpen : ∀ i, IsOpen (U i)) (hCover : ∀ x : X, ∃ i, x ∈ U i)
+    {o : D} (χ : FundamentalGroup D o →* G) (r : ∀ a : D, Path o a) (hr : r o = Path.refl o)
+    (hKill : ∀ i (a : D) (q : Path a a), (∀ s, (q s).val ∈ U i) →
+      χ (FundamentalGroup.fromPath (mk (((r a).trans q).trans (r a).symm))) = 1)
+    (p : Path o o) (hp : (p.map continuous_subtype_val).Homotopic (Path.refl o.val)) :
+    χ (FundamentalGroup.fromPath (mk p)) = 1 := by
+  obtain ⟨F⟩ := hp
+  let H : C(I × I, X) := ⟨fun u => F u, F.continuous⟩
+  have hStart (s : I) : H (0, s) = (p s).val :=
+    congrArg (fun q : Path o.val o.val => q s) F.eval_zero
+  have hEnd (s : I) : H (1, s) = o.val :=
+    congrArg (fun q : Path o.val o.val => q s) F.eval_one
+  have hLeft (s : I) : H (s, 0) = o.val := F.source s
+  have hRight (s : I) : H (s, 1) = o.val := F.target s
+  have hBoundary (v : I × I) : squareBoundary v → H v ∈ D := by
+    obtain ⟨s, t⟩ := v
+    change (s = 0 ∨ s = 1) ∨ (t = 0 ∨ t = 1) → H (s, t) ∈ D
+    rintro ((rfl | rfl) | (rfl | rfl))
+    · rw [hStart]; exact (p t).property
+    · rw [hEnd]; exact o.property
+    · rw [hLeft]; exact o.property
+    · rw [hRight]; exact o.property
+  obtain ⟨grid⟩ := perturbedPathGrid_exists D hDense hInter U hOpen hCover H hBoundary
+  exact fundamentalGroup_hom_eq_one_of_nullHomotopyGrid χ r hr p F grid
+    (perturbedPathGrid_cell_labels grid χ r hKill)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- When the ambient space is simply connected, the transported loops

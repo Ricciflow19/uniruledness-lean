@@ -21,7 +21,9 @@ def denseChartBasedLoops {ι : Type*} (D : Set X) (U : ι → Set X) (o : D) :
     g = FundamentalGroup.fromPath (mk ((r.trans p).trans r.symm))}
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem denseChartBasedLoop_map_eq_one {D U : Set X} {o a : D}
+/-- A transported loop becomes trivial in the ambient space if
+the original loop lies in a simply connected set. -/
+theorem denseChartBasedLoop_map_eq_one {D U : Set X} {o a : D}
     (r : Path o a) (p : Path a a) (hp : ∀ s, (p s).val ∈ U) (hU : IsSimplyConnected U) :
     FundamentalGroup.map (⟨Subtype.val, continuous_subtype_val⟩ : C(D, X)) o
       (FundamentalGroup.fromPath (mk ((r.trans p).trans r.symm))) = 1 := by

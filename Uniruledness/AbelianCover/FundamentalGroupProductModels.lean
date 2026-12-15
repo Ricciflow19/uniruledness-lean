@@ -17,6 +17,20 @@ private theorem fundamentalGroup_exists_basedPath {X : Type*} [TopologicalSpace 
   change mk p = FundamentalGroup.toPath a at hp
   exact ⟨p, (congrArg (fun q : Path.Homotopic.Quotient x x => FundamentalGroup.fromPath q) hp).symm⟩
 
+/-- Fundamental group maps compose as the underlying continuous maps do. -/
+theorem fundamentalGroup_map_comp'
+    {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
+    (f : C(X, Y)) (g : C(Y, Z)) (x : X) :
+    FundamentalGroup.map (g.comp f) x =
+      (FundamentalGroup.map g (f x)).comp (FundamentalGroup.map f x) := by
+  apply MonoidHom.ext
+  intro a
+  obtain ⟨p, hp⟩ := Quotient.exists_rep (FundamentalGroup.toPath a)
+  have ha : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk p) = a :=
+    congrArg FundamentalGroup.fromPath hp
+  rw [← ha]
+  rfl
+
 /-- A homeomorphism induces an isomorphism of fundamental groups at
 the corresponding basepoints. -/
 def fundamentalGroupHomeomorphEquiv {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]

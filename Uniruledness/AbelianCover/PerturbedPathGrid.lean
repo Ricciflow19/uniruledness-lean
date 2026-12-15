@@ -40,7 +40,9 @@ structure PerturbedPathGrid {ι : Type*} (D : Set X) (U : ι → Set X) (H : C(I
   vertical_boundary : ∀ i j, intervalEndpoint (t j) → ∀ s,
     (vertical i j s).val = H (Icc.convexComb (t i) (t (i + 1)) s, t j)
 
-private theorem grid_edge_exists (D W : Set X) (hD : IsPathConnected (D ∩ W))
+/-- Choose a replacement edge in the chosen subset and chart,
+keeping the original edge when requested. -/
+theorem grid_edge_exists (D W : Set X) (hD : IsPathConnected (D ∩ W))
     {a b : X} (p : Path a b) (hp : ∀ s, p s ∈ W)
     (x y : D) (hx : x.val ∈ W) (hy : y.val ∈ W) (keep : Prop)
     (hKeep : keep → x.val = a ∧ y.val = b ∧ ∀ s, p s ∈ D) :

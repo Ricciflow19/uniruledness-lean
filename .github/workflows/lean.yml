@@ -3322,4 +3322,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.boundarylessInterior_openSubsetDiffeomorph
           #print axioms Uniruledness.AbelianCover.regularLevel_mfderiv_ne_zero_of_productCollar
           #print axioms Uniruledness.AbelianCover.exists_roundMorseBandPresentation_of_compact_bordism
+          #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_unitSphere
+          #print axioms Uniruledness.AbelianCover.twoSetPathGrid_exists
+          #print axioms Uniruledness.AbelianCover.mappedRectangle_edgePaths_homotopic
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_quotient_of_openCover_simplyConnectedRight
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_fundamentalGroup_quotient_of_simplyConnectedRight
+          #print axioms Uniruledness.AbelianCover.framedSurgery_fundamentalGroup_surjective_from_retained
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_bijective_of_dense_complement_chartBasis
+          #print axioms Uniruledness.AbelianCover.exists_simplyConnected_open_chart_neighborhood
+          #print axioms Uniruledness.AbelianCover.isSimplyConnected_puncturedRealBall
+          #print axioms Uniruledness.AbelianCover.framedTubeCore_complement_fundamentalGroup_bijective
+          #print axioms Uniruledness.AbelianCover.framedTubeCore_complement_simplyConnected
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.interiorFramedSurgery_simplyConnected
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_fundamentalGroup_bijective
           LEAN
