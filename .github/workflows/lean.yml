@@ -3019,4 +3019,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicBentCollar_positiveSmoothAt
           #print axioms Uniruledness.AbelianCover.coordinateBentCollar_eq_radialShift
           #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicSurgeryCollar
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightenedSliceMetric_eq_blend
+          #print axioms Uniruledness.AbelianCover.thinTubeLimitBlockExtension_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightening_eventually_exists_positiveSmooth_local_collar
+          #print axioms Uniruledness.AbelianCover.positiveSmoothCoordinateMetricAt_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_collarReflection
+          #print axioms Uniruledness.AbelianCover.exists_coordinateSurgeryCollar_glue_straightening
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlice_eventually_exists_positive_straightening
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_comp
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_reindex
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_product
+          #print axioms Uniruledness.AbelianCover.exists_torpedoStereographicCollar_pullback
+          #print axioms Uniruledness.AbelianCover.exists_torpedoProductCollar_pullback
+          #print axioms Uniruledness.AbelianCover.torpedoProductCollar_hasFDerivAt_equiv
           LEAN

@@ -81,6 +81,17 @@ private theorem thinTubeStraightenedSliceMetric_eq (A : Ang (I := I) (J := J)) (
       tubeTangentBlend, smul_eq_mul] <;> ring
 
 omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] in
+/-- The straightening is the affine interpolation between the original slice
+and the product of the limiting angular and tangent metrics. -/
+theorem thinTubeStraightenedSliceMetric_eq_blend (A : Ang (I := I) (J := J)) (C : Mix (I := I) (J := J))
+    (B : Tan (I := I) (J := J)) (a : (I → ℝ) → Matrix I I ℝ) (b : (J → ℝ) → Matrix J J ℝ)
+    (u r : ℝ) (z : V (I := I) (J := J)) :
+    thinTubeStraightenedSliceMetric A C B a b u r z = (1 - u) • thinTubeSliceMetric A C B r z +
+      u • productCoordinateMetric (fun x => r ^ 2 • a x) b z := by
+  rw [thinTubeStraightenedSliceMetric_eq]
+  simp [thinTubeSliceMetric, tubeAngularProduct, tubeTangentProduct, productCoordinateMetric]
+
+omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] in
 private theorem thinTubeStraightenedNormalizedMetric_at_radius_zero
     (A : Ang (I := I) (J := J)) (C : Mix (I := I) (J := J)) (B : Tan (I := I) (J := J))
     (a : (I → ℝ) → Matrix I I ℝ) (b : (J → ℝ) → Matrix J J ℝ)
