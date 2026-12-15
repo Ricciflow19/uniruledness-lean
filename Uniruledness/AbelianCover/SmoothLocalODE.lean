@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Uniruledness.AbelianCover.SmoothODEInitialData
+import Uniruledness.AbelianCover.SmoothODEJointFlow
 
 /-! The smooth solution family for a vector field defined near its initial point. -/
 
@@ -64,6 +64,31 @@ theorem exists_contDiffAt_local_ode_curve_family (f : E → E) (x₀ : E)
   refine ⟨r, hr, γ, hγ, ?_⟩
   filter_upwards [hOde.prod_mk hTime, hNear] with p hp hEq
   exact ⟨hp.1.1, hEq ▸ hp.1.2 _ hp.2⟩
+
+/-- A vector field smooth near the initial point has a local flow jointly
+smooth in time and the initial data on a neighborhood of time zero. -/
+theorem exists_local_ode_joint_flow_eventually_contDiffAt (f : E → E) (x₀ : E)
+    (hf : ∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ f x) :
+    ∃ φ : E × ℝ → E, (∀ᶠ p in 𝓝 (x₀, 0), ContDiffAt ℝ ∞ φ p) ∧
+      ∀ᶠ p in 𝓝 x₀ ×ˢ 𝓝 (0 : ℝ), φ (p.1, 0) = p.1 ∧
+        HasDerivAt (fun s => φ (p.1, s)) (f (φ p)) p.2 := by
+  obtain ⟨F, hF, hAgree⟩ := exists_smooth_eventuallyEq f x₀ hf
+  obtain ⟨φ, hφ, hOde⟩ := exists_ode_joint_flow_eventually_contDiffAt F hF x₀
+  rw [← nhds_prod_eq] at hOde ⊢
+  have hφ₀ : φ (x₀, 0) = x₀ := hOde.self_of_nhds.1
+  have hT : Tendsto φ (𝓝 (x₀, 0)) (𝓝 x₀) := by
+    simpa only [hφ₀] using hφ.self_of_nhds.continuousAt.tendsto
+  refine ⟨φ, hφ, ?_⟩
+  filter_upwards [hOde, hT.eventually hAgree] with p hp hEq
+  exact ⟨hp.1, hEq ▸ hp.2⟩
+
+theorem exists_contDiffAt_local_ode_joint_flow (f : E → E) (x₀ : E)
+    (hf : ∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ f x) :
+    ∃ φ : E × ℝ → E, ContDiffAt ℝ ∞ φ (x₀, 0) ∧
+      ∀ᶠ p in 𝓝 x₀ ×ˢ 𝓝 (0 : ℝ), φ (p.1, 0) = p.1 ∧
+        HasDerivAt (fun s => φ (p.1, s)) (f (φ p)) p.2 := by
+  obtain ⟨φ, hφ, hOde⟩ := exists_local_ode_joint_flow_eventually_contDiffAt f x₀ hf
+  exact ⟨φ, hφ.self_of_nhds, hOde⟩
 
 end
 

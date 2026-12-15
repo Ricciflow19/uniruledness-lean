@@ -2976,4 +2976,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_contDiffAt_ode_curve_family
           #print axioms Uniruledness.AbelianCover.exists_contDiffAt_local_ode_curve_family
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_exists_smooth_curve_family
+          #print axioms Uniruledness.AbelianCover.exists_curveIntegral_solution_eventually_contDiffAt
+          #print axioms Uniruledness.AbelianCover.exists_ode_curve_family_eventually_contDiffAt
+          #print axioms Uniruledness.AbelianCover.exists_ode_joint_flow_eventually_contDiffAt
+          #print axioms Uniruledness.AbelianCover.exists_local_ode_joint_flow_eventually_contDiffAt
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_exists_joint_flow_eventually_contDiffAt
           LEAN

@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.ContinuousCurveIntegration
 import Uniruledness.AbelianCover.ContinuousMapPostcomposition
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Normed.Operator.NormedSpace
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -21,13 +22,13 @@ set_option maxHeartbeats 1700000 in
 /-- If the interval length times the supremum of the derivative along a solution
 is less than one, nearby initial values have a smoothly varying solution of the
 same integral equation in the uniform norm. -/
-theorem exists_contDiffAt_curveIntegral_solution (hab : a ≤ b) (t₀ : Icc a b)
+theorem exists_curveIntegral_solution_eventually_contDiffAt (hab : a ≤ b) (t₀ : Icc a b)
     (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) (γ₀ : C(Icc a b, E))
     (h₀ : γ₀ = ContinuousMap.const (Icc a b) x₀ +
       continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf.continuous γ₀))
     (hSmall : (b - a) * ‖continuousMapPostcompose (fderiv ℝ f)
       (hf.continuous_fderiv (by simp)) γ₀‖ < 1) :
-    ∃ γ : E → C(Icc a b, E), ContDiffAt ℝ ∞ γ x₀ ∧ γ x₀ = γ₀ ∧
+    ∃ γ : E → C(Icc a b, E), (∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ γ x) ∧ γ x₀ = γ₀ ∧
       ∀ᶠ x in 𝓝 x₀, γ x = ContinuousMap.const (Icc a b) x +
         continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf.continuous (γ x)) := by
   let C := C(Icc a b, E)
@@ -76,19 +77,40 @@ theorem exists_contDiffAt_curveIntegral_solution (hab : a ≤ b) (t₀ : Icc a b
         congrArg (fun u => u - J (G γ₀) - K x₀) h₀
       _ = 0 := by abel
   have hSmoothAt := hPSmooth.contDiffAt (x := p₀)
-  let inv := hSmoothAt.localInverse hP (by simp)
+  let e := hSmoothAt.toOpenPartialHomeomorph P hP (by simp)
+  let inv := e.symm
+  have hTarget : P p₀ ∈ e.target := hSmoothAt.image_mem_toOpenPartialHomeomorph_target hP (by simp)
+  have hSource : p₀ ∈ e.source := hSmoothAt.mem_toOpenPartialHomeomorph_source hP (by simp)
   let i : E → E × C := fun x => (x, 0)
   have hi : ContDiff ℝ ∞ i := contDiff_id.prodMk contDiff_const
-  have hInv : ContDiffAt ℝ ∞ inv (i x₀) := by
-    rw [show i x₀ = (x₀, 0) from rfl, ← hP₀]
-    exact hSmoothAt.to_localInverse hP (by simp)
-  have hInv₀ : inv (i x₀) = (x₀, γ₀) := by
-    rw [show i x₀ = (x₀, 0) from rfl, ← hP₀]
-    exact hSmoothAt.localInverse_apply_image hP (by simp)
+  have hInit : i x₀ = P p₀ := hP₀.symm
+  have hInv₀ : inv (i x₀) = p₀ := by
+    rw [hInit]
+    exact e.left_inv hSource
+  have hUnit : IsUnit (fderiv ℝ P p₀) := by
+    rw [hP.fderiv]
+    exact ⟨L.toUnit, rfl⟩
+  have hUnitNear : ∀ᶠ p in 𝓝 p₀, IsUnit (fderiv ℝ P p) :=
+    (hPSmooth.continuous_fderiv (by simp)).continuousAt.eventually (Units.isOpen.eventually_mem hUnit)
+  have hInvT : Tendsto inv (𝓝 (i x₀)) (𝓝 p₀) := by
+    rw [hInit]
+    have hVal : e.symm (P p₀) = p₀ := e.left_inv hSource
+    simpa only [hVal] using (e.continuousAt_symm hTarget).tendsto
+  have hInv : ∀ᶠ y in 𝓝 (i x₀), ContDiffAt ℝ ∞ inv y := by
+    have hTargetNear : e.target ∈ 𝓝 (i x₀) := hInit ▸ e.open_target.mem_nhds hTarget
+    filter_upwards [hTargetNear, hInvT.eventually hUnitNear] with y hy hu
+    obtain ⟨U', hU'⟩ := hu
+    apply e.contDiffAt_symm hy (f₀' := ContinuousLinearEquiv.ofUnit U')
+    · change HasFDerivAt P (↑U' : (E × C) →L[ℝ] (E × C)) (inv y)
+      rw [hU']
+      exact (hPSmooth.differentiable (by simp) (inv y)).hasFDerivAt
+    · exact hPSmooth.contDiffAt
   have hRight : ∀ᶠ p in 𝓝 (i x₀), P (inv p) = p := by
-    rw [show i x₀ = (x₀, 0) from rfl, ← hP₀]
-    exact (hSmoothAt.hasStrictFDerivAt hP (by simp)).eventually_right_inverse
-  refine ⟨fun x => (inv (i x)).2, (hInv.comp x₀ hi.contDiffAt).snd, congrArg Prod.snd hInv₀, ?_⟩
+    rw [hInit]
+    exact e.eventually_right_inverse hTarget
+  refine ⟨fun x => (inv (i x)).2, ?_, congrArg Prod.snd hInv₀, ?_⟩
+  · filter_upwards [hi.continuous.continuousAt.tendsto.eventually hInv] with x hx
+    exact (hx.comp x hi.contDiffAt).snd
   filter_upwards [hi.continuous.continuousAt.tendsto.eventually hRight] with x hx
   have hFirst : (inv (i x)).1 = x := congrArg Prod.fst hx
   have hSecond : (inv (i x)).2 - J (G (inv (i x)).2) - K (inv (i x)).1 = 0 :=
@@ -96,11 +118,23 @@ theorem exists_contDiffAt_curveIntegral_solution (hab : a ≤ b) (t₀ : Icc a b
   rw [hFirst] at hSecond
   exact sub_eq_iff_eq_add.mp (sub_eq_zero.mp hSecond)
 
+theorem exists_contDiffAt_curveIntegral_solution (hab : a ≤ b) (t₀ : Icc a b)
+    (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) (γ₀ : C(Icc a b, E))
+    (h₀ : γ₀ = ContinuousMap.const (Icc a b) x₀ +
+      continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf.continuous γ₀))
+    (hSmall : (b - a) * ‖continuousMapPostcompose (fderiv ℝ f)
+      (hf.continuous_fderiv (by simp)) γ₀‖ < 1) :
+    ∃ γ : E → C(Icc a b, E), ContDiffAt ℝ ∞ γ x₀ ∧ γ x₀ = γ₀ ∧
+      ∀ᶠ x in 𝓝 x₀, γ x = ContinuousMap.const (Icc a b) x +
+        continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf.continuous (γ x)) := by
+  obtain ⟨γ, hγ, h₀, hEq⟩ := exists_curveIntegral_solution_eventually_contDiffAt hab t₀ f hf x₀ γ₀ h₀ hSmall
+  exact ⟨γ, hγ.self_of_nhds, h₀, hEq⟩
+
 set_option maxHeartbeats 1800000 in
 /-- A smooth autonomous vector field has a local family of solutions that
 depends smoothly on initial data in the space of continuous curves. -/
-theorem exists_contDiffAt_ode_curve_family (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) :
-    ∃ (r : ℝ) (hr : 0 < r) (γ : E → C(Icc (-r) r, E)), ContDiffAt ℝ ∞ γ x₀ ∧
+theorem exists_ode_curve_family_eventually_contDiffAt (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) :
+    ∃ (r : ℝ) (hr : 0 < r) (γ : E → C(Icc (-r) r, E)), (∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ γ x) ∧
       ∀ᶠ x in 𝓝 x₀,
         γ x (projIcc (-r) r (by linarith) 0) = x ∧
         ∀ t ∈ Ioo (-r) r, HasDerivAt (fun s => γ x (projIcc (-r) r (by linarith) s))
@@ -158,7 +192,7 @@ theorem exists_contDiffAt_ode_curve_family (f : E → E) (hf : ContDiff ℝ ∞ 
     rw [hScale] at hLength
     refine (mul_le_mul_of_nonneg_left hA (sub_nonneg.mpr hab)).trans_lt ?_
     linarith
-  obtain ⟨γ, hγ, _, hγEq⟩ := exists_contDiffAt_curveIntegral_solution hab t₀ f hf x₀ γ₀ hEq hSmall
+  obtain ⟨γ, hγ, _, hγEq⟩ := exists_curveIntegral_solution_eventually_contDiffAt hab t₀ f hf x₀ γ₀ hEq hSmall
   refine ⟨r, hr, γ, hγ, ?_⟩
   filter_upwards [hγEq] with x hx
   have hEval (s : ℝ) : γ x (projIcc (-r) r hab s) = x +
@@ -170,6 +204,15 @@ theorem exists_contDiffAt_ode_curve_family (f : E → E) (hf : ContDiff ℝ ∞ 
   · have h := continuousCurveIntegral_hasDerivAt hab t₀
       (continuousMapPostcompose f hf.continuous (γ x)) ht
     exact (h.const_add x).congr_of_eventuallyEq (Eventually.of_forall hEval)
+
+theorem exists_contDiffAt_ode_curve_family (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) :
+    ∃ (r : ℝ) (hr : 0 < r) (γ : E → C(Icc (-r) r, E)), ContDiffAt ℝ ∞ γ x₀ ∧
+      ∀ᶠ x in 𝓝 x₀,
+        γ x (projIcc (-r) r (by linarith) 0) = x ∧
+        ∀ t ∈ Ioo (-r) r, HasDerivAt (fun s => γ x (projIcc (-r) r (by linarith) s))
+          (f (γ x (projIcc (-r) r (by linarith) t))) t := by
+  obtain ⟨r, hr, γ, hγ, hOde⟩ := exists_ode_curve_family_eventually_contDiffAt f hf x₀
+  exact ⟨r, hr, γ, hγ.self_of_nhds, hOde⟩
 
 end
 
