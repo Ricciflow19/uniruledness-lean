@@ -23,20 +23,20 @@ def coordinateGeodesicVectorField (g : V (I := I) → Matrix I I ℝ) (z : V (I 
     V (I := I) × V (I := I) :=
   (z.2, -(coordinateConnectionMatrix (coordinateChristoffel g z.1) z.2 *ᵥ z.2))
 
-/-- A nonsingular twice continuously differentiable metric yields a
-continuously differentiable geodesic vector field. -/
-theorem coordinateGeodesicVectorField_contDiffAt (g : V (I := I) → Matrix I I ℝ)
+/-- The geodesic vector field loses one derivative of the metric coefficients. -/
+theorem coordinateGeodesicVectorField_contDiffAt_of_succ (g : V (I := I) → Matrix I I ℝ)
+    {n : ℕ∞ω}
     (x u : V (I := I)) (hDet : IsUnit (g x).det)
-    (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) :
-    ContDiffAt ℝ 1 (coordinateGeodesicVectorField g) (x, u) := by
-  have hV (i : I) : ContDiffAt ℝ 1 (fun z : V (I := I) × V (I := I) => z.2 i) (x, u) :=
+    (hg : ∀ i j, ContDiffAt ℝ (n + 1) (fun y => g y i j) x) :
+    ContDiffAt ℝ n (coordinateGeodesicVectorField g) (x, u) := by
+  have hV (i : I) : ContDiffAt ℝ n (fun z : V (I := I) × V (I := I) => z.2 i) (x, u) :=
     (contDiff_apply ℝ (fun _ : I => ℝ) i).contDiffAt.comp (x, u) contDiffAt_snd
-  have hFst : ContDiffAt ℝ 1 (Prod.fst : V (I := I) × V (I := I) → V (I := I)) (x, u) := contDiffAt_fst
-  have hΓ (k i j : I) : ContDiffAt ℝ 1
+  have hFst : ContDiffAt ℝ n (Prod.fst : V (I := I) × V (I := I) → V (I := I)) (x, u) := contDiffAt_fst
+  have hΓ (k i j : I) : ContDiffAt ℝ n
       (fun z : V (I := I) × V (I := I) => coordinateChristoffel g z.1 k i j) (x, u) := by
-    have h := (coordinateChristoffel_contDiffAt hg hDet k i j).comp (x, u) hFst
+    have h := (coordinateChristoffel_contDiffAt_of_succ hg hDet k i j).comp (x, u) hFst
     simpa only [Function.comp_def] using h
-  have hC (k j : I) : ContDiffAt ℝ 1
+  have hC (k j : I) : ContDiffAt ℝ n
       (fun z : V (I := I) × V (I := I) => coordinateConnectionMatrix (coordinateChristoffel g z.1) z.2 k j) (x, u) :=
     ContDiffAt.sum fun i _ => (hV i).mul (hΓ k i j)
   unfold coordinateGeodesicVectorField
@@ -45,6 +45,16 @@ theorem coordinateGeodesicVectorField_contDiffAt (g : V (I := I) → Matrix I I 
   intro i
   simp only [Pi.neg_apply, Matrix.mulVec, dotProduct]
   exact (ContDiffAt.sum fun j _ => (hC i j).mul (hV j)).neg
+
+/-- A nonsingular twice continuously differentiable metric yields a
+continuously differentiable geodesic vector field. -/
+theorem coordinateGeodesicVectorField_contDiffAt (g : V (I := I) → Matrix I I ℝ)
+    (x u : V (I := I)) (hDet : IsUnit (g x).det)
+    (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) :
+    ContDiffAt ℝ 1 (coordinateGeodesicVectorField g) (x, u) := by
+  apply coordinateGeodesicVectorField_contDiffAt_of_succ g x u hDet
+  intro i j
+  convert hg i j using 1; norm_num
 
 /-- The geodesic equation has local solutions with every initial
 position and velocity sufficiently close to the specified pair. -/

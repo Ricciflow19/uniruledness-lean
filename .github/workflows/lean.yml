@@ -2968,4 +2968,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateVariationMetricPair_hasDerivAt
           #print axioms Uniruledness.AbelianCover.coordinateGaussVariation_hasDerivAt_zero
           #print axioms Uniruledness.AbelianCover.coordinateGaussVariation_on_interval
+          #print axioms Uniruledness.AbelianCover.continuousCurveIntegral_opNorm_le
+          #print axioms Uniruledness.AbelianCover.continuousCurveIntegral_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.continuousMapPostcompose_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.continuousMapPostcompose_contDiff
+          #print axioms Uniruledness.AbelianCover.exists_contDiffAt_curveIntegral_solution
+          #print axioms Uniruledness.AbelianCover.exists_contDiffAt_ode_curve_family
+          #print axioms Uniruledness.AbelianCover.exists_contDiffAt_local_ode_curve_family
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_exists_smooth_curve_family
           LEAN

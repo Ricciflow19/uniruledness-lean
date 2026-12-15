@@ -42,24 +42,33 @@ theorem coordinateMatrixInverse_contDiffAt {X : Type*} [NormedAddCommGroup X] [N
   exact ((coordinateMatrixDet_contDiffAt hg).inv (isUnit_iff_ne_zero.mp hDet)).mul hAdj
 
 private theorem coordinateMetricDerivative_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ}
-    (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) (i j k : I) :
-    ContDiffAt ℝ 1 (fun y => metricCoordinateDerivative g y i j k) x := by
-  have h : ContDiffAt ℝ (1 + 1) (fun y => g y j k) x := by
-    convert hg j k using 1; norm_num
-  exact h.fderiv_right_succ.clm_apply contDiffAt_const
+    {n : ℕ∞ω} (hg : ∀ i j, ContDiffAt ℝ (n + 1) (fun y => g y i j) x) (i j k : I) :
+    ContDiffAt ℝ n (fun y => metricCoordinateDerivative g y i j k) x :=
+  (hg j k).fderiv_right_succ.clm_apply contDiffAt_const
+
+/-- Coordinate Christoffel symbols are one derivative less regular than
+the coefficients of a nonsingular metric. -/
+theorem coordinateChristoffel_contDiffAt_of_succ
+    {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ} {n : ℕ∞ω}
+    (hg : ∀ i j, ContDiffAt ℝ (n + 1) (fun y => g y i j) x) (hDet : IsUnit (g x).det) (k i j : I) :
+    ContDiffAt ℝ n (fun y => coordinateChristoffel g y k i j) x := by
+  unfold coordinateChristoffel
+  apply contDiffAt_const.mul
+  apply ContDiffAt.sum
+  intro l _
+  have hInv := coordinateMatrixInverse_contDiffAt
+    (fun s t => (hg s t).of_le le_self_add) hDet k l
+  exact hInv.mul (((coordinateMetricDerivative_contDiffAt hg i j l).add
+    (coordinateMetricDerivative_contDiffAt hg j i l)).sub (coordinateMetricDerivative_contDiffAt hg l i j))
 
 /-- A twice continuously differentiable nonsingular matrix metric has
 continuously differentiable coordinate Christoffel symbols. -/
 theorem coordinateChristoffel_contDiffAt {g : (I → ℝ) → Matrix I I ℝ} {x : I → ℝ}
     (hg : ∀ i j, ContDiffAt ℝ 2 (fun y => g y i j) x) (hDet : IsUnit (g x).det) (k i j : I) :
     ContDiffAt ℝ 1 (fun y => coordinateChristoffel g y k i j) x := by
-  unfold coordinateChristoffel
-  apply contDiffAt_const.mul
-  apply ContDiffAt.sum
-  intro l _
-  have hInv := coordinateMatrixInverse_contDiffAt (n := 1) (fun s t => (hg s t).of_le (by norm_num)) hDet k l
-  exact hInv.mul (((coordinateMetricDerivative_contDiffAt hg i j l).add
-    (coordinateMetricDerivative_contDiffAt hg j i l)).sub (coordinateMetricDerivative_contDiffAt hg l i j))
+  apply coordinateChristoffel_contDiffAt_of_succ _ hDet
+  intro a b
+  convert hg a b using 1; norm_num
 
 /-- Jointly twice continuously differentiable coefficients with nonsingular
 value have differentiable coefficients and nonsingular values nearby. -/
