@@ -3177,4 +3177,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.negativeQuadraticMorseLevel_contMDiff
           #print axioms Uniruledness.AbelianCover.positiveQuadraticMorseLevel_contMDiff
           #print axioms Uniruledness.AbelianCover.unitSphere_exists_nativePSC
+          #print axioms Uniruledness.AbelianCover.quadraticMorseRegularBandDiffeomorph
+          #print axioms Uniruledness.AbelianCover.quadraticMorseRegularBand_at_negativeLevel
+          #print axioms Uniruledness.AbelianCover.quadraticMorseRegularBand_at_positiveLevel
+          #print axioms Uniruledness.AbelianCover.exists_openOverlapGlue_diffeomorph_of_open_cover
+          #print axioms Uniruledness.AbelianCover.exists_smooth_symmetricCongruence
+          #print axioms Uniruledness.AbelianCover.morseTaylorMatrix_contDiffOn_ball
+          #print axioms Uniruledness.AbelianCover.morseTaylorMatrix_quadratic
+          #print axioms Uniruledness.AbelianCover.exists_coordinateSmoothMorseChart
+          #print axioms Uniruledness.AbelianCover.exists_morseSpectralCoordinates
+          #print axioms Uniruledness.AbelianCover.exists_smoothMorseNormalForm
+          #print axioms Uniruledness.AbelianCover.exists_manifoldSmoothMorseNormalForm
+          #print axioms Uniruledness.AbelianCover.exists_regularHeightChart
           LEAN

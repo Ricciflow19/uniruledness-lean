@@ -1255,3 +1255,11 @@ import Uniruledness.AbelianCover.FramedSphereSurgeryPSC
 import Uniruledness.AbelianCover.DiffeomorphismPSC
 import Uniruledness.AbelianCover.QuadraticMorseSurgery
 import Uniruledness.AbelianCover.UnitSphereNativePSC
+import Uniruledness.AbelianCover.QuadraticMorseRegularBand
+import Uniruledness.AbelianCover.OpenOverlapDiffeomorphism
+import Uniruledness.AbelianCover.SmoothSymmetricCongruence
+import Uniruledness.AbelianCover.MorseTaylorMatrix
+import Uniruledness.AbelianCover.CoordinateSmoothMorseLemma
+import Uniruledness.AbelianCover.MorseSpectralCoordinates
+import Uniruledness.AbelianCover.SmoothMorseNormalForm
+import Uniruledness.AbelianCover.RegularHeightChart
