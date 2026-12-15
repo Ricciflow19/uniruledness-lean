@@ -3203,4 +3203,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_positiveRiemannianMetric
           #print axioms Uniruledness.AbelianCover.quadraticMorseHeightField_derivatives
           #print axioms Uniruledness.AbelianCover.eqOn_affine_and_stays_outside_of_tangent_cut
+          #print axioms Uniruledness.AbelianCover.exists_morseChart_tangentHeightLift
+          #print axioms Uniruledness.AbelianCover.exists_smoothMorseRadiusCutoff
+          #print axioms Uniruledness.AbelianCover.restrictOpenPartialHomeomorphToLevel
+          #print axioms Uniruledness.AbelianCover.quadraticMorseCollarPath_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.quadraticMorseCollarPath_negative
+          #print axioms Uniruledness.AbelianCover.quadraticMorseCollarPath_positive
+          #print axioms Uniruledness.AbelianCover.exteriorLevels_iff_of_heightFlow
+          #print axioms Uniruledness.AbelianCover.exists_morseCollar_ambientDiffeomorph
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.contMDiffOn_into_iff
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.restrictOpenDiffeomorph
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.exists_chartLevelParametrization
+          #print axioms Uniruledness.AbelianCover.quadraticMorseLowerCoordinates_contMDiff
+          #print axioms Uniruledness.AbelianCover.quadraticMorseUpperCoordinates_contMDiff
+          #print axioms Uniruledness.AbelianCover.exists_negativeMorseLevelPiece
+          #print axioms Uniruledness.AbelianCover.exists_positiveMorseLevelPiece
+          #print axioms Uniruledness.AbelianCover.exists_morseSurgeryTransition
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_inclusion_comp_diffeomorph
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_openPartialHomeomorph_on_opens
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_realLinearChartedSpace_source
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.restrictOpenDiffeomorph_apply
           LEAN
