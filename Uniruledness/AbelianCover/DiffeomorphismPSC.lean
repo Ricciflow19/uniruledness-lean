@@ -11,15 +11,15 @@ open scoped ContDiff Manifold Topology
 
 noncomputable section
 
-universe u
+universe u v
 
-variable {I M N : Type u} [Fintype I] [DecidableEq I]
+variable {I : Type u} {M N : Type v} [Fintype I] [DecidableEq I]
   [TopologicalSpace M] [ChartedSpace (I → ℝ) M] [IsManifold 𝓘(ℝ, I → ℝ) ∞ M]
   [TopologicalSpace N] [ChartedSpace (I → ℝ) N] [IsManifold 𝓘(ℝ, I → ℝ) ∞ N]
 
 private abbrev V (I : Type u) := I → ℝ
 private abbrev Model (I : Type u) [Fintype I] := 𝓘(ℝ, V I)
-private abbrev Metric (P : Type u) [TopologicalSpace P] [ChartedSpace (V I) P]
+private abbrev Metric (P : Type v) [TopologicalSpace P] [ChartedSpace (V I) P]
     [IsManifold (Model I) ∞ P] :=
   ContMDiffRiemannianMetric (Model I) ∞ (V I) (TangentSpace (M := P) (Model I))
 

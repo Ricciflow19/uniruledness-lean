@@ -3189,4 +3189,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smoothMorseNormalForm
           #print axioms Uniruledness.AbelianCover.exists_manifoldSmoothMorseNormalForm
           #print axioms Uniruledness.AbelianCover.exists_regularHeightChart
+          #print axioms Uniruledness.AbelianCover.exists_local_unitHeightVectorField
+          #print axioms Uniruledness.AbelianCover.exists_unitHeightVectorField
+          #print axioms Uniruledness.AbelianCover.unitHeight_eq_add_along_integralCurve
+          #print axioms Uniruledness.AbelianCover.exists_smoothODEFlowOn_open
+          #print axioms Uniruledness.AbelianCover.exists_manifoldLocalFlow
+          #print axioms Uniruledness.AbelianCover.exists_smooth_manifoldFlow_of_compact_support
+          #print axioms Uniruledness.AbelianCover.exists_compactlySupported_unitHeightVectorField_matching
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_ambientDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_manifoldRegularHeightChart
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.isManifold
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.restrictDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_positiveRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.quadraticMorseHeightField_derivatives
+          #print axioms Uniruledness.AbelianCover.eqOn_affine_and_stays_outside_of_tangent_cut
           LEAN
