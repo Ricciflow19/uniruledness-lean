@@ -2998,4 +2998,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks
           #print axioms Uniruledness.AbelianCover.thinTubeRoundSliceScalarCurvature_exists_positive_lower_bound_at
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicThinSlice_exists_positive_scalar_lower_bound
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSliceDifferentials_at_initial_base
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicAngularRadialDerivative_eq_initial_velocity
+          #print axioms Uniruledness.AbelianCover.coordinateStereographicNormalVelocity_fderiv_angular
+          #print axioms Uniruledness.AbelianCover.coordinateStereographicNormalVelocity_angularGram_round
+          #print axioms Uniruledness.AbelianCover.exists_coordinateStereographicNormalTube
           LEAN
