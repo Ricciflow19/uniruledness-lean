@@ -16,7 +16,7 @@ variable {E V P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 private abbrev Model (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 private abbrev ProductModel := (Model E).prod (Model V)
 
-local instance : ChartedSpace (E × V) (P × V) :=
+local instance zeroSectionProductChartedSpace : ChartedSpace (E × V) (P × V) :=
   inferInstanceAs (ChartedSpace (ModelProd E V) (P × V))
 
 set_option backward.isDefEq.respectTransparency false in
