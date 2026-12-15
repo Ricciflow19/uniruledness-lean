@@ -3485,4 +3485,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.sphereImmersionProjectedDifferential_ker
           #print axioms Uniruledness.AbelianCover.sphereImmersionProjectedDifferential_range
           #print axioms Uniruledness.AbelianCover.sphereImmersion_has_projected_normal_frame
+          #print axioms Uniruledness.AbelianCover.adjoint_comp_isInvertible_of_injective
+          #print axioms Uniruledness.AbelianCover.euclideanGramLeftInverse_apply_image
+          #print axioms Uniruledness.AbelianCover.apply_euclideanGramLeftInverse_of_mem_range
+          #print axioms Uniruledness.AbelianCover.starProjection_range_eq_comp_gram_inverse
+          #print axioms Uniruledness.AbelianCover.contMDiffAt_euclideanGramLeftInverse
+          #print axioms Uniruledness.AbelianCover.contMDiffAt_starProjection_range_of_locally_constant_rank
+          #print axioms Uniruledness.AbelianCover.contMDiff_starProjection_range_of_constant_rank
+          #print axioms Uniruledness.AbelianCover.contMDiff_starProjection_mfderiv_range_of_immersion
+          #print axioms Uniruledness.AbelianCover.compactSmoothManifold_exists_immersed_tangent_projection
+          #print axioms Uniruledness.AbelianCover.contMDiff_gramSchmidt_frame
+          #print axioms Uniruledness.AbelianCover.contMDiff_gramSchmidtNormed_frame
+          #print axioms Uniruledness.AbelianCover.starProjection_inf_orthogonal_eq_sub_of_le
+          #print axioms Uniruledness.AbelianCover.sphereImmersion_has_smooth_projected_normal_frame
+          #print axioms Uniruledness.AbelianCover.framedSphereNormalEmbedding_of_projectedFrame
+          #print axioms Uniruledness.AbelianCover.sphereEmbedding_exists_framed_normal_tube
           LEAN
