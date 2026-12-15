@@ -51,7 +51,7 @@ set_option synthInstance.maxHeartbeats 230000 in
 produces a compact smooth manifold with diffeomorphic boundary, with
 the diffeomorphism induced by the part retained from the original
 manifold. -/
-theorem exists_halfSpaceInteriorFramedSurgery
+theorem exists_halfSpaceInteriorFramedSurgery_with_radial_data
     (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) W)
     (hTube : ContMDiffOn ((𝓡 m).prod 𝓘(ℝ, V)) (surgeryHalfSpace m n) ∞ tube tube.source)
     (hTubeInv : ContMDiffOn (surgeryHalfSpace m n) ((𝓡 m).prod 𝓘(ℝ, V)) ∞ tube.symm tube.target)
@@ -66,8 +66,12 @@ theorem exists_halfSpaceInteriorFramedSurgery
         e.source = {x | ρ x.1 < b} ∧ e.target = {y | a < ‖y.1.1‖} ∧
         (∀ x ∈ e.source, let z := tube.symm x.1;
           (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+        (∀ (p : Sphere E) (v : V), ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖) ∧
+        ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b) ∧
+        (∀ x ∈ e.source, ρ x.1 = ‖(e x).1.1‖) ∧
         letI := halfSpaceCapChart (E := E) (V := V) (m := m) (n := n) b
         letI := openOverlapChartedSpace (E := EuclideanHalfSpace (m + n + 1)) e
+        IsLocalDiffeomorph I I ∞ (openOverlapGlueInl e) ∧
         CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
         ∃ hMan : IsManifold I ∞ (OpenOverlapGlue e),
           letI := hMan
@@ -97,9 +101,44 @@ theorem exists_halfSpaceInteriorFramedSurgery
   have hTo : ContMDiff I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ (id : K → K) := by
     rw [← show 𝓘(ℝ, E × Euc n) = (𝓘(ℝ, E)).prod (𝓡 n) from modelWithCornersSelf_prod]
     exact D.symm.contMDiff
-  exact exists_interiorFramedSurgery_preserves_boundary I (halfSpaceLinearBoundaryCoordinates (m + n))
+  exact exists_interiorFramedSurgery_preserves_boundary_with_radial_data I (halfSpaceLinearBoundaryCoordinates (m + n))
     p₀ q₀ tube hTube hTubeInv ha hac hcb hbr hSource chart hCap hFrom hTo
     (halfSpaceInteriorChartedSpace_isInteriorPoint L)
+
+set_option maxHeartbeats 6300000 in
+set_option synthInstance.maxHeartbeats 230000 in
+/-- Interior framed surgery on a compact smooth manifold with boundary
+produces a compact smooth manifold with diffeomorphic boundary, with
+the diffeomorphism induced by the part retained from the original
+manifold. -/
+theorem exists_halfSpaceInteriorFramedSurgery
+    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) W)
+    (hTube : ContMDiffOn ((𝓡 m).prod 𝓘(ℝ, V)) (surgeryHalfSpace m n) ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn (surgeryHalfSpace m n) ((𝓡 m).prod 𝓘(ℝ, V)) ∞ tube.symm tube.target)
+    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    (hSource : tube.source = univ ×ˢ ball (0 : V) r) :
+    let I := surgeryHalfSpace m n
+    let B := halfSpaceLinearBoundaryCoordinates (m + n)
+    ∃ (ρ : W → ℝ) (hρ : Continuous ρ),
+      let U : Opens W := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+      let K := halfSpaceCapOpen (E := E) (V := V) b
+      ∃ e : OpenPartialHomeomorph U K,
+        e.source = {x | ρ x.1 < b} ∧ e.target = {y | a < ‖y.1.1‖} ∧
+        (∀ x ∈ e.source, let z := tube.symm x.1;
+          (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+        letI := halfSpaceCapChart (E := E) (V := V) (m := m) (n := n) b
+        letI := openOverlapChartedSpace (E := EuclideanHalfSpace (m + n + 1)) e
+        CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+        ∃ hMan : IsManifold I ∞ (OpenOverlapGlue e),
+          letI := hMan
+          letI := linearBoundaryChartedSpace I B (M := W)
+          letI := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
+          ∃ D : I.boundary W ≃ₘ^∞⟮𝓘(ℝ, Fin (m + n) → ℝ), 𝓘(ℝ, Fin (m + n) → ℝ)⟯
+              I.boundary (OpenOverlapGlue e),
+            ∀ x : I.boundary W, ∃ y : U, y.1 = x.1 ∧ (D x).1 = openOverlapGlueInl e y := by
+  obtain ⟨ρ, hρ, e, hES, hET, hSwap, _, _, _, _, hCompact, hT2, hMan, D, hD⟩ :=
+    exists_halfSpaceInteriorFramedSurgery_with_radial_data p₀ q₀ tube hTube hTubeInv ha hac hcb hbr hSource
+  exact ⟨ρ, hρ, e, hES, hET, hSwap, hCompact, hT2, hMan, D, hD⟩
 
 end
 

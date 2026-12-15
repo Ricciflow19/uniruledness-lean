@@ -71,6 +71,84 @@ set_option synthInstance.maxHeartbeats 230000 in
 /-- Cutting out an interior framed disk and attaching the surgery cap
 gives a compact Hausdorff smooth gluing diffeomorphic along the boundary. The
 cap is expressed in an atlas for the common model with corners. -/
+theorem exists_interiorFramedSurgery_preserves_boundary_with_radial_data
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (B : LinearBoundaryCoordinates I F)
+    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) W)
+    (hTube : ContMDiffOn ((𝓡 m).prod 𝓘(ℝ, V)) I ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn I ((𝓡 m).prod 𝓘(ℝ, V)) ∞ tube.symm tube.target)
+    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    (hSource : tube.source = univ ×ˢ ball (0 : V) r)
+    (capChart : ChartedSpace H (capOpen (E := E) (V := V) b)) :
+    let K := capOpen (E := E) (V := V) b
+    letI := capChart
+    ∀ (_ : IsManifold I ∞ K)
+      (_ : ContMDiff ((𝓘(ℝ, E)).prod (𝓡 n)) I ∞ (id : K → K))
+      (_ : ContMDiff I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ (id : K → K))
+      (_ : ∀ y : K, I.IsInteriorPoint y),
+      ∃ (ρ : W → ℝ) (hρ : Continuous ρ),
+        let U : Opens W := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+        ∃ e : OpenPartialHomeomorph U K,
+          e.source = {x | ρ x.1 < b} ∧ e.target = {y | a < ‖y.1.1‖} ∧
+          (∀ x ∈ e.source, let z := tube.symm x.1;
+            (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+          (∀ (p : Sphere E) (v : V), ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖) ∧
+          ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b) ∧
+          (∀ x ∈ e.source, ρ x.1 = ‖(e x).1.1‖) ∧
+          letI := openOverlapChartedSpace (E := H) e
+          IsLocalDiffeomorph I I ∞ (openOverlapGlueInl e) ∧
+          CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+          ∃ hMan : IsManifold I ∞ (OpenOverlapGlue e),
+            letI := hMan
+            letI := linearBoundaryChartedSpace I B (M := W)
+            letI := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
+            ∃ D : I.boundary W ≃ₘ^∞⟮𝓘(ℝ, F), 𝓘(ℝ, F)⟯ I.boundary (OpenOverlapGlue e),
+              ∀ x : I.boundary W, ∃ y : U, y.1 = x.1 ∧ (D x).1 = openOverlapGlueInl e y := by
+  let K := capOpen (E := E) (V := V) b
+  let := capChart
+  intro K₀ hK hKfrom hKto hKi
+  let := hK
+  obtain ⟨ρ, hρ, e, hRadius, hES, hET, hOverlap, hSwap, _, he, hei, hCompact, hT2, hBelow⟩ :=
+    exists_framedSurgery_compactHausdorff_with_cutoff I (m := m) (n := n) p₀ q₀ tube hTube hTubeInv
+      ha hac hcb hbr hSource
+  let U : Opens W := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+  have he' : ContMDiffOn I I ∞ e e.source := hKfrom.comp_contMDiffOn he
+  have hei' : ContMDiffOn I I ∞ e.symm e.target := hei.comp hKto.contMDiffOn (fun _ h => h)
+  let := openOverlapChartedSpace (E := H) e
+  let hMan := openOverlapGlue_isManifold_withCorners I e he' hei'
+  let : IsManifold I ∞ (OpenOverlapGlue e) := hMan
+  have hU : I.boundary W ⊆ U := by
+    intro x hx
+    change a < ρ x
+    by_contra! h
+    have hx' : x ∈ ρ ⁻¹' Iio b := h.trans_lt (hac.trans hcb)
+    rw [hBelow] at hx'
+    obtain ⟨z, hz, rfl⟩ := hx'
+    have hIn : z ∈ tube.source := by
+      rw [hSource]
+      exact ⟨hz.1, ball_subset_ball hbr.le hz.2⟩
+    exact (I.isBoundaryPoint_iff_not_isInteriorPoint _).mp hx
+      (framedTube_target_subset_manifoldInterior I tube hTube hTubeInv (tube.map_source hIn))
+  let := linearBoundaryChartedSpace I B (M := W)
+  let := linearBoundaryChartedSpace I B (M := U)
+  let := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
+  obtain ⟨D₀, hD₀⟩ := exists_openSubset_boundaryHomeomorph_of_contains_boundary I U hU
+  let V₀ := linearBoundaryDiffeomorph B B (isLocalDiffeomorph_opensInclusion (I := I) U) D₀.symm
+    (fun x => (hD₀ (D₀.symm x)).symm.trans
+      (congrArg (fun y : I.boundary U => (y.1 : W)) (D₀.apply_symm_apply x)))
+  obtain ⟨D₁, hD₁⟩ := exists_openOverlapGlue_boundaryDiffeomorph_of_interiorRight I B e he' hei' hKi
+  have hL : IsLocalDiffeomorph I I ∞ (openOverlapGlueInl e) :=
+    isLocalDiffeomorph_of_lifted_charts_withCorners I (openOverlapGlueInl_isOpenEmbedding e)
+      (fun c hc => Or.inl ⟨c, hc, rfl⟩)
+  refine ⟨ρ, hρ, e, hES, hET, hSwap, hRadius, hBelow, hOverlap, hL, hCompact, hT2, hMan, V₀.symm.trans D₁, ?_⟩
+  intro x
+  exact ⟨(D₀ x).1, hD₀ x, hD₁ (D₀ x)⟩
+
+set_option maxHeartbeats 6300000 in
+set_option synthInstance.maxHeartbeats 230000 in
+/-- Cutting out an interior framed disk and attaching the surgery cap
+gives a compact Hausdorff smooth gluing diffeomorphic along the boundary. The
+cap is expressed in an atlas for the common model with corners. -/
 theorem exists_interiorFramedSurgery_preserves_boundary
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (B : LinearBoundaryCoordinates I F)
@@ -100,42 +178,11 @@ theorem exists_interiorFramedSurgery_preserves_boundary
             letI := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
             ∃ D : I.boundary W ≃ₘ^∞⟮𝓘(ℝ, F), 𝓘(ℝ, F)⟯ I.boundary (OpenOverlapGlue e),
               ∀ x : I.boundary W, ∃ y : U, y.1 = x.1 ∧ (D x).1 = openOverlapGlueInl e y := by
-  let K := capOpen (E := E) (V := V) b
-  let := capChart
-  intro K₀ hK hKfrom hKto hKi
-  let := hK
-  obtain ⟨ρ, hρ, e, _, hES, hET, _, hSwap, _, he, hei, hCompact, hT2, hBelow⟩ :=
-    exists_framedSurgery_compactHausdorff_with_cutoff I (m := m) (n := n) p₀ q₀ tube hTube hTubeInv
-      ha hac hcb hbr hSource
-  let U : Opens W := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
-  have he' : ContMDiffOn I I ∞ e e.source := hKfrom.comp_contMDiffOn he
-  have hei' : ContMDiffOn I I ∞ e.symm e.target := hei.comp hKto.contMDiffOn (fun _ h => h)
-  let := openOverlapChartedSpace (E := H) e
-  let hMan := openOverlapGlue_isManifold_withCorners I e he' hei'
-  let : IsManifold I ∞ (OpenOverlapGlue e) := hMan
-  have hU : I.boundary W ⊆ U := by
-    intro x hx
-    change a < ρ x
-    by_contra! h
-    have hx' : x ∈ ρ ⁻¹' Iio b := h.trans_lt (hac.trans hcb)
-    rw [hBelow] at hx'
-    obtain ⟨z, hz, rfl⟩ := hx'
-    have hIn : z ∈ tube.source := by
-      rw [hSource]
-      exact ⟨hz.1, ball_subset_ball hbr.le hz.2⟩
-    exact (I.isBoundaryPoint_iff_not_isInteriorPoint _).mp hx
-      (framedTube_target_subset_manifoldInterior I tube hTube hTubeInv (tube.map_source hIn))
-  let := linearBoundaryChartedSpace I B (M := W)
-  let := linearBoundaryChartedSpace I B (M := U)
-  let := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
-  obtain ⟨D₀, hD₀⟩ := exists_openSubset_boundaryHomeomorph_of_contains_boundary I U hU
-  let V₀ := linearBoundaryDiffeomorph B B (isLocalDiffeomorph_opensInclusion (I := I) U) D₀.symm
-    (fun x => (hD₀ (D₀.symm x)).symm.trans
-      (congrArg (fun y : I.boundary U => (y.1 : W)) (D₀.apply_symm_apply x)))
-  obtain ⟨D₁, hD₁⟩ := exists_openOverlapGlue_boundaryDiffeomorph_of_interiorRight I B e he' hei' hKi
-  refine ⟨ρ, hρ, e, hES, hET, hSwap, hCompact, hT2, hMan, V₀.symm.trans D₁, ?_⟩
-  intro x
-  exact ⟨(D₀ x).1, hD₀ x, hD₁ (D₀ x)⟩
+  intro K hK hKfrom hKto hKi
+  obtain ⟨ρ, hρ, e, hES, hET, hSwap, _, _, _, _, hCompact, hT2, hMan, D, hD⟩ :=
+    exists_interiorFramedSurgery_preserves_boundary_with_radial_data I B p₀ q₀ tube
+      hTube hTubeInv ha hac hcb hbr hSource capChart hK hKfrom hKto hKi
+  exact ⟨ρ, hρ, e, hES, hET, hSwap, hCompact, hT2, hMan, D, hD⟩
 
 end
 

@@ -38,6 +38,27 @@ theorem isLocalDiffeomorph_opensInclusion (U : Opens M) :
   let e := opensInclusion_partialDiffeomorph (I := I) U ⟨x⟩
   exact ⟨e, mem_univ _, fun _ _ => rfl⟩
 
+/-- A local diffeomorphism with image in an open subset is a
+local diffeomorphism with values in that open subset. -/
+theorem isLocalDiffeomorph_to_opens
+    {f : M → N} (hf : IsLocalDiffeomorph I J ∞ f) (V : Opens N)
+    (hV : ∀ x, f x ∈ V) :
+    IsLocalDiffeomorph I J ∞ (fun x => (⟨f x, hV x⟩ : V)) := by
+  intro x
+  obtain ⟨D, hx, hD⟩ := hf x
+  let A := opensInclusion_partialDiffeomorph (I := J) V ⟨⟨f x, hV x⟩⟩
+  let T := D.trans A.symm
+  have hA : A.target = (V : Set N) := Opens.openPartialHomeomorphSubtypeCoe_target V _
+  have hxV : D x ∈ A.target := by
+    have hDx : f x = D x := hD hx
+    rw [hA, ← hDx]
+    exact hV x
+  refine ⟨T, ⟨hx, hxV⟩, ?_⟩
+  intro y hy
+  change (⟨f y, hV y⟩ : V) = A.symm (D y)
+  apply Subtype.ext
+  exact (hD hy.1).trans (A.right_inv hy.2).symm
+
 /-- A diffeomorphism onto an open subset, followed by inclusion, is a
 local diffeomorphism in the containing manifold. -/
 theorem isLocalDiffeomorph_inclusion_comp_diffeomorph (U : Opens N)

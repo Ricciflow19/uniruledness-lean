@@ -3593,4 +3593,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_homotopy_push_full_boundary_collar_fixed_on_image
           #print axioms Uniruledness.AbelianCover.secondHomotopy_induced_bijective_of_id_homotopy
           #print axioms Uniruledness.AbelianCover.secondHomotopy_fg_of_compact_full_boundary_collar
+          #print axioms Uniruledness.AbelianCover.exists_product_open_slice_subset
+          #print axioms Uniruledness.AbelianCover.exists_shrunken_compact_boundary_collar
+          #print axioms Uniruledness.AbelianCover.exists_transferred_compact_boundary_collar
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_to_opens
+          #print axioms Uniruledness.AbelianCover.IsLocalDiffeomorph.diffeomorphToOpenRange
+          #print axioms Uniruledness.AbelianCover.exists_transferred_smooth_product_collar
+          #print axioms Uniruledness.AbelianCover.exists_halfSpaceInteriorFramedSurgery_with_radial_data
+          #print axioms Uniruledness.AbelianCover.maps_into_incoming_range_of_killed_relative_lift
+          #print axioms Uniruledness.AbelianCover.exists_surjective_incoming_after_finitely_many_reductions
+          #print axioms Uniruledness.AbelianCover.compactSmoothManifold_exists_based_tangent_projection
+          #print axioms Uniruledness.AbelianCover.normalizationBoundaryCollar_exists_interior_tube_representatives_of_compact
           LEAN

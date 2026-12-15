@@ -143,6 +143,23 @@ theorem normalizationBoundaryCollar_exists_interior_tube_representatives
   exact normalizationFramedRelativeSpheres_exists_interior_tube_representatives
     I C.inclusion hFrame hDim U e hBoundary hPositive
 
+/-- Compact collared manifolds have the framed tube representatives
+needed for relative surgeries, using a Whitney tangent projection. -/
+theorem normalizationBoundaryCollar_exists_interior_tube_representatives_of_compact
+    (region : Opens W) (interval : Opens (EuclideanHalfSpace 1)) (hZero : 0 ∈ interval)
+    (identify : (Z × interval) ≃ₘ^∞⟮𝓘(ℝ, Zmodel).prod (𝓡∂ 1), I⟯ region)
+    (U : Opens W) (e : (B × Ico (0 : ℝ) 1) ≃ₜ U)
+    (hBoundary : I.boundary W ⊆ U) (hPositive : ∀ b t, 0 < t.val → (e (b, t)).val ∈ I.interior W) :
+    NormalizationRelativeTubeRepresentatives I
+      (OpenProductLineSlice.ofBoundaryCollar region interval hZero identify).inclusion := by
+  let C := OpenProductLineSlice.ofBoundaryCollar region interval hZero identify
+  let z₀ := normalizationExceptionalWallSphere OnePoint.infty
+  have hDim := (C.tangentLift z₀).toLinearEquiv.finrank_eq.symm
+  rw [Module.finrank_prod, normalizationRealChart_finrank, Module.finrank_self] at hDim
+  have hFrame := normalizationProductLineSlice_exists_projection_with_framed_representatives_of_compact C
+  exact normalizationFramedRelativeSpheres_exists_interior_tube_representatives
+    I C.inclusion hFrame hDim U e hBoundary hPositive
+
 end
 
 end Uniruledness.AbelianCover

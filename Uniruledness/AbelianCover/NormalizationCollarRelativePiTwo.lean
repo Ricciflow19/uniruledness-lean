@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.CompactRiemannianBasedProjection
+import Uniruledness.AbelianCover.ImmersedBasedTangentProjection
 import Uniruledness.AbelianCover.HeightProductCollarTangentLift
 import Uniruledness.AbelianCover.NormalizationStableWallRealTangentFrame
 import Uniruledness.AbelianCover.NormalizationStableWallProjectionObstruction
@@ -105,6 +106,26 @@ def NormalizationFramedRelativeSpheres (i : C(Z, W)) : Prop :=
             v OnePoint.infty = P.frame ∧ (∀ z, Orthonormal ℝ (v z)) ∧
             ∀ z, Submodule.span ℝ (range (v z)) = (P.projector (g z)).toLinearMap.range
 
+private theorem normalizationProductLineSlice_framed_representatives_with_projection
+    (C : OpenProductLineSlice I 𝓘(ℝ, V) J₁ W Z T)
+    (n : ℕ)
+    (P : BasedEuclideanProjectionFamily W (EuclideanSpace ℝ (Fin n))
+      (C.inclusion (normalizationExceptionalWallSphere OnePoint.infty)) FrameIndex)
+    (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] EuclideanSpace ℝ (Fin n))
+    (hG : Continuous (fun v : TangentBundle I W => G v.proj v.2))
+    (hInj : ∀ w, Injective (G w)) (hRange : ∀ w, (G w).range = (P.projector w).toLinearMap.range) :
+    NormalizationFramedRelativeSpheres (I := I) C.inclusion := by
+  let u : sphere (0 : Coord) 1 := ⟨EuclideanSpace.single (Sum.inr ()) 1,
+    mem_sphere_zero_iff_norm.mpr (by simp)⟩
+  refine ⟨n, P, G, hG, hInj, hRange, ?_⟩
+  intro q
+  obtain ⟨p, hp, F, hTop⟩ :=
+    normalizationProductLineSlice_relativePiTwo_has_framed_representatives
+      C P u G hG hInj (fun w => (hRange w).le) q
+  refine ⟨onePointComplexSphereOfGenLoop p, onePointComplexSphereOfGenLoop_apply_infty p,
+    ?_, P.exists_framed_sphere_of_relative_frame u (by decide) p F hTop⟩
+  rwa [onePointComplexGenLoop_sphereOfGenLoop]
+
 /-- In a compact Riemannian ambient manifold with a normalization
 collar, the ambient tangent bundle has a projection model in which
 every relative second-homotopy class has a framed sphere representative. -/
@@ -121,16 +142,22 @@ theorem normalizationProductLineSlice_exists_projection_with_framed_representati
   obtain ⟨n, P, G, hG, hInj, hRange⟩ :=
     compactRiemannianVectorBundle_exists_based_projection_family (V := TangentSpace I)
       (C.inclusion z₀) hRank
-  let u : sphere (0 : Coord) 1 := ⟨EuclideanSpace.single (Sum.inr ()) 1,
-    mem_sphere_zero_iff_norm.mpr (by simp)⟩
-  refine ⟨n, P, G, hG, hInj, hRange, ?_⟩
-  intro q
-  obtain ⟨p, hp, F, hTop⟩ :=
-    normalizationProductLineSlice_relativePiTwo_has_framed_representatives
-      C P u G hG hInj (fun w => (hRange w).le) q
-  refine ⟨onePointComplexSphereOfGenLoop p, onePointComplexSphereOfGenLoop_apply_infty p,
-    ?_, P.exists_framed_sphere_of_relative_frame u (by decide) p F hTop⟩
-  rwa [onePointComplexGenLoop_sphereOfGenLoop]
+  exact normalizationProductLineSlice_framed_representatives_with_projection C n P G hG hInj hRange
+
+/-- A compact smooth ambient manifold with a normalization collar
+has framed representatives of all its relative second-homotopy
+classes, using the differential of a Whitney embedding. -/
+theorem normalizationProductLineSlice_exists_projection_with_framed_representatives_of_compact
+    [CompactSpace W] [T2Space W] [FiniteDimensional ℝ E]
+    (C : OpenProductLineSlice I 𝓘(ℝ, V) J₁ W Z T) :
+    NormalizationFramedRelativeSpheres (I := I) C.inclusion := by
+  let z₀ := normalizationExceptionalWallSphere OnePoint.infty
+  have hDim := (C.tangentLift z₀).toLinearEquiv.finrank_eq.symm
+  rw [Module.finrank_prod, normalizationRealChart_finrank, Module.finrank_self] at hDim
+  have hRank : Module.finrank ℝ E = Fintype.card FrameIndex := hDim.trans (by decide)
+  obtain ⟨n, P, G, hG, hInj, hRange⟩ :=
+    compactSmoothManifold_exists_based_tangent_projection (I := I) (C.inclusion z₀) hRank
+  exact normalizationProductLineSlice_framed_representatives_with_projection C n P G hG hInj hRange
 
 /-- The framed-square conclusion specialized to a height collar. -/
 theorem normalizationHeightCollar_relativePiTwo_has_framed_representatives
