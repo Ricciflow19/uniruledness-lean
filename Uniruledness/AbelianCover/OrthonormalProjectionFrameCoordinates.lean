@@ -190,12 +190,34 @@ theorem orthonormalFrame_starProjection_eq_sum {v : J → E} (hv : Orthonormal �
     letI : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
     V.starProjection = ∑ i, InnerProductSpace.rankOne ℝ (v i) (v i) := by
   intro V
-  letI : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
+  let : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
   let B := frameBasisInSpan V v rfl hv
   rw [B.starProjection_eq_sum_rankOne]
   apply Finset.sum_congr rfl
   intro i _
   simp [B, frameBasisInSpan_val]
+
+/-- In an orthonormal frame, the coordinate comparison recovers the
+isometry used to change the columns. -/
+theorem orthonormalFrameCoordinateMap_transform [FiniteDimensional ℝ E] {v : J → E}
+    (hv : Orthonormal ℝ v) {T : C J →L[ℝ] C J} (hT : Isometry T) :
+    orthonormalFrameCoordinateMap v (transformOrthonormalFrame v T) = T := by
+  let w := transformOrthonormalFrame v T
+  let V := Submodule.span ℝ (range v)
+  let B := frameBasisInSpan V v rfl hv
+  have hw : Orthonormal ℝ w := transformOrthonormalFrame_orthonormal hv hT
+  have hSpan : Submodule.span ℝ (range w) = V := transformOrthonormalFrame_span hv hT
+  have hW := transformOrthonormalFrame_coordinateMap hv hw hSpan.symm
+  apply ContinuousLinearMap.coe_injective
+  apply (EuclideanSpace.basisFun J ℝ).toBasis.ext
+  intro j
+  rw [show (EuclideanSpace.basisFun J ℝ).toBasis j = EuclideanSpace.single j 1 by simp [EuclideanSpace.basisFun_apply]]
+  change (orthonormalFrameCoordinateMap v w) (EuclideanSpace.single j 1) = T (EuclideanSpace.single j 1)
+  apply B.repr.symm.injective
+  apply Subtype.ext
+  change ((B.repr.symm ((orthonormalFrameCoordinateMap v w) (EuclideanSpace.single j 1)) : V) : E) =
+    ((B.repr.symm (T (EuclideanSpace.single j 1)) : V) : E)
+  rw [← transformOrthonormalFrame_eq_repr hv (V := V) rfl, ← transformOrthonormalFrame_eq_repr hv (V := V) rfl, hW]
 
 end
 

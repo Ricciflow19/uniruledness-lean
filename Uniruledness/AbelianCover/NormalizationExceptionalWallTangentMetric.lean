@@ -46,7 +46,7 @@ def normalizationWallRawFrame (e : Fin 2) (z : D) : E →ₗ[ℝ] V :=
     (normalizationExceptionalWallAffineLift e z.val)
   (A.inverse.toLinearMap.restrictScalars ℝ).comp exceptionalWallComplexToReal.symm.toLinearEquiv.toLinearMap
 
-private theorem normalizationWallRawFrame_injective (e : Fin 2) (z : D) :
+theorem normalizationWallRawFrame_injective (e : Fin 2) (z : D) :
     Function.Injective (normalizationWallRawFrame e z) := by
   let q := normalizationExceptionalWallAffineLift e z.val
   let i := wallChart 0 e
@@ -56,7 +56,7 @@ private theorem normalizationWallRawFrame_injective (e : Fin 2) (z : D) :
     (wallComplexAffineAxis 0 e z.val) (normalizationExceptionalWallAffineLift_projection e z.val)
   exact hA.inverse.injective.comp exceptionalWallComplexToReal.symm.injective
 
-private theorem normalizationWallRawFrame_single (e : Fin 2) (z : D) (a : J) :
+theorem normalizationWallRawFrame_single (e : Fin 2) (z : D) (a : J) :
     (⟨normalizationExceptionalWallAffineLift e z.val, normalizationWallRawFrame e z (Pi.single a 1)⟩ : TB) =
       normalizationProjectionInVertex_inverseTangent (wallChart 0 e)
         (normalizationExceptionalWallAffineLift e z.val, exceptionalWallComplexAxis a) := by
@@ -116,7 +116,7 @@ private theorem normalizationWallGramMatrix_posDef (g : NormalizationContinuousT
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 22000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem normalizationWallRawFrame_eq_on_equator (z : S) :
+theorem normalizationWallRawFrame_eq_on_equator (z : S) :
     normalizationWallRawFrame 0 (exceptionalWallLeftBoundary z) =
       (normalizationWallRawFrame 1 (exceptionalWallRightBoundary z)).comp (exceptionalWallEquatorMatrix z).mulVecLin := by
   let q := normalizationExceptionalWallAffineLift 0 z.val

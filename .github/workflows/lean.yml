@@ -3408,4 +3408,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.bundleSectionAnalysis_injective
           #print axioms Uniruledness.AbelianCover.continuous_bundleSectionAnalysis
           #print axioms Uniruledness.AbelianCover.compactRiemannianVectorBundle_exists_projection_family
+          #print axioms Uniruledness.AbelianCover.unitSquareOnePointComplex_eq_infty_iff
+          #print axioms Uniruledness.AbelianCover.unitSquareOnePointComplex_eq_of_ne_infty
+          #print axioms Uniruledness.AbelianCover.unitSquareOnePointComplex_isQuotientMap
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.sphereSpinSign_eq_one_iff_frame
+          #print axioms Uniruledness.AbelianCover.euclideanIsometry_mem_unitary
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameCoordinateMap_transform
+          #print axioms Uniruledness.AbelianCover.gramNormalizeFrame_transformOrthonormalFrame
+          #print axioms Uniruledness.AbelianCover.twoChartFrameClutching_spinSign_eq_one
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallSphere_diskChart
+          #print axioms Uniruledness.AbelianCover.stableWallSpinPath_action_single
+          #print axioms Uniruledness.AbelianCover.stableWallRotationLoop_apply_operator
+          #print axioms Uniruledness.AbelianCover.normalizationStableWallRawFrame_spinColumn
+          #print axioms Uniruledness.AbelianCover.normalizationStableWall_projectionSpinSign_ne_one
+          #print axioms Uniruledness.AbelianCover.normalizationStableWall_projectionObstruction_odd_in_image
+          #print axioms Uniruledness.AbelianCover.normalizationStableWall_relativePiTwo_has_framed_representatives
           LEAN

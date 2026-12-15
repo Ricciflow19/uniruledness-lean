@@ -25,14 +25,19 @@ private abbrev S (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :=
 local instance euclideanRotationGroupNormedGroup : NormedAddCommGroup (A E) := euclideanCliffordNormedGroup E
 local instance euclideanRotationGroupNormedSpace : NormedSpace ℝ (A E) := euclideanCliffordNormedSpace E
 
-private theorem rotation_mem_unitary (T : Rot (E := E)) : T.val ∈ unitary (E →L[ℝ] E) := by
+/-- A Euclidean orthogonal operator is unitary in the real operator algebra. -/
+theorem euclideanIsometry_mem_unitary (T : E →L[ℝ] E) (h : Isometry T) :
+    T ∈ unitary (E →L[ℝ] E) := by
   let I : E ≃ₗᵢ[ℝ] E :=
-    ⟨LinearEquiv.ofBijective T.val.toLinearMap ⟨T.property.1.injective,
-      LinearMap.surjective_of_injective T.property.1.injective⟩,
-      T.property.1.norm_map_of_map_zero (map_zero _)⟩
-  have h : (I : E →L[ℝ] E) = T.val := by ext; rfl
-  rw [← h, ← Unitary.coe_symm_linearIsometryEquiv_apply]
+    ⟨LinearEquiv.ofBijective T.toLinearMap ⟨h.injective,
+      LinearMap.surjective_of_injective h.injective⟩,
+      h.norm_map_of_map_zero (map_zero _)⟩
+  have hI : (I : E →L[ℝ] E) = T := by ext; rfl
+  rw [← hI, ← Unitary.coe_symm_linearIsometryEquiv_apply]
   exact (Unitary.linearIsometryEquiv.symm I).property
+
+private theorem rotation_mem_unitary (T : Rot (E := E)) : T.val ∈ unitary (E →L[ℝ] E) :=
+  euclideanIsometry_mem_unitary T.val T.property.1
 
 private theorem rotation_adjoint (T : Rot (E := E)) :
     Isometry T.val.adjoint ∧ T.val.adjoint.toLinearMap.det = 1 := by

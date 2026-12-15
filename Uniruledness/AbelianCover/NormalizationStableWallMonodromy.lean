@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.NormalizationStableWallSpin
 import Uniruledness.AbelianCover.EuclideanSpinMonodromy
+import Uniruledness.AbelianCover.EuclideanRotationGroup
 
 /-! The stable exceptional-wall tangent transition is the nontrivial
 based loop of oriented rotations, as seen by Spin monodromy. -/
@@ -96,6 +97,17 @@ theorem stableWallSpinPath_action_column (t : ℝ) (j : I K) :
   rw [← cliffordMap_star, ← map_mul, ← map_mul]
   exact congrArg F (normalizationExceptionalWallStableSpinPath_column t j)
 
+/-- The stabilization columns, now expressed in the standard
+Euclidean basis. -/
+theorem stableWallSpinPath_action_single (t : ℝ) (j : I K) :
+    (euclideanSpinProjection (stableWallSpinPath t)).val (EuclideanSpace.single j 1) =
+      WithLp.toLp 2 (normalizationExceptionalWallStabilizedColumn (exceptionalWallCircle t) j) := by
+  have h : wallIsometry (b j) = EuclideanSpace.single j 1 := by
+    change WithLp.toLp 2 (stabilizedExceptionalWallBasis j) = _
+    simp [stabilizedExceptionalWallBasis, Pi.basisFun_apply, EuclideanSpace.single]
+  rw [← h, stableWallSpinPath_action_column]
+  rfl
+
 private def basedSpinPath (t : ℝ) : S K := stableWallSpinPath t * (stableWallSpinPath 0)⁻¹
 
 private theorem basedSpinPath_zero : basedSpinPath (K := K) 0 = 1 := mul_inv_cancel _
@@ -129,6 +141,17 @@ def stableWallRotationLoop : Path (euclideanSpinProjection (1 : S K)) (euclidean
   continuous_toFun := euclideanSpinProjection_continuous.comp basedLift.continuous
   source' := congrArg euclideanSpinProjection basedSpinPath_zero
   target' := basedSpinPath_projection_one
+
+/-- The based wall loop divides the rotation at time zero out on
+the right. -/
+theorem stableWallRotationLoop_apply_operator (t : unitInterval) :
+    (stableWallRotationLoop (K := K) t).val =
+      (euclideanSpinProjection (stableWallSpinPath (K := K) t.val)).val *
+        (euclideanSpinProjection (stableWallSpinPath (K := K) 0)).val.adjoint := by
+  change (euclideanSpinProjectionHom (stableWallSpinPath (K := K) t.val *
+    (stableWallSpinPath (K := K) 0)⁻¹)).val = _
+  rw [map_mul, map_inv]
+  rfl
 
 private def baseSpherePoint : sphere (0 : E K) 1 :=
   ⟨EuclideanSpace.single (Sum.inl (0, 0)) 1, by simp⟩

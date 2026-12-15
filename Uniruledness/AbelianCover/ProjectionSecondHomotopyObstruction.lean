@@ -63,6 +63,10 @@ def BasedEuclideanProjectionFamily.square (D : BasedEuclideanProjectionFamily X 
   left s := congrArg D.projector (GenLoop.boundary p _ (squareToCube_left s))
   right s := congrArg D.projector (GenLoop.boundary p _ (squareToCube_right s))
 
+@[simp] theorem BasedEuclideanProjectionFamily.square_projector_apply
+    (D : BasedEuclideanProjectionFamily X E x₀ J) (p : GenLoop (Fin 2) X x₀) (s t : I) :
+    (D.square p).projector (s, t) = D.projector (p ![s, t]) := rfl
+
 private def BasedEuclideanProjectionFamily.squareHomotopy (D : BasedEuclideanProjectionFamily X E x₀ J)
     {p q : GenLoop (Fin 2) X x₀}
     (H : (p : C(Fin 2 → I, X)).HomotopyRel (q : C(Fin 2 → I, X)) (Cube.boundary (Fin 2))) :
