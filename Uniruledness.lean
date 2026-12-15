@@ -1193,3 +1193,6 @@ import Uniruledness.AbelianCover.LogarithmicPolarHomeomorph
 import Uniruledness.AbelianCover.RealLinearManifoldModel
 import Uniruledness.AbelianCover.CompactGeodesicSurgeryProfiles
 import Uniruledness.AbelianCover.CoordinateGeodesicNaturality
+import Uniruledness.AbelianCover.CoordinateGeodesicSliceNaturality
+import Uniruledness.AbelianCover.CoordinateExponentialNaturality
+import Uniruledness.AbelianCover.CompactNormalTube

@@ -19,7 +19,7 @@ set_option maxHeartbeats 1400000 in
 /-- If the tangent derivative of a parametrization and the chosen transverse
 frame span the ambient space, their geodesic endpoint map has a smooth local
 inverse at the zero section. In particular this applies to a normal frame. -/
-theorem exists_coordinateNormalExponential_localInverse
+theorem exists_coordinateNormalExponential_localInverse_with_trajectory_control
     (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
     (s : P → V I) (ν : P → N →L[ℝ] V I) (p : P) (hsU : s p ∈ U)
     (hDet : IsUnit (g (s p)).det) (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U)
@@ -31,11 +31,10 @@ theorem exists_coordinateNormalExponential_localInverse
       (e : P × N → V I) = (fun a => X (s a.1, ν a.1 a.2)) ∧
       ContDiffAt ℝ ∞ e (p, 0) ∧ ContDiffAt ℝ ∞ e.symm (s p) ∧
       HasFDerivAt e (L : P × N →L[ℝ] V I) (p, 0) ∧
-      ∀ᶠ a in 𝓝 (p, 0), ∃ α : ℝ → V I × V I,
-        α 0 = (s a.1, ν a.1 a.2) ∧ (α 1).1 = e a ∧
-        ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
-  obtain ⟨X, hX, hX₀, hXDer, hOde⟩ :=
-    exists_coordinateExponentialMap g hU (s p) hsU hDet hg
+      (∀ᶠ y in 𝓝 (s p), X (y, 0) = y) ∧
+      ∀ᶠ y in 𝓝 (s p), coordinateGeodesicEndpointsStayNear g X y 1 := by
+  obtain ⟨X, hX, hX₀, hXDer, hStay⟩ :=
+    exists_coordinateExponentialMap_with_trajectory_control g hU (s p) hsU hDet hg
   let a₀ : P × N := (p, 0)
   let F (a : P × N) := (s a.1, ν a.1 a.2)
   have hF₀ : F a₀ = (s p, 0) := by simp [F, a₀]
@@ -77,11 +76,34 @@ theorem exists_coordinateNormalExponential_localInverse
   have hInv : ContDiffAt ℝ ∞ e.symm (s p) := by
     rw [← hAt]
     exact hSmooth.to_localInverse hJ (by simp)
-  have hT : Tendsto F (𝓝 a₀) (𝓝 (s p, 0)) := by
-    simpa only [hF₀] using hF.continuousAt.tendsto
-  refine ⟨X, e, hSmooth.mem_toOpenPartialHomeomorph_source hJ (by simp), hAt, rfl, hSmooth, hInv, hJ, ?_⟩
-  filter_upwards [hT.eventually hOde] with a ha
-  exact ha
+  exact ⟨X, e, hSmooth.mem_toOpenPartialHomeomorph_source hJ (by simp), hAt, rfl, hSmooth, hInv, hJ, hX₀, hStay⟩
+
+theorem exists_coordinateNormalExponential_localInverse
+    (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
+    (s : P → V I) (ν : P → N →L[ℝ] V I) (p : P) (hsU : s p ∈ U)
+    (hDet : IsUnit (g (s p)).det) (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U)
+    (hs : ContDiffAt ℝ ∞ s p) (hν : ContDiffAt ℝ ∞ ν p)
+    (S : P →L[ℝ] V I) (hS : HasFDerivAt s S p)
+    (L : (P × N) ≃L[ℝ] V I) (hL : ∀ a : P × N, L a = S a.1 + ν p a.2) :
+    ∃ X : V I × V I → V I, ∃ e : OpenPartialHomeomorph (P × N) (V I),
+      (p, 0) ∈ e.source ∧ e (p, 0) = s p ∧
+      (e : P × N → V I) = (fun a => X (s a.1, ν a.1 a.2)) ∧
+      ContDiffAt ℝ ∞ e (p, 0) ∧ ContDiffAt ℝ ∞ e.symm (s p) ∧
+      HasFDerivAt e (L : P × N →L[ℝ] V I) (p, 0) ∧
+      ∀ᶠ a in 𝓝 (p, 0), ∃ α : ℝ → V I × V I,
+        α 0 = (s a.1, ν a.1 a.2) ∧ (α 1).1 = e a ∧
+        ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
+  obtain ⟨X, e, he, hAt, hDef, hSmooth, hInv, hDer, _, hStay⟩ :=
+    exists_coordinateNormalExponential_localInverse_with_trajectory_control g hU s ν p hsU hDet hg hs hν S hS L hL
+  let F (a : P × N) := (s a.1, ν a.1 a.2)
+  have hF : ContinuousAt F (p, 0) :=
+    (hs.continuousAt.comp continuousAt_fst).prodMk
+      ((hν.continuousAt.comp continuousAt_fst).clm_apply continuousAt_snd)
+  have hT : Tendsto F (𝓝 (p, (0 : N))) (𝓝 (s p, (0 : V I))) := by
+    simpa only [F, map_zero] using hF.tendsto
+  refine ⟨X, e, he, hAt, hDef, hSmooth, hInv, hDer, ?_⟩
+  filter_upwards [hT.eventually (hStay.self_of_nhds univ univ_mem)] with a ⟨α, hα, hEnd, hOde⟩
+  exact ⟨α, hα, hEnd.trans (congrFun hDef a).symm, fun t ht => (hOde t ht).1⟩
 
 end
 

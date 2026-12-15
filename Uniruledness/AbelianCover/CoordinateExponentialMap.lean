@@ -5,7 +5,7 @@ import Uniruledness.AbelianCover.ODEEquilibriumDerivative
 
 namespace Uniruledness.AbelianCover
 
-open Filter Matrix Set
+open Filter Matrix Metric Set
 open scoped BigOperators ContDiff Topology
 
 noncomputable section
@@ -64,10 +64,18 @@ theorem coordinateGeodesicVectorField_hasFDerivAt_zero_velocity (g : V I → Mat
     simpa only [hFun, Finset.sum_const_zero, neg_zero, ContinuousLinearMap.comp_zero] using hs
   exact hasFDerivAt_snd.prodMk hAccel
 
-set_option maxHeartbeats 1700000 in
+/-- Endpoints can be realized by geodesics staying in an arbitrarily small
+phase-space neighborhood of each stationary geodesic nearby. -/
+def coordinateGeodesicEndpointsStayNear (g : V I → Matrix I I ℝ)
+    (X : V I × V I → V I) (x : V I) (τ : ℝ) : Prop :=
+  ∀ W ∈ 𝓝 (x, (0 : V I)), ∀ᶠ z in 𝓝 (x, (0 : V I)), ∃ α : ℝ → V I × V I,
+    α 0 = z ∧ (α τ).1 = X z ∧
+    ∀ t ∈ Icc (0 : ℝ) τ, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t ∧ α t ∈ W
+
+set_option maxHeartbeats 2000000 in
 /-- The short-time position map is smooth near a constant geodesic. Its
 differential in the initial data sends `(δx, δv)` to `δx + τ • δv`. -/
-theorem exists_coordinateGeodesic_endpoint_at_zero_velocity
+theorem exists_coordinateGeodesic_endpoint_at_zero_velocity_with_trajectory_control
     (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
     (x : V I) (hx : x ∈ U) (hDet : IsUnit (g x).det)
     (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U) :
@@ -76,9 +84,7 @@ theorem exists_coordinateGeodesic_endpoint_at_zero_velocity
       (∀ᶠ y in 𝓝 x, X (y, 0) = y) ∧
       HasFDerivAt X (ContinuousLinearMap.fst ℝ (V I) (V I) +
         τ • ContinuousLinearMap.snd ℝ (V I) (V I)) (x, 0) ∧
-      ∀ᶠ z in 𝓝 (x, 0), ∃ α : ℝ → V I × V I,
-        α 0 = z ∧ (α τ).1 = X z ∧
-        ∀ t ∈ Icc (0 : ℝ) τ, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
+      ∀ᶠ y in 𝓝 x, coordinateGeodesicEndpointsStayNear g X y τ := by
   let z₀ : V I × V I := (x, 0)
   let G := coordinateGeodesicVectorField g
   let D : (V I × V I) →L[ℝ] (V I × V I) := coordinateGeodesicZeroVelocityLinearization
@@ -144,25 +150,59 @@ theorem exists_coordinateGeodesic_endpoint_at_zero_velocity
       τ • ContinuousLinearMap.snd ℝ (V I) (V I)) z₀ := by
     rw [← hL]
     exact (ContinuousLinearMap.fst ℝ (V I) (V I)).hasFDerivAt.comp z₀ (hDer tτ)
-  refine ⟨τ, hτ, X, hγ.mono (fun z hz => L.contDiff.contDiffAt.comp z hz), ?_, hXDer, ?_⟩
-  · let i : V I → V I × V I := fun y => (y, 0)
-    have hi : Tendsto i (𝓝 x) (𝓝 z₀) := (continuous_id.prodMk continuous_const).continuousAt
+  let i : V I → V I × V I := fun y => (y, 0)
+  have hi : Tendsto i (𝓝 x) (𝓝 z₀) := (continuous_id.prodMk continuous_const).continuousAt
+  have hTimeSub : Icc (0 : ℝ) τ ⊆ Ioo (-r) r :=
+    fun _ ht => ⟨by linarith [ht.1], ht.2.trans_lt hτr⟩
+  have hStationary : ∀ᶠ y in 𝓝 x, ∀ t ∈ Icc (0 : ℝ) τ, α (y, 0) t = (y, 0) := by
     filter_upwards [hi.eventually hInit, hi.eventually hAgree] with y hy hFyz
     have hZero : F (y, 0) = 0 := hFyz.trans (coordinateGeodesicVectorField_zero_velocity g y)
     have hα : Continuous (α (y, 0)) := (γ (y, 0)).continuous.comp continuous_projIcc
     have hSol := eqOn_of_smooth_autonomous_ode (hF.of_le (by simp)) hα.continuousOn
       continuous_const.continuousOn hy.2 (fun t _ => hZero.symm ▸ hasDerivAt_const t (y, 0))
       (show 0 ∈ Ioo (-r) r from ⟨by linarith, hr⟩) hy.1
-    exact (hValue (y, 0)).symm.trans (congrArg Prod.fst (hSol tτ.2))
-  · filter_upwards [hInit, hP] with z hz hPz
-    refine ⟨α z, hz.1, hValue z, fun t ht => ?_⟩
-    have htr : t ∈ Ioo (-r) r := ⟨by linarith [ht.1], ht.2.trans_lt hτr⟩
+    exact fun t ht => hSol (Ioo_subset_Icc_self (hTimeSub ht))
+  have hOde : ∀ᶠ z in 𝓝 z₀, α z 0 = z ∧
+      ∀ t ∈ Icc (0 : ℝ) τ, HasDerivAt (α z) (G (α z t)) t := by
+    filter_upwards [hInit, hP] with z hz hPz
+    refine ⟨hz.1, fun t ht => ?_⟩
     have htδ : dist t 0 < δ := by
       rw [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg ht.1]
       exact ht.2.trans_lt hτδ
     have hMatch : F (α z t) = coordinateGeodesicVectorField g (α z t) := hPT hPz (hTime htδ)
-    rw [← hMatch]
-    exact hz.2 t htr
+    change HasDerivAt (α z) (coordinateGeodesicVectorField g (α z t)) t
+    exact hMatch ▸ hz.2 t (hTimeSub ht)
+  refine ⟨τ, hτ, X, hγ.mono (fun z hz => L.contDiff.contDiffAt.comp z hz), ?_, hXDer, ?_⟩
+  · exact hStationary.mono fun y hy => (hValue (y, 0)).symm.trans
+      (congrArg Prod.fst (hy τ ⟨hτ.le, le_rfl⟩))
+  · filter_upwards [hStationary, hi.eventually hγ, hi.eventually (eventually_eventually_nhds.mpr hOde)]
+      with y hy hγy hOdey
+    intro W hW
+    obtain ⟨η, hη, hηW⟩ := Metric.mem_nhds_iff.mp hW
+    have hγNear : ∀ᶠ z in 𝓝 (y, (0 : V I)), γ z ∈ ball (γ (y, 0)) η :=
+      hγy.continuousAt.eventually (ball_mem_nhds _ hη)
+    filter_upwards [hOdey, hγNear] with z hz hzγ
+    refine ⟨α z, hz.1, hValue z, fun t ht => ⟨hz.2 t ht, hηW ?_⟩⟩
+    rw [mem_ball, ← hy t ht]
+    exact (ContinuousMap.dist_apply_le_dist (f := γ z) (g := γ (y, 0)) (q t)).trans_lt hzγ
+
+theorem exists_coordinateGeodesic_endpoint_at_zero_velocity
+    (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
+    (x : V I) (hx : x ∈ U) (hDet : IsUnit (g x).det)
+    (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U) :
+    ∃ (τ : ℝ), 0 < τ ∧ ∃ X : V I × V I → V I,
+      (∀ᶠ p in 𝓝 (x, 0), ContDiffAt ℝ ∞ X p) ∧
+      (∀ᶠ y in 𝓝 x, X (y, 0) = y) ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (V I) (V I) +
+        τ • ContinuousLinearMap.snd ℝ (V I) (V I)) (x, 0) ∧
+      ∀ᶠ z in 𝓝 (x, 0), ∃ α : ℝ → V I × V I,
+        α 0 = z ∧ (α τ).1 = X z ∧
+        ∀ t ∈ Icc (0 : ℝ) τ, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
+  obtain ⟨τ, hτ, X, hs, h0, hd, hStay⟩ :=
+    exists_coordinateGeodesic_endpoint_at_zero_velocity_with_trajectory_control g hU x hx hDet hg
+  refine ⟨τ, hτ, X, hs, h0, hd, ?_⟩
+  exact (hStay.self_of_nhds univ univ_mem).mono fun _ ⟨α, hInit, hEnd, h⟩ =>
+    ⟨α, hInit, hEnd, fun t ht => (h t ht).1⟩
 
 /-- Affine time rescaling of a geodesic rescales its velocity by the same factor. -/
 theorem coordinateGeodesic_hasDerivAt_rescale (g : V I → Matrix I I ℝ) (a : ℝ)
@@ -191,7 +231,7 @@ theorem coordinateGeodesic_hasDerivAt_rescale (g : V I → Matrix I I ℝ) (a : 
 set_option maxHeartbeats 1400000 in
 /-- The coordinate exponential is a smooth endpoint map near zero initial
 velocity, fixing the zero section and having differential `(δx, δv) ↦ δx + δv`. -/
-theorem exists_coordinateExponentialMap
+theorem exists_coordinateExponentialMap_with_trajectory_control
     (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
     (x : V I) (hx : x ∈ U) (hDet : IsUnit (g x).det)
     (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U) :
@@ -200,11 +240,9 @@ theorem exists_coordinateExponentialMap
       (∀ᶠ y in 𝓝 x, X (y, 0) = y) ∧
       HasFDerivAt X (ContinuousLinearMap.fst ℝ (V I) (V I) +
         ContinuousLinearMap.snd ℝ (V I) (V I)) (x, 0) ∧
-      ∀ᶠ z in 𝓝 (x, 0), ∃ α : ℝ → V I × V I,
-        α 0 = z ∧ (α 1).1 = X z ∧
-        ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
-  obtain ⟨τ, hτ, Xτ, hSmooth, hZero, hDer, hOde⟩ :=
-    exists_coordinateGeodesic_endpoint_at_zero_velocity g hU x hx hDet hg
+      ∀ᶠ y in 𝓝 x, coordinateGeodesicEndpointsStayNear g X y 1 := by
+  obtain ⟨τ, hτ, Xτ, hSmooth, hZero, hDer, hStay⟩ :=
+    exists_coordinateGeodesic_endpoint_at_zero_velocity_with_trajectory_control g hU x hx hDet hg
   let P := ContinuousLinearMap.fst ℝ (V I) (V I)
   let Q := ContinuousLinearMap.snd ℝ (V I) (V I)
   let B := P.prod (τ⁻¹ • Q)
@@ -225,7 +263,16 @@ theorem exists_coordinateExponentialMap
     exact hz.comp z B.contDiff.contDiffAt
   · filter_upwards [hZero] with y hy
     simpa [X, B, P, Q] using hy
-  · filter_upwards [hBT.eventually hOde] with z hz
+  · let C := P.prod (τ • Q)
+    filter_upwards [hStay] with y hy
+    intro W hW
+    have hC₀ : C (y, 0) = (y, 0) := by simp [C, P, Q]
+    have hBW₀ : B (y, 0) = (y, 0) := by simp [B, P, Q]
+    have hW' : C ⁻¹' W ∈ 𝓝 (y, (0 : V I)) :=
+      C.continuous.continuousAt.preimage_mem_nhds (by rwa [hC₀])
+    have hTB : Tendsto B (𝓝 (y, (0 : V I))) (𝓝 (y, (0 : V I))) := by
+      simpa only [hBW₀] using B.continuous.continuousAt.tendsto (x := (y, (0 : V I)))
+    filter_upwards [hTB.eventually (hy (C ⁻¹' W) hW')] with z hz
     obtain ⟨α, hα₀, hατ, hα⟩ := hz
     refine ⟨fun t => ((α (τ * t)).1, τ • (α (τ * t)).2), ?_, ?_, ?_⟩
     · change ((α (τ * 0)).1, τ • (α (τ * 0)).2) = z
@@ -236,8 +283,24 @@ theorem exists_coordinateExponentialMap
       rw [mul_one]
       exact hατ
     · intro t ht
-      exact coordinateGeodesic_hasDerivAt_rescale g τ α t
-        (hα (τ * t) ⟨mul_nonneg hτ.le ht.1, by simpa using mul_le_mul_of_nonneg_left ht.2 hτ.le⟩)
+      have hT := hα (τ * t) ⟨mul_nonneg hτ.le ht.1, by simpa using mul_le_mul_of_nonneg_left ht.2 hτ.le⟩
+      exact ⟨coordinateGeodesic_hasDerivAt_rescale g τ α t hT.1, hT.2⟩
+
+theorem exists_coordinateExponentialMap
+    (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
+    (x : V I) (hx : x ∈ U) (hDet : IsUnit (g x).det)
+    (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U) :
+    ∃ X : V I × V I → V I,
+      (∀ᶠ p in 𝓝 (x, 0), ContDiffAt ℝ ∞ X p) ∧
+      (∀ᶠ y in 𝓝 x, X (y, 0) = y) ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (V I) (V I) +
+        ContinuousLinearMap.snd ℝ (V I) (V I)) (x, 0) ∧
+      ∀ᶠ z in 𝓝 (x, 0), ∃ α : ℝ → V I × V I,
+        α 0 = z ∧ (α 1).1 = X z ∧
+        ∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt α (coordinateGeodesicVectorField g (α t)) t := by
+  obtain ⟨X, hs, h0, hd, hStay⟩ := exists_coordinateExponentialMap_with_trajectory_control g hU x hx hDet hg
+  exact ⟨X, hs, h0, hd, (hStay.self_of_nhds univ univ_mem).mono fun _ ⟨α, hInit, hEnd, h⟩ =>
+    ⟨α, hInit, hEnd, fun t ht => (h t ht).1⟩⟩
 
 end
 

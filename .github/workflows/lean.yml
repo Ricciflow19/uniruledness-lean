@@ -3088,4 +3088,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicSurgery_family_exists_common_profiles
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhaseMap_hasDerivAt
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhaseMap_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhaseMap_family_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_change_coordinates
+          #print axioms Uniruledness.AbelianCover.coordinateSurgeryCollarMetric_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateExponential_eventuallyEq_change_coordinates
+          #print axioms Uniruledness.AbelianCover.coordinateNormalEndpoint_eventuallyEq_change_coordinates
+          #print axioms Uniruledness.AbelianCover.exists_coordinateNormalExponential_localInverse_with_trajectory_control
+          #print axioms Uniruledness.AbelianCover.exists_compact_tube_of_compatible_local_endpoints
           LEAN
