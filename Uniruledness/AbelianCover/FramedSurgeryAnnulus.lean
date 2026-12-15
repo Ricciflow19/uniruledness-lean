@@ -15,7 +15,9 @@ variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 private abbrev Sphere (E : Type*) [NormedAddCommGroup E] := sphere (0 : E) 1
 
-private def rearrangeSphereCylinder : (Sphere E × (ℝ × Sphere V)) ≃ₜ ((ℝ × Sphere E) × Sphere V) where
+/-- Put the radial coordinate first while keeping the sphere coordinates
+in their original order. -/
+def rearrangeSphereCylinder : (Sphere E × (ℝ × Sphere V)) ≃ₜ ((ℝ × Sphere E) × Sphere V) where
   toFun p := ((p.2.1, p.1), p.2.2)
   invFun p := (p.1.2, (p.1.1, p.2))
   left_inv _ := rfl

@@ -3109,4 +3109,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_matchedOpenOverlap_positiveRiemannianMetric_of_tangent_isometry
           #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_of_positive_smoothCharts
           #print axioms Uniruledness.AbelianCover.coordinateExponential_eventuallyEq_shortTimeFamily
+          #print axioms Uniruledness.AbelianCover.exists_linearModel_positiveRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.productSelfRiemannianMetric_coordinateMatrix
+          #print axioms Uniruledness.AbelianCover.nativeSurgeryHandle_exists_coordinateModel_psc
+          #print axioms Uniruledness.AbelianCover.mfderiv_openSubset_val
+          #print axioms Uniruledness.AbelianCover.mfderiv_id_from_realLinearChartedSpace
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgeryCylinder_charts
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_commonCylinder
+          #print axioms Uniruledness.AbelianCover.riemannian_inner_eq_smoothChart_pair
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_psc_of_cylindrical_exterior
           LEAN

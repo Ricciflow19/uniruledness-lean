@@ -152,7 +152,8 @@ theorem nativeTorpedoRiemannianMetric_exact_cylinder {m : ℕ} [Fact (Module.fin
 
 variable {n : ℕ} [Fact (Module.finrank ℝ V = n + 1)]
 
-private def scaledNativeRoundSphereMetric (c : ℝ) (hc : 0 < c) :
+/-- The round metric multiplied by a positive constant. -/
+def scaledNativeRoundSphereMetric (c : ℝ) (hc : 0 < c) :
     ContMDiffRiemannianMetric (𝓡 n) ∞ (Euc n) (TangentSpace (M := Sphere V) (𝓡 n)) :=
   conformalRiemannianMetric unitSphereRoundRiemannianMetric (fun _ => c) contMDiff_const (fun _ => hc)
 

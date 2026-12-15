@@ -40,7 +40,9 @@ private theorem realChart_inverse_mfderiv (p : M) (x : V (I := I))
     show (OpenPartialHomeomorph.refl (V (I := I)) : V (I := I) → V (I := I)) = id from rfl]
   rfl
 
-private theorem realMetricCoordinateMatrix_pair_chartInverse (G : Metric I M)
+/-- The preferred coordinate matrix pairs vectors by applying the
+derivative of the inverse chart and evaluating the native metric. -/
+theorem realMetricCoordinateMatrix_pair_chartInverse (G : Metric I M)
     (p : M) (x v w : V (I := I)) (hx : x ∈ (chartAt (V (I := I)) p).target) :
     let c := chartAt (V (I := I)) p
     let D := mfderiv (Model I) (Model I) c.symm x
