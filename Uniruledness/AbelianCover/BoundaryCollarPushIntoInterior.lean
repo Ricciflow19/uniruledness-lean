@@ -37,11 +37,12 @@ private theorem collarPushTime_eq_of_half_le (t : I) (s : CollarTime)
 
 /-- A compact full boundary collar gives a homotopy from the identity
 to an interior-valued map. The collar map need only be a homeomorphism. -/
-theorem exists_homotopy_push_full_boundary_collar
+theorem exists_homotopy_push_full_boundary_collar_fixed_on_image
     {M P : Type*} [TopologicalSpace M] [T2Space M] [TopologicalSpace P] [CompactSpace P]
     (O : Set M) (U : Opens M) (e : (P × CollarTime) ≃ₜ U)
     (hBoundary : Oᶜ ⊆ U) (hPositive : ∀ p t, 0 < t.val → (e (p, t)).val ∈ O) :
-    ∃ (g : C(M, M)), (ContinuousMap.id M).Homotopic g ∧ ∀ y, g y ∈ O := by
+    ∃ (g : C(M, M)) (H : (ContinuousMap.id M).Homotopy g),
+      (∀ y, g y ∈ O) ∧ ∀ t y, H (t, g y) = g y := by
   classical
   let j : CollarStrip → CollarTime := fun s => ⟨s.val, s.property.1, s.property.2.trans_lt (by norm_num)⟩
   have hj : Continuous j := continuous_subtype_val.subtype_mk _
@@ -94,15 +95,14 @@ theorem exists_homotopy_push_full_boundary_collar
     · exact Or.inr h
   have hR : Continuous R := continuousOn_univ.mp (hUnion ▸ hRU.union_of_isOpen hRK hUo hKo)
   let g : C(M, M) := ⟨fun y => R (1, y), hR.comp (continuous_const.prodMk continuous_id)⟩
-  refine ⟨g, ⟨{ toFun := R, continuous_toFun := hR, map_zero_left := ?_, map_one_left := fun _ => rfl }⟩, ?_⟩
-  · intro y
+  have hZero (y : M) : R (0, y) = y := by
     by_cases h : y ∈ U
     · let v := e.symm ⟨y, h⟩
       change R (0, y) = y
       rw [show R (0, y) = (e (v.1, collarPushTime 0 v.2)).val from dite_eq_left h, collarPushTime_zero]
       exact congrArg Subtype.val (e.apply_symm_apply ⟨y, h⟩)
     · exact dite_eq_right h
-  · intro y
+  have hInside (y : M) : g y ∈ O := by
     by_cases h : y ∈ U
     · let v := e.symm ⟨y, h⟩
       change R (1, y) ∈ O
@@ -113,6 +113,36 @@ theorem exists_homotopy_push_full_boundary_collar
     · change R (1, y) ∈ O
       rw [show R (1, y) = y from dite_eq_right h]
       exact not_not.mp (fun ho => h (hBoundary ho))
+
+  let H : (ContinuousMap.id M).Homotopy g :=
+    { toFun := R, continuous_toFun := hR, map_zero_left := hZero, map_one_left := fun _ => rfl }
+  refine ⟨g, H, hInside, ?_⟩
+  intro t y
+  change R (t, R (1, y)) = R (1, y)
+  by_cases hy : y ∈ U
+  · let v := e.symm ⟨y, hy⟩
+    let v' := (v.1, collarPushTime 1 v.2)
+    have he : R (1, y) = (e v').val := dite_eq_left hy
+    rw [he]
+    change R (t, (e v').val) = (e v').val
+    have hv' : (e v').val ∈ U := (e v').property
+    have hvTime : 1 / 2 ≤ v'.2.val := le_max_right _ _
+    unfold R
+    rw [dite_eq_left hv']
+    change (e ((e.symm (e v')).1, collarPushTime t (e.symm (e v')).2)).val = _
+    rw [e.symm_apply_apply, collarPushTime_eq_of_half_le t v'.2 hvTime]
+  · rw [show R (1, y) = y from dite_eq_right hy]
+    exact dite_eq_right hy
+
+/-- A compact full boundary collar gives a homotopy from the identity
+to an interior-valued map. -/
+theorem exists_homotopy_push_full_boundary_collar
+    {M P : Type*} [TopologicalSpace M] [T2Space M] [TopologicalSpace P] [CompactSpace P]
+    (O : Set M) (U : Opens M) (e : (P × CollarTime) ≃ₜ U)
+    (hBoundary : Oᶜ ⊆ U) (hPositive : ∀ p t, 0 < t.val → (e (p, t)).val ∈ O) :
+    ∃ (g : C(M, M)), (ContinuousMap.id M).Homotopic g ∧ ∀ y, g y ∈ O := by
+  obtain ⟨g, H, h, _⟩ := exists_homotopy_push_full_boundary_collar_fixed_on_image O U e hBoundary hPositive
+  exact ⟨g, ⟨H⟩, h⟩
 
 end
 

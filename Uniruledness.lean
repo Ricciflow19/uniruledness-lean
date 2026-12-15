@@ -1465,3 +1465,4 @@ import Uniruledness.AbelianCover.SquareGridHomotopyGluing
 import Uniruledness.AbelianCover.DyadicCubeSubdivision
 import Uniruledness.AbelianCover.RetractedSquareGrid
 import Uniruledness.AbelianCover.FiniteSecondHomotopyFromCompactLifts
+import Uniruledness.AbelianCover.CompactCollaredSecondHomotopyFinite

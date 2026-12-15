@@ -3590,4 +3590,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_retractedGrid_cellContraction
           #print axioms Uniruledness.AbelianCover.retractedGrid_dyadicClass_mem
           #print axioms Uniruledness.AbelianCover.secondHomotopy_fg_of_compact_retracted_lifts
+          #print axioms Uniruledness.AbelianCover.exists_homotopy_push_full_boundary_collar_fixed_on_image
+          #print axioms Uniruledness.AbelianCover.secondHomotopy_induced_bijective_of_id_homotopy
+          #print axioms Uniruledness.AbelianCover.secondHomotopy_fg_of_compact_full_boundary_collar
           LEAN
