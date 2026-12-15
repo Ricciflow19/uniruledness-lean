@@ -42,7 +42,8 @@ dimensional vector space. -/
 def morseHessianMatrix (f : V I → ℝ) (x : V I) : Mat I :=
   hessianCoefficients (fderiv ℝ (fderiv ℝ f) x)
 
-private theorem morseHessianMatrix_pair (f : V I → ℝ) (x v w : V I) :
+/-- The Hessian coefficients represent the second Fréchet derivative. -/
+theorem morseHessianMatrix_pair (f : V I → ℝ) (x v w : V I) :
     v ⬝ᵥ (morseHessianMatrix f x *ᵥ w) = fderiv ℝ (fderiv ℝ f) x v w := by
   let H := fderiv ℝ (fderiv ℝ f) x
   have hEq : coordinateMetricBilinearForm (morseHessianMatrix f x) = H := by

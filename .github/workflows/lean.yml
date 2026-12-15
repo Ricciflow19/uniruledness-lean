@@ -3641,4 +3641,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_normalization_circle_surgery_sequence_simplyConnected
           #print axioms Uniruledness.AbelianCover.normalization_circle_surgery_sequence_boundary_diffeomorph
           #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_bordism_by_interior_surgeries
+          #print axioms Uniruledness.AbelianCover.exists_small_linear_perturbation_nondegenerate_critical_points
+          #print axioms Uniruledness.AbelianCover.morseHessianMatrix_congr_of_eventuallyEq
+          #print axioms Uniruledness.AbelianCover.secondFDeriv_comp_at_critical
+          #print axioms Uniruledness.AbelianCover.morseHessianMatrix_comp_at_critical
+          #print axioms Uniruledness.AbelianCover.isUnit_morseHessianMatrix_comp_iff
+          #print axioms Uniruledness.AbelianCover.continuousOn_parameterized_morseHessian_det
+          #print axioms Uniruledness.AbelianCover.eventually_nondegenerate_critical_points_on_compact_chart
+          #print axioms Uniruledness.AbelianCover.exists_smooth_cutoff_coordinate_map
+          #print axioms Uniruledness.AbelianCover.contMDiff_parameterized_cutoff_perturbation
+          #print axioms Uniruledness.AbelianCover.eventually_cutoff_perturbation_nondegenerate_in_chart
+          #print axioms Uniruledness.AbelianCover.exists_chart_cutoff_parameter_nondegenerate
+          #print axioms Uniruledness.AbelianCover.exists_smooth_morse_perturbation_on_compact_subset
+          #print axioms Uniruledness.AbelianCover.chartCriticalPointsNondegenerate_at_singleton_iff
+          #print axioms Uniruledness.AbelianCover.exists_smooth_morse_perturbation_in_preferred_charts
           LEAN
