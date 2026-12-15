@@ -3226,4 +3226,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_morseSurgeryGlue_diffeomorph
           #print axioms Uniruledness.AbelianCover.morseSurgeryExterior_eq_compl_closedDisk
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_realizes_morseTransition
+          #print axioms Uniruledness.AbelianCover.exists_timePreservingChartLift
+          #print axioms Uniruledness.AbelianCover.exists_compactIsotopyExtension
+          #print axioms Uniruledness.AbelianCover.exists_openPartialHomeomorph_near_compact
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_tubularIsotopy
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorphAt_of_smooth_invertible
+          #print axioms Uniruledness.AbelianCover.zeroSection_verticalDerivative_eq
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorphAt_fixedZeroSection_of_vertical
+          #print axioms Uniruledness.AbelianCover.sphereNormalize_contMDiffAt
+          #print axioms Uniruledness.AbelianCover.tubularChartInterpolation_isLocalDiffeomorphAt
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_align_tubularCharts
+          #print axioms Uniruledness.AbelianCover.gram_sqrt_contDiffWithinAt
+          #print axioms Uniruledness.AbelianCover.gramNormalization_contDiffAt_family
+          #print axioms Uniruledness.AbelianCover.blockMetricNormalGraph_pairing
+          #print axioms Uniruledness.AbelianCover.blockMetricNormalGram_posDef
+          #print axioms Uniruledness.AbelianCover.blockMetricOrthonormalFrame_pairing
+          #print axioms Uniruledness.AbelianCover.blockMetricOrthonormalFrame_contDiffAt
+          #print axioms Uniruledness.AbelianCover.gramNormalization_posDef
+          #print axioms Uniruledness.AbelianCover.injective_interpolatedVertical_of_posDef
+          #print axioms Uniruledness.AbelianCover.blockMetricNormalGram_change_horizontal
+          #print axioms Uniruledness.AbelianCover.blockMetricOrthonormalFrame_change_horizontal
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_align_positiveNormalDerivative
           LEAN
