@@ -42,26 +42,29 @@ theorem framedTubeCore_complement_eq_radialPositive
     rw [hRadius p 0 (by simpa using hb.le), norm_zero] at hx
     exact lt_irrefl _ hx
 
+/-- The radial motion of a punctured tube increases its radius, ends
+past the prescribed cutoff, and fixes the points already past it. -/
+structure FramedTubeExteriorMotion (ρ : W → ℝ) (c : ℝ) where
+  motion : C(I × {w : W | 0 < ρ w}, W)
+  start (x : {w : W | 0 < ρ w}) : motion (0, x) = x.val
+  finish (x : {w : W | 0 < ρ w}) : c ≤ ρ (motion (1, x))
+  radius_le (z : I × {w : W | 0 < ρ w}) : ρ z.2.val ≤ ρ (motion z)
+  fix (z : I × {w : W | 0 < ρ w}) : c ≤ ρ z.2.val → motion z = z.2.val
+
 set_option maxHeartbeats 12500000 in
 set_option synthInstance.maxHeartbeats 170000 in
-/-- The punctured tube complement and the exterior of a smaller
-closed tube have the same homotopy type. The forward map is the
-canonical inclusion of the exterior into the core complement. -/
-def framedTube_radialExterior_homotopyEquiv
+/-- Increase the radius of every nonzero normal coordinate to at least
+the chosen cutoff along its ray. -/
+def framedTube_radialExterior_motion
     (tube : OpenPartialHomeomorph (Sphere E × V) W)
-    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    {c b r : ℝ} (hc : 0 < c) (hcb : c < b) (hbr : b < r)
     (hTube : tube.source = univ ×ˢ ball (0 : V) r)
     (ρ : W → ℝ) (hρ : Continuous ρ)
     (hRadius : ∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖)
     (hBelow : ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b)) :
-    let U := {x : W | a < ρ x}
-    let D := {x : W | 0 < ρ x}
-    U ≃ₕ D := by
+    FramedTubeExteriorMotion ρ c := by
   classical
-  let U := {x : W | a < ρ x}
   let D := {x : W | 0 < ρ x}
-  let f : C(U, D) :=
-    ⟨fun x => ⟨x.1, ha.trans x.2⟩, continuous_subtype_val.subtype_mk _⟩
   let A := {z : I × D | ρ z.2.1 < b}
   let B := {z : I × D | c < ρ z.2.1}
   let a0 (z : I × D) := tube.symm z.2.1
@@ -88,7 +91,7 @@ def framedTube_radialExterior_homotopyEquiv
     rw [← hyEq, tube.left_inv hys, hRadius y.1 y.2 hyb.le]
   have hSLow (z : I × D) : ρ z.2.1 ≤ s z := le_max_left _ _
   have hSHigh (z : I × D) (hz : z ∈ A) : s z < b := by
-    have hc : 0 ≤ c := (ha.trans hac).le
+    have hc : 0 ≤ c := hc.le
     have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left hc z.1.2.2
     exact max_lt hz (ht.trans_lt hcb)
   have hShift (z : I × D) (hz : z ∈ A) : ‖(shift z).2‖ = s z := by
@@ -115,7 +118,7 @@ def framedTube_radialExterior_homotopyEquiv
       exact hShift0 ▸ tube.right_inv (hTarget z hz)
     · simp [F, hz]
   have hFB (z : I × D) (hz : z ∈ B) : F z = z.2.1 := by
-    have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left (ha.trans hac).le z.1.2.2
+    have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left hc.le z.1.2.2
     exact hFix z (max_eq_left (ht.trans (le_of_lt hz)))
   have hLower (z : I × D) : ρ z.2.1 ≤ ρ (F z) := by
     by_cases hz : z ∈ A
@@ -150,20 +153,46 @@ def framedTube_radialExterior_homotopyEquiv
     · exact Or.inl h
     · exact Or.inr (hcb.trans_le (le_of_not_gt h))
   have hCont : Continuous F := continuousOn_univ.mp (hCover ▸ hFACont.union_of_isOpen hFBCont hA hB)
+  refine ⟨⟨F, hCont⟩, hAtZero, hAtOne, hLower, ?_⟩
+  intro z hz
+  have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left hc.le z.1.2.2
+  exact hFix z (max_eq_left (ht.trans hz))
+
+set_option maxHeartbeats 12500000 in
+set_option synthInstance.maxHeartbeats 170000 in
+/-- The punctured tube complement and the exterior of a smaller
+closed tube have the same homotopy type. The forward map is the
+canonical inclusion of the exterior into the core complement. -/
+def framedTube_radialExterior_homotopyEquiv
+    (tube : OpenPartialHomeomorph (Sphere E × V) W)
+    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    (hTube : tube.source = univ ×ˢ ball (0 : V) r)
+    (ρ : W → ℝ) (hρ : Continuous ρ)
+    (hRadius : ∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖)
+    (hBelow : ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b)) :
+    let U := {x : W | a < ρ x}
+    let D := {x : W | 0 < ρ x}
+    U ≃ₕ D := by
+  let U := {x : W | a < ρ x}
+  let D := {x : W | 0 < ρ x}
+  let f : C(U, D) := ⟨fun x => ⟨x.1, ha.trans x.2⟩, continuous_subtype_val.subtype_mk _⟩
+  let M := framedTube_radialExterior_motion tube (ha.trans hac) hcb hbr hTube ρ hρ hRadius hBelow
   let g : C(D, U) :=
-    ⟨fun x => ⟨F (1, x), hac.trans_le (hAtOne x)⟩,
-      (hCont.comp (continuous_const.prodMk continuous_id)).subtype_mk _⟩
+    ⟨fun x => ⟨M.motion (1, x), hac.trans_le (M.finish x)⟩,
+      (M.motion.continuous.comp (continuous_const.prodMk continuous_id)).subtype_mk _⟩
   refine { toFun := f, invFun := g, left_inv := ?_, right_inv := ?_ }
   · have hom : (ContinuousMap.id U).Homotopy (g.comp f) :=
-      { toFun := fun z => ⟨F (z.1, f z.2), z.2.2.trans_le (hLower (z.1, f z.2))⟩
-        continuous_toFun := (hCont.comp (continuous_fst.prodMk (f.continuous.comp continuous_snd))).subtype_mk _
-        map_zero_left := fun x => Subtype.ext (hAtZero (f x))
+      { toFun := fun z => ⟨M.motion (z.1, f z.2), z.2.2.trans_le (M.radius_le (z.1, f z.2))⟩
+        continuous_toFun := (M.motion.continuous.comp
+          (continuous_fst.prodMk (f.continuous.comp continuous_snd))).subtype_mk _
+        map_zero_left := fun x => Subtype.ext (M.start (f x))
         map_one_left := fun _ => rfl }
     exact ⟨hom.symm⟩
   · have hom : (ContinuousMap.id D).Homotopy (f.comp g) :=
-      { toFun := fun z => ⟨F z, show 0 < ρ (F z) from (show 0 < ρ z.2.1 from z.2.2).trans_le (hLower z)⟩
-        continuous_toFun := hCont.subtype_mk _
-        map_zero_left := fun x => Subtype.ext (hAtZero x)
+      { toFun := fun z => ⟨M.motion z, show 0 < ρ (M.motion z) from
+          (show 0 < ρ z.2.1 from z.2.2).trans_le (M.radius_le z)⟩
+        continuous_toFun := M.motion.continuous.subtype_mk _
+        map_zero_left := fun x => Subtype.ext (M.start x)
         map_one_left := fun _ => rfl }
     exact ⟨hom.symm⟩
 

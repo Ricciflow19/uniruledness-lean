@@ -3454,4 +3454,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedSurgery_overlap_secondHomotopy_map_eq_one
           #print axioms Uniruledness.AbelianCover.exists_nonvanishing_contDiff_approx_of_finrank_lt
           #print axioms Uniruledness.AbelianCover.framedTube_exists_relative_push_off
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_eq_of_homotopyRel_singleton
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_homeomorph_bijective
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_exists_continuousMap
+          #print axioms Uniruledness.AbelianCover.framedTube_radialPositive_homotopyGroup_surjective
+          #print axioms Uniruledness.AbelianCover.framedTube_radialPositive_homotopyGroup_injective
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_motion
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_to_radialPositive_homotopyGroup_bijective
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_homotopyGroup_surjective
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_homotopyGroup_bijective
+          #print axioms Uniruledness.AbelianCover.framedSurgery_exists_reverse_tube
+          #print axioms Uniruledness.AbelianCover.framedSurgery_secondHomotopy_surjective_from_retained
+          #print axioms Uniruledness.AbelianCover.framedSurgery_secondHomotopy_surjective_of_overlap_generators
+          #print axioms Uniruledness.AbelianCover.interiorFramedSurgery_secondHomotopy_surjective_of_original_generators
           LEAN

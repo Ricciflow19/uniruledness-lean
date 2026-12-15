@@ -7,6 +7,8 @@ namespace Uniruledness.AbelianCover
 open ContinuousMap
 open scoped unitInterval Topology Topology.Homotopy
 
+open Function
+
 noncomputable section
 
 variable {N X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -82,6 +84,22 @@ theorem homotopyGroupInducedMap_mk [DecidableEq N] [Nonempty N]
         fun z hz => (congrArg f (GenLoop.boundary p z hz)).trans hf⟩ : GenLoop N Y y) :=
   rfl
 
+/-- Based homotopic maps act identically on every positive-degree
+homotopy group. -/
+theorem homotopyGroupInducedMap_eq_of_homotopyRel_singleton [DecidableEq N] [Nonempty N]
+    {f g : C(X, Y)} (hf : f x = y) (hg : g x = y) (H : f.HomotopyRel g {x}) :
+    homotopyGroupInducedMap (N := N) f hf = homotopyGroupInducedMap g hg := by
+  ext k
+  obtain ⟨p, rfl⟩ := Quotient.exists_rep k
+  rw [homotopyGroupInducedMap_mk, homotopyGroupInducedMap_mk]
+  apply Quotient.sound
+  refine ⟨{ toFun := fun z => H (z.1, p z.2)
+            continuous_toFun := H.continuous.comp (continuous_fst.prodMk
+              ((p : C(N → I, X)).continuous.comp continuous_snd))
+            map_zero_left := fun z => H.apply_zero (p z)
+            map_one_left := fun z => H.apply_one (p z)
+            prop' := fun t z hz => H.prop' t (p z) (Set.mem_singleton_iff.mpr (GenLoop.boundary p z hz)) }⟩
+
 @[simp]
 theorem homotopyGroupInducedMap_id [DecidableEq N] [Nonempty N] :
     homotopyGroupInducedMap (N := N) (ContinuousMap.id X) (rfl : ContinuousMap.id X x = x) = MonoidHom.id _ := by
@@ -101,6 +119,23 @@ theorem homotopyGroupInducedMap_comp [DecidableEq N] [Nonempty N]
     change (⟦postcomposeGenLoop (g.comp f) ((congrArg g hf).trans hg) t⟧ : HomotopyGroup N Z z) =
       ⟦postcomposeGenLoop g hg (postcomposeGenLoop f hf t)⟧
     rfl
+
+/-- A homeomorphism induces a bijection on each based homotopy group. -/
+theorem homotopyGroupInducedMap_homeomorph_bijective [DecidableEq N] [Nonempty N]
+    (D : X ≃ₜ Y) (x₀ : X) :
+    Bijective (homotopyGroupInducedMap (N := N) (x := x₀) (D : C(X, Y)) rfl) := by
+  let f := homotopyGroupInducedMap (N := N) (x := x₀) (D : C(X, Y)) rfl
+  let g := homotopyGroupInducedMap (N := N) (D.symm : C(Y, X)) (D.symm_apply_apply x₀)
+  have hLeft : g.comp f = MonoidHom.id _ :=
+    (homotopyGroupInducedMap_comp (N := N) (D : C(X, Y)) (rfl : D x₀ = D x₀)
+      (D.symm : C(Y, X)) (D.symm_apply_apply x₀)).symm.trans
+      ((homotopyGroupInducedMap_congr D.symm_apply_apply _ rfl).trans homotopyGroupInducedMap_id)
+  have hRight : f.comp g = MonoidHom.id _ :=
+    (homotopyGroupInducedMap_comp (N := N) (D.symm : C(Y, X)) (D.symm_apply_apply x₀)
+      (D : C(X, Y)) (rfl : D x₀ = D x₀)).symm.trans
+      ((homotopyGroupInducedMap_congr D.apply_symm_apply _ rfl).trans homotopyGroupInducedMap_id)
+  exact ⟨(show LeftInverse g f from fun x => DFunLike.congr_fun hLeft x).injective,
+    (show RightInverse g f from fun x => DFunLike.congr_fun hRight x).surjective⟩
 
 end
 
