@@ -130,6 +130,22 @@ theorem exists_contDiffAt_curveIntegral_solution (hab : a ≤ b) (t₀ : Icc a b
   obtain ⟨γ, hγ, h₀, hEq⟩ := exists_curveIntegral_solution_eventually_contDiffAt hab t₀ f hf x₀ γ₀ h₀ hSmall
   exact ⟨γ, hγ.self_of_nhds, h₀, hEq⟩
 
+/-- The integral equation gives the initial condition and the ODE on the
+interior of the interval. -/
+theorem curveIntegral_solution_eval_initial_hasDerivAt (hab : a ≤ b) (t₀ : Icc a b)
+    (f : E → E) (hf : Continuous f) (x : E) (γ : C(Icc a b, E))
+    (hEq : γ = ContinuousMap.const (Icc a b) x +
+      continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf γ)) :
+    γ t₀ = x ∧ ∀ t ∈ Ioo a b, HasDerivAt (fun s => γ (projIcc a b hab s))
+      (f (γ (projIcc a b hab t))) t := by
+  have hEval (s : Icc a b) : γ s = x +
+      continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf γ) s :=
+    congrArg (fun g : C(Icc a b, E) => g s) hEq
+  refine ⟨?_, fun t ht => ?_⟩
+  · rw [hEval, continuousCurveIntegral_apply, intervalIntegral.integral_same, add_zero]
+  · have h := continuousCurveIntegral_hasDerivAt hab t₀ (continuousMapPostcompose f hf γ) ht
+    exact (h.const_add x).congr_of_eventuallyEq (Eventually.of_forall fun s => hEval (projIcc a b hab s))
+
 set_option maxHeartbeats 1800000 in
 /-- A smooth autonomous vector field has a local family of solutions that
 depends smoothly on initial data in the space of continuous curves. -/
@@ -195,15 +211,9 @@ theorem exists_ode_curve_family_eventually_contDiffAt (f : E → E) (hf : ContDi
   obtain ⟨γ, hγ, _, hγEq⟩ := exists_curveIntegral_solution_eventually_contDiffAt hab t₀ f hf x₀ γ₀ hEq hSmall
   refine ⟨r, hr, γ, hγ, ?_⟩
   filter_upwards [hγEq] with x hx
-  have hEval (s : ℝ) : γ x (projIcc (-r) r hab s) = x +
-      continuousCurveIntegral hab t₀ (continuousMapPostcompose f hf.continuous (γ x))
-        (projIcc (-r) r hab s) := congrArg (fun g : C(Icc (-r) r, E) => g (projIcc (-r) r hab s)) hx
-  refine ⟨?_, fun t ht => ?_⟩
-  · rw [hEval, continuousCurveIntegral_apply]
-    simp [t₀, projIcc_of_mem hab t₀.2]
-  · have h := continuousCurveIntegral_hasDerivAt hab t₀
-      (continuousMapPostcompose f hf.continuous (γ x)) ht
-    exact (h.const_add x).congr_of_eventuallyEq (Eventually.of_forall hEval)
+  have h := curveIntegral_solution_eval_initial_hasDerivAt hab t₀ f hf.continuous x (γ x) hx
+  have ht : projIcc (-r) r hab 0 = t₀ := projIcc_of_mem hab t₀.2
+  exact ⟨by rw [ht]; exact h.1, h.2⟩
 
 theorem exists_contDiffAt_ode_curve_family (f : E → E) (hf : ContDiff ℝ ∞ f) (x₀ : E) :
     ∃ (r : ℝ) (hr : 0 < r) (γ : E → C(Icc (-r) r, E)), ContDiffAt ℝ ∞ γ x₀ ∧

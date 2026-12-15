@@ -2981,4 +2981,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_ode_joint_flow_eventually_contDiffAt
           #print axioms Uniruledness.AbelianCover.exists_local_ode_joint_flow_eventually_contDiffAt
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_exists_joint_flow_eventually_contDiffAt
+          #print axioms Uniruledness.AbelianCover.curveIntegral_solution_eval_initial_hasDerivAt
+          #print axioms Uniruledness.AbelianCover.curveIntegral_solution_hasFDerivAt_eval_of_nilpotent
+          #print axioms Uniruledness.AbelianCover.exists_equilibrium_ode_curve_family
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicVectorField_hasFDerivAt_zero_velocity
+          #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesic_endpoint_at_zero_velocity
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesic_hasDerivAt_rescale
+          #print axioms Uniruledness.AbelianCover.exists_coordinateExponentialMap
+          #print axioms Uniruledness.AbelianCover.exists_coordinateNormalExponential_localInverse
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhase_radialCovariantDerivative_zero
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhase_gauss_of_unit_normal_initial
           LEAN

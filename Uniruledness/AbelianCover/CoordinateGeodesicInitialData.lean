@@ -14,7 +14,9 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 private abbrev V (I : Type*) := I → ℝ
 
-private theorem coordinateGeodesicVectorField_eventually_contDiffAt
+/-- Smooth metric coefficients give a smooth coordinate geodesic vector
+field near every phase point over a nonsingular value of the metric. -/
+theorem coordinateGeodesicVectorField_eventually_contDiffAt
     (g : V I → Matrix I I ℝ) {U : Set (V I)} (hU : IsOpen U)
     (x u : V I) (hx : x ∈ U) (hDet : IsUnit (g x).det)
     (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) U) :

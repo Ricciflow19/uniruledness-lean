@@ -11,7 +11,9 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-private theorem eqOn_of_smooth_ode {a b : ℝ} {G : E → E} (hG : ContDiff ℝ 1 G)
+/-- Two continuous solutions of the same smooth autonomous ODE on a compact
+interval coincide if they agree at an interior time. -/
+theorem eqOn_of_smooth_autonomous_ode {a b : ℝ} {G : E → E} (hG : ContDiff ℝ 1 G)
     {α β : ℝ → E} (hα : ContinuousOn α (Icc a b)) (hβ : ContinuousOn β (Icc a b))
     (hα' : ∀ s ∈ Ioo a b, HasDerivAt α (G (α s)) s)
     (hβ' : ∀ s ∈ Ioo a b, HasDerivAt β (G (β s)) s)
@@ -88,7 +90,7 @@ theorem exists_ode_joint_flow_eventually_contDiffAt (f : E → E) (hf : ContDiff
       change (p.1, p.2 / c) = (γ p.1 (q ((p.2 / c) * 0)), p.2 / c)
       rw [mul_zero]
       exact Prod.ext hp.1.1.symm rfl
-    have hEq := eqOn_of_smooth_ode (hG.of_le (by simp)) hα.continuousOn hβ.continuousOn
+    have hEq := eqOn_of_smooth_autonomous_ode (hG.of_le (by simp)) hα.continuousOn hβ.continuousOn
       hα' hβ' ⟨by linarith, hc⟩ h₀ (show c ∈ Icc (-c) c from ⟨by linarith, le_rfl⟩)
     have hValue := congrArg Prod.fst hEq
     change Ψ p = φ (p.1, (p.2 / c) * c) at hValue

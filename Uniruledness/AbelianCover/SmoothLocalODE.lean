@@ -12,7 +12,9 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-private theorem exists_smooth_eventuallyEq (f : E → E) (x₀ : E)
+/-- A locally smooth finite-dimensional vector field has a globally smooth
+extension agreeing with it near the given point. -/
+theorem exists_smooth_vectorField_eventuallyEq (f : E → E) (x₀ : E)
     (hf : ∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ f x) :
     ∃ F : E → E, ContDiff ℝ ∞ F ∧ F =ᶠ[𝓝 x₀] f := by
   obtain ⟨δ, hδ, hNear⟩ := Metric.eventually_nhds_iff.mp hf
@@ -47,7 +49,7 @@ theorem exists_contDiffAt_local_ode_curve_family (f : E → E) (x₀ : E)
         γ p.1 (projIcc (-r) r (by linarith) 0) = p.1 ∧
         HasDerivAt (fun s => γ p.1 (projIcc (-r) r (by linarith) s))
           (f (γ p.1 (projIcc (-r) r (by linarith) p.2))) p.2 := by
-  obtain ⟨F, hF, hAgree⟩ := exists_smooth_eventuallyEq f x₀ hf
+  obtain ⟨F, hF, hAgree⟩ := exists_smooth_vectorField_eventuallyEq f x₀ hf
   obtain ⟨r, hr, γ, hγ, hOde⟩ := exists_contDiffAt_ode_curve_family F hF x₀
   let q := projIcc (-r) r (by linarith)
   let eval : E × ℝ → E := fun p => γ p.1 (q p.2)
@@ -72,7 +74,7 @@ theorem exists_local_ode_joint_flow_eventually_contDiffAt (f : E → E) (x₀ : 
     ∃ φ : E × ℝ → E, (∀ᶠ p in 𝓝 (x₀, 0), ContDiffAt ℝ ∞ φ p) ∧
       ∀ᶠ p in 𝓝 x₀ ×ˢ 𝓝 (0 : ℝ), φ (p.1, 0) = p.1 ∧
         HasDerivAt (fun s => φ (p.1, s)) (f (φ p)) p.2 := by
-  obtain ⟨F, hF, hAgree⟩ := exists_smooth_eventuallyEq f x₀ hf
+  obtain ⟨F, hF, hAgree⟩ := exists_smooth_vectorField_eventuallyEq f x₀ hf
   obtain ⟨φ, hφ, hOde⟩ := exists_ode_joint_flow_eventually_contDiffAt F hF x₀
   rw [← nhds_prod_eq] at hOde ⊢
   have hφ₀ : φ (x₀, 0) = x₀ := hOde.self_of_nhds.1
