@@ -59,6 +59,9 @@ theorem exists_framedSurgery_psc_uniform_in_tube
         (he : ContMDiffOn (Model I n) (Model I n) ∞ e e.source)
         (hei : ContMDiffOn (Model I n) (Model I n) ∞ e.symm e.target)
         (F : OpenPartialHomeomorph (Cylinder E V) U),
+        e.source = {x | ρ x.1 < b} ∧
+        (∀ x ∈ e.source, let z := tube.symm x.1;
+          (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
         F.source = {y | y.1.1 ∈ Ioo (Real.log a) (Real.log b)} ∧
         (∀ y ∈ F.source, (F y).1 = tube (y.1.2, Real.exp y.1.1 • (y.2 : V))) ∧
         ContMDiffOn (CylModel m n) (Model I n) ∞ F F.source ∧
@@ -118,7 +121,7 @@ theorem exists_framedSurgery_psc_uniform_in_tube
   have hGCoord : ContMDiffOn (CylModel m n) (Model I n) ∞ (G : Cylinder E V → D) G.source :=
     hId.comp_contMDiffOn hGSelf
   have hExterior := framedTube_radialExterior_eq_compl_closedDisk tube ρ hab hRadii hBelow
-  refine ⟨ρ, hρ, hExterior, e, heCoord, heiCoord, F, hFS, hFE, hFSm, hFI, ?_⟩
+  refine ⟨ρ, hρ, hExterior, e, heCoord, heiCoord, F, heSource, hSwap, hFS, hFE, hFSm, hFI, ?_⟩
   intro c hc hcSmall G₀ hPSC₀ hCyl₀
   obtain ⟨G₁, hPSC₁, hPair⟩ := hCap c hc (hcSmall.trans (min_le_right _ _))
   have hCyl₁ (y : Cylinder E V) (hy : y ∈ F.source) (u w : (ℝ × Euc m) × Euc n) :
@@ -220,7 +223,7 @@ theorem exists_framedSurgery_psc_of_cylindrical_exterior
               positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G q) (chartAt (Coord I n) q q) := by
   obtain ⟨c₀, hc₀, hAttach⟩ := exists_framedSurgery_psc_uniform_in_tube
     (M := M) (V := V) (m := m) (n := n) eDisk hDisk hn p₀ q₀ b (zero_lt_one.trans (ha.trans (haδ.trans hδb)))
-  obtain ⟨ρ, hρ, _, e, he, hei, F, hFS, hFE, _, _, hPSC⟩ :=
+  obtain ⟨ρ, hρ, _, e, he, hei, F, _, _, hFS, hFE, _, _, hPSC⟩ :=
     hAttach tube hTube hTubeInv ha haδ hδb hbR hTubeSource
   exact ⟨ρ, hρ, e, he, hei, F, hFS, hFE, c₀, hc₀, hPSC⟩
 

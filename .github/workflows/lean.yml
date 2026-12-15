@@ -3145,4 +3145,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.openSubsetRiemannianMetric_coordinatePullback
           #print axioms Uniruledness.AbelianCover.geodesicExteriorCollar_matches_restricted_metric
           #print axioms Uniruledness.AbelianCover.geodesicExterior_chart_eventuallyEq_position
+          #print axioms Uniruledness.AbelianCover.unitSphereRoundChartInverse_eq_scaledStereographicEmbedding
+          #print axioms Uniruledness.AbelianCover.coordinateExponential_eventuallyEq_shortTimeVariation
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_same_native_tube
+          #print axioms Uniruledness.AbelianCover.exists_geodesicSurgeryExterior_metric
+          #print axioms Uniruledness.AbelianCover.exists_framedGeodesicSurgery_psc
+          #print axioms Uniruledness.AbelianCover.exists_framedGeodesicSurgery_psc_of_compact_charts
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_framedTube_overlap
+          #print axioms Uniruledness.AbelianCover.CompactFramedGeodesicData.exists_framedGeodesicProfile
+          #print axioms Uniruledness.AbelianCover.framedTubeBaseCoordinateMetric_chartChange
+          #print axioms Uniruledness.AbelianCover.framedTubeBaseCoordinateMap_fderiv_injective
+          #print axioms Uniruledness.AbelianCover.framedTube_shortTimeFlow_position
           LEAN

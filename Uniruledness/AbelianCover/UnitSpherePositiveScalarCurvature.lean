@@ -42,6 +42,38 @@ stereographic coordinates with denominator 1 + |x|². -/
 def unitSphereRoundCoordinateBasis (n : ℕ) : (Fin n → ℝ) ≃L[ℝ] Euc n :=
   (euclideanCoordinateBasis n).trans (doubleEuclideanCoordinates n)
 
+/-- The angular orthonormal frame associated with the rescaled
+stereographic chart at a point of the unit sphere. -/
+def unitSphereStereographicOrthogonalBasis (p : Sphere (F := F)) :
+    (Fin n → ℝ) ≃L[ℝ] (ℝ ∙ ((-p : Sphere (F := F)) : F))ᗮ :=
+  (euclideanCoordinateBasis n).trans
+    (OrthonormalBasis.fromOrthogonalSpanSingleton (𝕜 := ℝ) n (ne_zero_of_mem_unit_sphere (-p))).repr.symm.toContinuousLinearEquiv
+
+/-- In the orthogonal frame, the coordinate pairing is the usual real dot product. -/
+theorem unitSphereStereographicOrthogonalBasis_inner (p : Sphere (F := F)) (u w : Fin n → ℝ) :
+    ⟪unitSphereStereographicOrthogonalBasis p u, unitSphereStereographicOrthogonalBasis p w⟫_ℝ = u ⬝ᵥ w := by
+  let B := euclideanCoordinateBasis n
+  let U := (OrthonormalBasis.fromOrthogonalSpanSingleton (𝕜 := ℝ) n (ne_zero_of_mem_unit_sphere (-p))).repr
+  change ⟪U.symm (B u), U.symm (B w)⟫_ℝ = _
+  rw [U.symm.inner_map_map]
+  change ⟪WithLp.toLp 2 u, WithLp.toLp 2 w⟫_ℝ = _
+  simp only [EuclideanSpace.inner_toLp_toLp, star_trivial, dotProduct_comm]
+
+/-- The normalized sphere chart used by the native cylinder is the
+same stereographic map used in the geodesic initial velocities. -/
+theorem unitSphereRoundChartInverse_eq_scaledStereographicEmbedding
+    (p : Sphere (F := F)) (x : Fin n → ℝ) :
+    ((chartAt (Euc n) p).symm (unitSphereRoundCoordinateBasis n x) : F) =
+      scaledStereographicEmbedding ((-p : Sphere (F := F)) : F) (unitSphereStereographicOrthogonalBasis p x) := by
+  let v := -p
+  have hv : ‖(v : F)‖ = 1 := norm_eq_of_mem_sphere v
+  let U := (OrthonormalBasis.fromOrthogonalSpanSingleton (𝕜 := ℝ) n (ne_zero_of_mem_unit_sphere v)).repr
+  let B := euclideanCoordinateBasis n
+  change ((stereographic' n v).symm ((2 : ℝ) • B x) : F) = scaledStereographicEmbedding (v : F) (U.symm (B x))
+  rw [scaledStereographicEmbedding_eq_stereoInvFun hv]
+  change (stereoInvFun hv (U.symm ((2 : ℝ) • B x)) : F) = (stereoInvFun hv ((2 : ℝ) • U.symm (B x)) : F)
+  rw [map_smul]
+
 set_option maxHeartbeats 3300000 in
 /-- In the rescaled native sphere chart, the induced metric has exactly
 the standard round stereographic coefficient matrix. -/

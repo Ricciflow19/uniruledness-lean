@@ -31,6 +31,29 @@ theorem surgerySphereSliceChart_symm_apply (p : Sphere E) (q : Sphere V) (z : Sl
       ((surgeryCylinderSphereChart (k := m) p).symm (secondCoordinateProjection z),
        (surgeryCylinderSphereChart (k := n) q).symm (firstCoordinateProjection z)) := rfl
 
+theorem surgerySphereSliceChart_apply (p : Sphere E) (q : Sphere V) (y : Sphere E × Sphere V) :
+    surgerySphereSliceChart (m := m) (n := n) p q y =
+      Sum.elim (surgeryCylinderSphereChart (k := n) q y.2) (surgeryCylinderSphereChart (k := m) p y.1) := rfl
+
+theorem surgerySphereSliceChart_source (p : Sphere E) (q : Sphere V) (y : Sphere E × Sphere V) :
+    y ∈ (surgerySphereSliceChart (m := m) (n := n) p q).source ↔
+      y.1 ∈ (surgeryCylinderSphereChart (k := m) p).source ∧ y.2 ∈ (surgeryCylinderSphereChart (k := n) q).source := by
+  simp [surgerySphereSliceChart, and_comm]
+
+theorem surgerySphereSliceChart_target (p : Sphere E) (q : Sphere V) (z : Slice m n) :
+    z ∈ (surgerySphereSliceChart (m := m) (n := n) p q).target ↔
+      secondCoordinateProjection z ∈ (surgeryCylinderSphereChart (k := m) p).target ∧
+      firstCoordinateProjection z ∈ (surgeryCylinderSphereChart (k := n) q).target := by
+  simp [surgerySphereSliceChart, realProductCoordinateBasis, and_comm]
+
+/-- Changing the sphere slice chart acts independently on its normal
+and base coordinates. -/
+theorem surgerySphereSliceChart_transition (p p' : Sphere E) (q q' : Sphere V) :
+    surgerySphereSliceChart (m := m) (n := n) p' q' ∘ (surgerySphereSliceChart (m := m) (n := n) p q).symm =
+      coordinateProductMap
+        (surgeryCylinderSphereChart (k := n) q' ∘ (surgeryCylinderSphereChart (k := n) q).symm)
+        (surgeryCylinderSphereChart (k := m) p' ∘ (surgeryCylinderSphereChart (k := m) p).symm) := rfl
+
 theorem surgerySphereSliceChart_mem_source (p : Sphere E) (q : Sphere V) :
     (p, q) ∈ (surgerySphereSliceChart (m := m) (n := n) p q).source := by
   have hp : p ∈ (surgeryCylinderSphereChart (k := m) p).source := by

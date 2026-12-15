@@ -3,6 +3,7 @@ import Uniruledness.AbelianCover.UnitSpherePositiveScalarCurvature
 import Uniruledness.AbelianCover.CollarBending
 import Uniruledness.AbelianCover.RealLinearManifoldModel
 import Uniruledness.AbelianCover.CoordinateCollarSliceChange
+import Uniruledness.AbelianCover.CoordinatePullbackComposition
 
 /-! Normal-first real coordinates on the logarithmic surgery cylinder. -/
 
@@ -37,6 +38,14 @@ theorem surgeryCylinderCoordinateSplit_apply (m n : ℕ) (z : Coords m n) :
     surgeryCylinderCoordinateSplit m n z = (((collarCoordinateComponents z).1,
       secondCoordinateProjection (collarCoordinateComponents z).2),
       firstCoordinateProjection (collarCoordinateComponents z).2) := rfl
+
+/-- The disk dimension is the base dimension plus the radial direction.
+Hence the cylinder coefficients can be reordered into the surgery model. -/
+def surgeryCylinderCoefficientBasis {I : Type*} [Fintype I] [DecidableEq I]
+    (m n : ℕ) (hI : Fintype.card I = m + 1) : Coords m n ≃L[ℝ] (I ⊕ Fin n → ℝ) :=
+  coordinateReindexEquiv (Fintype.equivOfCardEq (by
+    simp only [Fintype.card_sum, Fintype.card_punit, Fintype.card_fin, hI]
+    omega))
 
 variable {m n : ℕ} [Fact (Module.finrank ℝ E = m + 1)] [Fact (Module.finrank ℝ V = n + 1)]
 
@@ -84,7 +93,14 @@ theorem surgeryCylinderChartInverse_source (p : Sphere E) (q : Sphere V) (d : �
     ((univ ×ˢ (surgeryCylinderSphereChart p).target) ×ˢ (surgeryCylinderSphereChart q).target) ↔ _
   simp only [univ_inter, mem_preimage, mem_prod, surgeryCylinderCoordinateSplit_apply, mem_univ, true_and]
 
-private theorem surgeryCylinderSphereChart_smooth {F : Type u} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+theorem surgeryCylinderChartInverse_target (p : Sphere E) (q : Sphere V) (d : ℝ) (y : Cyl E V) :
+    y ∈ (surgeryCylinderChartInverse (m := m) (n := n) p q d).target ↔
+      y.1.2 ∈ (surgeryCylinderSphereChart (k := m) p).source ∧
+      y.2 ∈ (surgeryCylinderSphereChart (k := n) q).source := by
+  simp [surgeryCylinderChartInverse]
+
+/-- The rescaled sphere chart and inverse are smooth on their domains. -/
+theorem surgeryCylinderSphereChart_smooth {F : Type u} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {k : ℕ} [Fact (Module.finrank ℝ F = k + 1)] (p : Sphere F) :
     let C := surgeryCylinderSphereChart (k := k) p
     ContMDiffOn (𝓡 k) 𝓘(ℝ, Vec k) ∞ C C.source ∧

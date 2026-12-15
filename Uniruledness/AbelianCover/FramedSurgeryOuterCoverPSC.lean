@@ -53,6 +53,9 @@ theorem exists_framedSurgery_psc_from_exterior_cover
           (he : ContMDiffOn (Model I n) (Model I n) ∞ e e.source)
           (hei : ContMDiffOn (Model I n) (Model I n) ∞ e.symm e.target)
           (F : OpenPartialHomeomorph (Cylinder E V) U) (W : Opens U),
+          e.source = {x | ρ x.1 < b} ∧
+          (∀ x ∈ e.source, let z := tube.symm x.1;
+            (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
           F.source = {y | y.1.1 ∈ Ioo (Real.log a) (Real.log r)} ∧
           (∀ y ∈ F.source, (F y).1 = tube (y.1.2, Real.exp y.1.1 • (y.2 : V))) ∧
           ContMDiffOn (CylModel m n) (Model I n) ∞ F F.source ∧
@@ -75,7 +78,7 @@ theorem exists_framedSurgery_psc_from_exterior_cover
   intro tube hTube hTubeInv a R δ l r ha haδ hδb hbl hlr hrR hSource
   have ha' := zero_lt_one.trans ha
   have hal := haδ.trans (hδb.trans hbl)
-  obtain ⟨ρ, hρ, hExterior, e, he, hei, F₀, hFS₀, hFE₀, _, _, hCap⟩ :=
+  obtain ⟨ρ, hρ, hExterior, e, he, hei, F₀, hES, hSwap, hFS₀, hFE₀, _, _, hCap⟩ :=
     hAttach tube hTube hTubeInv ha haδ hδb (hbl.trans (hlr.trans hrR)) hSource
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   let U' := framedTubeExterior tube (hal.trans (hlr.trans hrR)) hSource
@@ -93,7 +96,7 @@ theorem exists_framedSurgery_psc_from_exterior_cover
       ha' hal hlr hrR hSource
   have hLong : Data U := hU.symm ▸ hLong'
   obtain ⟨F, hFS, hFE, hFSmooth, hFInv, hCover, hW⟩ := hLong
-  refine ⟨ρ, hρ, e, he, hei, F, W, hFS, hFE, hFSmooth, hFInv, hCover, hW, ?_⟩
+  refine ⟨ρ, hρ, e, he, hei, F, W, hES, hSwap, hFS, hFE, hFSmooth, hFInv, hCover, hW, ?_⟩
   intro c hc hc₀' G₀ hPSC hCyl
   apply hCap c hc hc₀' G₀ hPSC
   intro y hy u w
