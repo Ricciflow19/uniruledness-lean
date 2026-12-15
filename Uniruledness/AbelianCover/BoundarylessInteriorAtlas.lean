@@ -133,6 +133,48 @@ theorem boundarylessInterior_mfderiv_inclusion (p : manifoldInteriorOpen I (M :=
     ⟨continuous_subtype_val.continuousAt, hF.hasFDerivWithinAt⟩
   exact hM.mfderiv
 
+/-- Near the coordinate of an interior point, the new inverse chart
+is the old inverse chart with its image regarded in the interior. -/
+theorem boundarylessInterior_symm_chart_germ
+    (p : manifoldInteriorOpen I (M := M)) :
+    letI := boundarylessInteriorChartedSpace I (M := M)
+    (fun z : E => ((chartAt E p).symm z).1) =ᶠ[𝓝 (extChartAt I p.1 p.1)]
+      (extChartAt I p.1).symm := by
+  let := boundarylessInteriorChartedSpace I (M := M)
+  let c := interiorChart I p
+  have hp : extChartAt I p.1 p.1 ∈ c.target := c.map_source (mem_interiorChart_source I p)
+  filter_upwards [c.open_target.eventually_mem hp] with z hz
+  let j := (manifoldInteriorOpen I (M := M)).openPartialHomeomorphSubtypeCoe ⟨p⟩
+  have hIn : (extChartAt I p.1).symm z ∈ j.target := hz.2
+  exact j.right_inv hIn
+
+set_option maxHeartbeats 4100000 in
+/-- A map into the boundaryless interior is smooth exactly when it
+is smooth as a map into the ambient manifold. -/
+theorem boundarylessInterior_contMDiff_into_iff
+    {F K P : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [TopologicalSpace K] [TopologicalSpace P] [ChartedSpace K P]
+    (J : ModelWithCorners ℝ F K) (g : P → manifoldInteriorOpen I (M := M)) :
+    letI := boundarylessInteriorChartedSpace I (M := M)
+    ContMDiff J 𝓘(ℝ, E) ∞ g ↔ ContMDiff J I ∞ (Subtype.val ∘ g) := by
+  let := boundarylessInteriorChartedSpace I (M := M)
+  let := boundarylessInterior_isManifold I (M := M)
+  refine ⟨fun h => (boundarylessInterior_contMDiff_inclusion I).comp h, ?_⟩
+  intro h x
+  let p := g x
+  let c := interiorChart I p
+  have hs : ContMDiffAt J 𝓘(ℝ, E) ∞ (c ∘ g) x := by
+    change ContMDiffAt J 𝓘(ℝ, E) ∞ ((extChartAt I p.1) ∘ (Subtype.val ∘ g)) x
+    exact (contMDiffAt_extChartAt (I := I) (n := ∞) (x := p.1)).comp x (h x)
+  have hp : p ∈ c.source := mem_interiorChart_source I p
+  have hv := (contMDiffOn_chart_symm (I := 𝓘(ℝ, E)) (n := ∞) (x := p)).contMDiffAt
+    (c.open_target.mem_nhds (c.map_source hp))
+  have hc : ContinuousAt g x :=
+    Topology.IsEmbedding.subtypeVal.isInducing.continuousAt_iff.mpr (h x).continuousAt
+  apply (hv.comp x hs).congr_of_eventuallyEq
+  filter_upwards [hc.eventually (c.open_source.eventually_mem hp)] with y hy
+  exact (c.left_inv hy).symm
+
 /-- A compact set contained in the interior remains compact when
 regarded inside the boundaryless manifold. -/
 theorem isCompact_preimage_manifoldInterior {K : Set M}

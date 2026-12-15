@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.RoundMorseBandPresentation
 import Uniruledness.AbelianCover.LinearModelMetricPullback
 import Uniruledness.AbelianCover.NormalizationFermatRiemannianPositivity
+import Uniruledness.AbelianCover.NormalizationOrientedAtlas
 
 /-! The Morse presentation criterion in the native coordinates of the actual normalization. -/
 
@@ -19,10 +20,19 @@ private abbrev Coord := Fin 6 → ℝ
 local instance normalizationMorse_sourceCharts : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
 local instance normalizationMorse_sourceSmooth : IsManifold 𝓘(ℝ, V) ω Z := normalizationComplexPoints_isRealManifold
 
-private def normalizationMorseRealBasis : Coord ≃L[ℝ] V :=
+/-- The real coordinate identification used by Morse presentations of the normalization. -/
+def normalizationMorseRealBasis : Coord ≃L[ℝ] V :=
   let σ : Fin 6 ≃ J := Fintype.equivOfCardEq (by decide)
   let L : Coord ≃ₗ[ℝ] (J → ℝ) := LinearEquiv.piCongrLeft ℝ (fun _ : J => ℝ) σ
   L.toContinuousLinearEquiv.trans exceptionalWallComplexToReal.symm
+
+/-- The six-coordinate atlas used by the Morse presentation is
+positively oriented. -/
+theorem normalizationMorse_positiveJacobianAtlas :
+    letI := realLinearChartedSpace (M := Z) normalizationMorseRealBasis.symm
+    PositiveJacobianAtlas 𝓘(ℝ, Coord) Z :=
+  positiveJacobianAtlas_realLinearChartedSpace normalizationComplexPoints_positiveJacobianAtlas
+    normalizationMorseRealBasis.symm
 
 /-- A compact Morse band presentation of the real six-manifold
 underlying the paper's normalization. -/

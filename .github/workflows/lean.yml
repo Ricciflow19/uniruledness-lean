@@ -3311,4 +3311,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallPiTwo
           #print axioms Uniruledness.AbelianCover.normalization_relativePiTwo_zeroObstruction_representatives
           #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallStableTransition_no_spinLift
+          #print axioms Uniruledness.AbelianCover.expFirstPartialDiffeomorph
+          #print axioms Uniruledness.AbelianCover.openModelChange_isManifold
+          #print axioms Uniruledness.AbelianCover.halfSpaceInteriorChartedSpace_isInteriorPoint
+          #print axioms Uniruledness.AbelianCover.exists_halfSpaceInteriorFramedSurgery
+          #print axioms Uniruledness.AbelianCover.normalizationComplexPoints_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationMorse_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_contMDiff_into_iff
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_height_hessians
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_openSubsetDiffeomorph
+          #print axioms Uniruledness.AbelianCover.regularLevel_mfderiv_ne_zero_of_productCollar
+          #print axioms Uniruledness.AbelianCover.exists_roundMorseBandPresentation_of_compact_bordism
           LEAN
