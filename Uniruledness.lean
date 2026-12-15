@@ -1313,3 +1313,7 @@ import Uniruledness.AbelianCover.AlignedTubeRadius
 import Uniruledness.AbelianCover.FramedSurgeryTransitionCoordinates
 import Uniruledness.AbelianCover.RadialMorseSurgeryGluing
 import Uniruledness.AbelianCover.MorseSurgeryPSC
+import Uniruledness.AbelianCover.MorseCriticalBandPSC
+import Uniruledness.AbelianCover.FiniteMorseBandPSC
+import Uniruledness.AbelianCover.CompactMorseBandPSC
+import Uniruledness.AbelianCover.RoundStartMorseBandPSC

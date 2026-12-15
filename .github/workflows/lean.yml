@@ -3277,4 +3277,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedSurgeryTransition_target_and_polar
           #print axioms Uniruledness.AbelianCover.exists_radialMorseSurgeryGlue_diffeomorph
           #print axioms Uniruledness.AbelianCover.exists_pscMetric_across_morseSurgery
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_regularBand
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_morseBand
+          #print axioms Uniruledness.AbelianCover.PSCAdmissibleLevelBand.transfer
+          #print axioms Uniruledness.AbelianCover.psc_of_finite_admissibleLevelBands
+          #print axioms Uniruledness.AbelianCover.quadraticMorseFunction_fderiv_ne_zero
+          #print axioms Uniruledness.AbelianCover.HasPSCMorseChart.exists_isolatingOpen
+          #print axioms Uniruledness.AbelianCover.finite_criticalPointsIn_compactMorseBand
+          #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_roundSphere
+          #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand_from_roundSphere
           LEAN

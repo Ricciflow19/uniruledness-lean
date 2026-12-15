@@ -60,6 +60,24 @@ private theorem fderiv_squaredNorm_snd (w d : E × V) :
     innerSL_apply_apply, two_mul] at hD ⊢
   exact hD
 
+/-- The nondegenerate split quadratic form has no critical point
+away from its center. This includes both coordinate axes. -/
+theorem quadraticMorseFunction_fderiv_ne_zero (w : E × V) (hw : w ≠ 0) :
+    fderiv ℝ quadraticMorseFunction w ≠ 0 := by
+  have h1 : DifferentiableAt ℝ (fun x : E × V => ‖x.1‖ ^ 2) w :=
+    ((contDiff_norm_sq ℝ).comp contDiff_fst : ContDiff ℝ 1 _).differentiable one_ne_zero w
+  have h2 : DifferentiableAt ℝ (fun x : E × V => ‖x.2‖ ^ 2) w :=
+    ((contDiff_norm_sq ℝ).comp contDiff_snd : ContDiff ℝ 1 _).differentiable one_ne_zero w
+  intro h
+  have hEval := congrArg (fun D : (E × V) →L[ℝ] ℝ => D (-w.1, w.2)) h
+  change fderiv ℝ ((fun x : E × V => ‖x.2‖ ^ 2) - (fun x : E × V => ‖x.1‖ ^ 2)) w
+    (-w.1, w.2) = 0 at hEval
+  rw [fderiv_sub h2 h1, sub_apply, fderiv_squaredNorm_fst, fderiv_squaredNorm_snd] at hEval
+  simp only [real_inner_self_eq_norm_sq, inner_neg_right] at hEval
+  have hL : ‖w.1‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖w.2‖]
+  have hR : ‖w.2‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖w.1‖]
+  exact hw (Prod.ext (norm_eq_zero.mp (sq_eq_zero_iff.mp hL)) (norm_eq_zero.mp (sq_eq_zero_iff.mp hR)))
+
 private theorem squaredNorm_directions (w : E × V) (hw : w ∈ quadraticMorseNonzeroDirections E V) :
     fderiv ℝ (fun x : E × V => ‖x.1‖ ^ 2) w (quadraticMorseHeightField w) = -(1 / 2 : ℝ) ∧
     fderiv ℝ (fun x : E × V => ‖x.2‖ ^ 2) w (quadraticMorseHeightField w) = (1 / 2 : ℝ) := by
