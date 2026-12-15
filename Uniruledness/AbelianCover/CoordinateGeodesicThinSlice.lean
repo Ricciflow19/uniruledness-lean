@@ -65,6 +65,8 @@ theorem coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks
       (∀ i j, ∀ᶠ p in 𝓝 ((0 : ℝ), z₀), ContDiffAt ℝ ∞ (fun q => B q.1 q.2 i j) p) ∧
       (∀ᶠ p in 𝓝 ((0 : ℝ), z₀), coordinateGeodesicSlicePullbackMetric g Ψ p.1 p.2 =
         thinTubeSliceMetric A C B p.1 p.2) ∧
+      (∀ᶠ p in 𝓝 ((0 : ℝ), z₀), (∀ i j, A p.1 p.2 i j = A p.1 p.2 j i) ∧
+        ∀ i j, B p.1 p.2 i j = B p.1 p.2 j i) ∧
       (∀ r z i j, B r z i j = coordinateGeodesicTangentDifferential Ψ i (r, z) ⬝ᵥ
         (g (Ψ (r, z)).1 *ᵥ coordinateGeodesicTangentDifferential Ψ j (r, z))) ∧
       ∀ᶠ z in 𝓝 z₀, ∀ i j, A 0 z i j =
@@ -94,7 +96,7 @@ theorem coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks
   let A (r : ℝ) (z : Slice I J) := Matrix.of fun i j => metricPairAlong g Ψ (D i) (D j) (r, z)
   let C (r : ℝ) (z : Slice I J) := Matrix.of fun i j => Q i j (r, z)
   let B (r : ℝ) (z : Slice I J) := Matrix.of fun i j => metricPairAlong g Ψ (T i) (T j) (r, z)
-  refine ⟨A, C, B, ?_, fun i j => hQ i j, ?_, ?_, fun _ _ _ _ => rfl, ?_⟩
+  refine ⟨A, C, B, ?_, fun i j => hQ i j, ?_, ?_, ?_, fun _ _ _ _ => rfl, ?_⟩
   · intro i j
     exact metricPairAlong_eventually_contDiffAt g Ψ (D i) (D j) z₀ hΨ hg
       (.of_forall fun _ => (hD i).contDiffAt) (.of_forall fun _ => (hD j).contDiffAt)
@@ -118,6 +120,8 @@ theorem coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks
       rw [hMix j i]
       ring
     · rfl
+  · exact hSymm.mono fun p hp => ⟨fun i j => coordinateMetricPair_symm (H p) hp (D i p) (D j p),
+      fun i j => coordinateMetricPair_symm (H p) hp (T i p) (T j p)⟩
   · filter_upwards [Filter.eventually_all.mpr hDValue] with z hz
     intro i j
     change D i (0, z) ⬝ᵥ (H (0, z) *ᵥ D j (0, z)) = _

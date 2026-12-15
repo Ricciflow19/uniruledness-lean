@@ -3011,4 +3011,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateRicciTraceMap_trace
           #print axioms Uniruledness.AbelianCover.coordinateRicci_pullback
           #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_pullback
+          #print axioms Uniruledness.AbelianCover.exists_hasFDerivAt_equiv_of_coordinateMetricPullback_isUnit_det
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicCollar_eventually_scalarCurvature_gt
+          #print axioms Uniruledness.AbelianCover.thinTubeBending_exists_positiveScalarCurvature_profile_within
+          #print axioms Uniruledness.AbelianCover.thinTubeBending_exists_positiveScalarCurvature_profile_at_within
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicThinTube_exists_positive_bend
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicBentCollar_positiveSmoothAt
+          #print axioms Uniruledness.AbelianCover.coordinateBentCollar_eq_radialShift
+          #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicSurgeryCollar
           LEAN

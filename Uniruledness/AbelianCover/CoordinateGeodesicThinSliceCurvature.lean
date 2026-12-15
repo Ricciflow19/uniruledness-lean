@@ -89,7 +89,7 @@ theorem coordinateGeodesicThinSlice_exists_positive_scalar_lower_bound
     ∃ β : ℝ, 0 < β ∧ ∀ᶠ r in 𝓝 0, r ≠ 0 →
       β / r ^ 2 < coordinateScalarCurvature (coordinateGeodesicSlicePullbackMetric g Ψ r)
         (coordinateChristoffel (coordinateGeodesicSlicePullbackMetric g Ψ r)) z₀ := by
-  obtain ⟨A, C, B, hA, hC, hB, hEq, hBT, hAT⟩ :=
+  obtain ⟨A, C, B, hA, hC, hB, hEq, _, hBT, hAT⟩ :=
     coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks g Ψ z₀ hΨ hg hSymm hAngular₀ hMixed₀
   have hA₀ : ∀ᶠ z in 𝓝 z₀, A 0 z = conformalCoordinateMetric roundStereographicScale (firstCoordinateProjection z) := by
     filter_upwards [hAT, hRound] with z hz hRoundz

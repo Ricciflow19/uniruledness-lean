@@ -54,6 +54,13 @@ private theorem thinTubeChart_at_anchor (r : ℝ) (q : V (I := I) (J := J)) :
     thinTubeNormalizedSlicePoint, secondCoordinateProjection]
 
 omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] in
+theorem thinTubeNormalizedSliceMetric_at_anchor (A : Ang (I := I) (J := J))
+    (C : Mix (I := I) (J := J)) (B : Tan (I := I) (J := J)) (r : ℝ) (z : V (I := I) (J := J)) :
+    thinTubeNormalizedSliceMetric A C B (r, z) (thinTubeNormalizedSlicePoint z) =
+      fromBlocks (A r z) (r • C r z) (r • (C r z)ᵀ) (B r z) := by
+  simp only [thinTubeNormalizedSliceMetric, thinTubeSliceCoordinates, thinTubeChart_at_anchor]
+
+omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] in
 private theorem thinTubeNormalizedSliceMetric_eq (A : Ang (I := I) (J := J)) (C : Mix (I := I) (J := J)) (B : Tan (I := I) (J := J)) (r : ℝ)
     (q : V (I := I) (J := J)) (hr : r ≠ 0) :
     thinTubeNormalizedSliceMetric A C B (r, q) = fun z => (r^2)⁻¹ •

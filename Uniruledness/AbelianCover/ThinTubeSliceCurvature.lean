@@ -88,12 +88,12 @@ theorem thinTubeSliceScalarCurvature_eventually_gt_inv_sq
   exact (div_lt_iff₀ (sq_pos_of_ne_zero hr)).mpr (by simpa only [mul_comm] using hLb)
 
 omit [DecidableEq I] in
-private theorem roundStereographicScale_pos' (x : I → ℝ) : 0 < roundStereographicScale x := by
+theorem roundStereographicScale_pos (x : I → ℝ) : 0 < roundStereographicScale x := by
   have hDen : 0 < quadraticRadialDenominator 1 x :=
     add_pos_of_pos_of_nonneg zero_lt_one (Finset.sum_nonneg fun i _ => sq_nonneg (x i))
   exact div_pos (by norm_num) (pow_pos hDen 2)
 
-private theorem roundStereographicMetric_contDiffAt (i j : I) (x : I → ℝ) :
+theorem roundStereographicMetric_contDiffAt (i j : I) (x : I → ℝ) :
     ContDiffAt ℝ 2 (fun z => conformalCoordinateMetric roundStereographicScale z i j) x := by
   have hDen : ContDiff ℝ 2 (quadraticRadialDenominator (I := I) 1) := by
     unfold quadraticRadialDenominator
@@ -129,7 +129,7 @@ theorem thinTubeRoundSliceScalarCurvature_exists_positive_lower_bound
   refine thinTubeSliceScalarCurvature_eventually_gt_inv_sq A C B
     (conformalCoordinateMetric roundStereographicScale) b hK _ hA₀ hB₀ hA hC hB
     (fun q _ i j => roundStereographicMetric_contDiffAt i j (firstCoordinateProjection q))
-    (fun q _ => conformalCoordinateMetric_isUnit_det _ _ (roundStereographicScale_pos' (firstCoordinateProjection q)).ne')
+    (fun q _ => conformalCoordinateMetric_isUnit_det _ _ (roundStereographicScale_pos (firstCoordinateProjection q)).ne')
     hbDet ?_
   intro q _
   rw [roundStereographicScalarCurvature]
