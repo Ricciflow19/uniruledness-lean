@@ -3553,4 +3553,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_homotopy_push_full_boundary_collar
           #print axioms Uniruledness.AbelianCover.exists_interior_framed_immersed_embedding_homotopic
           #print axioms Uniruledness.AbelianCover.exists_framed_immersed_embedding_homotopic_of_full_boundary_collar
+          #print axioms Uniruledness.AbelianCover.continuousAt_continuousLinearMap_of_basis
+          #print axioms Uniruledness.AbelianCover.continuous_totalSpace_lift_of_bundleEmbedding
+          #print axioms Uniruledness.AbelianCover.exists_orthonormalFrame_transfer_bundleEmbedding
+          #print axioms Uniruledness.AbelianCover.boundarylessInterior_contMDiffOn_inclusion_symm
+          #print axioms Uniruledness.AbelianCover.interiorSphereEmbedding_exists_framed_normal_tube
+          #print axioms Uniruledness.AbelianCover.exists_homotopic_interiorFramedSphereTube_of_full_boundary_collar
+          #print axioms Uniruledness.AbelianCover.normalizationFramedRelativeSpheres_exists_interior_tube_representatives
+          #print axioms Uniruledness.AbelianCover.normalizationBoundaryCollar_exists_interior_tube_representatives
+          #print axioms Uniruledness.AbelianCover.squareRebase_homotopicRel_of_boundary_sweep
+          #print axioms Uniruledness.AbelianCover.squareRebase_homotopicRel_of_path_homotopy
           LEAN
