@@ -3358,4 +3358,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.euclideanSpin_pathConnectedSpace
           #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff
           #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_surjective
+          #print axioms Uniruledness.AbelianCover.cliffordMap_mem_spin
+          #print axioms Uniruledness.AbelianCover.quaternionToSpinThreeClifford_mem_iff
+          #print axioms Uniruledness.AbelianCover.euclideanSpinThreeQuaternionHomeomorph
+          #print axioms Uniruledness.AbelianCover.euclideanSpinThree_simplyConnectedSpace
+          #print axioms Uniruledness.AbelianCover.orbitPreimageHomeomorphStabilizer
+          #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_of_orbitChartCover
+          #print axioms Uniruledness.AbelianCover.euclideanSpinSphereSection_smul
+          #print axioms Uniruledness.AbelianCover.euclideanSpinMap_action
+          #print axioms Uniruledness.AbelianCover.euclideanOrthogonalRestriction_det
+          #print axioms Uniruledness.AbelianCover.euclideanSpinMap_orthogonal_fixes
+          #print axioms Uniruledness.AbelianCover.euclideanSpinMap_orthogonal_injective
+          #print axioms Uniruledness.AbelianCover.euclideanSpinStabilizerHomeomorph
+          #print axioms Uniruledness.AbelianCover.euclideanSpin_simplyConnectedSpace
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff_lift_ends_at_one
+          #print axioms Uniruledness.AbelianCover.euclideanSpinFundamentalGroupEquiv
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff_nullhomotopic
+          #print axioms Uniruledness.AbelianCover.normalizationExceptionalWallStableSpinPath_column
+          #print axioms Uniruledness.AbelianCover.stableWallSpinPath_action_column
+          #print axioms Uniruledness.AbelianCover.stableWallRotationLoop_spinSign_ne_one
+          #print axioms Uniruledness.AbelianCover.stableWallRotationLoop_ne_one
           LEAN

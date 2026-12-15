@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.EuclideanSpinCover
 import Uniruledness.AbelianCover.EuclideanSpinPathConnected
+import Uniruledness.AbelianCover.EuclideanSpinSimplyConnected
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Topology.Homotopy.Lifting
 
@@ -139,6 +140,40 @@ theorem euclideanSpinLoopSign_surjective (u : sphere (0 : E) 1)
   let : PathConnectedSpace (S E) := euclideanSpin_pathConnectedSpace hE u
   exact (spinKernelSign_surjective u).comp
     ((euclideanSpinProjection_isQuotientCovering u).fundamentalGroupToMulOpposite_surjective spinIdentityPoint)
+
+/-- For an explicitly lifted loop, the Spin sign is trivial precisely
+when the given lift returns to the identity. -/
+theorem euclideanSpinLoopSign_eq_one_iff_lift_ends_at_one (u : sphere (0 : E) 1)
+    (γ : Path (euclideanSpinProjection (1 : S E)) (euclideanSpinProjection (1 : S E)))
+    (Γ : C(unitInterval, S E)) (hΓ : euclideanSpinProjection ∘ Γ = γ)
+    (hZero : Γ 0 = 1) : euclideanSpinLoopSign u (FundamentalGroup.fromPath (.mk γ)) = 1 ↔ Γ 1 = 1 := by
+  rw [euclideanSpinLoopSign_eq_one_iff]
+  let cover := euclideanSpinProjection_isCovering u
+  have h := cover.monodromy_eq_apply_one (e := spinIdentityPoint) (Γ := Γ) hΓ hZero
+  exact ⟨fun eq => h.symm.trans (congrArg Subtype.val eq), fun eq => Subtype.ext (h.trans eq)⟩
+
+/-- In rank at least three, the two Spin signs classify based loops
+of orientation-preserving orthogonal transformations. -/
+def euclideanSpinFundamentalGroupEquiv (u : sphere (0 : E) 1)
+    (hE : 3 ≤ Module.finrank ℝ E) :
+    FundamentalGroup (EuclideanRotationSpace E) (euclideanSpinProjection (1 : S E)) ≃*
+      Multiplicative (ZMod 2) := by
+  let : SimplyConnectedSpace (S E) := euclideanSpin_simplyConnectedSpace hE
+  let signEquiv : (K E)ᵐᵒᵖ ≃* Multiplicative (ZMod 2) := MulEquiv.ofBijective spinKernelSign
+    ⟨(injective_iff_map_eq_one spinKernelSign).mpr (fun a ha => (spinKernelSign_eq_one a).mp ha),
+      spinKernelSign_surjective u⟩
+  exact ((euclideanSpinProjection_isQuotientCovering u).fundamentalGroupEquiv spinIdentityPoint).trans signEquiv
+
+/-- In rank at least three trivial Spin monodromy is equivalent to
+nullhomotopy of the based loop. -/
+theorem euclideanSpinLoopSign_eq_one_iff_nullhomotopic (u : sphere (0 : E) 1)
+    (hE : 3 ≤ Module.finrank ℝ E)
+    (a : FundamentalGroup (EuclideanRotationSpace E) (euclideanSpinProjection (1 : S E))) :
+    euclideanSpinLoopSign u a = 1 ↔ a = 1 := by
+  let e := euclideanSpinFundamentalGroupEquiv u hE
+  change e a = 1 ↔ a = 1
+  rw [← map_one e]
+  exact e.injective.eq_iff
 
 end
 

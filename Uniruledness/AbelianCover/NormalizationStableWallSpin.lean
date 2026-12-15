@@ -19,7 +19,7 @@ def stabilizedExceptionalWallBasis : Basis (WallIndex ⊕ K) ℝ (Stable K) := P
 def stabilizedExceptionalWallQuadraticForm : QuadraticForm ℝ (Stable K) :=
   QuadraticMap.weightedSumSquares ℝ (fun _ : WallIndex ⊕ K => (-1 : ℝ))
 
-private theorem stabilizedExceptionalWallBasis_unit (j : WallIndex ⊕ K) :
+theorem stabilizedExceptionalWallBasis_unit (j : WallIndex ⊕ K) :
     stabilizedExceptionalWallQuadraticForm (stabilizedExceptionalWallBasis j) = -1 := by
   rw [stabilizedExceptionalWallQuadraticForm, QuadraticMap.weightedSumSquares_apply, Finset.sum_eq_single j]
   · simp [stabilizedExceptionalWallBasis, Pi.basisFun_apply]
@@ -27,7 +27,7 @@ private theorem stabilizedExceptionalWallBasis_unit (j : WallIndex ⊕ K) :
     simp [stabilizedExceptionalWallBasis, Pi.basisFun_apply, hk]
   · simp
 
-private theorem stabilizedExceptionalWallBasis_orthogonal :
+theorem stabilizedExceptionalWallBasis_orthogonal :
     Pairwise fun j k : WallIndex ⊕ K => stabilizedExceptionalWallQuadraticForm.IsOrtho (stabilizedExceptionalWallBasis j) (stabilizedExceptionalWallBasis k) := by
   intro j k hjk
   rw [QuadraticMap.isOrtho_def]
@@ -76,6 +76,24 @@ private theorem stableWallSpinPath_fixes_added_axes (t : ℝ) (j : K) :
     _ = R 0 * (R 1 * (R 2 * x * star (R 2)) * star (R 1)) * star (R 0) := by
       simp only [star_mul, mul_assoc]
     _ = _ := by rw [hFix, hFix, hFix]
+
+/-- The stable exceptional-wall Spin path acts on each column by the
+actual tangent transition and fixes all the added directions. -/
+theorem normalizationExceptionalWallStableSpinPath_column (t : ℝ) (j : WallIndex ⊕ K) :
+    let Q := stabilizedExceptionalWallQuadraticForm (K := K)
+    let b := stabilizedExceptionalWallBasis (K := K)
+    let r := exceptionalWallSpinPath Q (fun i => b (Sum.inl (i, 0))) (fun i => b (Sum.inl (i, 1))) t
+    r * ι Q (b j) * star r = ι Q (normalizationExceptionalWallStabilizedColumn (exceptionalWallCircle t) j) := by
+  let Q := stabilizedExceptionalWallQuadraticForm (K := K)
+  let b := stabilizedExceptionalWallBasis (K := K)
+  cases j with
+  | inl k =>
+    obtain ⟨i, j⟩ := k
+    rw [stableWallRotatedAxis_eq]
+    exact exceptionalWallSpinPath_conjugation_axis Q (fun k => b (Sum.inl k))
+      (fun _ => stabilizedExceptionalWallBasis_unit _) (fun _ _ h => stabilizedExceptionalWallBasis_orthogonal
+        (Sum.inl_injective.ne h)) t i j
+  | inr j => exact stableWallSpinPath_fixes_added_axes t j
 
 set_option maxHeartbeats 3500000 in
 /-- The actual exceptional-wall clutching action, extended by the

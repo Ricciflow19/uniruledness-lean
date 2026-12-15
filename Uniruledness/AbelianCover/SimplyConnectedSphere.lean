@@ -18,14 +18,14 @@ private abbrev S := sphere (0 : E) 1
 private abbrev Coord (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 omit [FiniteDimensional ℝ E] in
-private theorem stereographic_source_simplyConnected (p : S (E := E)) :
+theorem stereographic_source_simplyConnected (p : S (E := E)) :
     IsSimplyConnected (stereographic' d p).source := by
   let c := stereographic' d p
   let D := c.toHomeomorphSourceTarget.trans
     ((Homeomorph.setCongr (stereographic'_target p)).trans (Homeomorph.Set.univ (Coord d)))
   exact D.toHomotopyEquiv.simplyConnectedSpace_iff.mpr inferInstance
 
-private theorem stereographic_antipode_overlap_pathConnected (p : S (E := E)) (hd : 1 < d) :
+theorem stereographic_antipode_overlap_pathConnected (p : S (E := E)) (hd : 1 < d) :
     IsPathConnected ((stereographic' d p).source ∩ (stereographic' d (-p)).source) := by
   let c := stereographic' d p
   have h0 : c (-p) = 0 := by
