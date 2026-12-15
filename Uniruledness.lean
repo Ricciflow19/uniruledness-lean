@@ -1198,3 +1198,5 @@ import Uniruledness.AbelianCover.CoordinateExponentialNaturality
 import Uniruledness.AbelianCover.CompactNormalTube
 import Uniruledness.AbelianCover.FramedSurgerySmoothGluing
 import Uniruledness.AbelianCover.ConformalRiemannianMetric
+import Uniruledness.AbelianCover.NativeSurgeryHandleMetric
+import Uniruledness.AbelianCover.OpenSubsetRiemannianMetric

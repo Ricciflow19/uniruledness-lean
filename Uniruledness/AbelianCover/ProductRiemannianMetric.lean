@@ -206,6 +206,12 @@ def productRiemannianMetric {n : ℕ∞ω}
     filter_upwards [hp] with q hq
     exact productTangentInner_chart g h p q hq
 
+/-- The native tangent pairing is the sum of the two factor pairings. -/
+theorem productRiemannianMetric_inner_apply {n : ℕ∞ω}
+    (g : RealTangentMetric E M n) (h : RealTangentMetric F N n) (p : M × N) (u w : E × F) :
+    (productRiemannianMetric g h).inner p u w = g.inner p.1 u.1 w.1 + h.inner p.2 u.2 w.2 :=
+  productInnerForm_apply (E := E) (F := F) (g.inner p.1) (h.inner p.2) u w
+
 /-- In the product atlas the two factor metric forms occupy separate
 blocks, including after passing to the tangent coordinates. -/
 theorem productRiemannianMetric_chartForm {n : ℕ∞ω}

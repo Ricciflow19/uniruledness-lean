@@ -3100,4 +3100,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_compactHausdorff
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_compact_smooth
           #print axioms Uniruledness.AbelianCover.conformalRiemannianMetric_coordinateMatrix
+          #print axioms Uniruledness.AbelianCover.nativeSurgeryHandle_exists_positiveScalarCurvature
+          #print axioms Uniruledness.AbelianCover.nativeTorpedoRiemannianMetric_exact_cylinder
+          #print axioms Uniruledness.AbelianCover.nativeSurgeryHandle_exists_psc_exact_cylinder
+          #print axioms Uniruledness.AbelianCover.openSubsetRiemannianMetric_positiveSmoothAt
           LEAN
