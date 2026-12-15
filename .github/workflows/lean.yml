@@ -3563,4 +3563,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationBoundaryCollar_exists_interior_tube_representatives
           #print axioms Uniruledness.AbelianCover.squareRebase_homotopicRel_of_boundary_sweep
           #print axioms Uniruledness.AbelianCover.squareRebase_homotopicRel_of_path_homotopy
+          #print axioms Uniruledness.AbelianCover.squareRebase_homotopicRel_of_homotopies
+          #print axioms Uniruledness.AbelianCover.squareRebase_const_homotopicRel
+          #print axioms Uniruledness.AbelianCover.squareRebase_mem_of_path_loop_mem
+          #print axioms Uniruledness.AbelianCover.postcomposeGenLoop_squareRebase
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_squareRebase_eq_one
+          #print axioms Uniruledness.AbelianCover.onePointComplexGenLoop_homotopicRel_squareRebase
+          #print axioms Uniruledness.AbelianCover.onePointComplexGenLoop_homotopicRel_squareRebase_of_simplyConnected
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_joined
+          #print axioms Uniruledness.AbelianCover.exists_secondHomotopy_lift_killed_by_rebased_overlap_sphere
+          #print axioms Uniruledness.AbelianCover.map_eq_top_of_sup_closure_and_kills
+          #print axioms Uniruledness.AbelianCover.surjective_comp_of_killed_lift_generators
+          #print axioms Uniruledness.AbelianCover.map_sup_closure_image_eq_top_of_kills_one
+          #print axioms Uniruledness.AbelianCover.framedTubeTranslatedSphere_homotopic_core
+          #print axioms Uniruledness.AbelianCover.exists_secondHomotopy_lift_killed_by_framedSphereSurgery
+          #print axioms Uniruledness.AbelianCover.exists_secondHomotopy_surgery_surjection_killing_core
           LEAN

@@ -14,7 +14,8 @@ noncomputable section
 variable {N X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
   {x : X} {y : Y} {z : Z}
 
-private def postcomposeGenLoop (f : C(X, Y)) (hf : f x = y) (s : Ω^ N X x) : Ω^ N Y y :=
+/-- Postcompose a based cube by a continuous map respecting its basepoint. -/
+def postcomposeGenLoop (f : C(X, Y)) (hf : f x = y) (s : Ω^ N X x) : Ω^ N Y y :=
   ⟨f.comp s.1, fun t ht => (congrArg f (GenLoop.boundary s t ht)).trans hf⟩
 
 private theorem postcomposeGenLoop_apply (f : C(X, Y)) (hf : f x = y) (s : Ω^ N X x) (u : I^N) :

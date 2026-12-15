@@ -1,4 +1,4 @@
-import Mathlib.Topology.Homotopy.HomotopyGroup
+import Uniruledness.AbelianCover.HomotopyGroupInducedMap
 import Mathlib.Topology.Homotopy.Path
 import Mathlib.Topology.Order.ProjIcc
 
@@ -165,24 +165,25 @@ theorem squareRebase_homotopicRel_of_boundary_sweep
     rw [squareCollarDepth_zero_of_boundary hz, min_eq_right t.property.1, clampI_zero, H.apply_zero]
     rfl
 
-set_option maxHeartbeats 3800000 in
-/-- Rebasing a square loop only depends on the fixed-endpoint
-homotopy class of the path. -/
-theorem squareRebase_homotopicRel_of_path_homotopy
-    (g : GenLoop (Fin 2) M y) {γ δ : Path x y} (H : γ.Homotopy δ) :
-    (squareRebase g γ).val.HomotopicRel (squareRebase g δ).val (Cube.boundary (Fin 2)) := by
-  let R (z : I × Square) := if 1 ≤ squareCollarDepth z.2 then g (squarePad 1 z.2)
-    else H (z.1, clampI (squareCollarDepth z.2))
-  have hG : Continuous (fun z : I × Square => g (squarePad 1 z.2)) :=
-    g.val.continuous.comp (continuous_squarePad.comp (continuous_const.prodMk continuous_snd))
-  have hH : Continuous (fun z : I × Square => H (z.1, clampI (squareCollarDepth z.2))) :=
-    H.continuous.comp (continuous_fst.prodMk (continuous_clampI.comp (continuous_squareCollarDepth.comp continuous_snd)))
-  have hR : Continuous R := hG.if_le hH continuous_const (continuous_squareCollarDepth.comp continuous_snd) (by
+set_option maxHeartbeats 3900000 in
+/-- Rebasing preserves homotopies of loops and fixed-endpoint
+homotopies of paths. -/
+theorem squareRebase_homotopicRel_of_homotopies
+    {g k : GenLoop (Fin 2) M y} {γ δ : Path x y}
+    (H : g.val.HomotopyRel k.val (Cube.boundary (Fin 2))) (F : γ.Homotopy δ) :
+    (squareRebase g γ).val.HomotopicRel (squareRebase k δ).val (Cube.boundary (Fin 2)) := by
+  let R (z : I × Square) := if 1 ≤ squareCollarDepth z.2 then H (z.1, squarePad 1 z.2)
+    else F (z.1, clampI (squareCollarDepth z.2))
+  have hH : Continuous (fun z : I × Square => H (z.1, squarePad 1 z.2)) :=
+    H.continuous.comp (continuous_fst.prodMk
+      (continuous_squarePad.comp (continuous_const.prodMk continuous_snd)))
+  have hF : Continuous (fun z : I × Square => F (z.1, clampI (squareCollarDepth z.2))) :=
+    F.continuous.comp (continuous_fst.prodMk (continuous_clampI.comp (continuous_squareCollarDepth.comp continuous_snd)))
+  have hR : Continuous R := hH.if_le hF continuous_const (continuous_squareCollarDepth.comp continuous_snd) (by
     intro z h
-    have hs : g (squarePad 1 z.2) = y := GenLoop.boundary g _
-      (squarePad_one_mem_boundary_of_depth_le h.ge)
-    rw [← h, clampI_one, H.target]
-    exact hs)
+    have hs := squarePad_one_mem_boundary_of_depth_le h.ge
+    rw [← h, clampI_one, F.target, H.eq_fst _ hs]
+    exact GenLoop.boundary g _ hs)
   refine ⟨{
     toFun := R
     continuous_toFun := hR
@@ -190,12 +191,89 @@ theorem squareRebase_homotopicRel_of_path_homotopy
     map_one_left := fun z => ?_
     prop' := fun t z hz => ?_ }⟩
   · change R (0, z) = squareRebaseMap g γ z
-    simp only [R, H.apply_zero, squareRebaseMap, Path.coe_toContinuousMap]
-  · change R (1, z) = squareRebaseMap g δ z
-    simp only [R, H.apply_one, squareRebaseMap, Path.coe_toContinuousMap]
+    simp only [R, H.apply_zero, F.apply_zero, squareRebaseMap, Path.coe_toContinuousMap]
+    rfl
+  · change R (1, z) = squareRebaseMap k δ z
+    simp only [R, H.apply_one, F.apply_one, squareRebaseMap, Path.coe_toContinuousMap]
+    rfl
   · change R (t, z) = squareRebase g γ z
     rw [GenLoop.boundary (squareRebase g γ) z hz]
-    simp [R, squareCollarDepth_zero_of_boundary hz, clampI_zero, H.source]
+    simp [R, squareCollarDepth_zero_of_boundary hz, clampI_zero, F.source]
+
+/-- Rebasing a square loop only depends on the fixed-endpoint
+homotopy class of the path. -/
+theorem squareRebase_homotopicRel_of_path_homotopy
+    (g : GenLoop (Fin 2) M y) {γ δ : Path x y} (H : γ.Homotopy δ) :
+    (squareRebase g γ).val.HomotopicRel (squareRebase g δ).val (Cube.boundary (Fin 2)) :=
+  squareRebase_homotopicRel_of_homotopies (ContinuousMap.HomotopyRel.refl _ _) H
+
+/-- Rebasing a constant loop along a path produces a null loop. -/
+theorem squareRebase_const_homotopicRel (γ : Path x y) :
+    (squareRebase (GenLoop.const (x := y)) γ).val.HomotopicRel
+      (GenLoop.const (x := x)).val (Cube.boundary (Fin 2)) := by
+  let K (z : I × Square) : I :=
+    clampI ((1 - z.1.val) * (clampI (squareCollarDepth z.2)).val)
+  have hK : Continuous K := continuous_clampI.comp
+    ((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).mul
+      (continuous_subtype_val.comp (continuous_clampI.comp (continuous_squareCollarDepth.comp continuous_snd))))
+  refine ⟨{
+    toFun := γ ∘ K
+    continuous_toFun := γ.continuous.comp hK
+    map_zero_left := fun z => ?_
+    map_one_left := fun z => ?_
+    prop' := fun t z hz => ?_ }⟩
+  · change γ (clampI ((1 - 0) * (clampI (squareCollarDepth z)).val)) =
+      squareRebaseMap (GenLoop.const (x := y)) γ z
+    simp only [sub_zero, one_mul, clampI_val, squareRebaseMap]
+    split_ifs with hz
+    · rw [show clampI (squareCollarDepth z) = 1 from projIcc_of_right_le zero_le_one hz, γ.target]
+      rfl
+    · rfl
+  · change γ (clampI ((1 - 1) * (clampI (squareCollarDepth z)).val)) = x
+    rw [sub_self, zero_mul, clampI_zero, γ.source]
+  · change γ (clampI ((1 - t.val) * (clampI (squareCollarDepth z)).val)) = squareRebase _ γ z
+    rw [GenLoop.boundary _ z hz, squareCollarDepth_zero_of_boundary hz, clampI_zero]
+    change γ (clampI ((1 - t.val) * 0)) = x
+    rw [mul_zero, clampI_zero, γ.source]
+
+/-- If both the loop and the connecting path take values in a set,
+the rebased loop takes values there too. -/
+theorem squareRebase_mem_of_path_loop_mem
+    {S : Set M} (g : GenLoop (Fin 2) M y) (γ : Path x y)
+    (hg : ∀ z, g z ∈ S) (hγ : ∀ t, γ t ∈ S) (z : Square) :
+    squareRebase g γ z ∈ S := by
+  change squareRebaseMap g γ z ∈ S
+  unfold squareRebaseMap
+  split_ifs
+  · exact hg _
+  · exact hγ _
+
+variable {N : Type*} [TopologicalSpace N]
+
+/-- Rebasing commutes with composition by a continuous map. -/
+theorem postcomposeGenLoop_squareRebase
+    (f : C(M, N)) (g : GenLoop (Fin 2) M y) (γ : Path x y) :
+    postcomposeGenLoop f rfl (squareRebase g γ) =
+      squareRebase (postcomposeGenLoop f rfl g) (γ.map f.continuous) := by
+  ext z
+  change f (squareRebaseMap g γ z) =
+    squareRebaseMap (postcomposeGenLoop f rfl g) (γ.map f.continuous) z
+  unfold squareRebaseMap
+  split_ifs <;> rfl
+
+/-- A continuous map that kills a square class also kills its
+rebasing along any path in the source. -/
+theorem homotopyGroupInducedMap_squareRebase_eq_one
+    (f : C(M, N)) (g : GenLoop (Fin 2) M y) (γ : Path x y)
+    (h : homotopyGroupInducedMap (N := Fin 2) f (rfl : f y = f y) (Quotient.mk'' g) = 1) :
+    homotopyGroupInducedMap (N := Fin 2) f (rfl : f x = f x) (Quotient.mk'' (squareRebase g γ)) = 1 := by
+  rw [homotopyGroupInducedMap_mk, HomotopyGroup.one_def] at h ⊢
+  change Quotient.mk'' (postcomposeGenLoop f rfl (squareRebase g γ)) = Quotient.mk'' GenLoop.const
+  rw [postcomposeGenLoop_squareRebase]
+  obtain ⟨H⟩ := Quotient.exact h
+  exact Quotient.sound
+    ((squareRebase_homotopicRel_of_homotopies H (Path.Homotopy.refl (γ.map f.continuous))).trans
+      (squareRebase_const_homotopicRel (γ.map f.continuous)))
 
 end
 
