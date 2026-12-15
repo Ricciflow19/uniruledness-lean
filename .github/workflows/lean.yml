@@ -3396,4 +3396,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.topLoop_spinSign_eq
           #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.topLoop_spinSign_eq_one_iff_relative_frame
           #print axioms Uniruledness.AbelianCover.BasedProjectionSquareHomotopy.topLoop_spinSign_eq
+          #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.concat_topLoop
+          #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.concat_topLoop_spinSign
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.secondHomotopySpinSign
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.secondHomotopySpinObstruction
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.secondHomotopySpinSign_eq_one_iff_relative_frame
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.relativePiTwo_has_framed_representatives
+          #print axioms Uniruledness.AbelianCover.orthonormalFrame_starProjection_eq_sum
+          #print axioms Uniruledness.AbelianCover.continuous_starProjection_range_of_constant_rank
+          #print axioms Uniruledness.AbelianCover.compactVectorBundle_exists_finite_spanning_sections
+          #print axioms Uniruledness.AbelianCover.bundleSectionAnalysis_injective
+          #print axioms Uniruledness.AbelianCover.continuous_bundleSectionAnalysis
+          #print axioms Uniruledness.AbelianCover.compactRiemannianVectorBundle_exists_projection_family
           LEAN

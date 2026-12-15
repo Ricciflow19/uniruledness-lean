@@ -183,6 +183,20 @@ theorem continuous_transformOrthonormalFrame {X : Type*} [TopologicalSpace X]
   let evaluate : C J →ₗ[ℝ] ℝ := (LinearMap.proj i).comp (WithLp.linearEquiv 2 ℝ (J → ℝ)).toLinearMap
   exact (evaluate.continuous_of_finiteDimensional.comp h).smul (continuous_pi_iff.mp hv i)
 
+/-- The orthogonal projection onto the span of a finite orthonormal
+frame is the sum of its rank-one orthogonal projections. -/
+theorem orthonormalFrame_starProjection_eq_sum {v : J → E} (hv : Orthonormal ℝ v) :
+    let V := Submodule.span ℝ (range v)
+    letI : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
+    V.starProjection = ∑ i, InnerProductSpace.rankOne ℝ (v i) (v i) := by
+  intro V
+  letI : FiniteDimensional ℝ V := FiniteDimensional.span_of_finite ℝ (finite_range v)
+  let B := frameBasisInSpan V v rfl hv
+  rw [B.starProjection_eq_sum_rankOne]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp [B, frameBasisInSpan_val]
+
 end
 
 end Uniruledness.AbelianCover
