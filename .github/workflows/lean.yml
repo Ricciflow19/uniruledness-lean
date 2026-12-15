@@ -3032,4 +3032,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_torpedoStereographicCollar_pullback
           #print axioms Uniruledness.AbelianCover.exists_torpedoProductCollar_pullback
           #print axioms Uniruledness.AbelianCover.torpedoProductCollar_hasFDerivAt_equiv
+          #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicStraightenedCollar
+          #print axioms Uniruledness.AbelianCover.torpedoProductCollarMap_mem_bounded_normal
+          #print axioms Uniruledness.AbelianCover.exists_positiveTorpedoProductCollar_overlap
+          #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicCappedCollar
+          #print axioms Uniruledness.AbelianCover.exists_coordinateStereographicNormalTube_with_limiting_blocks
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_collarSliceMap
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_interpolatedCollar
           LEAN

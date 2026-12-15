@@ -92,9 +92,9 @@ def coordinateGeodesicTubeBaseMetric (g : V M → Matrix M M ℝ) (s : V J → V
 
 set_option maxHeartbeats 3000000 in
 /-- An orthonormal normal frame and a stereographic angular chart produce
-an actual geodesic collar whose slices have an inverse-square lower bound
-on scalar curvature for small nonzero radii. -/
-theorem exists_coordinateStereographicNormalTube
+an actual geodesic collar with round limiting angular block, vanishing
+initial mixed block, and an inverse-square scalar curvature bound. -/
+theorem exists_coordinateStereographicNormalTube_with_limiting_blocks
     (g : V M → Matrix M M ℝ) {W : Set (V M)} (hW : IsOpen W)
     (s : V J → V M) (ν : V J → E →L[ℝ] V M) {v : E} (hv : ‖v‖ = 1)
     (e : V I →L[ℝ] PoleOrthogonal v) (z₀ : Slice I J)
@@ -116,9 +116,20 @@ theorem exists_coordinateStereographicNormalTube
         HasDerivAt (fun u => Ψ (u, z)) (coordinateGeodesicVectorField g (Ψ (t, z))) t ∧
         coordinateGeodesicCollarPullbackMetric g Ψ (collarCoordinatePoint t z) =
           collarCoordinateMetric (coordinateGeodesicSlicePullbackMetric g Ψ) (collarCoordinatePoint t z)) ∧
-      ∀ᶠ r in 𝓝 0, r ≠ 0 →
+      (∀ᶠ r in 𝓝 0, r ≠ 0 →
         β / r ^ 2 < coordinateScalarCurvature (coordinateGeodesicSlicePullbackMetric g Ψ r)
-          (coordinateChristoffel (coordinateGeodesicSlicePullbackMetric g Ψ r)) z₀ := by
+          (coordinateChristoffel (coordinateGeodesicSlicePullbackMetric g Ψ r)) z₀) ∧
+      (∀ᶠ z in 𝓝 z₀, ∀ i, coordinateGeodesicAngularDifferential Ψ i (0, z) = 0) ∧
+      (∀ᶠ z in 𝓝 z₀, ∀ i j,
+        fderiv ℝ (coordinateGeodesicAngularDifferential Ψ i) (0, z) (1, 0) ⬝ᵥ
+          (g (Ψ (0, z)).1 *ᵥ coordinateGeodesicTangentDifferential Ψ j (0, z)) = 0) ∧
+      (∀ᶠ z in 𝓝 z₀, ∀ i j,
+        fderiv ℝ (coordinateGeodesicAngularDifferential Ψ i) (0, z) (1, 0) ⬝ᵥ
+          (g (Ψ (0, z)).1 *ᵥ fderiv ℝ (coordinateGeodesicAngularDifferential Ψ j) (0, z) (1, 0)) =
+        conformalCoordinateMetric roundStereographicScale (firstCoordinateProjection z) i j) ∧
+      ∀ᶠ z in 𝓝 z₀, ∀ i j, coordinateGeodesicTangentDifferential Ψ i (0, z) ⬝ᵥ
+        (g (Ψ (0, z)).1 *ᵥ coordinateGeodesicTangentDifferential Ψ j (0, z)) =
+        coordinateGeodesicTubeBaseMetric g s (secondCoordinateProjection z) i j := by
   let Q := secondCoordinateProjection (I := I) (J := J)
   let base : Slice I J → V M := s ∘ Q
   let n := coordinateStereographicNormalVelocity v e ν
@@ -193,7 +204,7 @@ theorem exists_coordinateStereographicNormalTube
   obtain ⟨β, hβ, hScalar⟩ := coordinateGeodesicThinSlice_exists_positive_scalar_lower_bound
     g Ψ z₀ b hDim hSmooth (hPos.mono fun p hp i j => (hg i j (Ψ p).1 hp).contDiffAt (hW.mem_nhds hp))
     (hPos.mono fun p hp => hSymm (Ψ p).1 hp) (hAS.mono fun _ h => h.1) hMix hRound hBt hBaseDet
-  refine ⟨U, ε, β, Ψ, hU, hz₀, hε, hβ, hInit, ?_, hScalar⟩
+  refine ⟨U, ε, β, Ψ, hU, hz₀, hε, hβ, hInit, ?_, hScalar, hAS.mono (fun _ h => h.1), hMix, hRound, hBt⟩
   intro t ht z hz
   obtain ⟨hΨ, hDer, hΨW, hRadial, hMixed⟩ := hFlow t ht z hz
   refine ⟨hΨ, hDer, coordinateGeodesicCollarPullbackMetric_eq_collarCoordinateMetric g Ψ _ ?_ ?_ ?_ ?_⟩
@@ -201,6 +212,39 @@ theorem exists_coordinateStereographicNormalTube
   · simpa only [collarCoordinateComponents_point] using hSymm (Ψ (t, z)).1 hΨW
   · simpa only [collarCoordinateComponents_point] using hRadial
   · simpa only [collarCoordinateComponents_point] using hMixed
+
+
+/-- An orthonormal normal frame and a stereographic angular chart produce
+an actual geodesic collar with positive thin slices. -/
+theorem exists_coordinateStereographicNormalTube
+    (g : V M → Matrix M M ℝ) {W : Set (V M)} (hW : IsOpen W)
+    (s : V J → V M) (ν : V J → E →L[ℝ] V M) {v : E} (hv : ‖v‖ = 1)
+    (e : V I →L[ℝ] PoleOrthogonal v) (z₀ : Slice I J)
+    (he : ∀ x y, ⟪e x, e y⟫_ℝ = x ⬝ᵥ y) (hDim : 1 < Fintype.card I)
+    (hp₀ : s (secondCoordinateProjection z₀) ∈ W)
+    (hDet : IsUnit (g (s (secondCoordinateProjection z₀))).det)
+    (hBaseDet : IsUnit (coordinateGeodesicTubeBaseMetric g s (secondCoordinateProjection z₀)).det)
+    (hg : ∀ i j, ContDiffOn ℝ ∞ (fun y => g y i j) W)
+    (hSymm : ∀ y ∈ W, ∀ i j, g y i j = g y j i)
+    (hs : ∀ᶠ y in 𝓝 (secondCoordinateProjection z₀), ContDiffAt ℝ ∞ s y)
+    (hFrame : ∀ᶠ y in 𝓝 (secondCoordinateProjection z₀), ContDiffAt ℝ ∞ ν y ∧
+      (∀ u w : E, ν y u ⬝ᵥ (g (s y) *ᵥ ν y w) = ⟪u, w⟫_ℝ) ∧
+      ∀ (u : E) (w : V J), ν y u ⬝ᵥ (g (s y) *ᵥ fderiv ℝ s y w) = 0) :
+    ∃ (U : Set (Slice I J)) (ε β : ℝ) (Ψ : ℝ × Slice I J → V M × V M),
+      IsOpen U ∧ z₀ ∈ U ∧ 0 < ε ∧ 0 < β ∧
+      (∀ z ∈ U, Ψ (0, z) = (s (secondCoordinateProjection z), coordinateStereographicNormalVelocity v e ν z)) ∧
+      (∀ t ∈ Ioo (-ε) ε, ∀ z ∈ U,
+        ContDiffAt ℝ ∞ Ψ (t, z) ∧
+        HasDerivAt (fun u => Ψ (u, z)) (coordinateGeodesicVectorField g (Ψ (t, z))) t ∧
+        coordinateGeodesicCollarPullbackMetric g Ψ (collarCoordinatePoint t z) =
+          collarCoordinateMetric (coordinateGeodesicSlicePullbackMetric g Ψ) (collarCoordinatePoint t z)) ∧
+      ∀ᶠ r in 𝓝 0, r ≠ 0 →
+        β / r ^ 2 < coordinateScalarCurvature (coordinateGeodesicSlicePullbackMetric g Ψ r)
+          (coordinateChristoffel (coordinateGeodesicSlicePullbackMetric g Ψ r)) z₀ := by
+  obtain ⟨U, ε, β, Ψ, hU, hz, hε, hβ, hInit, hFlow, hScalar, _, _, _, _⟩ :=
+    exists_coordinateStereographicNormalTube_with_limiting_blocks g hW s ν hv e z₀
+      he hDim hp₀ hDet hBaseDet hg hSymm hs hFrame
+  exact ⟨U, ε, β, Ψ, hU, hz, hε, hβ, hInit, hFlow, hScalar⟩
 
 end
 

@@ -1180,3 +1180,5 @@ import Uniruledness.AbelianCover.CoordinatePullbackScalarCurvature
 import Uniruledness.AbelianCover.CoordinateGeodesicSurgeryCollar
 import Uniruledness.AbelianCover.CoordinateGeodesicStraightening
 import Uniruledness.AbelianCover.TorpedoProductCollar
+import Uniruledness.AbelianCover.CoordinateGeodesicCappedCollar
+import Uniruledness.AbelianCover.CoordinateCollarSliceChange
