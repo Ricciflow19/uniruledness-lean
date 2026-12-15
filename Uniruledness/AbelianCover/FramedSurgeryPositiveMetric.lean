@@ -1,4 +1,5 @@
-import Uniruledness.AbelianCover.FramedSurgeryCommonCylinder
+import Uniruledness.AbelianCover.FramedSurgeryExteriorCover
+import Uniruledness.AbelianCover.SurgeryCylinderTangentMetric
 import Uniruledness.AbelianCover.NativeSurgeryHandleCoordinateModel
 import Uniruledness.AbelianCover.RealModelTangentMaps
 import Uniruledness.AbelianCover.RiemannianTangentIsometryCoordinates
@@ -31,24 +32,22 @@ private abbrev Metric (I : Type u) (n : ℕ) [Fintype I] (P : Type u) [Topologic
     [ChartedSpace (Coord I n) P] [IsManifold (Model I n) ∞ P] :=
   ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := P) (Model I n))
 
-private def cylinderPairing (c : ℝ) (y : Cylinder E V) (u w : (ℝ × Euc m) × Euc n) : ℝ :=
-  u.1.1 * w.1.1 + unitSphereRoundRiemannianMetric.inner y.1.2 u.1.2 w.1.2 +
-    c * unitSphereRoundRiemannianMetric.inner y.2 u.2 w.2
-
 set_option maxHeartbeats 3300000 in
 /-- A compact framed surgery manifold carries a native PSC metric when
 its exterior carries the standard cylindrical end at a sufficiently
 small sphere scale. This theorem supplies the positive handle metric
 and verifies the metric gluing across the actual surgery overlap. -/
-theorem exists_framedSurgery_psc_of_cylindrical_exterior
+theorem exists_framedSurgery_psc_uniform_in_tube
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
     (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
-    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) M)
-    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
-    (hTubeInv : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
-    {a b R δ : ℝ} (ha : 1 < a) (haδ : a < δ) (hδb : δ < b) (hbR : b < R)
-    (hTubeSource : tube.source = univ ×ˢ ball (0 : V) R) :
+    (p₀ : Sphere E) (q₀ : Sphere V) (b : ℝ) (hb : 0 < b) :
+    ∃ c₀ > 0, ∀ (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (_ : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (_ : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    {a R δ : ℝ} (_ : 1 < a) (_ : a < δ) (_ : δ < b) (_ : b < R)
+    (_ : tube.source = univ ×ˢ ball (0 : V) R),
     ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
+      {x | a < ρ x} = (tube '' (univ ×ˢ closedBall (0 : V) a))ᶜ ∧
       let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
       let D := nativeSurgeryHandleOpen (E := E) (V := V) b
       letI : ChartedSpace (E × Euc n) (E × Sphere V) := productSelfChartedSpace
@@ -62,21 +61,29 @@ theorem exists_framedSurgery_psc_of_cylindrical_exterior
         (F : OpenPartialHomeomorph (Cylinder E V) U),
         F.source = {y | y.1.1 ∈ Ioo (Real.log a) (Real.log b)} ∧
         (∀ y ∈ F.source, (F y).1 = tube (y.1.2, Real.exp y.1.1 • (y.2 : V))) ∧
-        ∃ c₀ > 0, ∀ (c : ℝ), 0 < c → c ≤ c₀ → ∀ G₀ : Metric I n U,
+        ContMDiffOn (CylModel m n) (Model I n) ∞ F F.source ∧
+        ContMDiffOn (Model I n) (CylModel m n) ∞ F.symm F.target ∧
+        ∀ (c : ℝ), 0 < c → c ≤ c₀ → ∀ G₀ : Metric I n U,
           (∀ q : U, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G₀ q) (chartAt (Coord I n) q q)) →
           (∀ y ∈ F.source, ∀ u w : (ℝ × Euc m) × Euc n,
             let D₀ := mfderiv (CylModel m n) (Model I n) F y;
-            G₀.inner (F y) (D₀ u) (D₀ w) = cylinderPairing c y u w) →
+            G₀.inner (F y) (D₀ u) (D₀ w) = framedSurgeryCylinderPairing c y u w) →
           letI := openOverlapChartedSpace (E := Coord I n) e
           letI := openOverlapGlue_isManifold e he hei
           CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
             ∃ G : Metric I n (OpenOverlapGlue e), ∀ q : OpenOverlapGlue e,
               positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G q) (chartAt (Coord I n) q q) := by
+  obtain ⟨aScale, c₀, haScale, hc₀, hCapCyl⟩ :=
+    nativeSurgeryHandle_exists_psc_exact_cylinder (V := V) (n := n) (m := m)
+      p₀ eDisk hDisk hn hb.le
+  obtain ⟨c₁, hc₁, hCap⟩ := nativeSurgeryHandle_exists_coordinateModel_psc (V := V) (n := n) aScale haScale
+    eDisk hDisk hn hb.le
+  refine ⟨min c₀ c₁, lt_min hc₀ hc₁, ?_⟩
+  intro tube hTube hTubeInv a R δ ha haδ hδb hbR hTubeSource
   have ha₀ := zero_lt_one.trans ha
   have hab := haδ.trans hδb
-  have hb₀ := ha₀.trans hab
-  obtain ⟨ρ, hρ, e, hRadii, heSource, _, _, hSwap, hCover, he, hei, hCompact, hT2⟩ :=
-    exists_framedSurgery_compactHausdorff (m := m) (n := n) (Model I n) p₀ q₀ tube hTube hTubeInv
+  obtain ⟨ρ, hρ, e, hRadii, heSource, _, _, hSwap, hCover, he, hei, hCompact, hT2, hBelow⟩ :=
+    exists_framedSurgery_compactHausdorff_with_cutoff (m := m) (n := n) (Model I n) p₀ q₀ tube hTube hTubeInv
       ha₀ haδ hδb hbR hTubeSource
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   let D := nativeSurgeryHandleOpen (E := E) (V := V) b
@@ -110,17 +117,13 @@ theorem exists_framedSurgery_psc_of_cylindrical_exterior
     exact hGSm
   have hGCoord : ContMDiffOn (CylModel m n) (Model I n) ∞ (G : Cylinder E V → D) G.source :=
     hId.comp_contMDiffOn hGSelf
-  obtain ⟨aScale, c₀, haScale, hc₀, hCapCyl⟩ :=
-    nativeSurgeryHandle_exists_psc_exact_cylinder (V := V) (n := n) (m := m)
-      p₀ eDisk hDisk hn hb₀.le
-  obtain ⟨c₁, hc₁, hCap⟩ := nativeSurgeryHandle_exists_coordinateModel_psc (V := V) (n := n) aScale haScale
-    eDisk hDisk hn hb₀.le
-  refine ⟨ρ, hρ, e, heCoord, heiCoord, F, hFS, hFE, min c₀ c₁, lt_min hc₀ hc₁, ?_⟩
+  have hExterior := framedTube_radialExterior_eq_compl_closedDisk tube ρ hab hRadii hBelow
+  refine ⟨ρ, hρ, hExterior, e, heCoord, heiCoord, F, hFS, hFE, hFSm, hFI, ?_⟩
   intro c hc hcSmall G₀ hPSC₀ hCyl₀
   obtain ⟨G₁, hPSC₁, hPair⟩ := hCap c hc (hcSmall.trans (min_le_right _ _))
   have hCyl₁ (y : Cylinder E V) (hy : y ∈ F.source) (u w : (ℝ × Euc m) × Euc n) :
       G₁.inner (G y) ((mfderiv (CylModel m n) (Model I n) G y) u)
-        ((mfderiv (CylModel m n) (Model I n) G y) w) = cylinderPairing c y u w := by
+        ((mfderiv (CylModel m n) (Model I n) G y) w) = framedSurgeryCylinderPairing c y u w := by
     let Φ : Cylinder E V → E × Sphere V := Prod.map (logarithmicPolarHomeomorph p₀) id
     have hyG : y ∈ G.source := hGS.symm ▸ hy
     have hEq : (Subtype.val : D → E × Sphere V) ∘ G =ᶠ[𝓝 y] Φ :=
@@ -180,6 +183,46 @@ theorem exists_framedSurgery_psc_of_cylindrical_exterior
       (fun u' w' => (hCyl₁ y hy u' w').trans (hCyl₀ y hy u' w').symm) u w
   exact ⟨hCompact, hT2, exists_matchedOpenOverlap_positiveRiemannianMetric_of_tangent_isometry e
     heCoord heiCoord G₀ G₁ hPSC₀ hPSC₁ hIso⟩
+
+/-- A matching exterior cylinder gives a native PSC metric on the compact
+surgery manifold. This formulation chooses the cutoff and charts first. -/
+theorem exists_framedSurgery_psc_of_cylindrical_exterior
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y) (hn : 1 < n)
+    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    {a b R δ : ℝ} (ha : 1 < a) (haδ : a < δ) (hδb : δ < b) (hbR : b < R)
+    (hTubeSource : tube.source = univ ×ˢ ball (0 : V) R) :
+    ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
+      let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+      let D := nativeSurgeryHandleOpen (E := E) (V := V) b
+      letI : ChartedSpace (E × Euc n) (E × Sphere V) := productSelfChartedSpace
+      letI : IsManifold 𝓘(ℝ, E × Euc n) ω (E × Sphere V) := productSelf_isManifold
+      let L := nativeSurgeryHandleBasis eDisk n
+      letI : ChartedSpace (Coord I n) D := realLinearChartedSpace (M := D) L.symm
+      letI : IsManifold (Model I n) ∞ D := realLinearChartedSpace_isManifold (M := D) (n := ∞) L.symm
+      ∃ (e : OpenPartialHomeomorph U D)
+        (he : ContMDiffOn (Model I n) (Model I n) ∞ e e.source)
+        (hei : ContMDiffOn (Model I n) (Model I n) ∞ e.symm e.target)
+        (F : OpenPartialHomeomorph (Cylinder E V) U),
+        F.source = {y | y.1.1 ∈ Ioo (Real.log a) (Real.log b)} ∧
+        (∀ y ∈ F.source, (F y).1 = tube (y.1.2, Real.exp y.1.1 • (y.2 : V))) ∧
+        ∃ c₀ > 0, ∀ (c : ℝ), 0 < c → c ≤ c₀ → ∀ G₀ : Metric I n U,
+          (∀ q : U, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G₀ q) (chartAt (Coord I n) q q)) →
+          (∀ y ∈ F.source, ∀ u w : (ℝ × Euc m) × Euc n,
+            let D₀ := mfderiv (CylModel m n) (Model I n) F y;
+            G₀.inner (F y) (D₀ u) (D₀ w) = framedSurgeryCylinderPairing c y u w) →
+          letI := openOverlapChartedSpace (E := Coord I n) e
+          letI := openOverlapGlue_isManifold e he hei
+          CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+            ∃ G : Metric I n (OpenOverlapGlue e), ∀ q : OpenOverlapGlue e,
+              positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G q) (chartAt (Coord I n) q q) := by
+  obtain ⟨c₀, hc₀, hAttach⟩ := exists_framedSurgery_psc_uniform_in_tube
+    (M := M) (V := V) (m := m) (n := n) eDisk hDisk hn p₀ q₀ b (zero_lt_one.trans (ha.trans (haδ.trans hδb)))
+  obtain ⟨ρ, hρ, _, e, he, hei, F, hFS, hFE, _, _, hPSC⟩ :=
+    hAttach tube hTube hTubeInv ha haδ hδb hbR hTubeSource
+  exact ⟨ρ, hρ, e, he, hei, F, hFS, hFE, c₀, hc₀, hPSC⟩
 
 end
 

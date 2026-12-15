@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.PositiveRiemannianCoordinateGluing
 import Uniruledness.AbelianCover.NativeCoordinateMetricCompatibility
 import Uniruledness.AbelianCover.CoordinatePullbackComposition
+import Uniruledness.AbelianCover.SmoothChartTangentMetric
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 
 /-! Construct a native PSC metric from smooth charts chosen for a geometric construction. -/
@@ -164,6 +165,134 @@ theorem exists_riemannianMetric_of_positive_smoothCharts {Λ : Type*}
   intro q
   obtain ⟨i, hi⟩ := hCover q
   exact (hFound (i, q) q ⟨hi, mem_chart_source _ _⟩).2
+
+omit [IsManifold 𝓘(ℝ, I → ℝ) ∞ M] in
+private theorem smoothChart_pullback_reverse
+    (e f : OpenPartialHomeomorph M (V (I := I)))
+    (he : ContMDiffOn (Model I) (Model I) ∞ e e.source)
+    (hei : ContMDiffOn (Model I) (Model I) ∞ e.symm e.target)
+    (hf : ContMDiffOn (Model I) (Model I) ∞ f f.source)
+    (hfi : ContMDiffOn (Model I) (Model I) ∞ f.symm f.target)
+    (q : M) (hqe : q ∈ e.source) (hqf : q ∈ f.source)
+    (g h : V (I := I) → Matrix I I ℝ)
+    (hEq : g (e q) = coordinateMetricPullback h (f ∘ e.symm) (e q)) :
+    h (f q) = coordinateMetricPullback g (e ∘ f.symm) (f q) := by
+  let S := e ∘ f.symm
+  let T := f ∘ e.symm
+  have hS : S (f q) = e q := congrArg e (f.left_inv hqf)
+  have hDS : DifferentiableAt ℝ S (f q) :=
+    (contMDiffAt_iff_contDiffAt.mp (realOpenChart_transition_localDiffeomorph f e hf hfi he hei
+      q hqf hqe).contMDiffAt).differentiableAt (by simp)
+  have hDT : DifferentiableAt ℝ T (S (f q)) := by
+    rw [hS]
+    exact (contMDiffAt_iff_contDiffAt.mp (realOpenChart_transition_localDiffeomorph e f he hei hf hfi
+      q hqe hqf).contMDiffAt).differentiableAt (by simp)
+  have hGerm : T ∘ S =ᶠ[𝓝 (f q)] id := by
+    have ht : f q ∈ f.target := f.map_source hqf
+    have hNear : ∀ᶠ y in 𝓝 (f q), f.symm y ∈ e.source := (f.symm.continuousAt ht).eventually (by
+      rw [f.left_inv hqf]
+      exact e.open_source.eventually_mem hqe)
+    filter_upwards [f.open_target.eventually_mem ht, hNear] with y hy hy'
+    change f (e.symm (e (f.symm y))) = y
+    rw [e.left_inv hy', f.right_inv hy]
+  calc
+    h (f q) = coordinateMetricPullback h id (f q) := (congrFun (coordinateMetricPullback_id h) (f q)).symm
+    _ = coordinateMetricPullback h (T ∘ S) (f q) := by
+      simp only [coordinateMetricPullback, coordinateJacobianMatrix, hGerm.fderiv_eq, hGerm.self_of_nhds]
+    _ = coordinateMetricPullback (coordinateMetricPullback h T) S (f q) :=
+      coordinateMetricPullback_comp h T S (f q) hDT hDS
+    _ = coordinateMetricPullback g S (f q) := by
+      unfold coordinateMetricPullback
+      change _ * coordinateMetricPullback h T (S (f q)) * _ = _ * g (S (f q)) * _
+      rw [hS, ← hEq]
+
+set_option maxHeartbeats 2400000 in
+/-- Extend PSC coefficients from auxiliary charts by an existing native
+metric on a complementary open set. Only the pullback from the native
+metric to the auxiliary chart is needed on their overlap. -/
+theorem exists_riemannianMetric_replacement {Λ : Type*}
+    (G : Metric (I := I) (M := M)) (W : Set M) (hW : IsOpen W)
+    (hG : ∀ q ∈ W, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G q) (chartAt (V (I := I)) q q))
+    (c : Λ → OpenPartialHomeomorph M (V (I := I))) (U : Λ → Set M)
+    (hU : ∀ i, IsOpen (U i)) (hSub : ∀ i, U i ⊆ (c i).source)
+    (hCover : ∀ q : M, q ∈ W ∨ ∃ i, q ∈ U i)
+    (hc : ∀ i, ContMDiffOn (Model I) (Model I) ∞ (c i) (c i).source)
+    (hci : ∀ i, ContMDiffOn (Model I) (Model I) ∞ (c i).symm (c i).target)
+    (g : Λ → V (I := I) → Matrix I I ℝ)
+    (hg : ∀ i q, q ∈ U i → positiveSmoothCoordinateMetricAt (g i) (c i q))
+    (hEq : ∀ i j q, q ∈ U i → q ∈ U j →
+      g i (c i q) = coordinateMetricPullback (g j) (c j ∘ (c i).symm) (c i q))
+    (hOld : ∀ i p q, q ∈ U i → q ∈ W → q ∈ (chartAt (V (I := I)) p).source →
+      g i (c i q) = coordinateMetricPullback (riemannianPreferredChartMatrix G p)
+        (chartAt (V (I := I)) p ∘ (c i).symm) (c i q)) :
+    ∃ G' : Metric (I := I) (M := M),
+      (∀ q : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G' q) (chartAt (V (I := I)) q q)) ∧
+      (∀ q ∈ W, ∀ u w : V (I := I), G'.inner q u w = G.inner q u w) ∧
+      ∀ i q, q ∈ U i → ∀ u w : V (I := I),
+        let L := mfderiv (Model I) (Model I) (c i) q
+        G'.inner q u w = (L u) ⬝ᵥ (g i (c i q) *ᵥ L w) := by
+  let C : Λ ⊕ M → OpenPartialHomeomorph M (V (I := I)) := Sum.elim c (chartAt (V (I := I)))
+  let A : Λ ⊕ M → Set M := Sum.elim U (fun p => W ∩ (chartAt (V (I := I)) p).source)
+  let B : Λ ⊕ M → V (I := I) → Matrix I I ℝ := Sum.elim g (riemannianPreferredChartMatrix G)
+  have hAS (i : Λ ⊕ M) : A i ⊆ (C i).source := by
+    cases i with
+    | inl i => exact hSub i
+    | inr p => exact inter_subset_right
+  have hAC : ∀ q : M, ∃ i, q ∈ A i := fun q => by
+    rcases hCover q with hq | ⟨i, hi⟩
+    · exact ⟨.inr q, hq, mem_chart_source _ _⟩
+    · exact ⟨.inl i, hi⟩
+  have hA (i : Λ ⊕ M) : IsOpen (A i) := by
+    cases i with
+    | inl i => exact hU i
+    | inr p => exact hW.inter (chartAt (V (I := I)) p).open_source
+  have hC (i : Λ ⊕ M) : ContMDiffOn (Model I) (Model I) ∞ (C i) (C i).source := by
+    cases i with
+    | inl i => exact hc i
+    | inr p => exact contMDiffOn_chart
+  have hCi (i : Λ ⊕ M) : ContMDiffOn (Model I) (Model I) ∞ (C i).symm (C i).target := by
+    cases i with
+    | inl i => exact hci i
+    | inr p => exact contMDiffOn_chart_symm
+  have hB (i : Λ ⊕ M) (q : M) (hq : q ∈ A i) : positiveSmoothCoordinateMetricAt (B i) (C i q) := by
+    cases i with
+    | inl i => exact hg i q hq
+    | inr p =>
+      apply riemannianMetricCoordinateMatrix_positive_chart_independent G q p q (mem_chart_source _ _) hq.2
+      exact hG q hq.1
+  have hCompat (i j : Λ ⊕ M) (q : M) (hi : q ∈ A i) (hj : q ∈ A j) :
+      B i (C i q) = coordinateMetricPullback (B j) (C j ∘ (C i).symm) (C i q) := by
+    rcases i with i | p <;> rcases j with j | p'
+    · exact hEq i j q hi hj
+    · exact hOld i p' q hi hj.1 hj.2
+    · exact smoothChart_pullback_reverse (c j) (chartAt (V (I := I)) p) (hc j) (hci j)
+        (contMDiffOn_chart (I := Model I) (x := p)) (contMDiffOn_chart_symm (I := Model I) (x := p))
+        q (hSub j hj) hi.2 (g j) (riemannianPreferredChartMatrix G p) (hOld j p q hj hi.1 hi.2)
+    · exact (riemannianMetricCoordinateMatrix_chartChange G p p' q hi.2 hj.2).symm
+  obtain ⟨G', hPSC, hMatch⟩ := exists_riemannianMetric_of_positive_smoothCharts C A hA hAC hAS hC hCi B hB hCompat
+  refine ⟨G', hPSC, ?_, ?_⟩
+  · intro q hq u w
+    let d := chartAt (V (I := I)) q
+    have hqD : q ∈ d.source := mem_chart_source _ _
+    have h := (hMatch (.inr q) q q ⟨hq, hqD⟩ hqD).self_of_nhds
+    change riemannianPreferredChartMatrix G' q (d q) =
+      coordinateMetricPullback (riemannianPreferredChartMatrix G q) (d ∘ d.symm) (d q) at h
+    have hId : (d ∘ d.symm : V (I := I) → V (I := I)) =ᶠ[𝓝 (d q)] id :=
+      (d.open_target.eventually_mem (d.map_source hqD)).mono fun x hx => d.right_inv hx
+    have hA' : coordinateMetricPullback (riemannianPreferredChartMatrix G q) (d ∘ d.symm) (d q) =
+        riemannianPreferredChartMatrix G q (d q) := by
+      calc
+        _ = coordinateMetricPullback (riemannianPreferredChartMatrix G q) id (d q) := by
+          simp only [coordinateMetricPullback, coordinateJacobianMatrix, hId.fderiv_eq, hId.self_of_nhds]
+        _ = _ := congrFun (coordinateMetricPullback_id (riemannianPreferredChartMatrix G q)) (d q)
+    have h₀ := riemannian_inner_eq_smoothChart_pair G' d q hqD (contMDiffOn_chart (I := Model I))
+      (riemannianPreferredChartMatrix G q) h u w
+    have h₁ := riemannian_inner_eq_smoothChart_pair G d q hqD (contMDiffOn_chart (I := Model I))
+      (riemannianPreferredChartMatrix G q) hA'.symm u w
+    exact h₀.trans h₁.symm
+  · intro i q hq u w
+    exact riemannian_inner_eq_smoothChart_pair G' (c i) q (hSub i hq) (hc i) (g i)
+      (hMatch (.inl i) q q hq (mem_chart_source _ _)).self_of_nhds u w
 
 end
 

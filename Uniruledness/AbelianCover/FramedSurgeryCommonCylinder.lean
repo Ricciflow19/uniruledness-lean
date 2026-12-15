@@ -10,7 +10,9 @@ open scoped ContDiff Manifold
 
 noncomputable section
 
-private theorem exists_smoothChart_restrictTarget {P M E F H K : Type*}
+/-- A smooth partial homeomorphism whose image lies in an open submanifold
+can be regarded as a smooth partial homeomorphism to that submanifold. -/
+theorem exists_smoothChart_restrictTarget {P M E F H K : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     [TopologicalSpace H] [TopologicalSpace K] [TopologicalSpace P] [TopologicalSpace M]
     [ChartedSpace H P] [ChartedSpace K M]

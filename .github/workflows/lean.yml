@@ -3118,4 +3118,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_commonCylinder
           #print axioms Uniruledness.AbelianCover.riemannian_inner_eq_smoothChart_pair
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_psc_of_cylindrical_exterior
+          #print axioms Uniruledness.AbelianCover.coordinateSurgeryCollarWithBase_positive
+          #print axioms Uniruledness.AbelianCover.coordinateSurgeryCollarWithBase_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateSurgery_family_exists_roundCylinder_extension
+          #print axioms Uniruledness.AbelianCover.framedTube_radialExterior_eq_compl_closedDisk
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgeryExterior_cover
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_compactHausdorff_with_cutoff
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_pair_scaled_chartInverse
+          #print axioms Uniruledness.AbelianCover.surgeryCylinderChartInverse_smooth
+          #print axioms Uniruledness.AbelianCover.surgeryCylinderChartInverse_pair
+          #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_replacement
+          #print axioms Uniruledness.AbelianCover.exists_surgeryTube_profileCoordinates
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_psc_uniform_in_tube
           LEAN

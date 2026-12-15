@@ -16,6 +16,15 @@ private abbrev Indices (J : Type*) := PUnit.{1} ⊕ J
 private abbrev Collar := Indices J → ℝ
 private abbrev MetricField := Collar (J := J) → Matrix (Indices J) (Indices J) ℝ
 
+/-- Choose the outer metric above a cut and the inner metric below it. -/
+def coordinateCollarGlueAtRadius (B A : MetricField (J := J)) (c : ℝ) : MetricField (J := J) :=
+  coordinateMetricGlue {z | c < (collarCoordinateComponents z).1} B A
+
+/-- Insert a reflected base deformation on the inner side of the original collar. -/
+def coordinateSurgeryCollarWithBase (H₀ : MetricField (J := J))
+    (B : ℝ → V (J := J) → Matrix J J ℝ) (T₀ : ℝ) : MetricField (J := J) :=
+  coordinateCollarGlueAtRadius H₀ (collarCoordinateMetric (fun t => B (-t + (-T₀ - 2)))) ((-T₀ - 2) + 1)
+
 /-- Translation in the radial coordinate shifts the family of slice
 metrics and preserves the local PSC condition. -/
 theorem coordinateCollarTranslation_positiveSmoothAt (B : ℝ → V (J := J) → Matrix J J ℝ) (d s : ℝ)
@@ -47,18 +56,18 @@ theorem coordinateCollarTranslation_positiveSmoothAt (B : ℝ → V (J := J) →
 
 /-- Splice two coordinate metrics at a radial cut in their common germ.
 The glued metric equals the chosen metric on either open side. -/
-theorem exists_coordinateCollar_glue_at_radius (B A : MetricField (J := J)) (x : V (J := J)) (c upper : ℝ)
+theorem coordinateCollarGlueAtRadius_positive (B A : MetricField (J := J)) (x : V (J := J)) (c upper : ℝ)
     (hMatch : B =ᶠ[𝓝 (collarCoordinatePoint c x)] A)
     (hB : ∀ s < upper, c < s → positiveSmoothCoordinateMetricAt B (collarCoordinatePoint s x))
     (hA : ∀ s ≤ c, positiveSmoothCoordinateMetricAt A (collarCoordinatePoint s x)) :
-    ∃ H : MetricField (J := J),
-      (∀ s < upper, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
+    let H := coordinateCollarGlueAtRadius B A c
+    (∀ s < upper, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
       (∀ s > c, H =ᶠ[𝓝 (collarCoordinatePoint s x)] B) ∧
       ∀ s ≤ c, H =ᶠ[𝓝 (collarCoordinatePoint s x)] A := by
   classical
   let P := collarCoordinateComponents (I := J)
   let U := {z | c < (P z).1}
-  let H := coordinateMetricGlue U B A
+  let H := coordinateCollarGlueAtRadius B A c
   have hCont : Continuous (fun z => (P z).1) := continuous_fst.comp P.continuous
   have hAbove (s : ℝ) (hs : c < s) : H =ᶠ[𝓝 (collarCoordinatePoint s x)] B := by
     have hMem : (P (collarCoordinatePoint s x)).1 ∈ Ioi c := hs
@@ -74,16 +83,27 @@ theorem exists_coordinateCollar_glue_at_radius (B A : MetricField (J := J)) (x :
       filter_upwards [hCont.continuousAt.eventually (isOpen_Iio.eventually_mem hMem)] with z hz
       have hz' : (P z).1 < c := hz
       exact ite_eq_right (not_lt_of_ge hz'.le)
-  refine ⟨H, ?_, hAbove, hBelow⟩
+  refine ⟨?_, hAbove, hBelow⟩
   intro s hs
   by_cases h : c < s
   · exact (positiveSmoothCoordinateMetricAt_congr (hAbove s h)).mpr (hB s hs h)
   · exact (positiveSmoothCoordinateMetricAt_congr (hBelow s (le_of_not_gt h))).mpr (hA s (le_of_not_gt h))
 
+/-- Splicing two metrics in their common germ gives a PSC collar. -/
+theorem exists_coordinateCollar_glue_at_radius (B A : MetricField (J := J)) (x : V (J := J)) (c upper : ℝ)
+    (hMatch : B =ᶠ[𝓝 (collarCoordinatePoint c x)] A)
+    (hB : ∀ s < upper, c < s → positiveSmoothCoordinateMetricAt B (collarCoordinatePoint s x))
+    (hA : ∀ s ≤ c, positiveSmoothCoordinateMetricAt A (collarCoordinatePoint s x)) :
+    ∃ H : MetricField (J := J),
+      (∀ s < upper, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
+      (∀ s > c, H =ᶠ[𝓝 (collarCoordinatePoint s x)] B) ∧
+      ∀ s ≤ c, H =ᶠ[𝓝 (collarCoordinatePoint s x)] A :=
+  ⟨_, coordinateCollarGlueAtRadius_positive B A x c upper hMatch hB hA⟩
+
 /-- Insert the PSC base deformation into the inner cylinder of the
 geodesic collar, leaving its outer germ and providing the round-base
 product at the new inner end. -/
-theorem exists_coordinateSurgeryCollar_glue_baseChange
+theorem coordinateSurgeryCollarWithBase_positive
     (H₀ : MetricField (J := J)) (B : ℝ → V (J := J) → Matrix J J ℝ)
     (P₀ P₁ : V (J := J) → Matrix J J ℝ) (x : V (J := J)) (T₀ T₁ S : ℝ)
     (hT₀ : 0 < T₀) (hT₁ : 0 < T₁) (hS : 0 < S)
@@ -92,8 +112,8 @@ theorem exists_coordinateSurgeryCollar_glue_baseChange
     (hBase : ∀ s, positiveSmoothCoordinateMetricAt (collarCoordinateMetric B) (collarCoordinatePoint s x))
     (hSymm : ∀ s y i j, B s y i j = B s y j i)
     (hBaseInner : ∀ t ≤ 0, B t = P₀) (hBaseOuter : ∀ t ≥ T₁, B t = P₁) :
-    ∃ H : MetricField (J := J),
-      (∀ s < 2 * S, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
+    let H := coordinateSurgeryCollarWithBase H₀ B T₀
+    (∀ s < 2 * S, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
       (∀ s ∈ Ioo S (2 * S), H =ᶠ[𝓝 (collarCoordinatePoint s x)] H₀) ∧
       ∀ s < -(T₀ + 2 + T₁), H =ᶠ[𝓝 (collarCoordinatePoint s x)] collarCoordinateMetric (fun _ => P₁) := by
   let d := -T₀ - 2
@@ -123,9 +143,9 @@ theorem exists_coordinateSurgeryCollar_glue_baseChange
     filter_upwards [hCont.continuousAt.eventually (isOpen_Ioi.eventually_mem hMem)] with y hy
     have hy' : d < (P y).1 := hy
     simp only [G, A, collarCoordinateMetric, hBaseInner _ (by linarith : -(P y).1 + d ≤ 0), P]
-  obtain ⟨H, hH, hUp, hDown⟩ := exists_coordinateCollar_glue_at_radius H₀ G x c (2 * S)
+  obtain ⟨hH, hUp, hDown⟩ := coordinateCollarGlueAtRadius_positive H₀ G x c (2 * S)
     ((hOuterCylinder c hCut).trans hNear.symm) (fun s hs _ => h₀ s hs) (fun s _ => hG s)
-  refine ⟨H, hH, fun s hs => hUp s (by linarith [hs.1]), ?_⟩
+  refine ⟨hH, fun s hs => hUp s (by linarith [hs.1]), ?_⟩
   intro s hs
   apply (hDown s (by dsimp [c, d]; linarith)).trans
   have hMem : (P (collarCoordinatePoint s x)).1 ∈ Iio (d - T₁) := by
@@ -136,6 +156,23 @@ theorem exists_coordinateSurgeryCollar_glue_baseChange
   filter_upwards [hCont.continuousAt.eventually (isOpen_Iio.eventually_mem hMem)] with y hy
   have hy' : (P y).1 < d - T₁ := hy
   simp only [G, A, collarCoordinateMetric, hBaseOuter _ (by linarith : T₁ ≤ -(P y).1 + d), P]
+
+/-- The base deformation admits a PSC splice with the prescribed end germs. -/
+theorem exists_coordinateSurgeryCollar_glue_baseChange
+    (H₀ : MetricField (J := J)) (B : ℝ → V (J := J) → Matrix J J ℝ)
+    (P₀ P₁ : V (J := J) → Matrix J J ℝ) (x : V (J := J)) (T₀ T₁ S : ℝ)
+    (hT₀ : 0 < T₀) (hT₁ : 0 < T₁) (hS : 0 < S)
+    (h₀ : ∀ s < 2 * S, positiveSmoothCoordinateMetricAt H₀ (collarCoordinatePoint s x))
+    (hOuterCylinder : ∀ s < -T₀, H₀ =ᶠ[𝓝 (collarCoordinatePoint s x)] collarCoordinateMetric (fun _ => P₀))
+    (hBase : ∀ s, positiveSmoothCoordinateMetricAt (collarCoordinateMetric B) (collarCoordinatePoint s x))
+    (hSymm : ∀ s y i j, B s y i j = B s y j i)
+    (hBaseInner : ∀ t ≤ 0, B t = P₀) (hBaseOuter : ∀ t ≥ T₁, B t = P₁) :
+    ∃ H : MetricField (J := J),
+      (∀ s < 2 * S, positiveSmoothCoordinateMetricAt H (collarCoordinatePoint s x)) ∧
+      (∀ s ∈ Ioo S (2 * S), H =ᶠ[𝓝 (collarCoordinatePoint s x)] H₀) ∧
+      ∀ s < -(T₀ + 2 + T₁), H =ᶠ[𝓝 (collarCoordinatePoint s x)] collarCoordinateMetric (fun _ => P₁) :=
+  ⟨_, coordinateSurgeryCollarWithBase_positive H₀ B P₀ P₁ x T₀ T₁ S hT₀ hT₁ hS
+    h₀ hOuterCylinder hBase hSymm hBaseInner hBaseOuter⟩
 
 end
 

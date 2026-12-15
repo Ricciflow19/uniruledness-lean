@@ -21,7 +21,7 @@ private abbrev Sphere (E : Type u) [NormedAddCommGroup E] := sphere (0 : E) 1
 
 /-- A framed tubular embedding in a compact Hausdorff space gives a compact
 Hausdorff surgery gluing along the annulus, with exactly matched radii. -/
-theorem exists_framedSurgery_compactHausdorff
+theorem exists_framedSurgery_compactHausdorff_with_cutoff
     {A H : Type u} [NormedAddCommGroup A] [NormedSpace ℝ A] [TopologicalSpace H] [ChartedSpace H M]
     (I : ModelWithCorners ℝ A H)
     {m n : ℕ} [Fact (Module.finrank ℝ E = m + 1)] [Fact (Module.finrank ℝ V = n + 1)]
@@ -44,7 +44,8 @@ theorem exists_framedSurgery_compactHausdorff
           (e x).1 = (Real.exp t • (p : E), q)) ∧
         ContMDiffOn I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ e e.source ∧
         ContMDiffOn ((𝓘(ℝ, E)).prod (𝓡 n)) I ∞ e.symm e.target ∧
-        CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) := by
+        CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+        ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b) := by
   have hab := hac.trans hcb
   have hb := ha.trans hab
   have : CompactSpace (Sphere E) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
@@ -229,10 +230,41 @@ theorem exists_framedSurgery_compactHausdorff
         exact ⟨⟨y, hy'.trans_lt hcb⟩, hy', rfl⟩
     rw [hIm]
     exact (isCompact_closedBall _ _).prod isCompact_univ
-  refine ⟨ρ, hρ, e, hRadius, hESource, hETarget, hE, hESwap, hCylinder, hEFwd, hEInv, ?_⟩
-  exact collaredOpenOverlapGlue_compactHausdorff e (ρ ∘ Subtype.val) (fun y => ‖y.1.1‖)
+  obtain ⟨hCompact, hT2⟩ := collaredOpenOverlapGlue_compactHausdorff e (ρ ∘ Subtype.val) (fun y => ‖y.1.1‖)
     (hρ.comp continuous_subtype_val) (continuous_fst.comp continuous_subtype_val).norm
     a c b hac hcb (fun y => y.2) hESource hETarget hE hK hDcut
+  exact ⟨ρ, hρ, e, hRadius, hESource, hETarget, hE, hESwap, hCylinder, hEFwd, hEInv, hCompact, hT2, hBelow b le_rfl⟩
+
+/-- The surgery is compact Hausdorff with both parametrizations smooth
+and the actual radii matched on the gluing overlap. -/
+theorem exists_framedSurgery_compactHausdorff
+    {A H : Type u} [NormedAddCommGroup A] [NormedSpace ℝ A] [TopologicalSpace H] [ChartedSpace H M]
+    (I : ModelWithCorners ℝ A H)
+    {m n : ℕ} [Fact (Module.finrank ℝ E = m + 1)] [Fact (Module.finrank ℝ V = n + 1)]
+    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (hTubeSmooth : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) I ∞ tube tube.source)
+    (hTubeInvSmooth : ContMDiffOn I ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    (hTube : tube.source = univ ×ˢ ball (0 : V) r) :
+    ∃ (ρ : M → ℝ) (hρ : Continuous ρ),
+      let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+      let D : Opens (E × Sphere V) := ⟨{x | ‖x.1‖ < b}, isOpen_lt continuous_fst.norm continuous_const⟩
+      ∃ e : OpenPartialHomeomorph U D,
+        (∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖) ∧
+        e.source = {x | ρ x.1 < b} ∧ e.target = {y | a < ‖y.1.1‖} ∧
+        (∀ x ∈ e.source, ρ x.1 = ‖(e x).1.1‖) ∧
+        (∀ x ∈ e.source, let z := tube.symm x.1;
+          (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+        (∀ x ∈ e.source, ∃ (t : ℝ) (p : Sphere E) (q : Sphere V),
+          t ∈ Ioo (Real.log a) (Real.log b) ∧ x.1 = tube (p, Real.exp t • (q : V)) ∧
+          (e x).1 = (Real.exp t • (p : E), q)) ∧
+        ContMDiffOn I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ e e.source ∧
+        ContMDiffOn ((𝓘(ℝ, E)).prod (𝓡 n)) I ∞ e.symm e.target ∧
+        CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) := by
+  obtain ⟨ρ, hρ, e, hRadii, hSrc, hTgt, hRad, hSwap, hCyl, hF, hG, hCompact, hT2, _⟩ :=
+    exists_framedSurgery_compactHausdorff_with_cutoff I (m := m) (n := n) p₀ q₀ tube hTubeSmooth hTubeInvSmooth
+      ha hac hcb hbr hTube
+  exact ⟨ρ, hρ, e, hRadii, hSrc, hTgt, hRad, hSwap, hCyl, hF, hG, hCompact, hT2⟩
 
 end
 
