@@ -48,6 +48,37 @@ private theorem frameBasisInSpan_val (V : Submodule ℝ E) (v : J → E)
   rw [OrthonormalBasis.coe_mk]
   rfl
 
+/-- The isometric synthesis map of an orthonormal frame into its
+ambient space. -/
+def orthonormalFrameSynthesis (v : J → E) (hv : Orthonormal ℝ v) : C J →ₗᵢ[ℝ] E :=
+  (Submodule.span ℝ (range v)).subtypeₗᵢ.comp ((frameBasisInSpan _ v rfl hv).repr.symm.toLinearIsometry)
+
+theorem orthonormalFrameSynthesis_apply (v : J → E) (hv : Orthonormal ℝ v) (x : C J) :
+    orthonormalFrameSynthesis v hv x = ∑ j, x j • v j := by
+  let B := frameBasisInSpan (Submodule.span ℝ (range v)) v rfl hv
+  change (B.repr.symm x).val = _
+  rw [← B.sum_repr_symm]
+  change (Submodule.span ℝ (range v)).subtype (∑ j, x j • B j) = _
+  simp [Finset.sum_congr, B, frameBasisInSpan_val]
+
+theorem orthonormalFrameSynthesis_mem_span (v : J → E) (hv : Orthonormal ℝ v) (x : C J) :
+    orthonormalFrameSynthesis v hv x ∈ Submodule.span ℝ (range v) :=
+  ((frameBasisInSpan _ v rfl hv).repr.symm x).property
+
+/-- Inner products with an orthonormal frame give the coordinates of
+vectors in its span. -/
+theorem orthonormalFrameSynthesis_inner (v : J → E) (hv : Orthonormal ℝ v)
+    (x : E) (hx : x ∈ Submodule.span ℝ (range v)) :
+    orthonormalFrameSynthesis v hv (WithLp.toLp 2 (fun j => ⟪v j, x⟫_ℝ)) = x := by
+  let B := frameBasisInSpan (Submodule.span ℝ (range v)) v rfl hv
+  have hCoord : WithLp.toLp 2 (fun j => ⟪v j, x⟫_ℝ) = B.repr ⟨x, hx⟩ := by
+    ext j
+    rw [OrthonormalBasis.repr_apply_apply]
+    change ⟪v j, x⟫_ℝ = ⟪(B j).val, x⟫_ℝ
+    rw [frameBasisInSpan_val]
+  rw [hCoord]
+  exact congrArg Subtype.val (B.repr.symm_apply_apply ⟨x, hx⟩)
+
 private theorem orthonormalFrameCoordinateMap_eq_repr {V : Submodule ℝ E} {v w : J → E}
     (hv : Orthonormal ℝ v) (hw : Orthonormal ℝ w)
     (hV : Submodule.span ℝ (range v) = V) (hW : Submodule.span ℝ (range w) = V) :

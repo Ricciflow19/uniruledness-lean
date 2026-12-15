@@ -33,6 +33,19 @@ theorem gramNormalizeFrame_orthonormal {v : J → E} (hv : LinearIndependent ℝ
   rw [← Matrix.gram_eq_one_iff_orthonormal, h, ← Matrix.mul_assoc]
   exact gramNormalization_orthonormal _ (Matrix.posDef_gram_of_linearIndependent hv)
 
+/-- Orthonormalization preserves the span of an independent frame. -/
+theorem gramNormalizeFrame_span {v : J → E} (hv : LinearIndependent ℝ v) :
+    Submodule.span ℝ (range (gramNormalizeFrame v)) = Submodule.span ℝ (range v) := by
+  let : FiniteDimensional ℝ (Submodule.span ℝ (range v)) :=
+    FiniteDimensional.span_of_finite ℝ (finite_range v)
+  apply Submodule.eq_of_le_of_finrank_le
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨j, rfl⟩
+    exact Submodule.sum_mem _ (fun i _ => Submodule.smul_mem _ _
+      (Submodule.subset_span (mem_range_self i)))
+  · rw [finrank_span_eq_card (gramNormalizeFrame_orthonormal hv).linearIndependent,
+      finrank_span_eq_card hv]
+
 /-- The normalization keeps a frame that is already orthonormal. -/
 theorem gramNormalizeFrame_of_orthonormal {v : J → E} (hv : Orthonormal ℝ v) :
     gramNormalizeFrame v = v := by

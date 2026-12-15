@@ -3467,4 +3467,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedSurgery_secondHomotopy_surjective_from_retained
           #print axioms Uniruledness.AbelianCover.framedSurgery_secondHomotopy_surjective_of_overlap_generators
           #print axioms Uniruledness.AbelianCover.interiorFramedSurgery_secondHomotopy_surjective_of_original_generators
+          #print axioms Uniruledness.AbelianCover.onePointComplex_sphere_homotopicRel_const
+          #print axioms Uniruledness.AbelianCover.onePointComplex_orthogonal_complement_has_frame
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameSynthesis_apply
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameSynthesis_mem_span
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameSynthesis_inner
+          #print axioms Uniruledness.AbelianCover.gramNormalizeFrame_span
+          #print axioms Uniruledness.AbelianCover.onePointComplex_framed_subbundle_remove_unit_section
+          #print axioms Uniruledness.AbelianCover.onePointComplex_framed_subbundle_remove_orthonormal_sections
+          #print axioms Uniruledness.AbelianCover.onePointComplex_sphere_differential_normal_has_frame
+          #print axioms Uniruledness.AbelianCover.sphereNormalize_pos_smul
+          #print axioms Uniruledness.AbelianCover.sphereTangentRetraction_comp_inclusion
+          #print axioms Uniruledness.AbelianCover.sphereTangentRetraction_apply_radial
+          #print axioms Uniruledness.AbelianCover.sphereTangentRetraction_surjective
+          #print axioms Uniruledness.AbelianCover.sphereTangentRetraction_ker
+          #print axioms Uniruledness.AbelianCover.continuous_sphereImmersionProjectedDifferential
+          #print axioms Uniruledness.AbelianCover.sphereImmersionProjectedDifferential_ker
+          #print axioms Uniruledness.AbelianCover.sphereImmersionProjectedDifferential_range
+          #print axioms Uniruledness.AbelianCover.sphereImmersion_has_projected_normal_frame
           LEAN
