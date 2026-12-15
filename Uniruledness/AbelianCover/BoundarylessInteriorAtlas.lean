@@ -36,7 +36,7 @@ private def interiorExtendedChart (e : OpenPartialHomeomorph M H) : OpenPartialH
       continuousOn_toFun := (e.continuousOn_extend (I := I)).mono inter_subset_left
       continuousOn_invFun := (e.continuousOn_extend_symm (I := I)).mono inter_subset_left }
 
-private def interiorChart (p : manifoldInteriorOpen I (M := M)) :
+def interiorChart (p : manifoldInteriorOpen I (M := M)) :
     OpenPartialHomeomorph (manifoldInteriorOpen I (M := M)) E :=
   ((manifoldInteriorOpen I (M := M)).openPartialHomeomorphSubtypeCoe ⟨p⟩).trans
     (interiorExtendedChart I (chartAt H p.1))
@@ -174,6 +174,66 @@ theorem boundarylessInterior_contMDiff_into_iff
   apply (hv.comp x hs).congr_of_eventuallyEq
   filter_upwards [hc.eventually (c.open_source.eventually_mem hp)] with y hy
   exact (c.left_inv hy).symm
+
+/-- The restricted extended chart on the ambient space underlying
+a chart of the boundaryless interior. -/
+def boundarylessInteriorAmbientChart (p : M) : OpenPartialHomeomorph M E :=
+  interiorExtendedChart I (chartAt H p)
+
+theorem mem_boundarylessInteriorAmbientChart_source_iff (p x : M) :
+    x ∈ (boundarylessInteriorAmbientChart I p).source ↔
+      x ∈ (extChartAt I p).source ∧ I.IsInteriorPoint x := by
+  let c := extChartAt I p
+  change (x ∈ c.source ∧ c x ∈ interior (range I)) ↔ _
+  constructor
+  · rintro ⟨hx, hy⟩
+    have h := (chartAt H p).mem_interior_extend_target ((chartAt H p).map_source (by simpa [c] using hx)) hy
+    exact ⟨hx, (I.isInteriorPoint_iff_of_mem_atlas (n := ∞) (by simp)
+      (chart_mem_atlas H p) (by simpa [c] using hx)).mpr h⟩
+  · rintro ⟨hx, hi⟩
+    have h := (I.isInteriorPoint_iff_of_mem_atlas (n := ∞) (by simp)
+      (chart_mem_atlas H p) (by simpa [c] using hx)).mp hi
+    exact ⟨hx, (chartAt H p).interior_extend_target_subset_interior_range h⟩
+
+omit [IsManifold I ∞ M] in
+theorem boundarylessInteriorAmbientChart_target (p : M) :
+    (boundarylessInteriorAmbientChart I p).target = interior (extChartAt I p).target := by
+  let c := extChartAt I p
+  change (c.restr (c ⁻¹' interior (range I))).target = interior c.target
+  rw [PartialEquiv.restr_target]
+  have hTarget : interior c.target = c.target ∩ interior (range I) := by
+    simp only [c, extChartAt_target, interior_inter,
+      ((chartAt H p).open_target.preimage I.continuous_symm).interior_eq, inter_assoc,
+      inter_eq_right.mpr interior_subset]
+  rw [hTarget]
+  ext z
+  change z ∈ c.target ∧ c (c.symm z) ∈ interior (range I) ↔ _
+  constructor <;> rintro ⟨hz, hz'⟩ <;> exact ⟨hz, by simpa only [c.right_inv hz] using hz'⟩
+
+theorem boundarylessInteriorChart_source (x : manifoldInteriorOpen I (M := M)) :
+    (interiorChart I x).source = Subtype.val ⁻¹' (boundarylessInteriorAmbientChart I x.val).source := by
+  change univ ∩ _ = _
+  exact univ_inter _
+
+theorem boundarylessInteriorChart_target (x : manifoldInteriorOpen I (M := M)) :
+    (interiorChart I x).target = (boundarylessInteriorAmbientChart I x.val).target := by
+  let c := boundarylessInteriorAmbientChart I x.val
+  apply le_antisymm
+  · intro z hz
+    exact hz.1
+  · intro z hz
+    have hSource : c.symm z ∈ c.source := c.map_target hz
+    have hInt := ((mem_boundarylessInteriorAmbientChart_source_iff I x.val (c.symm z)).mp hSource).2
+    refine ⟨hz, ?_⟩
+    change c.symm z ∈ ((manifoldInteriorOpen I (M := M)).openPartialHomeomorphSubtypeCoe ⟨x⟩).target
+    rw [Opens.openPartialHomeomorphSubtypeCoe_target]
+    exact hInt
+
+theorem boundarylessInteriorChart_symm_val
+    (x : manifoldInteriorOpen I (M := M)) {z : E} (hz : z ∈ (interiorChart I x).target) :
+    ((interiorChart I x).symm z).val = (extChartAt I x.val).symm z := by
+  let j := (manifoldInteriorOpen I (M := M)).openPartialHomeomorphSubtypeCoe ⟨x⟩
+  exact j.right_inv hz.2
 
 /-- A compact set contained in the interior remains compact when
 regarded inside the boundaryless manifold. -/

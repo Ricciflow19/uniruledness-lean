@@ -87,6 +87,31 @@ theorem eventually_surjective_mfderiv
   obtain ⟨u, hu⟩ := hFy (mvfderiv 𝓘(ℝ, D) c (r y) v)
   exact ⟨u, (isInvertible_mfderiv_extChartAt hys).injective hu⟩
 
+set_option maxHeartbeats 3900000 in
+/-- A neighborhood retraction is a submersion after restricting its
+domain to a smaller open neighborhood of the retracted image. -/
+theorem smooth_retraction_exists_submersion_neighborhood
+    {e : M → E} (he : ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, E) ∞ e)
+    {r : E → M} (hInv : r ∘ e = id) {V : Set E} (hV : IsOpen V) (hImage : range e ⊆ V)
+    (hr : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, D) ∞ r V) :
+    ∃ U : Set E, IsOpen U ∧ range e ⊆ U ∧ U ⊆ V ∧
+      ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, D) ∞ r U ∧
+      ∀ y ∈ U, Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, D) r y) := by
+  have hOnto (p : M) : Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, D) r (e p)) := by
+    have hp := hImage (mem_range_self p)
+    have hAt := (hr _ hp).contMDiffAt (hV.mem_nhds hp)
+    have hh := mfderiv_comp p (hAt.mdifferentiableAt (by simp)) ((he p).mdifferentiableAt (by simp))
+    rw [hInv, mfderiv_id] at hh
+    intro v
+    exact ⟨mfderiv 𝓘(ℝ, D) 𝓘(ℝ, E) e p v, (DFunLike.congr_fun hh v).symm⟩
+  let W := {y ∈ V | Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, D) r y)}
+  have hWV : interior W ⊆ V := interior_subset.trans (fun _ hz => hz.1)
+  refine ⟨interior W, isOpen_interior, ?_, hWV, hr.mono hWV, fun y hy => (interior_subset hy).2⟩
+  rintro _ ⟨p, rfl⟩
+  rw [mem_interior_iff_mem_nhds]
+  have hp := hImage (mem_range_self p)
+  exact (hV.eventually_mem hp).and (eventually_surjective_mfderiv hV hp hr (hOnto p))
+
 set_option maxHeartbeats 4000000 in
 /-- The nearest-point retraction can be chosen on a neighborhood
 where its derivative is everywhere surjective. -/
@@ -100,20 +125,9 @@ theorem compact_immersion_nearestPoint_smooth_submersion_on_neighborhood
   obtain ⟨V, hV, hImage, hr⟩ := compact_immersion_nearestPoint_smooth_on_neighborhood e he hInject hImm
   let r := compactNearestPoint e
   have hInv : r ∘ e = id := funext (compactNearestPoint_leftInverse e hInject)
-  have hOnto (p : M) : Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, D) r (e p)) := by
-    have hp := hImage (mem_range_self p)
-    have hAt := (hr _ hp).contMDiffAt (hV.mem_nhds hp)
-    have hh := mfderiv_comp p (hAt.mdifferentiableAt (by simp)) ((he p).mdifferentiableAt (by simp))
-    rw [hInv, mfderiv_id] at hh
-    intro v
-    exact ⟨mfderiv 𝓘(ℝ, D) 𝓘(ℝ, E) e p v, (DFunLike.congr_fun hh v).symm⟩
-  let W := {y ∈ V | Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, D) r y)}
-  refine ⟨interior W, isOpen_interior, ?_, hr.mono (interior_subset.trans (fun _ hz => hz.1)),
-    fun y hy => (interior_subset hy).2⟩
-  rintro _ ⟨p, rfl⟩
-  rw [mem_interior_iff_mem_nhds]
-  have hp := hImage (mem_range_self p)
-  exact (hV.eventually_mem hp).and (eventually_surjective_mfderiv hV hp hr (hOnto p))
+  obtain ⟨U, hU, hRange, _, hSmooth, hSub⟩ :=
+    smooth_retraction_exists_submersion_neighborhood he hInv hV hImage hr
+  exact ⟨U, hU, hRange, hSmooth, hSub⟩
 
 end
 

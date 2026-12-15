@@ -18,32 +18,28 @@ variable {D F X M : Type*}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [TopologicalSpace X] [ChartedSpace D X] [IsManifold 𝓘(ℝ, D) ∞ X]
   [CompactSpace X] [SecondCountableTopology X] [T2Space X]
-  [TopologicalSpace M] [ChartedSpace F M] [IsManifold 𝓘(ℝ, F) ∞ M]
-  [CompactSpace M] [Nonempty M] [T2Space M]
+  [TopologicalSpace M] [ChartedSpace F M] [IsManifold 𝓘(ℝ, F) ∞ M] [T2Space M]
 
-set_option maxHeartbeats 6600000 in
-/-- A smooth map into a compact smooth manifold of dimension greater
-than twice that of the source is homotopic to an immersed closed embedding. -/
-theorem compactManifold_smooth_exists_immersed_embedding_homotopic
-    (f : C(X, M)) (hf : ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ f)
-    (hDim : 2 * finrank ℝ D < finrank ℝ F) :
+section Submersion
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [Nontrivial E]
+
+set_option maxHeartbeats 5800000 in
+/-- A smooth map with a Euclidean lift through a smooth submersion is
+homotopic to an immersed closed embedding in the general-position range.
+Only the source and the image of the lift need to be compact. -/
+theorem compactSource_smooth_exists_immersed_embedding_homotopic_of_submersion
+    (f : C(X, M)) (h : C(X, E)) (hh : ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, E) ∞ h)
+    {U : Set E} (hU : IsOpen U) (hImage : range h ⊆ U) (r : E → M)
+    (hr : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) ∞ r U)
+    (hSub : ∀ y ∈ U, Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) r y))
+    (hLift : ∀ x, r (h x) = f x) (hDim : 2 * finrank ℝ D < finrank ℝ F) :
     ∃ g : C(X, M), ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ g ∧ IsClosedEmbedding g ∧
       (∀ x, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) g x)) ∧ f.Homotopic g := by
   obtain ⟨k, s, hs, hsEmb, hsImm⟩ := exists_embedding_euclidean_of_compact (I := 𝓘(ℝ, D)) (M := X)
-  obtain ⟨l, e, he, hEmb, hImm⟩ := exists_embedding_euclidean_of_compact (I := 𝓘(ℝ, F)) (M := M)
   let V := EuclideanSpace ℝ (Fin k)
-  let E := EuclideanSpace ℝ (Fin l)
   let P := (V × ℝ) →L[ℝ] E
-  let e' : C(M, E) := ⟨e, he.continuous⟩
-  let h := e' ∘ f
-  let r := compactNearestPoint e'
-  have hh : ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, E) ∞ h := he.comp hf
-  obtain ⟨U, hU, hImage, hr, hSub⟩ :=
-    compact_immersion_nearestPoint_smooth_submersion_on_neighborhood e' he hEmb.injective hImm
-  have : Nontrivial F := Module.nontrivial_of_finrank_pos (Nat.zero_le _ |>.trans_lt hDim)
-  let m := Classical.choice (inferInstance : Nonempty M)
-  have : Nontrivial (TangentSpace 𝓘(ℝ, F) m) := ‹Nontrivial F›
-  have : Nontrivial E := (hImm m).nontrivial
   obtain ⟨u, hu⟩ := exists_ne (0 : E)
   let B : P := (snd ℝ V ℝ).smulRight u
   have hB : B ≠ 0 := by
@@ -54,7 +50,7 @@ theorem compactManifold_smooth_exists_immersed_embedding_homotopic
   have : Nontrivial P := ⟨⟨B, 0, hB⟩⟩
   obtain ⟨G, hDense, hGood⟩ := exists_dense_affine_immersed_embedding_parameters
     hU hh hs hsEmb.injective hsImm hr hSub hDim (Module.finrank_pos (R := ℝ) (M := P))
-  obtain ⟨ε, hε, hNear⟩ := (isCompact_range e'.continuous).exists_thickening_subset_open hU hImage
+  obtain ⟨ε, hε, hNear⟩ := (isCompact_range h.continuous).exists_thickening_subset_open hU hImage
   have hBounded := (isCompact_range (hs.continuous.prodMk (continuous_const : Continuous (fun _ : X => (1 : ℝ))))).isBounded
   obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp hBounded
   let K := max C 1
@@ -73,7 +69,7 @@ theorem compactManifold_smooth_exists_immersed_embedding_homotopic
       (A.continuous.comp ((hs.continuous.comp continuous_snd).prodMk continuous_const)))
   have hLU (z : Set.Icc (0 : ℝ) 1 × X) : L z ∈ U := by
     apply hNear
-    refine mem_thickening_iff.mpr ⟨h z.2, mem_range_self (f z.2), ?_⟩
+    refine mem_thickening_iff.mpr ⟨h z.2, mem_range_self z.2, ?_⟩
     change dist (h z.2 + z.1.val • A (s z.2, 1)) (h z.2) < ε
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_nonneg z.1.property.1]
     exact (mul_le_of_le_one_left (norm_nonneg _) z.1.property.2).trans_lt (hDelta z.2)
@@ -89,9 +85,53 @@ theorem compactManifold_smooth_exists_immersed_embedding_homotopic
     map_one_left := fun x => ?_ }⟩⟩
   · change r (h x + (0 : ℝ) • A (s x, 1)) = f x
     rw [zero_smul, add_zero]
-    exact compactNearestPoint_leftInverse e' hEmb.injective (f x)
+    exact hLift x
   · change r (L (1, x)) = r (affinePerturbedValue h s A x)
     rw [hL1]
+
+/-- A continuous map with a continuous Euclidean lift through a smooth
+submersion has an embedded immersed representative in the
+general-position dimension range. -/
+theorem compactSource_exists_immersed_embedding_homotopic_of_submersion
+    (f : C(X, M)) (h : C(X, E)) {U : Set E} (hU : IsOpen U) (hImage : range h ⊆ U) (r : E → M)
+    (hr : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) ∞ r U)
+    (hSub : ∀ y ∈ U, Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) r y))
+    (hLift : ∀ x, r (h x) = f x) (hDim : 2 * finrank ℝ D < finrank ℝ F) :
+    ∃ g : C(X, M), ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ g ∧ IsClosedEmbedding g ∧
+      (∀ x, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) g x)) ∧ f.Homotopic g := by
+  obtain ⟨g, w, _, hw, hwImage, hwLift, H⟩ :=
+    compactSource_exists_smoothLift_homotopicRel (D := F) (J := 𝓘(ℝ, D))
+      f h hU hImage r hr hLift (S := ∅) (U := ∅) isClosed_empty mem_nhdsSet_empty contMDiffOn_empty
+  obtain ⟨k, hk, hEmb, hImm, hHom⟩ := compactSource_smooth_exists_immersed_embedding_homotopic_of_submersion
+    g w hw hU hwImage r hr hSub hwLift hDim
+  exact ⟨k, hk, hEmb, hImm, H.homotopic.trans hHom⟩
+
+end Submersion
+
+variable [CompactSpace M] [Nonempty M]
+
+set_option maxHeartbeats 3900000 in
+/-- A smooth map into a compact smooth manifold of dimension greater
+than twice that of the source is homotopic to an immersed closed embedding. -/
+theorem compactManifold_smooth_exists_immersed_embedding_homotopic
+    (f : C(X, M)) (hf : ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ f)
+    (hDim : 2 * finrank ℝ D < finrank ℝ F) :
+    ∃ g : C(X, M), ContMDiff 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ g ∧ IsClosedEmbedding g ∧
+      (∀ x, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) g x)) ∧ f.Homotopic g := by
+  obtain ⟨l, e, he, hEmb, hImm⟩ := exists_embedding_euclidean_of_compact (I := 𝓘(ℝ, F)) (M := M)
+  let E := EuclideanSpace ℝ (Fin l)
+  let e' : C(M, E) := ⟨e, he.continuous⟩
+  let h := e'.comp f
+  let r := compactNearestPoint e'
+  obtain ⟨U, hU, hImage, hr, hSub⟩ :=
+    compact_immersion_nearestPoint_smooth_submersion_on_neighborhood e' he hEmb.injective hImm
+  have : Nontrivial F := Module.nontrivial_of_finrank_pos (Nat.zero_le _ |>.trans_lt hDim)
+  let m := Classical.choice (inferInstance : Nonempty M)
+  have : Nontrivial (TangentSpace 𝓘(ℝ, F) m) := ‹Nontrivial F›
+  have : Nontrivial E := (hImm m).nontrivial
+  exact compactSource_smooth_exists_immersed_embedding_homotopic_of_submersion (F := F)
+    f h (he.comp hf) hU (fun _ ⟨x, hx⟩ => hx ▸ hImage (mem_range_self (f x))) r hr hSub
+    (fun x => compactNearestPoint_leftInverse e' hEmb.injective (f x)) hDim
 
 /-- Every continuous map into a compact smooth manifold of dimension
 greater than twice the source dimension has a smooth embedded,

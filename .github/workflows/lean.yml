@@ -3535,4 +3535,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_dense_affine_immersed_embedding_parameters
           #print axioms Uniruledness.AbelianCover.compactManifold_smooth_exists_immersed_embedding_homotopic
           #print axioms Uniruledness.AbelianCover.compactManifold_exists_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.mem_boundarylessInteriorAmbientChart_source_iff
+          #print axioms Uniruledness.AbelianCover.boundarylessInteriorAmbientChart_target
+          #print axioms Uniruledness.AbelianCover.boundarylessInteriorChart_source
+          #print axioms Uniruledness.AbelianCover.boundarylessInteriorChart_target
+          #print axioms Uniruledness.AbelianCover.boundarylessInteriorChart_symm_val
+          #print axioms Uniruledness.AbelianCover.compactNearestPoint_smooth_in_chart
+          #print axioms Uniruledness.AbelianCover.smooth_retraction_exists_submersion_neighborhood
+          #print axioms Uniruledness.AbelianCover.compactSource_exists_smoothLift_homotopicRel
+          #print axioms Uniruledness.AbelianCover.compactSource_smooth_exists_immersed_embedding_homotopic_of_submersion
+          #print axioms Uniruledness.AbelianCover.compactSource_exists_immersed_embedding_homotopic_of_submersion
+          #print axioms Uniruledness.AbelianCover.interiorNearestPoint_val
+          #print axioms Uniruledness.AbelianCover.interiorNearestPoint_leftInverse
+          #print axioms Uniruledness.AbelianCover.interiorNearestPoint_smooth_submersion_on_neighborhood
+          #print axioms Uniruledness.AbelianCover.interior_exists_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.exists_interior_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.exists_homotopy_push_full_boundary_collar
+          #print axioms Uniruledness.AbelianCover.exists_interior_framed_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.exists_framed_immersed_embedding_homotopic_of_full_boundary_collar
           LEAN
