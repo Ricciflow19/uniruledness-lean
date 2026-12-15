@@ -3516,4 +3516,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.dimH_le_finrank_sub_of_regular_zeros
           #print axioms Uniruledness.AbelianCover.dense_avoiding_regular_zero_parameters
           #print axioms Uniruledness.AbelianCover.dense_avoiding_locally_regular_zero_parameters
+          #print axioms Uniruledness.AbelianCover.dimH_badParameters_le_of_locally_regular_zeros
+          #print axioms Uniruledness.AbelianCover.eventually_surjective_continuousLinearMap
+          #print axioms Uniruledness.AbelianCover.fderiv_extChartAt_comp_eq
+          #print axioms Uniruledness.AbelianCover.fderiv_extChartAt_comp_surjective
+          #print axioms Uniruledness.AbelianCover.eventually_surjective_mfderiv
+          #print axioms Uniruledness.AbelianCover.compact_immersion_nearestPoint_smooth_submersion_on_neighborhood
+          #print axioms Uniruledness.AbelianCover.exists_affinePerturbation_two_values
+          #print axioms Uniruledness.AbelianCover.exists_affinePerturbation_value_direction
+          #print axioms Uniruledness.AbelianCover.hasFDerivAt_affinePerturbedValue_parameter
+          #print axioms Uniruledness.AbelianCover.contDiffAt_affinePerturbedValue
+          #print axioms Uniruledness.AbelianCover.affinePerturbation_collision_regular
+          #print axioms Uniruledness.AbelianCover.fderiv_affinePerturbedValue_direction
+          #print axioms Uniruledness.AbelianCover.affinePerturbation_direction_regular
           LEAN

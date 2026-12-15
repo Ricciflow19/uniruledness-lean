@@ -100,6 +100,43 @@ theorem dense_avoiding_regular_zero_parameters
   rw [Module.finrank_prod, Nat.cast_lt]
   omega
 
+/-- The Hausdorff dimension bound for bad parameters applies to zero
+conditions expressed in local coordinates near each bad point. -/
+theorem dimH_badParameters_le_of_locally_regular_zeros
+    {A : Type*} [TopologicalSpace A] [SecondCountableTopology A] {S : Set (P × A)}
+    (hLocal : ∀ z ∈ S, ∃ (c : A → X) (f : P × X → F) (D : (P × X) →L[ℝ] F),
+      ContinuousAt c z.2 ∧ HasStrictFDerivAt f D (z.1, c z.2) ∧ D.range = ⊤ ∧
+      f (z.1, c z.2) = 0 ∧ ∀ᶠ y in 𝓝 z, y ∈ S → f (y.1, c y.2) = 0) :
+    dimH (Prod.fst '' S) ≤ (finrank ℝ (P × X) - finrank ℝ F : ℕ) := by
+  apply dimH_image_le_of_local_bound
+  intro z hz
+  obtain ⟨c, f, D, hc, hf, hRank, hZero, hEv⟩ := hLocal z hz
+  obtain ⟨V, hV, r, U, K, hL, hT⟩ :=
+    exists_lipschitz_parametrization_of_regular_fiber hf hRank
+  let C : P × A → P × X := fun y => (y.1, c y.2)
+  have hC : ContinuousAt C z := continuousAt_fst.prodMk (hc.comp continuousAt_snd)
+  have hCV : ∀ᶠ y in 𝓝 z, C y ∈ V := hC hV
+  have hN : {y | C y ∈ V ∧ (y ∈ S → f (C y) = 0)} ∈ 𝓝 z := hCV.and hEv
+  have hKer : finrank ℝ D.ker = finrank ℝ (P × X) - finrank ℝ F := by
+    have h := D.toLinearMap.finrank_range_add_finrank_ker
+    change finrank ℝ D.range + finrank ℝ D.ker = finrank ℝ (P × X) at h
+    rw [hRank, finrank_top] at h
+    omega
+  refine ⟨_, hN, ?_⟩
+  calc
+    dimH (Prod.fst '' (S ∩ {y | C y ∈ V ∧ (y ∈ S → f (C y) = 0)})) ≤
+        dimH ((Prod.fst ∘ r) '' U) := by
+      apply dimH_mono
+      rintro _ ⟨y, hy, rfl⟩
+      obtain ⟨u, hu, he⟩ := hT ⟨hy.2.1, mem_singleton_iff.mpr ((hy.2.2 hy.1).trans hZero.symm)⟩
+      exact ⟨u, hu, congrArg Prod.fst he⟩
+    _ ≤ dimH (r '' U) := by
+      rw [image_comp]
+      exact LipschitzWith.prod_fst.dimH_image_le _
+    _ ≤ dimH U := hL.dimH_image_le
+    _ ≤ dimH (univ : Set D.ker) := dimH_mono (subset_univ _)
+    _ = _ := by rw [Real.dimH_univ_eq_finrank, hKer]
+
 /-- The parameter avoidance bound also applies to zero conditions
 expressed separately in local coordinates near each bad point. -/
 theorem dense_avoiding_locally_regular_zero_parameters
@@ -110,36 +147,7 @@ theorem dense_avoiding_locally_regular_zero_parameters
     (hDim : finrank ℝ X < finrank ℝ F) (hP : 0 < finrank ℝ P) :
     Dense (Prod.fst '' S)ᶜ := by
   apply dense_compl_of_dimH_lt_finrank
-  have hBound : dimH (Prod.fst '' S) ≤ (finrank ℝ (P × X) - finrank ℝ F : ℕ) := by
-    apply dimH_image_le_of_local_bound
-    intro z hz
-    obtain ⟨c, f, D, hc, hf, hRank, hZero, hEv⟩ := hLocal z hz
-    obtain ⟨V, hV, r, U, K, hL, hT⟩ :=
-      exists_lipschitz_parametrization_of_regular_fiber hf hRank
-    let C : P × A → P × X := fun y => (y.1, c y.2)
-    have hC : ContinuousAt C z := continuousAt_fst.prodMk (hc.comp continuousAt_snd)
-    have hCV : ∀ᶠ y in 𝓝 z, C y ∈ V := hC hV
-    have hN : {y | C y ∈ V ∧ (y ∈ S → f (C y) = 0)} ∈ 𝓝 z := hCV.and hEv
-    have hKer : finrank ℝ D.ker = finrank ℝ (P × X) - finrank ℝ F := by
-      have h := D.toLinearMap.finrank_range_add_finrank_ker
-      change finrank ℝ D.range + finrank ℝ D.ker = finrank ℝ (P × X) at h
-      rw [hRank, finrank_top] at h
-      omega
-    refine ⟨_, hN, ?_⟩
-    calc
-      dimH (Prod.fst '' (S ∩ {y | C y ∈ V ∧ (y ∈ S → f (C y) = 0)})) ≤
-          dimH ((Prod.fst ∘ r) '' U) := by
-        apply dimH_mono
-        rintro _ ⟨y, hy, rfl⟩
-        obtain ⟨u, hu, he⟩ := hT ⟨hy.2.1, mem_singleton_iff.mpr ((hy.2.2 hy.1).trans hZero.symm)⟩
-        exact ⟨u, hu, congrArg Prod.fst he⟩
-      _ ≤ dimH (r '' U) := by
-        rw [image_comp]
-        exact LipschitzWith.prod_fst.dimH_image_le _
-      _ ≤ dimH U := hL.dimH_image_le
-      _ ≤ dimH (univ : Set D.ker) := dimH_mono (subset_univ _)
-      _ = _ := by rw [Real.dimH_univ_eq_finrank, hKer]
-  apply hBound.trans_lt
+  apply (dimH_badParameters_le_of_locally_regular_zeros hLocal).trans_lt
   rw [Module.finrank_prod, Nat.cast_lt]
   omega
 
