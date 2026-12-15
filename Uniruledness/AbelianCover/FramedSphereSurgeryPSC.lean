@@ -23,44 +23,61 @@ private abbrev Sphere (F : Type u) [NormedAddCommGroup F] := sphere (0 : F) 1
 private abbrev Coord (I : Type u) (n : ℕ) := I ⊕ Fin n → ℝ
 private abbrev Model (I : Type u) (n : ℕ) [Fintype I] := 𝓘(ℝ, Coord I n)
 
-set_option maxHeartbeats 4300000 in
-/-- A smooth orthonormally framed sphere of codimension at least three
-admits an exponential tube and a compact PSC surgery along that tube.
-The zero section and the vertical derivative recover the given
-embedding and framing. -/
-theorem FramedSphereNormalEmbedding.exists_surgeryPSC
+set_option maxHeartbeats 2300000 in
+/-- The framing is the vertical derivative of a tube with the prescribed
+local normal exponential endpoints. -/
+theorem FramedSphereNormalEmbedding.normal_mfderiv_of_tubeEndpoints
     [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
-    (G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n)))
+    {G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n))}
     (S : FramedSphereNormalEmbedding G E V m)
+    (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (hSection : ∀ y, tube (y, 0) = S.embedding y)
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    {R : ℝ} (hR : 0 < R) (hSrc : tube.source = univ ×ˢ ball (0 : V) R)
+    (hExp : ∀ y, ∃ X : Coord I n × Coord I n → Coord I n,
+      let a := S.embedding y
+      let c := chartAt (Coord I n) a
+      coordinateGeodesicEndpointsStayNear (riemannianPreferredChartMatrix G a) X (c a) 1 ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (Coord I n) (Coord I n) +
+        ContinuousLinearMap.snd ℝ (Coord I n) (Coord I n)) (c a, 0) ∧
+      (c ∘ tube : Sphere E × V → Coord I n) =ᶠ[𝓝 (y, (0 : V))] X ∘ S.phase a)
+ :
+    ∀ y, (mfderiv (𝓘(ℝ, V)) (Model I n) (fun v => tube (y, v)) 0 : V →L[ℝ] Coord I n) =
+      S.normal y := by
+  intro y
+  obtain ⟨X, _, hDX, hEq⟩ := hExp y
+  let L (v : V) := (y, v)
+  have hL : ContMDiffAt (𝓘(ℝ, V)) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ L 0 :=
+    contMDiffAt_const.prodMk contMDiffAt_id
+  have hIn : L 0 ∈ tube.source := by rw [hSrc]; exact ⟨mem_univ _, mem_ball_self hR⟩
+  have hT : MDifferentiableAt (𝓘(ℝ, V)) (Model I n) (tube ∘ L) 0 :=
+    ((hTube.contMDiffAt (tube.open_source.mem_nhds hIn)).comp 0 hL).mdifferentiableAt (by simp)
+  exact S.normal_mfderiv_of_normalEndpoint y (tube ∘ L) (hSection y) hT X hDX
+    (hEq.comp_tendsto hL.continuousAt.tendsto)
+
+set_option maxHeartbeats 4300000 in
+/-- Normal exponential endpoint germs suffice for the framed PSC
+construction in any disk on which the tube is a diffeomorphism. -/
+theorem FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    {G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n))}
+    (S : FramedSphereNormalEmbedding G E V m)
+    (tube : OpenPartialHomeomorph (Sphere E × V) M)
+    (hSection : ∀ y, tube (y, 0) = S.embedding y)
+    (hTube : ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source)
+    (hTi : ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target)
+    {R : ℝ} (hR : 0 < R) (hSrc : tube.source = univ ×ˢ ball (0 : V) R)
+    (hExp : ∀ y, ∃ X : Coord I n × Coord I n → Coord I n,
+      let a := S.embedding y
+      let c := chartAt (Coord I n) a
+      coordinateGeodesicEndpointsStayNear (riemannianPreferredChartMatrix G a) X (c a) 1 ∧
+      HasFDerivAt X (ContinuousLinearMap.fst ℝ (Coord I n) (Coord I n) +
+        ContinuousLinearMap.snd ℝ (Coord I n) (Coord I n)) (c a, 0) ∧
+      (c ∘ tube : Sphere E × V → Coord I n) =ᶠ[𝓝 (y, (0 : V))] X ∘ S.phase a)
     (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
     (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y)
     (hn : 1 < n) (p₀ : Sphere E) (q₀ : Sphere V) :
-    ∃ R > 0, ∃ tube : OpenPartialHomeomorph (Sphere E × V) M,
-      tube.source = univ ×ˢ ball (0 : V) R ∧ (∀ y, tube (y, 0) = S.embedding y) ∧
-      (∀ y, (mfderiv (𝓘(ℝ, V)) (Model I n) (fun v => tube (y, v)) 0 : V →L[ℝ] Coord I n) =
-        S.normal y) ∧
-      ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source ∧
-      ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target ∧
-      HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
-  have hI : Fintype.card I = m + 1 := by
-    rw [← Module.finrank_fintype_fun_eq_card ℝ, eDisk.toLinearEquiv.finrank_eq]
-    exact Fact.out
-  have hV : Module.finrank ℝ V = n + 1 := Fact.out
-  have hRank : m + Module.finrank ℝ V = Fintype.card (I ⊕ Fin n) := by
-    simp only [hV, Fintype.card_sum, Fintype.card_fin, hI]
-    omega
-  obtain ⟨R, hR, tube, hSrc, hSection, hTube, hTi, hExp⟩ := S.exists_normalTube p₀ hRank
-  have hFrame (y : Sphere E) :
-      (mfderiv (𝓘(ℝ, V)) (Model I n) (fun v => tube (y, v)) 0 : V →L[ℝ] Coord I n) = S.normal y := by
-    obtain ⟨X, _, hDX, hEq⟩ := hExp y
-    let L (v : V) := (y, v)
-    have hL : ContMDiffAt (𝓘(ℝ, V)) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ L 0 :=
-      contMDiffAt_const.prodMk contMDiffAt_id
-    have hIn : L 0 ∈ tube.source := by rw [hSrc]; exact ⟨mem_univ _, mem_ball_self hR⟩
-    have hT : MDifferentiableAt (𝓘(ℝ, V)) (Model I n) (tube ∘ L) 0 :=
-      ((hTube.contMDiffAt (tube.open_source.mem_nhds hIn)).comp 0 hL).mdifferentiableAt (by simp)
-    exact S.normal_mfderiv_of_normalEndpoint y (tube ∘ L) (hSection y) hT X hDX
-      (hEq.comp_tendsto hL.continuousAt.tendsto)
+    HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
   have hLocal (y : Sphere E × Sphere V) :
       Nonempty (LocalFramedGeodesicChart (m := m) (n := n) G tube y) := by
     obtain ⟨X, hX, _, hEq⟩ := hExp y.1
@@ -108,8 +125,38 @@ theorem FramedSphereNormalEmbedding.exists_surgeryPSC
       rw [hPhase]
       exact hw
   obtain ⟨Y, ⟨A⟩⟩ := exists_compactFramedGeodesicData_of_local G tube hTube hTi hR hSrc hLocal
-  exact ⟨R, hR, tube, hSrc, hSection, hFrame, hTube, hTi,
-    exists_framedGeodesicSurgery_psc_of_compact_charts eDisk hDisk hn p₀ q₀ G hG tube hTube hTi hSrc A⟩
+  exact exists_framedGeodesicSurgery_psc_of_compact_charts eDisk hDisk hn p₀ q₀ G hG tube hTube hTi hSrc A
+
+set_option maxHeartbeats 4300000 in
+/-- A smooth orthonormally framed sphere of codimension at least three
+admits an exponential tube and a compact PSC surgery along that tube.
+The zero section and the vertical derivative recover the given
+embedding and framing. -/
+theorem FramedSphereNormalEmbedding.exists_surgeryPSC
+    [ChartedSpace (Coord I n) M] [IsManifold (Model I n) ∞ M]
+    (G : ContMDiffRiemannianMetric (Model I n) ∞ (Coord I n) (TangentSpace (M := M) (Model I n)))
+    (S : FramedSphereNormalEmbedding G E V m)
+    (hG : ∀ x : M, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x) (chartAt (Coord I n) x x))
+    (eDisk : (I → ℝ) ≃L[ℝ] E) (hDisk : ∀ x y, ⟪eDisk x, eDisk y⟫_ℝ = x ⬝ᵥ y)
+    (hn : 1 < n) (p₀ : Sphere E) (q₀ : Sphere V) :
+    ∃ R > 0, ∃ tube : OpenPartialHomeomorph (Sphere E × V) M,
+      tube.source = univ ×ˢ ball (0 : V) R ∧ (∀ y, tube (y, 0) = S.embedding y) ∧
+      (∀ y, (mfderiv (𝓘(ℝ, V)) (Model I n) (fun v => tube (y, v)) 0 : V →L[ℝ] Coord I n) =
+        S.normal y) ∧
+      ContMDiffOn ((𝓡 m).prod (𝓘(ℝ, V))) (Model I n) ∞ tube tube.source ∧
+      ContMDiffOn (Model I n) ((𝓡 m).prod (𝓘(ℝ, V))) ∞ tube.symm tube.target ∧
+      HasFramedSurgeryPSCMetric (n := n) eDisk tube := by
+  have hI : Fintype.card I = m + 1 := by
+    rw [← Module.finrank_fintype_fun_eq_card ℝ, eDisk.toLinearEquiv.finrank_eq]
+    exact Fact.out
+  have hV : Module.finrank ℝ V = n + 1 := Fact.out
+  have hRank : m + Module.finrank ℝ V = Fintype.card (I ⊕ Fin n) := by
+    simp only [hV, Fintype.card_sum, Fintype.card_fin, hI]
+    omega
+  obtain ⟨R, hR, tube, hSrc, hSection, hTube, hTi, hExp⟩ := S.exists_normalTube p₀ hRank
+  exact ⟨R, hR, tube, hSrc, hSection,
+    S.normal_mfderiv_of_tubeEndpoints tube hSection hTube hR hSrc hExp, hTube, hTi,
+    S.surgeryPSC_of_tubeEndpoints tube hSection hTube hTi hR hSrc hExp hG eDisk hDisk hn p₀ q₀⟩
 
 end
 

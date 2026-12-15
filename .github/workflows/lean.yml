@@ -3247,4 +3247,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.blockMetricNormalGram_change_horizontal
           #print axioms Uniruledness.AbelianCover.blockMetricOrthonormalFrame_change_horizontal
           #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_align_positiveNormalDerivative
+          #print axioms Uniruledness.AbelianCover.blockMetricOrthonormalFrame_covariant_horizontal
+          #print axioms Uniruledness.AbelianCover.nativeTubeDerivative_injective
+          #print axioms Uniruledness.AbelianCover.nativeTubeGram_posDef
+          #print axioms Uniruledness.AbelianCover.nativeTubeNormalFrame_orthonormal
+          #print axioms Uniruledness.AbelianCover.nativeTubeNormalFrame_orthogonal
+          #print axioms Uniruledness.AbelianCover.nativeTubeNormalFrameWithBasis_eq
+          #print axioms Uniruledness.AbelianCover.nativeTubeNormalFrame_verticalGraph
+          #print axioms Uniruledness.AbelianCover.coordinateTubeNormalFrame_contDiffAt
+          #print axioms Uniruledness.AbelianCover.nativeTubeNormalFrame_smooth
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.ofTube
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_align_nativeFrameTube
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.normal_mfderiv_of_tubeEndpoints
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.surgeryPSC_of_tubeEndpoints
+          #print axioms Uniruledness.AbelianCover.exists_surgeryPSC_alignedToTube
           LEAN
