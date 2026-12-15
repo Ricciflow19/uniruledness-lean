@@ -1176,3 +1176,4 @@ import Uniruledness.AbelianCover.CoordinateNormalExponential
 import Uniruledness.AbelianCover.CoordinateGeodesicGaussPullback
 import Uniruledness.AbelianCover.CoordinateGeodesicThinSliceCurvature
 import Uniruledness.AbelianCover.CoordinateStereographicNormalTube
+import Uniruledness.AbelianCover.CoordinatePullbackScalarCurvature

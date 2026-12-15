@@ -3003,4 +3003,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.coordinateStereographicNormalVelocity_fderiv_angular
           #print axioms Uniruledness.AbelianCover.coordinateStereographicNormalVelocity_angularGram_round
           #print axioms Uniruledness.AbelianCover.exists_coordinateStereographicNormalTube
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_pair
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_isUnit_det
+          #print axioms Uniruledness.AbelianCover.coordinateChristoffel_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateConnectionMatrix_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateCurvatureEndomorphism_pullback_basis
+          #print axioms Uniruledness.AbelianCover.coordinateRicciTraceMap_trace
+          #print axioms Uniruledness.AbelianCover.coordinateRicci_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateScalarCurvature_pullback
           LEAN
