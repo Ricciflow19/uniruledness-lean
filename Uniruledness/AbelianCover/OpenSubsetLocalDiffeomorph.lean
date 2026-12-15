@@ -15,7 +15,8 @@ variable {E F H K M N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace K N]
   {I : ModelWithCorners ℝ E H} {J : ModelWithCorners ℝ F K}
 
-private def opensInclusion_partialDiffeomorph (U : Opens M) (hU : Nonempty U) :
+/-- The open subset inclusion as a smooth partial diffeomorphism. -/
+def opensInclusion_partialDiffeomorph (U : Opens M) (hU : Nonempty U) :
     PartialDiffeomorph I I U M ∞ := by
   let e := U.openPartialHomeomorphSubtypeCoe hU
   refine

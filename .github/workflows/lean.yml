@@ -3623,4 +3623,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_interior_framed_circle_tube_of_oriented_collar
           #print axioms Uniruledness.AbelianCover.exists_disjoint_open_neighborhoods_of_finite_closed_family
           #print axioms Uniruledness.AbelianCover.exists_tube_restriction_into_open
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_homotopic_interior_circle_embeddings
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_framed_circle_tubes_of_oriented_collar
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_transportedLoop
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_mapOfEq_transportedLoop
+          #print axioms Uniruledness.AbelianCover.transportedLoop_mem_normal_iff
+          #print axioms Uniruledness.AbelianCover.normalClosure_transportedLoop_range_eq
+          #print axioms Uniruledness.AbelianCover.transportedLoop_eq_of_free_homotopy
+          #print axioms Uniruledness.AbelianCover.transfer_normalization_and_boundary_collars
+          #print axioms Uniruledness.AbelianCover.exists_transferred_framed_interior_circle_tube
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_fundamentalGroup_quotient
           LEAN
