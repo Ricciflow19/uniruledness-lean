@@ -83,22 +83,27 @@ private theorem collarCurvatures_uniform_bound (h : ℝ → V (I := I) → Matri
     exact ⟨(neg_le_neg hA).trans (neg_abs_le _), hB⟩
   · exact ⟨1, zero_lt_one, fun t ht x hx => (hNe ⟨(t, x), ht, hx⟩).elim⟩
 
-set_option maxHeartbeats 2100000 in
-/-- A compact family of positive-curvature slices can be traversed
-slowly enough to give a positive-curvature collar with exact product ends. -/
-theorem exists_positiveScalarCurvature_slow_collar (h : ℝ → V (I := I) → Matrix I I ℝ)
-    {K : Set (V (I := I))} (hK : IsCompact K) {δ : ℝ} (hδ : 0 < δ)
-    (hSymm : ∀ t x i j, h t x i j = h t x j i)
-    (hh : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K, ∀ i j, ContDiffAt ℝ 2 (fun p => h p.1 p.2 i j) (t, x))
-    (hDet : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K, IsUnit (h t x).det)
-    (hScalar : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K,
-      δ ≤ coordinateScalarCurvature (h t) (coordinateChristoffel (h t)) x) :
+set_option maxHeartbeats 2400000 in
+/-- Finitely many compact families of positive-curvature slices admit a
+common slow interpolation, with exact product ends in each chart. -/
+theorem exists_positiveScalarCurvature_slow_collar_family {Λ : Type*} [Finite Λ]
+    (h : Λ → ℝ → V (I := I) → Matrix I I ℝ)
+    (K : Λ → Set (V (I := I))) (hK : ∀ l, IsCompact (K l)) {δ : ℝ} (hδ : 0 < δ)
+    (hSymm : ∀ l t x i j, h l t x i j = h l t x j i)
+    (hh : ∀ l, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun p => h l p.1 p.2 i j) (t, x))
+    (hDet : ∀ l, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K l, IsUnit (h l t x).det)
+    (hScalar : ∀ l, ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K l,
+      δ ≤ coordinateScalarCurvature (h l t) (coordinateChristoffel (h l t)) x) :
     ∃ (T : ℝ) (τ : ℝ → ℝ), 0 < T ∧ ContDiff ℝ ∞ τ ∧
       (∀ s, τ s ∈ Icc (0 : ℝ) 1) ∧ (∀ s, s ≤ 0 → τ s = 0) ∧ (∀ s, T ≤ s → τ s = 1) ∧
-      ∀ s x, x ∈ K →
-        let g := collarCoordinateMetric (fun t => h (τ t))
+      ∀ l s x, x ∈ K l →
+        let g := collarCoordinateMetric (fun t => h l (τ t))
         δ / 2 ≤ coordinateScalarCurvature g (coordinateChristoffel g) (collarCoordinatePoint s x) := by
-  obtain ⟨M, hM, hUniform⟩ := collarCurvatures_uniform_bound h hK hh hDet
+  choose M₀ _ hUniform using fun l => collarCurvatures_uniform_bound (h l) (hK l) (hh l) (hDet l)
+  obtain ⟨N, hN⟩ := (Set.finite_range M₀).bddAbove
+  let M := max 1 N
+  have hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
+  have hM₀ (l : Λ) : M₀ l ≤ M := (hN (Set.mem_range_self l)).trans (le_max_right _ _)
   let η := min 1 ((δ / 2) / (δ + 3 * M))
   have hW : 0 < δ + 3 * M := by positivity
   have hη : 0 < η := lt_min zero_lt_one (div_pos (half_pos hδ) hW)
@@ -106,9 +111,11 @@ theorem exists_positiveScalarCurvature_slow_collar (h : ℝ → V (I := I) → M
   have hηSafe : η * (δ + 3 * M) ≤ δ / 2 := (le_div_iff₀ hW).mp (min_le_right _ _)
   obtain ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hDeriv⟩ := exists_slow_smooth_transition hη
   refine ⟨T, τ, hT, hτ, hRange, hInner, hOuter, ?_⟩
-  intro s x hx
+  intro l s x hx
   have ht := hRange s
-  obtain ⟨hC, hS⟩ := hUniform (τ s) ht x hx
+  obtain ⟨hC₀, hS₀⟩ := hUniform l (τ s) ht x hx
+  have hC := (neg_le_neg (hM₀ l)).trans hC₀
+  have hS := hS₀.trans (hM₀ l)
   let v := deriv τ s
   let a := deriv (deriv τ) s
   have hvη : |v| ≤ η := (hDeriv s).1
@@ -123,9 +130,28 @@ theorem exists_positiveScalarCurvature_slow_collar (h : ℝ → V (I := I) → M
   have hA := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left haη (by norm_num : (0 : ℝ) ≤ 2)) hM.le
   have hLower : δ / 2 ≤ v^2 * (-M) + (1 - v^2) * δ - 2 * |a| * M := by
     linarith only [hV, hA, hηSafe]
-  exact hLower.trans (coordinateScalarCurvature_collar_bending_lower_bound h τ s x hSymm
-    (hh (τ s) ht x hx) (hDet (τ s) ht x hx) (hτ.contDiffAt.of_le (by simp)) hv₁ hC
-    (hScalar (τ s) ht x hx) hS)
+  exact hLower.trans (coordinateScalarCurvature_collar_bending_lower_bound (h l) τ s x (hSymm l)
+    (hh l (τ s) ht x hx) (hDet l (τ s) ht x hx) (hτ.contDiffAt.of_le (by simp)) hv₁ hC
+    (hScalar l (τ s) ht x hx) hS)
+
+/-- A compact family of positive-curvature slices can be traversed
+slowly enough to give a positive-curvature collar with exact product ends. -/
+theorem exists_positiveScalarCurvature_slow_collar (h : ℝ → V (I := I) → Matrix I I ℝ)
+    {K : Set (V (I := I))} (hK : IsCompact K) {δ : ℝ} (hδ : 0 < δ)
+    (hSymm : ∀ t x i j, h t x i j = h t x j i)
+    (hh : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K, ∀ i j, ContDiffAt ℝ 2 (fun p => h p.1 p.2 i j) (t, x))
+    (hDet : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K, IsUnit (h t x).det)
+    (hScalar : ∀ t ∈ Icc (0 : ℝ) 1, ∀ x ∈ K,
+      δ ≤ coordinateScalarCurvature (h t) (coordinateChristoffel (h t)) x) :
+    ∃ (T : ℝ) (τ : ℝ → ℝ), 0 < T ∧ ContDiff ℝ ∞ τ ∧
+      (∀ s, τ s ∈ Icc (0 : ℝ) 1) ∧ (∀ s, s ≤ 0 → τ s = 0) ∧ (∀ s, T ≤ s → τ s = 1) ∧
+      ∀ s x, x ∈ K →
+        let g := collarCoordinateMetric (fun t => h (τ t))
+        δ / 2 ≤ coordinateScalarCurvature g (coordinateChristoffel g) (collarCoordinatePoint s x) := by
+  obtain ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hPositive⟩ :=
+    exists_positiveScalarCurvature_slow_collar_family (Λ := Unit) (fun _ => h) (fun _ => K)
+      (fun _ => hK) hδ (fun _ => hSymm) (fun _ => hh) (fun _ => hDet) (fun _ => hScalar)
+  exact ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hPositive ()⟩
 
 end
 

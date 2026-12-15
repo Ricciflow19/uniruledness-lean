@@ -3039,4 +3039,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_coordinateStereographicNormalTube_with_limiting_blocks
           #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_collarSliceMap
           #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_interpolatedCollar
+          #print axioms Uniruledness.AbelianCover.thinTubeBending_family_exists_positiveScalarCurvature_profile_within
+          #print axioms Uniruledness.AbelianCover.exists_positiveScalarCurvature_slow_collar_family
+          #print axioms Uniruledness.AbelianCover.thinTubeStraightening_family_eventually_exists_positiveScalarCurvature_collar
+          #print axioms Uniruledness.AbelianCover.thinTubeSurgery_family_exists_common_profiles
+          #print axioms Uniruledness.AbelianCover.exists_open_coordinateCollar_positive_neighborhood
+          #print axioms Uniruledness.AbelianCover.exists_contMDiffRiemannianMetric_of_openCover
+          #print axioms Uniruledness.AbelianCover.coordinateMetricBilinearForm_contDiffAt
+          #print axioms Uniruledness.AbelianCover.isVonNBounded_of_positiveBilinearForm
+          #print axioms Uniruledness.AbelianCover.coordinateMetricTangentSection_positive
+          #print axioms Uniruledness.AbelianCover.coordinateMetricTangentSection_contMDiffAt
+          #print axioms Uniruledness.AbelianCover.coordinateMetricTangentSection_eq_of_pullback
+          #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_of_positive_coordinate_atlas
           LEAN

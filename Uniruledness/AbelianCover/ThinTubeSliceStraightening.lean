@@ -227,6 +227,45 @@ theorem thinTubeStraightenedSliceMetric_eventually_scalarCurvature_gt
   rw [hScale] at hNBound
   exact (div_lt_iff₀ (sq_pos_of_ne_zero hr)).mpr (by simpa only [mul_comm] using hNBound)
 
+/-- All charts in a finite thin-tube cover admit the same slow
+interpolation function to the round product collar. -/
+theorem thinTubeStraightening_family_eventually_exists_positiveScalarCurvature_collar {Λ : Type*} [Finite Λ]
+    (A : Λ → Ang (I := I) (J := J)) (C : Λ → Mix (I := I) (J := J)) (B : Λ → Tan (I := I) (J := J))
+    (a : Λ → (I → ℝ) → Matrix I I ℝ) (b : Λ → (J → ℝ) → Matrix J J ℝ)
+    (K : Λ → Set (V (I := I) (J := J))) (hK : ∀ l, IsCompact (K l)) {β : ℝ} (hβ : 0 < β)
+    (hA₀ : ∀ l z, A l 0 z = a l (firstCoordinateProjection z))
+    (hB₀ : ∀ l z, B l 0 z = b l (secondCoordinateProjection z))
+    (hASymm : ∀ l r z i j, A l r z i j = A l r z j i)
+    (hBSymm : ∀ l r z i j, B l r z i j = B l r z j i)
+    (haSymm : ∀ l z i j, a l z i j = a l z j i) (hbSymm : ∀ l z i j, b l z i j = b l z j i)
+    (hA : ∀ l, ∀ q ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun z => A l z.1 z.2 i j) (0, q))
+    (hC : ∀ l, ∀ q ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun z => C l z.1 z.2 i j) (0, q))
+    (hB : ∀ l, ∀ q ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun z => B l z.1 z.2 i j) (0, q))
+    (ha : ∀ l, ∀ q ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun z => a l z i j) (firstCoordinateProjection q))
+    (hb : ∀ l, ∀ q ∈ K l, ∀ i j, ContDiffAt ℝ 2 (fun z => b l z i j) (secondCoordinateProjection q))
+    (haDet : ∀ l, ∀ q ∈ K l, IsUnit (a l (firstCoordinateProjection q)).det)
+    (hbDet : ∀ l, ∀ q ∈ K l, IsUnit (b l (secondCoordinateProjection q)).det)
+    (hPos : ∀ l, ∀ q ∈ K l, β < coordinateScalarCurvature (a l) (coordinateChristoffel (a l)) (firstCoordinateProjection q)) :
+    ∀ᶠ r in 𝓝 0, r ≠ 0 → ∃ (T : ℝ) (τ : ℝ → ℝ), 0 < T ∧ ContDiff ℝ ∞ τ ∧
+      (∀ s, τ s ∈ Icc (0 : ℝ) 1) ∧ (∀ s, s ≤ 0 → τ s = 0) ∧ (∀ s, T ≤ s → τ s = 1) ∧
+      ∀ l s q, q ∈ K l →
+        let g := collarCoordinateMetric (fun t => thinTubeStraightenedSliceMetric (A l) (C l) (B l) (a l) (b l) (τ t) r)
+        0 < coordinateScalarCurvature g (coordinateChristoffel g) (collarCoordinatePoint s q) := by
+  have hThin (l : Λ) := thinTubeStraightenedSliceMetric_eventually_scalarCurvature_gt
+    (A l) (C l) (B l) (a l) (b l) (hK l) β (hA₀ l) (hB₀ l) (hA l) (hC l) (hB l)
+    (ha l) (hb l) (haDet l) (hbDet l) (hPos l)
+  filter_upwards [Filter.eventually_all.mpr hThin] with r hR hr
+  let g (l : Λ) (u : ℝ) := thinTubeStraightenedSliceMetric (A l) (C l) (B l) (a l) (b l) u r
+  have hSymm (l : Λ) (u : ℝ) (z : V (I := I) (J := J)) (i j : I ⊕ J) : g l u z i j = g l u z j i := by
+    rcases i with i | i <;> rcases j with j | j <;>
+      simp [g, thinTubeStraightenedSliceMetric, thinTubeSliceMetric, tubeAngularBlend, tubeMixedBlend,
+        tubeTangentBlend, tubeAngularProduct, tubeTangentProduct, hASymm, hBSymm, haSymm, hbSymm]
+  have hδ : 0 < β / r^2 := div_pos hβ (sq_pos_of_ne_zero hr)
+  obtain ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hResult⟩ := exists_positiveScalarCurvature_slow_collar_family
+    g K hK hδ hSymm (fun l u hu q hq => (hR l u hu q hq hr).1) (fun l u hu q hq => (hR l u hu q hq hr).2.1)
+    (fun l u hu q hq => (hR l u hu q hq hr).2.2.le)
+  exact ⟨T, τ, hT, hτ, hRange, hInner, hOuter, fun l s q hq => (half_pos hδ).trans_le (hResult l s q hq)⟩
+
 /-- A thin slice with a positive angular limit can be straightened to
 the exact product slice through a positive-curvature collar. -/
 theorem thinTubeStraightening_eventually_exists_positiveScalarCurvature_collar
@@ -249,19 +288,14 @@ theorem thinTubeStraightening_eventually_exists_positiveScalarCurvature_collar
       ∀ s q, q ∈ K →
         let g := collarCoordinateMetric (fun t => thinTubeStraightenedSliceMetric A C B a b (τ t) r)
         0 < coordinateScalarCurvature g (coordinateChristoffel g) (collarCoordinatePoint s q) := by
-  have hThin := thinTubeStraightenedSliceMetric_eventually_scalarCurvature_gt A C B a b hK β
-    hA₀ hB₀ hA hC hB ha hb haDet hbDet hPos
-  filter_upwards [hThin] with r hR hr
-  let g (u : ℝ) := thinTubeStraightenedSliceMetric A C B a b u r
-  have hSymm (u : ℝ) (z : V (I := I) (J := J)) (i j : I ⊕ J) : g u z i j = g u z j i := by
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp [g, thinTubeStraightenedSliceMetric, thinTubeSliceMetric, tubeAngularBlend, tubeMixedBlend,
-        tubeTangentBlend, tubeAngularProduct, tubeTangentProduct, hASymm, hBSymm, haSymm, hbSymm]
-  have hδ : 0 < β / r^2 := div_pos hβ (sq_pos_of_ne_zero hr)
-  obtain ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hResult⟩ := exists_positiveScalarCurvature_slow_collar g hK hδ hSymm
-    (fun u hu q hq => (hR u hu q hq hr).1) (fun u hu q hq => (hR u hu q hq hr).2.1)
-    (fun u hu q hq => (hR u hu q hq hr).2.2.le)
-  exact ⟨T, τ, hT, hτ, hRange, hInner, hOuter, fun s q hq => (half_pos hδ).trans_le (hResult s q hq)⟩
+  have h := thinTubeStraightening_family_eventually_exists_positiveScalarCurvature_collar (Λ := Unit)
+    (fun _ => A) (fun _ => C) (fun _ => B) (fun _ => a) (fun _ => b) (fun _ => K)
+    (fun _ => hK) hβ (fun _ => hA₀) (fun _ => hB₀) (fun _ => hASymm) (fun _ => hBSymm)
+    (fun _ => haSymm) (fun _ => hbSymm) (fun _ => hA) (fun _ => hC) (fun _ => hB)
+    (fun _ => ha) (fun _ => hb) (fun _ => haDet) (fun _ => hbDet) (fun _ => hPos)
+  filter_upwards [h] with r hr hne
+  obtain ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hResult⟩ := hr hne
+  exact ⟨T, τ, hT, hτ, hRange, hInner, hOuter, hResult ()⟩
 
 end
 
