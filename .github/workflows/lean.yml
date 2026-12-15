@@ -3437,4 +3437,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_projection_frame_eqOn
           #print axioms Uniruledness.AbelianCover.exists_smooth_orthogonal_projection_frame_eqOn
           #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff_orthogonal_restriction
+          #print axioms Uniruledness.AbelianCover.OpenProductLineSlice.tangentLift
+          #print axioms Uniruledness.AbelianCover.OpenProductLineSlice.continuous_tangentLift
+          #print axioms Uniruledness.AbelianCover.OpenProductLineSlice.ofBoundaryCollar
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.toOpenProductLineSlice
+          #print axioms Uniruledness.AbelianCover.NormalizationFramedRelativeSpheres
+          #print axioms Uniruledness.AbelianCover.normalizationProductLineSlice_relativePiTwo_has_framed_representatives
+          #print axioms Uniruledness.AbelianCover.normalizationProductLineSlice_exists_projection_with_framed_representatives
+          #print axioms Uniruledness.AbelianCover.normalizationBoundaryCollar_exists_projection_with_framed_representatives
+          #print axioms Uniruledness.AbelianCover.sphereNormalize_continuous_comp
+          #print axioms Uniruledness.AbelianCover.sphere_genLoop_nullhomotopic_of_card_add_one_lt_finrank
+          #print axioms Uniruledness.AbelianCover.subsingleton_homotopyGroup_unitSphere_of_card_add_one_lt_finrank
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_congr
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_mk
+          #print axioms Uniruledness.AbelianCover.framedSurgeryCap_homotopyGroup_subsingleton
+          #print axioms Uniruledness.AbelianCover.framedSurgery_overlap_secondHomotopy_map_eq_one
+          #print axioms Uniruledness.AbelianCover.exists_nonvanishing_contDiff_approx_of_finrank_lt
+          #print axioms Uniruledness.AbelianCover.framedTube_exists_relative_push_off
           LEAN

@@ -28,6 +28,19 @@ theorem sphereNormalize_of_mem (p q : sphere (0 : E) 1) : sphereNormalize p q.1 
   apply Subtype.ext
   simp [sphereNormalize, dite_eq_right hn, hq]
 
+/-- Normalization of a continuous family of nonzero vectors is
+continuous. -/
+theorem sphereNormalize_continuous_comp {X : Type*} [TopologicalSpace X]
+    (p : sphere (0 : E) 1) {f : X → E} (hf : Continuous f) (hNZ : ∀ x, f x ≠ 0) :
+    Continuous (fun x => sphereNormalize p (f x)) := by
+  apply continuous_induced_rng.2
+  have h : (fun x => (sphereNormalize p (f x)).val) = fun x => ‖f x‖⁻¹ • f x := by
+    funext x
+    simp [sphereNormalize, hNZ x]
+  change Continuous (fun x => (sphereNormalize p (f x)).val)
+  rw [h]
+  exact (hf.norm.inv₀ (fun x => norm_ne_zero_iff.mpr (hNZ x))).smul hf
+
 set_option maxHeartbeats 2600000 in
 /-- Normalization is smooth at every nonzero input. -/
 theorem sphereNormalize_contMDiffAt [FiniteDimensional ℝ E]
