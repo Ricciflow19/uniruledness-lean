@@ -76,7 +76,7 @@ theorem coordinateVariationMetricPair_hasDerivAt (g : V (I := I) → Matrix I I 
   simpa only [Function.comp_apply, hl₀, coordinateVariationMetricPair, coordinateVariationCovariantDerivative, l] using h
 
 omit [DecidableEq I] in
-private theorem coordinateMetricPair_symm (G : Matrix I I ℝ) (hG : ∀ i j, G i j = G j i) (u w : V (I := I)) :
+theorem coordinateMetricPair_symm (G : Matrix I I ℝ) (hG : ∀ i j, G i j = G j i) (u w : V (I := I)) :
     u ⬝ᵥ (G *ᵥ w) = w ⬝ᵥ (G *ᵥ u) := by
   have hT : Gᵀ = G := by ext i j; exact hG j i
   calc

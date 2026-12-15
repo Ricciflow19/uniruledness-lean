@@ -12,19 +12,20 @@ noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- A locally smooth finite-dimensional vector field has a globally smooth
-extension agreeing with it near the given point. -/
-theorem exists_smooth_vectorField_eventuallyEq (f : E → E) (x₀ : E)
+/-- A map smooth near a point of a finite-dimensional domain has a globally
+smooth extension agreeing with it near that point. -/
+theorem exists_smooth_map_eventuallyEq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (f : E → F) (x₀ : E)
     (hf : ∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ f x) :
-    ∃ F : E → E, ContDiff ℝ ∞ F ∧ F =ᶠ[𝓝 x₀] f := by
+    ∃ G : E → F, ContDiff ℝ ∞ G ∧ G =ᶠ[𝓝 x₀] f := by
   obtain ⟨δ, hδ, hNear⟩ := Metric.eventually_nhds_iff.mp hf
   let β : ContDiffBump x₀ := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
-  let F : E → E := fun x => β x • f x
-  refine ⟨F, contDiff_iff_contDiffAt.mpr fun x => ?_, ?_⟩
+  let G : E → F := fun x => β x • f x
+  refine ⟨G, contDiff_iff_contDiffAt.mpr fun x => ?_, ?_⟩
   · by_cases hx : dist x x₀ < δ
     · exact β.contDiffAt.smul (hNear hx)
     · have hdist : β.rOut < dist x x₀ := by dsimp [β]; linarith [le_of_not_gt hx]
-      apply (contDiffAt_const (c := (0 : E))).congr_of_eventuallyEq
+      apply (contDiffAt_const (c := (0 : F))).congr_of_eventuallyEq
       have h := (continuous_id.dist continuous_const).continuousAt.eventually
         (isOpen_Ioi.eventually_mem hdist)
       filter_upwards [h] with y hy
@@ -38,6 +39,11 @@ theorem exists_smooth_vectorField_eventuallyEq (f : E → E) (x₀ : E)
   · filter_upwards [β.eventuallyEq_one] with x hx
     change β x • f x = f x
     exact (congrArg (fun c : ℝ => c • f x) hx).trans (one_smul ℝ (f x))
+
+theorem exists_smooth_vectorField_eventuallyEq (f : E → E) (x₀ : E)
+    (hf : ∀ᶠ x in 𝓝 x₀, ContDiffAt ℝ ∞ f x) :
+    ∃ F : E → E, ContDiff ℝ ∞ F ∧ F =ᶠ[𝓝 x₀] f :=
+  exists_smooth_map_eventuallyEq f x₀ hf
 
 set_option maxHeartbeats 900000 in
 /-- For a locally smooth finite-dimensional autonomous vector field, its

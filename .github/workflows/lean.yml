@@ -2991,4 +2991,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_coordinateNormalExponential_localInverse
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhase_radialCovariantDerivative_zero
           #print axioms Uniruledness.AbelianCover.coordinateGeodesicPhase_gauss_of_unit_normal_initial
+          #print axioms Uniruledness.AbelianCover.exists_local_smooth_radial_factor_pi
+          #print axioms Uniruledness.AbelianCover.exists_coordinateUnitNormalGeodesicVariation
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicCollarPullbackMetric_eq_collarCoordinateMetric
+          #print axioms Uniruledness.AbelianCover.exists_coordinateUnitNormalGeodesicCollar
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicSlicePullbackMetric_exists_thinTubeBlocks
+          #print axioms Uniruledness.AbelianCover.thinTubeRoundSliceScalarCurvature_exists_positive_lower_bound_at
+          #print axioms Uniruledness.AbelianCover.coordinateGeodesicThinSlice_exists_positive_scalar_lower_bound
           LEAN

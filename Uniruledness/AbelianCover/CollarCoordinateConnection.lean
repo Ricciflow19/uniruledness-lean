@@ -31,14 +31,14 @@ def collarCoordinateMetric (h : ℝ → V (I := I) → Matrix I I ℝ)
   Matrix.fromBlocks (1 : Matrix Radial Radial ℝ) 0 0 (h p.1 p.2)
 
 omit [Fintype I] in
-private theorem collarCoordinateComponents_single_normal :
+theorem collarCoordinateComponents_single_normal :
     collarCoordinateComponents (I := I) (Pi.single normalIndex 1) = (1, 0) := by
   ext
   · simp [collarCoordinateComponents]
   · simp [collarCoordinateComponents, secondCoordinateProjection]
 
 omit [Fintype I] in
-private theorem collarCoordinateComponents_single_tangent (k : I) :
+theorem collarCoordinateComponents_single_tangent (k : I) :
     collarCoordinateComponents (Pi.single (.inr k) 1) = (0, Pi.single k 1) := by
   ext
   · simp [collarCoordinateComponents]
