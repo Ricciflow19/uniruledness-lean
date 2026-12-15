@@ -3223,4 +3223,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_openPartialHomeomorph_on_opens
           #print axioms Uniruledness.AbelianCover.isLocalDiffeomorph_realLinearChartedSpace_source
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.restrictOpenDiffeomorph_apply
+          #print axioms Uniruledness.AbelianCover.exists_morseSurgeryGlue_diffeomorph
+          #print axioms Uniruledness.AbelianCover.morseSurgeryExterior_eq_compl_closedDisk
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_realizes_morseTransition
           LEAN
