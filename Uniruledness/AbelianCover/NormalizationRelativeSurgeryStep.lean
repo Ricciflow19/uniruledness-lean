@@ -67,9 +67,16 @@ structure NormalizationInteriorTwoSphereSurgery
     (overlap y).val.1 = radial y.val • (p.1 : E) ∧
     ((overlap y).val.2 : V) = (radial y.val)⁻¹ • p.2
   identify : OpenOverlapGlue overlap ≃ₜ C'.carrier
-  boundary : BordismModel.boundary C.carrier ≃ₜ BordismModel.boundary C'.carrier
-  boundary_eq : ∀ x : BordismModel.boundary C.carrier, ∃ u : Retained radial a,
-    u.val = x.val ∧ (boundary x).val = identify (openOverlapGlueInl overlap u)
+  boundary :
+    letI := C.boundaryCharts
+    letI := C'.boundaryCharts
+    BordismModel.boundary C.carrier ≃ₘ^∞⟮𝓘(ℝ, Fin 6 → ℝ), 𝓘(ℝ, Fin 6 → ℝ)⟯
+      BordismModel.boundary C'.carrier
+  boundary_eq :
+    letI := C.boundaryCharts
+    letI := C'.boundaryCharts
+    ∀ x : BordismModel.boundary C.carrier, ∃ u : Retained radial a,
+      u.val = x.val ∧ (boundary x).val = identify (openOverlapGlueInl overlap u)
   incoming_eq : ∀ z : Z, ∃ u : Retained radial a,
     u.val = C.incoming z ∧ C'.incoming z = identify (openOverlapGlueInl overlap u)
 
@@ -192,7 +199,7 @@ theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
                      tube_inv_smooth := hSmoothInv, radial := ρ, radial_continuous := hρ
                      radius_eq := hRadius, below_cap := hBelow, overlap := e
                      overlap_source := hES, overlap_target := hET, overlap_formula := hSwap
-                     identify := Homeomorph.refl W', boundary := D.toHomeomorph
+                     identify := Homeomorph.refl W', boundary := D
                      boundary_eq := hD, incoming_eq := ?_ }⟩, hL', hComm', hRange'⟩
   intro z
   exact ⟨i z, rfl, DFunLike.congr_fun hi z⟩
@@ -211,6 +218,36 @@ theorem exists_normalization_collared_surgery_sequence_surjective_secondHomotopy
     CollaredNormalizationSurgeryState.incomingSecondHomotopy
     (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T))
     exists_normalization_interior_surgery_reduction C
+
+/-- A chain of interior surgeries leaves the entire smooth boundary
+diffeomorphic and carries the incoming parametrization along it. -/
+theorem normalization_interior_surgery_sequence_boundary_diffeomorph
+    {C C' : CollaredNormalizationSurgeryState B}
+    (h : Relation.ReflTransGen (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T)) C C') :
+    letI := C.boundaryCharts
+    letI := C'.boundaryCharts
+    ∃ D : BordismModel.boundary C.carrier ≃ₘ^∞⟮𝓘(ℝ, Fin 6 → ℝ), 𝓘(ℝ, Fin 6 → ℝ)⟯
+        BordismModel.boundary C'.carrier,
+      ∀ z : Z, D (C.incomingBoundary z) = C'.incomingBoundary z := by
+  induction h with
+  | refl =>
+    letI := C.boundaryCharts
+    exact ⟨Diffeomorph.refl _ _ _, fun _ => rfl⟩
+  | @tail A A' hCA hAA' ih =>
+    letI := C.boundaryCharts
+    letI := A.boundaryCharts
+    letI := A'.boundaryCharts
+    obtain ⟨D, hD⟩ := ih
+    obtain ⟨S⟩ := hAA'
+    refine ⟨D.trans S.boundary, ?_⟩
+    intro z
+    change S.boundary (D (C.incomingBoundary z)) = A'.incomingBoundary z
+    rw [hD z]
+    obtain ⟨u, hu, he⟩ := S.boundary_eq (A.incomingBoundary z)
+    obtain ⟨v, hv, hv'⟩ := S.incoming_eq z
+    have huv : u = v := Subtype.ext (hu.trans hv.symm)
+    apply Subtype.ext
+    exact (he.trans (congrArg (fun w => S.identify (openOverlapGlueInl S.overlap w)) huv)).trans hv'.symm
 
 end
 

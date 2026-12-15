@@ -26,52 +26,57 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDim
 /-- Read the differential of a sphere in a fiberwise linear model
 of the ambient tangent bundle. The radial component of the source
 is first removed. -/
-def sphereImmersionProjectedDifferential (p : S) (f : S → W)
-    (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : S) : D →L[ℝ] F :=
-  ((G (f q)).comp ((mfderiv (𝓡 2) I f q).toLinearMap.comp
-    (sphereTangentRetraction (m := 2) p q).toLinearMap)).toContinuousLinearMap
+def sphereProjectedDifferential
+    {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    (p : sphere (0 : A) 1) (f : sphere (0 : A) 1 → W)
+    (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : sphere (0 : A) 1) : A →L[ℝ] F :=
+  ((G (f q)).comp ((mfderiv (𝓡 m) I f q).toLinearMap.comp
+    (sphereTangentRetraction (m := m) p q).toLinearMap)).toContinuousLinearMap
 
 set_option maxHeartbeats 4600000 in
 /-- In a continuous ambient tangent model the projected differential
 varies continuously in the operator norm. -/
-theorem continuous_sphereImmersionProjectedDifferential
-    (p : S) {f : S → W} (hf : ContMDiff (𝓡 2) I ∞ f)
+theorem continuous_sphereProjectedDifferential
+    {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    (p : sphere (0 : A) 1) {f : sphere (0 : A) 1 → W} (hf : ContMDiff (𝓡 m) I ∞ f)
     (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F)
     (hG : Continuous (fun v : TangentBundle I W => G v.proj v.2)) :
-    Continuous (sphereImmersionProjectedDifferential p f G) := by
-  let L := sphereImmersionProjectedDifferential p f G
-  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
-  let Ψ : (Fin 3 → F) →ₗ[ℝ] (D →L[ℝ] F) :=
+    Continuous (sphereProjectedDifferential (m := m) p f G) := by
+  let L := sphereProjectedDifferential (m := m) p f G
+  let b := Module.finBasis ℝ A
+  let Ψ : (Fin (Module.finrank ℝ A) → F) →ₗ[ℝ] (A →L[ℝ] F) :=
     LinearMap.toContinuousLinearMap.toLinearMap.comp (b.constr ℝ).toLinearMap
-  have hColumn (j : Fin 3) : Continuous (fun q => L q (b j)) := by
+  have hColumn (j : Fin (Module.finrank ℝ A)) : Continuous (fun q => L q (b j)) := by
     let h := f ∘ sphereNormalize p
-    let v (q : S) : TangentBundle 𝓘(ℝ, D) D := TotalSpace.mk' D q.val (b j)
-    have hv : Continuous v := (tangentBundleModelSpaceHomeomorph 𝓘(ℝ, D)).symm.continuous.comp
+    let v (q : sphere (0 : A) 1) : TangentBundle 𝓘(ℝ, A) A := TotalSpace.mk' A q.val (b j)
+    have hv : Continuous v := (tangentBundleModelSpaceHomeomorph 𝓘(ℝ, A)).symm.continuous.comp
       (continuous_subtype_val.prodMk continuous_const)
-    have hD (q : S) : mfderiv 𝓘(ℝ, D) I h q.val =
-        (mfderiv (𝓡 2) I f q).comp (sphereTangentRetraction (m := 2) p q) := by
-      have hNorm := sphereNormalize_contMDiffAt (m := 2) p (ne_zero_of_mem_unit_sphere q)
-      have hF : MDifferentiableAt (𝓡 2) I f (sphereNormalize p q.val) := by
+    have hD (q : sphere (0 : A) 1) : mfderiv 𝓘(ℝ, A) I h q.val =
+        (mfderiv (𝓡 m) I f q).comp (sphereTangentRetraction (m := m) p q) := by
+      have hNorm := sphereNormalize_contMDiffAt (m := m) p (ne_zero_of_mem_unit_sphere q)
+      have hF : MDifferentiableAt (𝓡 m) I f (sphereNormalize p q.val) := by
         rw [sphereNormalize_of_mem]
         exact hf.mdifferentiableAt (by simp)
       rw [mfderiv_comp q.val hF (hNorm.mdifferentiableAt (by simp)), sphereNormalize_of_mem]
       rfl
-    have hEq (q : S) : G ((tangentMap 𝓘(ℝ, D) I h (v q)).proj) (tangentMap 𝓘(ℝ, D) I h (v q)).2 =
+    have hEq (q : sphere (0 : A) 1) : G ((tangentMap 𝓘(ℝ, A) I h (v q)).proj) (tangentMap 𝓘(ℝ, A) I h (v q)).2 =
         L q (b j) := by
-      change G (f (sphereNormalize p q.val)) (mfderiv 𝓘(ℝ, D) I h q.val (b j)) = _
+      change G (f (sphereNormalize p q.val)) (mfderiv 𝓘(ℝ, A) I h q.val (b j)) = _
       rw [hD, sphereNormalize_of_mem]
       rfl
     rw [continuous_iff_continuousAt]
     intro q
-    have hNorm := sphereNormalize_contMDiffAt (m := 2) p (ne_zero_of_mem_unit_sphere q)
-    have hH : ContMDiffAt 𝓘(ℝ, D) I ∞ h q.val := hf.contMDiffAt.comp q.val hNorm
-    have hT : ContinuousAt (tangentMap 𝓘(ℝ, D) I h) (v q) :=
-      (show ContMDiffAt 𝓘(ℝ, D) I ∞ h (v q).proj from hH).continuousAt_tangentMap (by simp)
+    have hNorm := sphereNormalize_contMDiffAt (m := m) p (ne_zero_of_mem_unit_sphere q)
+    have hH : ContMDiffAt 𝓘(ℝ, A) I ∞ h q.val := hf.contMDiffAt.comp q.val hNorm
+    have hT : ContinuousAt (tangentMap 𝓘(ℝ, A) I h) (v q) :=
+      (show ContMDiffAt 𝓘(ℝ, A) I ∞ h (v q).proj from hH).continuousAt_tangentMap (by simp)
     apply (hG.continuousAt.comp (hT.comp hv.continuousAt)).congr_of_eventuallyEq
     exact Filter.Eventually.of_forall (fun x => (hEq x).symm)
-  have h : Continuous (fun q : S => Ψ (fun j => L q (b j))) :=
+  have h : Continuous (fun q : sphere (0 : A) 1 => Ψ (fun j => L q (b j))) :=
     Ψ.continuous_of_finiteDimensional.comp (continuous_pi hColumn)
-  have hEq (q : S) : L q = Ψ (fun j => L q (b j)) := by
+  have hEq (q : sphere (0 : A) 1) : L q = Ψ (fun j => L q (b j)) := by
     apply ContinuousLinearMap.coe_injective
     apply b.ext
     intro j
@@ -82,15 +87,58 @@ theorem continuous_sphereImmersionProjectedDifferential
 omit [IsManifold I ∞ W] [FiniteDimensional ℝ F] in
 /-- At an immersion the radial line is the exact kernel of the
 projected sphere differential. -/
+theorem sphereProjectedDifferential_ker
+    {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    (p : sphere (0 : A) 1) (f : sphere (0 : A) 1 → W) (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : sphere (0 : A) 1)
+    (hG : Injective (G (f q))) (hf : Injective (mfderiv (𝓡 m) I f q)) :
+    (sphereProjectedDifferential (m := m) p f G q).toLinearMap.ker = (ℝ ∙ q.val) := by
+  rw [← sphereTangentRetraction_ker (m := m) p q]
+  ext v
+  change G (f q) (mfderiv (𝓡 m) I f q (sphereTangentRetraction p q v)) = 0 ↔
+    sphereTangentRetraction p q v = 0
+  rw [← (G (f q)).map_zero, hG.eq_iff, ← (mfderiv (𝓡 m) I f q).map_zero, hf.eq_iff]
+
+omit [IsManifold I ∞ W] [FiniteDimensional ℝ F] in
+/-- The projected derivative has the range of the actual sphere
+tangent space in the ambient tangent model. -/
+theorem sphereProjectedDifferential_range
+    {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    (p : sphere (0 : A) 1) (f : sphere (0 : A) 1 → W) (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : sphere (0 : A) 1) :
+    (sphereProjectedDifferential (m := m) p f G q).toLinearMap.range =
+      ((mfderiv (𝓡 m) I f q).toLinearMap.range).map (G (f q)) := by
+  have h := LinearMap.range_eq_top.mpr (sphereTangentRetraction_surjective (m := m) p q)
+  change ((G (f q)).comp ((mfderiv (𝓡 m) I f q).toLinearMap.comp
+    (sphereTangentRetraction (m := m) p q).toLinearMap)).range = _
+  rw [LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ h]
+
+
+/-- Read the differential of a sphere in a fiberwise linear model
+of the ambient tangent bundle. The radial component of the source
+is first removed. -/
+def sphereImmersionProjectedDifferential (p : S) (f : S → W)
+    (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : S) : D →L[ℝ] F :=
+  sphereProjectedDifferential (m := 2) p f G q
+
+set_option maxHeartbeats 4600000 in
+/-- In a continuous ambient tangent model the projected differential
+varies continuously in the operator norm. -/
+theorem continuous_sphereImmersionProjectedDifferential
+    (p : S) {f : S → W} (hf : ContMDiff (𝓡 2) I ∞ f)
+    (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F)
+    (hG : Continuous (fun v : TangentBundle I W => G v.proj v.2)) :
+    Continuous (sphereImmersionProjectedDifferential p f G) :=
+  continuous_sphereProjectedDifferential (m := 2) p hf G hG
+
+omit [IsManifold I ∞ W] [FiniteDimensional ℝ F] in
+/-- At an immersion the radial line is the exact kernel of the
+projected sphere differential. -/
 theorem sphereImmersionProjectedDifferential_ker
     (p : S) (f : S → W) (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : S)
     (hG : Injective (G (f q))) (hf : Injective (mfderiv (𝓡 2) I f q)) :
-    (sphereImmersionProjectedDifferential p f G q).toLinearMap.ker = (ℝ ∙ q.val) := by
-  rw [← sphereTangentRetraction_ker (m := 2) p q]
-  ext v
-  change G (f q) (mfderiv (𝓡 2) I f q (sphereTangentRetraction p q v)) = 0 ↔
-    sphereTangentRetraction p q v = 0
-  rw [← (G (f q)).map_zero, hG.eq_iff, ← (mfderiv (𝓡 2) I f q).map_zero, hf.eq_iff]
+    (sphereImmersionProjectedDifferential p f G q).toLinearMap.ker = (ℝ ∙ q.val) :=
+  sphereProjectedDifferential_ker (m := 2) p f G q hG hf
 
 omit [IsManifold I ∞ W] [FiniteDimensional ℝ F] in
 /-- The projected derivative has the range of the actual sphere
@@ -98,11 +146,8 @@ tangent space in the ambient tangent model. -/
 theorem sphereImmersionProjectedDifferential_range
     (p : S) (f : S → W) (G : ∀ w : W, TangentSpace I w →ₗ[ℝ] F) (q : S) :
     (sphereImmersionProjectedDifferential p f G q).toLinearMap.range =
-      ((mfderiv (𝓡 2) I f q).toLinearMap.range).map (G (f q)) := by
-  have h := LinearMap.range_eq_top.mpr (sphereTangentRetraction_surjective (m := 2) p q)
-  change ((G (f q)).comp ((mfderiv (𝓡 2) I f q).toLinearMap.comp
-    (sphereTangentRetraction (m := 2) p q).toLinearMap)).range = _
-  rw [LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ h]
+      ((mfderiv (𝓡 2) I f q).toLinearMap.range).map (G (f q)) :=
+  sphereProjectedDifferential_range (m := 2) p f G q
 
 /-- A smooth immersed sphere with a framed ambient tangent
 projection has a continuously framed projected normal bundle. -/

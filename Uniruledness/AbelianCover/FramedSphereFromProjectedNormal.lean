@@ -111,14 +111,16 @@ private theorem nativeChart_derivative_lift (e : M → F)
   exact DFunLike.congr_fun hCC (L (euclideanGramLeftInverse A v))
 
 private theorem continuousDifferentiable_orthonormalFrameSynthesis
-    {r : ℕ} {n : S → Fin r → F} (hn : ∀ j, ContMDiff (𝓡 2) (Model F) ∞ (fun y => n y j))
+    {A : Type} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    {r : ℕ} {n : sphere (0 : A) 1 → Fin r → F} (hn : ∀ j, ContMDiff (𝓡 m) (Model F) ∞ (fun y => n y j))
     (hO : ∀ y, Orthonormal ℝ (n y)) :
-    ContMDiff (𝓡 2) (Model (C (Fin r) →L[ℝ] F)) ∞
+    ContMDiff (𝓡 m) (Model (C (Fin r) →L[ℝ] F)) ∞
       (fun y => (orthonormalFrameSynthesis (n y) (hO y)).toContinuousLinearMap) := by
   let b := (EuclideanSpace.basisFun (Fin r) ℝ).toBasis
   let Φ : (Fin r → F) →ₗ[ℝ] (C (Fin r) →L[ℝ] F) :=
     LinearMap.toContinuousLinearMap.toLinearMap.comp (b.constr ℝ).toLinearMap
-  have hd : ContMDiff (𝓡 2) (Model (Fin r → F)) ∞ n := contMDiff_pi_module_iff.mpr hn
+  have hd : ContMDiff (𝓡 m) (Model (Fin r → F)) ∞ n := contMDiff_pi_module_iff.mpr hn
   apply (Φ.toContinuousLinearMap.contDiff.contMDiff.comp hd).congr
   intro y
   apply ContinuousLinearMap.coe_injective
@@ -133,23 +135,25 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Lift a smooth orthonormal projected normal frame to the genuine
 native normal frame used by the normal exponential tube construction. -/
 def framedSphereNormalEmbedding_of_projectedFrame
-    {r : ℕ} {s : S → M} (hs : ContMDiff (𝓡 2) (Model (Ambient J)) ∞ s)
-    (hsInj : Injective s) (hsImm : ∀ y, Injective (mfderiv (𝓡 2) (Model (Ambient J)) s y))
+    {A : Type} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m : ℕ} [Fact (Module.finrank ℝ A = m + 1)]
+    {r : ℕ} {s : sphere (0 : A) 1 → M} (hs : ContMDiff (𝓡 m) (Model (Ambient J)) ∞ s)
+    (hsInj : Injective s) (hsImm : ∀ y, Injective (mfderiv (𝓡 m) (Model (Ambient J)) s y))
     {e : M → F} (he : ContMDiff (Model (Ambient J)) (Model F) ∞ e)
     (heInj : ∀ x, Injective (mvfderiv (Model (Ambient J)) e x))
-    (n : S → Fin r → F) (hn : ∀ j, ContMDiff (𝓡 2) (Model F) ∞ (fun y => n y j))
+    (n : sphere (0 : A) 1 → Fin r → F) (hn : ∀ j, ContMDiff (𝓡 m) (Model F) ∞ (fun y => n y j))
     (hON : ∀ y, Orthonormal ℝ (n y))
     (hN : ∀ y, Submodule.span ℝ (range (n y)) ≤ (mvfderiv (Model (Ambient J)) e (s y)).toLinearMap.range ⊓
-      (mvfderiv (𝓡 2) (e ∘ s) y).toLinearMap.rangeᗮ) :
-    FramedSphereNormalEmbedding (inducedInnerProductRiemannianMetric e he heInj) D (C (Fin r)) 2 := by
-  let Φ (y : S) := orthonormalFrameSynthesis (n y) (hON y)
-  let N (y : S) : C (Fin r) →L[ℝ] TangentSpace (Model (Ambient J)) (s y) :=
+      (mvfderiv (𝓡 m) (e ∘ s) y).toLinearMap.rangeᗮ) :
+    FramedSphereNormalEmbedding (inducedInnerProductRiemannianMetric e he heInj) A (C (Fin r)) m := by
+  let Φ (y : sphere (0 : A) 1) := orthonormalFrameSynthesis (n y) (hON y)
+  let N (y : sphere (0 : A) 1) : C (Fin r) →L[ℝ] TangentSpace (Model (Ambient J)) (s y) :=
     (nativeImmersionLift e (s y)).comp (Φ y).toContinuousLinearMap
-  have hNI (y : S) (v : C (Fin r)) :
+  have hNI (y : sphere (0 : A) 1) (v : C (Fin r)) :
       Φ y v ∈ (mvfderiv (Model (Ambient J)) e (s y)).toLinearMap.range ⊓
-        (mvfderiv (𝓡 2) (e ∘ s) y).toLinearMap.rangeᗮ :=
+        (mvfderiv (𝓡 m) (e ∘ s) y).toLinearMap.rangeᗮ :=
     hN y (orthonormalFrameSynthesis_mem_span _ _ _)
-  have hLift (y : S) (v : C (Fin r)) :
+  have hLift (y : sphere (0 : A) 1) (v : C (Fin r)) :
       mvfderiv (Model (Ambient J)) e (s y) (N y v) = Φ y v :=
     nativeImmersionLift_right_inverse e heInj (s y) (hNI y v).1
   refine { embedding := s, injective := hsInj, smooth := hs, immersion := hsImm, normal := N
@@ -160,27 +164,27 @@ def framedSphereNormalEmbedding_of_projectedFrame
     rw [hLift, hLift, (Φ y).inner_map_map]
   · intro y v w
     change ⟪mvfderiv (Model (Ambient J)) e (s y) (N y v),
-      mvfderiv (Model (Ambient J)) e (s y) (mfderiv (𝓡 2) (Model (Ambient J)) s y w)⟫_ℝ = 0
+      mvfderiv (Model (Ambient J)) e (s y) (mfderiv (𝓡 m) (Model (Ambient J)) s y w)⟫_ℝ = 0
     rw [hLift]
     have hC := mvfderiv_comp y ((he (s y)).mdifferentiableAt (by simp)) ((hs y).mdifferentiableAt (by simp))
-    have hW : mvfderiv (𝓡 2) (e ∘ s) y w =
-        mvfderiv (Model (Ambient J)) e (s y) (mfderiv (𝓡 2) (Model (Ambient J)) s y w) :=
+    have hW : mvfderiv (𝓡 m) (e ∘ s) y w =
+        mvfderiv (Model (Ambient J)) e (s y) (mfderiv (𝓡 m) (Model (Ambient J)) s y w) :=
       DFunLike.congr_fun hC w
     exact (congrArg (fun a : F => ⟪Φ y v, a⟫_ℝ) hW).symm.trans
       (inner_left_of_mem_orthogonal
-        (show mvfderiv (𝓡 2) (e ∘ s) y w ∈ (mvfderiv (𝓡 2) (e ∘ s) y).toLinearMap.range from ⟨w, rfl⟩)
+        (show mvfderiv (𝓡 m) (e ∘ s) y w ∈ (mvfderiv (𝓡 m) (e ∘ s) y).toLinearMap.range from ⟨w, rfl⟩)
         (hNI y v).2)
   · intro a p z hz hSrc
     let c := chartAt (Ambient J) a
-    let b := surgeryCylinderSphereChart (k := 2) p
+    let b := surgeryCylinderSphereChart (k := m) p
     let L := modelHilbertEquiv (J := J)
-    let φ (y : Fin 2 → ℝ) := (fderiv ℝ (e ∘ c.symm) (c (s (b.symm y)))).comp L.toContinuousLinearMap
-    have hb := (surgeryCylinderSphereChart_smooth (k := 2) p).2.contMDiffAt (b.open_target.mem_nhds hz)
+    let φ (y : Fin m → ℝ) := (fderiv ℝ (e ∘ c.symm) (c (s (b.symm y)))).comp L.toContinuousLinearMap
+    have hb := (surgeryCylinderSphereChart_smooth (k := m) p).2.contMDiffAt (b.open_target.mem_nhds hz)
     have hC := (contMDiffOn_chart (I := Model (Ambient J)) (n := ∞) (x := a) _ hSrc).contMDiffAt
       (c.open_source.mem_nhds hSrc)
-    have hSChart : ContMDiffAt (Model (Fin 2 → ℝ)) (Model (Ambient J)) ∞ (s ∘ b.symm) z :=
+    have hSChart : ContMDiffAt (Model (Fin m → ℝ)) (Model (Ambient J)) ∞ (s ∘ b.symm) z :=
       (hs (b.symm z)).comp z hb
-    have hIn : ContMDiffAt (Model (Fin 2 → ℝ)) (Model (Ambient J)) ∞ (c ∘ s ∘ b.symm) z :=
+    have hIn : ContMDiffAt (Model (Fin m → ℝ)) (Model (Ambient J)) ∞ (c ∘ s ∘ b.symm) z :=
       hC.comp z hSChart
     have hE : ContDiffAt ℝ ∞ (e ∘ c.symm) (c (s (b.symm z))) := by
       have hBox := (contMDiffOn_chart_symm (I := Model (Ambient J)) (n := ∞) (x := a) _
@@ -211,7 +215,7 @@ def framedSphereNormalEmbedding_of_projectedFrame
     have hΦ := continuousDifferentiable_orthonormalFrameSynthesis hn hON
     have hFrame := ((hΦ (b.symm z)).comp z hb).contDiffAt
     have hLeft := (contMDiffAt_euclideanGramLeftInverse hφ.contMDiffAt hφInj).contDiffAt
-    have hConst : ContDiffAt ℝ ∞ (fun _ : Fin 2 → ℝ => L.toContinuousLinearMap) z := contDiffAt_const
+    have hConst : ContDiffAt ℝ ∞ (fun _ : Fin m → ℝ => L.toContinuousLinearMap) z := contDiffAt_const
     have hSmooth := (hConst.clm_comp hLeft).clm_comp hFrame
     apply hSmooth.congr_of_eventuallyEq
     have hEventually (g : M → Prop) : (∀ᶠ y in 𝓝 (s (b.symm z)), g y) →
@@ -244,6 +248,32 @@ theorem sphereEmbedding_exists_framed_normal_tube
     (fun y => (hSpanN y).le)
   obtain ⟨R, hR, tube, ht, hZero, hSmooth, hInv, _⟩ :=
     A.exists_normalTube p (by simpa [C] using hRank)
+  exact ⟨R, hR, tube, ht, hZero, hSmooth, hInv⟩
+
+/-- A smooth embedded sphere with a continuous frame of its
+projected normal bundle has a smooth framed normal tube. -/
+theorem sphereEmbedding_exists_framed_normal_tube_of_normal_frame
+    [T2Space M]
+    {A : Type} [NormedAddCommGroup A] [InnerProductSpace ℝ A] [FiniteDimensional ℝ A]
+    {m r : ℕ} [Fact (Module.finrank ℝ A = m + 1)] (hRank : m + r = Fintype.card J)
+    (p : sphere (0 : A) 1) {s : sphere (0 : A) 1 → M} (hs : ContMDiff (𝓡 m) (Model (Ambient J)) ∞ s)
+    (hsInj : Injective s) (hsImm : ∀ y, Injective (mfderiv (𝓡 m) (Model (Ambient J)) s y))
+    {e : M → F} (he : ContMDiff (Model (Ambient J)) (Model F) ∞ e)
+    (heInj : ∀ x, Injective (mvfderiv (Model (Ambient J)) e x))
+    (frame : C(sphere (0 : A) 1, Fin r → F)) (hFrame : ∀ y, Orthonormal ℝ (frame y))
+    (hSpan : ∀ y, Submodule.span ℝ (range (frame y)) =
+      (mvfderiv (Model (Ambient J)) e (s y)).toLinearMap.range ⊓
+      (mvfderiv (𝓡 m) (e ∘ s) y).toLinearMap.rangeᗮ) :
+    ∃ R > 0, ∃ tube : OpenPartialHomeomorph (sphere (0 : A) 1 × C (Fin r)) M,
+      tube.source = univ ×ˢ ball (0 : C (Fin r)) R ∧ (∀ y, tube (y, 0) = s y) ∧
+      ContMDiffOn ((𝓡 m).prod (Model (C (Fin r)))) (Model (Ambient J)) ∞ tube tube.source ∧
+      ContMDiffOn (Model (Ambient J)) ((𝓡 m).prod (Model (C (Fin r)))) ∞ tube.symm tube.target := by
+  obtain ⟨n, hn, hN, hSpanN⟩ :=
+    sphereImmersion_smooth_projected_normal_frame_of_continuous hs hsImm he heInj frame hFrame hSpan
+  let A' := framedSphereNormalEmbedding_of_projectedFrame hs hsInj hsImm he heInj n hn hN
+    (fun y => (hSpanN y).le)
+  obtain ⟨R, hR, tube, ht, hZero, hSmooth, hInv, _⟩ :=
+    A'.exists_normalTube p (by simpa [C] using hRank)
   exact ⟨R, hR, tube, ht, hZero, hSmooth, hInv⟩
 
 end

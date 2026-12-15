@@ -3609,4 +3609,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.CollaredNormalizationSurgeryState.secondHomotopy_fg
           #print axioms Uniruledness.AbelianCover.exists_normalization_interior_surgery_reduction
           #print axioms Uniruledness.AbelianCover.exists_normalization_collared_surgery_sequence_surjective_secondHomotopy
+          #print axioms Uniruledness.AbelianCover.normalization_interior_surgery_sequence_boundary_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_fundamentalGroup_surgery_surjection_killing_core
+          #print axioms Uniruledness.AbelianCover.exists_circle_map_representing_fundamentalGroup
+          #print axioms Uniruledness.AbelianCover.exists_circle_frame_of_rotational_clutching
+          #print axioms Uniruledness.AbelianCover.exists_isometric_projection_frame_on_circle
+          #print axioms Uniruledness.AbelianCover.additiveCircle_homotopicRel_const_of_simplyConnected
+          #print axioms Uniruledness.AbelianCover.circle_frame_cancel_unit_line
+          #print axioms Uniruledness.AbelianCover.tangentChartTransition_det_pos
+          #print axioms Uniruledness.AbelianCover.projected_tangent_frame_endpoint_det_pos_of_positive_atlas
+          #print axioms Uniruledness.AbelianCover.exists_oriented_circle_projected_normal_frame
+          #print axioms Uniruledness.AbelianCover.sphereEmbedding_exists_framed_normal_tube_of_normal_frame
+          #print axioms Uniruledness.AbelianCover.exists_interior_framed_circle_tube_of_oriented_collar
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_open_neighborhoods_of_finite_closed_family
+          #print axioms Uniruledness.AbelianCover.exists_tube_restriction_into_open
           LEAN

@@ -14,7 +14,7 @@ open scoped OnePoint Topology.Homotopy unitInterval
 
 noncomputable section
 
-universe u
+universe u v
 
 variable {E V W : Type u}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -25,26 +25,26 @@ private abbrev Sphere (T : Type u) [NormedAddCommGroup T] := sphere (0 : T) 1
 private abbrev Cap (E V : Type u) [NormedAddCommGroup E] [NormedAddCommGroup V] (b : ℝ) :=
   {v : E × Sphere V | ‖v.1‖ < b}
 
-/-- The sphere at a fixed normal translation within a framed tube. -/
-def framedTubeTranslatedSphere
+/-- A sphere map at a fixed normal translation within a framed tube. -/
+def framedTubeTranslatedSphere {X : Type v} [TopologicalSpace X]
     (tube : OpenPartialHomeomorph (Sphere E × V) W) {r : ℝ}
     (hSource : tube.source = univ ×ˢ ball (0 : V) r)
-    (s : C(OnePoint ℂ, Sphere E)) (v : V) (hv : ‖v‖ < r) : C(OnePoint ℂ, W) :=
+    (s : C(X, Sphere E)) (v : V) (hv : ‖v‖ < r) : C(X, W) :=
   ⟨fun z => tube (s z, v), tube.continuousOn.comp_continuous (s.continuous.prodMk continuous_const)
     (fun _ => hSource.symm ▸ ⟨mem_univ _, by simpa only [mem_ball_zero_iff] using hv⟩)⟩
 
 /-- The translated sphere is freely homotopic to the core sphere
 through the intervening normal segments. -/
-theorem framedTubeTranslatedSphere_homotopic_core
+theorem framedTubeTranslatedSphere_homotopic_core {X : Type v} [TopologicalSpace X]
     (tube : OpenPartialHomeomorph (Sphere E × V) W) {r : ℝ}
     (hSource : tube.source = univ ×ˢ ball (0 : V) r)
-    (s : C(OnePoint ℂ, Sphere E)) (v : V) (hv : ‖v‖ < r) :
+    (s : C(X, Sphere E)) (v : V) (hv : ‖v‖ < r) :
     (framedTubeTranslatedSphere tube hSource s 0 (by simpa using (norm_nonneg v).trans_lt hv)).Homotopic
       (framedTubeTranslatedSphere tube hSource s v hv) := by
-  let K (z : I × OnePoint ℂ) : Sphere E × V := (s z.2, z.1.val • v)
+  let K (z : I × X) : Sphere E × V := (s z.2, z.1.val • v)
   have hK : Continuous K := (s.continuous.comp continuous_snd).prodMk
     ((continuous_subtype_val.comp continuous_fst).smul continuous_const)
-  have hInside (z : I × OnePoint ℂ) : K z ∈ tube.source := by
+  have hInside (z : I × X) : K z ∈ tube.source := by
     rw [hSource]
     refine ⟨mem_univ _, ?_⟩
     change z.1.val • v ∈ ball (0 : V) r

@@ -82,6 +82,18 @@ theorem incoming_mem_boundary (C : CollaredNormalizationSurgeryState B) (z : Z) 
   exact Or.inl ⟨mem_univ _, ((isLocalDiffeomorph_opensInclusion (I := 𝓡∂ 1) C.incomingInterval
     t).isBoundaryPoint_iff (by simp)).mpr halfSpaceZero_boundary⟩
 
+/-- The boundary atlas in the standard six-dimensional linear
+coordinates of the half-space boundary. -/
+@[instance_reducible]
+def boundaryCharts (C : CollaredNormalizationSurgeryState B) :
+    ChartedSpace (Fin 6 → ℝ) (BordismModel.boundary C.carrier) :=
+  linearBoundaryChartedSpace BordismModel (halfSpaceLinearBoundaryCoordinates 6) (M := C.carrier)
+
+/-- The marked incoming component, with values in the boundary. -/
+def incomingBoundary (C : CollaredNormalizationSurgeryState B) (z : Z) :
+    BordismModel.boundary C.carrier :=
+  ⟨C.incoming z, C.incoming_mem_boundary z⟩
+
 /-- Both collar hypotheses are enough to frame a representative in
 every relative class, and the ambient second homotopy is finitely
 generated. -/
