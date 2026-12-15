@@ -3156,4 +3156,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.framedTubeBaseCoordinateMetric_chartChange
           #print axioms Uniruledness.AbelianCover.framedTubeBaseCoordinateMap_fderiv_injective
           #print axioms Uniruledness.AbelianCover.framedTube_shortTimeFlow_position
+          #print axioms Uniruledness.AbelianCover.exists_coordinateNormalFrame_linearEquiv
+          #print axioms Uniruledness.AbelianCover.exists_normed_openLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_coordinateNormalExponential_openChart
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.phase_zero
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.baseCoordinateMap_regular
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.normalCoordinateFrame_gram
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.exists_localExponential
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.phase_change
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.normalEndpoint_overlap
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.exists_normalTube
+          #print axioms Uniruledness.AbelianCover.exists_localFramedGeodesicChart
+          #print axioms Uniruledness.AbelianCover.exists_compactFramedGeodesicData_of_local
+          #print axioms Uniruledness.AbelianCover.FramedSphereNormalEmbedding.exists_surgeryPSC
           LEAN
