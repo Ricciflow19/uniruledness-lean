@@ -3378,4 +3378,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.stableWallSpinPath_action_column
           #print axioms Uniruledness.AbelianCover.stableWallRotationLoop_spinSign_ne_one
           #print axioms Uniruledness.AbelianCover.stableWallRotationLoop_ne_one
+          #print axioms Uniruledness.AbelianCover.euclideanSpinProjectionHom
+          #print axioms Uniruledness.AbelianCover.continuousRotationsOfIsometries
+          #print axioms Uniruledness.AbelianCover.basedPathPointwiseMul_homotopic_trans
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_mul_loops
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff_fills_square
+          #print axioms Uniruledness.AbelianCover.linearIndependent_map_of_close_projections
+          #print axioms Uniruledness.AbelianCover.continuous_frame_transport_of_projection_homotopy
+          #print axioms Uniruledness.AbelianCover.gramNormalizeFrame_orthonormal
+          #print axioms Uniruledness.AbelianCover.continuous_gramNormalizeFrame
+          #print axioms Uniruledness.AbelianCover.continuous_orthonormal_frame_transport_of_projection_homotopy
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameCoordinateMap_isometry
+          #print axioms Uniruledness.AbelianCover.orthonormalFrameCoordinateMap_comp
+          #print axioms Uniruledness.AbelianCover.transformOrthonormalFrame_orthonormal
+          #print axioms Uniruledness.AbelianCover.transformOrthonormalFrame_coordinateMap
+          #print axioms Uniruledness.AbelianCover.projectionSquareFrame_exists
+          #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.topLoop_spinSign_eq
+          #print axioms Uniruledness.AbelianCover.ProjectionSquareFrame.topLoop_spinSign_eq_one_iff_relative_frame
+          #print axioms Uniruledness.AbelianCover.BasedProjectionSquareHomotopy.topLoop_spinSign_eq
           LEAN
