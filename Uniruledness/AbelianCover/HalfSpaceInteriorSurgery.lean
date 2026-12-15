@@ -38,7 +38,7 @@ private def halfSpaceCapCoordinates (E : Type) [NormedAddCommGroup E]
     omega)
 
 @[instance_reducible]
-private def halfSpaceCapChart (b : ℝ) : ChartedSpace (EuclideanHalfSpace (m + n + 1))
+def halfSpaceCapChart (b : ℝ) : ChartedSpace (EuclideanHalfSpace (m + n + 1))
     (halfSpaceCapOpen (E := E) (V := V) b) :=
   let K := halfSpaceCapOpen (E := E) (V := V) b
   let : ChartedSpace (E × Euc n) K :=

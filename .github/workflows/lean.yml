@@ -3604,4 +3604,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_surjective_incoming_after_finitely_many_reductions
           #print axioms Uniruledness.AbelianCover.compactSmoothManifold_exists_based_tangent_projection
           #print axioms Uniruledness.AbelianCover.normalizationBoundaryCollar_exists_interior_tube_representatives_of_compact
+          #print axioms Uniruledness.AbelianCover.CollaredNormalizationSurgeryState.incoming_mem_boundary
+          #print axioms Uniruledness.AbelianCover.CollaredNormalizationSurgeryState.compact_relative_tube_representatives
+          #print axioms Uniruledness.AbelianCover.CollaredNormalizationSurgeryState.secondHomotopy_fg
+          #print axioms Uniruledness.AbelianCover.exists_normalization_interior_surgery_reduction
+          #print axioms Uniruledness.AbelianCover.exists_normalization_collared_surgery_sequence_surjective_secondHomotopy
           LEAN
