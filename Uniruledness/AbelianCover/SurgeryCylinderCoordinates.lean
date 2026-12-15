@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.RiemannianProductSelfModel
 import Uniruledness.AbelianCover.UnitSpherePositiveScalarCurvature
 import Uniruledness.AbelianCover.CollarBending
 import Uniruledness.AbelianCover.RealLinearManifoldModel
+import Uniruledness.AbelianCover.CoordinateCollarSliceChange
 
 /-! Normal-first real coordinates on the logarithmic surgery cylinder. -/
 
@@ -57,6 +58,23 @@ theorem surgeryCylinderChartInverse_apply (p : Sphere E) (q : Sphere V) (d : ℝ
     surgeryCylinderChartInverse p q d z = (((collarCoordinateComponents z).1 + d,
       (surgeryCylinderSphereChart p).symm (secondCoordinateProjection (collarCoordinateComponents z).2)),
       (surgeryCylinderSphereChart q).symm (firstCoordinateProjection (collarCoordinateComponents z).2)) := rfl
+
+theorem surgeryCylinderChartInverse_symm_apply (p : Sphere E) (q : Sphere V) (d : ℝ) (y : Cyl E V) :
+    (surgeryCylinderChartInverse (m := m) (n := n) p q d).symm y = collarCoordinatePoint (y.1.1 - d)
+      (Sum.elim (surgeryCylinderSphereChart (k := n) q y.2) (surgeryCylinderSphereChart (k := m) p y.1.2)) := rfl
+
+/-- Changing stereographic charts on the two sphere factors leaves
+the signed cylinder coordinate fixed. -/
+theorem surgeryCylinderChart_transition (p p' : Sphere E) (q q' : Sphere V) (d : ℝ) :
+    (surgeryCylinderChartInverse (m := m) (n := n) p' q' d).symm ∘ surgeryCylinderChartInverse (m := m) (n := n) p q d =
+      coordinateCollarSliceMap (coordinateProductMap
+        (surgeryCylinderSphereChart (k := n) q' ∘ (surgeryCylinderSphereChart (k := n) q).symm)
+        (surgeryCylinderSphereChart (k := m) p' ∘ (surgeryCylinderSphereChart (k := m) p).symm)) := by
+  funext z
+  rw [Function.comp_apply, surgeryCylinderChartInverse_symm_apply, surgeryCylinderChartInverse_apply]
+  simp only [add_sub_cancel_right]
+  funext i
+  cases i <;> rfl
 
 theorem surgeryCylinderChartInverse_source (p : Sphere E) (q : Sphere V) (d : ℝ) (z : Coords m n) :
     z ∈ (surgeryCylinderChartInverse p q d).source ↔

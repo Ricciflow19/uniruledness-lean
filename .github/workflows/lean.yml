@@ -3130,4 +3130,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_replacement
           #print axioms Uniruledness.AbelianCover.exists_surgeryTube_profileCoordinates
           #print axioms Uniruledness.AbelianCover.exists_framedSurgery_psc_uniform_in_tube
+          #print axioms Uniruledness.AbelianCover.surgeryCylinderChart_transition
+          #print axioms Uniruledness.AbelianCover.framedSurgeryExterior_cylinder_pairing_of_chart
+          #print axioms Uniruledness.AbelianCover.framedSurgeryExteriorChart_transition_germ
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgeryExterior_metric_from_charts
+          #print axioms Uniruledness.AbelianCover.coordinateMetricPullback_linear_conjugation
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgeryExterior_metric_from_collars
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_scaled_chartChange
+          #print axioms Uniruledness.AbelianCover.surgeryCylinderSphereChart_round_pullback
+          #print axioms Uniruledness.AbelianCover.coordinateSurgery_roundCollar_pullback
+          #print axioms Uniruledness.AbelianCover.exists_framedSurgery_psc_from_exterior_cover
+          #print axioms Uniruledness.AbelianCover.exists_finite_compact_chart_cores
+          #print axioms Uniruledness.AbelianCover.exists_finite_compact_surgery_sphere_charts
+          #print axioms Uniruledness.AbelianCover.openSubsetRiemannianMetric_coordinatePullback
+          #print axioms Uniruledness.AbelianCover.geodesicExteriorCollar_matches_restricted_metric
+          #print axioms Uniruledness.AbelianCover.geodesicExterior_chart_eventuallyEq_position
           LEAN
