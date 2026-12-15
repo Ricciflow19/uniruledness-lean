@@ -3104,4 +3104,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.nativeTorpedoRiemannianMetric_exact_cylinder
           #print axioms Uniruledness.AbelianCover.nativeSurgeryHandle_exists_psc_exact_cylinder
           #print axioms Uniruledness.AbelianCover.openSubsetRiemannianMetric_positiveSmoothAt
+          #print axioms Uniruledness.AbelianCover.exists_surgeryTube_reparametrized
+          #print axioms Uniruledness.AbelianCover.tangent_isometry_of_common_pullback
+          #print axioms Uniruledness.AbelianCover.exists_matchedOpenOverlap_positiveRiemannianMetric_of_tangent_isometry
+          #print axioms Uniruledness.AbelianCover.exists_riemannianMetric_of_positive_smoothCharts
+          #print axioms Uniruledness.AbelianCover.coordinateExponential_eventuallyEq_shortTimeFamily
           LEAN

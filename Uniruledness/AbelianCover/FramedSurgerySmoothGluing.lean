@@ -39,7 +39,7 @@ theorem exists_framedSurgery_compact_smooth
         letI := openOverlapChartedSpace (E := HandleModel E n) e
         CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
           IsManifold 𝓘(ℝ, HandleModel E n) ∞ (OpenOverlapGlue e) := by
-  obtain ⟨ρ, hρ, e, _, hs, ht, _, _, hf, hi, hc, hh⟩ :=
+  obtain ⟨ρ, hρ, e, _, hs, ht, _, _, _, hf, hi, hc, hh⟩ :=
     exists_framedSurgery_compactHausdorff (m := m) (n := n) 𝓘(ℝ, HandleModel E n) p₀ q₀ tube
       hTubeSmooth hTubeInvSmooth ha hac hcb hbr hTube
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩

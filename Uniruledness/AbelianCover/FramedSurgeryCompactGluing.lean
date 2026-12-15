@@ -39,6 +39,9 @@ theorem exists_framedSurgery_compactHausdorff
         (∀ x ∈ e.source, ρ x.1 = ‖(e x).1.1‖) ∧
         (∀ x ∈ e.source, let z := tube.symm x.1;
           (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+        (∀ x ∈ e.source, ∃ (t : ℝ) (p : Sphere E) (q : Sphere V),
+          t ∈ Ioo (Real.log a) (Real.log b) ∧ x.1 = tube (p, Real.exp t • (q : V)) ∧
+          (e x).1 = (Real.exp t • (p : E), q)) ∧
         ContMDiffOn I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ e e.source ∧
         ContMDiffOn ((𝓘(ℝ, E)).prod (𝓡 n)) I ∞ e.symm e.target ∧
         CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) := by
@@ -167,6 +170,34 @@ theorem exists_framedSurgery_compactHausdorff
       rw [h₁, norm_smul, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), norm_eq_of_mem_sphere, mul_one]
     rw [hEComp x hx, hr]
     exact ⟨h₁, h₂⟩
+  have hCylinder (x : U) (hx : x ∈ e.source) : ∃ (t : ℝ) (p : Sphere E) (q : Sphere V),
+      t ∈ Ioo (Real.log a) (Real.log b) ∧ x.1 = tube (p, Real.exp t • (q : V)) ∧
+      (e x).1 = (Real.exp t • (p : E), q) := by
+    let z := tube.symm x.1
+    have hxT : x.1 ∈ tube.target := (hSIn x hx).1
+    have hRad := hESwap x hx
+    have hSwapZ : z ∈ swap.source := (hSIn x hx).2
+    have hNorm : ‖z.2‖ ∈ Ioo a b := by rw [hSwapSource] at hSwapZ; exact hSwapZ.2
+    have hNormPos : 0 < ‖z.2‖ := ha.trans hNorm.1
+    have hρz : ρ x.1 = ‖z.2‖ := by
+      have h := hRadius z.1 z.2 hNorm.2.le
+      change ρ (tube (tube.symm x.1)) = ‖z.2‖ at h
+      rwa [tube.right_inv hxT] at h
+    let t := Real.log ‖z.2‖
+    let q : Sphere V := ⟨‖z.2‖⁻¹ • z.2, mem_sphere_zero_iff_norm.mpr (by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hNormPos), inv_mul_cancel₀ hNormPos.ne'])⟩
+    refine ⟨t, z.1, q, ⟨Real.log_lt_log ha hNorm.1, Real.log_lt_log hNormPos hNorm.2⟩, ?_, ?_⟩
+    · have hv : Real.exp t • (q : V) = z.2 := by
+        change Real.exp (Real.log ‖z.2‖) • (‖z.2‖⁻¹ • z.2) = z.2
+        rw [Real.exp_log hNormPos, smul_smul, mul_inv_cancel₀ hNormPos.ne', one_smul]
+      rw [hv]
+      exact (tube.right_inv hxT).symm
+    · rw [show Real.exp t = ‖z.2‖ from Real.exp_log hNormPos]
+      apply Prod.ext (hρz ▸ hRad.1)
+      apply Subtype.ext
+      change ((e x).1.2 : V) = ‖z.2‖⁻¹ • z.2
+      rw [← hρz]
+      exact hRad.2
   have hFwd : ContMDiffOn I ((𝓘(ℝ, E)).prod (𝓡 n)) ∞ F F.source :=
     hSwapFwd.comp (hTubeInvSmooth.mono inter_subset_left) (fun _ hx => hx.2)
   have hInv : ContMDiffOn ((𝓘(ℝ, E)).prod (𝓡 n)) I ∞ F.symm F.target :=
@@ -198,7 +229,7 @@ theorem exists_framedSurgery_compactHausdorff
         exact ⟨⟨y, hy'.trans_lt hcb⟩, hy', rfl⟩
     rw [hIm]
     exact (isCompact_closedBall _ _).prod isCompact_univ
-  refine ⟨ρ, hρ, e, hRadius, hESource, hETarget, hE, hESwap, hEFwd, hEInv, ?_⟩
+  refine ⟨ρ, hρ, e, hRadius, hESource, hETarget, hE, hESwap, hCylinder, hEFwd, hEInv, ?_⟩
   exact collaredOpenOverlapGlue_compactHausdorff e (ρ ∘ Subtype.val) (fun y => ‖y.1.1‖)
     (hρ.comp continuous_subtype_val) (continuous_fst.comp continuous_subtype_val).norm
     a c b hac hcb (fun y => y.2) hESource hETarget hE hK hDcut
