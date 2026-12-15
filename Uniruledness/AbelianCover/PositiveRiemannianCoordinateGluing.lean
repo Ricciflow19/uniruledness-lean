@@ -14,7 +14,7 @@ set_option synthInstance.maxHeartbeats 250000
 set_option maxHeartbeats 4500000
 
 variable {I M : Type*} [Fintype I] [DecidableEq I] [TopologicalSpace M]
-  [ChartedSpace (I → ℝ) M] [IsManifold (𝓘(ℝ, I → ℝ)) ω M]
+  [ChartedSpace (I → ℝ) M] [IsManifold (𝓘(ℝ, I → ℝ)) ∞ M]
 
 private abbrev V := I → ℝ
 private abbrev Model (I : Type*) [Fintype I] := 𝓘(ℝ, I → ℝ)
@@ -104,6 +104,7 @@ theorem exists_riemannianMetric_of_positive_coordinate_atlas {Λ : Type*}
         let x := chartAt (V (I := I)) (p l) q
         let G' := riemannianMetricCoordinateMatrix G (p l) (ContinuousLinearEquiv.refl ℝ (V (I := I)))
         G' =ᶠ[𝓝 x] g l ∧ positiveSmoothCoordinateMetricAt G' x := by
+  letI : IsManifold (Model I) (∞ + 1) M := inferInstanceAs (IsManifold (Model I) ∞ M)
   let h (l : Λ) (q : M) := coordinateMetricTangentSection (p l) (g l) q
   have hPos (l : Λ) (q : M) (hq : q ∈ U l) :=
     coordinateMetricTangentSection_positive (p l) q (g l) (hChart l hq) (hg l q hq).1

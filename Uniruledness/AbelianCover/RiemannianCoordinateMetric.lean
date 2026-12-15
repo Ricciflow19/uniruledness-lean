@@ -18,12 +18,12 @@ set_option maxHeartbeats 4500000
 
 variable {J E M : Type*} [Fintype J] [DecidableEq J]
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M] [ChartedSpace E M]
-  [IsManifold (𝓘(ℝ, E)) ω M]
+  [IsManifold (𝓘(ℝ, E)) 1 M]
 
 variable {n : ℕ∞ω}
 
 private abbrev NativeMetric (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold (𝓘(ℝ, E)) ω M] (n : ℕ∞ω) :=
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold (𝓘(ℝ, E)) 1 M] (n : ℕ∞ω) :=
   ContMDiffRiemannianMetric (𝓘(ℝ, E)) n E (TangentSpace (M := M) (𝓘(ℝ, E)))
 
 private def metricOnCoordinateModel (g : NativeMetric E M n)
@@ -49,6 +49,15 @@ theorem riemannianMetricCoordinateMatrix_apply (g : NativeMetric E M n)
     riemannianMetricCoordinateMatrix g p e x i j =
       tangentMetricChartForm g p ((chartAt E p).symm (e x)) (e (Pi.single i 1)) (e (Pi.single j 1)) := by
   rw [riemannianMetricCoordinateMatrix, LinearMap.BilinForm.toMatrix'_apply]
+  rfl
+
+/-- Pairing coordinate vectors with the coefficient matrix gives their
+pairing with the metric tensor in that chart. -/
+theorem riemannianMetricCoordinateMatrix_pair (g : NativeMetric E M n)
+    (p : M) (e : (J → ℝ) ≃L[ℝ] E) (x u w : J → ℝ) :
+    u ⬝ᵥ (riemannianMetricCoordinateMatrix g p e x *ᵥ w) =
+      tangentMetricChartForm g p ((chartAt E p).symm (e x)) (e u) (e w) := by
+  rw [← Matrix.toBilin'_apply', riemannianMetricCoordinateMatrix, Matrix.toBilin'_toMatrix']
   rfl
 
 /-- The coordinate matrix of a Riemannian metric is positive
@@ -85,9 +94,10 @@ theorem riemannianMetricCoordinateMatrix_posDef (g : NativeMetric E M n)
     have hZero' : A (e (0 : J → ℝ)) = 0 := by simp only [map_zero]
     exact hv ((A.injective.comp e.injective) (hZero.trans hZero'.symm))
 
-private theorem tangentMetricChartForm_contMDiffAt_of_mem
+private theorem tangentMetricChartForm_contMDiffAt_of_mem [IsManifold (𝓘(ℝ, E)) (n + 1) M]
     (g : NativeMetric E M n) (p q : M) (hq : q ∈ (chartAt E p).source) :
     ContMDiffAt 𝓘(ℝ, E) (𝓘(ℝ, E →L[ℝ] E →L[ℝ] ℝ)) n (tangentMetricChartForm g p) q := by
+  letI : ContMDiffVectorBundle n E (TangentSpace (M := M) 𝓘(ℝ, E)) 𝓘(ℝ, E) := TangentBundle.contMDiffVectorBundle
   let t := trivializationAt (E →L[ℝ] E →L[ℝ] ℝ) (fun x : M =>
     TangentSpace 𝓘(ℝ, E) x →L[ℝ] TangentSpace 𝓘(ℝ, E) x →L[ℝ] ℝ) p
   have ht : q ∈ t.baseSet := by
@@ -100,10 +110,12 @@ private theorem tangentMetricChartForm_contMDiffAt_of_mem
 
 /-- The entries of the coordinate matrix of a smooth metric are
 smooth on the open chart. -/
-theorem riemannianMetricCoordinateMatrix_contDiffAt (g : NativeMetric E M n)
+theorem riemannianMetricCoordinateMatrix_contDiffAt [IsManifold (𝓘(ℝ, E)) (n + 1) M]
+    (g : NativeMetric E M n)
     (p : M) (e : (J → ℝ) ≃L[ℝ] E) (x : J → ℝ)
     (hx : e x ∈ (chartAt E p).target) (i j : J) :
     ContDiffAt ℝ n (fun y => riemannianMetricCoordinateMatrix g p e y i j) x := by
+  let : IsManifold (𝓘(ℝ, E)) n M := IsManifold.of_le (show n ≤ n + 1 from le_self_add)
   let q := (chartAt E p).symm (e x)
   have hq : q ∈ (chartAt E p).source := (chartAt E p).map_target hx
   have hTarget : (extChartAt (𝓘(ℝ, E)) p).target = (chartAt E p).target := by

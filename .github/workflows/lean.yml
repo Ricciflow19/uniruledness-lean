@@ -3065,4 +3065,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_coordinateSurgeryCollar_glue_baseChange
           #print axioms Uniruledness.AbelianCover.exists_coordinateSurgeryHandle_of_normalCylinder
           #print axioms Uniruledness.AbelianCover.exists_coordinateGeodesicSurgeryHandle
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_pair
+          #print axioms Uniruledness.AbelianCover.openOverlapGlueInl_eq_inr_iff
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_t2Space
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_compactSpace
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_isManifold
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_contMDiff_inclusions
+          #print axioms Uniruledness.AbelianCover.collaredOpenOverlapGlue_compactHausdorff
+          #print axioms Uniruledness.AbelianCover.exists_openOverlapGlue_positiveRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_chartChange
+          #print axioms Uniruledness.AbelianCover.riemannianMetricCoordinateMatrix_positive_chart_independent
+          #print axioms Uniruledness.AbelianCover.exists_matchedOpenOverlap_positiveRiemannianMetric
+          #print axioms Uniruledness.AbelianCover.exists_compact_positiveRiemannianMetric_of_collared_attachment
+          #print axioms Uniruledness.AbelianCover.logarithmicPolarAnnulus_target
+          #print axioms Uniruledness.AbelianCover.logarithmicPolarHomeomorph_contMDiff
+          #print axioms Uniruledness.AbelianCover.logarithmicPolarHomeomorph_symm_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.realLinearChartedSpace_isManifold
+          #print axioms Uniruledness.AbelianCover.contMDiff_id_to_realLinearChartedSpace
+          #print axioms Uniruledness.AbelianCover.contMDiff_id_from_realLinearChartedSpace
           LEAN

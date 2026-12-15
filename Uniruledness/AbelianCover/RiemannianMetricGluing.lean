@@ -11,7 +11,7 @@ noncomputable section
 
 variable {Λ E M : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M] [ChartedSpace E M]
-  [IsManifold (𝓘(ℝ, E)) ω M]
+  [IsManifold (𝓘(ℝ, E)) 1 M]
 
 private abbrev T (p : M) := TangentSpace 𝓘(ℝ, E) p
 private abbrev MetricForm (p : M) := T (E := E) p →L[ℝ] T (E := E) p →L[ℝ] ℝ

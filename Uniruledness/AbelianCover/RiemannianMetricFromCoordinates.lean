@@ -16,7 +16,7 @@ set_option synthInstance.maxHeartbeats 250000
 set_option maxHeartbeats 3200000
 
 variable {I M : Type*} [Fintype I] [DecidableEq I] [TopologicalSpace M]
-  [ChartedSpace (I → ℝ) M] [IsManifold (𝓘(ℝ, I → ℝ)) ω M]
+  [ChartedSpace (I → ℝ) M] [IsManifold (𝓘(ℝ, I → ℝ)) 1 M]
 
 private abbrev V := I → ℝ
 private abbrev Model (I : Type*) [Fintype I] := 𝓘(ℝ, I → ℝ)
@@ -57,9 +57,12 @@ omit [DecidableEq I] in
 on the domain of the chart. -/
 theorem coordinateMetricTangentSection_contMDiffAt
     (p q : M) (g : V (I := I) → Matrix I I ℝ) (hq : q ∈ (chartAt (V (I := I)) p).source)
-    {n : ℕ∞ω} (hg : ∀ i j, ContDiffAt ℝ n (fun y => g y i j) (chartAt (V (I := I)) p q)) :
+    {n : ℕ∞ω} [IsManifold (Model I) (n + 1) M]
+    (hg : ∀ i j, ContDiffAt ℝ n (fun y => g y i j) (chartAt (V (I := I)) p q)) :
     ContMDiffAt (Model I) ((Model I).prod 𝓘(ℝ, Form (I := I))) n
       (fun x => TotalSpace.mk' (Form (I := I)) x (coordinateMetricTangentSection p g x)) q := by
+  let : IsManifold (Model I) n M := IsManifold.of_le (show n ≤ n + 1 from le_self_add)
+  letI : ContMDiffVectorBundle n (V (I := I)) (T (I := I) (M := M)) (Model I) := TangentBundle.contMDiffVectorBundle
   let t := trivializationAt (Form (I := I)) (fun x : M => T (I := I) x →L[ℝ] T (I := I) x →L[ℝ] ℝ) p
   have ht : q ∈ t.baseSet := by
     simp only [t, hom_trivializationAt, Bundle.Trivialization.baseSet_continuousLinearMap, Set.mem_inter_iff]

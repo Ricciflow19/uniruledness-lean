@@ -17,7 +17,7 @@ set_option maxHeartbeats 4500000
 
 variable {E F M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-  [TopologicalSpace M] [ChartedSpace E M] [IsManifold (𝓘(ℝ, E)) ω M]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold (𝓘(ℝ, E)) ∞ M]
 
 private abbrev T (p : M) := TangentSpace 𝓘(ℝ, E) p
 private abbrev Form (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := E →L[ℝ] E →L[ℝ] ℝ
