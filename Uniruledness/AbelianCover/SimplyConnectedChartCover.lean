@@ -22,7 +22,9 @@ private def pathInSubtype {U : Set X} {a b : X} (ha : a ∈ U) (hb : b ∈ U)
   target' := Subtype.ext p.target
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem paths_homotopic_of_stay {U : Set X} (hU : IsSimplyConnected U)
+/-- Paths with matching endpoints in a simply connected subset are
+homotopic in the ambient space. -/
+theorem paths_homotopic_of_stay {U : Set X} (hU : IsSimplyConnected U)
     {a b : X} (ha : a ∈ U) (hb : b ∈ U) (p q : Path a b)
     (hp : ∀ t, p t ∈ U) (hq : ∀ t, q t ∈ U) :
     p.Homotopic q := by

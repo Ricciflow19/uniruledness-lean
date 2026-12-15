@@ -3344,4 +3344,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cliffordSpin_lift_of_det_one
           #print axioms Uniruledness.AbelianCover.cliffordSpin_same_euclidean_action_eq_or_neg
           #print axioms Uniruledness.AbelianCover.cliffordSpin_euclidean_action_exactly_two_lifts
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_isMulFG_of_compact_chartCover
+          #print axioms Uniruledness.AbelianCover.compactManifold_fundamentalGroup_isMulFG
+          #print axioms Uniruledness.AbelianCover.exists_even_unitReflection_factorization
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_exists_even_unitWord
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_euclidean_action_det_one
+          #print axioms Uniruledness.AbelianCover.cliffordSpin_exists_bounded_even_unitWord
+          #print axioms Uniruledness.AbelianCover.euclideanClifford_finiteDimensional
+          #print axioms Uniruledness.AbelianCover.euclideanSpin_isTopologicalGroup
+          #print axioms Uniruledness.AbelianCover.euclideanSpin_compactSpace
+          #print axioms Uniruledness.AbelianCover.euclideanSpinProjection_isQuotientCovering
+          #print axioms Uniruledness.AbelianCover.euclideanSpinProjection_isCovering
+          #print axioms Uniruledness.AbelianCover.euclideanSpin_pathConnectedSpace
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_eq_one_iff
+          #print axioms Uniruledness.AbelianCover.euclideanSpinLoopSign_surjective
           LEAN
