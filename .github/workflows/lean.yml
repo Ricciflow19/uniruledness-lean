@@ -4292,4 +4292,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_halfSpace_surgeryCap_global_chart
           #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_openOverlapGlue
           #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_opens_withCorners
+          #print axioms Uniruledness.AbelianCover.interiorAtlasPartialDiffeomorph
+          #print axioms Uniruledness.AbelianCover.mem_interiorExtendedChart_source
+          #print axioms Uniruledness.AbelianCover.coordinateJacobian_det_ne_zero_at_interior
+          #print axioms Uniruledness.AbelianCover.coordinateJacobian_same_sign_on_connected
+          #print axioms Uniruledness.AbelianCover.partialDiffeomorph_fderiv_det_symm_pos_iff
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_openOverlapGlue_of_connected_source
+          #print axioms Uniruledness.AbelianCover.exists_halfSpace_orientation_reflection
+          #print axioms Uniruledness.AbelianCover.exists_positive_halfSpace_cap_gluing_atlas
+          #print axioms Uniruledness.AbelianCover.exists_oriented_halfSpaceInteriorFramedSurgery_with_radial_data
           LEAN

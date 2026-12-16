@@ -17,7 +17,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- The open interior of a smooth manifold with corners. -/
 def manifoldInteriorOpen : Opens M := ⟨I.interior M, I.isOpen_interior (n := ∞) (by simp)⟩
 
-private def interiorExtendedChart (e : OpenPartialHomeomorph M H) : OpenPartialHomeomorph M E := by
+/-- Restrict an extended chart to the interior of the model range. -/
+def interiorExtendedChart (e : OpenPartialHomeomorph M H) : OpenPartialHomeomorph M E := by
   let f := e.extend I
   let S := f ⁻¹' interior (range I)
   have hTarget : (f.restr S).target = f.target ∩ interior (range I) := by
