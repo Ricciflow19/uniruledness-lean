@@ -1921,3 +1921,4 @@ import Uniruledness.AbelianCover.MorseBandMarkedNegativeDisk
 import Uniruledness.AbelianCover.FramedCircleTraceNegativeDisk
 import Uniruledness.AbelianCover.OneMarkedMorseChartFlow
 import Uniruledness.AbelianCover.FramedCircleTraceAttachingFlow
+import Uniruledness.AbelianCover.MarkedMorseStableSlice

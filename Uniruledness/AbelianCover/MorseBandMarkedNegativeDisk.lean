@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.CompactMorseChartSetsFlow
 import Uniruledness.AbelianCover.MarkedMorseDiskFlow
+import Uniruledness.AbelianCover.MorseGradientAsymptoticAxes
 
 /-! A compact Morse band admits a common flow carrying the
 entire negative disk from its marked level to its center. -/
@@ -42,6 +43,8 @@ theorem exists_morseBand_flow_with_marked_negative_disk
     (hDisk : ∀ z : D i₀, ‖z‖ ≤ r → (z, (0 : E i₀)) ∈ (c i₀).target) :
     ∃ A : CompactGradientLikeFlow (D := F) f,
       (∀ x, f x ∈ Icc l' u' → x ∉ range p → (0 : ℝ) < mfderiv (J F) R f x (A.field x)) ∧
+      (∀ x, Tendsto (fun t => A.flow (x, t)) atTop (𝓝 (p i₀)) →
+        ∀ᶠ t in atTop, A.flow (x, t) ∈ (c i₀).source ∧ (c i₀ (A.flow (x, t))).2 = 0) ∧
       ∀ z : D i₀, ‖z‖ ≤ r →
         (∀ t ≥ 0, A.flow ((c i₀).symm (z, 0), t) = (c i₀).symm (Real.exp (-t) • z, 0)) ∧
         Tendsto (fun t => A.flow ((c i₀).symm (z, 0), t)) atTop (𝓝 (p i₀)) := by
@@ -110,8 +113,13 @@ theorem exists_morseBand_flow_with_marked_negative_disk
     have hMem : (c i₀).symm (z, (0 : E i₀)) ∈ B₀ :=
       ⟨(z, 0), ⟨mem_closedBall_zero_iff.mpr hz, mem_singleton _⟩, rfl⟩
     simpa [B] using hMem
-  exact ⟨A, hPos, morseGradientFlow_on_marked_negative_disk (c i₀) (hpC i₀) (h₀ i₀) A.flow
+  refine ⟨A, hPos, ?_, morseGradientFlow_on_marked_negative_disk (c i₀) (hpC i₀) (h₀ i₀) A.flow
     (hU i₀).1 (hU i₀).2.2.1 hr hAll (fun z {_ _} => hModel i₀ z)⟩
+  intro x hLim
+  have hpU : p i₀ ∈ U i₀ := (hU i₀).2.1 (hpB i₀)
+  have hEventually := eventually_morseGradientFlow_on_negative_axis (c i₀) A.flow A.flow_zero A.flow_add
+    (hU i₀).1 (hU i₀).2.2.1 (fun z {_ _} => hModel i₀ z) hpU (h₀ i₀) hLim
+  exact ((hLim.eventually ((hU i₀).1.eventually_mem hpU)).mono fun _ ht => (hU i₀).2.2.1 ht).and hEventually
 
 end
 

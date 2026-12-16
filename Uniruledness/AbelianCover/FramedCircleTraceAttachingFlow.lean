@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.FramedCircleTraceNegativeDisk
 import Uniruledness.AbelianCover.OneMarkedMorseChartFlow
+import Uniruledness.AbelianCover.MarkedMorseStableSlice
 
 /-! The attaching circle of a framed surgery trace runs into the
 critical center under one ambient gradient-like flow. -/
@@ -43,6 +44,7 @@ theorem exists_framedCircleTrace_attachingCircle_flow
       (_hMark : ∀ z, ∃ y : Y, y.val = (negativeQuadraticMorseLevel τ hτ (z, (0 : Euc (n + 1)))).val ∧
         j y = m z),
       ∃ A : CompactGradientLikeFlow (D := I → ℝ) f,
+        (∀ x, f x = a - τ → ((Tendsto (fun t => A.flow (x, t)) atTop (𝓝 (j y₀))) ↔ x ∈ range m)) ∧
         ∀ z : Circle,
           (∀ t ≥ 0, ∃ y : Y, y.val = (Real.exp (-t) • (Real.sqrt τ • z.val), 0) ∧
             A.flow (m z, t) = j y) ∧
@@ -57,10 +59,44 @@ theorem exists_framedCircleTrace_attachingCircle_flow
       f x ∉ Icc (f (j y₀) - (Real.sqrt τ) ^ 2) (f (j y₀)) := by
     rw [hHeight, hRadius]
     exact hSep x hx hDx hne
-  obtain ⟨_, _, A, _, _, _, _, _, _, hPaths⟩ :=
+  obtain ⟨l', u', A, _, hInnerL, hInnerU, _, _, hPos, hAxis, hPaths⟩ :=
     exists_marked_disk_flow_between_regular_levels f hf hK hRl hRu hDim hM (j y₀) hP hCrit
       c hp hZero hc hci hQ (Real.sqrt_nonneg _) hLow hSep' hDisk
-  refine ⟨A, fun z => ?_⟩
+  have hSlope (x : M) (hx : f x = f (j y₀) - (Real.sqrt τ) ^ 2) :
+      (0 : ℝ) < mfderiv (J (I → ℝ)) R f x (A.field x) := by
+    have hx' : f x = a - τ := by rwa [hHeight, hRadius] at hx
+    have hOn : f x ∈ Icc l' u' := by
+      rw [← hx] at hInnerL
+      exact ⟨hInnerL.le, by rw [hx]; linarith⟩
+    apply hPos x hOn
+    intro hDx
+    have hne : x ≠ j y₀ := fun h => by rw [h, hHeight] at hx'; linarith
+    have hxBand : f x ∈ Icc l u := by rw [hx']; exact ⟨hLo.le, by linarith⟩
+    exact hSep x hxBand hDx hne (by rw [hx']; exact ⟨le_rfl, by linarith⟩)
+  have hStable (x : M) (hx : f x = a - τ) :
+      (Tendsto (fun t => A.flow (x, t)) atTop (𝓝 (j y₀))) ↔ x ∈ range m := by
+    have hLabel : f x = f (j y₀) - (Real.sqrt τ) ^ 2 := by rwa [hHeight, hRadius]
+    rw [tendsto_morseFlow_iff_mem_marked_negative_sphere hf A c hp hZero hQ (Real.sqrt_pos.mpr hτ)
+      hDisk hSlope hAxis hPaths hLabel]
+    constructor
+    · rintro ⟨v, hv, rfl⟩
+      let w := (Real.sqrt τ)⁻¹ • v
+      have hR : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
+      have hW : ‖w‖ = 1 := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR), hv, inv_mul_cancel₀ hR.ne']
+      let z : Circle := ⟨w, mem_sphere_zero_iff_norm.mpr hW⟩
+      have hZ : Real.sqrt τ • z.val = v := by
+        change Real.sqrt τ • ((Real.sqrt τ)⁻¹ • v) = v
+        rw [smul_smul, mul_inv_cancel₀ hR.ne', one_smul]
+      obtain ⟨hz, hCz⟩ := hAtt z
+      rw [hZ] at hCz
+      exact ⟨z, (hCz ▸ c.left_inv hz).symm⟩
+    · rintro ⟨z, rfl⟩
+      obtain ⟨hz, hCz⟩ := hAtt z
+      refine ⟨Real.sqrt τ • z.val, ?_, (hCz ▸ c.left_inv hz).symm⟩
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
+        mem_sphere_zero_iff_norm.mp z.property, mul_one]
+  refine ⟨A, hStable, fun z => ?_⟩
   let w : ℂ := Real.sqrt τ • z.val
   have hW : ‖w‖ = Real.sqrt τ := by
     rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),

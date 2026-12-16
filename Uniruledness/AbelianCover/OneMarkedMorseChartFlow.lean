@@ -43,6 +43,8 @@ theorem exists_compactMorseBand_flow_preserving_one_marked_disk
     ∃ A : CompactGradientLikeFlow (D := I → ℝ) f,
       (∀ x, f x ∈ Icc l' u' → mfderiv (J (I → ℝ)) R f x ≠ 0 →
         (0 : ℝ) < mfderiv (J (I → ℝ)) R f x (A.field x)) ∧
+      (∀ x, Tendsto (fun t => A.flow (x, t)) atTop (𝓝 q) →
+        ∀ᶠ t in atTop, A.flow (x, t) ∈ c.source ∧ (c (A.flow (x, t))).2 = 0) ∧
       ∀ z : D, ‖z‖ ≤ r →
         (∀ t ≥ 0, A.flow (c.symm (z, 0), t) = c.symm (Real.exp (-t) • z, 0)) ∧
         Tendsto (fun t => A.flow (c.symm (z, 0), t)) atTop (𝓝 q) := by
@@ -124,10 +126,10 @@ theorem exists_compactMorseBand_flow_preserving_one_marked_disk
     cases i with
     | none => exact (hi rfl).elim
     | some z => exact hSep z.val z.property.1.1 z.property.1.2 z.property.2
-  obtain ⟨A, hPos, hDisk'⟩ := exists_morseBand_flow_with_marked_negative_disk f hf p hp C'
+  obtain ⟨A, hPos, hAxis, hDisk'⟩ := exists_morseBand_flow_with_marked_negative_disk f hf p hp C'
     hC' hCi' hCp' hC₀' hCQ' hl hu hK (fun i => hInside _ (hInfo i).1 (hInfo i).2)
     hCrit' none hr hLow hSep' hDisk
-  exact ⟨A, fun x hx hR => hPos x hx (fun ⟨i, hi⟩ => hR (hi ▸ (hInfo i).2)), hDisk'⟩
+  exact ⟨A, fun x hx hR => hPos x hx (fun ⟨i, hi⟩ => hR (hi ▸ (hInfo i).2)), hAxis, hDisk'⟩
 
 set_option maxHeartbeats 8400000 in
 /-- Regular outer levels leave room for a smaller interior band containing
@@ -153,6 +155,8 @@ theorem exists_marked_disk_flow_between_regular_levels
       (∀ x, f x ∈ Icc l u → mfderiv (J (I → ℝ)) R f x = 0 → f x ∈ Ioo l' u') ∧
       (∀ x, f x ∈ Icc l' u' → mfderiv (J (I → ℝ)) R f x ≠ 0 →
         (0 : ℝ) < mfderiv (J (I → ℝ)) R f x (A.field x)) ∧
+      (∀ x, Tendsto (fun t => A.flow (x, t)) atTop (𝓝 q) →
+        ∀ᶠ t in atTop, A.flow (x, t) ∈ c.source ∧ (c (A.flow (x, t))).2 = 0) ∧
       ∀ z : D, ‖z‖ ≤ r →
         (∀ t ≥ 0, A.flow (c.symm (z, 0), t) = c.symm (Real.exp (-t) • z, 0)) ∧
         Tendsto (fun t => A.flow (c.symm (z, 0), t)) atTop (𝓝 q) := by
@@ -182,9 +186,9 @@ theorem exists_marked_disk_flow_between_regular_levels
       f x ∈ Ioo l' u' :=
     hH' _ (mem_insert_of_mem _ (mem_image_of_mem f (show x ∈ C from ⟨hx, hxC⟩)))
   have hL' : l' < f q - r ^ 2 := (hH' _ (mem_insert _ _)).1
-  obtain ⟨A, hPos, hPath⟩ := exists_compactMorseBand_flow_preserving_one_marked_disk f hf hL hU hK
+  obtain ⟨A, hPos, hAxis, hPath⟩ := exists_compactMorseBand_flow_preserving_one_marked_disk f hf hL hU hK
     hCritical hDim hM q hqBand hqCrit c hqC h₀ hc hci hQ hr hL' hSep hDisk
-  exact ⟨l', u', A, hL, hL', (hCritical q hqBand hqCrit).2, hU, hCritical, hPos, hPath⟩
+  exact ⟨l', u', A, hL, hL', (hCritical q hqBand hqCrit).2, hU, hCritical, hPos, hAxis, hPath⟩
 
 
 end
