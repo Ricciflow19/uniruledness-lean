@@ -4048,4 +4048,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand_allowing_minima
           #print axioms Uniruledness.AbelianCover.exists_psc_at_high_index_cut_below_round_end
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_psc_index_cut
+          #print axioms Uniruledness.AbelianCover.exists_countable_smooth_cover_of_morse_backward_sheet
+          #print axioms Uniruledness.AbelianCover.gradient_orbit_descends_past_or_converges_to_critical_point
+          #print axioms Uniruledness.AbelianCover.exists_uniform_backward_escape_of_compact_family_avoiding_critical_sheets
+          #print axioms Uniruledness.AbelianCover.exists_homotopicRel_into_lower_band_of_transverse_flow_hits
+          #print axioms Uniruledness.AbelianCover.exists_homotopicRel_into_lower_morse_band_of_avoiding_critical_sheets
           LEAN
