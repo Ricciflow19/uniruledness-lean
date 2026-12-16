@@ -1,0 +1,132 @@
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+/-! A compact parameter for a connecting orbit which is
+regular in the radial coordinates at both ends. -/
+
+namespace Uniruledness.AbelianCover
+
+open Set
+open scoped ContDiff
+
+noncomputable section
+
+private def parameterDenominator (s : ℝ) : ℝ := s ^ 2 + (1 - s) ^ 2
+
+private theorem parameterDenominator_pos (s : ℝ) : 0 < parameterDenominator s := by
+  unfold parameterDenominator
+  nlinarith [sq_nonneg (s - 1 / 2)]
+
+/-- Smooth radial parameter from the initial endpoint. -/
+def connectingOrbitInitialRadius (a b s : ℝ) : ℝ :=
+  Real.sqrt (b - a) * s / Real.sqrt (parameterDenominator s)
+
+/-- Smooth radial parameter from the terminal endpoint. -/
+def connectingOrbitTerminalRadius (a b s : ℝ) : ℝ :=
+  connectingOrbitInitialRadius a b (1 - s)
+
+/-- Height of the compact parameter, extending smoothly on
+both sides of the critical endpoints. -/
+def connectingOrbitCompactHeight (a b s : ℝ) : ℝ :=
+  a + (b - a) * s ^ 2 / parameterDenominator s
+
+theorem contDiff_connectingOrbitInitialRadius (a b : ℝ) :
+    ContDiff ℝ ∞ (connectingOrbitInitialRadius a b) := by
+  have hD : ContDiff ℝ ∞ parameterDenominator :=
+    (contDiff_id.pow 2).add ((contDiff_const.sub contDiff_id).pow 2)
+  have hS : ContDiff ℝ ∞ (fun s => Real.sqrt (parameterDenominator s)) :=
+    hD.sqrt (fun s => (parameterDenominator_pos s).ne')
+  exact (contDiff_const.mul contDiff_id).div hS
+    (fun s => (Real.sqrt_pos.2 (parameterDenominator_pos s)).ne')
+
+theorem contDiff_connectingOrbitTerminalRadius (a b : ℝ) :
+    ContDiff ℝ ∞ (connectingOrbitTerminalRadius a b) :=
+  (contDiff_connectingOrbitInitialRadius a b).comp (contDiff_const.sub contDiff_id)
+
+theorem connectingOrbitInitialRadius_zero (a b : ℝ) : connectingOrbitInitialRadius a b 0 = 0 := by
+  simp [connectingOrbitInitialRadius]
+
+theorem connectingOrbitTerminalRadius_one (a b : ℝ) : connectingOrbitTerminalRadius a b 1 = 0 := by
+  simp [connectingOrbitTerminalRadius, connectingOrbitInitialRadius_zero]
+
+theorem connectingOrbitInitialRadius_pos {a b s : ℝ} (hab : a < b) (hs : 0 < s) :
+    0 < connectingOrbitInitialRadius a b s :=
+  div_pos (mul_pos (Real.sqrt_pos.2 (sub_pos.mpr hab)) hs)
+    (Real.sqrt_pos.2 (parameterDenominator_pos s))
+
+theorem connectingOrbitTerminalRadius_pos {a b s : ℝ} (hab : a < b) (hs : s < 1) :
+    0 < connectingOrbitTerminalRadius a b s :=
+  connectingOrbitInitialRadius_pos hab (sub_pos.mpr hs)
+
+theorem connectingOrbitCompactHeight_initial {a b : ℝ} (hab : a ≤ b) (s : ℝ) :
+    connectingOrbitCompactHeight a b s = a + connectingOrbitInitialRadius a b s ^ 2 := by
+  unfold connectingOrbitCompactHeight connectingOrbitInitialRadius
+  rw [div_pow, mul_pow, Real.sq_sqrt (sub_nonneg.mpr hab),
+    Real.sq_sqrt (parameterDenominator_pos s).le]
+
+theorem connectingOrbitCompactHeight_terminal {a b : ℝ} (hab : a ≤ b) (s : ℝ) :
+    connectingOrbitCompactHeight a b s = b - connectingOrbitTerminalRadius a b s ^ 2 := by
+  unfold connectingOrbitTerminalRadius connectingOrbitInitialRadius connectingOrbitCompactHeight
+  rw [div_pow, mul_pow, Real.sq_sqrt (sub_nonneg.mpr hab),
+    Real.sq_sqrt (parameterDenominator_pos (1 - s)).le]
+  have hD : parameterDenominator (1 - s) = parameterDenominator s := by
+    unfold parameterDenominator
+    ring
+  rw [hD]
+  field_simp [(parameterDenominator_pos s).ne']
+  unfold parameterDenominator
+  ring
+
+theorem connectingOrbitCompactHeight_zero (a b : ℝ) :
+    connectingOrbitCompactHeight a b 0 = a := by simp [connectingOrbitCompactHeight]
+
+theorem connectingOrbitCompactHeight_one (a b : ℝ) :
+    connectingOrbitCompactHeight a b 1 = b := by simp [connectingOrbitCompactHeight, parameterDenominator]
+
+theorem connectingOrbitCompactHeight_between {a b : ℝ} (hab : a < b) {s : ℝ} (hs : s ∈ Ioo 0 1) :
+    connectingOrbitCompactHeight a b s ∈ Ioo a b :=
+  by
+    constructor
+    · rw [connectingOrbitCompactHeight_initial hab.le]
+      exact lt_add_of_pos_right _ (sq_pos_of_pos (connectingOrbitInitialRadius_pos hab hs.1))
+    · rw [connectingOrbitCompactHeight_terminal hab.le]
+      exact sub_lt_self _ (sq_pos_of_pos (connectingOrbitTerminalRadius_pos hab hs.2))
+
+theorem contDiff_connectingOrbitCompactHeight {a b : ℝ} (hab : a ≤ b) :
+    ContDiff ℝ ∞ (connectingOrbitCompactHeight a b) := by
+  have hEq : connectingOrbitCompactHeight a b = fun s => a + connectingOrbitInitialRadius a b s ^ 2 :=
+    funext (connectingOrbitCompactHeight_initial hab)
+  rw [hEq]
+  exact contDiff_const.add ((contDiff_connectingOrbitInitialRadius a b).pow 2)
+
+set_option maxHeartbeats 2900000 in
+/-- The compact height parameter is strictly increasing
+along the closed orbit interval, including its endpoints. -/
+theorem strictMonoOn_connectingOrbitCompactHeight {a b : ℝ} (hab : a < b) :
+    StrictMonoOn (connectingOrbitCompactHeight a b) (Icc (0 : ℝ) 1) := by
+  have hDiff := (contDiff_connectingOrbitCompactHeight hab.le).differentiable (by simp)
+  apply strictMonoOn_of_deriv_pos (convex_Icc _ _) hDiff.continuous.continuousOn
+  intro s hs
+  rw [interior_Icc] at hs
+  have hS := (hasDerivAt_id s).pow 2
+  have hN := (hasDerivAt_id s).const_sub (1 : ℝ)
+  have hD := hS.add (hN.pow 2)
+  have hf := ((hS.const_mul (b - a)).div hD (parameterDenominator_pos s).ne').const_add a
+  have hFormula :
+      deriv (connectingOrbitCompactHeight a b) s =
+        2 * (b - a) * s * (1 - s) / parameterDenominator s ^ 2 := by
+    have he := hf.deriv
+    change deriv (connectingOrbitCompactHeight a b) s = _ at he
+    rw [he]
+    unfold parameterDenominator
+    simp
+    ring
+  rw [hFormula]
+  exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num) (sub_pos.mpr hab)) hs.1)
+    (sub_pos.mpr hs.2)) (sq_pos_of_pos (parameterDenominator_pos s))
+
+end
+
+end Uniruledness.AbelianCover

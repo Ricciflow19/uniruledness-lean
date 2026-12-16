@@ -36,8 +36,16 @@ theorem exists_properMorse_smooth_connecting_level_spheres
     let Crit := {p : M // mfderiv (Model I) R f p = 0}
     let H (p : Crit) := morseTaylorMatrix (centeredMorseCoordinateFunction (I := I) f p.val) 0
     ∃ hH : ∀ p : Crit, (H p).IsSymm,
-      ∃ (W : ∀ x : M, TangentSpace (Model I) x) (Φ : M × ℝ → M) (K : Set M),
+      let E (p : Crit) := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H p) (hH p) i}
+      let V (p : Crit) := EuclideanSpace ℝ {i : I // ¬ morseNegativeEigenvalue (H p) (hH p) i}
+      ∃ (c : ∀ p : Crit, OpenPartialHomeomorph M (E p × V p)) (U : Crit → Set M)
+        (W : ∀ x : M, TangentSpace (Model I) x) (Φ : M × ℝ → M) (K : Set M),
       IsCompact K ∧ (∀ x ∉ K, W x = 0) ∧
+      (∀ p : Crit, IsOpen (U p) ∧ p.val ∈ U p ∧ U p ⊆ (c p).source ∧ c p p.val = 0 ∧
+        ContMDiffOn (Model I) 𝓘(ℝ, E p × V p) ∞ (c p) (c p).source ∧
+        ContMDiffOn 𝓘(ℝ, E p × V p) (Model I) ∞ (c p).symm (c p).target ∧
+        (∀ x ∈ (c p).source, f x = f p.val + quadraticMorseFunction (c p x)) ∧
+        ∀ x ∈ U p, W x = morseChartGradientField (c p) x) ∧
       ContMDiff (Model I) ((Model I).prod (Model I)) ∞ (fun x => TotalSpace.mk' (I → ℝ) x (W x)) ∧
       ContMDiff ((Model I).prod R) (Model I) ∞ Φ ∧
       (∀ x, Φ (x, 0) = x) ∧
@@ -96,12 +104,15 @@ theorem exists_properMorse_smooth_connecting_level_spheres
   have hCrit (x : M) (_ : f x ∈ Icc (l' - 1) (u' + 1))
       (hx : mfderiv (Model I) R f x = 0) : x ∈ range (Subtype.val : Crit → M) :=
     ⟨⟨x, hx⟩, rfl⟩
-  obtain ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, _, hOff, hModel⟩ :=
+  obtain ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, _, hOff, hMatches, hModel⟩ :=
     exists_finiteMorseBand_gradientLikeFlow f hf (Subtype.val : Crit → M)
       Subtype.val_injective k hc hci hpC h₀ hQ (sub_lt_self _ zero_lt_one)
       (lt_add_of_pos_right _ zero_lt_one) hBand (hCompact (l' - 1) (u' + 1)) hCrit
-  refine ⟨hH, W, Φ, f ⁻¹' Icc (l' - 1) (u' + 1), hCompact (l' - 1) (u' + 1),
-    hOff, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_, ?_⟩
+  refine ⟨hH, k, U, W, Φ, f ⁻¹' Icc (l' - 1) (u' + 1), hCompact (l' - 1) (u' + 1),
+    hOff, ?_, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_, ?_⟩
+  · intro p
+    obtain ⟨hOpen, hCenter, hChart⟩ := hU p
+    exact ⟨hOpen, hCenter, hChart, h₀ p, hc p, hci p, hQ p, hMatches p⟩
   · intro p q x hx hReg
     have hX : f x ∈ Icc l' u' :=
       ⟨(hBand p).1.le.trans hx.1, hx.2.trans (hBand q).2.le⟩

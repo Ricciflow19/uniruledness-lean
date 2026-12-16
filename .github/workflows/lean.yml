@@ -3881,4 +3881,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_height_preserving_chart_interpolation
           #print axioms Uniruledness.AbelianCover.exists_separable_height_profile_coordinates
           #print axioms Uniruledness.AbelianCover.exists_cancel_exact_birthDeath_pair
+          #print axioms Uniruledness.AbelianCover.fderiv_modifiedSeparableMorseHeight_ne_zero
+          #print axioms Uniruledness.AbelianCover.exists_remove_critical_points_in_separable_height_tube
+          #print axioms Uniruledness.AbelianCover.exists_quantitative_transverse_cutoff
+          #print axioms Uniruledness.AbelianCover.exists_quantitative_separable_morse_tube_cancellation
+          #print axioms Uniruledness.AbelianCover.exists_smooth_monotone_height_replacement
+          #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_of_small_oscillation
+          #print axioms Uniruledness.AbelianCover.exists_adjacent_height_tube_interpolation
+          #print axioms Uniruledness.AbelianCover.exists_glued_chart_along_compact_orbit
+          #print axioms Uniruledness.AbelianCover.injective_linear_interpolation_of_norm_sub_id_lt_one
+          #print axioms Uniruledness.AbelianCover.exists_near_identity_height_tube_interpolation
+          #print axioms Uniruledness.AbelianCover.exists_smooth_connecting_orbit_height_parametrization
+          #print axioms Uniruledness.AbelianCover.exists_morse_connecting_orbit_positive_radial_end
+          #print axioms Uniruledness.AbelianCover.exists_morse_connecting_orbit_negative_radial_end
+          #print axioms Uniruledness.AbelianCover.strictMonoOn_connectingOrbitCompactHeight
+          #print axioms Uniruledness.AbelianCover.exists_smooth_compact_morse_connecting_orbit
+          #print axioms Uniruledness.AbelianCover.exists_compact_connecting_gradient_orbit
           LEAN

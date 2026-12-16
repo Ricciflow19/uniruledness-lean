@@ -34,6 +34,9 @@ theorem exists_properMorse_transverse_connecting_orbits
     let Crit := {p : M // mfderiv (Model I) R f p = 0}
     let H (p : Crit) := morseTaylorMatrix (centeredMorseCoordinateFunction (I := I) f p.val) 0
     ∃ hH : ∀ p : Crit, (H p).IsSymm,
+      let E₀ (p : Crit) := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H p) (hH p) i}
+      let V₀ (p : Crit) := EuclideanSpace ℝ {i : I // ¬ morseNegativeEigenvalue (H p) (hH p) i}
+      ∃ c : ∀ p : Crit, OpenPartialHomeomorph M (E₀ p × V₀ p),
       ∀ (p q : Crit) (b : ℝ), f p.val < b → b < f q.val →
         (∀ a : Crit, f a.val ∉ Ioo (f p.val) (f q.val)) →
         let E := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H q) (hH q) i}
@@ -59,6 +62,12 @@ theorem exists_properMorse_transverse_connecting_orbits
                   (D := EuclideanSpace ℝ (Fin m)) (D' := EuclideanSpace ℝ (Fin n))
                   (F := Fin d → ℝ) e j x y) ∧
                 (range e ∩ range j).Finite ∧
+                (∀ a : Crit, ∃ U : Set M,
+                  IsOpen U ∧ a.val ∈ U ∧ U ⊆ (c a).source ∧ c a a.val = 0 ∧
+                  ContMDiffOn (Model I) 𝓘(ℝ, E₀ a × V₀ a) ∞ (c a) (c a).source ∧
+                  ContMDiffOn 𝓘(ℝ, E₀ a × V₀ a) (Model I) ∞ (c a).symm (c a).target ∧
+                  (∀ x ∈ (c a).source, f x = f a.val + quadraticMorseFunction (c a x)) ∧
+                  ∀ x ∈ U, W x = morseChartGradientField (c a) x) ∧
                 ContMDiff (𝓡 m) (Model (Fin d)) ∞ e ∧ IsClosedEmbedding e ∧
                 ContMDiff (𝓡 n) (Model (Fin d)) ∞ j ∧ IsClosedEmbedding j ∧
                 range e = {x : {y : M // f y = b} | Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p.val)} ∧
@@ -67,9 +76,9 @@ theorem exists_properMorse_transverse_connecting_orbits
                   {x : {y : M // f y = b} | Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p.val) ∧
                     Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q.val)} := by
   dsimp only
-  obtain ⟨hH, W, Φ, K₀, hK₀, hOff, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos₀, hSpheres⟩ :=
+  obtain ⟨hH, c, U, W, Φ, K₀, hK₀, hOff, hCharts, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos₀, hSpheres⟩ :=
     exists_properMorse_smooth_connecting_level_spheres f hf hCompact hFinite hNondegenerate
-  refine ⟨hH, ?_⟩
+  refine ⟨hH, c, ?_⟩
   intro p q b hpb hbq hAdjacent m n d hm hn hd hDim
   obtain ⟨x, _, hx⟩ := isPreconnected_univ.intermediate_value
     (mem_univ p.val) (mem_univ q.val) hf.continuous.continuousOn
@@ -118,13 +127,23 @@ theorem exists_properMorse_transverse_connecting_orbits
     intro z
     rw [hRange.2]
     rfl
-  obtain ⟨W', Ψ, e₁, hW', hΨ, hZero', hFlow', hAdd', hSlope, _, hTrans, hFin, he₁, he₁Emb, hE', hJ', hFinal⟩ :=
+  obtain ⟨W', Ψ, e₁, hW', hΨ, hZero', hFlow', hAdd', hSlope, hUnchanged, hTrans, hFin, he₁, he₁Emb, hE', hJ', hFinal⟩ :=
     exists_gradientFlow_with_transverse_connecting_orbits f hf W hW hK₀ hOff Φ hΦ
       hZero hFlow hAdd hNonneg hl ha₀ ha₁ ha₂ hbu (hCompact l u) hStrip B hSphereDims
       p.val q.val e j he hj heEmb hE hJ
-  exact ⟨B, W', Ψ, e₁, j, hW', hΨ, hZero', hFlow', hAdd',
+  refine ⟨B, W', Ψ, e₁, j, hW', hΨ, hZero', hFlow', hAdd',
     (fun x => (hSlope x).symm ▸ hNonneg x),
-    (fun x hx => (hSlope x).symm ▸ hPos x hx), hTrans, hFin, he₁, he₁Emb, hj, hjEmb, hE', hJ', hFinal⟩
+    (fun x hx => (hSlope x).symm ▸ hPos x hx), hTrans, hFin, ?_, he₁, he₁Emb, hj, hjEmb, hE', hJ', hFinal⟩
+  intro a
+  obtain ⟨hOpen, hCenter, hChart, h₀, hc, hci, hQ, hModel⟩ := hCharts a
+  let V₀ := f ⁻¹' (Icc a₁ a₂)ᶜ
+  have hVO : IsOpen V₀ := isClosed_Icc.isOpen_compl.preimage hf.continuous
+  have haV : a.val ∈ V₀ := by
+    intro ha
+    exact hAdjacent a ⟨(hpl.trans (hl.trans ha₀)).trans_le ha.1,
+      ha.2.trans_lt (ha₂.trans hbq)⟩
+  refine ⟨U a ∩ V₀, hOpen.inter hVO, ⟨hCenter, haV⟩, inter_subset_left.trans hChart,
+    h₀, hc, hci, hQ, fun x hx => (hUnchanged x hx.2).trans (hModel x hx.1)⟩
 
 end
 

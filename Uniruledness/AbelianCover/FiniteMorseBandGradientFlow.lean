@@ -51,6 +51,7 @@ theorem exists_finiteMorseBand_gradientLikeFlow
       (∀ x, f x ∈ Icc l' u' → x ∉ range p → (0 : ℝ) < mfderiv (Model F) R f x (W x)) ∧
       (∀ i, W (p i) = 0) ∧
       (∀ x, f x ∉ Icc l u → W x = 0) ∧
+      (∀ i x, x ∈ U i → W x = morseChartGradientField (c i) x) ∧
       ∀ i (z : E i × V i) {a b : ℝ}, (0 : ℝ) ∈ Ioo a b →
         (∀ t ∈ Ioo a b, quadraticMorseGradientFlow t z ∈ (c i).target ∧
           (c i).symm (quadraticMorseGradientFlow t z) ∈ U i) →
@@ -93,7 +94,7 @@ theorem exists_finiteMorseBand_gradientLikeFlow
     ⟨(hU₀ i).1.inter hO, ⟨(hU₀ i).2.1, hpBand i⟩, inter_subset_left.trans (hU₀ i).2.2.1⟩
   have hNear (i : ι) (x : M) (hx : x ∈ U i) : W x = B i x :=
     (hMatch x (hOA hx.2)).trans ((hU₀ i).2.2.2 x hx.1)
-  refine ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_, ?_, hOff, ?_⟩
+  refine ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_, ?_, hOff, hNear, ?_⟩
   · intro x hx hne
     rw [hMatch x hx]
     exact hPos x ⟨interior_subset (hAK hx), hne⟩
