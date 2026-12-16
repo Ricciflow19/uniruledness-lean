@@ -3814,4 +3814,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.mfderiv_morseChartGradientField_pos
           #print axioms Uniruledness.AbelianCover.morseGradientFlow_eq_quadratic_in_chart_interval
           #print axioms Uniruledness.AbelianCover.exists_finiteMorseBand_gradientLikeFlow
+          #print axioms Uniruledness.AbelianCover.tendsto_atTop_orbit_of_time_shift
+          #print axioms Uniruledness.AbelianCover.tendsto_atBot_orbit_of_time_shift
+          #print axioms Uniruledness.AbelianCover.exists_closedEmbedding_in_level_of_orbit_transport
+          #print axioms Uniruledness.AbelianCover.eq_orbit_times_of_same_regular_height
+          #print axioms Uniruledness.AbelianCover.exists_closedEmbedding_transport_on_compact_regular_band
+          #print axioms Uniruledness.AbelianCover.exists_morseFlow_local_level_spheres
+          #print axioms Uniruledness.AbelianCover.hasDerivAt_morseGradientFlow_in_chart
+          #print axioms Uniruledness.AbelianCover.morseGradientFlow_chart_eq_quadratic_of_stays
+          #print axioms Uniruledness.AbelianCover.tendsto_quadraticMorseGradientFlow_atBot_iff
+          #print axioms Uniruledness.AbelianCover.eventually_morseGradientFlow_on_negative_axis
+          #print axioms Uniruledness.AbelianCover.eventually_morseGradientFlow_on_positive_axis
+          #print axioms Uniruledness.AbelianCover.morseGradientFlow_fixes_chart_center
+          #print axioms Uniruledness.AbelianCover.exists_morseGradientFlow_meets_positive_sphere
+          #print axioms Uniruledness.AbelianCover.exists_morseGradientFlow_meets_negative_sphere
+          #print axioms Uniruledness.AbelianCover.exists_morse_connecting_level_spheres
           LEAN
