@@ -4351,4 +4351,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasIndexTwoCommonLevelSurgery.exists_framedPairCover
           #print axioms Uniruledness.AbelianCover.HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
           #print axioms Uniruledness.AbelianCover.exists_sequential_level_surgery_of_adjacent_index_two_pair
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryCap_global_euclidean_chart
+          #print axioms Uniruledness.AbelianCover.exists_positive_euclidean_cap_gluing_atlas
+          #print axioms Uniruledness.AbelianCover.exists_oriented_circleSurgery_glue_atlas
+          #print axioms Uniruledness.AbelianCover.FramedInteriorCircleTube.map_to_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_prescribed_framedCircleSurgery_transport
+          #print axioms Uniruledness.AbelianCover.exists_prescribed_circle_surgery_comparison_after_retained_indexTwo_slide
           LEAN

@@ -24,17 +24,18 @@ private abbrev Framed := FramedInteriorCircleTube (J (Euc (r + 1))) M r
 
 /-- Transport the tube and its actual zero section along an ambient
 diffeomorphism. The radius and every normal coordinate are retained. -/
-def FramedInteriorCircleTube.map_diffeomorph
+def FramedInteriorCircleTube.map_to_diffeomorph
+    {N : Type} [TopologicalSpace N] [ChartedSpace (Euc (r + 1)) N]
     (A : Framed (M := M) (r := r))
-    (D : M ≃ₘ^∞⟮J (Euc (r + 1)), J (Euc (r + 1))⟯ M) :
-    Framed (M := M) (r := r) := by
+    (D : M ≃ₘ^∞⟮J (Euc (r + 1)), J (Euc (r + 1))⟯ N) :
+    Framed (M := N) (r := r) := by
   let T := D.toHomeomorph.toOpenPartialHomeomorph
   let U := A.tube.trans T
   have hU : U.source = A.tube.source := by
     change (A.tube.trans T).source = _
     rw [OpenPartialHomeomorph.trans_source]
     simp [T]
-  have hUT (y : M) (hy : y ∈ U.target) : D.symm y ∈ A.tube.target := by
+  have hUT (y : N) (hy : y ∈ U.target) : D.symm y ∈ A.tube.target := by
     have h := U.map_target hy
     have hs : U.symm y ∈ A.tube.source := hU ▸ h
     have he : D.symm y = A.tube (U.symm y) := by
@@ -61,6 +62,14 @@ def FramedInteriorCircleTube.map_diffeomorph
     exact D.contMDiff.comp_contMDiffOn A.smooth
   · change ContMDiffOn (J (Euc (r + 1))) ((𝓡 1).prod (J (Euc r))) ∞ (A.tube.symm ∘ D.symm) U.target
     exact A.inv_smooth.comp D.symm.contMDiff.contMDiffOn hUT
+
+/-- Transport the coordinates of a framed tube along an ambient
+self-diffeomorphism. -/
+def FramedInteriorCircleTube.map_diffeomorph
+    (A : Framed (M := M) (r := r))
+    (D : M ≃ₘ^∞⟮J (Euc (r + 1)), J (Euc (r + 1))⟯ M) :
+    Framed (M := M) (r := r) :=
+  A.map_to_diffeomorph D
 
 /-- Select the framing of the new core by transporting the original
 one. The same ambient diffeomorphism fixes a neighborhood of the

@@ -1,5 +1,7 @@
 import Uniruledness.AbelianCover.AdjacentIndexTwoSurgeryPair
 import Uniruledness.AbelianCover.IndexTwoMorsePairFramedCover
+import Uniruledness.AbelianCover.OrientedCircleSurgeryCap
+import Uniruledness.AbelianCover.PositiveJacobianInterior
 
 /-! The regular levels of the actual common Morse crossing are also
 related by two successive framed circle surgeries. -/
@@ -38,6 +40,8 @@ def HasIndexTwoMorsePairSequentialSurgery (f : M → ℝ) (p : Bool → M) (c : 
     letI := realLinearChartedSpace (M := Y) levCoordinates
     letI := realLinearChartedSpace_isManifold (M := X) (n := ∞) levCoordinates
     letI := realLinearChartedSpace_isManifold (M := Y) (n := ∞) levCoordinates
+    (PositiveJacobianAtlas (J (I → ℝ)) M →
+      PositiveJacobianAtlas (J W) X ∧ PositiveJacobianAtlas (J W) Y) ∧
     ∃ (T : Bool → FramedInteriorCircleTube (J W) X 5)
       (e₀ : Bool → OpenPartialHomeomorph M (ℂ × V)),
       Disjoint (T false).tube.target (T true).tube.target ∧
@@ -61,10 +65,23 @@ def HasIndexTwoMorsePairSequentialSurgery (f : M → ℝ) (p : Bool → M) (c : 
             CompactSpace (OpenOverlapGlue e₁) ∧ T2Space (OpenOverlapGlue e₁) ∧
             e₁.source = {x | ρ x.val < b} ∧ e₁.target = {y | a < ‖y.val.1‖} ∧
             (∀ x y, x ∈ e₁.source ∧ e₁ x = y ↔ FramedCircleAnnulusRel (T false) a b x.val y.val) ∧
+            (PositiveJacobianAtlas (J (I → ℝ)) M →
+              let chart₀ := openOverlapChartedSpace (E := W) e₁
+              ∃ cap : ChartedSpace W K,
+                letI := cap
+                let chart := openOverlapChartedSpace (E := W) e₁
+                letI := chart
+                ∃ (_ : IsManifold (J W) ∞ K) (_ : IsManifold (J W) ∞ (OpenOverlapGlue e₁)),
+                  PositiveJacobianAtlas (J W) (OpenOverlapGlue e₁) ∧
+                  ∃ D : @Diffeomorph ℝ _ _ _ _ _ _ _ _ _ _ _ (J W) (J W)
+                    (OpenOverlapGlue e₁) _ chart₀ (OpenOverlapGlue e₁) _ chart ∞,
+                    ∀ z, D z = z) ∧
             ∃ (T' : FramedInteriorCircleTube (J W) (OpenOverlapGlue e₁) 5)
               (σ : OpenOverlapGlue e₁ → ℝ) (hσ : Continuous σ)
               (hRetain : ∀ y : K, σ (openOverlapGlueInr e₁ y) = b),
               T'.radius = (T true).radius ∧
+              (∀ p v, ‖v‖ ≤ b → σ (T'.tube (p, v)) = ‖v‖) ∧
+              (σ ⁻¹' Iio b = T'.tube '' (univ ×ˢ ball (0 : V) b)) ∧
               (∀ z ∈ (T true).tube.source, ∃ x : U₁,
                 x.val = (T true).tube z ∧ T'.tube z = openOverlapGlueInl e₁ x) ∧
               let U₂ : Opens (OpenOverlapGlue e₁) := ⟨{x | a < σ x}, isOpen_lt continuous_const hσ⟩
@@ -95,7 +112,7 @@ theorem HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
     (h : HasIndexTwoMorsePairFramedCover (I := I) f p c)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u)) :
     HasIndexTwoMorsePairSequentialSurgery (I := I) f p c := by
-  obtain ⟨t, ht, A, B, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ, hρ, hCut, S, hS₁, hS₂⟩ := h
+  obtain ⟨t, ht, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ, hρ, hCut, S, hS₁, hS₂⟩ := h
   let X := {x // f x = c - t}
   let Y := {x // f x = c + t}
   let := A.chartedSpace
@@ -112,7 +129,7 @@ theorem HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
   let K := circleSurgeryCap 4 b
   let := circleSurgeryCapEuclideanChartedSpace 4 b
   let := circleSurgeryCap_isManifold 4 b
-  obtain ⟨e₁, he₁, hei₁, hC₁, hT₁, hES₁, hET₁, hGraph₁, T', σ, hσ, hR', hCoords, _, hKeep,
+  obtain ⟨e₁, he₁, hei₁, hC₁, hT₁, hES₁, hET₁, hGraph₁, T', σ, hσ, hR', hRad', hCut', hCoords, _, hKeep,
     e₂, he₂, hei₂, _, _, hES₂, hET₂, hGraph₂, S', _, hFirst, hSecond⟩ :=
     exists_sequential_framedCircleSurgeries_pairCover (T false) (T true) hDisj q₀ ha hab
       (hRad false) (hRad true) (ρ false) (ρ true) (hρ false) (hρ true)
@@ -142,8 +159,10 @@ theorem HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
     have h₂ : ρ true x = b := (hCut true).2.2 hOff
     exact ⟨⟨x, h₁.symm ▸ hd₁, h₂.symm ▸ hab⟩⟩
   obtain ⟨D, _, hD₁, hD₂⟩ := S'.exists_diffeomorph S
-  refine ⟨t, ht, A, B, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ false, hρ false,
-    (hCut false).1, (hCut false).2.1 b le_rfl, e₁, he₁, hei₁, hC₁, hT₁, hES₁, hET₁, hGraph₁, T', σ, hσ, hKeep, hR', hCoords,
+  refine ⟨t, ht, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ false, hρ false,
+    (hCut false).1, (hCut false).2.1 b le_rfl, e₁, he₁, hei₁, hC₁, hT₁, hES₁, hET₁, hGraph₁,
+    fun hO => exists_oriented_circleSurgery_glue_atlas (by decide : 0 < 4)
+      (positiveJacobianAtlas_opens (hPos hO).1 _) ha hab q₀ e₁ hET₁ he₁ hei₁, T', σ, hσ, hKeep, hR', hRad', hCut', hCoords,
     e₂, he₂, hei₂, hES₂, hET₂, hGraph₂, D, ?_, ?_⟩
   · intro y
     dsimp only

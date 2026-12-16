@@ -40,6 +40,8 @@ def HasIndexTwoMorsePairFramedCover (f : M → ℝ) (p : Bool → M) (c : ℝ) :
     letI := B.chartedSpace
     letI := realLinearChartedSpace (M := X) levCoordinates
     letI := realLinearChartedSpace (M := Y) levCoordinates
+    (PositiveJacobianAtlas (J (I → ℝ)) M →
+      PositiveJacobianAtlas (J W) X ∧ PositiveJacobianAtlas (J W) Y) ∧
     ∃ (T : Bool → FramedInteriorCircleTube (J W) X 5)
       (e₀ : Bool → OpenPartialHomeomorph M (ℂ × V)),
       Disjoint (T false).tube.target (T true).tube.target ∧
@@ -66,7 +68,7 @@ theorem HasIndexTwoCommonLevelSurgery.exists_framedPairCover
     {f : M → ℝ} {p : Bool → M} {c : ℝ}
     (h : HasIndexTwoCommonLevelSurgery (I := I) f p c) :
     HasIndexTwoMorsePairFramedCover (I := I) f p c := by
-  obtain ⟨t, ht, A, B, ρ₀, hρ₀, a, b, r, ha, hab, hbr, T, H, e₀, hDisj, _, hClosed,
+  obtain ⟨t, ht, A, B, hPos, ρ₀, hρ₀, a, b, r, ha, hab, hbr, T, H, e₀, hDisj, _, hClosed,
     hPieces, e, hGraph, _, he, hei, G, hG⟩ := h
   let X := {x // f x = c - t}
   let Y := {x // f x = c + t}
@@ -132,7 +134,11 @@ theorem HasIndexTwoCommonLevelSurgery.exists_framedPairCover
       (e₀ i).symm (positiveQuadraticMorseLevel t ht y.val).val := by
     rw [hG]
     exact hHE i y.val ((hHS i).symm ▸ ⟨mem_ball_zero_iff.mpr y.property, mem_univ _⟩)
-  refine ⟨t, ht, A, B, F, e₀, hFd, fun i => ⟨(hPieces i).1, (hPieces i).2.1,
+  have hPos' (hO : PositiveJacobianAtlas (J (I → ℝ)) M) :
+      PositiveJacobianAtlas (J W) X ∧ PositiveJacobianAtlas (J W) Y :=
+    ⟨positiveJacobianAtlas_realLinearChartedSpace (hPos hO).1 levCoordinates,
+      positiveJacobianAtlas_realLinearChartedSpace (hPos hO).2 levCoordinates⟩
+  refine ⟨t, ht, A, B, hPos', F, e₀, hFd, fun i => ⟨(hPieces i).1, (hPieces i).2.1,
     (hPieces i).2.2.1, hTE i⟩, a, b, ha, hab, hFr, ρ, hρ,
     fun i => ⟨hRadius i, hBelow i, hOff i⟩, S, ?_, ?_⟩
   · intro y

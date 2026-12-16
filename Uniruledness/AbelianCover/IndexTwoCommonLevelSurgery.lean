@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.DisjointMorseChartsSameIndex
 import Uniruledness.AbelianCover.SimultaneousMorseSurgeryGluing
 import Uniruledness.AbelianCover.UpperIndexOrderedMorseBandPSC
+import Uniruledness.AbelianCover.OrientedRegularLevelAtlas
 
 /-! A finite family of index-two critical points at one height in a
 seven-manifold gives actual simultaneous framed circle surgery. -/
@@ -44,6 +45,8 @@ def HasIndexTwoCommonLevelSurgery (f : M → ℝ) (p : ι → M) (c : ℝ) : Pro
       letI := A.isManifold
       letI := B.chartedSpace
       letI := B.isManifold
+      (PositiveJacobianAtlas (J (I → ℝ)) M →
+        PositiveJacobianAtlas L {x // f x = c - t} ∧ PositiveJacobianAtlas L {x // f x = c + t}) ∧
       ∃ (ρ : M → ℝ) (hρ : Continuous ρ) (r₁ r₂ r₃ : ℝ),
         0 < r₁ ∧ r₁ < r₂ ∧ r₂ < r₃ ∧
         ∃ (T : ι → OpenPartialHomeomorph (Circle × V) {x // f x = c - t})
@@ -139,9 +142,18 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
     intro he
     obtain ⟨i, rfl⟩ := (hCritical x hx he).2
     exact hne i (((e₀ i).left_inv (hP i)).symm.trans (congrArg (e₀ i).symm (hZ i)))
-  obtain ⟨A⟩ := exists_regularLevelAtlas f (c - t) 6 hDim hf (fun x hx hxc =>
+  have hAtlas (a : ℝ) (hr : ∀ x, f x = a → mfderiv (J (I → ℝ)) R f x ≠ 0) :
+      ∃ A : RegularLevelAtlas (I := I) f a 6,
+        letI := A.chartedSpace
+        PositiveJacobianAtlas (J (I → ℝ)) M → PositiveJacobianAtlas L {x // f x = a} := by
+    by_cases hO : PositiveJacobianAtlas (J (I → ℝ)) M
+    · obtain ⟨A, hPos⟩ := exists_oriented_regularLevelAtlas hO f (by decide : 0 < 6) hDim hf hr
+      exact ⟨A, fun _ => hPos⟩
+    · obtain ⟨A⟩ := exists_regularLevelAtlas f a 6 hDim hf hr
+      exact ⟨A, fun h => (hO h).elim⟩
+  obtain ⟨A, hAO⟩ := hAtlas (c - t) (fun x hx hxc =>
     (show c - t ≠ c by linarith) (hx.symm.trans (hCritical x (hx.symm ▸ ⟨by linarith, by linarith⟩) hxc).1))
-  obtain ⟨B⟩ := exists_regularLevelAtlas f (c + t) 6 hDim hf (fun x hx hxc =>
+  obtain ⟨B, hBO⟩ := hAtlas (c + t) (fun x hx hxc =>
     (show c + t ≠ c by linarith) (hx.symm.trans (hCritical x (hx.symm ▸ ⟨by linarith, by linarith⟩) hxc).1))
   let := A.chartedSpace
   let := A.isManifold
@@ -181,7 +193,7 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
   obtain ⟨e, hAnnulus, hTarget, he, hei, G, _, hGC⟩ :=
     exists_simultaneousFramedSurgery_realizes_morseTransition (n := 4) A B ρ hρ.continuous hr₁ h12 h23 D hExt
       indexTwoSurgeryCapCoordinates (1 : Circle) q₀ T H hTS hHS hHD hCover hRadT hRadH hMatch hH hHi
-  exact ⟨t, ht, A, B, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD, hClosed,
+  exact ⟨t, ht, A, B, fun h => ⟨hAO h, hBO h⟩, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD, hClosed,
     fun i => ⟨hP i, hZ i, hHeight i, hTS i, hHS i, hT i, hTi i, hTE i, hHE i⟩,
     e, hAnnulus, hTarget, he, hei, G, hGC⟩
 

@@ -76,6 +76,8 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
       ∃ (B' : FramedInteriorCircleTube (J n) (OpenOverlapGlue e₁) (n + 1))
         (σ : OpenOverlapGlue e₁ → ℝ) (hσ : Continuous σ),
         B'.radius = B.radius ∧
+        (∀ p v, ‖v‖ ≤ b → σ (B'.tube (p, v)) = ‖v‖) ∧
+        (σ ⁻¹' Iio b = B'.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) b)) ∧
         (∀ z ∈ B.tube.source, ∃ x : U₁,
           x.val = B.tube z ∧ B'.tube z = openOverlapGlueInl e₁ x) ∧
         ∃ (hLeft : ∀ x : U₁, σ (openOverlapGlueInl e₁ x) = ρ₂ x.val)
@@ -143,8 +145,8 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
     hRadius₁ e₁ hES₁ hSwap₁ hPolar₁
   have hGraph₂ := framedCircleSurgery_overlap_iff_annulusRel B' ha (hB'.symm ▸ hbB) σ hσ
     (fun p v hv => (hRadius' p v hv).2) e₂ hES₂ hSwap₂ hPolar₂
-  refine ⟨e₁, he₁, hei₁, hComp₁, hT2₁, hES₁, hET₁, hGraph₁, B', σ, hσ, hB', hCoords, hLeft, hRight,
-    e₂, he₂, hei₂, hComp₂, hT2₂, hES₂, hET₂, hGraph₂, ?_⟩
+  refine ⟨e₁, he₁, hei₁, hComp₁, hT2₁, hES₁, hET₁, hGraph₁, B', σ, hσ, hB',
+    fun p v hv => (hRadius' p v hv).2, (hBelow' b le_rfl).2, hCoords, hLeft, hRight, e₂, he₂, hei₂, hComp₂, hT2₂, hES₂, hET₂, hGraph₂, ?_⟩
   obtain ⟨hF, hG, hH, hFD, hGD, hHD, hFG, hFH, hDis, hCover⟩ :=
     exists_three_piece_cover_of_successive_openOverlap_gluings e₁ he₁ hei₁ U₂ e₂
       hRetain hNoCap he₂ hei₂
