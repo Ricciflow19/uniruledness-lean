@@ -55,14 +55,17 @@ private theorem mfderiv_ne_zero_of_chartExpression
   rw [hZero']
   rfl
 
-/-- Each admissible Morse chart contains at most one critical point,
-its center. -/
-theorem HasPSCMorseChart.exists_isolatingOpen {f : M → ℝ} {p : M} {d : ℕ}
-    (h : HasPSCMorseChart (I := I) f p d)
-    (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f) :
+/-- In a quadratic Morse chart, the center is the only critical
+point, irrespective of the signature. -/
+theorem exists_isolatingOpen_of_quadraticMorseChart
+    {E V : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    {f : M → ℝ} {p : M} (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f)
+    (e : OpenPartialHomeomorph M (E × V)) (hp : p ∈ e.source) (hp₀ : e p = 0)
+    (hei : ContMDiffOn (Model (E × V)) (Model (I → ℝ)) ∞ e.symm e.target)
+    (hHeight : ∀ x ∈ e.source, f x = f p + quadraticMorseFunction (e x)) :
     ∃ U : Set M, IsOpen U ∧ p ∈ U ∧
       ∀ x ∈ U, mfderiv (Model (I → ℝ)) (Model ℝ) f x = 0 → x = p := by
-  obtain ⟨k, j, e, _, _, _, hp, hZero, _, hei, hHeight⟩ := h
   refine ⟨e.source, e.open_source, hp, fun x hx hD => ?_⟩
   have hX : e x = 0 := by
     by_contra hNZ
@@ -70,9 +73,21 @@ theorem HasPSCMorseChart.exists_isolatingOpen {f : M → ℝ} {p : M} {d : ℕ}
       rw [fderiv_const_add]
       exact quadraticMorseFunction_fderiv_ne_zero _ hNZ
     exact mfderiv_ne_zero_of_chartExpression hf e hei _ hHeight hx hNZ' hD
-  exact e.injOn hx hp (hX.trans hZero.symm)
+  exact e.injOn hx hp (hX.trans hp₀.symm)
 
-private theorem exists_regularHeight_open {f : M → ℝ} (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f)
+/-- Each admissible Morse chart contains at most one critical point,
+its center. -/
+theorem HasPSCMorseChart.exists_isolatingOpen {f : M → ℝ} {p : M} {d : ℕ}
+    (h : HasPSCMorseChart (I := I) f p d)
+    (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f) :
+    ∃ U : Set M, IsOpen U ∧ p ∈ U ∧
+      ∀ x ∈ U, mfderiv (Model (I → ℝ)) (Model ℝ) f x = 0 → x = p := by
+  obtain ⟨_, _, e, _, _, _, hp, hZero, _, hei, hHeight⟩ := h
+  exact exists_isolatingOpen_of_quadraticMorseChart hf e hp hZero hei hHeight
+
+/-- The regular points of a smooth height have neighborhoods of
+regular points. -/
+theorem exists_regularHeight_open {f : M → ℝ} (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f)
     {d : ℕ} (hDim : Fintype.card I = d + 1) {p : M}
     (hp : mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0) :
     ∃ U : Set M, IsOpen U ∧ p ∈ U ∧ ∀ x ∈ U, mfderiv (Model (I → ℝ)) (Model ℝ) f x ≠ 0 := by
