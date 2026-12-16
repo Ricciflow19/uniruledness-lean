@@ -4385,4 +4385,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_smooth_marked_levels
           #print axioms Uniruledness.AbelianCover.circleSurgeryTrace_center_hasPSCMorseChart
           #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_marked_morseTrace
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_productDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_heightBand_open_overlap_of_markedLevelDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_gluedHeight_of_markedRegularLevel
           LEAN
