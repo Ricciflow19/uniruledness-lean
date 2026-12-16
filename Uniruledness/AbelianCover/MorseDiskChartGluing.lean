@@ -38,10 +38,12 @@ private theorem dist_to_radial_sphere_point {x : E} (hx : x ≠ 0) {r : ℝ} (hr
 
 set_option maxHeartbeats 5800000 in
 /-- If two quadratic charts have the same germs along a
-reference sphere in the negative disk, glue them to a
-quadratic chart about the whole compact negative disk. -/
-theorem exists_glued_quadratic_morse_disk_chart
-    (f : M → ℝ) (a : ℝ) {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R)
+reference sphere in the negative disk, glue them about
+a compact subset of the negative eigenspace on which
+the inner and outer charts cover the zero section. -/
+theorem exists_glued_quadratic_morse_chart_over_compact_negative_set
+    (f : M → ℝ) (a : ℝ) {r : ℝ} (hr : 0 < r)
+    {B : Set E} (hB : IsCompact B) (hZeroB : (0 : E) ∈ B)
     (T₀ T₁ : OpenPartialHomeomorph (E × V) M)
     (hT₀ : ContMDiffOn (Model (E × V)) (Model D) ∞ T₀ T₀.source)
     (hTi₀ : ContMDiffOn (Model D) (Model (E × V)) ∞ T₀.symm T₀.target)
@@ -50,10 +52,10 @@ theorem exists_glued_quadratic_morse_disk_chart
     (hH₀ : ∀ z ∈ T₀.source, f (T₀ z) = quadraticMorseHeight a z)
     (hH₁ : ∀ z ∈ T₁.source, f (T₁ z) = quadraticMorseHeight a z)
     (h₀ : ∀ x : E, ‖x‖ ≤ r → (x, (0 : V)) ∈ T₀.source)
-    (h₁ : ∀ x : E, r ≤ ‖x‖ → ‖x‖ ≤ R → (x, (0 : V)) ∈ T₁.source)
+    (h₁ : ∀ x ∈ B, r ≤ ‖x‖ → (x, (0 : V)) ∈ T₁.source)
     (hGerm : ∀ x : E, ‖x‖ = r → (T₀ : E × V → M) =ᶠ[𝓝 (x, 0)] T₁) :
     ∃ ρ > 0, ∃ T : OpenPartialHomeomorph (E × V) M,
-      closedBall (0 : E) R ×ˢ closedBall (0 : V) ρ ⊆ T.source ∧
+      B ×ˢ closedBall (0 : V) ρ ⊆ T.source ∧
       ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source ∧
       ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
       (∀ z ∈ T.source, f (T z) = quadraticMorseHeight a z) ∧
@@ -62,7 +64,6 @@ theorem exists_glued_quadratic_morse_disk_chart
         (z ∈ T₀.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₀) ∨
         (z ∈ T₁.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₁) := by
   classical
-  let B := closedBall (0 : E) R
   let S := sphere (0 : E) r ×ˢ ({0} : Set V)
   let O := interior {z : E × V | T₀ z = T₁ z}
   have hS : IsCompact S := (isCompact_sphere _ _).prod isCompact_singleton
@@ -118,24 +119,24 @@ theorem exists_glued_quadratic_morse_disk_chart
   let γ (x : E) := if ‖x‖ ≤ r then T₀ (x, 0) else T₁ (x, 0)
   have hIn₀ (x : E) (hx : ‖x‖ ≤ r) : (x, (0 : V)) ∈ U₀ :=
     ⟨h₀ x hx, hx.trans_lt (lt_add_of_pos_right _ hδ), mem_ball_self hδ⟩
-  have hIn₁ (x : E) (hx : r ≤ ‖x‖) (hR : ‖x‖ ≤ R) : (x, (0 : V)) ∈ U₁ :=
-    ⟨h₁ x hx hR, (sub_lt_self _ hδ).trans_le hx, mem_ball_self hδ⟩
+  have hIn₁ (x : E) (hx : x ∈ B) (hR : r ≤ ‖x‖) : (x, (0 : V)) ∈ U₁ :=
+    ⟨h₁ x hx hR, (sub_lt_self _ hδ).trans_le hR, mem_ball_self hδ⟩
   have hCover (x : E) (hx : x ∈ B) : ∃ i, (x, (0 : V)) ∈ P i := by
     by_cases h : ‖x‖ ≤ r
     · exact ⟨false, hIn₀ x h⟩
-    · exact ⟨true, hIn₁ x (le_of_not_ge h) (mem_closedBall_zero_iff.mp hx)⟩
+    · exact ⟨true, hIn₁ x hx (le_of_not_ge h)⟩
   have hCenter (i : Bool) (x : E) (hx : x ∈ B) (hz : (x, (0 : V)) ∈ P i) :
       A i (x, 0) = γ x := by
     by_cases h : ‖x‖ ≤ r
     · exact (hAgree i false ⟨hz, hIn₀ x h⟩).trans (if_pos h).symm
-    · exact (hAgree i true ⟨hz, hIn₁ x (le_of_not_ge h) (mem_closedBall_zero_iff.mp hx)⟩).trans (if_neg h).symm
+    · exact (hAgree i true ⟨hz, hIn₁ x hx (le_of_not_ge h)⟩).trans (if_neg h).symm
   have hCenterHeight (x : E) (hx : x ∈ B) : f (γ x) = a - ‖x‖ ^ 2 := by
     by_cases h : ‖x‖ ≤ r
     · change f (if ‖x‖ ≤ r then T₀ (x, 0) else T₁ (x, 0)) = _
       rw [if_pos h, hH₀ _ (h₀ x h)]
       simp [quadraticMorseHeight, quadraticMorseFunction, sub_eq_add_neg]
     · change f (if ‖x‖ ≤ r then T₀ (x, 0) else T₁ (x, 0)) = _
-      rw [if_neg h, hH₁ _ (h₁ x (le_of_not_ge h) (mem_closedBall_zero_iff.mp hx))]
+      rw [if_neg h, hH₁ _ (h₁ x hx (le_of_not_ge h))]
       simp [quadraticMorseHeight, quadraticMorseFunction, sub_eq_add_neg]
   have hInj : InjOn γ B := by
     intro x hx y hy he
@@ -151,11 +152,11 @@ theorem exists_glued_quadratic_morse_disk_chart
       exact congrArg Prod.fst (T₀.injOn (h₀ x h) (h₀ y h') he')
     · have h' : ¬ ‖y‖ ≤ r := hn ▸ h
       have he' := (if_neg h : γ x = T₁ (x, 0)).symm.trans (he.trans (if_neg h' : γ y = T₁ (y, 0)))
-      exact congrArg Prod.fst (T₁.injOn (h₁ x (le_of_not_ge h) (mem_closedBall_zero_iff.mp hx))
-        (h₁ y (le_of_not_ge h') (mem_closedBall_zero_iff.mp hy)) he')
+      exact congrArg Prod.fst (T₁.injOn (h₁ x hx (le_of_not_ge h))
+        (h₁ y hy (le_of_not_ge h')) he')
   obtain ⟨ρ, U, T, hρ, _, hBU, hSrc, hPart, hT, hTi, _, hPatch⟩ :=
     exists_glued_chart_along_compact_zero_section_of_model (Model (E × V)) A P hP hPT hA hAi
-      hAgree (isCompact_closedBall _ _) γ hInj hCover hCenter
+      hAgree hB γ hInj hCover hCenter
   have hIn : B ×ˢ closedBall (0 : V) (ρ / 2) ⊆ T.source :=
     hSrc.symm ▸ prod_mono hBU (closedBall_subset_ball (half_lt_self hρ))
   refine ⟨ρ / 2, half_pos hρ, T, hIn, hT, hTi, ?_, ?_, ?_⟩
@@ -166,7 +167,7 @@ theorem exists_glued_quadratic_morse_disk_chart
     · exact hH₀ z (hPT false hj)
     · exact hH₁ z (hPT true hj)
   · have hAt : (0 : E × V) ∈ T.source := hIn
-      ⟨mem_closedBall_self (hr.le.trans hrR), mem_closedBall_self (half_pos hρ).le⟩
+      ⟨hZeroB, mem_closedBall_self (half_pos hρ).le⟩
     have hAt' : (0 : E × V) ∈ P false := hIn₀ 0 (by simpa using hr.le)
     filter_upwards [T.open_source.eventually_mem hAt, (hP false).eventually_mem hAt'] with z hz hz'
     exact hPatch false ⟨hz, hz'⟩
@@ -178,6 +179,34 @@ theorem exists_glued_quadratic_morse_disk_chart
     cases j
     · exact Or.inl ⟨hPT false hj, hEq⟩
     · exact Or.inr ⟨hPT true hj, hEq⟩
+
+/-- If two quadratic charts have the same germs along a
+reference sphere in the negative disk, glue them to a
+quadratic chart about the whole compact negative disk. -/
+theorem exists_glued_quadratic_morse_disk_chart
+    (f : M → ℝ) (a : ℝ) {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R)
+    (T₀ T₁ : OpenPartialHomeomorph (E × V) M)
+    (hT₀ : ContMDiffOn (Model (E × V)) (Model D) ∞ T₀ T₀.source)
+    (hTi₀ : ContMDiffOn (Model D) (Model (E × V)) ∞ T₀.symm T₀.target)
+    (hT₁ : ContMDiffOn (Model (E × V)) (Model D) ∞ T₁ T₁.source)
+    (hTi₁ : ContMDiffOn (Model D) (Model (E × V)) ∞ T₁.symm T₁.target)
+    (hH₀ : ∀ z ∈ T₀.source, f (T₀ z) = quadraticMorseHeight a z)
+    (hH₁ : ∀ z ∈ T₁.source, f (T₁ z) = quadraticMorseHeight a z)
+    (h₀ : ∀ x : E, ‖x‖ ≤ r → (x, (0 : V)) ∈ T₀.source)
+    (h₁ : ∀ x : E, r ≤ ‖x‖ → ‖x‖ ≤ R → (x, (0 : V)) ∈ T₁.source)
+    (hGerm : ∀ x : E, ‖x‖ = r → (T₀ : E × V → M) =ᶠ[𝓝 (x, 0)] T₁) :
+    ∃ ρ > 0, ∃ T : OpenPartialHomeomorph (E × V) M,
+      closedBall (0 : E) R ×ˢ closedBall (0 : V) ρ ⊆ T.source ∧
+      ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source ∧
+      ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
+      (∀ z ∈ T.source, f (T z) = quadraticMorseHeight a z) ∧
+      (T : E × V → M) =ᶠ[𝓝 0] T₀ ∧
+      ∀ z ∈ T.source,
+        (z ∈ T₀.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₀) ∨
+        (z ∈ T₁.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₁) :=
+  exists_glued_quadratic_morse_chart_over_compact_negative_set f a hr
+    (isCompact_closedBall _ _) (mem_closedBall_self (hr.le.trans hrR)) T₀ T₁
+    hT₀ hTi₀ hT₁ hTi₁ hH₀ hH₁ h₀ (fun x hx hNorm => h₁ x hNorm (mem_closedBall_zero_iff.mp hx)) hGerm
 
 end
 

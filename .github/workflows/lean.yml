@@ -4016,4 +4016,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.restrictPartialDiffeomorph
           #print axioms Uniruledness.AbelianCover.IsTransverseIntersectionAt.comp_diffeomorph
           #print axioms Uniruledness.AbelianCover.exists_properMorse_shortened_transverse_connecting_band
+          #print axioms Uniruledness.AbelianCover.exists_glued_quadratic_morse_chart_over_compact_negative_set
+          #print axioms Uniruledness.AbelianCover.exists_transported_morse_chart_over_compact_negative_set
+          #print axioms Uniruledness.AbelianCover.exists_transverse_backward_height_hit_away_from_critical_point
+          #print axioms Uniruledness.AbelianCover.exists_transported_negative_morse_sectors_below_critical_height
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_aligned_disk_chart
+          #print axioms Uniruledness.AbelianCover.exists_reorder_morse_critical_values_of_no_connecting_orbit
           LEAN
