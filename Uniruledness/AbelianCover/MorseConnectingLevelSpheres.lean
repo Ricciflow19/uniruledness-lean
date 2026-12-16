@@ -44,6 +44,10 @@ theorem exists_morse_connecting_level_spheres
     {p q : M} {b : ℝ} (hpb : f p < b) (hbq : b < f q)
     (hBetween : ∀ x, f x ∈ Ioo (f p) (f q) → (0 : ℝ) < mfderiv (Model F) R f x (W x))
     (c₁ : OpenPartialHomeomorph M (E₁ × V₁)) (c₂ : OpenPartialHomeomorph M (E₂ × V₂))
+    (hc₁ : ContMDiffOn (Model F) (Model (E₁ × V₁)) ∞ c₁ c₁.source)
+    (hc₂ : ContMDiffOn (Model F) (Model (E₂ × V₂)) ∞ c₂ c₂.source)
+    (hci₁ : ContMDiffOn (Model (E₁ × V₁)) (Model F) ∞ c₁.symm c₁.target)
+    (hci₂ : ContMDiffOn (Model (E₂ × V₂)) (Model F) ∞ c₂.symm c₂.target)
     (hp : p ∈ c₁.source) (hq : q ∈ c₂.source) (h₀₁ : c₁ p = 0) (h₀₂ : c₂ q = 0)
     (hQ₁ : ∀ x ∈ c₁.source, f x = f p + quadraticMorseFunction (c₁ x))
     (hQ₂ : ∀ x ∈ c₂.source, f x = f q + quadraticMorseFunction (c₂ x))
@@ -65,8 +69,15 @@ theorem exists_morse_connecting_level_spheres
         (∀ y, ∃ t, (j y).val = Φ (c₂.symm (y.val, 0), t)) ∧
         (∀ z : {y : M // f y = b},
           z ∈ range e ↔ Tendsto (fun t => Φ (z.val, t)) atBot (𝓝 p)) ∧
-        ∀ z : {y : M // f y = b},
-          z ∈ range j ↔ Tendsto (fun t => Φ (z.val, t)) atTop (𝓝 q) := by
+        (∀ z : {y : M // f y = b},
+          z ∈ range j ↔ Tendsto (fun t => Φ (z.val, t)) atTop (𝓝 q)) ∧
+        ∃ (S : OpenPartialHomeomorph (E₁ × V₁) M) (T : OpenPartialHomeomorph (E₂ × V₂) M),
+          ContMDiffOn (Model (E₁ × V₁)) (Model F) ∞ S S.source ∧
+          ContMDiffOn (Model F) (Model (E₁ × V₁)) ∞ S.symm S.target ∧
+          ContMDiffOn (Model (E₂ × V₂)) (Model F) ∞ T T.source ∧
+          ContMDiffOn (Model F) (Model (E₂ × V₂)) ∞ T.symm T.target ∧
+          (∀ x, ((0 : E₁), x.val) ∈ S.source ∧ (e x).val = S (0, x.val)) ∧
+          ∀ y, (y.val, (0 : V₂)) ∈ T.source ∧ (j y).val = T (y.val, 0) := by
   obtain ⟨R₁, hR₁, hBall₁, hSpheres₁⟩ :=
     exists_morseFlow_local_level_spheres f c₁ hp h₀₁ hQ₁ Φ hU₁ hpU hUS₁ hModel₁
   obtain ⟨R₂, hR₂, hBall₂, hSpheres₂⟩ :=
@@ -100,10 +111,10 @@ theorem exists_morse_connecting_level_spheres
   have hd : d ∈ Ioo l u := ⟨hl.trans (hab.trans hbd), hu⟩
   let : CompactSpace (sphere (0 : V₁) r) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
   let : CompactSpace (sphere (0 : E₂) s) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
-  obtain ⟨e, hE, he, _, heLimit⟩ :=
+  obtain ⟨e, hE, he, _, heLimit, S₀, hS₀, hS₀i, hES⟩ :=
     exists_closedEmbedding_transport_on_compact_regular_band f hf W hW Φ hΦ hZero hFlow hAdd
       hNonneg (hCompact l u) hPos ha hb hab.ne e₀ hE₀ (fun x => (he₀ x).2.1)
-  obtain ⟨j, hJ, hj, hjLimit, _⟩ :=
+  obtain ⟨j, hJ, hj, hjLimit, _, T₀, hT₀, hT₀i, hJT⟩ :=
     exists_closedEmbedding_transport_on_compact_regular_band f hf W hW Φ hΦ hZero hFlow hAdd
       hNonneg (hCompact l u) hPos hd hb hbd.ne' j₀ hJ₀ (fun y => (hj₀ y).2.1)
   have he' (x : sphere (0 : V₁) r) : ∃ t, (e x).val = Φ (c₁.symm (0, x.val), t) :=
@@ -117,7 +128,7 @@ theorem exists_morse_connecting_level_spheres
     have hInit : f (Φ (z.val, 0)) = b := (congrArg f (hZero z.val)).trans z.property
     have heq := eq_orbit_times_of_same_regular_height f hf W Φ hFlow hNonneg hRegular z.val ht hInit
     rw [heq, hZero]
-  refine ⟨r, s, hr, hs, e, j, hE, hJ, he', hj', ?_, ?_⟩
+  refine ⟨r, s, hr, hs, e, j, hE, hJ, he', hj', ?_, ?_, ?_⟩
   · intro z
     constructor
     · rintro ⟨x, rfl⟩
@@ -142,6 +153,35 @@ theorem exists_morse_connecting_level_spheres
       obtain ⟨w, hw⟩ := hj' v
       have heq : (j v).val = Φ (z.val, t + w) := by rw [hw, hAdd, hv]
       exact ⟨v, Subtype.ext (heq.trans (hOrbitLevel z _ (heq ▸ (j v).property)))⟩
+  · let S := c₁.symm.trans S₀
+    let T := c₂.symm.trans T₀
+    have hS : ContMDiffOn (Model (E₁ × V₁)) (Model F) ∞ S S.source :=
+      hS₀.comp (hci₁.mono inter_subset_left) inter_subset_right
+    have hSi : ContMDiffOn (Model F) (Model (E₁ × V₁)) ∞ S.symm S.target := by
+      rw [show S.symm = S₀.symm.trans c₁ from rfl]
+      exact hc₁.comp (hS₀i.mono inter_subset_left) inter_subset_right
+    have hT : ContMDiffOn (Model (E₂ × V₂)) (Model F) ∞ T T.source :=
+      hT₀.comp (hci₂.mono inter_subset_left) inter_subset_right
+    have hTi : ContMDiffOn (Model F) (Model (E₂ × V₂)) ∞ T.symm T.target := by
+      rw [show T.symm = T₀.symm.trans c₂ from rfl]
+      exact hc₂.comp (hT₀i.mono inter_subset_left) inter_subset_right
+    refine ⟨S, T, hS, hSi, hT, hTi, ?_, ?_⟩
+    · intro x
+      have hz := hBall₁ (0, x.val) (by
+        rw [mem_ball_zero_iff, Prod.norm_def, norm_zero, max_eq_right (norm_nonneg x.val),
+          mem_sphere_zero_iff_norm.mp x.property]
+        exact hRr.trans_le (min_le_left _ _))
+      have heq := (he₀ x).1
+      have hIn : c₁.symm (0, x.val) ∈ S₀.source := heq ▸ (hES x).1
+      exact ⟨⟨hz.1, hIn⟩, (hES x).2.trans (congrArg S₀ heq)⟩
+    · intro y
+      have hz := hBall₂ (y.val, 0) (by
+        rw [mem_ball_zero_iff, Prod.norm_def, norm_zero, max_eq_left (norm_nonneg y.val),
+          mem_sphere_zero_iff_norm.mp y.property]
+        exact hRs.trans_le (min_le_left _ _))
+      have heq := (hj₀ y).1
+      have hIn : c₂.symm (y.val, 0) ∈ T₀.source := heq ▸ (hJT y).1
+      exact ⟨⟨hz.1, hIn⟩, (hJT y).2.trans (congrArg T₀ heq)⟩
 
 end
 

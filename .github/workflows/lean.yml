@@ -3829,4 +3829,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_morseGradientFlow_meets_positive_sphere
           #print axioms Uniruledness.AbelianCover.exists_morseGradientFlow_meets_negative_sphere
           #print axioms Uniruledness.AbelianCover.exists_morse_connecting_level_spheres
+          #print axioms Uniruledness.AbelianCover.mfderiv_injective_of_smooth_openPartialHomeomorph
+          #print axioms Uniruledness.AbelianCover.contMDiff_and_mfderiv_injective_scaled_unitSphere
+          #print axioms Uniruledness.AbelianCover.contMDiff_and_mfderiv_injective_transported_axisSphere
+          #print axioms Uniruledness.AbelianCover.exists_smooth_unitSphere_parametrization_of_transport
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.sphere_immersion_of_ambient
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_smooth_connecting_level_spheres
+          #print axioms Uniruledness.AbelianCover.isDiscrete_of_locally_regular_equidimensional_zeros
+          #print axioms Uniruledness.AbelianCover.finite_intersection_of_complementary_transverse_maps
+          #print axioms Uniruledness.AbelianCover.exists_compact_smooth_diffeomorph_family
           LEAN

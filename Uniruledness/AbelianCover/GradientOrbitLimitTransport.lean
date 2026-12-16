@@ -124,10 +124,14 @@ theorem exists_closedEmbedding_transport_on_compact_regular_band
       (∀ x, ∃ t, (j x).val = Φ (e x, t)) ∧
       (∀ x p, Tendsto (fun t => Φ (e x, t)) atTop (𝓝 p) →
         Tendsto (fun t => Φ ((j x).val, t)) atTop (𝓝 p)) ∧
-      ∀ x p, Tendsto (fun t => Φ (e x, t)) atBot (𝓝 p) →
-        Tendsto (fun t => Φ ((j x).val, t)) atBot (𝓝 p) := by
+      (∀ x p, Tendsto (fun t => Φ (e x, t)) atBot (𝓝 p) →
+        Tendsto (fun t => Φ ((j x).val, t)) atBot (𝓝 p)) ∧
+      ∃ S : OpenPartialHomeomorph M M,
+        ContMDiffOn (Model E) (Model E) ∞ S S.source ∧
+        ContMDiffOn (Model E) (Model E) ∞ S.symm S.target ∧
+        ∀ x, e x ∈ S.source ∧ (j x).val = S (e x) := by
   have hShift : a + (b - a) = b := by ring
-  obtain ⟨S, hSource, _, _, _, hOrbit⟩ :=
+  obtain ⟨S, hSource, _, hS, hSi, hOrbit⟩ :=
     exists_flow_openPartialHomeomorph_on_compact_regular_band f hf W hW Φ hΦ hZero hFlow
       hAdd hNonneg hK hPos (sub_ne_zero.mpr hab.symm)
   have hIn (x : X) : e x ∈ S.source := by
@@ -139,7 +143,7 @@ theorem exists_closedEmbedding_transport_on_compact_regular_band
   have hOrb (x : X) : ∃ t, S (e x) = Φ (e x, t) := (hOrbit _ (hIn x)).2
   obtain ⟨j, hj, hJ, hTop, hBot⟩ :=
     exists_closedEmbedding_in_level_of_orbit_transport f b Φ hAdd e hEmb S hIn hHeight hOrb
-  exact ⟨j, hj, fun x => (hJ x).symm ▸ hOrb x, hTop, hBot⟩
+  exact ⟨j, hj, fun x => (hJ x).symm ▸ hOrb x, hTop, hBot, S, hS, hSi, fun x => ⟨hIn x, hJ x⟩⟩
 
 end
 
