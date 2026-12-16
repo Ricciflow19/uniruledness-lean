@@ -63,7 +63,11 @@ theorem exists_circleSurgeryTrace_open_overlap
       letI : ChartedSpace (OutsideModel n) Y := realLinearChartedSpace (circleSurgeryTraceHandleCoordinates n)
       ∃ (G : OpenPartialHomeomorph X Y),
         G.source = r ⁻¹' Iio B ∧ G.target = s ⁻¹' Ioi A ∧
-        (∀ x ∈ G.source, quadraticMorseFunction (G x).val = x.val.1 ∧ s (G x) = r x) ∧
+        (∀ x ∈ G.source, quadraticMorseFunction (G x).val = x.val.1 ∧ s (G x) = r x ∧
+          (x.val.1 = τ → (G x).val = (positiveQuadraticMorseLevel τ hτ (e x.val.2).val).val) ∧
+          (x.val.1 = -τ → (G x).val = (negativeQuadraticMorseLevel τ hτ
+            (((logarithmicPolarHomeomorph (1 : Circle)).symm (e x.val.2).val.1).2,
+              ‖(e x.val.2).val.1‖ • (e x.val.2).val.2.val)).val)) ∧
         ContMDiffOn (J (OutsideModel n)) (J (OutsideModel n)) ∞ G G.source ∧
         ContMDiffOn (J (OutsideModel n)) (J (OutsideModel n)) ∞ G.symm G.target := by
   let := circleSurgeryCapEuclideanChartedSpace n b
@@ -72,7 +76,7 @@ theorem exists_circleSurgeryTrace_open_overlap
   let : IsManifold (J (OutsideModel n)) ∞ (ℝ × M) := by
     rw [show J (OutsideModel n) = (J ℝ).prod (J (Euc (n + 2))) from modelWithCornersSelf_prod]
     exact IsManifold.prod ℝ M
-  obtain ⟨D, hDS, hDT, hF⟩ := exists_circleSurgeryTrace_ambient_overlap q (hl₀.trans hu₀)
+  obtain ⟨D, hDS, hDT, hF⟩ := exists_circleSurgeryTrace_ambient_overlap q hτ (hl₀.trans hu₀)
     ha hab hl hu ρ e hES hET hRadial he hei
   let D₀ : PartialDiffeomorph (J (OutsideModel n)) (J (HandleModel n))
       (ℝ × M) (HandleModel n) ∞ :=
@@ -130,13 +134,18 @@ theorem exists_circleSurgeryTrace_open_overlap
       exact ⟨fun hz => hz.2.1, fun hz => ⟨y.property.1, hz, y.property.2⟩⟩
     exact ⟨fun h => hy.mp h.2.1, fun h => ⟨mem_univ _, hy.mpr h, hDom y.val (hy.mpr h)⟩⟩
   have hGF (x : X) (hx : x ∈ G₀.source) :
-      quadraticMorseFunction (G₀ x).val = x.val.1 ∧ s (G₀ x) = r x := by
+      quadraticMorseFunction (G₀ x).val = x.val.1 ∧ s (G₀ x) = r x ∧
+      (x.val.1 = τ → (G₀ x).val = (positiveQuadraticMorseLevel τ hτ (e x.val.2).val).val) ∧
+      (x.val.1 = -τ → (G₀ x).val = (negativeQuadraticMorseLevel τ hτ
+        (((logarithmicPolarHomeomorph (1 : Circle)).symm (e x.val.2).val.1).2,
+          ‖(e x.val.2).val.1‖ • (e x.val.2).val.2.val)).val) := by
     have hx' : x.val ∈ D.source := hx.1.2
     have hYx : D₀ x.val ∈ j.target := hx.2
     have hEq : (G₀ x).val = D₀ x.val := j.right_inv hYx
     have h := hF x.val hx'
     exact ⟨(congrArg quadraticMorseFunction hEq).trans h.1,
-      (congrArg quadraticMorseSquaredRadius hEq).trans h.2⟩
+      (congrArg quadraticMorseSquaredRadius hEq).trans h.2.1,
+      fun hx => hEq.trans (h.2.2.1 hx), fun hx => hEq.trans (h.2.2.2 hx)⟩
   let G := G₀.toOpenPartialHomeomorph
   let F := diffeomorphToRealLinearChartedSpace (M := Y) (n := ∞) (circleSurgeryTraceHandleCoordinates n)
   let : ChartedSpace (OutsideModel n) Y := realLinearChartedSpace (circleSurgeryTraceHandleCoordinates n)

@@ -106,6 +106,7 @@ def morseTraceHandleCollarDiffeomorph (p₀ : Sphere E) {τ l u a b : ℝ}
   (D.symm.trans L).trans (morseTraceAngularCollarDiffeomorph (m := m) (n := n) hl hu)
 
 set_option maxHeartbeats 5800000 in
+omit [FiniteDimensional ℝ V] in
 /-- The handle collar has exactly the product height and prescribed
 total squared radius. -/
 theorem morseTraceHandleCollarDiffeomorph_height_radius
@@ -128,6 +129,43 @@ theorem morseTraceHandleCollarDiffeomorph_height_radius
   rw [morseTraceAngularCollarDiffeomorph_apply]
   have h := quadraticMorseCollarPath_height_radius v.1.val.2 v.2.1 v.2.2 hI
   exact ⟨h.2.1.trans hh₀, h.2.2.trans hr⟩
+
+set_option maxHeartbeats 7600000 in
+omit [FiniteDimensional ℝ V] in
+/-- At the two distinguished heights, the trace collar agrees with
+the original upper cap and the lower framed disk coordinates. -/
+theorem morseTraceHandleCollarDiffeomorph_at_levels
+    (p₀ : Sphere E) {τ l u a b : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hab : a < b)
+    (hl : -(τ + 2 * a ^ 2) ≤ l) (hu : u ≤ τ + 2 * a ^ 2)
+    (z : morseTraceCapCollarRegion (E := E) (V := V) l u a b) :
+    let y := (morseTraceHandleCollarDiffeomorph (m := m) (n := n) p₀ ha hab hl hu z).val
+    (z.val.1 = τ → y = (positiveQuadraticMorseLevel τ hτ z.val.2).val) ∧
+    (z.val.1 = -τ → y = (negativeQuadraticMorseLevel τ hτ
+      (((logarithmicPolarHomeomorph p₀).symm z.val.2.1).2, ‖z.val.2.1‖ • z.val.2.2.val)).val) := by
+  let D := morseTraceCapCollarDiffeomorph (V := V) (m := m) (n := n) p₀ (l := l) (u := u) ha hab
+  let L := (morseTraceRadialStripDiffeomorph τ l u ha hab).prodCongr
+    (Diffeomorph.refl ((𝓡 m).prod (𝓡 n)) (Sphere E × Sphere V) ∞)
+  let v := L (D.symm z)
+  have hh : v.1.val.1 = z.val.1 := rfl
+  have hr : 0 < ‖z.val.2.1‖ := ha.trans z.property.2.1
+  have hR₀ : v.1.val.2 = τ + 2 * Real.exp (Real.log ‖z.val.2.1‖) ^ 2 := rfl
+  have hR : v.1.val.2 = τ + 2 * ‖z.val.2.1‖ ^ 2 := by rw [hR₀, Real.exp_log hr]
+  have hp : v.2.1 = ((logarithmicPolarHomeomorph p₀).symm z.val.2.1).2 := rfl
+  have hq : v.2.2 = z.val.2.2 := rfl
+  have hP : ‖z.val.2.1‖ • v.2.1.val = z.val.2.1 := by
+    have hN : z.val.2.1 ∈ (logarithmicPolarHomeomorph p₀).target := by
+      simpa using norm_pos_iff.mp hr
+    have h := (logarithmicPolarHomeomorph p₀).right_inv hN
+    change Real.exp (Real.log ‖z.val.2.1‖) • v.2.1.val = z.val.2.1 at h
+    rwa [Real.exp_log hr] at h
+  have hy : (morseTraceHandleCollarDiffeomorph (m := m) (n := n) p₀ ha hab hl hu z).val =
+      quadraticMorseCollarPath v.1.val.2 v.2.1 v.2.2 v.1.val.1 :=
+    morseTraceAngularCollarDiffeomorph_apply hl hu v
+  constructor
+  · intro hz
+    rw [hy, hh, hz, hR, quadraticMorseCollarPath_positive hτ hr, hP, hq]
+  · intro hz
+    rw [hy, hh, hz, hR, quadraticMorseCollarPath_negative hτ hr, hp, hq]
 
 end
 

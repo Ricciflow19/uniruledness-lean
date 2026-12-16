@@ -19,17 +19,21 @@ variable {E V : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
   {n : ℕ} [Fact (finrank ℝ V = n + 1)]
 
 set_option maxHeartbeats 5700000 in
+omit [FiniteDimensional ℝ V] in
 /-- The handle collar transition on the whole open strip, with its
 source, target, height and squared radius specified. -/
 theorem exists_morseTraceCapTransition {m : ℕ} [Fact (finrank ℝ E = m + 1)]
     (p₀ : Sphere E) (q₀ : Sphere V) {τ l u a b : ℝ}
-    (hlu : l < u) (ha : 0 < a) (hab : a < b) (hl : -(τ + 2 * a ^ 2) ≤ l) (hu : u ≤ τ + 2 * a ^ 2) :
+    (hτ : 0 < τ) (hlu : l < u) (ha : 0 < a) (hab : a < b) (hl : -(τ + 2 * a ^ 2) ≤ l) (hu : u ≤ τ + 2 * a ^ 2) :
     ∃ e : PartialDiffeomorph ((J ℝ).prod ((J E).prod (𝓡 n))) (J (E × V))
       (ℝ × (E × Sphere V)) (E × V) ∞,
       e.source = morseTraceCapCollarRegion (E := E) (V := V) l u a b ∧
       e.target = morseTraceAngularRegion (E := E) (V := V) l u (τ + 2 * a ^ 2) (τ + 2 * b ^ 2) ∧
       ∀ x ∈ e.source, quadraticMorseFunction (e x) = x.1 ∧
-        quadraticMorseSquaredRadius (e x) = τ + 2 * ‖x.2.1‖ ^ 2 := by
+        quadraticMorseSquaredRadius (e x) = τ + 2 * ‖x.2.1‖ ^ 2 ∧
+        (x.1 = τ → e x = (positiveQuadraticMorseLevel τ hτ x.2).val) ∧
+        (x.1 = -τ → e x = (negativeQuadraticMorseLevel τ hτ
+          (((logarithmicPolarHomeomorph p₀).symm x.2.1).2, ‖x.2.1‖ • x.2.2.val)).val) := by
   let S := morseTraceCapCollarRegion (E := E) (V := V) l u a b
   let T := morseTraceAngularRegion (E := E) (V := V) l u (τ + 2 * a ^ 2) (τ + 2 * b ^ 2)
   let D := morseTraceHandleCollarDiffeomorph (V := V) (m := m) (n := n) p₀ ha hab hl hu
@@ -43,7 +47,9 @@ theorem exists_morseTraceCapTransition {m : ℕ} [Fact (finrank ℝ E = m + 1)]
     have hx' : x ∈ (S : Set (ℝ × (E × Sphere V))) := heS ▸ hx
     let z : S := ⟨x, hx'⟩
     have h := morseTraceHandleCollarDiffeomorph_height_radius (m := m) (n := n) p₀ ha hab hl hu z
-    exact (heApp z).symm ▸ h⟩
+    have hEnd := morseTraceHandleCollarDiffeomorph_at_levels (m := m) (n := n)
+      p₀ hτ ha hab hl hu z
+    exact (heApp z).symm ▸ And.intro h.1 (And.intro h.2 hEnd)⟩
 
 end
 

@@ -56,7 +56,11 @@ theorem exists_circleSurgery_morseTrace_height
         letI := openOverlapChartedSpace (E := OutsideModel n) G
         T2Space (OpenOverlapGlue G) ∧
         G.source = r ⁻¹' Iio B ∧ G.target = s ⁻¹' Ioi A ∧
-        (∀ x ∈ G.source, s (G x) = r x) ∧
+        (∀ x ∈ G.source, s (G x) = r x ∧
+          (x.val.1 = τ → (G x).val = (positiveQuadraticMorseLevel τ hτ (e x.val.2).val).val) ∧
+          (x.val.1 = -τ → (G x).val = (negativeQuadraticMorseLevel τ hτ
+            (((logarithmicPolarHomeomorph (1 : Circle)).symm (e x.val.2).val.1).2,
+              ‖(e x.val.2).val.1‖ • (e x.val.2).val.2.val)).val)) ∧
         ∃ (y₀ : Y) (F : OpenOverlapGlue G → ℝ), y₀.val = 0 ∧
           ContMDiff (J (OutsideModel n)) R ∞ F ∧
           (∀ x, F (openOverlapGlueInl G x) = x.val.1) ∧
@@ -104,7 +108,7 @@ theorem exists_circleSurgery_morseTrace_height
     ((continuous_fst.norm.pow 2).add (continuous_snd.norm.pow 2)).comp continuous_subtype_val
   have hHaus : T2Space (OpenOverlapGlue G) :=
     openOverlapGlue_t2Space (isClosed_overlapGraph_of_radialStrip G r s hr hs B
-      (fun y => y.property.2) hES' (fun x hx => (hMatch x hx).2.symm))
+      (fun y => y.property.2) hES' (fun x hx => (hMatch x hx).2.1.symm))
   have hB : 0 < B := by dsimp [B]; nlinarith [sq_nonneg b]
   let y₀ : Y := ⟨0, by
     have hH : quadraticMorseFunction (0 : HandleModel n) = 0 := by simp [quadraticMorseFunction]
@@ -134,7 +138,7 @@ theorem exists_circleSurgery_morseTrace_height
     y₀, F, rfl, hF, hLeft, hRight, ?_, ?_⟩
   · rw [hCrit, hX, hY, image_empty, empty_union, image_singleton]
   · exact isCompact_circleSurgeryTrace_heightBand hτ ha hab ρ hρ G hES' hET'
-      (fun x hx => (hMatch x hx).2) F hLeft hRight
+      (fun x hx => (hMatch x hx).2.1) F hLeft hRight
 
 end
 

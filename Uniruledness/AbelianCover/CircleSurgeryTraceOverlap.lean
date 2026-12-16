@@ -28,7 +28,7 @@ and radial cutoff become the exact quadratic height and squared
 radius of the handle. -/
 theorem exists_circleSurgeryTrace_ambient_overlap
     (q : Sphere n) {τ l u a b : ℝ}
-    (hlu : l < u) (ha : 0 < a) (hab : a < b) (hl : -(τ + 2 * a ^ 2) ≤ l) (hu : u ≤ τ + 2 * a ^ 2)
+    (hτ : 0 < τ) (hlu : l < u) (ha : 0 < a) (hab : a < b) (hl : -(τ + 2 * a ^ 2) ≤ l) (hu : u ≤ τ + 2 * a ^ 2)
     (ρ : M → ℝ)
     (e : OpenPartialHomeomorph M (circleSurgeryCap n b))
     (hES : e.source = ρ ⁻¹' Iio b) (hET : e.target = {y | a < ‖y.val.1‖})
@@ -42,7 +42,11 @@ theorem exists_circleSurgeryTrace_ambient_overlap
         D.target = morseTraceAngularRegion (E := ℂ) (V := Euc (n + 1)) l u
           (τ + 2 * a ^ 2) (τ + 2 * b ^ 2) ∧
         ∀ x ∈ D.source, quadraticMorseFunction (D x) = x.1 ∧
-          quadraticMorseSquaredRadius (D x) = τ + 2 * ρ x.2 ^ 2 := by
+          quadraticMorseSquaredRadius (D x) = τ + 2 * ρ x.2 ^ 2 ∧
+          (x.1 = τ → D x = (positiveQuadraticMorseLevel τ hτ (e x.2).val).val) ∧
+          (x.1 = -τ → D x = (negativeQuadraticMorseLevel τ hτ
+            (((logarithmicPolarHomeomorph (1 : Circle)).symm (e x.2).val.1).2,
+              ‖(e x.2).val.1‖ • (e x.2).val.2.val)).val) := by
   let K := circleSurgeryCap n b
   let : ChartedSpace (ℂ × Euc n) K := inferInstanceAs (ChartedSpace (ModelProd ℂ (Euc n)) K)
   let := circleSurgeryCapEuclideanChartedSpace n b
@@ -92,7 +96,7 @@ theorem exists_circleSurgeryTrace_ambient_overlap
       exact ⟨hy, hET.symm ▸ (show a < ‖(j.symm y).val.1‖ from hEq.symm ▸ h.1)⟩
   let P := PartialDiffeomorph.prodMap (Diffeomorph.refl (J ℝ) ℝ ∞).toPartialDiffeomorph e₁
   obtain ⟨Q, hQS, hQT, hQ⟩ := exists_morseTraceCapTransition (m := 1) (n := n)
-    (1 : Circle) q hlu ha hab hl hu
+    (1 : Circle) q hτ hlu ha hab hl hu
   let D := P.trans Q
   have hPS : P.source = univ ×ˢ e.source := by
     change univ ×ˢ e₁.source = _
@@ -127,10 +131,11 @@ theorem exists_circleSurgeryTrace_ambient_overlap
   have hP : x ∈ P.source := hx.1
   have hSrc : x.2 ∈ e.source := (hPS ▸ hP).2
   have hEq := hQ (P x) hx.2
-  change quadraticMorseFunction (Q (P x)) = x.1 ∧
-    quadraticMorseSquaredRadius (Q (P x)) = τ + 2 * ρ x.2 ^ 2
-  rw [hp] at hEq ⊢
-  exact ⟨hEq.1, hEq.2.trans (congrArg (fun r => τ + 2 * r ^ 2) (hRadial x.2 hSrc).symm)⟩
+  rw [hp] at hEq
+  have hQx : D x = Q (x.1, (e x.2).val) := congrArg (fun z => Q z) (hp x)
+  rw [hQx]
+  exact ⟨hEq.1, hEq.2.1.trans (congrArg (fun r => τ + 2 * r ^ 2) (hRadial x.2 hSrc).symm),
+    hEq.2.2⟩
 
 end
 

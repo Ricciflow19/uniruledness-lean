@@ -4375,4 +4375,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.isCompact_openOverlapGlue_heightBand
           #print axioms Uniruledness.AbelianCover.isCompact_circleSurgeryTrace_heightBand
           #print axioms Uniruledness.AbelianCover.exists_circleSurgery_morseTrace_height
+          #print axioms Uniruledness.AbelianCover.morseTraceHandleCollarDiffeomorph_at_levels
+          #print axioms Uniruledness.AbelianCover.exists_homeomorph_of_matching_open_covers
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_upperLevel_homeomorph
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_lowerLevel_homeomorph
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.isLocalDiffeomorph_of_pieceParametrization
+          #print axioms Uniruledness.AbelianCover.circleSurgeryTraceLowerHandleLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.circleSurgeryTraceUpperHandleLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_smooth_marked_levels
+          #print axioms Uniruledness.AbelianCover.circleSurgeryTrace_center_hasPSCMorseChart
+          #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_marked_morseTrace
           LEAN
