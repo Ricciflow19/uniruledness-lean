@@ -4388,4 +4388,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_productDiffeomorph
           #print axioms Uniruledness.AbelianCover.exists_heightBand_open_overlap_of_markedLevelDiffeomorph
           #print axioms Uniruledness.AbelianCover.exists_gluedHeight_of_markedRegularLevel
+          #print axioms Uniruledness.AbelianCover.exists_regularLevelDiffeomorph_from_open_piece
+          #print axioms Uniruledness.AbelianCover.exists_gluedHeight_outer_diffeomorphisms
+          #print axioms Uniruledness.AbelianCover.exists_quadraticMorseChart_of_openPiece
+          #print axioms Uniruledness.AbelianCover.HasPSCMorseChart.of_openPiece
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_sigmaCompact
+          #print axioms Uniruledness.AbelianCover.exists_spliced_compactMorseBand
           LEAN

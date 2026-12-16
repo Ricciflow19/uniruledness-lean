@@ -1906,3 +1906,6 @@ import Uniruledness.AbelianCover.FramedCircleSurgeryMarkedMorseTrace
 import Uniruledness.AbelianCover.CompactRegularBandProduct
 import Uniruledness.AbelianCover.HeightBandTransitionFromMarkedLevel
 import Uniruledness.AbelianCover.GluedMorseHeightBands
+import Uniruledness.AbelianCover.GluedHeightOuterLevels
+import Uniruledness.AbelianCover.QuadraticMorseChartOpenPiece
+import Uniruledness.AbelianCover.SplicedCompactMorseBand
