@@ -4222,4 +4222,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.handleSlideLoop_class
           #print axioms Uniruledness.AbelianCover.transportedLoop_symm
           #print axioms Uniruledness.AbelianCover.relatorSlide_of_band
+          #print axioms Uniruledness.AbelianCover.framedTube_exists_supported_relative_push_off
+          #print axioms Uniruledness.AbelianCover.framedTube_path_homotopy_to_exterior
+          #print axioms Uniruledness.AbelianCover.disjoint_framed_tubes_path_homotopy_to_exterior
+          #print axioms Uniruledness.AbelianCover.exists_continuous_band_with_end_collars
+          #print axioms Uniruledness.AbelianCover.isCompact_bandRectangle
+          #print axioms Uniruledness.AbelianCover.exists_immersed_embedded_band_with_end_collars
+          #print axioms Uniruledness.AbelianCover.bandLongitudinalPath_homotopic_of_relative_collars
+          #print axioms Uniruledness.AbelianCover.relatorSlide_of_parametrized_band
           LEAN

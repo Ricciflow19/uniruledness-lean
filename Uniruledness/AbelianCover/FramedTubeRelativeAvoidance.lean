@@ -34,9 +34,9 @@ variable {A V W P Y : Type*}
   [TopologicalSpace W] [TopologicalSpace P] [TopologicalSpace Y]
 
 set_option maxHeartbeats 3800000 in
-/-- Below the normal dimension, a map can be pushed off the core
-while leaving fixed the portion with radius bounded away from zero. -/
-theorem framedTube_exists_relative_push_off
+/-- Push the map off the core inside the open tube. Every track
+starting in the tube stays there, and points outside stay fixed. -/
+theorem framedTube_exists_supported_relative_push_off
     (tube : OpenPartialHomeomorph (P × V) W)
     {b r : ℝ} (hb : 0 < b) (hbr : b < r)
     (hTube : tube.source = univ ×ˢ ball (0 : V) r)
@@ -47,7 +47,10 @@ theorem framedTube_exists_relative_push_off
     (hDim : Module.finrank ℝ A < Module.finrank ℝ V)
     (f : C(Y, W)) {S : Set Y} (hS : IsCompact S) (hPositiveS : ∀ y ∈ S, 0 < ρ (f y)) :
     ∃ g : C(Y, {w : W | 0 < ρ w}),
-      f.HomotopicRel ((⟨Subtype.val, continuous_subtype_val⟩ : C({w : W | 0 < ρ w}, W)).comp g) S := by
+      ∃ H : f.HomotopyRel
+          ((⟨Subtype.val, continuous_subtype_val⟩ : C({w : W | 0 < ρ w}, W)).comp g) S,
+        (∀ t y, b ≤ ρ (f y) → H (t, y) = f y) ∧
+        ∀ t y, ρ (f y) < b → ρ (H (t, y)) < b := by
   obtain ⟨η, hη, hSep⟩ : ∃ η > 0, ∀ y ∈ S, η ≤ ρ (f y) := by
     by_cases hNE : S.Nonempty
     · obtain ⟨y, hy, hMin⟩ := hS.exists_isMinOn hNE (hρ.comp f.continuous).continuousOn
@@ -167,17 +170,44 @@ theorem framedTube_exists_relative_push_off
       exact hb.trans_le (le_of_not_gt hy)
   let g : C(Y, {w : W | 0 < ρ w}) := ⟨fun y => ⟨H (1, y), hPositive y⟩,
     (hH.comp (continuous_const.prodMk continuous_id)).subtype_mk _⟩
-  refine ⟨g, ⟨{ toFun := H
-                continuous_toFun := hH
-                map_zero_left := fun y => ?_
-                map_one_left := fun _ => rfl
-                prop' := fun t y hy => hH_reg (t, y) (haη.trans (hSep y hy)) }⟩⟩
-  by_cases hy : R y < b
-  · simp only [H, ite_eq_left hy, updated, changeNormal]
-    change tube (base y, normal y + (0 : ℝ) • (weight y • (new y - N y))) = f y
-    rw [zero_smul, add_zero]
-    exact tube.right_inv (hLocal y hy).1
-  · exact ite_eq_right hy
+  let K : f.HomotopyRel
+      ((⟨Subtype.val, continuous_subtype_val⟩ : C({w : W | 0 < ρ w}, W)).comp g) S := {
+    toFun := H
+    continuous_toFun := hH
+    map_zero_left := by
+      intro y
+      by_cases hy : R y < b
+      · simp only [H, ite_eq_left hy, updated, changeNormal]
+        change tube (base y, normal y + (0 : ℝ) • (weight y • (new y - N y))) = f y
+        rw [zero_smul, add_zero]
+        exact tube.right_inv (hLocal y hy).1
+      · exact ite_eq_right hy
+    map_one_left := fun _ => rfl
+    prop' := fun t y hy => hH_reg (t, y) (haη.trans (hSep y hy)) }
+  refine ⟨g, K, fun t y hy => ite_eq_right (not_lt.mpr hy), ?_⟩
+  intro t y hy
+  change ρ (H (t, y)) < b
+  rw [show H (t, y) = tube (base y, updated (t, y)) from ite_eq_left hy,
+    hRadius _ _ (hUpdated hy).le]
+  exact hUpdated hy
+
+/-- Below the normal dimension, a map can be pushed off the core
+while leaving fixed the portion with radius bounded away from zero. -/
+theorem framedTube_exists_relative_push_off
+    (tube : OpenPartialHomeomorph (P × V) W)
+    {b r : ℝ} (hb : 0 < b) (hbr : b < r)
+    (hTube : tube.source = univ ×ˢ ball (0 : V) r)
+    (ρ : W → ℝ) (hρ : Continuous ρ)
+    (hRadius : ∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖)
+    (hBelow : ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b))
+    (embed : C(Y, A)) (retract : C(A, Y)) (hRetract : LeftInverse retract embed)
+    (hDim : Module.finrank ℝ A < Module.finrank ℝ V)
+    (f : C(Y, W)) {S : Set Y} (hS : IsCompact S) (hPositiveS : ∀ y ∈ S, 0 < ρ (f y)) :
+    ∃ g : C(Y, {w : W | 0 < ρ w}),
+      f.HomotopicRel ((⟨Subtype.val, continuous_subtype_val⟩ : C({w : W | 0 < ρ w}, W)).comp g) S := by
+  obtain ⟨g, H, _, _⟩ := framedTube_exists_supported_relative_push_off tube hb hbr hTube
+    ρ hρ hRadius hBelow embed retract hRetract hDim f hS hPositiveS
+  exact ⟨g, ⟨H⟩⟩
 
 end
 

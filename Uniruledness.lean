@@ -1812,3 +1812,7 @@ import Uniruledness.AbelianCover.SmoothBeltCircleCertificate
 import Uniruledness.AbelianCover.FramedTubeOfOrientedEmbeddedCircle
 import Uniruledness.AbelianCover.FramedSmoothBeltCircle
 import Uniruledness.AbelianCover.RelatorSlideAlongBand
+import Uniruledness.AbelianCover.DisjointFramedTubeExteriorPaths
+import Uniruledness.AbelianCover.ContinuousBandWithEndCollars
+import Uniruledness.AbelianCover.EmbeddedBandWithEndCollars
+import Uniruledness.AbelianCover.BandPathGeometry

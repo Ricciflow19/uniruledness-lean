@@ -49,6 +49,7 @@ structure FramedTubeExteriorMotion (ρ : W → ℝ) (c : ℝ) where
   start (x : {w : W | 0 < ρ w}) : motion (0, x) = x.val
   finish (x : {w : W | 0 < ρ w}) : c ≤ ρ (motion (1, x))
   radius_le (z : I × {w : W | 0 < ρ w}) : ρ z.2.val ≤ ρ (motion z)
+  radius_le_max (z : I × {w : W | 0 < ρ w}) : ρ (motion z) ≤ max (ρ z.2.val) c
   fix (z : I × {w : W | 0 < ρ w}) : c ≤ ρ z.2.val → motion z = z.2.val
 
 set_option maxHeartbeats 12500000 in
@@ -153,10 +154,18 @@ def framedTube_radialExterior_motion
     · exact Or.inl h
     · exact Or.inr (hcb.trans_le (le_of_not_gt h))
   have hCont : Continuous F := continuousOn_univ.mp (hCover ▸ hFACont.union_of_isOpen hFBCont hA hB)
-  refine ⟨⟨F, hCont⟩, hAtZero, hAtOne, hLower, ?_⟩
-  intro z hz
-  have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left hc.le z.1.2.2
-  exact hFix z (max_eq_left (ht.trans hz))
+  refine ⟨⟨F, hCont⟩, hAtZero, hAtOne, hLower, ?_, ?_⟩
+  · intro z
+    by_cases hz : z ∈ A
+    · change ρ (F z) ≤ max (ρ z.2.1) c
+      rw [hFRhoA z hz]
+      exact max_le_max_left _ (mul_le_of_le_one_left hc.le z.1.2.2)
+    · change ρ (F z) ≤ max (ρ z.2.1) c
+      rw [show F z = z.2.1 from if_neg hz]
+      exact le_max_left _ _
+  · intro z hz
+    have ht : z.1.1 * c ≤ c := mul_le_of_le_one_left hc.le z.1.2.2
+    exact hFix z (max_eq_left (ht.trans hz))
 
 set_option maxHeartbeats 12500000 in
 set_option synthInstance.maxHeartbeats 170000 in
