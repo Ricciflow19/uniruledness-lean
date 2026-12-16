@@ -19,7 +19,8 @@ private abbrev V := Euc 5
 private abbrev Q := sphere (0 : V) 1
 private abbrev L := J (Fin 6 → ℝ)
 
-private def capCoordinates : (ℂ × Euc 4) ≃L[ℝ] (Fin 6 → ℝ) :=
+/-- Coordinates on a Morse surgery cap with the regular-level model. -/
+def indexTwoSurgeryCapCoordinates : (ℂ × Euc 4) ≃L[ℝ] (Fin 6 → ℝ) :=
   ContinuousLinearEquiv.ofFinrankEq (by
     change finrank ℝ (ℂ × Euc 4) = finrank ℝ (Fin 6 → ℝ)
     rw [finrank_prod, Complex.finrank_real_complex, finrank_euclideanSpace_fin,
@@ -50,6 +51,8 @@ def HasIndexTwoCommonLevelSurgery (f : M → ℝ) (p : ι → M) (c : ℝ) : Pro
           (e₀ : ι → OpenPartialHomeomorph M (ℂ × V)),
           Pairwise (fun i j => Disjoint (T i).target (T j).target) ∧
           Pairwise (fun i j => Disjoint (H i).target (H j).target) ∧
+          {x : {x // f x = c - t} | ρ x.val ≤ morseSurgeryRadius t r₁} =
+            ⋃ i, T i '' (univ ×ˢ closedBall (0 : V) r₁) ∧
           (∀ i, p i ∈ (e₀ i).source ∧ e₀ i (p i) = 0 ∧
             (∀ x ∈ (e₀ i).source, f x = c + quadraticMorseFunction (e₀ i x)) ∧
             (T i).source = univ ×ˢ ball (0 : V) r₃ ∧
@@ -64,8 +67,8 @@ def HasIndexTwoCommonLevelSurgery (f : M → ℝ) (p : ι → M) (c : ℝ) : Pro
           let N := Σ _ : ι, K
           letI : ChartedSpace (ℂ × Euc 4) (ℂ × Q) := productSelfChartedSpace
           letI : IsManifold (J (ℂ × Euc 4)) ω (ℂ × Q) := productSelf_isManifold
-          letI : ChartedSpace (Fin 6 → ℝ) K := realLinearChartedSpace (M := K) capCoordinates
-          letI := realLinearChartedSpace_isManifold (M := K) (n := ∞) capCoordinates
+          letI : ChartedSpace (Fin 6 → ℝ) K := realLinearChartedSpace (M := K) indexTwoSurgeryCapCoordinates
+          letI := realLinearChartedSpace_isManifold (M := K) (n := ∞) indexTwoSurgeryCapCoordinates
           letI : ChartedSpace (Fin 6 → ℝ) N := sigmaManifoldChartedSpace
           letI : IsManifold L ∞ N := sigmaManifold_isManifold
           ∃ e : OpenPartialHomeomorph U N,
@@ -167,7 +170,7 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
     dsimp [morseSurgeryRadius, εI]
     linarith
   let q₀ : Q := ⟨EuclideanSpace.single 0 1, mem_sphere_zero_iff_norm.mpr (by simp)⟩
-  obtain ⟨ρ, hρ, T, H, hTD, hHD, hCover, hPieces, D, hExt, hMatch⟩ :=
+  obtain ⟨ρ, hρ, T, H, hTD, hHD, hCover, hClosed, hPieces, D, hExt, hMatch⟩ :=
     exists_simultaneous_morseSurgeryTransition (m := 1) (n := 4) f hf A B e₀ hDisj hE hEi hHeight
       (show c - t ∈ Ioo (c - 2 * t) (c + 2 * t) from ⟨by linarith, by linarith⟩)
       (show c + t ∈ Ioo (c - 2 * t) (c + 2 * t) from ⟨by linarith, by linarith⟩)
@@ -177,8 +180,8 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
   choose hTS hTT hHS hHT hT hTi hH hHi hRadT hRadH hTE hHE using allPieces
   obtain ⟨e, hAnnulus, hTarget, he, hei, G, _, hGC⟩ :=
     exists_simultaneousFramedSurgery_realizes_morseTransition (n := 4) A B ρ hρ.continuous hr₁ h12 h23 D hExt
-      capCoordinates (1 : Circle) q₀ T H hTS hHS hHD hCover hRadT hRadH hMatch hH hHi
-  exact ⟨t, ht, A, B, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD,
+      indexTwoSurgeryCapCoordinates (1 : Circle) q₀ T H hTS hHS hHD hCover hRadT hRadH hMatch hH hHi
+  exact ⟨t, ht, A, B, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD, hClosed,
     fun i => ⟨hP i, hZ i, hHeight i, hTS i, hHS i, hT i, hTi i, hTE i, hHE i⟩,
     e, hAnnulus, hTarget, he, hei, G, hGC⟩
 

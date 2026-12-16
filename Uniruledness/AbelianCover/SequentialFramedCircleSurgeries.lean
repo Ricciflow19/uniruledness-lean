@@ -70,26 +70,41 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
       (hei₁ : ContMDiffOn (J n) (J n) ∞ e₁.symm e₁.target),
       letI := openOverlapChartedSpace (E := Euc (n + 2)) e₁
       letI := openOverlapGlue_isManifold e₁ he₁ hei₁
+      CompactSpace (OpenOverlapGlue e₁) ∧ T2Space (OpenOverlapGlue e₁) ∧
+      e₁.source = {x | ρ₁ x.val < b} ∧ e₁.target = {y | a < ‖y.val.1‖} ∧
       (∀ x y, x ∈ e₁.source ∧ e₁ x = y ↔ FramedCircleAnnulusRel A a b x.val y.val) ∧
       ∃ (B' : FramedInteriorCircleTube (J n) (OpenOverlapGlue e₁) (n + 1))
         (σ : OpenOverlapGlue e₁ → ℝ) (hσ : Continuous σ),
         B'.radius = B.radius ∧
         (∀ z ∈ B.tube.source, ∃ x : U₁,
           x.val = B.tube z ∧ B'.tube z = openOverlapGlueInl e₁ x) ∧
-        (∀ x : U₁, σ (openOverlapGlueInl e₁ x) = ρ₂ x.val) ∧
-        (∀ y : K, σ (openOverlapGlueInr e₁ y) = b) ∧
+        ∃ (hLeft : ∀ x : U₁, σ (openOverlapGlueInl e₁ x) = ρ₂ x.val)
+          (hRight : ∀ y : K, σ (openOverlapGlueInr e₁ y) = b),
         let U₂ : Opens (OpenOverlapGlue e₁) := ⟨{x | a < σ x}, isOpen_lt continuous_const hσ⟩
         ∃ (e₂ : OpenPartialHomeomorph U₂ K)
           (he₂ : ContMDiffOn (J n) (J n) ∞ e₂ e₂.source)
           (hei₂ : ContMDiffOn (J n) (J n) ∞ e₂.symm e₂.target),
           letI := openOverlapChartedSpace (E := Euc (n + 2)) e₂
           letI := openOverlapGlue_isManifold e₂ he₂ hei₂
+          CompactSpace (OpenOverlapGlue e₂) ∧ T2Space (OpenOverlapGlue e₂) ∧
+          e₂.source = {x | σ x.val < b} ∧ e₂.target = {y | a < ‖y.val.1‖} ∧
           (∀ x y, x ∈ e₂.source ∧ e₂ x = y ↔ FramedCircleAnnulusRel B' a b x.val y.val) ∧
-          Nonempty (FramedCirclePairSurgeryCover A B a b U (OpenOverlapGlue e₂)) := by
+          ∃ S : FramedCirclePairSurgeryCover A B a b U (OpenOverlapGlue e₂),
+            (∀ x : U, let z : U₁ := ⟨x.val, x.property.1⟩;
+              S.exterior x = openOverlapGlueInl e₂ ⟨openOverlapGlueInl e₁ z, by
+                change a < σ (openOverlapGlueInl e₁ z)
+                rw [hLeft]
+                exact x.property.2⟩) ∧
+            (∀ y : K, S.firstCap y =
+              openOverlapGlueInl e₂ ⟨openOverlapGlueInr e₁ y, by
+                change a < σ (openOverlapGlueInr e₁ y)
+                rw [hRight]
+                exact hab⟩) ∧
+            S.secondCap = openOverlapGlueInr e₂ := by
   intro U U₁ K
   let := circleSurgeryCapEuclideanChartedSpace n b
   let := circleSurgeryCap_isManifold n b
-  obtain ⟨e₁, hES₁, _, hSwap₁, _, hPolar₁, he₁, hei₁, hComp₁, hT2₁, hLocal₁⟩ :=
+  obtain ⟨e₁, hES₁, hET₁, hSwap₁, _, hPolar₁, he₁, hei₁, hComp₁, hT2₁, hLocal₁⟩ :=
     exists_framedCircleSurgery_of_prescribed_cutoff A q₀ ha hab hbA ρ₁ hρ₁ hRadius₁ hBelow₁
   let := openOverlapChartedSpace (E := Euc (n + 2)) e₁
   let := openOverlapGlue_isManifold e₁ he₁ hei₁
@@ -110,7 +125,7 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
     exists_transferred_framed_circle_tube_with_prescribed_radial_cutoff B U₁ hKeep e₁ hLocal₁
       hMiss hbB ρ₂ hρ₂ hRadius₂ hBelow₂ hOff₂
   let U₂ : Opens (OpenOverlapGlue e₁) := ⟨{x | a < σ x}, isOpen_lt continuous_const hσ⟩
-  obtain ⟨e₂, hES₂, _, hSwap₂, _, hPolar₂, he₂, hei₂, _, _, _⟩ :=
+  obtain ⟨e₂, hES₂, hET₂, hSwap₂, _, hPolar₂, he₂, hei₂, hComp₂, hT2₂, _⟩ :=
     exists_framedCircleSurgery_of_prescribed_cutoff B' q₀ ha hab (hB'.symm ▸ hbB)
       σ hσ (fun p v hv => (hRadius' p v hv).2) (hBelow' b le_rfl).2
   let := openOverlapChartedSpace (E := Euc (n + 2)) e₂
@@ -128,7 +143,8 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
     hRadius₁ e₁ hES₁ hSwap₁ hPolar₁
   have hGraph₂ := framedCircleSurgery_overlap_iff_annulusRel B' ha (hB'.symm ▸ hbB) σ hσ
     (fun p v hv => (hRadius' p v hv).2) e₂ hES₂ hSwap₂ hPolar₂
-  refine ⟨e₁, he₁, hei₁, hGraph₁, B', σ, hσ, hB', hCoords, hLeft, hRight, e₂, he₂, hei₂, hGraph₂, ?_⟩
+  refine ⟨e₁, he₁, hei₁, hComp₁, hT2₁, hES₁, hET₁, hGraph₁, B', σ, hσ, hB', hCoords, hLeft, hRight,
+    e₂, he₂, hei₂, hComp₂, hT2₂, hES₂, hET₂, hGraph₂, ?_⟩
   obtain ⟨hF, hG, hH, hFD, hGD, hHD, hFG, hFH, hDis, hCover⟩ :=
     exists_three_piece_cover_of_successive_openOverlap_gluings e₁ he₁ hei₁ U₂ e₂
       hRetain hNoCap he₂ hei₂
@@ -154,7 +170,8 @@ theorem exists_sequential_framedCircleSurgeries_pairCover
   let g (y : K) := openOverlapGlueInl e₂ (⟨openOverlapGlueInr e₁ y, hRetain y⟩ : U₂)
   let h := openOverlapGlueInr e₂
   refine ⟨⟨f ∘ c, g, h, hF.comp hCInj, hG, hH,
-    fun x => (hCD x).comp _ _ (hFD (c x)), hGD, hHD, ?_, ?_, hDis, ?_⟩⟩
+    fun x => (hCD x).comp _ _ (hFD (c x)), hGD, hHD, ?_, ?_, hDis, ?_⟩,
+    fun _ => rfl, fun _ => rfl, rfl⟩
   · intro x y
     exact (hFG (c x) y).trans (hGraph₁ (d x) y)
   · intro x y

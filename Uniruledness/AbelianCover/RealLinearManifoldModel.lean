@@ -1,4 +1,5 @@
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+import Mathlib.Geometry.Manifold.Diffeomorph
 
 /-! Transporting a real manifold atlas along a linear model equivalence. -/
 
@@ -112,6 +113,18 @@ theorem contMDiff_id_from_realLinearChartedSpace (L : E ≃L[ℝ] F) {n : ℕ∞
   filter_upwards [c.open_source.eventually_mem hc] with y hy
   change y = c.symm (L.symm (L (c y)))
   rw [L.symm_apply_apply, c.left_inv hy]
+
+/-- Changing the linear model gives a diffeomorphism whose
+underlying map is the identity. -/
+def diffeomorphToRealLinearChartedSpace (L : E ≃L[ℝ] F) {n : ℕ∞ω}
+    [IsManifold 𝓘(ℝ, E) n M] :
+    letI := realLinearChartedSpace (M := M) L
+    M ≃ₘ^n⟮𝓘(ℝ, E), 𝓘(ℝ, F)⟯ M := by
+  let := realLinearChartedSpace (M := M) L
+  exact
+    { toEquiv := Equiv.refl M
+      contMDiff_toFun := contMDiff_id_to_realLinearChartedSpace L
+      contMDiff_invFun := contMDiff_id_from_realLinearChartedSpace L }
 
 end
 

@@ -4343,4 +4343,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_sequential_framedCircleSurgeries_pairCover
           #print axioms Uniruledness.AbelianCover.FramedCirclePairSurgeryCover.exists_diffeomorph
           #print axioms Uniruledness.AbelianCover.exists_diffeomorph_of_matching_local_diffeomorph_covers
+          #print axioms Uniruledness.AbelianCover.diffeomorphToRealLinearChartedSpace
+          #print axioms Uniruledness.AbelianCover.FramedInteriorCircleTube.of_euclidean_openCoordinates
+          #print axioms Uniruledness.AbelianCover.framedCircleCutoff_closedSublevel
+          #print axioms Uniruledness.AbelianCover.circlePairSurgeryExterior_eq_morseExterior
+          #print axioms Uniruledness.AbelianCover.exists_framedCirclePairSurgeryCover_of_openOverlapGlue
+          #print axioms Uniruledness.AbelianCover.HasIndexTwoCommonLevelSurgery.exists_framedPairCover
+          #print axioms Uniruledness.AbelianCover.HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
+          #print axioms Uniruledness.AbelianCover.exists_sequential_level_surgery_of_adjacent_index_two_pair
           LEAN

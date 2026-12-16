@@ -21,7 +21,8 @@ private abbrev Sphere (n : ℕ) := sphere (0 : Euc (n + 1)) 1
 abbrev circleSurgeryCap (n : ℕ) (b : ℝ) : Opens (ℂ × Sphere n) :=
   ⟨{z | ‖z.1‖ < b}, isOpen_lt continuous_fst.norm continuous_const⟩
 
-private def capModelCoordinates (n : ℕ) : (ℂ × Euc n) ≃L[ℝ] Euc (n + 2) :=
+/-- Linear model coordinates for the cap of a framed circle surgery. -/
+def circleSurgeryCapModelCoordinates (n : ℕ) : (ℂ × Euc n) ≃L[ℝ] Euc (n + 2) :=
   ContinuousLinearEquiv.ofFinrankEq (by
     change finrank ℝ (ℂ × Euc n) = finrank ℝ (Euc (n + 2))
     rw [finrank_prod, Complex.finrank_real_complex, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin]
@@ -38,7 +39,7 @@ def circleSurgeryCapEuclideanChartedSpace (n : ℕ) (b : ℝ) :
   let K := circleSurgeryCap n b
   let : ChartedSpace (ℂ × Euc n) K :=
     inferInstanceAs (ChartedSpace (ModelProd ℂ (Euc n)) K)
-  realLinearChartedSpace (capModelCoordinates n)
+  realLinearChartedSpace (circleSurgeryCapModelCoordinates n)
 
 /-- The global Euclidean model on the cap describes its native
 product smooth structure. -/
@@ -51,7 +52,7 @@ theorem circleSurgeryCap_isManifold (n : ℕ) (b : ℝ) :
   let : IsManifold (J (ℂ × Euc n)) ∞ K := by
     rw [show J (ℂ × Euc n) = (J ℂ).prod (𝓡 n) from modelWithCornersSelf_prod]
     exact hN
-  exact realLinearChartedSpace_isManifold (capModelCoordinates n)
+  exact realLinearChartedSpace_isManifold (circleSurgeryCapModelCoordinates n)
 
 variable {M : Type} [TopologicalSpace M] [CompactSpace M] [T2Space M] {n : ℕ}
   [ChartedSpace (Euc (n + 2)) M] [IsManifold (J (Euc (n + 2))) ∞ M]
@@ -98,9 +99,9 @@ theorem exists_framedCircleSurgery_of_prescribed_cutoff
   let U : Opens M := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   change OpenPartialHomeomorph U K at e
   have hTo : ContMDiff (J (ℂ × Euc n)) I ∞ (id : K → K) :=
-    contMDiff_id_to_realLinearChartedSpace (capModelCoordinates n)
+    contMDiff_id_to_realLinearChartedSpace (circleSurgeryCapModelCoordinates n)
   have hFrom : ContMDiff I (J (ℂ × Euc n)) ∞ (id : K → K) :=
-    contMDiff_id_from_realLinearChartedSpace (capModelCoordinates n)
+    contMDiff_id_from_realLinearChartedSpace (circleSurgeryCapModelCoordinates n)
   have hG : ContMDiffOn I (J (ℂ × Euc n)) ∞ e e.source := by
     rw [show J (ℂ × Euc n) = (J ℂ).prod (𝓡 n) from modelWithCornersSelf_prod]
     exact he

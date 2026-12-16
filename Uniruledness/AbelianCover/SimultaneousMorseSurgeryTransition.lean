@@ -56,6 +56,8 @@ theorem exists_simultaneous_morseSurgeryTransition (f : M → ℝ)
         Pairwise (fun i j => Disjoint (T i).target (T j).target) ∧
         Pairwise (fun i j => Disjoint (H i).target (H j).target) ∧
         (∀ x : {x // f x = c + t}, ρ x.val ≤ morseSurgeryRadius t r₁ → ∃ i, x ∈ (H i).target) ∧
+        {x : {x // f x = c - t} | ρ x.val ≤ morseSurgeryRadius t r₁} =
+          ⋃ i, T i '' (univ ×ˢ closedBall (0 : V) r₁) ∧
         (∀ i, (T i).source = univ ×ˢ ball (0 : V) r₃ ∧
           (T i).target = {x | x.val ∈ (e i).source ∧ ρ x.val < morseSurgeryRadius t r₃} ∧
           (H i).source = ball (0 : E) r₂ ×ˢ univ ∧
@@ -158,7 +160,31 @@ theorem exists_simultaneous_morseSurgeryTransition (f : M → ℝ)
     have hBound := hx.trans_lt (hMono hr₁.le hr₂.le h12)
     obtain ⟨i, hXi, _⟩ := hInside x.val (hBound.trans_le hR₂)
     exact ⟨i, (hHT i).symm ▸ ⟨hXi, hBound⟩⟩
-  refine ⟨ρ, hρ, T, H, hTD, hHD, hCover,
+  have hClosed : {x : {x // f x = c - t} | ρ x.val ≤ morseSurgeryRadius t r₁} =
+      ⋃ i, T i '' (univ ×ˢ closedBall (0 : V) r₁) := by
+    ext x
+    constructor
+    · intro hx
+      change ρ x.val ≤ morseSurgeryRadius t r₁ at hx
+      have hBound := hx.trans_lt (hMono hr₁.le hr₃.le (h12.trans h23))
+      obtain ⟨i, hi, _⟩ := hInside x.val (hBound.trans_le hOuter)
+      have hXT : x ∈ (T i).target := (hTT i).symm ▸ ⟨hi, hBound⟩
+      let z := (T i).symm x
+      have hz : z ∈ (T i).source := (T i).map_target hXT
+      have hxz : T i z = x := (T i).right_inv hXT
+      have hRad := hRadT i z hz
+      rw [hxz] at hRad
+      have hz₁ : ‖z.2‖ ≤ r₁ := (hMono.le_iff_le (norm_nonneg _) hr₁.le).mp (hRad ▸ hx)
+      exact mem_iUnion.mpr ⟨i, z, ⟨mem_univ _, mem_closedBall_zero_iff.mpr hz₁⟩, hxz⟩
+    · intro hx
+      obtain ⟨i, z, hz, rfl⟩ := mem_iUnion.mp hx
+      have hz₁ : ‖z.2‖ ≤ r₁ := mem_closedBall_zero_iff.mp hz.2
+      have hZ : z ∈ (T i).source :=
+        (hTS i).symm ▸ ⟨hz.1, mem_ball_zero_iff.mpr (hz₁.trans_lt (h12.trans h23))⟩
+      change ρ (T i z).val ≤ morseSurgeryRadius t r₁
+      rw [hRadT i z hZ]
+      exact hMono.monotoneOn (norm_nonneg _) hr₁.le hz₁
+  refine ⟨ρ, hρ, T, H, hTD, hHD, hCover, hClosed,
     fun i => ⟨hTS i, hTT i, hHS i, hHT i, hT i, hTi i, hH i, hHi i,
       hRadT i, hRadH i, hTE i, hHE i⟩, D, hExterior, ?_⟩
   intro i r hr p q
