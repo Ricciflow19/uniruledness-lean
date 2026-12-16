@@ -17,18 +17,42 @@ abbrev BandPlane := EuclideanSpace ℝ (Fin 2)
 def bandCoordinates : BandPlane ≃L[ℝ] ℝ × ℝ :=
   (EuclideanSpace.equiv (Fin 2) ℝ).trans (ContinuousLinearEquiv.piFinTwo ℝ (fun _ => ℝ))
 
+/-- Reduce the width of the initial collar to zero at one third. -/
+def bandInitialTaper (z : BandPlane) : BandPlane :=
+  bandCoordinates.symm ((bandCoordinates z).1,
+    max 0 (min 1 (2 - 6 * (bandCoordinates z).1)) * (bandCoordinates z).2)
+
+/-- Increase the width of the terminal collar from zero at two thirds. -/
+def bandTerminalTaper (z : BandPlane) : BandPlane :=
+  bandCoordinates.symm ((bandCoordinates z).1,
+    max 0 (min 1 (6 * (bandCoordinates z).1 - 4)) * (bandCoordinates z).2)
+
+theorem bandInitialTaper_eq_self (z : BandPlane) (hz : (bandCoordinates z).1 ≤ 1 / 6) :
+    bandInitialTaper z = z := by
+  have h : 1 ≤ 2 - 6 * (bandCoordinates z).1 := by linarith
+  unfold bandInitialTaper
+  rw [min_eq_left h, max_eq_right zero_le_one, one_mul]
+  exact bandCoordinates.symm_apply_apply z
+
+theorem bandTerminalTaper_eq_self (z : BandPlane) (hz : 5 / 6 ≤ (bandCoordinates z).1) :
+    bandTerminalTaper z = z := by
+  have h : 1 ≤ 6 * (bandCoordinates z).1 - 4 := by linarith
+  unfold bandTerminalTaper
+  rw [min_eq_left h, max_eq_right zero_le_one, one_mul]
+  exact bandCoordinates.symm_apply_apply z
+
 variable {M : Type*} [TopologicalSpace M]
 
 /-- A connector extends to a continuous rectangle with the
 given end collars. In its middle third it is the connector,
 constant in the transverse coordinate. -/
-theorem exists_continuous_band_with_end_collars
+theorem exists_continuous_band_with_tapered_end_collars
     (left right : C(BandPlane, M)) {x y : M} (p : Path x y)
     (hx : left (bandCoordinates.symm (1 / 3, 0)) = x)
     (hy : right (bandCoordinates.symm (2 / 3, 0)) = y) :
     ∃ f : C(BandPlane, M),
-      (∀ z, (bandCoordinates z).1 ≤ 1 / 6 → f z = left z) ∧
-      (∀ z, 5 / 6 ≤ (bandCoordinates z).1 → f z = right z) ∧
+      (∀ z, (bandCoordinates z).1 ≤ 1 / 3 → f z = left (bandInitialTaper z)) ∧
+      (∀ z, 2 / 3 ≤ (bandCoordinates z).1 → f z = right (bandTerminalTaper z)) ∧
       ∀ z, (bandCoordinates z).1 ∈ Icc (1 / 3) (2 / 3) →
         f z = p (projIcc 0 1 zero_le_one (3 * (bandCoordinates z).1 - 1)) := by
   classical
@@ -81,25 +105,40 @@ theorem exists_continuous_band_with_end_collars
     exact (ite_eq_right hn).trans (hCR z hz)
   refine ⟨⟨G, hG⟩, ?_, ?_, ?_⟩
   · intro z hz
-    have h₁ : t z ≤ 1 / 3 := by dsimp [t] at *; linarith
-    have h₂ : t z ≤ 2 / 3 := by linarith
-    have hW : 1 ≤ 2 - 6 * t z := by dsimp [t] at *; linarith
-    change G z = left z
-    simp only [G, F, ite_eq_left h₂, ite_eq_left h₁, L, min_eq_left hW,
-      max_eq_right zero_le_one, one_mul]
-    exact congrArg left (bandCoordinates.symm_apply_apply z)
+    have h₂ : t z ≤ 2 / 3 := (show t z ≤ 1 / 3 from hz).trans (by norm_num)
+    exact (ite_eq_left h₂).trans (ite_eq_left hz)
   · intro z hz
-    have h₂ : ¬ t z ≤ 2 / 3 := by dsimp [t] at *; linarith
-    have hW : 1 ≤ 6 * t z - 4 := by dsimp [t] at *; linarith
-    change G z = right z
-    simp only [G, ite_eq_right h₂, R, min_eq_left hW, max_eq_right zero_le_one, one_mul]
-    exact congrArg right (bandCoordinates.symm_apply_apply z)
+    change 2 / 3 ≤ t z at hz
+    change G z = R z
+    rcases hz.eq_or_lt with h | h
+    · have hn : ¬ t z ≤ 1 / 3 := by linarith
+      exact (ite_eq_left h.ge).trans ((ite_eq_right hn).trans (hCR z h.symm))
+    · exact ite_eq_right (not_le.mpr h)
   · intro z hz
     change G z = C z
     rw [show G z = F z from ite_eq_left hz.2]
     rcases hz.1.eq_or_lt with h | h
     · exact (ite_eq_left h.ge).trans (hLC z h.symm)
     · exact ite_eq_right (not_le.mpr h)
+
+/-- A connector extends to a continuous rectangle with the
+given end collars. In its middle third it is the connector,
+constant in the transverse coordinate. -/
+theorem exists_continuous_band_with_end_collars
+    (left right : C(BandPlane, M)) {x y : M} (p : Path x y)
+    (hx : left (bandCoordinates.symm (1 / 3, 0)) = x)
+    (hy : right (bandCoordinates.symm (2 / 3, 0)) = y) :
+    ∃ f : C(BandPlane, M),
+      (∀ z, (bandCoordinates z).1 ≤ 1 / 6 → f z = left z) ∧
+      (∀ z, 5 / 6 ≤ (bandCoordinates z).1 → f z = right z) ∧
+      ∀ z, (bandCoordinates z).1 ∈ Icc (1 / 3) (2 / 3) →
+        f z = p (projIcc 0 1 zero_le_one (3 * (bandCoordinates z).1 - 1)) := by
+  obtain ⟨f, hL, hR, hM⟩ := exists_continuous_band_with_tapered_end_collars left right p hx hy
+  refine ⟨f, ?_, ?_, hM⟩
+  · intro z hz
+    rw [hL z (hz.trans (by norm_num)), bandInitialTaper_eq_self z hz]
+  · intro z hz
+    rw [hR z ((by norm_num : (2 : ℝ) / 3 ≤ 5 / 6).trans hz), bandTerminalTaper_eq_self z hz]
 
 end
 

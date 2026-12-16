@@ -17,6 +17,14 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {a b : X}
 def transportedLoop (r : Path a b) (p : Path b b) : FundamentalGroup X a :=
   FundamentalGroup.fromPath (mk ((r.trans p).trans r.symm))
 
+/-- Transport along the constant reference path is the ordinary
+change of a loop's endpoint by equality. -/
+theorem transportedLoop_cast_refl {Z : Type*} [TopologicalSpace Z] {x y : Z}
+    (h : y = x) (p : Path y y) :
+    transportedLoop ((Path.refl x).cast rfl h) p = FundamentalGroup.fromPath (mk (p.cast h.symm h.symm)) := by
+  subst y
+  simp [transportedLoop, mk_trans, mk_symm]
+
 /-- Basepoint transport by a path commutes with postcomposition. -/
 theorem fundamentalGroup_map_transportedLoop (f : C(X, Y)) (r : Path a b) (p : Path b b) :
     FundamentalGroup.map f a (transportedLoop r p) =

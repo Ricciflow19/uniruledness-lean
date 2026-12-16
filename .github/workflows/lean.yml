@@ -4276,4 +4276,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_framed_belt_on_oriented_regular_level
           #print axioms Uniruledness.AbelianCover.exists_framed_morse_belt_at_oriented_regular_level
           #print axioms Uniruledness.AbelianCover.exists_normalization_core_with_traced_relations_and_framed_last_belt
+          #print axioms Uniruledness.AbelianCover.exists_continuous_band_with_tapered_end_collars
+          #print axioms Uniruledness.AbelianCover.exists_immersed_embedded_band_with_tapered_end_collars
+          #print axioms Uniruledness.AbelianCover.bandLongitudinalPath_class_of_tapered_connector
+          #print axioms Uniruledness.AbelianCover.transportedLoop_cast_refl
+          #print axioms Uniruledness.AbelianCover.exists_smooth_embedded_circle_homotopic_avoiding
+          #print axioms Uniruledness.AbelianCover.exists_framed_circle_homotopic_avoiding_link
+          #print axioms Uniruledness.AbelianCover.exists_framed_circle_representing_class_avoiding_link
           LEAN

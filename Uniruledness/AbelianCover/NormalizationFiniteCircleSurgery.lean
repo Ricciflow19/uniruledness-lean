@@ -95,12 +95,6 @@ theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
     obtain ⟨C', hSeq, hSC⟩ := ih C₁ F₁ hDisj₁ hGen₁
     exact ⟨C', hSeq.head ⟨D⟩, hSC⟩
 
-private theorem transportedLoop_cast_refl {X : Type*} [TopologicalSpace X] {x y : X}
-    (h : y = x) (p : Path y y) :
-    transportedLoop ((Path.refl x).cast rfl h) p = FundamentalGroup.fromPath (mk (p.cast h.symm h.symm)) := by
-  subst y
-  simp [transportedLoop, mk_trans, mk_symm]
-
 private theorem circleClass_mem_of_based_generator
     (C : CollaredNormalizationCircleState B) (f g : C(Circle, C.carrier)) (H : f.Homotopy g)
     (hf : f 1 = C.point) (N : Subgroup (FundamentalGroup C.carrier C.point)) [N.Normal]

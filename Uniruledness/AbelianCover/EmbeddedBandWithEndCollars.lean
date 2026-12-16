@@ -41,7 +41,7 @@ set_option maxHeartbeats 6500000 in
 embedded band in the same relative homotopy class. The band avoids
 the obstacle in its interior and keeps its middle strip in the
 given open region. -/
-theorem exists_immersed_embedded_band_with_end_collars
+theorem exists_immersed_embedded_band_with_tapered_end_collars
     (left right : C(BandPlane, M))
     (hLeft : ContMDiff (J BandPlane) (J F) ∞ left)
     (hRight : ContMDiff (J BandPlane) (J F) ∞ right)
@@ -62,6 +62,8 @@ theorem exists_immersed_embedded_band_with_end_collars
     ∃ f : C(BandPlane, M), ∃ g : BandPlane → M, ∃ hg : ContMDiffOn (J BandPlane) (J F) ∞ g K,
       (∀ z, (bandCoordinates z).1 ∈ Icc (1 / 3) (2 / 3) →
         f z = p (projIcc 0 1 zero_le_one (3 * (bandCoordinates z).1 - 1))) ∧
+      (∀ z, (bandCoordinates z).1 ≤ 1 / 3 → f z = left (bandInitialTaper z)) ∧
+      (∀ z, 2 / 3 ≤ (bandCoordinates z).1 → f z = right (bandTerminalTaper z)) ∧
       IsClosedEmbedding (fun z : K => g z.val) ∧
       (∀ z ∈ K, Injective (mfderiv (J BandPlane) (J F) g z)) ∧
       EqOn g left L ∧ EqOn g right R ∧ MapsTo g (bandRectangle (1 / 3) (2 / 3)) W ∧
@@ -70,7 +72,7 @@ theorem exists_immersed_embedded_band_with_end_collars
         ⟨fun z => g z.val, continuousOn_iff_continuous_domRestrict.mp hg.continuousOn⟩
         (Subtype.val ⁻¹' (L ∪ R)) := by
   intro K L R hLInj hRInj hDisj hLImm hRImm hLAvoid hRAvoid
-  obtain ⟨f, hfL, hfR, hfM⟩ := exists_continuous_band_with_end_collars left right p hx hy
+  obtain ⟨f, hfLeft, hfRight, hfM⟩ := exists_continuous_band_with_tapered_end_collars left right p hx hy
   let : Nonempty M := ⟨x⟩
   let O₁ := {z | (bandCoordinates z).1 < 1 / 6}
   let O₂ := {z | 5 / 6 < (bandCoordinates z).1}
@@ -80,8 +82,14 @@ theorem exists_immersed_embedded_band_with_end_collars
   have hKR : R ⊆ K := fun _ hz => ⟨Icc_subset_Icc (by norm_num) le_rfl hz.1, hz.2⟩
   have hOL : L ⊆ O₁ := fun _ hz => hz.1.2.trans_lt (by norm_num : (1 : ℝ) / 8 < 1 / 6)
   have hOR : R ⊆ O₂ := fun _ hz => (by norm_num : (5 : ℝ) / 6 < 7 / 8).trans_le hz.1.1
-  have hEqL : EqOn f left O₁ := fun z hz => hfL z (le_of_lt hz)
-  have hEqR : EqOn f right O₂ := fun z hz => hfR z (le_of_lt hz)
+  have hEqL : EqOn f left O₁ := by
+    intro z hz
+    have hz' : (bandCoordinates z).1 ≤ 1 / 6 := le_of_lt hz
+    rw [hfLeft z (hz'.trans (by norm_num)), bandInitialTaper_eq_self z hz']
+  have hEqR : EqOn f right O₂ := by
+    intro z hz
+    have hz' : 5 / 6 ≤ (bandCoordinates z).1 := le_of_lt hz
+    rw [hfRight z ((by norm_num : (2 : ℝ) / 3 ≤ 5 / 6).trans hz'), bandTerminalTaper_eq_self z hz']
   have hSm : ContMDiffOn (J BandPlane) (J F) ∞ f (O₁ ∪ O₂) :=
     (hLeft.contMDiffOn.congr hEqL).union_of_isOpen (hRight.contMDiffOn.congr hEqR) hO₁ hO₂
   have hInj : InjOn f (L ∪ R) := by
@@ -116,13 +124,51 @@ theorem exists_immersed_embedded_band_with_end_collars
     (H.fst_eq_snd (show (⟨z, union_subset hKL hKR hz⟩ : K) ∈ Subtype.val ⁻¹' (L ∪ R) from hz)).symm
   have hGL : EqOn g left L := fun z hz => (hFixed z (Or.inl hz)).trans (hEqL (hOL hz))
   have hGR : EqOn g right R := fun z hz => (hFixed z (Or.inr hz)).trans (hEqR (hOR hz))
-  refine ⟨f, g, hg, hfM, hEmb, hGImm, hGL, hGR, hMarkW, ?_, ⟨H⟩⟩
+  refine ⟨f, g, hg, hfM, hfLeft, hfRight, hEmb, hGImm, hGL, hGR, hMarkW, ?_, ⟨H⟩⟩
   intro z hz hPos hLess
   by_cases h : z ∈ L ∪ R
   · rcases h with h | h
     · exact (hGL h).symm ▸ hLAvoid z h hPos
     · exact (hGR h).symm ▸ hRAvoid z h hLess
   · exact Set.disjoint_left.mp hAvoid ⟨z, ⟨hz, h⟩, rfl⟩
+
+/-- A connector and two disjoint smooth collars determine a smooth
+embedded band in the same relative homotopy class. The band avoids
+the obstacle in its interior and keeps its middle strip in the
+given open region. -/
+theorem exists_immersed_embedded_band_with_end_collars
+    (left right : C(BandPlane, M))
+    (hLeft : ContMDiff (J BandPlane) (J F) ∞ left)
+    (hRight : ContMDiff (J BandPlane) (J F) ∞ right)
+    {x y : M} (p : Path x y)
+    (hx : left (bandCoordinates.symm (1 / 3, 0)) = x)
+    (hy : right (bandCoordinates.symm (2 / 3, 0)) = y)
+    {k : Y → M} (hk : ContMDiff (J D) (J F) ∞ k)
+    (hDim : 4 < finrank ℝ F) (hObsDim : 2 + finrank ℝ D < finrank ℝ F)
+    {W : Set M} (hW : IsOpen W) (hp : ∀ s, p s ∈ W) :
+    let K := bandRectangle 0 1
+    let L := bandRectangle 0 (1 / 8)
+    let R := bandRectangle (7 / 8) 1
+    InjOn left L → InjOn right R → Disjoint (left '' L) (right '' R) →
+    (∀ z ∈ L, Injective (mfderiv (J BandPlane) (J F) left z)) →
+    (∀ z ∈ R, Injective (mfderiv (J BandPlane) (J F) right z)) →
+    (∀ z ∈ L, 0 < (bandCoordinates z).1 → left z ∉ range k) →
+    (∀ z ∈ R, (bandCoordinates z).1 < 1 → right z ∉ range k) →
+    ∃ f : C(BandPlane, M), ∃ g : BandPlane → M, ∃ hg : ContMDiffOn (J BandPlane) (J F) ∞ g K,
+      (∀ z, (bandCoordinates z).1 ∈ Icc (1 / 3) (2 / 3) →
+        f z = p (projIcc 0 1 zero_le_one (3 * (bandCoordinates z).1 - 1))) ∧
+      IsClosedEmbedding (fun z : K => g z.val) ∧
+      (∀ z ∈ K, Injective (mfderiv (J BandPlane) (J F) g z)) ∧
+      EqOn g left L ∧ EqOn g right R ∧ MapsTo g (bandRectangle (1 / 3) (2 / 3)) W ∧
+      (∀ z ∈ K, 0 < (bandCoordinates z).1 → (bandCoordinates z).1 < 1 → g z ∉ range k) ∧
+      (f.comp (ContinuousMap.subtypeVal K)).HomotopicRel
+        ⟨fun z => g z.val, continuousOn_iff_continuous_domRestrict.mp hg.continuousOn⟩
+        (Subtype.val ⁻¹' (L ∪ R)) := by
+  intro K L R hLInj hRInj hDisj hLImm hRImm hLAvoid hRAvoid
+  obtain ⟨f, g, hg, hfM, _, _, hEmb, hImm, hL, hR, hW', hAvoid, hHom⟩ :=
+    exists_immersed_embedded_band_with_tapered_end_collars left right hLeft hRight p hx hy
+      hk hDim hObsDim hW hp hLInj hRInj hDisj hLImm hRImm hLAvoid hRAvoid
+  exact ⟨f, g, hg, hfM, hEmb, hImm, hL, hR, hW', hAvoid, hHom⟩
 
 end
 
