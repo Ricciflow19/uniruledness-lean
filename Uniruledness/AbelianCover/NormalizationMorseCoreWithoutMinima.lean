@@ -32,7 +32,7 @@ set_option maxRecDepth 1800 in
 the ordered Morse height can be chosen to have only
 indices one and two. Both collars, simple connectivity,
 and the full core's marked relative disk property remain. -/
-theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
+theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut
     (C : CollaredNormalizationSurgeryState B) (h₂ : Surjective C.incomingSecondHomotopy)
     (hCover : A.boundary C.carrier ⊆ range C.incoming)
     (p : manifoldInteriorOpen A (M := C.carrier)) :
@@ -50,6 +50,7 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
       (∀ x, g x = c → mfderiv J R g x ≠ 0) ∧
       (∀ x, mfderiv J R g x = 0 → g x ∈ Icc a c →
         morseCriticalIndex («I» := Fin 7) g x ∈ Icc (1 : ℕ) 2) ∧
+      (∀ x, mfderiv J R g x = 0 → g x ∈ Icc c b → 3 ≤ morseCriticalIndex («I» := Fin 7) g x) ∧
       ∃ (L : HeightProductCollar J Zcorn (P := Z) g a)
         (_ : HeightProductCollar J (𝓡 6) (P := S) g b)
         (D : RegularLevelAtlas («I» := Fin 7) (-g) (-c) 6),
@@ -140,7 +141,7 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
   have hIdx (w : X) (hw : mfderiv J R g w = 0) :
       morseCriticalIndex («I» := Fin 7) g w = morseCriticalIndex («I» := Fin 7) f w :=
     morseCriticalIndex_eq_of_hessian_eq (hHess w hw)
-  refine ⟨g, a, b, c, hab, hc, hg, hCg, hFin.subset hSub, ?_, ?_, ?_, hGReg, ?_,
+  refine ⟨g, a, b, c, hab, hc, hg, hCg, hFin.subset hSub, ?_, ?_, ?_, hGReg, ?_, ?_,
     L', U', D', hPSC', hEqC.symm ▸ inferInstance, hEqB.symm ▸ hCore, ?_⟩
   · intro v hv w hw he
     exact hInj (hSub hv) (hSub hw) (((hGerm v hv).eq_of_nhds).symm.trans (he.trans (hGerm w hw).eq_of_nhds))
@@ -163,6 +164,10 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
     have hT := (hCut w hF hW).1.mpr (by rw [hIdx0]; decide)
     have hWg : g w ∈ Icc a t := by rw [(hGerm w hw).eq_of_nhds]; exact ⟨hW.1, hT.le⟩
     exact (Nat.not_lt_of_ge ((hOne w hw hWg).symm.le)) he
+  · intro w hw hBand
+    rw [hIdx w hw]
+    have hVal : g w = f w := (hGerm w hw).eq_of_nhds
+    exact hUpper w (hVal ▸ hBand) (hSub hw)
   · let i := L.levelSectionInBand (l := a) (u := b) ⟨le_rfl, hab.le⟩
     let i' := L'.levelSectionInBand (l := a) (u := b) ⟨le_rfl, hab.le⟩
     let E := Homeomorph.setCongr hEqB
@@ -177,6 +182,46 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
     have hMark' : G.comp (i.comp j) = i'.comp j :=
       ContinuousMap.ext fun z => (congrArg E.symm (hMark (j z)).symm).trans (E.symm_apply_apply (i' (j z)))
     exact ⟨j, hj, hInv ▸ hMark' ▸ H.comp_continuousMap G⟩
+
+
+/-- The lower normalization band has only indices one
+and two and retains its PSC cut and relative topology. -/
+theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
+    (C : CollaredNormalizationSurgeryState B) (h₂ : Surjective C.incomingSecondHomotopy)
+    (hCover : A.boundary C.carrier ⊆ range C.incoming)
+    (p : manifoldInteriorOpen A (M := C.carrier)) :
+    letI : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
+    letI : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
+    letI := halfSpaceInteriorRealChartedSpace (d := 6) (W := C.carrier)
+    letI := halfSpaceInteriorReal_isManifold (d := 6) (W := C.carrier)
+    ∃ (g : puncturedManifoldOpen p → ℝ) (a b c : ℝ) (hab : a < b),
+      c ∈ Ioo a b ∧ ContMDiff J R ∞ g ∧ (∀ l u : ℝ, IsCompact (g ⁻¹' Icc l u)) ∧
+      {x | mfderiv J R g x = 0}.Finite ∧ InjOn g {x | mfderiv J R g x = 0} ∧
+      (∀ x, mfderiv J R g x = 0 →
+        IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction («I» := Fin 7) g x) 0).det) ∧
+      (∀ x y, mfderiv J R g x = 0 → mfderiv J R g y = 0 → g x < g y →
+        morseCriticalIndex («I» := Fin 7) g x ≤ morseCriticalIndex («I» := Fin 7) g y) ∧
+      (∀ x, g x = c → mfderiv J R g x ≠ 0) ∧
+      (∀ x, mfderiv J R g x = 0 → g x ∈ Icc a c →
+        morseCriticalIndex («I» := Fin 7) g x ∈ Icc (1 : ℕ) 2) ∧
+      ∃ (L : HeightProductCollar J Zcorn (P := Z) g a)
+        (_ : HeightProductCollar J (𝓡 6) (P := S) g b)
+        (D : RegularLevelAtlas («I» := Fin 7) (-g) (-c) 6),
+      D.HasPositiveScalarCurvature ∧
+      let K := g ⁻¹' Icc a b
+      let i := L.levelSectionInBand (l := a) (u := b) ⟨le_rfl, hab.le⟩
+      SimplyConnectedSpace (g ⁻¹' Icc a c) ∧ SimplyConnectedSpace K ∧
+      ∀ (u : C(I^(Fin 2), K)) (v : C(Cube.boundary (Fin 2), Z)),
+        (∀ z : Cube.boundary (Fin 2), u z.val = i (v z)) →
+        ∃ j : C(I^(Fin 2), Z), (∀ z : Cube.boundary (Fin 2), j z.val = v z) ∧
+          u.HomotopicRel (i.comp j) (Cube.boundary (Fin 2)) := by
+  let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
+  let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
+  let := halfSpaceInteriorRealChartedSpace (d := 6) (W := C.carrier)
+  let := halfSpaceInteriorReal_isManifold (d := 6) (W := C.carrier)
+  obtain ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, _, hCollars⟩ :=
+    exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut C h₂ hCover p
+  exact ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, hCollars⟩
 
 end
 

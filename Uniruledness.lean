@@ -1760,3 +1760,5 @@ import Uniruledness.AbelianCover.MorseBirthAtRegularPoint
 import Uniruledness.AbelianCover.MorseIndexUnderCoordinateChange
 import Uniruledness.AbelianCover.MorseIndexInDiagonalChart
 import Uniruledness.AbelianCover.MorseBirthWithPrescribedIndices
+import Uniruledness.AbelianCover.MorseBirthAtPSCCut
+import Uniruledness.AbelianCover.NormalizationMorseCoreWithAuxiliaryPair

@@ -4122,4 +4122,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.morseIndex_eq_of_diagonal_chart_germ
           #print axioms Uniruledness.AbelianCover.morse_indices_of_cubic_pair_germs
           #print axioms Uniruledness.AbelianCover.exists_morse_birth_of_prescribed_index_at_regular_point
+          #print axioms Uniruledness.AbelianCover.exists_psc_cut_between_new_index_two_and_three
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut
+          #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_auxiliary_pair_at_psc_cut
           LEAN
