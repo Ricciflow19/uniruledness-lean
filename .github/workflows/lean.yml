@@ -3664,4 +3664,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.eventually_mfderiv_ne_zero_on_compact_parameter_family
           #print axioms Uniruledness.AbelianCover.exists_distinct_critical_values_on_compact_subset
           #print axioms Uniruledness.AbelianCover.exists_relative_morse_height_on_compact_subset
+          #print axioms Uniruledness.AbelianCover.exists_smooth_morse_perturbation_preserving_compact_regular
+          #print axioms Uniruledness.AbelianCover.exists_relative_morse_height_of_compact_critical_region
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.contMDiff_height
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.mfderiv_ne_zero_of_eventually_scaled_time
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.signedTimeCoordinates
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.signedTimeCoordinates_time
+          #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_morse_height
+          #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_morse_height_with_level_collars
           LEAN

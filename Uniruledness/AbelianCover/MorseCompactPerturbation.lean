@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.MorseChartCutoffPerturbation
+import Uniruledness.AbelianCover.MorseRegularityParameterStability
 import Uniruledness.AbelianCover.MorseHessianChangeCoordinates
 
 /-! Perturb a smooth height function on a compact set by finitely
@@ -59,14 +59,16 @@ theorem exists_chart_cutoff_parameter_nondegenerate
     hMorse (c x) hxW (hGerm.fderiv_eq.symm.trans hc)
 
 set_option maxHeartbeats 4200000 in
-/-- A smooth function can be perturbed inside a prescribed open
-set so that on a compact subset every point belongs to a chart
-where the perturbed height has no degenerate critical point. -/
-theorem exists_smooth_morse_perturbation_on_compact_subset
+/-- Perturb a compact subset to make the critical points there
+nondegenerate while preserving regularity on a second compact set
+and keeping the height fixed outside the prescribed open region. -/
+theorem exists_smooth_morse_perturbation_preserving_compact_regular
     [T2Space M] [NormalSpace M] [SigmaCompactSpace M]
     {f : M → ℝ} (hf : ContMDiff (J n) 𝓘(ℝ, ℝ) ∞ f)
-    {K G : Set M} (hK : IsCompact K) (hG : IsOpen G) (hKG : K ⊆ G) :
+    {K L G : Set M} (hK : IsCompact K) (hL : IsCompact L) (hG : IsOpen G) (hKG : K ⊆ G)
+    (hRegular : ∀ x ∈ L, mfderiv (J n) 𝓘(ℝ, ℝ) f x ≠ 0) :
     ∃ g : M → ℝ, ContMDiff (J n) 𝓘(ℝ, ℝ) ∞ g ∧ EqOn g f Gᶜ ∧
+      (∀ x ∈ L, mfderiv (J n) 𝓘(ℝ, ℝ) g x ≠ 0) ∧
       ∀ x ∈ K, ∃ p : M, x ∈ (chartAt (V n) p).source ∧
         chartCriticalPointsNondegenerate (n := n) g p {x} := by
   classical
@@ -79,11 +81,12 @@ theorem exists_smooth_morse_perturbation_on_compact_subset
     (fun x hx => mem_iUnion.mpr ⟨⟨x, hx⟩, hAp ⟨x, hx⟩⟩)
   have hIterate (t : Finset K) :
       ∃ g : M → ℝ, ContMDiff (J n) 𝓘(ℝ, ℝ) ∞ g ∧ EqOn g f Gᶜ ∧
+        (∀ x ∈ L, mfderiv (J n) 𝓘(ℝ, ℝ) g x ≠ 0) ∧
         ∀ p ∈ t, chartCriticalPointsNondegenerate (n := n) g p.val (A p) := by
     induction t using Finset.induction_on with
-    | empty => exact ⟨f, hf, fun _ _ => rfl, fun p hp => (Finset.notMem_empty p hp).elim⟩
+    | empty => exact ⟨f, hf, fun _ _ => rfl, hRegular, fun p hp => (Finset.notMem_empty p hp).elim⟩
     | @insert p t _ ih =>
-      obtain ⟨g, hg, hEq, hNondeg⟩ := ih
+      obtain ⟨g, hg, hEq, hReg, hNondeg⟩ := ih
       obtain ⟨P, U, hP, hU, hKU, hSub, hPChart, hZero⟩ :=
         exists_smooth_cutoff_coordinate_map p.val (hAc p) hG (hAG p)
       let g' (a : V n) (y : M) := g y - a ⬝ᵥ P y
@@ -93,10 +96,15 @@ theorem exists_smooth_morse_perturbation_on_compact_subset
         intro q hq
         exact eventually_cutoff_perturbation_nondegenerate_in_chart hg hP q.val (hAc q)
           (fun _ hx => (hAG q hx).2) (hNondeg q hq)
+      have hJoint := contMDiff_parameterized_cutoff_perturbation hg hP
+      have hAtZero : g' 0 = g := by ext x; simp [g']
+      have hRegZero : ∀ x ∈ L, mfderiv (J n) 𝓘(ℝ, ℝ) (g' 0) x ≠ 0 := hAtZero.symm ▸ hReg
+      have hKeepRegular : ∀ᶠ a in 𝓝 (0 : V n), ∀ x ∈ L, mfderiv (J n) 𝓘(ℝ, ℝ) (g' a) x ≠ 0 :=
+        eventually_mfderiv_ne_zero_on_compact_parameter_family (F := g') hJoint hL hRegZero
       obtain ⟨a, ha, hNew⟩ :=
         exists_chart_cutoff_parameter_nondegenerate hg p.val hU hKU
-          (fun _ hx => (hSub hx).2) hPChart hKeep
-      refine ⟨g' a, ?_, ?_, ?_⟩
+          (fun _ hx => (hSub hx).2) hPChart (hKeep.and hKeepRegular)
+      refine ⟨g' a, ?_, ?_, ha.2, ?_⟩
       · exact (contMDiff_parameterized_cutoff_perturbation hg hP).comp
           (contMDiff_const.prodMk contMDiff_id)
       · intro y hy
@@ -105,14 +113,28 @@ theorem exists_smooth_morse_perturbation_on_compact_subset
       · intro q hq
         rcases Finset.mem_insert.mp hq with rfl | hq'
         · exact hNew
-        · exact ha q hq'
-  obtain ⟨g, hg, hEq, hNondeg⟩ := hIterate s
-  refine ⟨g, hg, hEq, ?_⟩
+        · exact ha.1 q hq'
+  obtain ⟨g, hg, hEq, hReg, hNondeg⟩ := hIterate s
+  refine ⟨g, hg, hEq, hReg, ?_⟩
   intro x hx
   obtain ⟨p, hp⟩ := mem_iUnion.mp (hs hx)
   obtain ⟨hps, hA⟩ := mem_iUnion.mp hp
   have hAx := interior_subset hA
   exact ⟨p.val, (hAG p hAx).2, fun y hy => (show y = x from hy) ▸ hNondeg p hps x hAx⟩
+
+/-- A relative smooth perturbation makes critical points on the
+compact set nondegenerate in a chart through each point. -/
+theorem exists_smooth_morse_perturbation_on_compact_subset
+    [T2Space M] [NormalSpace M] [SigmaCompactSpace M]
+    {f : M → ℝ} (hf : ContMDiff (J n) 𝓘(ℝ, ℝ) ∞ f)
+    {K G : Set M} (hK : IsCompact K) (hG : IsOpen G) (hKG : K ⊆ G) :
+    ∃ g : M → ℝ, ContMDiff (J n) 𝓘(ℝ, ℝ) ∞ g ∧ EqOn g f Gᶜ ∧
+      ∀ x ∈ K, ∃ p : M, x ∈ (chartAt (V n) p).source ∧
+        chartCriticalPointsNondegenerate (n := n) g p {x} := by
+  obtain ⟨g, hg, hEq, _, hMorse⟩ :=
+    exists_smooth_morse_perturbation_preserving_compact_regular hf hK isCompact_empty hG hKG
+      (fun _ hx => hx.elim)
+  exact ⟨g, hg, hEq, hMorse⟩
 
 end
 

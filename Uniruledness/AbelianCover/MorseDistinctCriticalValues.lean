@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.MorseCompactCriticalPoints
 import Uniruledness.AbelianCover.MorseRegularityParameterStability
 import Uniruledness.AbelianCover.SmallDistinctValueShifts
 import Uniruledness.AbelianCover.FramedTubeShrink
@@ -31,7 +32,7 @@ private theorem preferredChart_germ_add_const
     rwa [c.left_inv hSrc] at hCont
   exact hAt.eventually h
 
-private theorem critical_iff_of_germ_add_const
+theorem critical_iff_of_germ_add_const
     {f g : M → ℝ} {x : M} {a : ℝ} (h : g =ᶠ[𝓝 x] fun y => f y + a)
     (hf : ContMDiff (J n) R ∞ f) (hg : ContMDiff (J n) R ∞ g) :
     mfderiv (J n) R g x = 0 ↔ mfderiv (J n) R f x = 0 := by

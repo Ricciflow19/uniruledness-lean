@@ -1,4 +1,5 @@
-import Uniruledness.AbelianCover.MorseCompactCriticalPoints
+import Uniruledness.AbelianCover.MorseChartCutoffPerturbation
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-! A smooth family preserves regularity on a compact subset for
 all sufficiently close parameter values. -/
