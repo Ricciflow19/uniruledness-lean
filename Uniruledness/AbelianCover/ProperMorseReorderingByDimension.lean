@@ -41,6 +41,92 @@ theorem exists_orbit_hit_between_limit_heights
     (show b ∈ Icc (f (Φ (x, s))) (f (Φ (x, t))) from ⟨hsb.le, htb.le⟩)
   exact ⟨u, hu⟩
 
+set_option maxHeartbeats 7200000 in
+omit [SigmaCompactSpace M] [ConnectedSpace M] in
+/-- With no connecting orbit and an isolated adjacent
+critical band, lower the upper critical value past the
+lower one without changing the other critical values. -/
+theorem exists_properMorse_reorder_adjacent_critical_values_using_flow
+    {E V : Type}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (f : M → ℝ) (hf : ContMDiff (Model I) R ∞ f)
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    (hFinite : {p | mfderiv (Model I) R f p = 0}.Finite)
+    (hDistinct : InjOn f {p | mfderiv (Model I) R f p = 0})
+    (W : ∀ x : M, TangentSpace (Model I) x)
+    (hW : ContMDiff (Model I) ((Model I).prod (Model I)) ∞
+      (fun x => TotalSpace.mk' (I → ℝ) x (W x)))
+    (Φ : M × ℝ → M) (hΦ : ContMDiff ((Model I).prod R) (Model I) ∞ Φ)
+    (hZero : ∀ x, Φ (x, 0) = x)
+    (hFlow : ∀ x, IsMIntegralCurve (I := Model I) (fun t => Φ (x, t)) W)
+    (hAdd : ∀ x s t, Φ (x, s + t) = Φ (Φ (x, s), t))
+    (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model I) R f y (W y))
+    {p q : {p : M // mfderiv (Model I) R f p = 0}} (hpq : f p.val < f q.val)
+    (hOnly : ∀ x, mfderiv (Model I) R f x = 0 → f x ∈ Icc (f p.val) (f q.val) →
+      x = p.val ∨ x = q.val)
+    (hWide : ∃ ε > 0, ∀ x, f x ∈ Icc (f p.val - ε) (f q.val + ε) →
+      mfderiv (Model I) R f x ≠ 0 → (0 : ℝ) < mfderiv (Model I) R f x (W x))
+    (hWZero : W p.val = 0)
+    (hNone : ∀ x : M, Tendsto (fun t => Φ (x, t)) atTop (𝓝 q.val) →
+      ¬ Tendsto (fun t => Φ (x, t)) atBot (𝓝 p.val))
+    (c : OpenPartialHomeomorph M (E × V))
+    (hc : ContMDiffOn (Model I) 𝓘(ℝ, E × V) ∞ c c.source)
+    (hci : ContMDiffOn 𝓘(ℝ, E × V) (Model I) ∞ c.symm c.target)
+    (h₀ : c q.val = 0) (hHeight : ∀ x ∈ c.source, f x = f q.val + quadraticMorseFunction (c x))
+    {U : Set M} (hU : IsOpen U) (hqU : q.val ∈ U) (hUS : U ⊆ c.source)
+    (hMatch : ∀ x ∈ U, W x = morseChartGradientField c x) :
+    let Crit := {p : M // mfderiv (Model I) R f p = 0}
+    ∃ ε > 0, ∀ a ∈ Ioo (f p.val - ε) (f p.val),
+      ∃ g : M → ℝ, ContMDiff (Model I) R ∞ g ∧
+        (∀ l u, IsCompact (g ⁻¹' Icc l u)) ∧ g p.val = f p.val ∧ g q.val = a ∧
+        (∃ K ⊆ f ⁻¹' Ioi (f p.val - ε), IsCompact K ∧ EqOn g f Kᶜ) ∧
+        {x | mfderiv (Model I) R g x = 0} = {x | mfderiv (Model I) R f x = 0} ∧
+        (∀ x : Crit, x ≠ q → g x.val = f x.val) ∧
+        (∀ x : Crit, morseHessianMatrix (centeredMorseCoordinateFunction (I := I) g x.val) 0 =
+          morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f x.val) 0) ∧
+        InjOn g {x | mfderiv (Model I) R g x = 0} := by
+  obtain ⟨ε, hε, hPos⟩ := hWide
+  obtain ⟨η, hη, hCritical⟩ := exists_wider_band_with_two_critical_points f hFinite hpq hOnly hε
+  have hFixed (t : ℝ) : Φ (p.val, t) = p.val :=
+    congrFun (isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0)
+      (hW.of_le (by simp : (1 : ℕ∞ω) ≤ ∞)) (hFlow p.val) (isMIntegralCurve_const hWZero) (hZero p.val)) t
+  have hSlope (x : M) (hx : f x ∈ Icc (f p.val - η) (f q.val)) (hp : x ≠ p.val) (hq : x ≠ q.val) :
+      (0 : ℝ) < mfderiv (Model I) R f x (W x) :=
+    hPos x ⟨(sub_le_sub_left hη.2 _).trans hx.1, hx.2.trans (le_add_of_nonneg_right hε.le)⟩
+      (fun h => (hCritical x h ⟨hx.1, hx.2.trans (le_add_of_nonneg_right hη.1.le)⟩).elim hp hq)
+  refine ⟨η, hη.1, fun a ha => ?_⟩
+  obtain ⟨g, hg, hValue, _, hSupp, hCompactG, hCrit, hGerm, _⟩ :=
+    exists_reorder_morse_critical_values_of_no_connecting_orbit f hf W hW Φ hΦ hZero hFlow hAdd
+      hNonneg hCompact ha.1 ha.2 hpq hFixed hSlope hNone c hc hci h₀ hHeight hU hqU hUS hMatch
+  have hOther (x : {p | mfderiv (Model I) R f p = 0}) (hx : x ≠ q) : g x.val = f x.val :=
+    ((hGerm x.val x.property).2 (fun h => hx (Subtype.ext h))).eq_of_nhds
+  have hpNe : p ≠ q := fun he => hpq.ne (congrArg (fun x => f x.val) he)
+  refine ⟨g, hg, hCompactG, hOther p hpNe, hValue, hSupp, hCrit, hOther, ?_, ?_⟩
+  · intro x
+    obtain ⟨_, h⟩ := (hGerm x.val x.property).1
+    exact centeredMorseHessian_eq_of_add_constant_germ h
+  · rw [hCrit]
+    intro x hx y hy hEq
+    let x₀ : {p | mfderiv (Model I) R f p = 0} := ⟨x, hx⟩
+    let y₀ : {p | mfderiv (Model I) R f p = 0} := ⟨y, hy⟩
+    change g x₀.val = g y₀.val at hEq
+    have hNoValue (z : {p | mfderiv (Model I) R f p = 0}) (hz : z ≠ q) : g z.val ≠ a := by
+      intro he
+      have hF : f z.val = a := (hOther z hz).symm.trans he
+      have hBand : f z.val ∈ Icc (f p.val - η) (f q.val + η) :=
+        hF.symm ▸ ⟨ha.1.le, (ha.2.trans hpq).le.trans (le_add_of_nonneg_right hη.1.le)⟩
+      rcases hCritical z.val z.property hBand with hP | hQ
+      · exact ha.2.ne (hF.symm.trans (congrArg f hP))
+      · exact hz (Subtype.ext hQ)
+    by_cases hxq : x₀ = q
+    · by_cases hyq : y₀ = q
+      · exact congrArg Subtype.val (hxq.trans hyq.symm)
+      · exact (hNoValue y₀ hyq (hEq.symm.trans ((congrArg (fun z => g z.val) hxq).trans hValue))).elim
+    · by_cases hyq : y₀ = q
+      · exact (hNoValue x₀ hxq (hEq.trans ((congrArg (fun z => g z.val) hyq).trans hValue))).elim
+      · exact hDistinct hx hy ((hOther x₀ hxq).symm.trans (hEq.trans (hOther y₀ hyq)))
+
 set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 1600 in
 /-- If the two connecting sphere dimensions sum to less
@@ -111,50 +197,13 @@ theorem exists_properMorse_reorder_adjacent_critical_values_of_dimension
     rcases hIn.2.eq_or_lt with hq | hq
     · exact Or.inr (hDistinct hx q.property hq)
     exact (hAdjacent ⟨x, hx⟩ ⟨he, hq⟩).elim
-  obtain ⟨ε, hε, hPos⟩ := hWide
-  obtain ⟨η, hη, hCritical⟩ := exists_wider_band_with_two_critical_points f hFinite hpq hOnly hε
   obtain ⟨Up, _, hpU, _, hp₀, _, _, _, hpMatch⟩ := hCharts p
   have hWZero : W p.val = 0 :=
     (hpMatch _ hpU).trans (morseChartGradientField_eq_zero_at_center (F := I → ℝ) (c p) hp₀)
-  have hFixed (t : ℝ) : Φ (p.val, t) = p.val :=
-    congrFun (isMIntegralCurve_Ioo_eq_of_contMDiff_boundaryless (t₀ := 0)
-      (hW.of_le (by simp : (1 : ℕ∞ω) ≤ ∞)) (hFlow p.val) (isMIntegralCurve_const hWZero) (hZero p.val)) t
-  have hSlope (x : M) (hx : f x ∈ Icc (f p.val - η) (f q.val)) (hp : x ≠ p.val) (hq : x ≠ q.val) :
-      (0 : ℝ) < mfderiv (Model I) R f x (W x) :=
-    hPos x ⟨(sub_le_sub_left hη.2 _).trans hx.1, hx.2.trans (le_add_of_nonneg_right hε.le)⟩
-      (fun h => (hCritical x h ⟨hx.1, hx.2.trans (le_add_of_nonneg_right hη.1.le)⟩).elim hp hq)
-  refine ⟨η, hη.1, fun a ha => ?_⟩
   obtain ⟨U, hU, hqU, hUS, h₀, hc, hci, hHeight, hMatch⟩ := hCharts q
-  obtain ⟨g, hg, hValue, _, hSupp, hCompactG, hCrit, hGerm, _⟩ :=
-    exists_reorder_morse_critical_values_of_no_connecting_orbit f hf W hW Φ hΦ hZero hFlow hAdd
-      hNonneg hCompact ha.1 ha.2 hpq hFixed hSlope hNone (c q) hc hci h₀ hHeight hU hqU hUS hMatch
-  have hOther (x : {p | mfderiv (Model I) R f p = 0}) (hx : x ≠ q) : g x.val = f x.val :=
-    ((hGerm x.val x.property).2 (fun h => hx (Subtype.ext h))).eq_of_nhds
-  have hpNe : p ≠ q := fun he => hpq.ne (congrArg (fun x => f x.val) he)
-  refine ⟨g, hg, hCompactG, hOther p hpNe, hValue, hSupp, hCrit, hOther, ?_, ?_⟩
-  · intro x
-    obtain ⟨_, h⟩ := (hGerm x.val x.property).1
-    exact centeredMorseHessian_eq_of_add_constant_germ h
-  · rw [hCrit]
-    intro x hx y hy hEq
-    let x₀ : {p | mfderiv (Model I) R f p = 0} := ⟨x, hx⟩
-    let y₀ : {p | mfderiv (Model I) R f p = 0} := ⟨y, hy⟩
-    change g x₀.val = g y₀.val at hEq
-    have hNoValue (z : {p | mfderiv (Model I) R f p = 0}) (hz : z ≠ q) : g z.val ≠ a := by
-      intro he
-      have hF : f z.val = a := (hOther z hz).symm.trans he
-      have hBand : f z.val ∈ Icc (f p.val - η) (f q.val + η) :=
-        hF.symm ▸ ⟨ha.1.le, (ha.2.trans hpq).le.trans (le_add_of_nonneg_right hη.1.le)⟩
-      rcases hCritical z.val z.property hBand with hP | hQ
-      · exact ha.2.ne (hF.symm.trans (congrArg f hP))
-      · exact hz (Subtype.ext hQ)
-    by_cases hxq : x₀ = q
-    · by_cases hyq : y₀ = q
-      · exact congrArg Subtype.val (hxq.trans hyq.symm)
-      · exact (hNoValue y₀ hyq (hEq.symm.trans ((congrArg (fun z => g z.val) hxq).trans hValue))).elim
-    · by_cases hyq : y₀ = q
-      · exact (hNoValue x₀ hxq (hEq.trans ((congrArg (fun z => g z.val) hyq).trans hValue))).elim
-      · exact hDistinct hx hy ((hOther x₀ hxq).symm.trans (hEq.trans (hOther y₀ hyq)))
+  exact exists_properMorse_reorder_adjacent_critical_values_using_flow f hf hCompact hFinite hDistinct
+    W hW Φ hΦ hZero hFlow hAdd hNonneg hpq hOnly hWide hWZero hNone
+    (c q) hc hci h₀ hHeight hU hqU hUS hMatch
 
 end
 

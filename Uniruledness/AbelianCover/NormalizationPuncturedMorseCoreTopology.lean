@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationPuncturedInteriorTwoConnected
 import Uniruledness.AbelianCover.NormalizationPuncturedFillingMorseHeight
 import Uniruledness.AbelianCover.TwoEndedCylindricalCoreRetraction
+import Uniruledness.AbelianCover.TwoEndedIndexOrderedMorseHeight
 import Uniruledness.AbelianCover.HeightProductCollarLevelSection
 import Uniruledness.AbelianCover.RelativeCubeHomotopicMarking
 
@@ -32,10 +33,10 @@ local instance normalizationPuncturedMorseCoreIsManifold : IsManifold Zcorn ω Z
 variable {B : Type} [TopologicalSpace B] [CompactSpace B]
 
 set_option maxHeartbeats 12000000 in
-/-- The compact band between the actual normalization and sphere
-Morse levels is simply connected. The incoming level marking
-retains the fixed-boundary disk homotopy property. -/
-theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
+/-- The normalization-to-sphere Morse band is simply connected,
+retains the incoming fixed-boundary disk property, and has its
+critical values ordered by index. -/
+theorem exists_normalization_punctured_index_ordered_morse_core_with_fixedBoundary_disks
     (C : CollaredNormalizationSurgeryState B) (h₂ : Surjective C.incomingSecondHomotopy)
     (hCover : A.boundary C.carrier ⊆ range C.incoming)
     (p : manifoldInteriorOpen A (M := C.carrier)) :
@@ -47,6 +48,8 @@ theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
       {x | mfderiv J R f x = 0}.Finite ∧ InjOn f {x | mfderiv J R f x = 0} ∧
       (∀ x, mfderiv J R f x = 0 →
         IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction («I» := Fin 7) f x) 0).det) ∧
+      (∀ x y, mfderiv J R f x = 0 → mfderiv J R f y = 0 → f x < f y →
+        morseCriticalIndex («I» := Fin 7) f x ≤ morseCriticalIndex («I» := Fin 7) f y) ∧
       ∃ (L : HeightProductCollar J Zcorn (P := Z) f a)
         (_ : HeightProductCollar J (𝓡 6) (P := S) f b),
       let K := f ⁻¹' Icc a b
@@ -72,8 +75,10 @@ theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
   have hA' : (𝓡∂ (6 + 1)).boundary C.carrier ⊆ range A'.zeroSection := hCover
   obtain ⟨C₀, C₁, hDisj, hCompact, hMark⟩ :=
     exists_marked_cylindrical_ends_of_punctured_smooth_filling (d := 6) A' hA' p
-  obtain ⟨f, a, b, hf, hab, hCompactBands, ha, hb, L, U, hBand, hLower, _, hFinite, hDistinct, hMorse⟩ :=
-    exists_proper_twoEnded_morse_height_with_core_levels C₀ C₁ hDisj hCompact
+  obtain ⟨hSC, E, hInv, hSurj⟩ := exists_normalization_punctured_interior_twoConnected_marking C h₂ p
+  let : SimplyConnectedSpace X := hSC
+  obtain ⟨f, a, b, hf, hab, hCompactBands, ha, hb, L, U, hBand, hLower, _, hFinite, hDistinct, hMorse, hOrder⟩ :=
+    exists_proper_twoEnded_index_ordered_morse_height_with_core_levels C₀ C₁ hDisj hCompact
   let K := f ⁻¹' Icc a b
   let P (T : Set X) : Prop := ∃ Q : ContinuousMap.HomotopyEquiv X T,
     Q.invFun = ContinuousMap.subtypeVal T ∧ ∀ y : T, Q y.val = y
@@ -82,7 +87,6 @@ theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
     rw [hBand]
     exact exists_cylindrical_core_homotopyEquiv C₀ C₁ hDisj ha hb
   obtain ⟨Q, _, hQ⟩ := hP
-  obtain ⟨hSC, E, hInv, hSurj⟩ := exists_normalization_punctured_interior_twoConnected_marking C h₂ p
   let i₀ : C(Z, Y) := C.incomingInPuncture p
   let i : C(Z, K) := L.levelSectionInBand ⟨le_rfl, hab.le⟩
   let j : C(K, X) := ContinuousMap.subtypeVal K
@@ -111,7 +115,7 @@ theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
     obtain ⟨F⟩ := squareBoundary_homotopic_const_of_simplyConnected v z₀
     exact exists_cube_homotopicRel_into_image_of_homotopyGroup_surjective
       (E.toFun.comp i₀) z₀ hSurj u v hv F
-  refine ⟨f, a, b, hab, hf, hCompactBands, hFinite, hDistinct, hMorse, L, U,
+  refine ⟨f, a, b, hab, hf, hCompactBands, hFinite, hDistinct, hMorse, hOrder, L, U,
     Q.simplyConnectedSpace_iff.mp hSC, ?_⟩
   intro u v hv
   obtain ⟨g, hg, HH⟩ := cube_homotopicRel_into_image_of_homotopic_marking H hPush (j.comp u) v
@@ -119,6 +123,35 @@ theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
   have h₀ : Q.toFun.comp (j.comp u) = u := ContinuousMap.ext (fun z => hQ (u z))
   have h₁ : Q.toFun.comp (k.comp g) = i.comp g := ContinuousMap.ext (fun z => hQ (i (g z)))
   exact ⟨g, hg, h₀ ▸ h₁ ▸ HH.comp_continuousMap Q.toFun⟩
+
+/-- The compact band between the actual normalization and sphere
+Morse levels is simply connected. The incoming level marking
+retains the fixed-boundary disk homotopy property. -/
+theorem exists_normalization_punctured_morse_core_with_fixedBoundary_disks
+    (C : CollaredNormalizationSurgeryState B) (h₂ : Surjective C.incomingSecondHomotopy)
+    (hCover : A.boundary C.carrier ⊆ range C.incoming)
+    (p : manifoldInteriorOpen A (M := C.carrier)) :
+    letI : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
+    letI : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
+    letI := halfSpaceInteriorRealChartedSpace (d := 6) (W := C.carrier)
+    ∃ (f : puncturedManifoldOpen p → ℝ) (a b : ℝ) (hab : a < b),
+      ContMDiff J R ∞ f ∧ (∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u)) ∧
+      {x | mfderiv J R f x = 0}.Finite ∧ InjOn f {x | mfderiv J R f x = 0} ∧
+      (∀ x, mfderiv J R f x = 0 →
+        IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction («I» := Fin 7) f x) 0).det) ∧
+      ∃ (L : HeightProductCollar J Zcorn (P := Z) f a)
+        (_ : HeightProductCollar J (𝓡 6) (P := S) f b),
+      let K := f ⁻¹' Icc a b
+      let i := L.levelSectionInBand (l := a) (u := b) ⟨le_rfl, hab.le⟩
+      SimplyConnectedSpace K ∧
+      ∀ (u : C(I^(Fin 2), K)) (v : C(Cube.boundary (Fin 2), Z)),
+        (∀ z : Cube.boundary (Fin 2), u z.val = i (v z)) →
+        ∃ g : C(I^(Fin 2), Z), (∀ z : Cube.boundary (Fin 2), g z.val = v z) ∧
+          u.HomotopicRel (i.comp g) (Cube.boundary (Fin 2)) := by
+  dsimp only
+  obtain ⟨f, a, b, hab, hf, hCompact, hFin, hDistinct, hMorse, _, hCore⟩ :=
+    exists_normalization_punctured_index_ordered_morse_core_with_fixedBoundary_disks C h₂ hCover p
+  exact ⟨f, a, b, hab, hf, hCompact, hFin, hDistinct, hMorse, hCore⟩
 
 end
 
