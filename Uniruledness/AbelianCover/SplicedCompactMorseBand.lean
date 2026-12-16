@@ -53,6 +53,7 @@ theorem exists_spliced_compactMorseBand
         letI := openOverlapChartedSpace (E := I → ℝ) e
         letI := openOverlapGlue_isManifold e he hei
         T2Space (OpenOverlapGlue e) ∧ SigmaCompactSpace (OpenOverlapGlue e) ∧
+        e.source = {x | l < f x.val} ∧ e.target = {y | g y.val < u} ∧
         (∀ x : U, ∀ h : f x.val = a, (e x).val = (D ⟨x.val, h⟩).val) ∧
         ∃ F : OpenOverlapGlue e → ℝ,
           ContMDiff (J (I → ℝ)) R ∞ F ∧
@@ -78,7 +79,7 @@ theorem exists_spliced_compactMorseBand
   let := A.chartedSpace
   let := B.chartedSpace
   intro U V D
-  obtain ⟨e, he, hei, hHaus, _, _, hD, F, hF, hLeft, hRight, hCrit, hComp⟩ :=
+  obtain ⟨e, he, hei, hHaus, hES, hET, hD, F, hF, hLeft, hRight, hCrit, hComp⟩ :=
     exists_gluedHeight_of_markedRegularLevel f g hf hg ha A B hK hL hRf hRg x₀ D
   let := openOverlapChartedSpace (E := I → ℝ) e
   let := openOverlapGlue_isManifold e he hei
@@ -106,7 +107,7 @@ theorem exists_spliced_compactMorseBand
     · rwa [max_eq_right (ht₀.trans ha.1.le)]
   let : SigmaCompactSpace U := sigmaCompactSpace_manifold_open (H := I → ℝ) U
   let : SigmaCompactSpace V := sigmaCompactSpace_manifold_open (H := I → ℝ) V
-  refine ⟨e, he, hei, hHaus, openOverlapGlue_sigmaCompact e, hD, F, hF, hLeft, hRight,
+  refine ⟨e, he, hei, hHaus, openOverlapGlue_sigmaCompact e, hES, hET, hD, F, hF, hLeft, hRight,
     hCompact, hCrit, ?_, ?_, ?_⟩
   · intro z hz w hw hzw
     rcases hSplit hz with ⟨x, hx, rfl⟩ | ⟨y, hy, rfl⟩

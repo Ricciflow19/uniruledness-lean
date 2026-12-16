@@ -55,6 +55,7 @@ theorem exists_spliced_singleMorseTrace
           letI := openOverlapChartedSpace (E := I → ℝ) e
           letI := openOverlapGlue_isManifold e he hei
           T2Space (OpenOverlapGlue e) ∧ SigmaCompactSpace (OpenOverlapGlue e) ∧
+          e.source = {x | a - ε < f x.val} ∧ e.target = {y | g' y.val < a + ε} ∧
           (∀ x : U, ∀ h : f x.val = a, (e x).val = (D ⟨x.val, h⟩).val) ∧
           ∃ F : OpenOverlapGlue e → ℝ,
             ContMDiff (J (I → ℝ)) R ∞ F ∧
@@ -121,7 +122,7 @@ theorem exists_spliced_singleMorseTrace
     fun _ hy _ hz _ => ((hCrit' _).mp hy.2).trans ((hCrit' _).mp hz.2).symm
   have hMg' (y : N) (_ : g' y ∈ Icc a (c + t₁)) (hy : mfderiv (J (I → ℝ)) R g' y = 0) :
       HasPSCMorseChart (I := I) g' y d := ((hCrit' y).mp hy).symm ▸ hChart p d hMg
-  obtain ⟨e, he, hei, hHaus, hSigma, hD, F, hF, hLeft, hRight, hBandF, hCritF, hDist, hMorse,
+  obtain ⟨e, he, hei, hHaus, hSigma, hES, hET, hD, F, hF, hLeft, hRight, hBandF, hCritF, hDist, hMorse,
     C₀, C₁, D₀, D₁, hD₀, hD₁⟩ :=
     exists_spliced_compactMorseBand f g' hf hg' ht₀' ha ht₁' hDim A B' A₀ B₁'
       hK' hL' hK₀ hL₁ hRf' hRg' hR₀ hR₁ hDf hDg hMf hMg' x₀ (D.trans J₀)
@@ -133,7 +134,7 @@ theorem exists_spliced_singleMorseTrace
   have hCritV : {y : heightBandUpperOpen g' hg'.continuous (a - ε) |
       mfderiv (J (I → ℝ)) R g' y.val = 0} = {y | y.val = p} :=
     Set.ext (fun y => hCrit' y.val)
-  refine ⟨ε, hε, hεδ, hR, e, he, hei, hHaus, hSigma, fun x h => (hD x h).trans (hJ₀ (D ⟨x.val, h⟩)),
+  refine ⟨ε, hε, hεδ, hR, e, he, hei, hHaus, hSigma, hES, hET, fun x h => (hD x h).trans (hJ₀ (D ⟨x.val, h⟩)),
     F, hF, hLeft, hRight, hBandF, hCritF.trans ?_, hDist, hMorse, C₀, C₁, D₀, J₁.trans D₁, ?_, ?_⟩
   · rw [hCritV]
   · intro x

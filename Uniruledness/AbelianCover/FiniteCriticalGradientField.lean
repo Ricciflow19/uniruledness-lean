@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.CompactUnitHeightVectorField
+import Uniruledness.AbelianCover.RelativeGradientLikeField
 
 /-! A single gradient-like field can agree with independently
 prescribed smooth models near finitely many critical points. -/
@@ -54,56 +54,27 @@ theorem exists_compactlySupported_gradientLikeField_matching_finite
       (isCompact_singleton (x := p i)) (hV i) (singleton_subset_iff.mpr (hpV i))
     exact ⟨U, hU, hIncl (mem_singleton _), hClose⟩
   choose U hU hpU hClose using hSmall
-  let A := ⋃ i, closure (U i)
-  let Z := ⋃ i, V i
-  have hAK : A ⊆ K := by
-    rintro x hx
-    obtain ⟨i, hi⟩ := mem_iUnion.mp hx
-    exact interior_subset (hClose i hi).2
-  have hAZ : A ⊆ Z := iUnion_mono hClose
-  have hpA (i : ι) : p i ∈ A := mem_iUnion.mpr ⟨i, subset_closure (hpU i)⟩
-  let B₀ (x : M) : TangentSpace (Model E) x :=
-    if h : ∃ i, x ∈ V i then B (Classical.choose h) x else 0
-  have hB₀Eq (i : ι) (x : M) (hx : x ∈ V i) : B₀ x = B i x := by
-    have hx' : ∃ j, x ∈ V j := ⟨i, hx⟩
-    change (if h : ∃ j, x ∈ V j then B (Classical.choose h) x else 0) = B i x
-    rw [dite_eq_left hx']
-    have he : Classical.choose hx' = i := by
-      by_contra hne
-      exact (disjoint_left.mp (hDisj _ _ hne)) (Classical.choose_spec hx') hx
-    rw [he]
-  have hB₀Smooth : ContMDiffOn (Model E) ((Model E).prod (Model E)) ∞
-      (fun x => TotalSpace.mk' E x (B₀ x)) Z := by
-    rw [contMDiffOn_iUnion_iff_of_isOpen hV]
-    intro i
-    exact ((hB i).mono (inter_subset_left.trans inter_subset_right)).congr
-      (fun x hx => congrArg (TotalSpace.mk' E x) (hB₀Eq i x hx))
-  have hReg' (x : M) (hx : x ∈ K \ A) : mfderiv (Model E) R f x ≠ 0 := by
-    apply hReg x ⟨hx.1, ?_⟩
-    rintro ⟨i, rfl⟩
-    exact hx.2 (hpA i)
-  have hPreset (x : M) (hx : x ∈ Z) (hxp : x ∉ range p) :
-      (0 : ℝ) < mfderiv (Model E) R f x (B₀ x) := by
-    obtain ⟨i, hxi⟩ := mem_iUnion.mp hx
-    rw [hB₀Eq i x hxi]
-    exact hBPos i x hxi.1.2 (fun h => hxp ⟨i, h.symm⟩)
-  obtain ⟨C, W, hC, hOff, hW, hSlope, hMatch⟩ :=
-    exists_compactlySupported_heightVectorField_matching_convex f hf
-      (convex_Ioi (𝕜 := ℝ) (0 : ℝ)) (show (1 : ℝ) ∈ Ioi 0 by norm_num)
-      hK (isClosed_iUnion_of_finite (fun _ => isClosed_closure)) hAK
-      (isOpen_iUnion hV) hAZ hReg' B₀ hB₀Smooth
-      (fun x hx => hPreset x hx.1.1 (fun ⟨i, hi⟩ => hx.2 (hi ▸ hpA i)))
-  have hNear (i : ι) (x : M) (hx : x ∈ U i) : W x = B i x := by
-    have hx' := subset_closure hx
-    exact (hMatch x (mem_iUnion.mpr ⟨i, hx'⟩)).trans (hB₀Eq i x (hClose i hx'))
-  refine ⟨C, W, U, hC, hOff, hW, ?_, fun i => (hNear i (p i) (hpU i)).trans (hB₀ i), ?_⟩
-  · exact fun i => ⟨hU i, hpU i,
-      subset_closure.trans ((hClose i).trans (inter_subset_left.trans inter_subset_right)), hNear i⟩
-  · intro x hx
-    by_cases hxA : x ∈ A
-    · rw [hMatch x hxA]
-      exact hPreset x (hAZ hxA) hx.2
-    · exact hSlope x ⟨hx.1, hxA⟩
+  obtain ⟨C, W, hC, hOff, hW, hMatch, hZero, hPos⟩ :=
+    exists_compactlySupported_gradientLikeField_matching_closed_sets f hf hK hReg
+      (fun i => closure (U i)) V (fun _ => isClosed_closure)
+      (fun i x hx => interior_subset (hClose i hx).2) hV hClose
+      (fun _ ⟨i, hi⟩ => hi ▸ mem_iUnion.mpr ⟨i, subset_closure (hpU i)⟩)
+      B (fun i => (hB i).mono (inter_subset_left.trans inter_subset_right))
+      (fun i j x hxi hxj => by
+        by_cases h : i = j
+        · simp [h]
+        · exact ((disjoint_left.mp (hDisj i j h)) hxi hxj).elim)
+      (fun i x hxi ⟨j, hj⟩ => by
+        subst x
+        by_cases h : i = j
+        · subst j
+          exact hB₀ i
+        · exact ((disjoint_left.mp (hDisj i j h)) hxi (hpV j)).elim)
+      (fun i x hx hxp => hBPos i x hx.1.2 (fun he => hxp ⟨i, he.symm⟩))
+  refine ⟨C, W, U, hC, hOff, hW, ?_, fun i => hZero (p i) (mem_range_self i), hPos⟩
+  exact fun i => ⟨hU i, hpU i,
+    subset_closure.trans ((hClose i).trans (inter_subset_left.trans inter_subset_right)),
+    fun x hx => hMatch i x (subset_closure hx)⟩
 
 end
 
