@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.ManifoldRegularHeightChart
+import Uniruledness.AbelianCover.HeightPreservingJacobian
 
 /-! The native smooth structure on a regular level of a real height. -/
 
@@ -147,6 +148,50 @@ theorem RegularLevelAtlas.isManifold (A : RegularLevelAtlas (I := I) f a d) :
     rw [adaptHeightSliceChart_symm_coe A p hz.1]
   simpa only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, id_comp, comp_id, preimage_id,
     range_id, inter_univ] using hTrans
+
+set_option maxHeartbeats 3200000 in
+omit [DecidableEq I] [IsManifold 𝓘(ℝ, I → ℝ) ∞ M] in
+/-- A height-adapted oriented ambient atlas gives an oriented
+atlas on the regular slice. -/
+theorem RegularLevelAtlas.positiveJacobianAtlas_of_ambient
+    (A : RegularLevelAtlas (I := I) f a d)
+    (hOrient : ∀ p q z, z ∈ ((A.ambient p).symm.trans (A.ambient q)).source →
+      0 < (fderiv ℝ ((A.ambient q) ∘ (A.ambient p).symm) z).toLinearMap.det) :
+    letI := A.chartedSpace
+    PositiveJacobianAtlas (Model (Fin d)) {x : M // f x = a} := by
+  let := A.chartedSpace
+  apply positiveJacobianAtlas_self_iff.mpr
+  rintro _ ⟨p, rfl⟩ _ ⟨q, rfl⟩ y hy
+  let c := adaptHeightSliceChart A p
+  let c' := adaptHeightSliceChart A q
+  let e := A.ambient p
+  let e' := A.ambient q
+  let G := e' ∘ e.symm
+  let W := (e.symm.trans e').source
+  have hW : IsOpen W := (e.symm.trans e').open_source
+  have hyW : (a, y) ∈ W := by
+    change (a, y) ∈ e.target ∧ e.symm (a, y) ∈ e'.source
+    refine ⟨hy.1, ?_⟩
+    have h : (c.symm y).1 ∈ e'.source := hy.2
+    rwa [adaptHeightSliceChart_symm_coe A p hy.1] at h
+  have hG : DifferentiableAt ℝ G (a, y) := by
+    have hSm : ContMDiffOn (HeightModel d) (HeightModel d) ∞ G W :=
+      (A.smooth q).comp ((A.inverse_smooth p).mono (fun _ hz => hz.1)) (fun _ hz => hz.2)
+    exact (hSm.contDiffOn.contDiffAt (hW.mem_nhds hyW)).differentiableAt (by simp)
+  have hHeight : (fun z : ℝ × Slice d => (G z).1) =ᶠ[𝓝 (a, y)] Prod.fst := by
+    filter_upwards [hW.eventually_mem hyW] with z hz
+    have hz' : z ∈ e.target ∧ e.symm z ∈ e'.source := hz
+    calc
+      (e' (e.symm z)).1 = f (e.symm z) := A.height_eq q _ hz'.2
+      _ = (e (e.symm z)).1 := (A.height_eq p _ (e.map_target hz'.1)).symm
+      _ = z.1 := congrArg Prod.fst (e.right_inv hz'.1)
+  have hGerm : c' ∘ c.symm =ᶠ[𝓝 y] (fun z => (G (a, z)).2) := by
+    filter_upwards [(c.symm.trans c').open_source.eventually_mem hy] with z hz
+    change (e' (c.symm z).1).2 = (e' (e.symm (a, z))).2
+    rw [adaptHeightSliceChart_symm_coe A p hz.1]
+  change 0 < (fderiv ℝ (c' ∘ c.symm) y).toLinearMap.det
+  rw [hGerm.fderiv_eq, ← det_fderiv_eq_det_fderiv_height_slice G a y hG hHeight]
+  exact hOrient p q (a, y) hyW
 
 set_option maxHeartbeats 2700000 in
 /-- The inclusion of the sliced level manifold into its ambient

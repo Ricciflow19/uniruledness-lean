@@ -1816,3 +1816,6 @@ import Uniruledness.AbelianCover.DisjointFramedTubeExteriorPaths
 import Uniruledness.AbelianCover.ContinuousBandWithEndCollars
 import Uniruledness.AbelianCover.EmbeddedBandWithEndCollars
 import Uniruledness.AbelianCover.BandPathGeometry
+import Uniruledness.AbelianCover.FramedBandEndCollars
+import Uniruledness.AbelianCover.BandBetweenFramedCircles
+import Uniruledness.AbelianCover.HeightPreservingJacobian

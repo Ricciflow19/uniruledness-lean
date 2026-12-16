@@ -4230,4 +4230,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_immersed_embedded_band_with_end_collars
           #print axioms Uniruledness.AbelianCover.bandLongitudinalPath_homotopic_of_relative_collars
           #print axioms Uniruledness.AbelianCover.relatorSlide_of_parametrized_band
+          #print axioms Uniruledness.AbelianCover.exists_smooth_framed_band_end_collar
+          #print axioms Uniruledness.AbelianCover.exists_embedded_band_between_framed_circles
+          #print axioms Uniruledness.AbelianCover.det_eq_det_height_slice
+          #print axioms Uniruledness.AbelianCover.det_fderiv_eq_det_fderiv_height_slice
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.positiveJacobianAtlas_of_ambient
           LEAN
