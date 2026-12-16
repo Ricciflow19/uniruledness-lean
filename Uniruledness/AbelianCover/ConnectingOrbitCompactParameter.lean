@@ -126,6 +126,17 @@ theorem deriv_connectingOrbitCompactHeight_pos {a b : ℝ} (hab : a < b) {s : �
   exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num) (sub_pos.mpr hab)) hs.1)
     (sub_pos.mpr hs.2)) (sq_pos_of_pos (parameterDenominator_pos s))
 
+/-- The compact height parameter decreases on both
+exterior branches. -/
+theorem deriv_connectingOrbitCompactHeight_neg {a b s : ℝ} (hab : a < b)
+    (hs : s < 0 ∨ 1 < s) : deriv (connectingOrbitCompactHeight a b) s < 0 := by
+  rw [deriv_connectingOrbitCompactHeight_formula]
+  apply div_neg_of_neg_of_pos _ (sq_pos_of_pos (parameterDenominator_pos s))
+  have hGap : 0 < 2 * (b - a) := mul_pos two_pos (sub_pos.mpr hab)
+  rcases hs with hs | hs
+  · exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hGap hs) (sub_pos.mpr (hs.trans zero_lt_one))
+  · exact mul_neg_of_pos_of_neg (mul_pos hGap (zero_lt_one.trans hs)) (sub_neg.mpr hs)
+
 /-- The two critical parameters of the longitudinal
 profile are exactly zero and one. -/
 theorem deriv_connectingOrbitCompactHeight_eq_zero_iff {a b : ℝ} (hab : a < b) (s : ℝ) :

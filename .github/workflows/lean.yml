@@ -3927,4 +3927,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.deriv_connectingOrbitCompactHeight_eq_zero_iff
           #print axioms Uniruledness.AbelianCover.critical_set_in_connecting_morse_tube
           #print axioms Uniruledness.AbelianCover.exists_properMorse_transverse_connecting_tubes
+          #print axioms Uniruledness.AbelianCover.gradient_orbit_cluster_height_slope_eq_zero
+          #print axioms Uniruledness.AbelianCover.gradient_orbit_ascends_past_or_converges
+          #print axioms Uniruledness.AbelianCover.gradient_orbit_descends_past_or_converges
+          #print axioms Uniruledness.AbelianCover.not_both_morse_limits_of_distinct_same_height_orbit
+          #print axioms Uniruledness.AbelianCover.opposite_connecting_orbit_escapes
+          #print axioms Uniruledness.AbelianCover.exists_opposite_positive_morse_radial_branch
+          #print axioms Uniruledness.AbelianCover.exists_opposite_negative_morse_radial_branch
+          #print axioms Uniruledness.AbelianCover.exists_escaping_opposite_radial_ends_of_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_of_decreasing_ends
+          #print axioms Uniruledness.AbelianCover.exists_smooth_orbit_height_parametrization_of_brackets
+          #print axioms Uniruledness.AbelianCover.deriv_connectingOrbitCompactHeight_neg
+          #print axioms Uniruledness.AbelianCover.contDiff_extendedConnectingOrbitHeight
+          #print axioms Uniruledness.AbelianCover.extendedConnectingOrbitHeight_eq_compact
+          #print axioms Uniruledness.AbelianCover.deriv_extendedConnectingOrbitHeight_neg
+          #print axioms Uniruledness.AbelianCover.exists_extendedConnectingOrbitHeight_left
+          #print axioms Uniruledness.AbelianCover.exists_extendedConnectingOrbitHeight_right
           LEAN
