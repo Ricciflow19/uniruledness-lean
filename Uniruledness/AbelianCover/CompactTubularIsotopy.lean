@@ -26,12 +26,11 @@ local instance selfProductChartedSpace {G H X Y : Type*} [TopologicalSpace G] [T
 set_option maxHeartbeats 4700000 in
 set_option synthInstance.maxHeartbeats 150000 in
 /-- A time-preserving family that is a local diffeomorphism along a
-compact zero section and fixes its embedding can be extended to an
+compact zero section and is injective there at every time can be extended to an
 ambient diffeomorphism on a disk tube of uniform positive radius. -/
-theorem exists_ambientDiffeomorph_of_tubularIsotopy (Φ : ℝ × (P × V) → ℝ × M)
-    (s : P → M) (hInj : Injective s)
+theorem exists_ambientDiffeomorph_of_moving_tubularIsotopy (Φ : ℝ × (P × V) → ℝ × M)
     {U : Set (ℝ × (P × V))} (hU : IsOpen U) (hTime : ∀ z ∈ U, (Φ z).1 = z.1)
-    (hZero : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p, Φ (t, (p, 0)) = (t, s p))
+    (hCoreInj : ∀ t ∈ Icc (-1 : ℝ) 2, Injective (fun p : P => (Φ (t, (p, 0))).2))
     (hDomain : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p, (t, (p, 0)) ∈ U)
     (hLoc : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p,
       IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ (t, (p, 0))) :
@@ -50,10 +49,12 @@ theorem exists_ambientDiffeomorph_of_tubularIsotopy (Φ : ℝ × (P × V) → �
     change v = 0 at hv
     change w = 0 at hw
     subst v w
-    rw [hZero t ht p, hZero u hu q] at h
-    have hT : t = u := congrArg (Prod.fst : ℝ × M → ℝ) h
-    have hP : p = q := hInj (congrArg (Prod.snd : ℝ × M → M) h)
-    exact Prod.ext hT (Prod.ext hP rfl)
+    have hT := congrArg (Prod.fst : ℝ × M → ℝ) h
+    rw [hTime _ (hDomain t ht p), hTime _ (hDomain u hu q)] at hT
+    change t = u at hT
+    subst u
+    have hP : p = q := hCoreInj t ht (congrArg (Prod.snd : ℝ × M → M) h)
+    exact Prod.ext rfl (Prod.ext hP rfl)
   have hCLoc : IsLocalDiffeomorphOn (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ C := by
     rintro ⟨⟨t, p, v⟩, ht, _, hv⟩
     change v = 0 at hv
@@ -88,6 +89,25 @@ theorem exists_ambientDiffeomorph_of_tubularIsotopy (Φ : ℝ × (P × V) → �
   obtain ⟨D, hD⟩ := exists_compactIsotopyExtension T hSm hInv hTimeT hK hzero hone hDom
   refine ⟨r / 2, half_pos hr, D, fun p v hv => ?_⟩
   simpa only [hT] using hD (p, v) ⟨mem_univ _, by simpa only [mem_closedBall, dist_zero_right] using hv⟩
+
+set_option maxHeartbeats 4700000 in
+set_option synthInstance.maxHeartbeats 150000 in
+/-- A time-preserving family that is a local diffeomorphism along a
+compact zero section and fixes its embedding can be extended to an
+ambient diffeomorphism on a disk tube of uniform positive radius. -/
+theorem exists_ambientDiffeomorph_of_tubularIsotopy (Φ : ℝ × (P × V) → ℝ × M)
+    (s : P → M) (hInj : Injective s)
+    {U : Set (ℝ × (P × V))} (hU : IsOpen U) (hTime : ∀ z ∈ U, (Φ z).1 = z.1)
+    (hZero : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p, Φ (t, (p, 0)) = (t, s p))
+    (hDomain : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p, (t, (p, 0)) ∈ U)
+    (hLoc : ∀ t ∈ Icc (-1 : ℝ) 2, ∀ p,
+      IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ (t, (p, 0))) :
+    ∃ r > 0, ∃ D : M ≃ₘ^∞⟮Model E, Model E⟯ M,
+      ∀ (p : P) (v : V), ‖v‖ ≤ r → D (Φ (0, (p, v))).2 = (Φ (1, (p, v))).2 := by
+  apply exists_ambientDiffeomorph_of_moving_tubularIsotopy Φ hU hTime ?_ hDomain hLoc
+  intro t ht p q he
+  apply hInj
+  simpa only [hZero t ht p, hZero t ht q] using he
 
 end
 

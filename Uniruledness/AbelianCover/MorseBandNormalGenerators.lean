@@ -36,14 +36,23 @@ private theorem bijective_sublevel_map_of_finite_critical_set
     ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hab
     (hCompact (a - ε) (b + ε)) hWide o
 
+/-- At the level just before its crossing, the image of
+a lifted relation is the based attaching-circle class. -/
+def IsLiftedMorseAttachingCircleClass (f : M → ℝ) {a : ℝ}
+    (o : ↥(f ⁻¹' Iic a)) (p : M) (g : FundamentalGroup (f ⁻¹' Iic a) o) : Prop :=
+  ∃ δ > 0, ∃ h : a ≤ f p - δ,
+    IsMorseAttachingCircleClass (I := I) f p δ (heightSublevelInclusion f h o)
+      (FundamentalGroup.map (heightSublevelInclusion f h) o g)
+
 set_option maxHeartbeats 22000000 in
 set_option maxRecDepth 2500 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In a compact Morse band with regular ends and no
 critical index below two, the sublevel inclusion is
 surjective on fundamental groups. Its kernel admits
-at most one normal generator per index-two critical point. -/
-theorem morseBand_sublevel_inclusion_normalGenerators
+at most one normal generator per index-two critical point,
+with each relation traced to its attaching circle. -/
+theorem morseBand_sublevel_inclusion_traced_normalGenerators
     (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
     (hFin : {x | mfderiv (J I) R f x = 0}.Finite)
@@ -58,7 +67,11 @@ theorem morseBand_sublevel_inclusion_normalGenerators
     let F := FundamentalGroup.map (heightSublevelInclusion f hab.le) o
     ∃ S : Set (FundamentalGroup (f ⁻¹' Iic a) o), S.Finite ∧ Surjective F ∧
       F.ker = Subgroup.normalClosure S ∧ S.ncard ≤
-      {x | f x ∈ Icc a b ∧ mfderiv (J I) R f x = 0 ∧ morseCriticalIndex (I := I) f x = 2}.ncard := by
+      {x | f x ∈ Icc a b ∧ mfderiv (J I) R f x = 0 ∧ morseCriticalIndex (I := I) f x = 2}.ncard ∧
+      (∀ p, f p ∈ Icc a b → mfderiv (J I) R f p = 0 → morseCriticalIndex (I := I) f p = 2 →
+        ∃ g ∈ S, IsLiftedMorseAttachingCircleClass (I := I) f o p g) ∧
+      ∀ g ∈ S, ∃ p, f p ∈ Icc a b ∧ mfderiv (J I) R f p = 0 ∧ morseCriticalIndex (I := I) f p = 2 ∧
+        IsLiftedMorseAttachingCircleClass (I := I) f o p g := by
   classical
   let C (a b : ℝ) := {x | f x ∈ Icc a b ∧ mfderiv (J I) R f x = 0}
   let T (a b : ℝ) := {x ∈ C a b | morseCriticalIndex (I := I) f x = 2}
@@ -72,7 +85,9 @@ theorem morseBand_sublevel_inclusion_normalGenerators
       ∀ o : f ⁻¹' Iic a,
       let F := FundamentalGroup.map (heightSublevelInclusion f hab.le) o
       ∃ S : Set (FundamentalGroup (f ⁻¹' Iic a) o), S.Finite ∧ Surjective F ∧
-        F.ker = Subgroup.normalClosure S ∧ S.ncard ≤ (T a b).ncard := by
+        F.ker = Subgroup.normalClosure S ∧ S.ncard ≤ (T a b).ncard ∧
+        (∀ p ∈ T a b, ∃ g ∈ S, IsLiftedMorseAttachingCircleClass (I := I) f o p g) ∧
+        ∀ g ∈ S, ∃ p ∈ T a b, IsLiftedMorseAttachingCircleClass (I := I) f o p g := by
     induction n using Nat.strong_induction_on with
     | ind n ih =>
       intro a b hab hn hRa hRb hIdx hPath o
@@ -80,9 +95,11 @@ theorem morseBand_sublevel_inclusion_normalGenerators
       · have hReg (x : M) (hx : f x ∈ Icc a b) : mfderiv (J I) R f x ≠ 0 :=
           fun he => notMem_empty x (hEmpty ▸ (show x ∈ C a b from ⟨hx, he⟩))
         have hMap := bijective_sublevel_map_of_finite_critical_set f hf hCompact hFin hab.le hReg o
-        refine ⟨∅, finite_empty, hMap.2, ?_, by simp⟩
-        rw [Subgroup.normalClosure_empty]
-        exact (MonoidHom.ker_eq_bot_iff _).mpr hMap.1
+        refine ⟨∅, finite_empty, hMap.2, ?_, by simp, ?_, by simp⟩
+        · rw [Subgroup.normalClosure_empty]
+          exact (MonoidHom.ker_eq_bot_iff _).mpr hMap.1
+        · intro p hp
+          exact (notMem_empty p (hEmpty ▸ hp.1)).elim
       have hNonempty := nonempty_iff_ne_empty.mpr hEmpty
       obtain ⟨p, hp, hMax⟩ := (hFC a b).isCompact.exists_isMaxOn hNonempty hf.continuous.continuousOn
       have hap : a < f p := hp.1.1.lt_of_ne (fun h => hRa p h.symm hp.2)
@@ -109,7 +126,7 @@ theorem morseBand_sublevel_inclusion_normalGenerators
             (hIdx x ⟨hx.1.le, hx.2.trans (by linarith [ht.1])⟩ hCrit)⟩)
       let q : f ⁻¹' Iic (f p - ε) := ⟨o.val, o.property.trans haε.le⟩
       obtain ⟨x, hx, y, hy, hxy, o', ho', S, hSurj, hKer, hTwo, hThree⟩ :=
-        exists_morse_critical_crossing_normalGenerators f hf hp.2 (hMorse p hp.2) (hIdx p hp.1 hp.2)
+        exists_morse_critical_crossing_normalGenerators_with_attaching_circle f hf hp.2 (hMorse p hp.2) (hIdx p hp.1 hp.2)
           hε (hCompact (f p - ε) (f p + ε)) hIso' hPath' q
       let l := f p - x
       let u := f p + y
@@ -137,7 +154,7 @@ theorem morseBand_sublevel_inclusion_normalGenerators
           hlp.not_ge (show f p ≤ l from (show p ∈ C a l from he.symm ▸ hp).1.2)⟩
       have hIdxLeft (x₀ : M) (h : f x₀ ∈ Icc a l) (he : mfderiv (J I) R f x₀ = 0) :
           2 ≤ morseCriticalIndex (I := I) f x₀ := hIdx x₀ ⟨h.1, h.2.trans (hlu.trans hub).le⟩ he
-      obtain ⟨S₀, hS₀, hs₀, hk₀, hc₀⟩ := ih _ hLess hal rfl hRa hRegLeft hIdxLeft hPath o
+      obtain ⟨S₀, hS₀, hs₀, hk₀, hc₀, hBefore, hOrigins⟩ := ih _ hLess hal rfl hRa hRegLeft hIdxLeft hPath o
       let j₀ := heightSublevelInclusion f hal.le
       let j₁ := heightSublevelInclusion f hlu.le
       let j₂ := heightSublevelInclusion f hub.le
@@ -152,12 +169,16 @@ theorem morseBand_sublevel_inclusion_normalGenerators
         exact ⟨hSurj, hKer⟩
       let S₁ := (hBase ▸ S : Set (FundamentalGroup (f ⁻¹' Iic l) (j₀ o)))
       have hLift (hIdxP : morseCriticalIndex (I := I) f p = 2) :
-          ∃ Q : Set (FundamentalGroup (f ⁻¹' Iic a) o), Q.Finite ∧ Q.ncard ≤ 1 ∧ F₀ '' Q = S₁ := by
-        obtain ⟨r, hR⟩ := hTwo hIdxP
-        have he : ∃ r, S₁ = {r} := by cases hBase; exact ⟨r, hR⟩
-        obtain ⟨r, he⟩ := he
+          ∃ q : FundamentalGroup (f ⁻¹' Iic a) o, F₀ '' {q} = S₁ ∧
+            IsLiftedMorseAttachingCircleClass (I := I) f o p q := by
+        have he : ∃ r, S₁ = {r} ∧ IsMorseAttachingCircleClass (I := I) f p x (j₀ o) r := by
+          cases hBase
+          exact hTwo hIdxP
+        obtain ⟨r, hSet, hTrace⟩ := he
         obtain ⟨q, hq⟩ := hs₀ r
-        exact ⟨{q}, finite_singleton _, by simp, by rw [image_singleton, hq, he]⟩
+        refine ⟨q, by rw [image_singleton, hq, hSet], x, hx.1, hal.le, ?_⟩
+        change IsMorseAttachingCircleClass (I := I) f p x (j₀ o) (F₀ q)
+        rwa [hq]
       have hLift₀ (hIdxP : 3 ≤ morseCriticalIndex (I := I) f p) : S₁ = ∅ := by
         cases hBase
         exact hThree hIdxP
@@ -169,13 +190,10 @@ theorem morseBand_sublevel_inclusion_normalGenerators
         fundamentalGroup_sublevelInclusion_comp f (hal.le.trans hlu.le) hub.le o
       have hComp : (F₂.comp (F₁.comp F₀)) = FundamentalGroup.map (heightSublevelInclusion f hab.le) o :=
         (congrArg (fun q => F₂.comp q) hComp₀).trans hComp₁
-      have hMake {Q : Set (FundamentalGroup (f ⁻¹' Iic a) o)} (hQ : Q.Finite) (he : F₀ '' Q = S₁)
-          (hC : (S₀ ∪ Q).ncard ≤ (T a b).ncard) :
-          ∃ S : Set (FundamentalGroup (f ⁻¹' Iic a) o), S.Finite ∧
-            Surjective (FundamentalGroup.map (heightSublevelInclusion f hab.le) o) ∧
-            (FundamentalGroup.map (heightSublevelInclusion f hab.le) o).ker = Subgroup.normalClosure S ∧
-            S.ncard ≤ (T a b).ncard := by
-        refine ⟨S₀ ∪ Q, hS₀.union hQ, ?_, ?_, hC⟩
+      have hMake (Q : Set (FundamentalGroup (f ⁻¹' Iic a) o)) (he : F₀ '' Q = S₁) :
+          Surjective (FundamentalGroup.map (heightSublevelInclusion f hab.le) o) ∧
+          (FundamentalGroup.map (heightSublevelInclusion f hab.le) o).ker = Subgroup.normalClosure (S₀ ∪ Q) := by
+        constructor
         · rw [← hComp]
           exact hF₂.2.comp (hF₁.1.comp hs₀)
         · rw [← hComp]
@@ -185,18 +203,80 @@ theorem morseBand_sublevel_inclusion_normalGenerators
           exact hF₁.2
       have hSubT : T a l ⊆ T a b := fun w hw =>
         ⟨⟨⟨hw.1.1.1, hw.1.1.2.trans (hlu.trans hub).le⟩, hw.1.2⟩, hw.2⟩
+      have hEarlier (z : M) (hz : z ∈ T a b) : z ∈ T a l ∨ z = p := by
+        by_cases he : f z ≤ l
+        · exact Or.inl ⟨⟨⟨hz.1.1.1, he⟩, hz.1.2⟩, hz.2⟩
+        · apply Or.inr
+          have hUpper : f z ≤ f p := hMax hz.1
+          apply hIso' z ⟨?_, hUpper.trans (le_add_of_nonneg_right hε.le)⟩ hz.1.2
+          have hl : f p - ε ≤ l := by dsimp [l]; linarith [hx.2]
+          exact hl.trans (le_of_not_ge he)
       by_cases hTwoP : morseCriticalIndex (I := I) f p = 2
-      · obtain ⟨Q, hQ, hRQ, heQ⟩ := hLift hTwoP
+      · obtain ⟨q, heQ, hQ⟩ := hLift hTwoP
         have hPNot : p ∉ T a l := fun hp₀ => hlp.not_ge hp₀.1.1.2
         have hInc : insert p (T a l) ⊆ T a b :=
           insert_subset_iff.mpr ⟨⟨hp, hTwoP⟩, hSubT⟩
         have hCount := ncard_le_ncard hInc (hFT a b)
         rw [ncard_insert_of_notMem hPNot (hFT a l)] at hCount
-        exact hMake hQ heQ ((ncard_union_le _ _).trans
-          ((Nat.add_le_add hc₀ hRQ).trans hCount))
-      · exact hMake finite_empty (by rw [image_empty, hLift₀ (by have ht := hIdx p hp.1 hp.2; omega)])
-          (by simpa only [union_empty] using hc₀.trans (ncard_le_ncard hSubT (hFT a b)))
-  simpa only [T, C, mem_ofPred_eq, and_assoc] using hInd _ hab rfl hRa hRb hIdx hPath o
+        have hBound : (S₀ ∪ {q}).ncard ≤ (T a b).ncard :=
+          (ncard_union_le _ _).trans ((Nat.add_le_add hc₀ (by simp)).trans hCount)
+        have hMaps := hMake {q} heQ
+        refine ⟨S₀ ∪ {q}, hS₀.union (finite_singleton q), hMaps.1, hMaps.2, hBound, ?_, ?_⟩
+        · intro z hz
+          rcases hEarlier z hz with he | he
+          · obtain ⟨g, hg, hTrace⟩ := hBefore z he
+            exact ⟨g, Or.inl hg, hTrace⟩
+          · rw [he]
+            exact ⟨q, Or.inr (mem_singleton q), hQ⟩
+        · rintro g (hg | hg)
+          · obtain ⟨z, hz, hTrace⟩ := hOrigins g hg
+            exact ⟨z, hSubT hz, hTrace⟩
+          · have hgq : g = q := mem_singleton_iff.mp hg
+            exact ⟨p, ⟨hp, hTwoP⟩, hgq.symm ▸ hQ⟩
+      · have he : F₀ '' (∅ : Set (FundamentalGroup (f ⁻¹' Iic a) o)) = S₁ := by
+          rw [image_empty, hLift₀ (by have ht := hIdx p hp.1 hp.2; omega)]
+        have hMaps := hMake ∅ he
+        rw [union_empty] at hMaps
+        refine ⟨S₀, hS₀, hMaps.1, hMaps.2, hc₀.trans (ncard_le_ncard hSubT (hFT a b)), ?_, ?_⟩
+        · intro z hz
+          rcases hEarlier z hz with h | rfl
+          · exact hBefore z h
+          · exact (hTwoP hz.2).elim
+        · intro g hg
+          obtain ⟨z, hz, hTrace⟩ := hOrigins g hg
+          exact ⟨z, hSubT hz, hTrace⟩
+  obtain ⟨S, hS, hSurj, hKer, hCount, hTrace, hOrigins⟩ := hInd _ hab rfl hRa hRb hIdx hPath o
+  exact ⟨S, hS, hSurj, hKer, by simpa only [T, C, mem_ofPred_eq, and_assoc] using hCount,
+    fun p hp hCrit hTwo => hTrace p ⟨⟨hp, hCrit⟩, hTwo⟩,
+    fun g hg => let ⟨p, hp, he⟩ := hOrigins g hg; ⟨p, hp.1.1, hp.1.2, hp.2, he⟩⟩
+
+set_option maxHeartbeats 22000000 in
+set_option maxRecDepth 2500 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In a compact Morse band with regular ends and no
+critical index below two, the sublevel inclusion is
+surjective on fundamental groups. Its kernel admits
+at most one normal generator per index-two critical point. -/
+theorem morseBand_sublevel_inclusion_normalGenerators
+    (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    (hFin : {x | mfderiv (J I) R f x = 0}.Finite)
+    (hInj : InjOn f {x | mfderiv (J I) R f x = 0})
+    (hMorse : ∀ x, mfderiv (J I) R f x = 0 →
+      IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f x) 0).det)
+    {d : ℕ} (hDim : Fintype.card I = d + 1) {a b : ℝ} (hab : a < b)
+    (hRa : ∀ x, f x = a → mfderiv (J I) R f x ≠ 0)
+    (hRb : ∀ x, f x = b → mfderiv (J I) R f x ≠ 0)
+    (hIdx : ∀ x, f x ∈ Icc a b → mfderiv (J I) R f x = 0 → 2 ≤ morseCriticalIndex (I := I) f x)
+    (hPath : IsPathConnected (f ⁻¹' Iic a)) (o : f ⁻¹' Iic a) :
+    let F := FundamentalGroup.map (heightSublevelInclusion f hab.le) o
+    ∃ S : Set (FundamentalGroup (f ⁻¹' Iic a) o), S.Finite ∧ Surjective F ∧
+      F.ker = Subgroup.normalClosure S ∧ S.ncard ≤
+      {x | f x ∈ Icc a b ∧ mfderiv (J I) R f x = 0 ∧ morseCriticalIndex (I := I) f x = 2}.ncard := by
+  obtain ⟨S, hS, hSurj, hKer, hCount, _, _⟩ :=
+    morseBand_sublevel_inclusion_traced_normalGenerators f hf hCompact hFin hInj hMorse hDim
+      hab hRa hRb hIdx hPath o
+  exact ⟨S, hS, hSurj, hKer, hCount⟩
 
 end
 

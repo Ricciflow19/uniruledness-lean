@@ -25,8 +25,9 @@ set_option maxHeartbeats 12000000 in
 already smooth and embedded near a specified closed subset,
 admits a relative homotopy through the submersion neighborhood
 to a smooth immersed embedding avoiding an obstacle off the
-specified closed subset. -/
-theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
+specified closed subset. A marked compact part stays in
+a chosen open target region in the resulting embedding. -/
+theorem exists_relative_coordinateDomain_immersed_embedding_in_open_region
     {U : Set E} (hU : IsOpen U) {r : E → M}
     (hr : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) ∞ r U)
     (hSub : ∀ y ∈ U, Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) r y))
@@ -36,13 +37,15 @@ theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
     (hSelfDim : 2 * finrank ℝ D < finrank ℝ F)
     (hObstacleDim : finrank ℝ D + finrank ℝ D' < finrank ℝ F)
     (hBaseInj : InjOn (r ∘ h) L)
-    (hBaseImm : ∀ x ∈ L, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) (r ∘ h) x)) :
+    (hBaseImm : ∀ x ∈ L, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) (r ∘ h) x))
+    {B₀ : Set D} (hB₀ : IsCompact B₀) (hB₀K : B₀ ⊆ K)
+    {Utarget : Set M} (hUtarget : IsOpen Utarget) (hRegion : MapsTo (r ∘ h) B₀ Utarget) :
     let f : C(K, M) := ⟨fun x => r (h x.val),
       hr.continuousOn.comp_continuous (h.continuous.comp continuous_subtype_val) (fun x => hRange x.property)⟩
     ∃ g : D → M, ∃ hg : ContMDiffOn 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ g K,
       IsClosedEmbedding (fun x : K => g x.val) ∧
       (∀ x ∈ K, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) g x)) ∧
-      Disjoint (g '' (K \ L)) (range (r ∘ k)) ∧
+      Disjoint (g '' (K \ L)) (range (r ∘ k)) ∧ MapsTo g B₀ Utarget ∧
       f.HomotopicRel ⟨fun x => g x.val, continuousOn_iff_continuous_domRestrict.mp hg.continuousOn⟩
         (Subtype.val ⁻¹' L) := by
   let f : C(K, M) := ⟨fun x => r (h x.val),
@@ -51,7 +54,15 @@ theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
   obtain ⟨N, hN, hLN, hNO, _⟩ := exists_open_between_and_isCompact_closure hLC hO hLO
   have hNhds : O ∈ 𝓝ˢ (closure N) :=
     mem_nhdsSet_iff_forall.mpr fun x hx => hO.mem_nhds (hNO hx)
-  obtain ⟨ε, hε, hNear⟩ := (hK.image h.continuous).exists_thickening_subset_open hU hRange.image_subset
+  obtain ⟨εU, hεU, hNearU⟩ := (hK.image h.continuous).exists_thickening_subset_open hU hRange.image_subset
+  let V := U ∩ r ⁻¹' Utarget
+  have hV : IsOpen V := hr.continuousOn.isOpen_inter_preimage hU hUtarget
+  have hRangeV : h '' B₀ ⊆ V := by
+    rintro _ ⟨x, hx, rfl⟩
+    exact ⟨hRange (hB₀K hx), hRegion hx⟩
+  obtain ⟨εV, hεV, hNearV⟩ := (hB₀.image h.continuous).exists_thickening_subset_open hV hRangeV
+  let ε := min εU εV
+  have hε : 0 < ε := lt_min hεU hεV
   obtain ⟨p, hp, hClose, hEq, _⟩ := h.continuous.exists_contDiff_approx_and_eqOn ⊤
     (ε := fun _ => ε / 2) continuous_const (fun _ => by positivity) isClosed_closure hNhds hSmooth
   have hPEq (x : D) (hx : x ∈ L) : p x = h x := hEq (subset_closure (hLN hx))
@@ -122,12 +133,16 @@ theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
   have hS : Continuous S := (h.continuous.comp (continuous_subtype_val.comp continuous_snd)).add
     ((continuous_subtype_val.comp continuous_fst).smul
       ((hQ.sub h.continuous).comp (continuous_subtype_val.comp continuous_snd)))
-  have hSU (q : I × K) : S q ∈ U := by
-    apply hNear
-    refine mem_thickening_iff.mpr ⟨h q.2.val, mem_image_of_mem h q.2.property, ?_⟩
+  have hSDist (q : I × K) : dist (S q) (h q.2.val) < ε := by
     change dist (h q.2.val + q.1.val • (Q q.2.val - h q.2.val)) (h q.2.val) < ε
     rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_nonneg q.1.property.1]
     exact (mul_le_of_le_one_left (norm_nonneg _) q.1.property.2).trans_lt (hDelta q.2)
+  have hSU (q : I × K) : S q ∈ U :=
+    hNearU (mem_thickening_iff.mpr ⟨h q.2.val, mem_image_of_mem h q.2.property,
+      (hSDist q).trans_le (min_le_left _ _)⟩)
+  have hSV (q : I × K) (hq : q.2.val ∈ B₀) : S q ∈ V :=
+    hNearV (mem_thickening_iff.mpr ⟨h q.2.val, mem_image_of_mem h hq,
+      (hSDist q).trans_le (min_le_right _ _)⟩)
   have hEnd (x : K) : S (1, x) = Q x.val := by
     change h x.val + (1 : ℝ) • (Q x.val - h x.val) = Q x.val
     rw [one_smul, add_sub_cancel]
@@ -137,7 +152,13 @@ theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
     ext x
     change (x ∈ K ∧ χ x ≠ 0) ↔ (x ∈ K ∧ x ∉ L)
     exact and_congr_right (fun _ => not_congr (hχEq x))
-  refine ⟨r ∘ Q, hg, hEmb, hImm, hActive ▸ hDisj, ⟨{ toHomotopy := ?_, prop' := ?_ }⟩⟩
+  have hQRegion : MapsTo (r ∘ Q) B₀ Utarget := by
+    intro x hx
+    change r (Q x) ∈ Utarget
+    have he : S (1, ⟨x, hB₀K hx⟩) = Q x := hEnd ⟨x, hB₀K hx⟩
+    rw [← he]
+    exact (hSV (1, ⟨x, hB₀K hx⟩) hx).2
+  refine ⟨r ∘ Q, hg, hEmb, hImm, hActive ▸ hDisj, hQRegion, ⟨{ toHomotopy := ?_, prop' := ?_ }⟩⟩
   · refine ⟨⟨r ∘ S, hr.continuousOn.comp_continuous hS hSU⟩, ?_, ?_⟩
     · intro x
       change r (h x.val + (0 : ℝ) • (Q x.val - h x.val)) = r (h x.val)
@@ -149,6 +170,37 @@ theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
       simp [Q, linearFeaturePerturbedValue, v, cutoffAffineFeature, (hχEq x.val).mpr hx, hPEq x.val hx]
     change r (h x.val + t.val • (Q x.val - h x.val)) = r (h x.val)
     rw [hQfix, sub_self, smul_zero, add_zero]
+
+set_option maxHeartbeats 12000000 in
+/-- A continuous Euclidean lift of a compact coordinate domain,
+already smooth and embedded near a specified closed subset,
+admits a relative homotopy through the submersion neighborhood
+to a smooth immersed embedding avoiding an obstacle off the
+specified closed subset. -/
+theorem exists_relative_coordinateDomain_immersed_embedding_homotopic
+    {U : Set E} (hU : IsOpen U) {r : E → M}
+    (hr : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) ∞ r U)
+    (hSub : ∀ y ∈ U, Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) r y))
+    (h : C(D, E)) {K L O : Set D} (hK : IsCompact K) (hL : IsClosed L) (hLK : L ⊆ K)
+    (hO : IsOpen O) (hLO : L ⊆ O) (hSmooth : ContDiffOn ℝ ∞ h O) (hRange : MapsTo h K U)
+    {k : Y → E} (hk : ContMDiff 𝓘(ℝ, D') 𝓘(ℝ, E) ∞ k) (hkU : MapsTo k univ U)
+    (hSelfDim : 2 * finrank ℝ D < finrank ℝ F)
+    (hObstacleDim : finrank ℝ D + finrank ℝ D' < finrank ℝ F)
+    (hBaseInj : InjOn (r ∘ h) L)
+    (hBaseImm : ∀ x ∈ L, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) (r ∘ h) x)) :
+    let f : C(K, M) := ⟨fun x => r (h x.val),
+      hr.continuousOn.comp_continuous (h.continuous.comp continuous_subtype_val) (fun x => hRange x.property)⟩
+    ∃ g : D → M, ∃ hg : ContMDiffOn 𝓘(ℝ, D) 𝓘(ℝ, F) ∞ g K,
+      IsClosedEmbedding (fun x : K => g x.val) ∧
+      (∀ x ∈ K, Injective (mfderiv 𝓘(ℝ, D) 𝓘(ℝ, F) g x)) ∧
+      Disjoint (g '' (K \ L)) (range (r ∘ k)) ∧
+      f.HomotopicRel ⟨fun x => g x.val, continuousOn_iff_continuous_domRestrict.mp hg.continuousOn⟩
+        (Subtype.val ⁻¹' L) := by
+  obtain ⟨g, hg, hEmb, hImm, hDisj, _, hHom⟩ :=
+    exists_relative_coordinateDomain_immersed_embedding_in_open_region hU hr hSub h hK hL hLK
+      hO hLO hSmooth hRange hk hkU hSelfDim hObstacleDim hBaseInj hBaseImm
+      isCompact_empty (empty_subset K) isOpen_univ (fun _ hx => hx.elim)
+  exact ⟨g, hg, hEmb, hImm, hDisj, hHom⟩
 
 end
 

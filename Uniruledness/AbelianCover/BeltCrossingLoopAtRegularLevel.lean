@@ -5,7 +5,7 @@ import Uniruledness.AbelianCover.RegularBandLevelTransport
 
 namespace Uniruledness.AbelianCover
 
-open Set Metric
+open Set Metric Topology
 open scoped ContDiff Manifold unitInterval
 
 noncomputable section
@@ -37,7 +37,13 @@ def HasBeltCrossingLoopAtRegularLevel (f : M → ℝ) (p : M) (b : ℝ) : Prop :
       let x := F (H (-r • v.val, w))
       ∃ γ : Path x x,
         (∀ t : I, t.val ≤ 1 / 2 → γ t = F (H ((r * (4 * t.val - 1)) • v.val, w))) ∧
-        ∀ t : I, γ t ∈ range (fun q : Sphere V => F (H (0, q))) ↔ t.val = 1 / 4
+        (∀ t : I, γ t ∈ range (fun q : Sphere V => F (H (0, q))) ↔ t.val = 1 / 4) ∧
+        (3 < Fintype.card ι →
+          ∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = b}), IsClosedEmbedding loop ∧
+            (∀ t : I, t.val ≤ 1 / 2 →
+              loop (unitIntervalCircle t) = F (H ((r * (2 * t.val - 1 / 2)) • v.val, w))) ∧
+            ∀ t : I, loop (unitIntervalCircle t) ∈ range (fun q : Sphere V => F (H (0, q))) ↔
+              t.val = 1 / 4)
 
 set_option maxHeartbeats 7500000 in
 /-- Carry a belt-crossing loop to an upper level when
@@ -51,18 +57,30 @@ theorem exists_belt_crossing_loop_at_later_regular_level
     (hReg : ∀ x, f x ∈ Ioc (f p) b → mfderiv (J ι) R f x ≠ 0) :
     HasBeltCrossingLoopAtRegularLevel (ι := ι) f p b := by
   obtain ⟨hQ, s, hs, e, H, v, w, r, rMax, _, hUpper, hr, hrMax, hp, hZero, hSource, _, hChart,
-    γ, hLine, hBelt⟩ := hLocal
+    γ, hLine, hBelt, hEmbedded⟩ := hLocal
   obtain ⟨D, hD⟩ := exists_ambientDiffeomorph_between_regular_levels f hf hCompact hFinite hUpper.le
     (fun x hx => hReg x ⟨(lt_add_of_pos_right (f p) hs).trans_le hx.1, hx.2⟩)
   let F := ambientDiffeomorphLevelHomeomorph f D hD
   refine ⟨hQ, s, hs, e, H, D, hD, v, w, r, rMax, hUpper, hr, hrMax, hp, hZero, hSource, hChart,
-    γ.map F.continuous, fun t ht => congrArg F (hLine t ht), fun t => ?_⟩
-  constructor
-  · rintro ⟨q, hq⟩
-    exact (hBelt t).mp ⟨q, F.injective hq⟩
-  · intro he
-    obtain ⟨q, hq⟩ := (hBelt t).mpr he
-    exact ⟨q, congrArg F hq⟩
+    γ.map F.continuous, fun t ht => congrArg F (hLine t ht), ?_, ?_⟩
+  · intro t
+    constructor
+    · rintro ⟨q, hq⟩
+      exact (hBelt t).mp ⟨q, F.injective hq⟩
+    · intro he
+      obtain ⟨q, hq⟩ := (hBelt t).mpr he
+      exact ⟨q, congrArg F hq⟩
+  · intro hDim
+    obtain ⟨g, hG, hLinear, hOnce⟩ := hEmbedded hDim
+    let j : C({x : M // f x = f p + s}, {x : M // f x = b}) := ⟨F, F.continuous⟩
+    refine ⟨j.comp g, F.isClosedEmbedding.comp hG, fun t ht => congrArg F (hLinear t ht), ?_⟩
+    intro t
+    constructor
+    · rintro ⟨q, hq⟩
+      exact (hOnce t).mp ⟨q, F.injective hq⟩
+    · intro he
+      obtain ⟨q, hq⟩ := (hOnce t).mpr he
+      exact ⟨q, congrArg F hq⟩
 
 end
 
