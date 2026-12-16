@@ -38,14 +38,15 @@ set_option maxRecDepth 1500 in
 /-- A finite disjoint family of framed circles whose transported
 classes normally generate the fundamental group can all be surgered,
 making the final manifold simply connected. -/
-theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
+theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries_preserving_orientation
     [CompactSpace B] {ι : Type} [DecidableEq ι] (s : Finset ι) :
     ∀ (C : CollaredNormalizationCircleState B)
       (F : (↑s : Set ι) → FramedInteriorCircleTube Model C.carrier 6),
       Pairwise (fun i j => Disjoint (F i).tube.target (F j).tube.target) →
       Subgroup.normalClosure (range (fun i => C.circleClass (F i).core)) = ⊤ →
       ∃ C' : CollaredNormalizationCircleState B,
-        NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier := by
+        NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier ∧
+        (PositiveJacobianAtlas Model C.carrier → PositiveJacobianAtlas Model C'.carrier) := by
   induction s using Finset.induction_on with
   | empty =>
     intro C F _ hGen
@@ -57,7 +58,7 @@ theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
       rw [hEmpty, Subgroup.normalClosure_empty] at hGen
       intro k
       exact Subgroup.mem_bot.mp (hGen.symm ▸ Subgroup.mem_top k)
-    exact ⟨C, .refl, simplyConnected_of_fundamentalGroup_eq_one C.point h⟩
+    exact ⟨C, .refl, simplyConnected_of_fundamentalGroup_eq_one C.point h, id⟩
   | @insert a s ha ih =>
     intro C F hDisj hGen
     let a₀ : (↑(insert a s) : Set ι) := ⟨a, Finset.mem_insert_self a s⟩
@@ -67,7 +68,8 @@ theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
       intro hh
       have hh' : a = i.val := congrArg (fun q : (↑(insert a s) : Set ι) => q.val) hh
       exact ha (hh'.symm ▸ i.property)
-    obtain ⟨C₁, D, L, hFrame, hL, hKill, hComp⟩ := exists_normalization_interior_circle_surgery C (F a₀)
+    obtain ⟨C₁, D, L, hFrame, hL, hKill, hComp, hPos⟩ :=
+      exists_normalization_interior_circle_surgery_preserving_orientation C (F a₀)
     obtain ⟨F₁, g, hDisj₁, hOld, hNew⟩ := D.exists_surviving_circle_tube_family (F ∘ e)
       (fun i => hFrame.symm ▸ hDisj (hNe i)) (fun _ _ hij => hDisj (he.ne hij))
     let N := Subgroup.normalClosure (range (fun i => C₁.circleClass (F₁ i).core))
@@ -92,8 +94,23 @@ theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
       intro b _
       obtain ⟨a, rfl⟩ := hL b
       exact hN (Subgroup.mem_top a)
-    obtain ⟨C', hSeq, hSC⟩ := ih C₁ F₁ hDisj₁ hGen₁
-    exact ⟨C', hSeq.head ⟨D⟩, hSC⟩
+    obtain ⟨C', hSeq, hSC, hPos'⟩ := ih C₁ F₁ hDisj₁ hGen₁
+    exact ⟨C', hSeq.head ⟨D⟩, hSC, hPos' ∘ hPos⟩
+
+/-- Surgery on a disjoint normally generating link produces a
+simply connected collared manifold. -/
+theorem exists_simplyConnected_after_disjoint_normalization_circle_surgeries
+    [CompactSpace B] {ι : Type} [DecidableEq ι] (s : Finset ι) :
+    ∀ (C : CollaredNormalizationCircleState B)
+      (F : (↑s : Set ι) → FramedInteriorCircleTube Model C.carrier 6),
+      Pairwise (fun i j => Disjoint (F i).tube.target (F j).tube.target) →
+      Subgroup.normalClosure (range (fun i => C.circleClass (F i).core)) = ⊤ →
+      ∃ C' : CollaredNormalizationCircleState B,
+        NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier := by
+  intro C F hDisj hGen
+  obtain ⟨C', hSeq, hSC, _⟩ :=
+    exists_simplyConnected_after_disjoint_normalization_circle_surgeries_preserving_orientation s C F hDisj hGen
+  exact ⟨C', hSeq, hSC⟩
 
 private theorem circleClass_mem_of_based_generator
     (C : CollaredNormalizationCircleState B) (f g : C(Circle, C.carrier)) (H : f.Homotopy g)
@@ -114,12 +131,12 @@ set_option maxHeartbeats 8500000 in
 set_option maxRecDepth 1700 in
 /-- A compact connected oriented collared normalization manifold
 becomes simply connected by finitely many genuine interior
-circle surgeries. No orientability choice is required on the
-intermediate manifolds, since all tubes are chosen at the start. -/
-theorem exists_normalization_circle_surgery_sequence_simplyConnected
+circle surgeries. The positive atlas extends at every stage. -/
+theorem exists_oriented_normalization_circle_surgery_sequence_simplyConnected
     [CompactSpace B] (C : CollaredNormalizationCircleState B) (hOrient : PositiveJacobianAtlas Model C.carrier) :
     ∃ C' : CollaredNormalizationCircleState B,
-      NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier := by
+      NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier ∧
+      PositiveJacobianAtlas Model C'.carrier := by
   classical
   obtain ⟨s, hS⟩ := Group.isMulFG_iff.mp (compactManifold_fundamentalGroup_isMulFG Model C.point)
   let ι := (↑s : Set (FundamentalGroup C.carrier C.point))
@@ -140,7 +157,18 @@ theorem exists_normalization_circle_surgery_sequence_simplyConnected
   have hClosure : Subgroup.closure (↑s : Set (FundamentalGroup C.carrier C.point)) ≤ N :=
     (Subgroup.closure_le N).mpr hSub
   have hGen : N = ⊤ := top_unique (hS ▸ hClosure)
-  exact exists_simplyConnected_after_disjoint_normalization_circle_surgeries s C F hDisj hGen
+  obtain ⟨C', hSeq, hSC, hPos⟩ :=
+    exists_simplyConnected_after_disjoint_normalization_circle_surgeries_preserving_orientation s C F hDisj hGen
+  exact ⟨C', hSeq, hSC, hPos hOrient⟩
+
+/-- Circle surgery makes an oriented collared normalization filling
+simply connected. -/
+theorem exists_normalization_circle_surgery_sequence_simplyConnected
+    [CompactSpace B] (C : CollaredNormalizationCircleState B) (hOrient : PositiveJacobianAtlas Model C.carrier) :
+    ∃ C' : CollaredNormalizationCircleState B,
+      NormalizationCircleSurgerySequence C C' ∧ SimplyConnectedSpace C'.carrier := by
+  obtain ⟨C', hSeq, hSC, _⟩ := exists_oriented_normalization_circle_surgery_sequence_simplyConnected C hOrient
+  exact ⟨C', hSeq, hSC⟩
 
 /-- At every stage of the circle surgeries the entire smooth
 boundary is carried along with its marked incoming component. -/

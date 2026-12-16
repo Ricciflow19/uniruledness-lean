@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.FramedCircleTubeRetainedTransfer
 import Uniruledness.AbelianCover.FramedSurgeryFundamentalGroupQuotient
 import Uniruledness.AbelianCover.FundamentalGroupCircleRepresentative
 import Uniruledness.AbelianCover.NormalizationCollarSurgeryTransfer
+import Uniruledness.AbelianCover.OrientedHalfSpaceInteriorSurgery
 
 /-! One interior circle surgery in a compact connected collared
 normalization manifold. The marked incoming boundary, the full
@@ -113,13 +114,14 @@ set_option maxRecDepth 1900 in
 /-- Circle surgery is a surjection on the fundamental group at the
 retained boundary basepoint. Its core class is killed, and the
 surjection is characterized on loops in the retained region. -/
-theorem exists_normalization_interior_circle_surgery [CompactSpace B]
+theorem exists_normalization_interior_circle_surgery_preserving_orientation [CompactSpace B]
     (C : CollaredNormalizationCircleState B) (F : FramedInteriorCircleTube Model C.carrier 6) :
     ∃ (C' : CollaredNormalizationCircleState B) (D : NormalizationInteriorCircleSurgery C C')
       (L : FundamentalGroup C.carrier C.point →* FundamentalGroup C'.carrier C'.point),
       D.frame = F ∧ Surjective L ∧ L (C.circleClass F.core) = 1 ∧
       L.comp (FundamentalGroup.map D.originalInclusion ⟨C.point, D.point_retained⟩) =
-        FundamentalGroup.mapOfEq D.newInclusion D.point_eq := by
+        FundamentalGroup.mapOfEq D.newInclusion D.point_eq ∧
+      (PositiveJacobianAtlas Model C.carrier → PositiveJacobianAtlas Model C'.carrier) := by
   let r := F.radius
   let a := r / 4
   let c := r / 2
@@ -131,12 +133,12 @@ theorem exists_normalization_interior_circle_surgery [CompactSpace B]
   have hbr : b < r := by dsimp [b]; linarith
   letI : ChartedSpace (EuclideanHalfSpace (1 + 5 + 1)) C.carrier := C.charted
   letI : IsManifold (𝓡∂ (1 + 5 + 1)) ∞ C.carrier := C.smooth
-  obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRadius, hBelow, _, hLoc, hCompact, hHausdorff,
-    hMan, D, hD⟩ := exists_halfSpaceInteriorFramedSurgery_with_radial_data (m := 1) (n := 5)
-      (1 : Circle) normalPoint F.tube F.smooth F.inv_smooth ha hac hcb hbr F.tube_source
+  obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRadius, hBelow, _, cap, hLoc, hCompact, hHausdorff,
+    hPos, hMan, D, hD⟩ := exists_halfSpaceInteriorFramedSurgery_preserving_orientation (m := 1) (n := 5)
+      (by decide) (by decide) (1 : Circle) normalPoint F.tube F.smooth F.inv_smooth ha hac hcb hbr F.tube_source
   let U : Opens C.carrier := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   let W' := OpenOverlapGlue e
-  letI := halfSpaceCapChart (E := ℂ) (V := V) (m := 1) (n := 5) b
+  letI := cap
   letI := openOverlapChartedSpace (E := EuclideanHalfSpace 7) e
   letI := hCompact
   letI := hHausdorff
@@ -187,7 +189,7 @@ theorem exists_normalization_interior_circle_surgery [CompactSpace B]
       overlap := e, overlap_source := hES, overlap_target := hET, overlap_formula := hSwap
       identify := Homeomorph.refl W', retained_smooth := hLoc, retained_connected := hUR
       point_retained := x.property, point_eq := rfl, boundary := D, boundary_eq := hD, incoming_eq := hMark }
-  refine ⟨C', S, L, rfl, hSurj, ?_, ?_⟩
+  refine ⟨C', S, L, rfl, hSurj, ?_, ?_, hPos⟩
   · let f₀ := framedTubeTranslatedSphere F.tube F.tube_source (ContinuousMap.id Circle) (0 : V)
       (by simpa using hr)
     have hCore : f₀ = F.core := ContinuousMap.ext F.tube_core
@@ -195,6 +197,19 @@ theorem exists_normalization_interior_circle_surgery [CompactSpace B]
       hKill (PathConnectedSpace.somePath C.point (f₀ 1)) fundamentalCircleLoop
     exact (congrArg (fun f => L (C.circleClass f)) hCore).symm.trans hKill₀
   · exact hComm.trans (fundamentalGroup_mapOfEq_rfl (a := x) j).symm
+
+/-- Circle surgery kills the attaching-circle class and preserves the
+incoming boundary identification. -/
+theorem exists_normalization_interior_circle_surgery [CompactSpace B]
+    (C : CollaredNormalizationCircleState B) (F : FramedInteriorCircleTube Model C.carrier 6) :
+    ∃ (C' : CollaredNormalizationCircleState B) (D : NormalizationInteriorCircleSurgery C C')
+      (L : FundamentalGroup C.carrier C.point →* FundamentalGroup C'.carrier C'.point),
+      D.frame = F ∧ Surjective L ∧ L (C.circleClass F.core) = 1 ∧
+      L.comp (FundamentalGroup.map D.originalInclusion ⟨C.point, D.point_retained⟩) =
+        FundamentalGroup.mapOfEq D.newInclusion D.point_eq := by
+  obtain ⟨C', D, L, hFrame, hL, hKill, hComp, _⟩ :=
+    exists_normalization_interior_circle_surgery_preserving_orientation C F
+  exact ⟨C', D, L, hFrame, hL, hKill, hComp⟩
 
 end
 

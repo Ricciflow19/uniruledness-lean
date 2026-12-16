@@ -4301,4 +4301,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_halfSpace_orientation_reflection
           #print axioms Uniruledness.AbelianCover.exists_positive_halfSpace_cap_gluing_atlas
           #print axioms Uniruledness.AbelianCover.exists_oriented_halfSpaceInteriorFramedSurgery_with_radial_data
+          #print axioms Uniruledness.AbelianCover.exists_halfSpaceInteriorFramedSurgery_preserving_orientation
+          #print axioms Uniruledness.AbelianCover.exists_normalization_interior_circle_surgery_preserving_orientation
+          #print axioms Uniruledness.AbelianCover.exists_normalization_interior_surgery_reduction_preserving_orientation
+          #print axioms Uniruledness.AbelianCover.exists_simplyConnected_after_disjoint_normalization_circle_surgeries_preserving_orientation
+          #print axioms Uniruledness.AbelianCover.exists_oriented_normalization_circle_surgery_sequence_simplyConnected
+          #print axioms Uniruledness.AbelianCover.exists_normalization_collared_surgery_sequence_surjective_secondHomotopy_preserving_orientation
+          #print axioms Uniruledness.AbelianCover.exists_oriented_normalization_twoConnected_bordism_by_interior_surgeries
+          #print axioms Uniruledness.AbelianCover.exists_oriented_normalization_twoConnected_filling
           LEAN

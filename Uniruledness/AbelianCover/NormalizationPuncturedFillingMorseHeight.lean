@@ -50,6 +50,31 @@ theorem CollaredNormalizationManifold.interior_nonempty (C : CollaredNormalizati
   exact ⟨⟨(C.incomingCollar q).val, (smoothHalfSpaceCollar_mem_interior_iff C.incomingCollar q).mpr
     (show 0 < u.val 0 by rwa [hu])⟩⟩
 
+/-- The interior surgeries produce a two-connected oriented filling
+with the same entire marked boundary and a point available for puncturing. -/
+theorem exists_oriented_normalization_twoConnected_filling
+    [CompactSpace B] (C : CollaredNormalizationCircleState B)
+    (hOrient : PositiveJacobianAtlas A C.carrier)
+    (hCover : A.boundary C.carrier ⊆ range C.toCollaredNormalizationManifold.incoming) :
+    ∃ C' : CollaredNormalizationSurgeryState B, Surjective C'.incomingSecondHomotopy ∧
+      PositiveJacobianAtlas A C'.carrier ∧ (A.boundary C'.carrier ⊆ range C'.incoming) ∧
+      Nonempty (manifoldInteriorOpen A (M := C'.carrier)) := by
+  obtain ⟨_, _, C', _, _, hSurj, hPos, hBoundary⟩ :=
+    exists_oriented_normalization_twoConnected_bordism_by_interior_surgeries C hOrient
+  let := C.toCollaredNormalizationManifold.boundaryCharts
+  let := C'.boundaryCharts
+  obtain ⟨D, hD⟩ := hBoundary
+  have hCover' : A.boundary C'.carrier ⊆ range C'.incoming := by
+    intro y hy
+    let y' : A.boundary C'.carrier := ⟨y, hy⟩
+    let x : A.boundary C.carrier := D.symm y'
+    obtain ⟨z, hz⟩ := hCover x.property
+    have he : C.toCollaredNormalizationManifold.incomingBoundary z = x := Subtype.ext hz
+    have he' := hD z
+    rw [he, D.apply_symm_apply] at he'
+    exact ⟨z, congrArg Subtype.val he'.symm⟩
+  exact ⟨C', hSurj, hPos, hCover', C'.toCollaredNormalizationManifold.interior_nonempty⟩
+
 set_option maxHeartbeats 7000000 in
 /-- Starting with a compact oriented collared filling whose
 entire boundary is its incoming normalization, interior
@@ -73,24 +98,10 @@ theorem exists_normalization_twoConnected_filling_punctured_morse_height
         {x | mfderiv J R f x = 0}.Finite ∧ InjOn f {x | mfderiv J R f x = 0} ∧
         ∀ x, mfderiv J R f x = 0 →
           IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction (I := Fin 7) f x) 0).det := by
-  obtain ⟨_, _, C', _, _, hSurj, hBoundary⟩ :=
-    exists_normalization_twoConnected_bordism_by_interior_surgeries C hOrient
-  let := C.toCollaredNormalizationManifold.boundaryCharts
-  let := C'.boundaryCharts
-  obtain ⟨D, hD⟩ := hBoundary
-  have hCover' : A.boundary C'.carrier ⊆ range C'.incoming := by
-    intro y hy
-    let y' : A.boundary C'.carrier := ⟨y, hy⟩
-    let x : A.boundary C.carrier := D.symm y'
-    obtain ⟨z, hz⟩ := hCover x.property
-    have he : C.toCollaredNormalizationManifold.incomingBoundary z = x := Subtype.ext hz
-    have he' := hD z
-    rw [he, D.apply_symm_apply] at he'
-    exact ⟨z, congrArg Subtype.val he'.symm⟩
+  obtain ⟨C', hSurj, _, hCover', ⟨p⟩⟩ := exists_oriented_normalization_twoConnected_filling C hOrient hCover
   let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C'.carrier := C'.charted
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C'.carrier := C'.smooth
   let := halfSpaceInteriorRealChartedSpace (d := 6) (W := C'.carrier)
-  obtain ⟨p⟩ := C'.toCollaredNormalizationManifold.interior_nonempty
   let A' := C'.toCollaredNormalizationManifold.smoothIncomingCollar
   have hA' : A.boundary C'.carrier ⊆ range A'.zeroSection := hCover'
   obtain ⟨f, a, b, hf⟩ := exists_morse_height_of_punctured_smooth_filling (d := 6) A' hA' p

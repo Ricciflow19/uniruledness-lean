@@ -3,7 +3,7 @@ import Uniruledness.AbelianCover.FramedSurgeryCapGlobalChart
 import Uniruledness.AbelianCover.InteriorFramedSurgeryBoundary
 import Uniruledness.AbelianCover.FramedSurgeryCapTopology
 import Uniruledness.AbelianCover.PositiveJacobianInterior
-import Uniruledness.AbelianCover.HalfSpaceBoundaryAtlas
+import Uniruledness.AbelianCover.HalfSpaceInteriorSurgery
 
 /-! The orientation of the exterior extends over a framed interior
 surgery whose attaching and cap spheres are connected. -/
@@ -126,6 +126,52 @@ theorem exists_oriented_halfSpaceInteriorFramedSurgery_with_radial_data
     V₀.symm.trans D₁, ?_⟩
   intro x
   exact ⟨(D₀ x).1, hD₀ x, hD₁ (D₀ x)⟩
+
+/-- The surgery can use the usual cap atlas on an arbitrary filling,
+and uses an orientation-compatible cap atlas on an oriented filling. -/
+theorem exists_halfSpaceInteriorFramedSurgery_preserving_orientation
+    (hm : 0 < m) (hn : 0 < n)
+    (p₀ : Sphere E) (q₀ : Sphere V) (tube : OpenPartialHomeomorph (Sphere E × V) W)
+    (hTube : ContMDiffOn ((𝓡 m).prod 𝓘(ℝ, V)) (A m n) ∞ tube tube.source)
+    (hTubeInv : ContMDiffOn (A m n) ((𝓡 m).prod 𝓘(ℝ, V)) ∞ tube.symm tube.target)
+    {a c b r : ℝ} (ha : 0 < a) (hac : a < c) (hcb : c < b) (hbr : b < r)
+    (hSource : tube.source = univ ×ˢ ball (0 : V) r) :
+    let I := A m n
+    let B := halfSpaceLinearBoundaryCoordinates (m + n)
+    ∃ (ρ : W → ℝ) (hρ : Continuous ρ),
+      let U : Opens W := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
+      let K := capOpen (E := E) (V := V) b
+      ∃ e : OpenPartialHomeomorph U K,
+        e.source = {x | ρ x.1 < b} ∧ e.target = {y | a < ‖y.1.1‖} ∧
+        (∀ x ∈ e.source, let z := tube.symm x.1;
+          (e x).1.1 = ρ x.1 • (z.1 : E) ∧ ((e x).1.2 : V) = (ρ x.1)⁻¹ • z.2) ∧
+        (∀ p v, ‖v‖ ≤ b → ρ (tube (p, v)) = ‖v‖) ∧
+        ρ ⁻¹' Iio b = tube '' (univ ×ˢ ball (0 : V) b) ∧
+        (∀ x ∈ e.source, ρ x.1 = ‖(e x).1.1‖) ∧
+        ∃ chart : ChartedSpace (EuclideanHalfSpace (m + n + 1)) K,
+          letI := chart
+          letI := openOverlapChartedSpace (E := EuclideanHalfSpace (m + n + 1)) e
+          IsLocalDiffeomorph I I ∞ (openOverlapGlueInl e) ∧
+          CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+          (PositiveJacobianAtlas I W → PositiveJacobianAtlas I (OpenOverlapGlue e)) ∧
+          ∃ hMan : IsManifold I ∞ (OpenOverlapGlue e),
+            letI := hMan
+            letI := linearBoundaryChartedSpace I B (M := W)
+            letI := linearBoundaryChartedSpace I B (M := OpenOverlapGlue e)
+            ∃ D : I.boundary W ≃ₘ^∞⟮𝓘(ℝ, Fin (m + n) → ℝ), 𝓘(ℝ, Fin (m + n) → ℝ)⟯
+                I.boundary (OpenOverlapGlue e),
+              ∀ x : I.boundary W, ∃ y : U, y.1 = x.1 ∧ (D x).1 = openOverlapGlueInl e y := by
+  by_cases h : PositiveJacobianAtlas (A m n) W
+  · obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRad, hBelow, hOverlap, cap, hL, hC, hT, hPos, hMan, D, hD⟩ :=
+      exists_oriented_halfSpaceInteriorFramedSurgery_with_radial_data hm hn h p₀ q₀ tube
+        hTube hTubeInv ha hac hcb hbr hSource
+    exact ⟨ρ, hρ, e, hES, hET, hSwap, hRad, hBelow, hOverlap, cap, hL, hC, hT, fun _ => hPos, hMan, D, hD⟩
+  · obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRad, hBelow, hOverlap, hL, hC, hT, hMan, D, hD⟩ :=
+      exists_halfSpaceInteriorFramedSurgery_with_radial_data p₀ q₀ tube hTube hTubeInv
+        ha hac hcb hbr hSource
+    let chart := halfSpaceCapChart (E := E) (V := V) (m := m) (n := n) b
+    exact ⟨ρ, hρ, e, hES, hET, hSwap, hRad, hBelow, hOverlap, chart, hL, hC, hT,
+      fun hp => (h hp).elim, hMan, D, hD⟩
 
 end
 

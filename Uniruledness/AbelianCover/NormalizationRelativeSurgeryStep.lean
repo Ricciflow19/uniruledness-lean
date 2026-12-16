@@ -3,6 +3,7 @@ import Uniruledness.AbelianCover.FramedTubeSphereSurgeryClass
 import Uniruledness.AbelianCover.InteriorSurgerySimplyConnected
 import Uniruledness.AbelianCover.SmoothProductCollarTransfer
 import Uniruledness.AbelianCover.FiniteRelativeGeneratorElimination
+import Uniruledness.AbelianCover.OrientedHalfSpaceInteriorSurgery
 
 /-! Perform one interior two-sphere surgery on the collared
 normalization bordism and eliminate a relative second-homotopy
@@ -87,13 +88,14 @@ set_option maxHeartbeats 9000000 in
 set_option maxRecDepth 1800 in
 /-- One surgery removes a prescribed generator modulo the incoming
 second homotopy group and produces the data needed to continue. -/
-theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
+theorem exists_normalization_interior_surgery_reduction_preserving_orientation [CompactSpace B]
     (C : CollaredNormalizationSurgeryState B) (k : HomotopyGroup (Fin 2) C.carrier C.basepoint) :
     ∃ (C' : CollaredNormalizationSurgeryState B)
       (L : HomotopyGroup (Fin 2) C.carrier C.basepoint →* HomotopyGroup (Fin 2) C'.carrier C'.basepoint),
         Nonempty (NormalizationInteriorTwoSphereSurgery C C') ∧
         Surjective L ∧ L.comp C.incomingSecondHomotopy = C'.incomingSecondHomotopy ∧
-        L k ∈ C'.incomingSecondHomotopy.range := by
+        L k ∈ C'.incomingSecondHomotopy.range ∧
+        (PositiveJacobianAtlas BordismModel C.carrier → PositiveJacobianAtlas BordismModel C'.carrier) := by
   let F := C.incomingSecondHomotopy
   let q := QuotientAddGroup.mk' F.toAdditive.range (Additive.ofMul k)
   have hRep := C.compact_relative_tube_representatives
@@ -107,12 +109,12 @@ theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
   have hbr : b < r := by dsimp [b]; linarith
   letI : ChartedSpace (EuclideanHalfSpace (2 + 4 + 1)) C.carrier := C.charted
   letI : IsManifold (𝓡∂ (2 + 4 + 1)) ∞ C.carrier := C.smooth
-  obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRadius, hBelow, hOverlap, hLoc, hCompact, hHausdorff,
-    hMan, D, hD⟩ := exists_halfSpaceInteriorFramedSurgery_with_radial_data (m := 2) (n := 4)
-      (sphereParameter OnePoint.infty) normalPoint tube hSmooth hSmoothInv ha hac hcb hbr hTube
+  obtain ⟨ρ, hρ, e, hES, hET, hSwap, hRadius, hBelow, hOverlap, cap, hLoc, hCompact, hHausdorff,
+    hPos, hMan, D, hD⟩ := exists_halfSpaceInteriorFramedSurgery_preserving_orientation (m := 2) (n := 4)
+      (by decide) (by decide) (sphereParameter OnePoint.infty) normalPoint tube hSmooth hSmoothInv ha hac hcb hbr hTube
   let U : Opens C.carrier := ⟨{x | a < ρ x}, isOpen_lt continuous_const hρ⟩
   let W' := OpenOverlapGlue e
-  letI := halfSpaceCapChart (E := E) (V := V) (m := 2) (n := 4) b
+  letI := cap
   letI := openOverlapChartedSpace (E := EuclideanHalfSpace 7) e
   letI := hCompact
   letI := hHausdorff
@@ -203,24 +205,62 @@ theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
                      radius_eq := hRadius, below_cap := hBelow, overlap := e
                      overlap_source := hES, overlap_target := hET, overlap_formula := hSwap
                      identify := Homeomorph.refl W', retained_smooth := hLoc, boundary := D
-                     boundary_eq := hD, incoming_eq := ?_ }⟩, hL', hComm', hRange'⟩
+                     boundary_eq := hD, incoming_eq := ?_ }⟩, hL', hComm', hRange', hPos⟩
   intro z
   exact ⟨i z, rfl, DFunLike.congr_fun hi z⟩
 
+/-- One interior two-sphere surgery eliminates a relative generator
+while transporting both of the original collars. -/
+theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
+    (C : CollaredNormalizationSurgeryState B) (k : HomotopyGroup (Fin 2) C.carrier C.basepoint) :
+    ∃ (C' : CollaredNormalizationSurgeryState B)
+      (L : HomotopyGroup (Fin 2) C.carrier C.basepoint →* HomotopyGroup (Fin 2) C'.carrier C'.basepoint),
+        Nonempty (NormalizationInteriorTwoSphereSurgery C C') ∧
+        Surjective L ∧ L.comp C.incomingSecondHomotopy = C'.incomingSecondHomotopy ∧
+        L k ∈ C'.incomingSecondHomotopy.range := by
+  obtain ⟨C', L, hS, hL, hComp, hK, _⟩ := exists_normalization_interior_surgery_reduction_preserving_orientation C k
+  exact ⟨C', L, hS, hL, hComp, hK⟩
+
+/-- Interior two-sphere surgeries make the incoming second homotopy
+group surject, with orientation extending through every surgery. -/
+theorem exists_normalization_collared_surgery_sequence_surjective_secondHomotopy_preserving_orientation
+    [CompactSpace B] (C : CollaredNormalizationSurgeryState B) :
+    ∃ C' : CollaredNormalizationSurgeryState B,
+      Relation.ReflTransGen (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T)) C C' ∧
+      Surjective C'.incomingSecondHomotopy ∧
+      (PositiveJacobianAtlas BordismModel C.carrier → PositiveJacobianAtlas BordismModel C'.carrier) := by
+  let G (S : CollaredNormalizationSurgeryState B) := HomotopyGroup (Fin 2) S.carrier S.basepoint
+  let Step (S T : CollaredNormalizationSurgeryState B) :=
+    Nonempty (NormalizationInteriorTwoSphereSurgery S T) ∧
+      (PositiveJacobianAtlas BordismModel S.carrier → PositiveJacobianAtlas BordismModel T.carrier)
+  letI : Group.FG (G C) := C.secondHomotopy_fg
+  have red (S : CollaredNormalizationSurgeryState B) (k : G S) :
+      ∃ (T : CollaredNormalizationSurgeryState B) (L : G S →* G T), Step S T ∧ Surjective L ∧
+        L.comp S.incomingSecondHomotopy = T.incomingSecondHomotopy ∧ L k ∈ T.incomingSecondHomotopy.range := by
+    obtain ⟨T, L, hS, hL, hComp, hRange, hPos⟩ :=
+      exists_normalization_interior_surgery_reduction_preserving_orientation S k
+    exact ⟨T, L, ⟨hS, hPos⟩, hL, hComp, hRange⟩
+  have hConsequences (T : CollaredNormalizationSurgeryState B) (hSeq : Relation.ReflTransGen Step C T) :
+      Relation.ReflTransGen (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T)) C T ∧
+      (PositiveJacobianAtlas BordismModel C.carrier → PositiveJacobianAtlas BordismModel T.carrier) := by
+    induction hSeq with
+    | refl => exact ⟨.refl, id⟩
+    | tail _ h ih => exact ⟨ih.1.tail h.1, h.2 ∘ ih.2⟩
+  obtain ⟨C', hSeq, hSurj⟩ := exists_surjective_incoming_after_finitely_many_reductions G
+    CollaredNormalizationSurgeryState.incomingSecondHomotopy Step red C
+  obtain ⟨hWeak, hPos⟩ := hConsequences C' hSeq
+  exact ⟨C', hWeak, hSurj, hPos⟩
+
 /-- A finite sequence of interior two-sphere surgeries makes the
-incoming second homotopy group surject onto that of the bordism.
-Each stage remains compact, simply connected, and collared. -/
+incoming second homotopy group surject onto that of the bordism. -/
 theorem exists_normalization_collared_surgery_sequence_surjective_secondHomotopy
     [CompactSpace B] (C : CollaredNormalizationSurgeryState B) :
     ∃ C' : CollaredNormalizationSurgeryState B,
       Relation.ReflTransGen (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T)) C C' ∧
       Surjective C'.incomingSecondHomotopy := by
-  let G (S : CollaredNormalizationSurgeryState B) := HomotopyGroup (Fin 2) S.carrier S.basepoint
-  letI : Group.FG (G C) := C.secondHomotopy_fg
-  exact exists_surjective_incoming_after_finitely_many_reductions G
-    CollaredNormalizationSurgeryState.incomingSecondHomotopy
-    (fun S T => Nonempty (NormalizationInteriorTwoSphereSurgery S T))
-    exists_normalization_interior_surgery_reduction C
+  obtain ⟨C', hSeq, hSurj, _⟩ :=
+    exists_normalization_collared_surgery_sequence_surjective_secondHomotopy_preserving_orientation C
+  exact ⟨C', hSeq, hSurj⟩
 
 /-- A chain of interior surgeries leaves the entire smooth boundary
 diffeomorphic and carries the incoming parametrization along it. -/
