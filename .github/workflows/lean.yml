@@ -4316,4 +4316,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_index_two_birth_with_trivial_traced_attaching_relation
           #print axioms Uniruledness.AbelianCover.IsLiftedMorseAttachingCircleClass.of_sublevel_map
           #print axioms Uniruledness.AbelianCover.exists_traced_normal_relations_from_later_morse_band
+          #print axioms Uniruledness.AbelianCover.exists_auxiliary_birth_before_traced_morse_relations
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_of_no_connecting_orbit_in_height_window
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_lower_adjacent_critical_value_of_dimension
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_diagonal_morse_charts_same_index
+          #print axioms Uniruledness.AbelianCover.exists_simultaneous_morse_level_pieces
+          #print axioms Uniruledness.AbelianCover.exists_smoothMorseRadiusCutoff_constant_outside
+          #print axioms Uniruledness.AbelianCover.exists_smoothMorseRadiusCutoff_of_disjoint_charts
+          #print axioms Uniruledness.AbelianCover.exists_simultaneous_morseCollar_ambientDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_simultaneous_morseSurgeryTransition
           LEAN

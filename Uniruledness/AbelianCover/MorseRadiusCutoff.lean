@@ -46,12 +46,13 @@ set_option maxHeartbeats 4000000 in
 /-- Extend the radial Morse coordinate to the ambient manifold while
 keeping every sublevel below the outer cutoff exactly equal to the
 corresponding sublevel in the chart. -/
-theorem exists_smoothMorseRadiusCutoff (e : OpenPartialHomeomorph M (F × H))
+theorem exists_smoothMorseRadiusCutoff_constant_outside (e : OpenPartialHomeomorph M (F × H))
     (he : ContMDiffOn (Model E) (Model (F × H)) ∞ e e.source)
     {r R : ℝ} (hr : 0 < r) (hR : R < r ^ 2) (hChart : ball (0 : F × H) r ⊆ e.target) :
     ∃ ρ : M → ℝ, ContMDiff (Model E) (Model ℝ) ∞ ρ ∧
       (∀ x ∈ e.source, quadraticMorseSquaredRadius (e x) ≤ R → ρ x = quadraticMorseSquaredRadius (e x)) ∧
-      ∀ x, ρ x < R → x ∈ e.source ∧ ρ x = quadraticMorseSquaredRadius (e x) := by
+      (∀ x, ρ x < R → x ∈ e.source ∧ ρ x = quadraticMorseSquaredRadius (e x)) ∧
+      EqOn ρ (fun _ => R) e.sourceᶜ := by
   let P := (quadraticMorseSquaredRadius (E := F) (V := H))
   let S := {z : F × H | P z ≤ R}
   have hS : IsClosed S := isClosed_le quadraticMorseSquaredRadius_contDiff.continuous continuous_const
@@ -85,7 +86,7 @@ theorem exists_smoothMorseRadiusCutoff (e : OpenPartialHomeomorph M (F × H))
       filter_upwards [hOpen.mem_nhds hN] with y hy
       have hχ₀ : χ y = 0 := notMem_support.mp fun hh => (show y ∉ tsupport χ from hy) (subset_closure hh)
       simp [H₀, hχ₀]
-  refine ⟨ρ, contMDiff_const.add hSm₀, ?_, ?_⟩
+  refine ⟨ρ, contMDiff_const.add hSm₀, ?_, ?_, ?_⟩
   · intro x hx hR'
     have hKx : x ∈ K := ⟨e x, hR', e.left_inv hx⟩
     have h1 := (hOne x).mp hKx
@@ -110,6 +111,22 @@ theorem exists_smoothMorseRadiusCutoff (e : OpenPartialHomeomorph M (F × H))
     change R + χ x * (P (e x) - R) = _
     rw [(hOne x).mp hKx, one_mul]
     ring
+
+
+  · intro x hx
+    have hNonzero : χ x = 0 := notMem_support.mp (fun h => hx (hOSupp (subset_closure h)))
+    simp [ρ, H₀, hNonzero]
+
+/-- Extend the Morse radial coordinate while keeping its smaller
+radial regions inside the chart. -/
+theorem exists_smoothMorseRadiusCutoff (e : OpenPartialHomeomorph M (F × H))
+    (he : ContMDiffOn (Model E) (Model (F × H)) ∞ e e.source)
+    {r R : ℝ} (hr : 0 < r) (hR : R < r ^ 2) (hChart : ball (0 : F × H) r ⊆ e.target) :
+    ∃ ρ : M → ℝ, ContMDiff (Model E) (Model ℝ) ∞ ρ ∧
+      (∀ x ∈ e.source, quadraticMorseSquaredRadius (e x) ≤ R → ρ x = quadraticMorseSquaredRadius (e x)) ∧
+      ∀ x, ρ x < R → x ∈ e.source ∧ ρ x = quadraticMorseSquaredRadius (e x) := by
+  obtain ⟨ρ, hρ, hExact, hInside, _⟩ := exists_smoothMorseRadiusCutoff_constant_outside e he hr hR hChart
+  exact ⟨ρ, hρ, hExact, hInside⟩
 
 end
 

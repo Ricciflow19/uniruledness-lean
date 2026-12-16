@@ -19,7 +19,9 @@ variable {E F H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev Model (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] := 𝓘(ℝ, V)
 
 omit [InnerProductSpace ℝ F] [InnerProductSpace ℝ H] in
-private theorem mem_nonzeroDirections_of_height_lt_radius (z : F × H)
+/-- Strict separation of the absolute height from the squared
+radius forces both sphere directions to be defined. -/
+theorem mem_nonzeroDirections_of_height_lt_radius (z : F × H)
     (hz : |quadraticMorseFunction z| < quadraticMorseSquaredRadius z) :
     z ∈ quadraticMorseNonzeroDirections F H := by
   change z.1 ≠ 0 ∧ z.2 ≠ 0
@@ -32,7 +34,10 @@ private theorem mem_nonzeroDirections_of_height_lt_radius (z : F × H)
       abs_of_nonneg (sq_nonneg ‖z.1‖)] at hz
 
 set_option maxHeartbeats 5600000 in
-private theorem morseCollarPath_isMIntegralCurveOn
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The explicit Morse collar path integrates any field agreeing
+with the pushed-forward unit-height field on that path. -/
+theorem morseCollarPath_isMIntegralCurveOn
     (e : OpenPartialHomeomorph M (F × H))
     (hei : ContMDiffOn (Model (F × H)) (Model E) ∞ e.symm e.target)
     (W : ∀ x : M, TangentSpace (Model E) x)
