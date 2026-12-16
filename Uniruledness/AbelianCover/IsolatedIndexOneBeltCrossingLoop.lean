@@ -39,11 +39,16 @@ def HasIsolatedIndexOneBeltCrossingLoop (f : M → ℝ) (p : M) (a b : ℝ) : Pr
           (∀ t : I, t.val ≤ 1 / 2 → γ t = H ((r * (4 * t.val - 1)) • v.val, w)) ∧
           (∀ t : I, γ t ∈ range (fun q : Sphere V => H (0, q)) ↔ t.val = 1 / 4) ∧
           (3 < Fintype.card ι →
-            ∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = f p + s}), IsClosedEmbedding loop ∧
+            (∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = f p + s}), IsClosedEmbedding loop ∧
               (∀ t : I, t.val ≤ 1 / 2 →
                 loop (unitIntervalCircle t) = H ((r * (2 * t.val - 1 / 2)) • v.val, w)) ∧
               ∀ t : I, loop (unitIntervalCircle t) ∈ range (fun q : Sphere V => H (0, q)) ↔
-                t.val = 1 / 4)
+                t.val = 1 / 4) ∧
+            ∃ d : ℕ, Fintype.card ι = d + 1 ∧
+              ∃ B : RegularLevelAtlas («I» := ι) f (f p + s) d,
+                letI := B.chartedSpace
+                HasSmoothCircleCrossingBelt (F := Fin d → ℝ)
+                  (fun u : ℝ => H (u • v.val, w)) (range (fun q : Sphere V => H (0, q))))
 set_option maxHeartbeats 12000000 in
 /-- Isolate one index-one critical point and construct a
 loop crossing its belt once in a nearby upper regular level. -/
@@ -118,7 +123,7 @@ theorem exists_isolated_index_one_belt_crossing_loop
     nlinarith [sq_nonneg radius]
   have hCenter : e.symm 0 = p := hZero ▸ e.left_inv hpE
   obtain ⟨H, r, hr, hSrc, hH, γ, hLin, hBelt, hEmbedded⟩ :=
-    exists_embedded_belt_crossing_circle_at_index_one_morse_transition (n := d - 1)
+    exists_smooth_belt_crossing_circle_at_index_one_morse_transition (n := d - 1)
       f hf A B e he hei hHeight (r₁ := radius / 8) (r₂ := radius / 6) (r₃ := radius / 4)
       (show f p - s ∈ Ioo (f p - δ) (f p + δ) from ⟨by linarith, by linarith⟩)
       (show f p + s ∈ Ioo (f p - δ) (f p + δ) from ⟨by linarith, by linarith⟩)
@@ -126,9 +131,12 @@ theorem exists_isolated_index_one_belt_crossing_loop
       (by nlinarith [sq_pos_of_pos hRadius]) hChart (hCompact _ _)
       (fun x hx hNe hCrit => hNe ((hW x hx hCrit).trans hCenter.symm))
       ⟨v, hv⟩ ⟨w, hw⟩ (hV.symm ▸ hd)
-  exact ⟨hQ, s, hs, e, H, ⟨v, hv⟩, ⟨w, hw⟩, r, radius / 6, hLower, hUpper,
+  refine ⟨hQ, s, hs, e, H, ⟨v, hv⟩, ⟨w, hw⟩, r, radius / 6, hLower, hUpper,
     (show 0 < radius / 8 by linarith).trans hr.1, hr.2, hpE, hZero, hSrc,
-    fun x hx => hW x ⟨by linarith [hx.1], by linarith [hx.2]⟩, hH, γ, hLin, hBelt, fun h => hEmbedded (by omega)⟩
+    fun x hx => hW x ⟨by linarith [hx.1], by linarith [hx.2]⟩, hH, γ, hLin, hBelt, ?_⟩
+  intro h
+  obtain ⟨hTopological, hSmooth⟩ := hEmbedded (by omega)
+  exact ⟨hTopological, d, hDim, B, hSmooth⟩
 
 end
 

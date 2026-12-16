@@ -43,7 +43,8 @@ theorem fundamentalGroup_mapOfEq_transportedLoop (f : C(X, Y)) {y : Y} (h : f a 
   rw [fundamentalGroup_mapOfEq_rfl]
   exact fundamentalGroup_map_transportedLoop f r p
 
-private theorem transportedLoop_conjugate (r s : Path a b) (p : Path b b) :
+/-- Two reference paths give conjugate transported classes. -/
+theorem transportedLoop_conjugate (r s : Path a b) (p : Path b b) :
     let c := FundamentalGroup.fromPath (mk (r.trans s.symm))
     transportedLoop r p = c⁻¹ * transportedLoop s p * c := by
   intro c

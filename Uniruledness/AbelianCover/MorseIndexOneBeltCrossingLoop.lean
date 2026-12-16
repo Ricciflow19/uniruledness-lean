@@ -169,7 +169,7 @@ set_option maxHeartbeats 3500000 in
 /-- If the level below an index-one critical point is
 path connected, the level above contains a loop crossing
 the belt sphere once along a straight coordinate arc. -/
-theorem exists_embedded_belt_crossing_circle_at_index_one_morse_transition
+theorem exists_smooth_belt_crossing_circle_at_index_one_morse_transition
     (f : M → ℝ)
     (hf : ContMDiff (Model (ι → ℝ)) (Model ℝ) ∞ f) {c t : ℝ} {d : ℕ}
     (A : RegularLevelAtlas («I» := ι) f (c - t) d) (B : RegularLevelAtlas («I» := ι) f (c + t) d)
@@ -194,11 +194,14 @@ theorem exists_embedded_belt_crossing_circle_at_index_one_morse_transition
       ∃ γ : Path (H (-r • p.val, q)) (H (-r • p.val, q)),
         (∀ s : unitInterval, s.val ≤ 1 / 2 → γ s = H ((r * (4 * s.val - 1)) • p.val, q)) ∧
         (∀ s : unitInterval, γ s ∈ range (fun v : Sphere V => H (0, v)) ↔ s.val = 1 / 4) ∧
-        (2 < d → ∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = c + t}), IsClosedEmbedding loop ∧
+        (2 < d → (∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = c + t}), IsClosedEmbedding loop ∧
           (∀ s : unitInterval, s.val ≤ 1 / 2 →
             loop (unitIntervalCircle s) = H ((r * (2 * s.val - 1 / 2)) • p.val, q)) ∧
           ∀ s : unitInterval, loop (unitIntervalCircle s) ∈ range (fun v : Sphere V => H (0, v)) ↔
-            s.val = 1 / 4) := by
+            s.val = 1 / 4) ∧
+          (letI := B.chartedSpace
+           HasSmoothCircleCrossingBelt (F := Fin d → ℝ)
+             (fun u : ℝ => H (u • p.val, q)) (range (fun v : Sphere V => H (0, v))))) := by
   obtain ⟨H, r, hr, hHS, hChartH, hH, hHi, γ, hLin, hB⟩ :=
     exists_belt_crossing_loop_at_index_one_morse_transition_with_smooth_chart (n := n) f hf A B
       e he hei hHeight ha hb ht hr₀ hr₁ h12 h23 hOuter hMax hChart hComp hRegular p q hDim
@@ -229,10 +232,56 @@ theorem exists_embedded_belt_crossing_circle_at_index_one_morse_transition
     change 2 < Module.finrank ℝ (EuclideanSpace ℝ (Fin (Module.finrank ℝ (Fin d → ℝ))))
     rw [finrank_euclideanSpace, Fintype.card_fin, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
     exact hd
-  obtain ⟨_, _, _, _, _, _, _, _, hEmbedded⟩ :=
-    exists_embedded_belt_return_arc_in_smooth_handle_chart (F := F) (n := n) H
+  obtain ⟨_, _, _, _, _, _, _, _, hEmbedded, hSmoothCircle⟩ :=
+    exists_smooth_belt_circle_with_embedded_return_arc (F := F) (n := n) H
       (hr₁.trans hr.1) hr.2 hHS hH' hHi' p q γ hLin hB hDimY
-  exact hEmbedded
+  refine ⟨hEmbedded, ?_⟩
+  let D : Y ≃ₘ^∞⟮Model F, Model (Fin d → ℝ)⟯ Y :=
+    { toEquiv := Equiv.refl Y, contMDiff_toFun := hFrom, contMDiff_invFun := hTo }
+  have h := hSmoothCircle.map_diffeomorph D
+  change HasSmoothCircleCrossingBelt (F := Fin d → ℝ) (fun u : ℝ => H (u • p.val, q))
+    ((id : Y → Y) '' range (fun v : Sphere V => H (0, v))) at h
+  rwa [image_id] at h
+
+include eDim vDim in
+set_option maxHeartbeats 3500000 in
+/-- If the level below an index-one critical point is
+path connected, the level above contains a loop crossing
+the belt sphere once along a straight coordinate arc. -/
+theorem exists_embedded_belt_crossing_circle_at_index_one_morse_transition
+    (f : M → ℝ)
+    (hf : ContMDiff (Model (ι → ℝ)) (Model ℝ) ∞ f) {c t : ℝ} {d : ℕ}
+    (A : RegularLevelAtlas («I» := ι) f (c - t) d) (B : RegularLevelAtlas («I» := ι) f (c + t) d)
+    (e : OpenPartialHomeomorph M (E × V))
+    (he : ContMDiffOn (Model (ι → ℝ)) (Model (E × V)) ∞ e e.source)
+    (hei : ContMDiffOn (Model (E × V)) (Model (ι → ℝ)) ∞ e.symm e.target)
+    (hHeight : ∀ x ∈ e.source, f x = c + quadraticMorseFunction (e x))
+    {l u r₀ r₁ r₂ r₃ Rmax : ℝ}
+    (ha : c - t ∈ Ioo l u) (hb : c + t ∈ Ioo l u)
+    (ht : 0 < t) (hr₀ : 0 < r₀) (hr₁ : 0 < r₁)
+    (h12 : r₁ < r₂) (h23 : r₂ < r₃)
+    (hOuter : morseSurgeryRadius t r₃ ≤ Rmax) (hMax : Rmax < r₀ ^ 2)
+    (hChart : ball (0 : E × V) r₀ ⊆ e.target)
+    (hComp : IsCompact (f ⁻¹' Icc l u))
+    (hRegular : ∀ x, f x ∈ Icc l u → x ≠ e.symm 0 →
+      mfderiv (Model (ι → ℝ)) (Model ℝ) f x ≠ 0)
+    [PathConnectedSpace {x : M // f x = c - t}]
+    (p : Sphere E) (q : Sphere V) (hDim : 1 < Module.finrank ℝ V) :
+    ∃ (H : OpenPartialHomeomorph (E × Sphere V) {x // f x = c + t}) (r : ℝ),
+      r ∈ Ioo r₁ r₂ ∧ H.source = ball (0 : E) r₂ ×ˢ univ ∧
+      (∀ z ∈ H.source, (H z).val = e.symm (positiveQuadraticMorseLevel t ht z).val) ∧
+      ∃ γ : Path (H (-r • p.val, q)) (H (-r • p.val, q)),
+        (∀ s : unitInterval, s.val ≤ 1 / 2 → γ s = H ((r * (4 * s.val - 1)) • p.val, q)) ∧
+        (∀ s : unitInterval, γ s ∈ range (fun v : Sphere V => H (0, v)) ↔ s.val = 1 / 4) ∧
+        (2 < d → ∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = c + t}), IsClosedEmbedding loop ∧
+          (∀ s : unitInterval, s.val ≤ 1 / 2 →
+            loop (unitIntervalCircle s) = H ((r * (2 * s.val - 1 / 2)) • p.val, q)) ∧
+          ∀ s : unitInterval, loop (unitIntervalCircle s) ∈ range (fun v : Sphere V => H (0, v)) ↔
+            s.val = 1 / 4) := by
+  obtain ⟨H, r, hr, hs, hH, γ, hLine, hBelt, hEmbedded⟩ :=
+    exists_smooth_belt_crossing_circle_at_index_one_morse_transition (n := n) f hf A B
+      e he hei hHeight ha hb ht hr₀ hr₁ h12 h23 hOuter hMax hChart hComp hRegular p q hDim
+  exact ⟨H, r, hr, hs, hH, γ, hLine, hBelt, fun hd => (hEmbedded hd).1⟩
 
 end EmbeddedCircle
 

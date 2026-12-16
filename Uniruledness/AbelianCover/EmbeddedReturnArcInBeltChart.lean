@@ -1,5 +1,8 @@
 import Uniruledness.AbelianCover.EmbeddedBeltReturnArc
 import Uniruledness.AbelianCover.EmbeddedCircleCrossingBelt
+import Uniruledness.AbelianCover.SmoothCircleCrossingBelt
+import Uniruledness.AbelianCover.ImmersiveCircleFromPeriodicLift
+import Uniruledness.AbelianCover.SmoothBeltCircleCertificate
 import Uniruledness.AbelianCover.MorseSurgeryTransition
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
@@ -29,7 +32,7 @@ set_option maxHeartbeats 11500000 in
 /-- In a compact smooth level, smooth the return of a
 belt-crossing loop while preserving its end germs in the
 handle chart and separating it from the central diameter. -/
-theorem exists_embedded_belt_return_arc_in_smooth_handle_chart
+theorem exists_smooth_belt_circle_with_embedded_return_arc
     (H : OpenPartialHomeomorph (E × Sphere V) Y)
     {r s : ℝ} (hr : 0 < r) (hrs : r < s)
     (hSource : H.source = ball (0 : E) s ×ˢ univ)
@@ -48,9 +51,10 @@ theorem exists_embedded_belt_return_arc_in_smooth_handle_chart
       (∀ t ∈ Icc (1 / 4 : ℝ) (3 / 8), g t = axis (2 * r * t)) ∧
       (∀ t ∈ Icc (13 / 16 : ℝ) (7 / 8), g t = axis (4 * r * (t - 1))) ∧
       Disjoint (g '' Ioo (1 / 4 : ℝ) (7 / 8)) (axis '' Icc (-r / 2) (r / 2)) ∧
-      ∃ loop : C(AddCircle (1 : ℝ), Y), IsClosedEmbedding loop ∧
+      (∃ loop : C(AddCircle (1 : ℝ), Y), IsClosedEmbedding loop ∧
         (∀ t : I, t.val ≤ 1 / 2 → loop (unitIntervalCircle t) = axis (r * (2 * t.val - 1 / 2))) ∧
-        ∀ t : I, loop (unitIntervalCircle t) ∈ belt ↔ t.val = 1 / 4 := by
+        ∀ t : I, loop (unitIntervalCircle t) ∈ belt ↔ t.val = 1 / 4) ∧
+      HasSmoothCircleCrossingBelt (F := F) axis belt := by
   let loc (t : ℝ) := (t • v.val, w)
   let axis := H ∘ loc
   let belt := range (fun q : Sphere V => H (0, q))
@@ -162,11 +166,57 @@ theorem exists_embedded_belt_return_arc_in_smooth_handle_chart
     rw [hG₂ _ (by norm_num : (7 / 8 : ℝ) ∈ Icc (13 / 16) (7 / 8))]
     congr 1
     ring
-  refine ⟨g, hg, hEmb, hGImm, hGB, hG₁, hG₂, hDisj, ?_⟩
-  exact exists_embedded_circle_crossing_belt_of_return_arc hr axis g belt hC hI
-    (fun x hx => hAxisB x (hSmall hx)) hg.continuousOn
-    (fun x hx y hy he => congrArg Subtype.val (hEmb.injective (show g (⟨x, hx⟩ : Icc (1 / 4 : ℝ) (7 / 8)).val =
-      g (⟨y, hy⟩ : Icc (1 / 4 : ℝ) (7 / 8)).val from he))) hGB hL hR hDisj
+  have hReturnI : InjOn g (Icc (1 / 4 : ℝ) (7 / 8)) :=
+    fun x hx y hy he => congrArg Subtype.val (hEmb.injective (show g (⟨x, hx⟩ : Icc (1 / 4 : ℝ) (7 / 8)).val =
+      g (⟨y, hy⟩ : Icc (1 / 4 : ℝ) (7 / 8)).val from he))
+  refine ⟨g, hg, hEmb, hGImm, hGB, hG₁, hG₂, hDisj, ?_, ?_⟩
+  · exact exists_embedded_circle_crossing_belt_of_return_arc hr axis g belt hC hI
+      (fun x hx => hAxisB x (hSmall hx)) hg.continuousOn hReturnI hGB hL hR hDisj
+  · have hMidWide : Ioo (-r) r ⊆ Ioo (-s) s := Ioo_subset_Ioo (neg_le_neg hrs.le) hrs.le
+    obtain ⟨circle, hCircle, ⟨lift, hLift, hPer, hLiftImm, hAgree, t₀, θ, hθ₀, hθSm, hθPos, hGerm⟩, z, hUnique⟩ :=
+      exists_smooth_periodic_circle_crossing_belt_of_return_arc hr axis g belt (hSm.mono hMidWide)
+        (fun x hx => hImm x (hMidWide hx)) hI (fun x hx => hAxisB x (hSmall hx))
+        hg hGImm hReturnI hGB hG₁ hG₂ hDisj
+    let E₀ := AddCircle.homeomorphCircle (T := (1 : ℝ)) one_ne_zero
+    let loop := circle.comp (⟨E₀.symm, E₀.symm.continuous⟩ : C(Circle, AddCircle (1 : ℝ)))
+    obtain ⟨hLoop, hLoopSm, hLoopImm, hEval⟩ := immersive_circle_of_periodic_lift circle hCircle
+      lift hLift hPer hLiftImm hAgree
+    refine ⟨loop, hLoop, hLoopSm, hLoopImm, ⟨E₀ z, ?_⟩, t₀, θ, hθ₀, hθSm, hθPos, ?_⟩
+    · intro a
+      change circle (E₀.symm a) ∈ belt ↔ a = E₀ z
+      rw [hUnique]
+      exact E₀.symm_apply_eq
+    · exact (Filter.EventuallyEq.of_eq (funext hEval)).trans hGerm
+
+set_option maxHeartbeats 11500000 in
+/-- In a compact smooth level, smooth the return of a
+belt-crossing loop while preserving its end germs in the
+handle chart and separating it from the central diameter. -/
+theorem exists_embedded_belt_return_arc_in_smooth_handle_chart
+    (H : OpenPartialHomeomorph (E × Sphere V) Y)
+    {r s : ℝ} (hr : 0 < r) (hrs : r < s)
+    (hSource : H.source = ball (0 : E) s ×ˢ univ)
+    (hH : ContMDiffOn ((J E).prod (𝓡 n)) (J F) ∞ H H.source)
+    (hHi : ContMDiffOn (J F) ((J E).prod (𝓡 n)) ∞ H.symm H.target)
+    (v : Sphere E) (w : Sphere V)
+    (γ : Path (H (-r • v.val, w)) (H (-r • v.val, w)))
+    (hLine : ∀ t : I, t.val ≤ 1 / 2 → γ t = H ((r * (4 * t.val - 1)) • v.val, w))
+    (hBelt : ∀ t : I, γ t ∈ range (fun q : Sphere V => H (0, q)) ↔ t.val = 1 / 4)
+    (hDim : 2 < finrank ℝ F) :
+    let axis (t : ℝ) := H (t • v.val, w)
+    let belt := range (fun q : Sphere V => H (0, q))
+    let K := Icc (1 / 4 : ℝ) (7 / 8)
+    ∃ g : ℝ → Y, ContMDiffOn R (J F) ∞ g K ∧ IsClosedEmbedding (fun t : K => g t.val) ∧
+      (∀ t ∈ K, Injective (mfderiv R (J F) g t)) ∧ MapsTo g K beltᶜ ∧
+      (∀ t ∈ Icc (1 / 4 : ℝ) (3 / 8), g t = axis (2 * r * t)) ∧
+      (∀ t ∈ Icc (13 / 16 : ℝ) (7 / 8), g t = axis (4 * r * (t - 1))) ∧
+      Disjoint (g '' Ioo (1 / 4 : ℝ) (7 / 8)) (axis '' Icc (-r / 2) (r / 2)) ∧
+      ∃ loop : C(AddCircle (1 : ℝ), Y), IsClosedEmbedding loop ∧
+        (∀ t : I, t.val ≤ 1 / 2 → loop (unitIntervalCircle t) = axis (r * (2 * t.val - 1 / 2))) ∧
+        ∀ t : I, loop (unitIntervalCircle t) ∈ belt ↔ t.val = 1 / 4 := by
+  obtain ⟨g, hg, hEmb, hImm, hOff, hLeft, hRight, hDisj, hTopological, _⟩ :=
+    exists_smooth_belt_circle_with_embedded_return_arc H hr hrs hSource hH hHi v w γ hLine hBelt hDim
+  exact ⟨g, hg, hEmb, hImm, hOff, hLeft, hRight, hDisj, hTopological⟩
 
 end
 

@@ -39,11 +39,16 @@ def HasBeltCrossingLoopAtRegularLevel (f : M → ℝ) (p : M) (b : ℝ) : Prop :
         (∀ t : I, t.val ≤ 1 / 2 → γ t = F (H ((r * (4 * t.val - 1)) • v.val, w))) ∧
         (∀ t : I, γ t ∈ range (fun q : Sphere V => F (H (0, q))) ↔ t.val = 1 / 4) ∧
         (3 < Fintype.card ι →
-          ∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = b}), IsClosedEmbedding loop ∧
+          (∃ loop : C(AddCircle (1 : ℝ), {x : M // f x = b}), IsClosedEmbedding loop ∧
             (∀ t : I, t.val ≤ 1 / 2 →
               loop (unitIntervalCircle t) = F (H ((r * (2 * t.val - 1 / 2)) • v.val, w))) ∧
             ∀ t : I, loop (unitIntervalCircle t) ∈ range (fun q : Sphere V => F (H (0, q))) ↔
-              t.val = 1 / 4)
+              t.val = 1 / 4) ∧
+          ∃ d : ℕ, Fintype.card ι = d + 1 ∧
+            ∃ B : RegularLevelAtlas («I» := ι) f b d,
+              letI := B.chartedSpace
+              HasSmoothCircleCrossingBelt (F := Fin d → ℝ)
+                (fun u : ℝ => F (H (u • v.val, w))) (range (fun q : Sphere V => F (H (0, q)))))
 
 set_option maxHeartbeats 7500000 in
 /-- Carry a belt-crossing loop to an upper level when
@@ -71,16 +76,30 @@ theorem exists_belt_crossing_loop_at_later_regular_level
       obtain ⟨q, hq⟩ := (hBelt t).mpr he
       exact ⟨q, congrArg F hq⟩
   · intro hDim
-    obtain ⟨g, hG, hLinear, hOnce⟩ := hEmbedded hDim
+    obtain ⟨⟨g, hG, hLinear, hOnce⟩, d, hd, A, hSmooth⟩ := hEmbedded hDim
     let j : C({x : M // f x = f p + s}, {x : M // f x = b}) := ⟨F, F.continuous⟩
-    refine ⟨j.comp g, F.isClosedEmbedding.comp hG, fun t ht => congrArg F (hLinear t ht), ?_⟩
-    intro t
-    constructor
-    · rintro ⟨q, hq⟩
-      exact (hOnce t).mp ⟨q, F.injective hq⟩
-    · intro he
-      obtain ⟨q, hq⟩ := (hOnce t).mpr he
-      exact ⟨q, congrArg F hq⟩
+    refine ⟨⟨j.comp g, F.isClosedEmbedding.comp hG, fun t ht => congrArg F (hLinear t ht), ?_⟩, ?_⟩
+    · intro t
+      constructor
+      · rintro ⟨q, hq⟩
+        exact (hOnce t).mp ⟨q, F.injective hq⟩
+      · intro he
+        obtain ⟨q, hq⟩ := (hOnce t).mpr he
+        exact ⟨q, congrArg F hq⟩
+    · have hRb (x : M) (hx : f x = b) : mfderiv (J ι) R f x ≠ 0 := by
+        apply hReg x
+        rw [hx]
+        exact ⟨(lt_add_of_pos_right _ hs).trans hUpper, le_rfl⟩
+      obtain ⟨B⟩ := exists_regularLevelAtlas f b d hd hf hRb
+      refine ⟨d, hd, B, ?_⟩
+      let : ChartedSpace (Fin d → ℝ) {x : M // f x = f p + s} := A.chartedSpace
+      let : ChartedSpace (Fin d → ℝ) {x : M // f x = b} := B.chartedSpace
+      let : IsManifold (J (Fin d)) ∞ {x : M // f x = f p + s} := A.isManifold
+      let : IsManifold (J (Fin d)) ∞ {x : M // f x = b} := B.isManifold
+      let D' := A.ambientDiffeomorphToLevel B D hD
+      have h := hSmooth.map_diffeomorph D'
+      rw [← Set.range_comp] at h
+      exact h
 
 end
 

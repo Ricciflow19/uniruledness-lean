@@ -55,6 +55,26 @@ def ambientDiffeomorphLevelHomeomorph (f : M → ℝ) {a b : ℝ}
   continuous_toFun := (D.contMDiff.continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (D.symm.contMDiff.continuous.comp continuous_subtype_val).subtype_mk _
 
+/-- Restriction to regular levels preserves the induced
+smooth structures when the ambient diffeomorphism carries
+one level onto the other. -/
+def RegularLevelAtlas.ambientDiffeomorphToLevel
+    {f : M → ℝ} {a b : ℝ} {d : ℕ}
+    (A : RegularLevelAtlas (I := ι) f a d) (B : RegularLevelAtlas (I := ι) f b d)
+    (D : M ≃ₘ^∞⟮J ι, J ι⟯ M) (hD : ∀ x, f x = a ↔ f (D x) = b) :
+    letI := A.chartedSpace
+    letI := B.chartedSpace
+    {x : M // f x = a} ≃ₘ^∞⟮J (Fin d), J (Fin d)⟯ {x : M // f x = b} := by
+  letI := A.chartedSpace
+  letI := B.chartedSpace
+  let F := ambientDiffeomorphLevelHomeomorph f D hD
+  exact {
+    toEquiv := F.toEquiv
+    contMDiff_toFun := (B.contMDiff_into_iff (J (Fin d)) F).mpr
+      (D.contMDiff.comp A.contMDiff_subtype_val)
+    contMDiff_invFun := (A.contMDiff_into_iff (J (Fin d)) F.symm).mpr
+      (D.symm.contMDiff.comp B.contMDiff_subtype_val) }
+
 end
 
 end Uniruledness.AbelianCover

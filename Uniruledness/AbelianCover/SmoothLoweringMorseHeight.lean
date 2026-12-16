@@ -64,6 +64,37 @@ private theorem smoothPositivePart_eq_of_le {ε t : ℝ} (hε : 0 < ε) (ht : ε
   rw [hIntegral] at hSum
   linarith
 
+/-- Smooth the positive part on a prescribed window,
+with the original affine functions on both sides. -/
+theorem exists_smooth_positive_part_with_affine_ends {ε : ℝ} (hε : 0 < ε) :
+    ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ (∀ t ≤ -ε, ψ t = 0) ∧
+      (∀ t ≥ ε, ψ t = t) ∧ ∀ t, 0 ≤ deriv ψ t ∧ deriv ψ t ≤ 1 := by
+  let δ := ε - smoothPositivePart ε ε
+  have hC : Continuous (fun x : ℝ => Real.smoothTransition (x / ε)) :=
+    Real.smoothTransition.continuous.comp (continuous_id.div_const ε)
+  have hLe : smoothPositivePart ε ε ≤ ε := by
+    have h := intervalIntegral.integral_mono_on hε.le (hC.intervalIntegrable 0 ε)
+      (intervalIntegrable_const (μ := volume) (c := (1 : ℝ)))
+      (fun x _ => Real.smoothTransition.le_one (x / ε))
+    simpa [smoothPositivePart] using h
+  have hδ : 0 ≤ δ := sub_nonneg.mpr hLe
+  have hδε : δ ≤ ε := sub_le_self _ (smoothPositivePart_nonneg hε ε)
+  let ψ (t : ℝ) := smoothPositivePart ε (t + δ)
+  refine ⟨ψ, (contDiff_smoothPositivePart ε).comp (contDiff_id.add contDiff_const), ?_, ?_, ?_⟩
+  · intro t ht
+    exact smoothPositivePart_nonpos hε (by linarith)
+  · intro t ht
+    change smoothPositivePart ε (t + δ) = t
+    rw [smoothPositivePart_eq_of_le hε (show ε ≤ t + δ by linarith)]
+    dsimp [δ]
+    ring
+  · intro t
+    have hDer := ((hasDerivAt_smoothPositivePart ε (t + δ)).comp t
+      ((hasDerivAt_id t).add_const δ)).deriv
+    change deriv ψ t = Real.smoothTransition ((t + δ) / ε) * 1 at hDer
+    rw [hDer, mul_one]
+    exact ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
+
 /-- Lower a given height to an intermediate value above a
 cutoff. The lowering is constant near the chosen height,
 vanishes below the cutoff and has derivative less than one. -/

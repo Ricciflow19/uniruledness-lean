@@ -4201,4 +4201,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_traced_normal_relations_at_regular_level
           #print axioms Uniruledness.AbelianCover.exists_normalization_core_with_traced_level_relations_and_last_belt
           #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_moving_tubularIsotopy
+          #print axioms Uniruledness.AbelianCover.exists_smooth_positive_part_with_affine_ends
+          #print axioms Uniruledness.AbelianCover.exists_smooth_belt_diameter_parameter
+          #print axioms Uniruledness.AbelianCover.periodic_extension_eventuallyEq_translated
+          #print axioms Uniruledness.AbelianCover.contMDiff_periodic_extension_of_matching_germs
+          #print axioms Uniruledness.AbelianCover.injective_mfderiv_periodic_extension_of_matching_germs
+          #print axioms Uniruledness.AbelianCover.exists_smooth_periodic_circle_crossing_belt_of_return_arc
+          #print axioms Uniruledness.AbelianCover.circle_exp_smooth_and_immersive
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorphAt_circle_period_one
+          #print axioms Uniruledness.AbelianCover.contMDiff_circle_of_smooth_real_lift
+          #print axioms Uniruledness.AbelianCover.injective_mfderiv_circle_of_immersive_real_lift
+          #print axioms Uniruledness.AbelianCover.immersive_circle_of_periodic_lift
+          #print axioms Uniruledness.AbelianCover.HasSmoothCircleCrossingBelt.map_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_smooth_belt_circle_with_embedded_return_arc
+          #print axioms Uniruledness.AbelianCover.exists_smooth_belt_crossing_circle_at_index_one_morse_transition
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.ambientDiffeomorphToLevel
+          #print axioms Uniruledness.AbelianCover.exists_framed_tube_of_oriented_embedded_circle
+          #print axioms Uniruledness.AbelianCover.exists_framed_tube_of_smooth_belt_circle
+          #print axioms Uniruledness.AbelianCover.path_classes_across_band
+          #print axioms Uniruledness.AbelianCover.handleSlideLoop_class
+          #print axioms Uniruledness.AbelianCover.transportedLoop_symm
+          #print axioms Uniruledness.AbelianCover.relatorSlide_of_band
           LEAN
