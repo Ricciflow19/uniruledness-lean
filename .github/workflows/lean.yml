@@ -4096,4 +4096,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_compactGradientLikeFlow_matching_proper_morse_charts
           #print axioms Uniruledness.AbelianCover.exists_proper_morse_flow_without_index_one_connections_in_band
           #print axioms Uniruledness.AbelianCover.exists_unique_morse_connection_from_minimum_in_connected_zero_one_band
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_disk_chart_with_band_control
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_aligned_disk_chart_with_band_control
+          #print axioms Uniruledness.AbelianCover.exists_reorder_morse_critical_values_of_no_connecting_orbit_in_height_window
+          #print axioms Uniruledness.AbelianCover.height_bands_eq_of_eq_off_support_in_open_height_window
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_value_adjacent_to_chosen_lower_point
+          #print axioms Uniruledness.AbelianCover.exists_restricted_morse_chart_of_add_constant_germ
+          #print axioms Uniruledness.AbelianCover.exists_unique_connection_at_new_height_level_of_common_flow
+          #print axioms Uniruledness.AbelianCover.exists_remove_critical_points_in_separable_height_tube_with_local_formula
+          #print axioms Uniruledness.AbelianCover.exists_cancel_minimum_morse_tube_in_open_height_window
+          #print axioms Uniruledness.AbelianCover.exists_cancel_minimum_and_index_one_pair_by_height_lowering
+          #print axioms Uniruledness.AbelianCover.exists_cancel_highest_minimum_in_connected_zero_one_morse_band
+          #print axioms Uniruledness.AbelianCover.exists_remove_all_minima_in_connected_zero_one_morse_band
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.exists_of_eqOn_compl
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.diffeomorphOfSameLevel
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_same_level
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
           LEAN

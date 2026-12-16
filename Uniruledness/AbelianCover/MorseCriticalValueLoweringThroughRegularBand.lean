@@ -25,7 +25,7 @@ set_option maxHeartbeats 4800000 in
 quadratic disk chart aligned with the ambient vector field.
 The perturbation changes the slope along that field only
 by a positive factor. -/
-theorem exists_lower_morse_critical_value_in_aligned_disk_chart
+theorem exists_lower_morse_critical_value_in_aligned_disk_chart_with_band_control
     (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f)
     (W : ∀ y : M, TangentSpace (Model D) y)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
@@ -38,7 +38,7 @@ theorem exists_lower_morse_critical_value_in_aligned_disk_chart
     (hDomain : closedBall (0 : E) (Real.sqrt (f p - k)) ×ˢ closedBall (0 : V) ρ ⊆ T.source)
     (hAligned : ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) :
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = b ∧ (∀ y, g y ≤ f y) ∧
-      (∃ K : Set M, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ici k ∧
+      (∃ K : Set M, IsCompact K ∧ EqOn g f Kᶜ ∧ (∀ y ∈ K, k ≤ g y ∧ f y ≤ f p + ρ ^ 2) ∧
         (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p) ∧
         (∀ y ∈ K, y ≠ p → (0 : ℝ) < mfderiv (Model D) R f y (W y))) ∧
       (∀ l u, IsCompact (g ⁻¹' Icc l u)) ∧
@@ -48,8 +48,8 @@ theorem exists_lower_morse_critical_value_in_aligned_disk_chart
         let dg : ℝ := mfderiv (Model D) R g y (W y)
         let df : ℝ := mfderiv (Model D) R f y (W y)
         dg = a * df := by
-  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff, hKHeight, hKCrit⟩, hCrit, hGerm, hModelSlope⟩ :=
-    exists_lower_morse_critical_value_in_disk_chart f hf p T hT hTi hpT hHeightT hkb hbp hρ hDomain
+  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff, hBandControl, hKCrit⟩, hCrit, hGerm, hModelSlope⟩ :=
+    exists_lower_morse_critical_value_in_disk_chart_with_band_control f hf p T hT hTi hpT hHeightT hkb hbp hρ hDomain
   have hCompactG (l u : ℝ) : IsCompact (g ⁻¹' Icc l u) := by
     apply (hK.union (hCompact l u)).of_isClosed_subset (isClosed_Icc.preimage hg.continuous)
     intro y hy
@@ -77,7 +77,7 @@ theorem exists_lower_morse_critical_value_in_aligned_disk_chart
     have hfTest : fderiv ℝ (f ∘ T) z (quadraticMorseGradientField z) = s * df := hTest f hf
     have hPos : 0 < df := (mul_pos_iff_of_pos_left hs).mp (hfTest ▸ hOldModel z hz hZ)
     exact T.right_inv (hKT hy) ▸ hPos
-  refine ⟨g, hg, hVal, hBelow, ⟨K, hK, hOff, hKHeight, hKCrit, hKPos⟩, hCompactG, hCrit, hGerm, fun y => ?_⟩
+  refine ⟨g, hg, hVal, hBelow, ⟨K, hK, hOff, hBandControl, hKCrit, hKPos⟩, hCompactG, hCrit, hGerm, fun y => ?_⟩
   by_cases hy : y ∈ T.target
   · let z := T.symm y
     have hz : z ∈ T.source := T.map_target hy
@@ -105,6 +105,40 @@ theorem exists_lower_morse_critical_value_in_aligned_disk_chart
     have hD : dg = df := congrArg (fun L : D →L[ℝ] ℝ => L (W y))
       (mfderiv_toModel_eq_of_eventuallyEq (I := Model D) he)
     exact ⟨1, one_pos, hD.trans (one_mul df).symm⟩
+
+set_option maxHeartbeats 4800000 in
+/-- Lower a critical value in a sufficiently long smooth
+quadratic disk chart aligned with the ambient vector field.
+The perturbation changes the slope along that field only
+by a positive factor. -/
+theorem exists_lower_morse_critical_value_in_aligned_disk_chart
+    (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f)
+    (W : ∀ y : M, TangentSpace (Model D) y)
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    (p : M) {k b ρ : ℝ} (hkb : k < b) (hbp : b < f p) (hρ : 0 < ρ)
+    (T : OpenPartialHomeomorph (E × V) M)
+    (hT : ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source)
+    (hTi : ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target)
+    (hpT : T 0 = p)
+    (hHeightT : ∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f p) z)
+    (hDomain : closedBall (0 : E) (Real.sqrt (f p - k)) ×ˢ closedBall (0 : V) ρ ⊆ T.source)
+    (hAligned : ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) :
+    ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = b ∧ (∀ y, g y ≤ f y) ∧
+      (∃ K : Set M, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ici k ∧
+        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p) ∧
+        (∀ y ∈ K, y ≠ p → (0 : ℝ) < mfderiv (Model D) R f y (W y))) ∧
+      (∀ l u, IsCompact (g ⁻¹' Icc l u)) ∧
+      {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
+      (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
+      ∀ y, ∃ a : ℝ, 0 < a ∧
+        let dg : ℝ := mfderiv (Model D) R g y (W y)
+        let df : ℝ := mfderiv (Model D) R f y (W y)
+        dg = a * df := by
+  obtain ⟨g, hg, hgp, hBelow, ⟨K, hK, hOff, hBound, hCritK, hPosK⟩, hCompactG, hCrit, hGerm, hSlope⟩ :=
+    exists_lower_morse_critical_value_in_aligned_disk_chart_with_band_control f hf W hCompact p
+      hkb hbp hρ T hT hTi hpT hHeightT hDomain hAligned
+  exact ⟨g, hg, hgp, hBelow, ⟨K, hK, hOff, fun y hy => (hBound y hy).1.trans (hBelow y), hCritK, hPosK⟩,
+    hCompactG, hCrit, hGerm, hSlope⟩
 
 set_option maxHeartbeats 4700000 in
 /-- Through any proper regular band below a Morse point,

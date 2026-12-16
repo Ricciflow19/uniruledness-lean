@@ -28,7 +28,7 @@ set_option maxHeartbeats 5400000 in
 the bottom of the descending disk chart and the original
 critical value. A compactly supported perturbation preserves
 the set of critical points. -/
-theorem exists_lower_morse_critical_value_in_disk_chart
+theorem exists_lower_morse_critical_value_in_disk_chart_with_band_control
     (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f) (p : M)
     (T : OpenPartialHomeomorph (E × V) M)
     (hT : ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source)
@@ -38,7 +38,8 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     {c d ρ : ℝ} (hcd : c < d) (hdp : d < f p) (hρ : 0 < ρ)
     (hDomain : closedBall (0 : E) (Real.sqrt (f p - c)) ×ˢ closedBall (0 : V) ρ ⊆ T.source) :
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = d ∧ (∀ y, g y ≤ f y) ∧
-      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ici c ∧
+      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧
+        (∀ y ∈ K, c ≤ g y ∧ f y ≤ f p + ρ ^ 2) ∧
         (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p)) ∧
       {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
       (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
@@ -79,14 +80,6 @@ theorem exists_lower_morse_critical_value_in_disk_chart
   have hKT : K ⊆ T.target := by
     rintro _ ⟨z, hz, rfl⟩
     exact T.map_source (hDomain hz)
-  have hKHeight : K ⊆ f ⁻¹' Ici c := by
-    rintro y ⟨z, hz, rfl⟩
-    change c ≤ f (T z)
-    rw [hHeight z (hDomain hz)]
-    have hCap := pow_le_pow_left₀ (norm_nonneg z.1) (mem_closedBall_zero_iff.mp hz.1) 2
-    rw [Real.sq_sqrt hGap.le] at hCap
-    change c ≤ f p + (‖z.2‖ ^ 2 - ‖z.1‖ ^ 2)
-    linarith [sq_nonneg ‖z.2‖]
   have hCentre : (0 : E × V) ∈ T.source :=
     hDomain ⟨mem_closedBall_self (Real.sqrt_nonneg _), mem_closedBall_self hρ.le⟩
   have hValue : g p = d := by
@@ -104,6 +97,36 @@ theorem exists_lower_morse_critical_value_in_disk_chart
   have hModelF (z : E × V) (hz : z ∈ T.source) :
       f (T z) = f p + loweredWeightedQuadraticMorse κ (fun _ => 0) z := by
     rw [hHeight z hz, loweredWeightedQuadraticMorse, sub_zero]
+  have hBandControl (y : M) (hy : y ∈ K) : c ≤ g y ∧ f y ≤ f p + ρ ^ 2 := by
+    obtain ⟨z, hz, rfl⟩ := hy
+    have hGapZ : ‖z.1‖ ^ 2 ≤ f p - c := by
+      have h := pow_le_pow_left₀ (norm_nonneg z.1) (mem_closedBall_zero_iff.mp hz.1) 2
+      rwa [Real.sq_sqrt hGap.le] at h
+    have hUpperZ : ‖z.2‖ ^ 2 ≤ ρ ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg z.2) (mem_closedBall_zero_iff.mp hz.2) 2
+    have hAnti : Antitone μ :=
+      antitone_of_deriv_nonpos (hμ.differentiable (by simp)) fun t => (hμD t).2
+    have hMono : Monotone (fun t : ℝ => t + μ t) := by
+      have hId : Differentiable ℝ (fun t : ℝ => t) := differentiable_id
+      have hDiff := hμ.differentiable (by simp)
+      refine monotone_of_deriv_nonneg (hId.add hDiff) fun t => ?_
+      change 0 ≤ deriv ((fun t : ℝ => t) + μ) t
+      rw [deriv_add (hId t) (hDiff t), show deriv (fun t : ℝ => t) t = 1 from deriv_id t]
+      linarith [(hμD t).1]
+    have hMu : μ (weightedMorseRadiusSq κ z) ≤ μ (‖z.1‖ ^ 2) := by
+      apply hAnti
+      change ‖z.1‖ ^ 2 ≤ ‖z.1‖ ^ 2 + κ * ‖z.2‖ ^ 2
+      exact le_add_of_nonneg_right (mul_nonneg hκ.le (sq_nonneg _))
+    have hS := hMono hGapZ
+    change ‖z.1‖ ^ 2 + μ (‖z.1‖ ^ 2) ≤ f p - c + μ (f p - c) at hS
+    rw [hNegSupport _ le_rfl, add_zero] at hS
+    refine ⟨?_, ?_⟩
+    · rw [hLocal z (hDomain hz), hHeight z (hDomain hz)]
+      change c ≤ f p + (‖z.2‖ ^ 2 - ‖z.1‖ ^ 2) + -μ (weightedMorseRadiusSq κ z)
+      linarith [sq_nonneg ‖z.2‖]
+    · rw [hHeight z (hDomain hz)]
+      change f p + (‖z.2‖ ^ 2 - ‖z.1‖ ^ 2) ≤ f p + ρ ^ 2
+      linarith [sq_nonneg ‖z.1‖]
   have hDerivative {j : M → ℝ} {ν : ℝ → ℝ} (hν : ContDiff ℝ ∞ ν)
       (hModel : ∀ z ∈ T.source, j (T z) = f p + loweredWeightedQuadraticMorse κ ν z)
       {z : E × V} (hz : z ∈ T.source) :
@@ -149,7 +172,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     change g y = f y + -θ (f p - weightedMorseRadiusSq κ (T.symm y)) at he
     rw [hθY] at he
     exact he
-  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff, hKHeight, fun y hy => hCenterCrit y (hKT hy)⟩, ?_, ?_, ?_⟩
+  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff, hBandControl, fun y hy => hCenterCrit y (hKT hy)⟩, ?_, ?_, ?_⟩
   · ext y
     change mfderiv (Model D) R g y = 0 ↔ mfderiv (Model D) R f y = 0
     by_cases hy : y ∈ T.target
@@ -168,6 +191,33 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     rw [hDerivative hμ hModelG hz]
     exact fderiv_loweredWeightedQuadraticMorse_gradientField_pos hκ.le
       (hμ.differentiable (by simp)) hμD hne
+
+set_option maxHeartbeats 5400000 in
+/-- Lower the critical value to any height strictly between
+the bottom of the descending disk chart and the original
+critical value. A compactly supported perturbation preserves
+the set of critical points. -/
+theorem exists_lower_morse_critical_value_in_disk_chart
+    (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f) (p : M)
+    (T : OpenPartialHomeomorph (E × V) M)
+    (hT : ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source)
+    (hTi : ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target)
+    (hp : T 0 = p)
+    (hHeight : ∀ z ∈ T.source, f (T z) = f p + quadraticMorseFunction z)
+    {c d ρ : ℝ} (hcd : c < d) (hdp : d < f p) (hρ : 0 < ρ)
+    (hDomain : closedBall (0 : E) (Real.sqrt (f p - c)) ×ˢ closedBall (0 : V) ρ ⊆ T.source) :
+    ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = d ∧ (∀ y, g y ≤ f y) ∧
+      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ici c ∧
+        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p)) ∧
+      {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
+      (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
+      ∀ z ∈ T.source, z ≠ 0 →
+        0 < fderiv ℝ (g ∘ T) z (quadraticMorseGradientField z) := by
+  obtain ⟨g, hg, hgp, hBelow, ⟨K, hKT, hK, hOff, hBound, hCritK⟩, hCrit, hGerm, hSlope⟩ :=
+    exists_lower_morse_critical_value_in_disk_chart_with_band_control f hf p T hT hTi hp
+      hHeight hcd hdp hρ hDomain
+  exact ⟨g, hg, hgp, hBelow, ⟨K, hKT, hK, hOff, fun y hy => (hBound y hy).1.trans (hBelow y), hCritK⟩,
+    hCrit, hGerm, hSlope⟩
 
 end
 
