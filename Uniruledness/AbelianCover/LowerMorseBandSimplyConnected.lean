@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.MorseBandCubicalFillings
+import Uniruledness.AbelianCover.LowerMorseBandPathConnected
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 
 /-! Passing below handles of index at least three preserves
@@ -42,71 +42,16 @@ theorem simplyConnectedSpace_lower_morse_band_of_high_indices
   let L := f ⁻¹' Icc a c
   let i : C(L, K) := heightBandLowerInclusion f hcb.le
   let : SimplyConnectedSpace K := hSC
-  let Crit := f '' {p | mfderiv (J ι) R f p = 0}
-  have hCrit : IsClosed Crit := (hFinite.image f).isClosed
-  have hWindow (r : ℝ) (hr : ∀ y, f y = r → mfderiv (J ι) R f y ≠ 0) :
-      ∃ δ > 0, ∀ y, f y ∈ Icc (r - δ) (r + δ) → mfderiv (J ι) R f y ≠ 0 := by
-    have hR : r ∈ Critᶜ := by
-      rintro ⟨y, hy, heq⟩
-      exact hr y heq hy
-    obtain ⟨δ, hδ, hSub⟩ := Metric.mem_nhds_iff.mp (hCrit.isOpen_compl.mem_nhds hR)
-    refine ⟨δ / 2, half_pos hδ, fun y hy h => ?_⟩
-    have hBall : f y ∈ ball r δ := by
-      rw [mem_ball, Real.dist_eq, abs_lt]
-      exact ⟨by linarith [hy.1], by linarith [hy.2]⟩
-    exact (hSub hBall) ⟨y, h, rfl⟩
-  obtain ⟨δa, hδa, hWa⟩ := hWindow a hRegA
-  obtain ⟨δb, hδb, hWb⟩ := hWindow b hRegB
-  obtain ⟨δc, hδc, hWc⟩ := hWindow c hRegC
-  let η := min (min δa δb) (min δc (min ((c - a) / 2) ((b - c) / 2)))
-  have hη : 0 < η := lt_min (lt_min hδa hδb)
-    (lt_min hδc (lt_min (half_pos (sub_pos.mpr hac)) (half_pos (sub_pos.mpr hcb))))
-  have hηa : η ≤ δa := (min_le_left _ _).trans (min_le_left _ _)
-  have hηb : η ≤ δb := (min_le_left _ _).trans (min_le_right _ _)
-  have hηc : η ≤ δc := (min_le_right _ _).trans (min_le_left _ _)
-  have hSep₁ : a + η ≤ c - η := by
-    have h := (min_le_right (min δa δb) _).trans
-      ((min_le_right δc _).trans (min_le_left ((c - a) / 2) ((b - c) / 2)))
-    dsimp [η]
-    linarith
-  have hSep₂ : c + η ≤ b - η := by
-    have h := (min_le_right (min δa δb) _).trans
-      ((min_le_right δc _).trans (min_le_right ((c - a) / 2) ((b - c) / 2)))
-    dsimp [η]
-    linarith
-  have hFill {d : ℕ} (hd : d ≤ 2) (F : C(I^(Fin d), K))
-      (hF : ∀ x ∈ Cube.boundary (Fin d), f (F x).val ≤ c) :
-      ∃ G : C(I^(Fin d), L), ∀ x ∈ Cube.boundary (Fin d), (G x).val = (F x).val :=
-    exists_cubical_filling_in_lower_morse_band f hf hCompact hFinite hDistinct hMorse
-      hη hSep₁ hSep₂
-      (fun y hy => hWa y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-      (fun y hy => hWb y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-      (fun y hy => hWc y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-      (fun y hy h => (show d < 3 by omega).trans_le (hIndex y hy h)) F hF
+  have hFill (F : C(I^(Fin 2), K))
+      (hF : ∀ x ∈ Cube.boundary (Fin 2), f (F x).val ≤ c) :
+      ∃ G : C(I^(Fin 2), L), ∀ x ∈ Cube.boundary (Fin 2), (G x).val = (F x).val :=
+    exists_cubical_filling_below_regular_morse_cut f hf hCompact hFinite hDistinct hMorse hac hcb
+      hRegA hRegB hRegC (fun y hy h => (by decide : (2 : ℕ) < 3).trans_le (hIndex y hy h)) F hF
   apply simply_connected_iff_paths_homotopic'.mpr
   constructor
-  · refine ⟨hNonempty.to_subtype, fun x y => ?_⟩
-    let p := PathConnectedSpace.somePath (i x) (i y)
-    let F : C(I^(Fin 1), K) :=
-      ⟨fun t => p (t 0), p.continuous.comp (continuous_apply _)⟩
-    have hF (t : I^(Fin 1)) (ht : t ∈ Cube.boundary (Fin 1)) : f (F t).val ≤ c := by
-      obtain ⟨k, hk⟩ := ht
-      have h0 : k = 0 := Subsingleton.elim _ _
-      subst k
-      rcases hk with h | h
-      · change f (p (t 0)).val ≤ c
-        rw [h, p.source]
-        exact x.property.2
-      · change f (p (t 0)).val ≤ c
-        rw [h, p.target]
-        exact y.property.2
-    obtain ⟨G, hG⟩ := hFill (by decide : (1 : ℕ) ≤ 2) F hF
-    let q : C(I, L) := ⟨fun t => G (fun _ => t), G.continuous.comp (continuous_pi fun _ => continuous_id)⟩
-    refine ⟨{ toContinuousMap := q, source' := ?_, target' := ?_ }⟩
-    · apply Subtype.ext
-      exact (hG (fun _ => 0) ⟨0, Or.inl rfl⟩).trans (congrArg Subtype.val p.source)
-    · apply Subtype.ext
-      exact (hG (fun _ => 1) ⟨0, Or.inr rfl⟩).trans (congrArg Subtype.val p.target)
+  · exact pathConnectedSpace_lower_morse_band_of_indices_ge_two f hf hCompact hFinite hDistinct hMorse
+      hac hcb hRegA hRegB hRegC (fun y hy h => (by decide : (2 : ℕ) ≤ 3).trans (hIndex y hy h))
+      hNonempty inferInstance
   · intro x y p q
     obtain ⟨H⟩ := SimplyConnectedSpace.paths_homotopic (p.map i.continuous) (q.map i.continuous)
     let F : C(I^(Fin 2), K) :=
@@ -128,7 +73,7 @@ theorem simplyConnectedSpace_lower_morse_band_of_high_indices
           exact x.property.2
         · rw [h, H.target]
           exact y.property.2
-    obtain ⟨G, hG⟩ := hFill (by decide : (2 : ℕ) ≤ 2) F hF
+    obtain ⟨G, hG⟩ := hFill F hF
     let e : (I^(Fin 2)) ≃ₜ I × I := Homeomorph.finTwoArrow
     let P : C(I × I, L) := G.comp ⟨e.symm, e.symm.continuous⟩
     have he₀ (z : I × I) : e.symm z 0 = z.1 := congrArg Prod.fst (e.apply_symm_apply z)

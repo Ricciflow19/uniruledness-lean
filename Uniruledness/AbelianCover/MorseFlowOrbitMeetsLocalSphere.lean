@@ -159,6 +159,47 @@ theorem exists_morseGradientFlow_meets_negative_sphere
   rw [hAdd, ← show c.symm z = Φ (x, t) from c.left_inv (hUS htU), he, hu]
   simp [quadraticMorseGradientFlow]
 
+include hModel in
+/-- Every nearby point off the positive axis exits through
+the negative-radius cylinder in backward time. Its positive
+coordinate contracts along that segment. -/
+theorem morseGradientFlow_backward_exit_negative_radius
+    {r R : ℝ} (hr : 0 < r) (hrR : r < R)
+    (hBall : ∀ z ∈ ball (0 : E × V) R, z ∈ c.target ∧ c.symm z ∈ U)
+    (u : E) (v : V) (hu : 0 < ‖u‖) (hur : ‖u‖ < r) (hvr : ‖v‖ < r) :
+    ∃ t < 0, ∃ w : sphere (0 : E) r,
+      Φ (c.symm (u, v), t) = c.symm (w.val, Real.exp t • v) ∧
+      ‖Real.exp t • v‖ ≤ ‖v‖ := by
+  let s := Real.log (r / ‖u‖)
+  let a := -Real.log (R / ‖u‖)
+  let b := Real.log (R / r)
+  obtain ⟨hs, hsa, hScale, hBounds⟩ := exp_time_to_scaled_norm hu hur hrR
+  have ha : a < -s := neg_lt_neg hsa
+  have hbExp : Real.exp b = R / r := Real.exp_log (div_pos (hr.trans hrR) hr)
+  have hb : 0 < b := by
+    apply Real.exp_lt_exp.mp
+    rw [Real.exp_zero, hbExp]
+    exact (lt_div_iff₀ hr).mpr (by simpa using hrR)
+  have hDom (t : ℝ) (ht : t ∈ Ioo a b) :
+      quadraticMorseGradientFlow t (u, v) ∈ c.target ∧
+        c.symm (quadraticMorseGradientFlow t (u, v)) ∈ U := by
+    apply hBall
+    rw [mem_ball_zero_iff, quadraticMorseGradientFlow, Prod.norm_def, max_lt_iff]
+    simp only [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    refine ⟨hBounds (-t) (neg_lt.mp ht.1), ?_⟩
+    have hExp : Real.exp t < R / r := (Real.exp_lt_exp.mpr ht.2).trans_eq hbExp
+    exact (mul_lt_mul_of_pos_left hvr (Real.exp_pos t)).trans ((lt_div_iff₀ hr).mp hExp)
+  have ht : -s < 0 := neg_neg_of_pos hs
+  have h := @hModel (u, v) a b ⟨ha.trans ht, hb⟩ hDom (-s) ⟨ha, ht.trans hb⟩
+  have hw : Real.exp s • u ∈ sphere (0 : E) r := by
+    rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact hScale
+  refine ⟨-s, ht, ⟨Real.exp s • u, hw⟩, ?_, ?_⟩
+  · simpa only [quadraticMorseGradientFlow, neg_neg] using h
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact mul_le_of_le_one_left (norm_nonneg v) (Real.exp_le_one_iff.mpr ht.le)
+
+
 end
 
 end Uniruledness.AbelianCover

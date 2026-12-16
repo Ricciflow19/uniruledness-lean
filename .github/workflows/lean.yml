@@ -4066,4 +4066,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_cubical_filling_in_lower_morse_band
           #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_lower_morse_band_of_high_indices
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_simplyConnected_low_psc_cut
+          #print axioms Uniruledness.AbelianCover.exists_closed_regular_height_window
+          #print axioms Uniruledness.AbelianCover.exists_cubical_filling_below_regular_morse_cut
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_lower_morse_band_of_indices_ge_two
+          #print axioms Uniruledness.AbelianCover.isPathConnected_open_height_band_of_regular_closed_band
+          #print axioms Uniruledness.AbelianCover.exists_pathConnected_zero_one_cut_of_index_ordered_morse_band
+          #print axioms Uniruledness.AbelianCover.isOpen_backward_basin_of_morse_minimum
+          #print axioms Uniruledness.AbelianCover.exists_path_in_closed_height_band_of_backward_orbit_limit
+          #print axioms Uniruledness.AbelianCover.backward_morse_band_partition_by_open_basins
+          #print axioms Uniruledness.AbelianCover.morseGradientFlow_backward_exit_negative_radius
+          #print axioms Uniruledness.AbelianCover.exists_open_morse_negative_exit_neighborhood
+          #print axioms Uniruledness.AbelianCover.isOpen_orbit_saturation_union_morse_backward_basin
+          #print axioms Uniruledness.AbelianCover.negative_morse_sphere_meets_both_lower_parts_of_connected_crossing
+          #print axioms Uniruledness.AbelianCover.exists_unique_index_one_morse_connection_of_distinct_branches
           LEAN
