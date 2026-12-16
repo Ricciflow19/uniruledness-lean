@@ -1527,3 +1527,5 @@ import Uniruledness.AbelianCover.RelativeCubeFromHomotopySurjectivity
 import Uniruledness.AbelianCover.RelativeCubeFixedBoundary
 import Uniruledness.AbelianCover.SquareBoundaryContractibility
 import Uniruledness.AbelianCover.NormalizationRelativeDiskHomotopy
+import Uniruledness.AbelianCover.MorseBirthDeathModel
+import Uniruledness.AbelianCover.MorseBirthDeathChart

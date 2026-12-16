@@ -14,8 +14,8 @@ variable {n : ℕ}
 private abbrev V (n : ℕ) := Fin n → ℝ
 
 /-- Hessians depend only on the germ of the height function. -/
-theorem morseHessianMatrix_congr_of_eventuallyEq {f g : V n → ℝ} {x : V n}
-    (h : f =ᶠ[𝓝 x] g) : morseHessianMatrix f x = morseHessianMatrix g x := by
+theorem morseHessianMatrix_congr_of_eventuallyEq {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {f g : (ι → ℝ) → ℝ} {x : ι → ℝ} (h : f =ᶠ[𝓝 x] g) : morseHessianMatrix f x = morseHessianMatrix g x := by
   unfold morseHessianMatrix
   rw [h.fderiv.fderiv_eq]
 

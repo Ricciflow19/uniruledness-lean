@@ -3706,4 +3706,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.squareBoundary_homotopicRel_const_of_simplyConnected
           #print axioms Uniruledness.AbelianCover.normalization_incoming_path_homotopic_into_boundary
           #print axioms Uniruledness.AbelianCover.normalization_incoming_disk_homotopic_rel_boundary
+          #print axioms Uniruledness.AbelianCover.exists_smooth_cutoff_coordinate_map_of_chart
+          #print axioms Uniruledness.AbelianCover.fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero
+          #print axioms Uniruledness.AbelianCover.fderiv_birthDeathHeight_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.birthDeathHeight_regular_of_neg_parameter
+          #print axioms Uniruledness.AbelianCover.birthDeathHeight_critical_points_of_pos_parameter
+          #print axioms Uniruledness.AbelianCover.morseHessianMatrix_birthDeathHeight
+          #print axioms Uniruledness.AbelianCover.isUnit_birthDeathHeight_hessian_of_pos_parameter
+          #print axioms Uniruledness.AbelianCover.birthDeathHeight_negative_directions_of_pos_axis
+          #print axioms Uniruledness.AbelianCover.birthDeathHeight_negative_directions_of_neg_axis
+          #print axioms Uniruledness.AbelianCover.exists_local_birthDeath_unfolding
           LEAN
