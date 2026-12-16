@@ -3865,4 +3865,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_gradientFlow_realizing_level_isotopy
           #print axioms Uniruledness.AbelianCover.exists_gradientFlow_with_transverse_connecting_orbits
           #print axioms Uniruledness.AbelianCover.exists_properMorse_transverse_connecting_orbits
+          #print axioms Uniruledness.AbelianCover.exists_complementary_intersection_product_chart
+          #print axioms Uniruledness.AbelianCover.exists_complementary_closedIntersection_product_chart
+          #print axioms Uniruledness.AbelianCover.exists_regular_orbit_tube_chart
+          #print axioms Uniruledness.AbelianCover.exists_transverse_connecting_orbit_tube
+          #print axioms Uniruledness.AbelianCover.exists_morse_connecting_orbit_tube_at_level
+          #print axioms Uniruledness.AbelianCover.unitAxisLinearEquiv_norm_sq
+          #print axioms Uniruledness.AbelianCover.quadraticMorseFunction_positive_axis
+          #print axioms Uniruledness.AbelianCover.quadraticMorseFunction_negative_axis
+          #print axioms Uniruledness.AbelianCover.positiveMorseAxisLinearEquiv_zero_transverse
+          #print axioms Uniruledness.AbelianCover.negativeMorseAxisLinearEquiv_zero_transverse
+          #print axioms Uniruledness.AbelianCover.exists_adjacent_quadraticMorse_axis_coordinates
+          #print axioms Uniruledness.AbelianCover.separableQuadraticHeightChart_smooth
+          #print axioms Uniruledness.AbelianCover.exists_morse_axis_regular_height_coordinates
+          #print axioms Uniruledness.AbelianCover.exists_height_preserving_chart_interpolation
+          #print axioms Uniruledness.AbelianCover.exists_separable_height_profile_coordinates
+          #print axioms Uniruledness.AbelianCover.exists_cancel_exact_birthDeath_pair
           LEAN

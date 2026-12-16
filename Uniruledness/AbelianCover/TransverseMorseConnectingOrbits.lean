@@ -53,6 +53,7 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
     ∀ (e : P → N) (j : Q → N),
       ContMDiff (Model D) (Model (Fin d → ℝ)) ∞ e →
       ContMDiff (Model D') (Model (Fin d → ℝ)) ∞ j →
+      IsClosedEmbedding e →
       (∀ x : N, x ∈ range e ↔ Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p)) →
       (∀ x : N, x ∈ range j ↔ Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q)) →
       ∃ (V : ∀ x : M, TangentSpace (Model (I → ℝ)) x) (Ψ : M × ℝ → M) (e₁ : P → N),
@@ -66,6 +67,9 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
         (∀ x, f x ∉ Icc a₁ a₂ → V x = W x) ∧
         (∀ x y, e₁ x = j y → IsTransverseIntersectionAt (D := D) (D' := D') (F := Fin d → ℝ) e₁ j x y) ∧
         (range e₁ ∩ range j).Finite ∧
+        ContMDiff (Model D) (Model (Fin d → ℝ)) ∞ e₁ ∧ IsClosedEmbedding e₁ ∧
+        range e₁ = {x : N | Tendsto (fun t => Ψ (x.val, t)) atBot (𝓝 p)} ∧
+        range j = {x : N | Tendsto (fun t => Ψ (x.val, t)) atTop (𝓝 q)} ∧
         range e₁ ∩ range j =
           {x : N | Tendsto (fun t => Ψ (x.val, t)) atBot (𝓝 p) ∧
             Tendsto (fun t => Ψ (x.val, t)) atTop (𝓝 q)} := by
@@ -73,7 +77,7 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
   let N := {x : M // f x = b}
   let := A.chartedSpace
   let := A.isManifold
-  intro e j he hj hELimit hJLimit
+  intro e j he hj heEmb hELimit hJLimit
   have hLb : l < b := hl.trans (ha₀.trans (ha₁.trans ha₂))
   have hLevel : IsCompact {x : M | f x = b} := hK.of_isClosed_subset
     (isClosed_eq hf.continuous continuous_const)
@@ -104,7 +108,10 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
       exact ⟨z, congrArg R₁ hz⟩
   have hJLimit' (x : N) : x ∈ range j ↔ Tendsto (fun t => Ψ (x.val, t)) atTop (𝓝 q) :=
     (hJLimit x).trans (hForth x q).symm
-  refine ⟨V, Ψ, e₁, hV, hΨ, hZero', hFlow', hAdd', hSlope, hMatch, hTrans, hFinite, ?_⟩
+  have he₁ : ContMDiff (Model D) (Model (Fin d → ℝ)) ∞ e₁ := R₁.contMDiff.comp he
+  have he₁Emb : IsClosedEmbedding e₁ := R₁.toHomeomorph.isClosedEmbedding.comp heEmb
+  refine ⟨V, Ψ, e₁, hV, hΨ, hZero', hFlow', hAdd', hSlope, hMatch, hTrans, hFinite,
+    he₁, he₁Emb, Set.ext hELimit', Set.ext hJLimit', ?_⟩
   ext x
   exact and_congr (hELimit' x) (hJLimit' x)
 

@@ -59,6 +59,10 @@ theorem exists_properMorse_transverse_connecting_orbits
                   (D := EuclideanSpace ℝ (Fin m)) (D' := EuclideanSpace ℝ (Fin n))
                   (F := Fin d → ℝ) e j x y) ∧
                 (range e ∩ range j).Finite ∧
+                ContMDiff (𝓡 m) (Model (Fin d)) ∞ e ∧ IsClosedEmbedding e ∧
+                ContMDiff (𝓡 n) (Model (Fin d)) ∞ j ∧ IsClosedEmbedding j ∧
+                range e = {x : {y : M // f y = b} | Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p.val)} ∧
+                range j = {x : {y : M // f y = b} | Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q.val)} ∧
                 range e ∩ range j =
                   {x : {y : M // f y = b} | Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p.val) ∧
                     Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q.val)} := by
@@ -77,7 +81,7 @@ theorem exists_properMorse_transverse_connecting_orbits
     (morseTaylorMatrix (centeredMorseCoordinateFunction (I := I) f q.val) 0) (hH q) i}
   let : Fact (finrank ℝ V = m + 1) := ⟨hm⟩
   let : Fact (finrank ℝ E = n + 1) := ⟨hn⟩
-  obtain ⟨B, e, j, _, _, he, hj, _, _, hRange⟩ := hSpheres p q b hpb hbq hAdjacent m n d hm hn hd
+  obtain ⟨B, e, j, heEmb, hjEmb, he, hj, _, _, hRange⟩ := hSpheres p q b hpb hbq hAdjacent m n d hm hn hd
   let := B.chartedSpace
   let := B.isManifold
   let l := (f p.val + b) / 2
@@ -114,13 +118,13 @@ theorem exists_properMorse_transverse_connecting_orbits
     intro z
     rw [hRange.2]
     rfl
-  obtain ⟨W', Ψ, e₁, hW', hΨ, hZero', hFlow', hAdd', hSlope, _, hTrans, hFin, hFinal⟩ :=
+  obtain ⟨W', Ψ, e₁, hW', hΨ, hZero', hFlow', hAdd', hSlope, _, hTrans, hFin, he₁, he₁Emb, hE', hJ', hFinal⟩ :=
     exists_gradientFlow_with_transverse_connecting_orbits f hf W hW hK₀ hOff Φ hΦ
       hZero hFlow hAdd hNonneg hl ha₀ ha₁ ha₂ hbu (hCompact l u) hStrip B hSphereDims
-      p.val q.val e j he hj hE hJ
+      p.val q.val e j he hj heEmb hE hJ
   exact ⟨B, W', Ψ, e₁, j, hW', hΨ, hZero', hFlow', hAdd',
     (fun x => (hSlope x).symm ▸ hNonneg x),
-    (fun x hx => (hSlope x).symm ▸ hPos x hx), hTrans, hFin, hFinal⟩
+    (fun x hx => (hSlope x).symm ▸ hPos x hx), hTrans, hFin, he₁, he₁Emb, hj, hjEmb, hE', hJ', hFinal⟩
 
 end
 
