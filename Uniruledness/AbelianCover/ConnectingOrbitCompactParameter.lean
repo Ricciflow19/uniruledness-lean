@@ -102,14 +102,10 @@ theorem contDiff_connectingOrbitCompactHeight {a b : ℝ} (hab : a ≤ b) :
   exact contDiff_const.add ((contDiff_connectingOrbitInitialRadius a b).pow 2)
 
 set_option maxHeartbeats 2900000 in
-/-- The compact height parameter is strictly increasing
-along the closed orbit interval, including its endpoints. -/
-theorem strictMonoOn_connectingOrbitCompactHeight {a b : ℝ} (hab : a < b) :
-    StrictMonoOn (connectingOrbitCompactHeight a b) (Icc (0 : ℝ) 1) := by
-  have hDiff := (contDiff_connectingOrbitCompactHeight hab.le).differentiable (by simp)
-  apply strictMonoOn_of_deriv_pos (convex_Icc _ _) hDiff.continuous.continuousOn
-  intro s hs
-  rw [interior_Icc] at hs
+/-- The height derivative is positive on the open
+connecting segment. -/
+theorem deriv_connectingOrbitCompactHeight_pos {a b : ℝ} (hab : a < b) {s : ℝ} (hs : s ∈ Ioo 0 1) :
+    0 < deriv (connectingOrbitCompactHeight a b) s := by
   have hS := (hasDerivAt_id s).pow 2
   have hN := (hasDerivAt_id s).const_sub (1 : ℝ)
   have hD := hS.add (hN.pow 2)
@@ -126,6 +122,45 @@ theorem strictMonoOn_connectingOrbitCompactHeight {a b : ℝ} (hab : a < b) :
   rw [hFormula]
   exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num) (sub_pos.mpr hab)) hs.1)
     (sub_pos.mpr hs.2)) (sq_pos_of_pos (parameterDenominator_pos s))
+
+/-- The compact height parameter is strictly increasing
+along the closed orbit interval, including its endpoints. -/
+theorem strictMonoOn_connectingOrbitCompactHeight {a b : ℝ} (hab : a < b) :
+    StrictMonoOn (connectingOrbitCompactHeight a b) (Icc (0 : ℝ) 1) := by
+  have hDiff := (contDiff_connectingOrbitCompactHeight hab.le).differentiable (by simp)
+  apply strictMonoOn_of_deriv_pos (convex_Icc _ _) hDiff.continuous.continuousOn
+  intro s hs
+  rw [interior_Icc] at hs
+  exact deriv_connectingOrbitCompactHeight_pos hab hs
+
+/-- The initial radial coordinate has a nonzero derivative
+at the endpoint. -/
+theorem hasDerivAt_connectingOrbitInitialRadius_zero (a b : ℝ) :
+    HasDerivAt (connectingOrbitInitialRadius a b) (Real.sqrt (b - a)) 0 := by
+  let g (s : ℝ) := Real.sqrt (parameterDenominator s)
+  have hD : ContDiff ℝ ∞ parameterDenominator :=
+    (contDiff_id.pow 2).add ((contDiff_const.sub contDiff_id).pow 2)
+  have hg : ContDiff ℝ ∞ g := hD.sqrt (fun s => (parameterDenominator_pos s).ne')
+  have hg₀ : g 0 = 1 := by norm_num [g, parameterDenominator]
+  have hDg := (hg.differentiable (by simp) 0).hasDerivAt
+  have hNum := (hasDerivAt_id (0 : ℝ)).const_mul (Real.sqrt (b - a))
+  have hgPos : g 0 ≠ 0 := by rw [hg₀]; exact one_ne_zero
+  have h := hNum.div hDg hgPos
+  change HasDerivAt (connectingOrbitInitialRadius a b)
+    ((Real.sqrt (b - a) * 1 * g 0 - Real.sqrt (b - a) * 0 * deriv g 0) / g 0 ^ 2) 0 at h
+  simpa only [hg₀, mul_one, mul_zero, zero_mul, sub_zero, one_pow, div_one] using h
+
+/-- The terminal radial coordinate has a nonzero derivative
+at the endpoint. -/
+theorem hasDerivAt_connectingOrbitTerminalRadius_one (a b : ℝ) :
+    HasDerivAt (connectingOrbitTerminalRadius a b) (-Real.sqrt (b - a)) 1 := by
+  have hInc : HasDerivAt (fun s : ℝ => 1 - s) (-1) 1 := (hasDerivAt_id 1).const_sub 1
+  have hAt : HasDerivAt (connectingOrbitInitialRadius a b) (Real.sqrt (b - a)) (1 - 1) := by
+    rw [sub_self]
+    exact hasDerivAt_connectingOrbitInitialRadius_zero a b
+  have h := hAt.comp 1 hInc
+  change HasDerivAt (connectingOrbitTerminalRadius a b) (Real.sqrt (b - a) * (-1)) 1 at h
+  simpa only [mul_neg_one] using h
 
 end
 

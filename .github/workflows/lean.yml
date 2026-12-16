@@ -3897,4 +3897,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.strictMonoOn_connectingOrbitCompactHeight
           #print axioms Uniruledness.AbelianCover.exists_smooth_compact_morse_connecting_orbit
           #print axioms Uniruledness.AbelianCover.exists_compact_connecting_gradient_orbit
+          #print axioms Uniruledness.AbelianCover.continuousAt_height_tube_chart_transition_normal_derivative
+          #print axioms Uniruledness.AbelianCover.exists_height_tube_transition_normal_equiv
+          #print axioms Uniruledness.AbelianCover.exists_normalized_height_tube_transition
+          #print axioms Uniruledness.AbelianCover.exists_switchable_height_tube_alignment
+          #print axioms Uniruledness.AbelianCover.exists_one_end_height_tube_alignment
+          #print axioms Uniruledness.AbelianCover.hasSmoothSpecialLinearPath_of_det_eq_one
+          #print axioms Uniruledness.AbelianCover.exists_smooth_positive_determinant_path
+          #print axioms Uniruledness.AbelianCover.exists_smooth_positive_transverse_frame_path
+          #print axioms Uniruledness.AbelianCover.exists_smooth_transverse_frame_alignment
+          #print axioms Uniruledness.AbelianCover.exists_height_tube_frame_change
+          #print axioms Uniruledness.AbelianCover.exists_quadraticMorse_frame_orientation_correction
+          #print axioms Uniruledness.AbelianCover.exists_regular_tube_with_matched_frames
+          #print axioms Uniruledness.AbelianCover.exists_double_ended_regular_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_connectingOrbit_radial_parameter_charts
+          #print axioms Uniruledness.AbelianCover.exists_connectingOrbit_regular_parameter_chart
+          #print axioms Uniruledness.AbelianCover.exists_morse_endpoint_parameter_coordinates
+          #print axioms Uniruledness.AbelianCover.exists_morse_endpoint_parameter_and_regular_charts
+          #print axioms Uniruledness.AbelianCover.exists_centered_regular_orbit_tube
+          #print axioms Uniruledness.AbelianCover.exists_glued_separable_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_three_chart_separable_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_separable_morse_tube_from_aligned_height_chart
           LEAN
