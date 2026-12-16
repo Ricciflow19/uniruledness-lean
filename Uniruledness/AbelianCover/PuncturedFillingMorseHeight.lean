@@ -32,7 +32,7 @@ set_option maxHeartbeats 10000000 in
 /-- The punctured interior has two disjoint cylindrical ends,
 one along the boundary marking and one along a round sphere.
 The complement of any pair of positive-time open tails is compact. -/
-theorem exists_cylindrical_ends_of_punctured_smooth_filling
+theorem exists_marked_cylindrical_ends_of_punctured_smooth_filling
     (C : SmoothMarkedBoundaryCollar I (A d) P W)
     (hCover : (A d).boundary W ⊆ range C.zeroSection)
     (p : Interior d W) :
@@ -41,7 +41,10 @@ theorem exists_cylindrical_ends_of_punctured_smooth_filling
       (C₁ : ProperCylindricalEnd (d := d) (𝓡 d)
         (sphere (0 : Euc (d + 1)) 1) (puncturedManifoldOpen p)),
       Disjoint (C₀.region : Set (puncturedManifoldOpen p)) C₁.region ∧
-      ∀ t : ℝ, 0 < t → IsCompact (C₀.openTail t ∪ C₁.openTail t)ᶜ := by
+      (∀ t : ℝ, 0 < t → IsCompact (C₀.openTail t ∪ C₁.openTail t)ᶜ) ∧
+      ∀ t : Ioi (0 : ℝ), ∃ G : C(↥unitInterval × P, puncturedManifoldOpen p.val),
+        (∀ z, (G (0, z)).val = C.zeroSection z) ∧
+        ∀ z, (G (1, z)).val = (C₀.identify (z, t)).val.val.val := by
   let X := Interior d W
   let Y := puncturedManifoldOpen p
   let := halfSpaceInteriorRealChartedSpace (d := d) (W := W)
@@ -67,7 +70,8 @@ theorem exists_cylindrical_ends_of_punctured_smooth_filling
     rw [← (A d).compl_boundary] at hi
     exact hi hb
   obtain ⟨C', hMark, hShrink⟩ := C.exists_shrink_into_open U hBoundary
-  obtain ⟨s, D, hs, hD, hTailD⟩ := exists_properCylindricalEnd_of_smoothHalfSpaceCollar C'.identify C'.zero_mem
+  obtain ⟨s, D, hs, hD, hTailD, hSections⟩ :=
+    exists_properCylindricalEnd_with_section_homotopy_of_smoothHalfSpaceCollar C'.identify C'.zero_mem
   have hKeep : D.region ≤ Y := by
     intro x hx hxp
     have hn := hShrink (hD hx)
@@ -77,7 +81,7 @@ theorem exists_cylindrical_ends_of_punctured_smooth_filling
   obtain ⟨F, hF, hTailF⟩ := exists_properCylindricalEnd_at_puncture c
     (centeredEuclideanManifoldChart_contMDiffOn p)
     (centeredEuclideanManifoldChart_symm_contMDiffOn p) hp h₀ hr hR
-  refine ⟨D', F, Set.disjoint_left.mpr ?_, ?_⟩
+  refine ⟨D', F, Set.disjoint_left.mpr ?_, ?_, ?_⟩
   · intro x hx hy
     have hDx : x.val ∈ D.region := hx
     obtain ⟨y, hy, he⟩ := hF hy
@@ -123,6 +127,36 @@ theorem exists_cylindrical_ends_of_punctured_smooth_filling
     rw [hTailD', hTailF', ← preimage_union, ← preimage_union, ← preimage_compl, ← preimage_compl]
     exact IsInducing.subtypeVal.isCompact_preimage'
       (isCompact_preimage_manifoldInterior (A d) hK hKX) hKY
+  · intro t
+    obtain ⟨G, hStart, hEnd⟩ := hSections t
+    let incl (x : C'.region) : puncturedManifoldOpen p.val :=
+      ⟨x.val, fun he => hShrink x.property ⟨p, hpDisk, he.symm⟩⟩
+    let G' : C(↥unitInterval × P, puncturedManifoldOpen p.val) :=
+      ⟨incl ∘ G, (continuous_subtype_val.subtype_mk _).comp G.continuous⟩
+    refine ⟨G', ?_, ?_⟩
+    · intro z
+      change (G (0, z)).val = C.zeroSection z
+      rw [hStart, ← hMark]
+      rfl
+    · intro z
+      change (G (1, z)).val = (D.identify (z, t)).val.val
+      exact hEnd z
+
+/-- The punctured interior has two disjoint cylindrical ends,
+one along the boundary marking and one along a round sphere.
+The complement of any pair of positive-time open tails is compact. -/
+theorem exists_cylindrical_ends_of_punctured_smooth_filling
+    (C : SmoothMarkedBoundaryCollar I (A d) P W)
+    (hCover : (A d).boundary W ⊆ range C.zeroSection)
+    (p : Interior d W) :
+    let := halfSpaceInteriorRealChartedSpace (d := d) (W := W)
+    ∃ (C₀ : ProperCylindricalEnd (d := d) I P (puncturedManifoldOpen p))
+      (C₁ : ProperCylindricalEnd (d := d) (𝓡 d)
+        (sphere (0 : Euc (d + 1)) 1) (puncturedManifoldOpen p)),
+      Disjoint (C₀.region : Set (puncturedManifoldOpen p)) C₁.region ∧
+      ∀ t : ℝ, 0 < t → IsCompact (C₀.openTail t ∪ C₁.openTail t)ᶜ := by
+  obtain ⟨C₀, C₁, hDisj, hCompact, _⟩ := exists_marked_cylindrical_ends_of_punctured_smooth_filling C hCover p
+  exact ⟨C₀, C₁, hDisj, hCompact⟩
 
 set_option maxHeartbeats 7600000 in
 /-- A punctured compact filling admits a proper Morse height

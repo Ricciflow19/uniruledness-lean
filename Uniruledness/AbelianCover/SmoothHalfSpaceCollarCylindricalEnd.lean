@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.HalfSpaceCollarInterior
 import Uniruledness.AbelianCover.BoundarylessInteriorOpenMaps
 import Uniruledness.AbelianCover.RealLinearManifoldModel
+import Mathlib.Topology.UnitInterval
 
 /-! A half-space boundary collar becomes a proper cylindrical end
 of the interior by an exponential change of its time parameter. -/
@@ -47,13 +48,16 @@ set_option maxHeartbeats 8000000 in
 /-- A smooth half-space collar supplies a proper cylinder in the
 boundaryless interior. Its open tails are precisely the positive
 parts of sufficiently small open strips of the original collar. -/
-theorem exists_properCylindricalEnd_of_smoothHalfSpaceCollar
+theorem exists_properCylindricalEnd_with_section_homotopy_of_smoothHalfSpaceCollar
     (D : (P × S) ≃ₘ^∞⟮I.prod H₁, (Ambient d)⟯ U) (hS : (0 : HalfLine) ∈ S) :
     letI := halfSpaceInteriorRealChartedSpace (d := d) (W := W)
     ∃ (r : ℝ) (C : ProperCylindricalEnd (d := d) I P (manifoldInteriorOpen (Ambient d) (M := W))),
       0 < r ∧ (C.region : Set (manifoldInteriorOpen (Ambient d) (M := W))) ⊆ Subtype.val ⁻¹' (U : Set W) ∧
-      ∀ t : ℝ, 0 < t →
-        C.openTail t = Subtype.val ⁻¹' smoothHalfSpaceCollarStrip D (Iio (r * Real.exp (-t))) := by
+      (∀ t : ℝ, 0 < t →
+        C.openTail t = Subtype.val ⁻¹' smoothHalfSpaceCollarStrip D (Iio (r * Real.exp (-t)))) ∧
+      ∀ t : Pos, ∃ G : C(↥unitInterval × P, U),
+        (∀ p, G (0, p) = D (p, ⟨0, hS⟩)) ∧
+        ∀ p, (G (1, p)).val = (C.identify (p, t)).val.val := by
   let X := manifoldInteriorOpen (Ambient d) (M := W)
   letI := boundarylessInteriorChartedSpace (Ambient d) (M := W)
   letI := boundarylessInterior_isManifold (Ambient d) (M := W)
@@ -132,11 +136,49 @@ theorem exists_properCylindricalEnd_of_smoothHalfSpaceCollar
       continuous_subtype_val
   let C : ProperCylindricalEnd (d := d) I P X :=
     { region := A', identify := E, closed_tail := hClosed }
-  refine ⟨r, C, hr, hRegion, fun t ht => ?_⟩
-  exact hStrip (Iio (r * Real.exp (-t))) (Ioi t)
-    (fun u hu _ => hu.trans (hBound t ht)) (fun q => by
-      change t < q.val ↔ r * Real.exp (-q.val) < r * Real.exp (-t)
-      rw [mul_lt_mul_iff_of_pos_left hr, Real.exp_lt_exp, neg_lt_neg_iff])
+  refine ⟨r, C, hr, hRegion, ?_, ?_⟩
+  · intro t ht
+    exact hStrip (Iio (r * Real.exp (-t))) (Ioi t)
+      (fun u hu _ => hu.trans (hBound t ht)) (fun q => by
+        change t < q.val ↔ r * Real.exp (-q.val) < r * Real.exp (-t)
+        rw [mul_lt_mul_iff_of_pos_left hr, Real.exp_lt_exp, neg_lt_neg_iff])
+  · intro t
+    let u := Opens.inclusion hTS (τ t)
+    let v (s : ↥unitInterval) : HalfLine :=
+      ⟨s.val • u.val.val, by
+        change 0 ≤ s.val * u.val.val 0
+        exact mul_nonneg s.property.1 u.val.property⟩
+    have hv (s : ↥unitInterval) : v s ∈ S := by
+      apply hRadius
+      change s.val * u.val.val 0 ≤ r
+      exact (mul_le_of_le_one_left u.val.property s.property.2).trans (τ t).property.2.le
+    let w (s : ↥unitInterval) : S := ⟨v s, hv s⟩
+    have hw : Continuous w :=
+      (continuous_subtype_val.smul continuous_const).subtype_mk _ |>.subtype_mk _
+    let G : C(↥unitInterval × P, U) :=
+      ⟨fun q => D (q.2, w q.1), D.continuous.comp (continuous_snd.prodMk (hw.comp continuous_fst))⟩
+    have hStart : w 0 = ⟨0, hS⟩ := Subtype.ext (Subtype.ext (zero_smul ℝ _))
+    have hEnd : w 1 = u := Subtype.ext (Subtype.ext (one_smul ℝ _))
+    refine ⟨G, fun p => ?_, fun p => ?_⟩
+    · change D (p, w 0) = D (p, ⟨0, hS⟩)
+      rw [hStart]
+    · change (D (p, w 1)).val = (E (p, t)).val.val
+      rw [hEnd]
+      exact (hE (p, t)).symm
+
+/-- A smooth half-space collar supplies a proper cylinder in the
+boundaryless interior. Its open tails are precisely the positive
+parts of sufficiently small open strips of the original collar. -/
+theorem exists_properCylindricalEnd_of_smoothHalfSpaceCollar
+    (D : (P × S) ≃ₘ^∞⟮I.prod H₁, (Ambient d)⟯ U) (hS : (0 : HalfLine) ∈ S) :
+    letI := halfSpaceInteriorRealChartedSpace (d := d) (W := W)
+    ∃ (r : ℝ) (C : ProperCylindricalEnd (d := d) I P (manifoldInteriorOpen (Ambient d) (M := W))),
+      0 < r ∧ (C.region : Set (manifoldInteriorOpen (Ambient d) (M := W))) ⊆ Subtype.val ⁻¹' (U : Set W) ∧
+      ∀ t : ℝ, 0 < t →
+        C.openTail t = Subtype.val ⁻¹' smoothHalfSpaceCollarStrip D (Iio (r * Real.exp (-t))) := by
+  obtain ⟨r, C, hr, hRegion, hTail, _⟩ :=
+    exists_properCylindricalEnd_with_section_homotopy_of_smoothHalfSpaceCollar D hS
+  exact ⟨r, C, hr, hRegion, hTail⟩
 
 end
 
