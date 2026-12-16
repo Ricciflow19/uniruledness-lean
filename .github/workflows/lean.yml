@@ -3918,4 +3918,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_glued_separable_morse_tube
           #print axioms Uniruledness.AbelianCover.exists_three_chart_separable_morse_tube
           #print axioms Uniruledness.AbelianCover.exists_separable_morse_tube_from_aligned_height_chart
+          #print axioms Uniruledness.AbelianCover.exists_compact_orbit_interface_parameters
+          #print axioms Uniruledness.AbelianCover.eventually_height_tube_centers_agree
+          #print axioms Uniruledness.AbelianCover.eventually_separable_endpoint_germ_from_height_germ
+          #print axioms Uniruledness.AbelianCover.exists_separable_tube_along_compact_orbit
+          #print axioms Uniruledness.AbelianCover.exists_separable_tube_of_connecting_gradient_orbit
+          #print axioms Uniruledness.AbelianCover.fderiv_separable_morse_height_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.deriv_connectingOrbitCompactHeight_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.critical_set_in_connecting_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_transverse_connecting_tubes
           LEAN

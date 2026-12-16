@@ -102,26 +102,38 @@ theorem contDiff_connectingOrbitCompactHeight {a b : ℝ} (hab : a ≤ b) :
   exact contDiff_const.add ((contDiff_connectingOrbitInitialRadius a b).pow 2)
 
 set_option maxHeartbeats 2900000 in
-/-- The height derivative is positive on the open
-connecting segment. -/
-theorem deriv_connectingOrbitCompactHeight_pos {a b : ℝ} (hab : a < b) {s : ℝ} (hs : s ∈ Ioo 0 1) :
-    0 < deriv (connectingOrbitCompactHeight a b) s := by
+/-- The derivative has exactly the two endpoint zeros
+when the endpoint heights are distinct. -/
+theorem deriv_connectingOrbitCompactHeight_formula (a b s : ℝ) :
+    deriv (connectingOrbitCompactHeight a b) s =
+      2 * (b - a) * s * (1 - s) / parameterDenominator s ^ 2 := by
   have hS := (hasDerivAt_id s).pow 2
   have hN := (hasDerivAt_id s).const_sub (1 : ℝ)
   have hD := hS.add (hN.pow 2)
   have hf := ((hS.const_mul (b - a)).div hD (parameterDenominator_pos s).ne').const_add a
-  have hFormula :
-      deriv (connectingOrbitCompactHeight a b) s =
-        2 * (b - a) * s * (1 - s) / parameterDenominator s ^ 2 := by
-    have he := hf.deriv
-    change deriv (connectingOrbitCompactHeight a b) s = _ at he
-    rw [he]
-    unfold parameterDenominator
-    simp
-    ring
-  rw [hFormula]
+  have he := hf.deriv
+  change deriv (connectingOrbitCompactHeight a b) s = _ at he
+  rw [he]
+  unfold parameterDenominator
+  simp
+  ring
+
+/-- The regular part of the compact height parameter has
+positive derivative. -/
+theorem deriv_connectingOrbitCompactHeight_pos {a b : ℝ} (hab : a < b) {s : ℝ} (hs : s ∈ Ioo 0 1) :
+    0 < deriv (connectingOrbitCompactHeight a b) s := by
+  rw [deriv_connectingOrbitCompactHeight_formula]
   exact div_pos (mul_pos (mul_pos (mul_pos (by norm_num) (sub_pos.mpr hab)) hs.1)
     (sub_pos.mpr hs.2)) (sq_pos_of_pos (parameterDenominator_pos s))
+
+/-- The two critical parameters of the longitudinal
+profile are exactly zero and one. -/
+theorem deriv_connectingOrbitCompactHeight_eq_zero_iff {a b : ℝ} (hab : a < b) (s : ℝ) :
+    deriv (connectingOrbitCompactHeight a b) s = 0 ↔ s = 0 ∨ s = 1 := by
+  rw [deriv_connectingOrbitCompactHeight_formula, div_eq_zero_iff]
+  have hden : parameterDenominator s ^ 2 ≠ 0 := pow_ne_zero 2 (parameterDenominator_pos s).ne'
+  simp only [hden, or_false, mul_eq_zero, two_ne_zero, sub_ne_zero.mpr hab.ne',
+    false_or, sub_eq_zero, eq_comm (a := (1 : ℝ))]
 
 /-- The compact height parameter is strictly increasing
 along the closed orbit interval, including its endpoints. -/
