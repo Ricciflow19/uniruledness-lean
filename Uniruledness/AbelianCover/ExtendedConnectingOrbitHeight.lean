@@ -7,8 +7,8 @@ height beyond the respective critical value. -/
 
 namespace Uniruledness.AbelianCover
 
-open Set
-open scoped ContDiff
+open Filter Set Topology
+open scoped ContDiff Topology
 
 noncomputable section
 
@@ -66,6 +66,27 @@ theorem deriv_extendedConnectingOrbitHeight_neg {a b δ s : ℝ} (hab : a < b)
       deriv smoothRamp (s - 1 - δ) * 1 at h
   rw [h]
   linarith [deriv_connectingOrbitCompactHeight_neg hab hs, hDer (-s - δ), hDer (s - 1 - δ)]
+
+/-- The extended profile keeps precisely its two critical
+parameters. -/
+theorem deriv_extendedConnectingOrbitHeight_eq_zero_iff {a b δ : ℝ} (hab : a < b)
+    (hδ : 0 < δ) (s : ℝ) : deriv (extendedConnectingOrbitHeight a b δ) s = 0 ↔ s = 0 ∨ s = 1 := by
+  by_cases hs : s ∈ Icc (0 : ℝ) 1
+  · have hS : s ∈ Ioo (-δ) (1 + δ) :=
+      ⟨(neg_lt_zero.mpr hδ).trans_le hs.1, hs.2.trans_lt (lt_add_of_pos_right _ hδ)⟩
+    have he : extendedConnectingOrbitHeight a b δ =ᶠ[𝓝 s] connectingOrbitCompactHeight a b :=
+      (isOpen_Ioo.eventually_mem hS).mono (fun _ ht =>
+        extendedConnectingOrbitHeight_eq_compact (Ioo_subset_Icc_self ht))
+    rw [he.deriv_eq]
+    exact deriv_connectingOrbitCompactHeight_eq_zero_iff hab s
+  · have hExt : s < 0 ∨ 1 < s := by
+      rcases lt_or_ge s 0 with hn | hn
+      · exact Or.inl hn
+      · exact Or.inr (lt_of_not_ge (fun h => hs ⟨hn, h⟩))
+    refine ⟨fun h => ((deriv_extendedConnectingOrbitHeight_neg hab hExt).ne h).elim, ?_⟩
+    rintro (rfl | rfl)
+    · exact (hs ⟨le_rfl, zero_le_one⟩).elim
+    · exact (hs ⟨zero_le_one, le_rfl⟩).elim
 
 theorem strictAntiOn_extendedConnectingOrbitHeight_left {a b : ℝ} (hab : a < b) (δ : ℝ) :
     StrictAntiOn (extendedConnectingOrbitHeight a b δ) (Iic 0) := by

@@ -3968,4 +3968,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_separable_height_tube_matching_regular_branch
           #print axioms Uniruledness.AbelianCover.exists_separable_tube_along_transverse_orbit_branch
           #print axioms Uniruledness.AbelianCover.exists_separable_tube_along_extended_morse_arc
+          #print axioms Uniruledness.AbelianCover.exists_separable_tube_of_connecting_gradient_arc
+          #print axioms Uniruledness.AbelianCover.critical_set_in_separable_two_critical_point_tube
+          #print axioms Uniruledness.AbelianCover.deriv_extendedConnectingOrbitHeight_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.exists_extended_separable_tube_of_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_extended_connecting_tubes
+          #print axioms Uniruledness.AbelianCover.exists_truncated_extended_morse_height_interval
+          #print axioms Uniruledness.AbelianCover.isCompact_morse_transverse_disk
+          #print axioms Uniruledness.AbelianCover.exists_cancel_extended_morse_tube_of_small_critical_height_gap
           LEAN

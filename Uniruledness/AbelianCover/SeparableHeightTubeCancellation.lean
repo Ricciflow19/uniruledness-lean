@@ -22,7 +22,8 @@ private abbrev Model (Z : Type*) [NormedAddCommGroup Z] [NormedSpace ℝ Z] := �
 private abbrev R := Model ℝ
 private abbrev S := Model (ℝ × (E × V))
 
-private theorem isCompact_morse_transverse_disk (r : ℝ) :
+/-- The closed transverse radial disk is compact. -/
+theorem isCompact_morse_transverse_disk (r : ℝ) :
     IsCompact {w : E × V | morseTransverseRadiusSq w ≤ r} := by
   refine (isCompact_closedBall (0 : E × V) (Real.sqrt r)).of_isClosed_subset
     (isClosed_le contDiff_morseTransverseRadiusSq.continuous continuous_const) ?_

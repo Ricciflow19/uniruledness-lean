@@ -26,11 +26,9 @@ private abbrev R := Model ℝ
 
 set_option maxHeartbeats 8500000 in
 set_option maxRecDepth 1500 in
-/-- An actual connecting gradient orbit between adjacent
-Morse indices has one separable height chart including
-both critical endpoints. Its regular center is the
-original orbit. -/
-theorem exists_separable_tube_of_connecting_gradient_orbit
+/-- Build a separable tube about a prescribed compact arc
+of the connecting gradient orbit, using its radial germs. -/
+theorem exists_separable_tube_of_connecting_gradient_arc
     (f : M → ℝ) (hf : ContMDiff (Model (I → ℝ)) R ∞ f)
     (W : ∀ y : M, TangentSpace (Model (I → ℝ)) y)
     (hW : ContMDiff (Model (I → ℝ)) ((Model (I → ℝ)).prod (Model (I → ℝ))) ∞
@@ -57,23 +55,21 @@ theorem exists_separable_tube_of_connecting_gradient_orbit
     (hp₀ : c₀ p = 0) (hq₀ : c₁ q = 0)
     (hHeight₀ : ∀ y ∈ c₀.source, f y = f p + quadraticMorseFunction (c₀ y))
     (hHeight₁ : ∀ y ∈ c₁.source, f y = f q + quadraticMorseFunction (c₁ y))
-    {U₀ U₁ : Set M} (hU₀ : IsOpen U₀) (hU₁ : IsOpen U₁) (hpU : p ∈ U₀) (hqU : q ∈ U₁)
-    (hSub₀ : U₀ ⊆ c₀.source) (hSub₁ : U₁ ⊆ c₁.source)
-    (hMatch₀ : ∀ y ∈ U₀, W y = morseChartGradientField c₀ y)
-    (hMatch₁ : ∀ y ∈ U₁, W y = morseChartGradientField c₁ y) :
-    ∃ (v : V) (_ : ‖v‖ = 1) (r : ℝ) (U : Set ℝ)
-      (T : OpenPartialHomeomorph (ℝ × (E × OrthogonalTo v)) M),
+    (hpSource : p ∈ c₀.source) (hqSource : q ∈ c₁.source)
+    (v : V) (hv : ‖v‖ = 1) (w : E') (hw : ‖w‖ = 1)
+    (Γ : ℝ → M) (hΓ : InjOn Γ (Icc 0 1))
+    (hΓH : ∀ s ∈ Icc (0 : ℝ) 1, f (Γ s) = connectingOrbitCompactHeight (f p) (f q) s)
+    (hΓOrbit : ∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, Γ s = Φ (x.val, t))
+    (hΓEnd₀ : Γ =ᶠ[𝓝 0] fun s => c₀.symm (0, connectingOrbitInitialRadius (f p) (f q) s • v))
+    (hΓEnd₁ : Γ =ᶠ[𝓝 1] fun s => c₁.symm (connectingOrbitTerminalRadius (f p) (f q) s • w, 0)) :
+    ∃ (r : ℝ) (U : Set ℝ) (T : OpenPartialHomeomorph (ℝ × (E × OrthogonalTo v)) M),
       0 < r ∧ IsOpen U ∧ Icc 0 1 ⊆ U ∧ T.source = U ×ˢ ball 0 r ∧
       ContMDiffOn (Model (ℝ × (E × OrthogonalTo v))) (Model (I → ℝ)) ∞ T T.source ∧
       ContMDiffOn (Model (I → ℝ)) (Model (ℝ × (E × OrthogonalTo v))) ∞ T.symm T.target ∧
-      T (0, 0) = p ∧ T (1, 0) = q ∧
-      (∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, T (s, 0) = Φ (x.val, t)) ∧
-      ∀ z ∈ T.source,
-        f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2 := by
-  have hX : f x.val ∈ Ioo (f p) (f q) := x.property.symm ▸ ⟨hpm, hmq⟩
-  obtain ⟨Γ, v, w, hv, hw, hΓ, _, hΓ₀, hΓ₁, hΓH, hΓOrbit, hΓEnd₀, hΓEnd₁⟩ :=
-    exists_compact_connecting_gradient_orbit f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hX
-      hPos hP hQ c₀ c₁ hci₀ hci₁ hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
+      (∀ s ∈ Icc (0 : ℝ) 1, T (s, 0) = Γ s) ∧
+      (∀ z ∈ T.source,
+        f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2) ∧
+      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) := by
   obtain ⟨_, γ, _, _, _, _, hγInv⟩ :=
     exists_smooth_connecting_orbit_height_parametrization f hf W Φ hΦ x.val p q hFlow hNonneg hPos hP hQ
   have hΓCore (s : ℝ) (hs : s ∈ Ioo 0 1) :
@@ -137,9 +133,65 @@ theorem exists_separable_tube_of_connecting_gradient_orbit
     have hVal : f (Φ (x.val, t)) ∈ Ioo (f p) (f q) :=
       hEq.symm ▸ ⟨hl₀.trans hs.1, hs.2.trans hu₀⟩
     exact ⟨hIn, ht.trans ((hγInv t hVal).2.symm.trans (congrArg γ hEq))⟩
-  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _⟩ :=
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁⟩ :=
     exists_separable_tube_along_compact_orbit hZdim hNZ f p q hpm hmq γ Γ hΓ hΓCore
-      c₀ c₁ hc₀ hci₀ hc₁ hci₁ (hSub₀ hpU) (hSub₁ hqU) hp₀ hq₀ L₀ L₁ hEnd₀ hEnd₁ hSplit₀ hSplit₁ hReg
+      c₀ c₁ hc₀ hci₀ hc₁ hci₁ hpSource hqSource hp₀ hq₀ L₀ L₁ hEnd₀ hEnd₁ hSplit₀ hSplit₁ hReg
+  exact ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁⟩
+
+set_option maxHeartbeats 8500000 in
+set_option maxRecDepth 1500 in
+/-- An actual connecting gradient orbit between adjacent
+Morse indices has one separable height chart including
+both critical endpoints. Its regular center is the
+original orbit. -/
+theorem exists_separable_tube_of_connecting_gradient_orbit
+    (f : M → ℝ) (hf : ContMDiff (Model (I → ℝ)) R ∞ f)
+    (W : ∀ y : M, TangentSpace (Model (I → ℝ)) y)
+    (hW : ContMDiff (Model (I → ℝ)) ((Model (I → ℝ)).prod (Model (I → ℝ))) ∞
+      (fun y => TotalSpace.mk' (I → ℝ) y (W y)))
+    (Φ : M × ℝ → M) (hΦ : ContMDiff ((Model (I → ℝ)).prod R) (Model (I → ℝ)) ∞ Φ)
+    (hZero : ∀ y, Φ (y, 0) = y)
+    (hFlow : ∀ y, IsMIntegralCurve (I := Model (I → ℝ)) (fun t => Φ (y, t)) W)
+    (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
+    (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model (I → ℝ)) R f y (W y))
+    (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
+    {p q : M} {m : ℝ} (hpm : f p < m) (hmq : m < f q)
+    (x : {y : M // f y = m})
+    (hPos : ∀ y, f y ∈ Ioo (f p) (f q) → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f y (W y))
+    (hP : Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p))
+    (hQ : Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q))
+    {d : ℕ} (B : RegularLevelAtlas (I := I) f m d) (hd : 1 < d)
+    (hDim : finrank ℝ E + finrank ℝ V = d + 1)
+    (hIndex : finrank ℝ E' = finrank ℝ E + 1) (hCoindex : finrank ℝ V = finrank ℝ V' + 1)
+    (c₀ : OpenPartialHomeomorph M (E × V)) (c₁ : OpenPartialHomeomorph M (E' × V'))
+    (hc₀ : ContMDiffOn (Model (I → ℝ)) (Model (E × V)) ∞ c₀ c₀.source)
+    (hci₀ : ContMDiffOn (Model (E × V)) (Model (I → ℝ)) ∞ c₀.symm c₀.target)
+    (hc₁ : ContMDiffOn (Model (I → ℝ)) (Model (E' × V')) ∞ c₁ c₁.source)
+    (hci₁ : ContMDiffOn (Model (E' × V')) (Model (I → ℝ)) ∞ c₁.symm c₁.target)
+    (hp₀ : c₀ p = 0) (hq₀ : c₁ q = 0)
+    (hHeight₀ : ∀ y ∈ c₀.source, f y = f p + quadraticMorseFunction (c₀ y))
+    (hHeight₁ : ∀ y ∈ c₁.source, f y = f q + quadraticMorseFunction (c₁ y))
+    {U₀ U₁ : Set M} (hU₀ : IsOpen U₀) (hU₁ : IsOpen U₁) (hpU : p ∈ U₀) (hqU : q ∈ U₁)
+    (hSub₀ : U₀ ⊆ c₀.source) (hSub₁ : U₁ ⊆ c₁.source)
+    (hMatch₀ : ∀ y ∈ U₀, W y = morseChartGradientField c₀ y)
+    (hMatch₁ : ∀ y ∈ U₁, W y = morseChartGradientField c₁ y) :
+    ∃ (v : V) (_ : ‖v‖ = 1) (r : ℝ) (U : Set ℝ)
+      (T : OpenPartialHomeomorph (ℝ × (E × OrthogonalTo v)) M),
+      0 < r ∧ IsOpen U ∧ Icc 0 1 ⊆ U ∧ T.source = U ×ˢ ball 0 r ∧
+      ContMDiffOn (Model (ℝ × (E × OrthogonalTo v))) (Model (I → ℝ)) ∞ T T.source ∧
+      ContMDiffOn (Model (I → ℝ)) (Model (ℝ × (E × OrthogonalTo v))) ∞ T.symm T.target ∧
+      T (0, 0) = p ∧ T (1, 0) = q ∧
+      (∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, T (s, 0) = Φ (x.val, t)) ∧
+      ∀ z ∈ T.source,
+        f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2 := by
+  have hX : f x.val ∈ Ioo (f p) (f q) := x.property.symm ▸ ⟨hpm, hmq⟩
+  obtain ⟨Γ, v, w, hv, hw, hΓ, _, hΓ₀, hΓ₁, hΓH, hΓOrbit, hΓEnd₀, hΓEnd₁⟩ :=
+    exists_compact_connecting_gradient_orbit f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hX
+      hPos hP hQ c₀ c₁ hci₀ hci₁ hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _⟩ :=
+    exists_separable_tube_of_connecting_gradient_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
+      hpm hmq x hPos hP hQ B hd hDim hIndex hCoindex c₀ c₁ hc₀ hci₀ hc₁ hci₁ hp₀ hq₀
+      hHeight₀ hHeight₁ (hSub₀ hpU) (hSub₁ hqU) v hv w hw Γ hΓ hΓH hΓOrbit hΓEnd₀ hΓEnd₁
   refine ⟨v, hv, r, U, T, hr, hU, hKU, hTS, hT, hTi, ?_, ?_, ?_, hTH⟩
   · exact (hTΓ 0 ⟨le_rfl, zero_le_one⟩).trans hΓ₀
   · exact (hTΓ 1 ⟨zero_le_one, le_rfl⟩).trans hΓ₁
