@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.SeparableHeightCancellationModel
-import Uniruledness.AbelianCover.MorseRegularityParameterStability
+import Uniruledness.AbelianCover.CompactChartHeightPerturbation
 
 /-! A controlled separable height change removes the
 critical points in its compact chart region and preserves
@@ -59,46 +59,25 @@ theorem exists_remove_critical_points_in_separable_height_tube_of_coefficients
   dsimp only
   let A := Icc l u ×ˢ {w : E × V | morseTransverseRadiusSq w ≤ r}
   let K := T '' A
-  have hK : IsClosed K :=
-    ((isCompact_Icc.prod (isCompact_morse_transverse_disk r)).image_of_continuousOn
-      (T.continuousOn.mono hDomain)).isClosed
   let Δ (z : ℝ × (E × V)) := β z.1 * χ (morseTransverseRadiusSq z.2)
   have hΔ : ContDiff ℝ ∞ Δ :=
     (hβ.comp contDiff_fst).mul (hχ.comp (contDiff_morseTransverseRadiusSq.comp contDiff_snd))
-  let δ (x : M) := if x ∈ T.target then Δ (T.symm x) else 0
-  let g (x : M) := f x + δ x
-  have hZero (x : M) (hx : x ∉ K) : δ x = 0 := by
-    by_cases hxt : x ∈ T.target
-    · have ha : T.symm x ∉ A := fun h => hx ⟨T.symm x, h, T.right_inv hxt⟩
-      rw [show δ x = Δ (T.symm x) from ite_eq_left hxt]
-      by_cases hTime : (T.symm x).1 ∈ Icc l u
-      · have hRadius : r < morseTransverseRadiusSq (T.symm x).2 :=
-          lt_of_not_ge (fun h => ha ⟨hTime, h⟩)
-        simp only [Δ, hχSupp _ hRadius, mul_zero]
-      · simp only [Δ, hβSupp _ hTime, zero_mul]
-    · exact ite_eq_right hxt
-  have hSupp : tsupport δ ⊆ T.target :=
-    (closure_minimal (show support δ ⊆ K from fun x hx => not_not.mp (fun hn => hx (hZero x hn))) hK).trans
-      (fun _ ⟨z, hz, he⟩ => he ▸ T.map_source (hDomain hz))
-  have hδ : ContMDiff (Model D) R ∞ δ := by
-    apply contMDiff_of_tsupport
-    intro x hx
-    have hxT := hSupp hx
-    have hNear := T.open_target.mem_nhds hxT
-    apply (hΔ.contMDiff.contMDiffAt.comp x (hTi.contMDiffAt hNear)).congr_of_eventuallyEq
-    filter_upwards [T.open_target.eventually_mem hxT] with y hy
-    exact ite_eq_left hy
-  have hg : ContMDiff (Model D) R ∞ g := hf.add hδ
-  have hFixed : EqOn g f Kᶜ := fun x hx => by simp [g, hZero x hx]
+  have hZero (z : ℝ × (E × V)) (hz : z ∉ A) : Δ z = 0 := by
+    by_cases hTime : z.1 ∈ Icc l u
+    · have hRadius := lt_of_not_ge (fun h : morseTransverseRadiusSq z.2 ≤ r => hz ⟨hTime, h⟩)
+      simp only [Δ, hχSupp _ hRadius, mul_zero]
+    · simp only [Δ, hβSupp _ hTime, zero_mul]
+  obtain ⟨g, hg, hK, hFixed, hInChart⟩ :=
+    exists_compact_chart_height_perturbation hf T hTi (isCompact_Icc.prod (isCompact_morse_transverse_disk r))
+      hDomain Δ hΔ hZero
   have hRegular (x : M) (hx : x ∈ K) : mfderiv (Model D) R g x ≠ 0 := by
     obtain ⟨z, hz, rfl⟩ := hx
     have hzT := hDomain hz
     have hxT := T.map_source hzT
     have hGerm : g ∘ T =ᶠ[𝓝 z] modifiedSeparableMorseHeight h β χ := by
       filter_upwards [T.open_source.eventually_mem hzT] with w hw
-      change f (T w) + δ (T w) = modifiedSeparableMorseHeight h β χ w
-      rw [show δ (T w) = Δ (T.symm (T w)) from ite_eq_left (T.map_source hw),
-        T.left_inv hw, hProfile w hw]
+      change g (T w) = modifiedSeparableMorseHeight h β χ w
+      rw [hInChart w hw, hProfile w hw]
       rfl
     intro hd
     have hChart := (fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero hg T.symm hTi hT hxT).mpr hd
@@ -113,7 +92,7 @@ theorem exists_remove_critical_points_in_separable_height_tube_of_coefficients
   change mfderiv (Model D) R g x = 0 ↔ mfderiv (Model D) R f x = 0 ∧ x ∉ K
   by_cases hx : x ∈ K
   · exact ⟨fun h => (hRegular x hx h).elim, fun h => (h.2 hx).elim⟩
-  · have he : g =ᶠ[𝓝 x] f := (hK.isOpen_compl.eventually_mem hx).mono hFixed
+  · have he : g =ᶠ[𝓝 x] f := (hK.isClosed.isOpen_compl.eventually_mem hx).mono hFixed
     rw [he.mfderiv_eq]
     exact ⟨fun h => ⟨h, hx⟩, And.left⟩
 

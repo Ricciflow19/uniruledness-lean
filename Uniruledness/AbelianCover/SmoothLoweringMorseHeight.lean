@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -45,6 +46,77 @@ private theorem smoothPositivePart_nonneg {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
   · rw [smoothPositivePart_nonpos hε ht]
   · exact intervalIntegral.integral_nonneg ht (fun s _ => Real.smoothTransition.nonneg (s / ε))
 
+private theorem smoothPositivePart_eq_of_le {ε t : ℝ} (hε : 0 < ε) (ht : ε ≤ t) :
+    smoothPositivePart ε t = smoothPositivePart ε ε + t - ε := by
+  let S (s : ℝ) := Real.smoothTransition (s / ε)
+  have hS : Continuous S := Real.smoothTransition.continuous.comp (continuous_id.div_const ε)
+  have hIntegral : (∫ s in ε..t, S s) = t - ε := by
+    calc
+      (∫ s in ε..t, S s) = ∫ _ in ε..t, (1 : ℝ) := by
+        apply intervalIntegral.integral_congr
+        intro s hs
+        have hs' : s ∈ Icc ε t := uIcc_of_le ht ▸ hs
+        exact Real.smoothTransition.one_of_one_le ((le_div_iff₀ hε).2 (by simpa using hs'.1))
+      _ = t - ε := by simp
+  have hSum := intervalIntegral.integral_add_adjacent_intervals
+    (hS.intervalIntegrable (μ := volume) 0 ε) (hS.intervalIntegrable (μ := volume) ε t)
+  change smoothPositivePart ε ε + (∫ s in ε..t, S s) = smoothPositivePart ε t at hSum
+  rw [hIntegral] at hSum
+  linarith
+
+/-- Lower a given height to an intermediate value above a
+cutoff. The lowering is constant near the chosen height,
+vanishes below the cutoff and has derivative less than one. -/
+theorem exists_smooth_height_lowering_to_value {c d a : ℝ} (hcd : c < d) (hda : d < a) :
+    ∃ θ : ℝ → ℝ, ContDiff ℝ ∞ θ ∧ (∀ t ≤ c, θ t = 0) ∧
+      (∀ t, 0 ≤ θ t ∧ 0 ≤ deriv θ t ∧ deriv θ t < 1) ∧
+      a - θ a = d ∧ θ =ᶠ[𝓝 a] fun _ => θ a := by
+  let ε := (d - c) / 4
+  have hε : 0 < ε := div_pos (sub_pos.mpr hcd) (by norm_num)
+  let b := a - (d - c) / 2
+  have hcb : c < b := by dsimp [b]; linarith
+  have hba : b + ε < a := by dsimp [b, ε]; linarith
+  let weight := (a - d) / (b - c)
+  have hWeight : 0 < weight := div_pos (sub_pos.mpr hda) (sub_pos.mpr hcb)
+  have hWeight' : weight < 1 := (div_lt_one (sub_pos.mpr hcb)).2 (by dsimp [b]; linarith)
+  let θ (t : ℝ) := weight * (smoothPositivePart ε (t - c) - smoothPositivePart ε (t - b))
+  have hθ : ContDiff ℝ ∞ θ :=
+    contDiff_const.mul (((contDiff_smoothPositivePart ε).comp (contDiff_id.sub contDiff_const)).sub
+      ((contDiff_smoothPositivePart ε).comp (contDiff_id.sub contDiff_const)))
+  have hMono : Monotone (smoothPositivePart ε) := by
+    apply monotone_of_deriv_nonneg ((contDiff_smoothPositivePart ε).differentiable (by simp))
+    intro t
+    rw [(hasDerivAt_smoothPositivePart ε t).deriv]
+    exact Real.smoothTransition.nonneg _
+  have hPlateau (t : ℝ) (ht : b + ε ≤ t) : θ t = a - d := by
+    dsimp [θ]
+    rw [smoothPositivePart_eq_of_le hε (show ε ≤ t - c by linarith),
+      smoothPositivePart_eq_of_le hε (show ε ≤ t - b by linarith)]
+    rw [show smoothPositivePart ε ε + (t - c) - ε -
+      (smoothPositivePart ε ε + (t - b) - ε) = b - c by ring]
+    exact div_mul_cancel₀ _ (sub_ne_zero.mpr hcb.ne')
+  refine ⟨θ, hθ, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    simp [θ, smoothPositivePart_nonpos hε (sub_nonpos.mpr ht),
+      smoothPositivePart_nonpos hε (sub_nonpos.mpr (ht.trans hcb.le))]
+  · intro t
+    have hOrder : (t - b) / ε ≤ (t - c) / ε :=
+      div_le_div_of_nonneg_right (by linarith) hε.le
+    refine ⟨mul_nonneg hWeight.le (sub_nonneg.mpr (hMono (by linarith))), ?_⟩
+    have hDer₀ := (hasDerivAt_smoothPositivePart ε (t - c)).comp t ((hasDerivAt_id t).sub_const c)
+    have hDer₁ := (hasDerivAt_smoothPositivePart ε (t - b)).comp t ((hasDerivAt_id t).sub_const b)
+    have hDer := ((hDer₀.sub hDer₁).const_mul weight).deriv
+    change deriv θ t = weight * (Real.smoothTransition ((t - c) / ε) * 1 -
+      Real.smoothTransition ((t - b) / ε) * 1) at hDer
+    rw [hDer, mul_one, mul_one]
+    refine ⟨mul_nonneg hWeight.le (sub_nonneg.mpr (Real.smoothTransition.monotone hOrder)), ?_⟩
+    have hOne : Real.smoothTransition ((t - c) / ε) - Real.smoothTransition ((t - b) / ε) ≤ 1 :=
+      (sub_le_self _ (Real.smoothTransition.nonneg _)).trans (Real.smoothTransition.le_one _)
+    exact (mul_le_of_le_one_right hWeight.le hOne).trans_lt hWeight'
+  · rw [hPlateau a hba.le, sub_sub_cancel]
+  · filter_upwards [Ioi_mem_nhds hba] with t ht
+    rw [hPlateau t ht.le, hPlateau a hba.le]
+
 set_option maxHeartbeats 5000000 in
 /-- If a decreasing barrier lies below every point where
 the original derivative fails to be negative, lower the
@@ -52,7 +124,7 @@ profile until it is strictly decreasing on the interval.
 The lowering is supported in the interval. -/
 theorem exists_smooth_lowering_height_replacement_of_barrier
     {h L : ℝ → ℝ} (hh : ContDiff ℝ ∞ h) (hL : ContDiff ℝ ∞ L)
-    {a b ε : ℝ} (hab : a < b) (hε : 0 < ε)
+    {a b ε : ℝ} (_hab : a < b) (hε : 0 < ε)
     (ha : h a < L a) (hb : h b < L b)
     (hLD : ∀ t ∈ Icc a b, deriv L t < 0)
     (hBarrier : ∀ t ∈ Icc a b, 0 ≤ deriv h t → ε ≤ h t - L t) :

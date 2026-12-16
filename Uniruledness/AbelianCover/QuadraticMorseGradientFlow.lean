@@ -37,6 +37,26 @@ theorem fderiv_quadraticMorseFunction_gradientField (z : E × V) :
   rw [he]
   ring
 
+/-- The upward model field remains strictly increasing
+away from the center after the weighted lowering. -/
+theorem fderiv_loweredWeightedQuadraticMorse_gradientField_pos
+    {κ : ℝ} (hκ : 0 ≤ κ) {μ : ℝ → ℝ} (hμ : Differentiable ℝ μ)
+    (hμ' : ∀ s, -1 < deriv μ s ∧ deriv μ s ≤ 0) {z : E × V} (hz : z ≠ 0) :
+    0 < fderiv ℝ (loweredWeightedQuadraticMorse κ μ) z (quadraticMorseGradientField z) := by
+  have hStep := hμ' (weightedMorseRadiusSq κ z)
+  have hPositive : 0 < 2 * (1 - κ * deriv μ (weightedMorseRadiusSq κ z)) := by
+    linarith [mul_nonpos_of_nonneg_of_nonpos hκ hStep.2]
+  have hNegative : 0 < 2 * (1 + deriv μ (weightedMorseRadiusSq κ z)) := by
+    linarith [hStep.1]
+  rw [fderiv_loweredWeightedQuadraticMorse_apply κ hμ]
+  simp only [quadraticMorseGradientField, inner_neg_right, real_inner_self_eq_norm_sq, mul_neg, sub_neg_eq_add]
+  by_cases hE : z.1 = 0
+  · have hV : z.2 ≠ 0 := fun h => hz (Prod.ext hE h)
+    exact add_pos_of_pos_of_nonneg (mul_pos hPositive (sq_pos_of_pos (norm_pos_iff.mpr hV)))
+      (mul_nonneg hNegative.le (sq_nonneg _))
+  · exact add_pos_of_nonneg_of_pos (mul_nonneg hPositive.le (sq_nonneg _))
+      (mul_pos hNegative (sq_pos_of_pos (norm_pos_iff.mpr hE)))
+
 /-- Time advances by shrinking the negative coordinate and
 expanding the positive coordinate exponentially. -/
 def quadraticMorseGradientFlow (t : ℝ) (z : E × V) : E × V :=

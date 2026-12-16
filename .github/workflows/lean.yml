@@ -3990,4 +3990,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_transverse_hits_beyond_unique_morse_connection
           #print axioms Uniruledness.AbelianCover.exists_transported_compact_sheets_beyond_unique_morse_connection
           #print axioms Uniruledness.AbelianCover.exists_properMorse_transported_compact_connecting_sheets
+          #print axioms Uniruledness.AbelianCover.exists_smoothHeightTransport_of_flow
+          #print axioms Uniruledness.AbelianCover.exists_chart_extended_by_height_transport
+          #print axioms Uniruledness.AbelianCover.eventually_height_chart_transport_eq_of_local_flow_match
+          #print axioms Uniruledness.AbelianCover.exists_quadratic_morse_height_transport
+          #print axioms Uniruledness.AbelianCover.exists_glued_chart_along_compact_zero_section_of_model
+          #print axioms Uniruledness.AbelianCover.exists_glued_quadratic_morse_disk_chart
+          #print axioms Uniruledness.AbelianCover.exists_compact_chart_height_perturbation
+          #print axioms Uniruledness.AbelianCover.fderiv_loweredWeightedQuadraticMorse_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.fderiv_loweredWeightedQuadraticMorse_gradientField_pos
+          #print axioms Uniruledness.AbelianCover.exists_smooth_height_lowering_to_value
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_disk_chart
           LEAN
