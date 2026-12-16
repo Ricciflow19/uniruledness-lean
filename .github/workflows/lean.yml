@@ -4062,4 +4062,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_euclidean_open_cover_of_morse_backward_sheet
           #print axioms Uniruledness.AbelianCover.exists_properMorse_gradientFlow_with_countable_backward_sheets
           #print axioms Uniruledness.AbelianCover.exists_height_band_retraction_of_regular_end_windows
+          #print axioms Uniruledness.AbelianCover.exists_low_dimensional_map_into_lower_morse_band
+          #print axioms Uniruledness.AbelianCover.exists_cubical_filling_in_lower_morse_band
+          #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_lower_morse_band_of_high_indices
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_simplyConnected_low_psc_cut
           LEAN
