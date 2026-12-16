@@ -4183,4 +4183,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.pathConnectedSpace_heightBandUpperLevel_of_index_one
           #print axioms Uniruledness.AbelianCover.pathConnectedSpace_regular_level_of_collared_index_one_band
           #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_belt_crossing_loops
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_between_regular_levels
+          #print axioms Uniruledness.AbelianCover.exists_belt_crossing_loop_at_later_regular_level
+          #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_last_belt_crossing_loop
           LEAN

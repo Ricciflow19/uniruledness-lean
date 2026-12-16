@@ -1,0 +1,69 @@
+import Uniruledness.AbelianCover.IsolatedIndexOneBeltCrossingLoop
+import Uniruledness.AbelianCover.RegularBandLevelTransport
+
+/-! Move the local belt and the loop crossing it across a regular band. -/
+
+namespace Uniruledness.AbelianCover
+
+open Set Metric
+open scoped ContDiff Manifold unitInterval
+
+noncomputable section
+
+variable {ι M : Type} [Fintype ι] [DecidableEq ι]
+  [TopologicalSpace M] [ChartedSpace (ι → ℝ) M] [IsManifold 𝓘(ℝ, ι → ℝ) ∞ M]
+  [T2Space M] [SigmaCompactSpace M]
+
+private abbrev J (ι : Type) [Fintype ι] := 𝓘(ℝ, ι → ℝ)
+private abbrev R := 𝓘(ℝ, ℝ)
+private abbrev Sphere (E : Type) [NormedAddCommGroup E] := sphere (0 : E) 1
+
+/-- A belt chart and its crossing loop carried to a regular
+level above the corresponding critical point. -/
+def HasBeltCrossingLoopAtRegularLevel (f : M → ℝ) (p : M) (b : ℝ) : Prop :=
+  let Q := morseTaylorMatrix (centeredMorseCoordinateFunction («I» := ι) f p) 0
+  ∃ hQ : Q.IsSymm,
+    let neg := morseNegativeEigenvalue Q hQ
+    let E := EuclideanSpace ℝ {i : ι // neg i}
+    let V := EuclideanSpace ℝ {i : ι // ¬ neg i}
+    ∃ (s : ℝ) (hs : 0 < s) (e : OpenPartialHomeomorph M (E × V))
+      (H : OpenPartialHomeomorph (E × Sphere V) {x : M // f x = f p + s})
+      (D : M ≃ₘ^∞⟮J ι, J ι⟯ M) (hD : ∀ x, f x = f p + s ↔ f (D x) = b)
+      (v : Sphere E) (w : Sphere V) (r rMax : ℝ),
+      f p + s < b ∧ 0 < r ∧ r < rMax ∧ p ∈ e.source ∧ e p = 0 ∧
+      H.source = ball (0 : E) rMax ×ˢ univ ∧
+      (∀ z ∈ H.source, (H z).val = e.symm (positiveQuadraticMorseLevel s hs z).val) ∧
+      let F := ambientDiffeomorphLevelHomeomorph f D hD
+      let x := F (H (-r • v.val, w))
+      ∃ γ : Path x x,
+        (∀ t : I, t.val ≤ 1 / 2 → γ t = F (H ((r * (4 * t.val - 1)) • v.val, w))) ∧
+        ∀ t : I, γ t ∈ range (fun q : Sphere V => F (H (0, q))) ↔ t.val = 1 / 4
+
+set_option maxHeartbeats 7500000 in
+/-- Carry a belt-crossing loop to an upper level when
+the critical point is the last one before that level. -/
+theorem exists_belt_crossing_loop_at_later_regular_level
+    (f : M → ℝ) (hf : ContMDiff (J ι) R ∞ f)
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    (hFinite : {p | mfderiv (J ι) R f p = 0}.Finite)
+    {p : M} {a b : ℝ}
+    (hLocal : HasIsolatedIndexOneBeltCrossingLoop (ι := ι) f p a b)
+    (hReg : ∀ x, f x ∈ Ioc (f p) b → mfderiv (J ι) R f x ≠ 0) :
+    HasBeltCrossingLoopAtRegularLevel (ι := ι) f p b := by
+  obtain ⟨hQ, s, hs, e, H, v, w, r, rMax, _, hUpper, hr, hrMax, hp, hZero, hSource, _, hChart,
+    γ, hLine, hBelt⟩ := hLocal
+  obtain ⟨D, hD⟩ := exists_ambientDiffeomorph_between_regular_levels f hf hCompact hFinite hUpper.le
+    (fun x hx => hReg x ⟨(lt_add_of_pos_right (f p) hs).trans_le hx.1, hx.2⟩)
+  let F := ambientDiffeomorphLevelHomeomorph f D hD
+  refine ⟨hQ, s, hs, e, H, D, hD, v, w, r, rMax, hUpper, hr, hrMax, hp, hZero, hSource, hChart,
+    γ.map F.continuous, fun t ht => congrArg F (hLine t ht), fun t => ?_⟩
+  constructor
+  · rintro ⟨q, hq⟩
+    exact (hBelt t).mp ⟨q, F.injective hq⟩
+  · intro he
+    obtain ⟨q, hq⟩ := (hBelt t).mpr he
+    exact ⟨q, congrArg F hq⟩
+
+end
+
+end Uniruledness.AbelianCover

@@ -30,8 +30,9 @@ def HasIsolatedIndexOneBeltCrossingLoop (f : M → ℝ) (p : M) (a b : ℝ) : Pr
       let V := EuclideanSpace ℝ {i : ι // ¬ neg i}
       ∃ (s : ℝ) (hs : 0 < s) (e : OpenPartialHomeomorph M (E × V))
         (H : OpenPartialHomeomorph (E × Sphere V) {x : M // f x = f p + s})
-        (v : Sphere E) (w : Sphere V) (r : ℝ),
-        a < f p - s ∧ f p + s < b ∧ 0 < r ∧ p ∈ e.source ∧ e p = 0 ∧
+        (v : Sphere E) (w : Sphere V) (r rMax : ℝ),
+        a < f p - s ∧ f p + s < b ∧ 0 < r ∧ r < rMax ∧
+        p ∈ e.source ∧ e p = 0 ∧ H.source = ball (0 : E) rMax ×ˢ univ ∧
         (∀ z, f z ∈ Icc (f p - s) (f p + s) → mfderiv (J ι) R f z = 0 → z = p) ∧
         (∀ z ∈ H.source, (H z).val = e.symm (positiveQuadraticMorseLevel s hs z).val) ∧
         ∃ γ : Path (H (-r • v.val, w)) (H (-r • v.val, w)),
@@ -110,7 +111,7 @@ theorem exists_isolated_index_one_belt_crossing_loop
     unfold morseSurgeryRadius
     nlinarith [sq_nonneg radius]
   have hCenter : e.symm 0 = p := hZero ▸ e.left_inv hpE
-  obtain ⟨H, r, hr, _, hH, γ, hLin, hBelt⟩ :=
+  obtain ⟨H, r, hr, hSrc, hH, γ, hLin, hBelt⟩ :=
     exists_belt_crossing_loop_at_index_one_morse_transition (n := d - 1)
       f hf A B e he hei hHeight (r₁ := radius / 8) (r₂ := radius / 6) (r₃ := radius / 4)
       (show f p - s ∈ Ioo (f p - δ) (f p + δ) from ⟨by linarith, by linarith⟩)
@@ -119,8 +120,8 @@ theorem exists_isolated_index_one_belt_crossing_loop
       (by nlinarith [sq_pos_of_pos hRadius]) hChart (hCompact _ _)
       (fun x hx hNe hCrit => hNe ((hW x hx hCrit).trans hCenter.symm))
       ⟨v, hv⟩ ⟨w, hw⟩ (hV.symm ▸ hd)
-  exact ⟨hQ, s, hs, e, H, ⟨v, hv⟩, ⟨w, hw⟩, r, hLower, hUpper,
-    (show 0 < radius / 8 by linarith).trans hr.1, hpE, hZero,
+  exact ⟨hQ, s, hs, e, H, ⟨v, hv⟩, ⟨w, hw⟩, r, radius / 6, hLower, hUpper,
+    (show 0 < radius / 8 by linarith).trans hr.1, hr.2, hpE, hZero, hSrc,
     fun x hx => hW x ⟨by linarith [hx.1], by linarith [hx.2]⟩, hH, γ, hLin, hBelt⟩
 
 end
