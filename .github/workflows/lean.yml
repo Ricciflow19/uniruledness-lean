@@ -4112,4 +4112,14 @@ jobs:
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.diffeomorphOfSameLevel
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.psc_of_same_level
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
+          #print axioms Uniruledness.AbelianCover.fderiv_modifiedSeparableMorseHeight_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.exists_compact_cubic_birth_profile
+          #print axioms Uniruledness.AbelianCover.exists_birth_in_separable_regular_height_chart
+          #print axioms Uniruledness.AbelianCover.exists_separable_regular_height_chart_at
+          #print axioms Uniruledness.AbelianCover.exists_cubic_birth_at_regular_point
+          #print axioms Uniruledness.AbelianCover.morse_negative_signature_eq_card
+          #print axioms Uniruledness.AbelianCover.morse_negative_eigenvalue_card_of_diagonal_coordinates
+          #print axioms Uniruledness.AbelianCover.morseIndex_eq_of_diagonal_chart_germ
+          #print axioms Uniruledness.AbelianCover.morse_indices_of_cubic_pair_germs
+          #print axioms Uniruledness.AbelianCover.exists_morse_birth_of_prescribed_index_at_regular_point
           LEAN

@@ -21,9 +21,12 @@ theorem morseHessianMatrix_congr_of_eventuallyEq {ι : Type*} [Fintype ι] [Deci
 
 set_option maxHeartbeats 2200000 in
 /-- The second-derivative chain rule at a critical point. -/
-theorem secondFDeriv_comp_at_critical {f : V n → ℝ} {e : V n → V n} {x : V n}
+theorem secondFDeriv_comp_at_critical
+    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : F → ℝ} {e : E → F} {x : E}
     (hf : ContDiffAt ℝ 2 f (e x)) (he : ContDiffAt ℝ 2 e x)
-    (hc : fderiv ℝ f (e x) = 0) (v w : V n) :
+    (hc : fderiv ℝ f (e x) = 0) (v w : E) :
     fderiv ℝ (fderiv ℝ (f ∘ e)) x v w =
       fderiv ℝ (fderiv ℝ f) (e x) (fderiv ℝ e x v) (fderiv ℝ e x w) := by
   have hChain : fderiv ℝ (f ∘ e) =ᶠ[𝓝 x] fun y => (fderiv ℝ f (e y)).comp (fderiv ℝ e y) := by

@@ -59,7 +59,7 @@ theorem morseHessianMatrix_pair (f : V I → ℝ) (x v w : V I) :
     simpa only [Pi.basisFun_apply, ContinuousLinearMap.coe_coe] using hLin
   rw [← coordinateMetricBilinearForm_apply, hEq]
 
-private theorem morseHessianMatrix_isSymm (f : V I → ℝ) (x : V I) (hf : ContDiffAt ℝ 2 f x) :
+theorem morseHessianMatrix_isSymm (f : V I → ℝ) (x : V I) (hf : ContDiffAt ℝ 2 f x) :
     (morseHessianMatrix f x).IsSymm := by
   ext i j
   change (fderiv ℝ (fderiv ℝ f) x) (Pi.single j 1) (Pi.single i 1) =
