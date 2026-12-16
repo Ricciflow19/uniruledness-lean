@@ -24,7 +24,7 @@ theorem RegularLevelAtlas.contMDiffOn_into_iff (A : RegularLevelAtlas (I := I) f
     (g : P → {x // f x = a}) {U : Set P} (hU : IsOpen U) :
     letI := A.chartedSpace
     ContMDiffOn J (Model (Fin d)) ∞ g U ↔ ContMDiffOn J (Model I) ∞ (Subtype.val ∘ g) U := by
-  letI := A.chartedSpace
+  let := A.chartedSpace
   let S : Opens P := ⟨U, hU⟩
   refine ⟨fun h => A.contMDiff_subtype_val.comp_contMDiffOn h, fun h => ?_⟩
   have hLift : ContMDiff J (Model I) ∞ (fun x : S => (g x.1).1) := by
@@ -77,6 +77,34 @@ theorem RegularLevelAtlas.restrictOpenDiffeomorph_apply
     letI := B.chartedSpace
     ∀ x : U, (A.restrictOpenDiffeomorph B U V D hU hV x).1.1 = D x.1.1 :=
   fun x => Classical.choose_spec (hU x)
+
+/-- Restricting the ambient manifold to an open submanifold
+restricts the regular level to the corresponding open part. -/
+def RegularLevelAtlas.openAmbientDiffeomorph
+    (A : RegularLevelAtlas (I := I) f a d) (O : Opens M)
+    (B : RegularLevelAtlas (I := I) (f ∘ (Subtype.val : O → M)) a d) :
+    letI := A.chartedSpace
+    letI := B.chartedSpace
+    let U : Opens {x : M // f x = a} := ⟨Subtype.val ⁻¹' O, O.isOpen.preimage continuous_subtype_val⟩
+    {x : O // (f ∘ (Subtype.val : O → M)) x = a} ≃ₘ^∞⟮Model (Fin d), Model (Fin d)⟯ U := by
+  letI := A.chartedSpace
+  letI := B.chartedSpace
+  let U : Opens {x : M // f x = a} := ⟨Subtype.val ⁻¹' O, O.isOpen.preimage continuous_subtype_val⟩
+  let p (x : {x : O // (f ∘ (Subtype.val : O → M)) x = a}) : U := ⟨⟨x.val.val, x.property⟩, x.val.property⟩
+  let q (y : U) : {x : O // (f ∘ (Subtype.val : O → M)) x = a} := ⟨⟨y.val.val, y.property⟩, y.val.property⟩
+  refine
+    { toFun := p
+      invFun := q
+      left_inv := fun x => Subtype.ext (Subtype.ext rfl)
+      right_inv := fun y => Subtype.ext (Subtype.ext rfl)
+      contMDiff_toFun := ?_
+      contMDiff_invFun := ?_ }
+  · apply (ContMDiff.subtypeVal_comp_iff U p).mp
+    apply (A.contMDiff_into_iff (Model (Fin d)) (Subtype.val ∘ p)).mpr
+    exact (_root_.contMDiff_subtype_val (U := O)).comp B.contMDiff_subtype_val
+  · apply (B.contMDiff_into_iff (Model (Fin d)) q).mpr
+    apply (ContMDiff.subtypeVal_comp_iff O (Subtype.val ∘ q)).mp
+    exact A.contMDiff_subtype_val.comp (_root_.contMDiff_subtype_val (U := U))
 
 end
 

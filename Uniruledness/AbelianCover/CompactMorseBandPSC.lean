@@ -150,7 +150,7 @@ private theorem exists_thickening_disjoint_of_isClosed {C : Set ℝ} (hC : IsClo
 
 private theorem exists_isolated_symmetric_band {C : Set ℝ} (hC : C.Finite) {a b c r : ℝ}
     (hac : a < c) (hcb : c < b) (hr : 0 < r) :
-    ∃ (t δ : ℝ), 0 < t ∧ 0 < δ ∧ a < c - t - δ ∧ c + t + δ < b ∧ t < r ∧
+    ∃ (t δ : ℝ), 0 < t ∧ 0 < δ ∧ a < c - t - δ ∧ c + t + δ < b ∧ t + δ < r ∧
       ∀ z ∈ Icc (c - t - δ) (c + t + δ), z ∈ C → z = c := by
   have hClosed : IsClosed (C \ {c}) := (hC.subset sdiff_subset).isClosed
   have hc : c ∈ (C \ {c})ᶜ := fun h => h.2 (mem_singleton c)
@@ -178,6 +178,124 @@ private theorem exists_isolated_symmetric_band {C : Set ℝ} (hC : C.Finite) {a 
   exact hB hzBall ⟨hCz, hNe⟩
 
 set_option maxHeartbeats 9500000 in
+/-- Propagate PSC through a compact band whenever every
+critical point has a local PSC crossing. The intervening
+levels are chosen around the distinct critical heights. -/
+theorem psc_of_compact_morseBand_of_isolated_crossings
+    (f : M → ℝ) (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f)
+    {d : ℕ} (hDim : Fintype.card I = d + 1) {l u a b : ℝ}
+    (hK : IsCompact (f ⁻¹' Icc l u))
+    (hDistinct : InjOn f {p | f p ∈ Icc l u ∧ mfderiv (Model (I → ℝ)) (Model ℝ) f p = 0})
+    (hFinite : {p | f p ∈ Icc l u ∧ mfderiv (Model (I → ℝ)) (Model ℝ) f p = 0}.Finite)
+    (hCross : ∀ p, f p ∈ Icc l u → mfderiv (Model (I → ℝ)) (Model ℝ) f p = 0 →
+      ∃ r > 0, ∀ {t l' u' : ℝ}, 0 < t → u' < f p + r →
+      f p - t ∈ Ioo l' u' → f p + t ∈ Ioo l' u' →
+      IsCompact (f ⁻¹' Icc l' u') →
+      (∀ x, f x ∈ Icc l' u' → x ≠ p → mfderiv (Model (I → ℝ)) (Model ℝ) f x ≠ 0) →
+      ∀ (A' : RegularLevelAtlas (I := I) f (f p - t) d)
+        (B' : RegularLevelAtlas (I := I) f (f p + t) d),
+        A'.HasPositiveScalarCurvature → B'.HasPositiveScalarCurvature)
+    (ha : a ∈ Ioo l u) (hb : b ∈ Ioo l u) (hab : a < b)
+    (hRa : ∀ p, f p = a → mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0)
+    (hRb : ∀ p, f p = b → mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0)
+    (A : RegularLevelAtlas (I := I) f a d) (B : RegularLevelAtlas (I := I) f b d) :
+    A.HasPositiveScalarCurvature → B.HasPositiveScalarCurvature := by
+  let C := criticalValuesIn (I := I) f (Icc l u)
+  have hC : C.Finite := hFinite.image f
+  have hEx (p : M) (hp : f p ∈ Icc l u) (hDp : mfderiv (Model (I → ℝ)) (Model ℝ) f p = 0) : f p ∈ C :=
+    ⟨p, ⟨hp, hDp⟩, rfl⟩
+  have hRegOf (s : ℝ) (hs : s ∈ Icc l u) (hCNot : s ∉ C) (p : M) (hp : f p = s) :
+      mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0 := fun h => hCNot (hp ▸ hEx p (hp.symm ▸ hs) h)
+  let S (a b : ℝ) := C ∩ Icc a b
+  have hSF (a b : ℝ) : (S a b).Finite := hC.subset inter_subset_left
+  generalize hN : (S a b).ncard = N
+  induction N using Nat.strong_induction_on generalizing a b with
+  | ind N ih =>
+    intro hPSC
+    by_cases hSome : (S a b).Nonempty
+    · obtain ⟨c, hcC, hc⟩ := hSome
+      obtain ⟨p, ⟨hpRange, hpCrit⟩, hp⟩ := hcC
+      subst c
+      have hcC : f p ∈ C := hEx p hpRange hpCrit
+      have hac : a < f p := lt_of_le_of_ne hc.1 (fun h => hRa p h.symm hpCrit)
+      have hcb : f p < b := lt_of_le_of_ne hc.2 (fun h => hRb p h hpCrit)
+      obtain ⟨r, hr, hStep⟩ := hCross p hpRange hpCrit
+      obtain ⟨t, δ, ht, hδ, hLow, hHigh, hRoom, hIsolated⟩ :=
+        exists_isolated_symmetric_band hC hac hcb hr
+      let a' := f p - t
+      let b' := f p + t
+      have haa' : a < a' := by dsimp [a']; linarith
+      have hb'b : b' < b := by dsimp [b']; linarith
+      have ha'b' : a' < b' := by dsimp [a', b']; linarith
+      have ha' : a' ∈ Ioo l u := ⟨ha.1.trans haa', (ha'b'.trans hb'b).trans hb.2⟩
+      have hb' : b' ∈ Ioo l u := ⟨ha'.1.trans ha'b', hb'b.trans hb.2⟩
+      let l' := a' - δ
+      let u' := b' + δ
+      have hBandIn : Icc l' u' ⊆ Icc l u :=
+        Icc_subset_Icc (ha.1.trans hLow).le (hHigh.trans hb.2).le
+      have hK' := hK.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) (preimage_mono hBandIn)
+      have ha'M : a' ∈ Ioo l' u' := ⟨by dsimp [l']; linarith, by dsimp [u']; linarith⟩
+      have hb'M : b' ∈ Ioo l' u' := ⟨by dsimp [l']; linarith, by dsimp [u']; linarith⟩
+      have ha'Not : a' ∉ C := fun h =>
+        (show a' ≠ f p by dsimp [a']; linarith) (hIsolated _ (Ioo_subset_Icc_self ha'M) h)
+      have hb'Not : b' ∉ C := fun h =>
+        (show b' ≠ f p by dsimp [b']; linarith) (hIsolated _ (Ioo_subset_Icc_self hb'M) h)
+      have ha'R := hRegOf a' (Ioo_subset_Icc_self ha') ha'Not
+      have hb'R := hRegOf b' (Ioo_subset_Icc_self hb') hb'Not
+      obtain ⟨A'⟩ := exists_regularLevelAtlas f a' d hDim hf ha'R
+      obtain ⟨B'⟩ := exists_regularLevelAtlas f b' d hDim hf hb'R
+      have hlSub : S a a' ⊂ S a b := by
+        apply (Set.ssubset_iff_of_subset (inter_subset_inter_right _ (Icc_subset_Icc_right (ha'b'.trans hb'b).le))).mpr
+        exact ⟨f p, ⟨hcC, hc⟩, fun h => (show a' < f p by dsimp [a']; linarith).not_ge h.2.2⟩
+      have hrSub : S b' b ⊂ S a b := by
+        apply (Set.ssubset_iff_of_subset (inter_subset_inter_right _ (Icc_subset_Icc_left (haa'.trans ha'b').le))).mpr
+        exact ⟨f p, ⟨hcC, hc⟩, fun h => (show f p < b' by dsimp [b']; linarith).not_ge h.2.1⟩
+      have hLeft := ih _ ((Set.ncard_lt_ncard hlSub (hSF a b)).trans_eq hN)
+        ha ha' haa' hRa ha'R A A' rfl hPSC
+      have hOnly (x : M) (hx : f x ∈ Icc l' u') (hNe : x ≠ p) :
+          mfderiv (Model (I → ℝ)) (Model ℝ) f x ≠ 0 := by
+        intro hZero
+        have hMem := hEx x (hBandIn hx) hZero
+        have hSame := hIsolated (f x) hx hMem
+        exact hNe (hDistinct ⟨hBandIn hx, hZero⟩ ⟨hpRange, hpCrit⟩ hSame)
+      have hU' : u' < f p + r := by dsimp [u', b']; linarith
+      have hMiddle := hStep ht hU' ha'M hb'M hK' hOnly A' B' hLeft
+      exact ih _ ((Set.ncard_lt_ncard hrSub (hSF a b)).trans_eq hN)
+        hb' hb hb'b hb'R hRb B' B rfl hMiddle
+    · have hNone (x : ℝ) (hx : x ∈ Icc a b) : x ∉ C := fun h => hSome ⟨x, h, hx⟩
+      obtain ⟨l', u', hl, hu, ha', hb', hRegular⟩ :=
+        exists_thickening_disjoint_of_isClosed hC.isClosed ha hb hab.le hNone
+      have hSub : Icc l' u' ⊆ Icc l u := Icc_subset_Icc hl hu
+      exact RegularLevelAtlas.psc_of_regularBand hf ha' hb'
+        (hK.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) (preimage_mono hSub))
+        (fun x hx hZero => hRegular _ hx (hEx x (hSub hx) hZero)) A B hPSC
+
+/-- An admissible saddle chart yields the local crossings
+needed by compact-band PSC propagation. -/
+theorem HasPSCMorseChart.exists_isolated_psc_crossings {f : M → ℝ}
+    (hf : ContMDiff (Model (I → ℝ)) (Model ℝ) ∞ f) {p : M} {d : ℕ}
+    (hMorse : HasPSCMorseChart (I := I) f p d) :
+    ∃ r > 0, ∀ {t l u : ℝ}, 0 < t → u < f p + r →
+      f p - t ∈ Ioo l u → f p + t ∈ Ioo l u →
+      IsCompact (f ⁻¹' Icc l u) →
+      (∀ x, f x ∈ Icc l u → x ≠ p → mfderiv (Model (I → ℝ)) (Model ℝ) f x ≠ 0) →
+      ∀ (A : RegularLevelAtlas (I := I) f (f p - t) d)
+        (B : RegularLevelAtlas (I := I) f (f p + t) d),
+        A.HasPositiveScalarCurvature → B.HasPositiveScalarCurvature := by
+  obtain ⟨k, j, e, hk, hj, hRank, hpE, hE₀, he, hei, hHeight⟩ := hMorse
+  have hEPoint : (0 : Euc k × Euc j) ∈ e.target := hE₀ ▸ e.map_source hpE
+  have hCritPoint : e.symm 0 = p := (congrArg e.symm hE₀).symm.trans (e.left_inv hpE)
+  obtain ⟨r, hr, hChart⟩ := Metric.isOpen_iff.mp e.open_target 0 hEPoint
+  refine ⟨r ^ 2, sq_pos_of_pos hr, ?_⟩
+  intro t l' u' ht hU' ha' hb' hK' hOnly A' B' hPSC
+  have hRoom : t < r ^ 2 := by linarith [hb'.2]
+  exact RegularLevelAtlas.psc_of_morseBand hf A' B'
+    (by simpa only [finrank_euclideanSpace_fin] using hk)
+    (by simpa only [finrank_euclideanSpace_fin] using hj)
+    (by simpa only [finrank_euclideanSpace_fin] using hRank)
+    e he hei hHeight ha' hb' ht hr hRoom hChart hK'
+    (fun x hx hNe => hOnly x hx (fun h => hNe (h.trans hCritPoint.symm))) hPSC
+
 /-- On a compact height band with finitely many isolated critical
 values and admissible saddle charts, PSC transfers between any two
 regular levels in increasing order. The intervening levels are
@@ -193,80 +311,9 @@ theorem psc_of_compact_morseBand
     (hRb : ∀ p, f p = b → mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0)
     (A : RegularLevelAtlas (I := I) f a d) (B : RegularLevelAtlas (I := I) f b d) :
     A.HasPositiveScalarCurvature → B.HasPositiveScalarCurvature := by
-  let C := criticalValuesIn (I := I) f (Icc l u)
-  have hC : C.Finite := (finite_criticalPointsIn_compactMorseBand f hf hDim hK hMorse).image f
-  have hEx (p : M) (hp : f p ∈ Icc l u) (hDp : mfderiv (Model (I → ℝ)) (Model ℝ) f p = 0) : f p ∈ C :=
-    ⟨p, ⟨hp, hDp⟩, rfl⟩
-  have hRegOf (s : ℝ) (hs : s ∈ Icc l u) (hCNot : s ∉ C) (p : M) (hp : f p = s) :
-      mfderiv (Model (I → ℝ)) (Model ℝ) f p ≠ 0 := fun h => hCNot (hp ▸ hEx p (hp.symm ▸ hs) h)
-  let S (a b : ℝ) := C ∩ Icc a b
-  have hSF (a b : ℝ) : (S a b).Finite := hC.subset inter_subset_left
-  generalize hN : (S a b).ncard = N
-  induction N using Nat.strong_induction_on generalizing a b with
-  | ind N ih =>
-    intro hPSC
-    by_cases hSome : (S a b).Nonempty
-    · obtain ⟨c, hcC, hc⟩ := hSome
-      obtain ⟨p, ⟨hpRange, hpCrit⟩, hp⟩ := hcC
-      have hcC : c ∈ C := hp ▸ hEx p hpRange hpCrit
-      have hac : a < c := lt_of_le_of_ne hc.1 (fun h => hRa p (hp.trans h.symm) hpCrit)
-      have hcb : c < b := lt_of_le_of_ne hc.2 (fun h => hRb p (hp.trans h) hpCrit)
-      obtain ⟨k, j, e, hk, hj, hRank, hpE, hE₀, he, hei, hHeight⟩ := hMorse p hpRange hpCrit
-      have hEPoint : (0 : Euc k × Euc j) ∈ e.target := hE₀ ▸ e.map_source hpE
-      have hCritPoint : e.symm 0 = p := (congrArg e.symm hE₀).symm.trans (e.left_inv hpE)
-      obtain ⟨r₀, hr₀, hChart⟩ := Metric.isOpen_iff.mp e.open_target 0 hEPoint
-      obtain ⟨t, δ, ht, hδ, hLow, hHigh, hRoom, hIsolated⟩ :=
-        exists_isolated_symmetric_band hC hac hcb (sq_pos_of_pos hr₀)
-      let a' := c - t
-      let b' := c + t
-      have haa' : a < a' := by dsimp [a']; linarith
-      have hb'b : b' < b := by dsimp [b']; linarith
-      have ha'b' : a' < b' := by dsimp [a', b']; linarith
-      have ha' : a' ∈ Ioo l u := ⟨ha.1.trans haa', (ha'b'.trans hb'b).trans hb.2⟩
-      have hb' : b' ∈ Ioo l u := ⟨ha'.1.trans ha'b', hb'b.trans hb.2⟩
-      let l' := a' - δ
-      let u' := b' + δ
-      have hBandIn : Icc l' u' ⊆ Icc l u :=
-        Icc_subset_Icc (ha.1.trans hLow).le (hHigh.trans hb.2).le
-      have hK' := hK.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) (preimage_mono hBandIn)
-      have ha'M : a' ∈ Ioo l' u' := ⟨by dsimp [l']; linarith, by dsimp [u']; linarith⟩
-      have hb'M : b' ∈ Ioo l' u' := ⟨by dsimp [l']; linarith, by dsimp [u']; linarith⟩
-      have ha'Not : a' ∉ C := fun h =>
-        (show a' ≠ c by dsimp [a']; linarith) (hIsolated _ (Ioo_subset_Icc_self ha'M) h)
-      have hb'Not : b' ∉ C := fun h =>
-        (show b' ≠ c by dsimp [b']; linarith) (hIsolated _ (Ioo_subset_Icc_self hb'M) h)
-      have ha'R := hRegOf a' (Ioo_subset_Icc_self ha') ha'Not
-      have hb'R := hRegOf b' (Ioo_subset_Icc_self hb') hb'Not
-      obtain ⟨A'⟩ := exists_regularLevelAtlas f a' d hDim hf ha'R
-      obtain ⟨B'⟩ := exists_regularLevelAtlas f b' d hDim hf hb'R
-      have hlSub : S a a' ⊂ S a b := by
-        apply (Set.ssubset_iff_of_subset (inter_subset_inter_right _ (Icc_subset_Icc_right (ha'b'.trans hb'b).le))).mpr
-        exact ⟨c, ⟨hcC, hc⟩, fun h => (show a' < c by dsimp [a']; linarith).not_ge h.2.2⟩
-      have hrSub : S b' b ⊂ S a b := by
-        apply (Set.ssubset_iff_of_subset (inter_subset_inter_right _ (Icc_subset_Icc_left (haa'.trans ha'b').le))).mpr
-        exact ⟨c, ⟨hcC, hc⟩, fun h => (show c < b' by dsimp [b']; linarith).not_ge h.2.1⟩
-      have hLeft := ih _ ((Set.ncard_lt_ncard hlSub (hSF a b)).trans_eq hN)
-        ha ha' haa' hRa ha'R A A' rfl hPSC
-      have hOnly (x : M) (hx : f x ∈ Icc l' u') (hNe : x ≠ e.symm 0) :
-          mfderiv (Model (I → ℝ)) (Model ℝ) f x ≠ 0 := by
-        intro hZero
-        have hMem := hEx x (hBandIn hx) hZero
-        have hSame := (hIsolated (f x) hx hMem).trans hp.symm
-        exact hNe ((hDistinct ⟨hBandIn hx, hZero⟩ ⟨hpRange, hpCrit⟩ hSame).trans hCritPoint.symm)
-      have hMiddle := RegularLevelAtlas.psc_of_morseBand hf A' B'
-        (by simpa only [finrank_euclideanSpace_fin] using hk)
-        (by simpa only [finrank_euclideanSpace_fin] using hj)
-        (by simpa only [finrank_euclideanSpace_fin] using hRank)
-        e he hei (fun x hx => hp ▸ hHeight x hx) ha'M hb'M ht hr₀ hRoom hChart hK' hOnly hLeft
-      exact ih _ ((Set.ncard_lt_ncard hrSub (hSF a b)).trans_eq hN)
-        hb' hb hb'b hb'R hRb B' B rfl hMiddle
-    · have hNone (x : ℝ) (hx : x ∈ Icc a b) : x ∉ C := fun h => hSome ⟨x, h, hx⟩
-      obtain ⟨l', u', hl, hu, ha', hb', hRegular⟩ :=
-        exists_thickening_disjoint_of_isClosed hC.isClosed ha hb hab.le hNone
-      have hSub : Icc l' u' ⊆ Icc l u := Icc_subset_Icc hl hu
-      exact RegularLevelAtlas.psc_of_regularBand hf ha' hb'
-        (hK.of_isClosed_subset (isClosed_Icc.preimage hf.continuous) (preimage_mono hSub))
-        (fun x hx hZero => hRegular _ hx (hEx x (hSub hx) hZero)) A B hPSC
+  apply psc_of_compact_morseBand_of_isolated_crossings f hf hDim hK hDistinct
+    (finite_criticalPointsIn_compactMorseBand f hf hDim hK hMorse) ?_ ha hb hab hRa hRb A B
+  exact fun p hp h => (hMorse p hp h).exists_isolated_psc_crossings hf
 
 end
 

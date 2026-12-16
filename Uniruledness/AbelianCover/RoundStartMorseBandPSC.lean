@@ -20,15 +20,14 @@ private abbrev Sphere (F : Type) [NormedAddCommGroup F] := sphere (0 : F) 1
 private abbrev Coord (d : ℕ) := Fin d → ℝ
 private abbrev Model (d : ℕ) := 𝓘(ℝ, Coord d)
 
-/-- A regular level diffeomorphic to a sphere of dimension at least
-two carries a smooth positive-scalar-curvature metric. -/
-theorem RegularLevelAtlas.psc_of_roundSphere
-    (A : RegularLevelAtlas (I := I) f a d) (hd : 1 < d) :
-    letI := A.chartedSpace
-    ({x // f x = a} ≃ₘ^∞⟮Model d, 𝓡 d⟯ Sphere F) → A.HasPositiveScalarCurvature := by
-  let := A.chartedSpace
-  let := A.isManifold
-  intro D
+/-- A smooth round-sphere parametrization supplies a
+native metric of positive scalar curvature. -/
+theorem exists_positiveRiemannianMetric_of_roundSphere_diffeomorph
+    {N : Type} [TopologicalSpace N] [ChartedSpace (Coord d) N] [IsManifold (Model d) ∞ N]
+    (hd : 1 < d) (D : N ≃ₘ^∞⟮Model d, 𝓡 d⟯ Sphere F) :
+    ∃ G : ContMDiffRiemannianMetric (Model d) ∞ (Coord d) (TangentSpace (M := N) (Model d)),
+      ∀ x : N, positiveSmoothCoordinateMetricAt (riemannianPreferredChartMatrix G x)
+        ((chartAt (Coord d) x) x) := by
   let L := unitSphereRoundCoordinateBasis d
   let : ChartedSpace (Coord d) (Sphere F) := realLinearChartedSpace (M := Sphere F) L.symm
   let : IsManifold (Model d) ∞ (Sphere F) := realLinearChartedSpace_isManifold (M := Sphere F) (n := ∞) L.symm
@@ -40,6 +39,17 @@ theorem RegularLevelAtlas.psc_of_roundSphere
   let D' := D.trans changeCharts
   exact ⟨diffeomorphPullbackRiemannianMetric D' G',
     fun x => diffeomorphPullbackRiemannianMetric_positive D' G' x (hG' (D' x))⟩
+
+/-- A regular level diffeomorphic to a sphere of dimension at least
+two carries a smooth positive-scalar-curvature metric. -/
+theorem RegularLevelAtlas.psc_of_roundSphere
+    (A : RegularLevelAtlas (I := I) f a d) (hd : 1 < d) :
+    letI := A.chartedSpace
+    ({x // f x = a} ≃ₘ^∞⟮Model d, 𝓡 d⟯ Sphere F) → A.HasPositiveScalarCurvature := by
+  let := A.chartedSpace
+  let := A.isManifold
+  intro D
+  exact exists_positiveRiemannianMetric_of_roundSphere_diffeomorph hd D
 
 variable [T2Space M] [SigmaCompactSpace M]
 

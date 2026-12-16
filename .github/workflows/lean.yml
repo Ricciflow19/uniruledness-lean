@@ -4039,4 +4039,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_core_levels_of_height_eq_signed_cylinder_time
           #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_index_ordered_morse_height_with_core_levels
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_index_ordered_morse_core_with_fixedBoundary_disks
+          #print axioms Uniruledness.AbelianCover.exists_regular_cut_of_index_ordered_morse_band
+          #print axioms Uniruledness.AbelianCover.hasPSCMorseChart_neg_of_morseCriticalIndex
+          #print axioms Uniruledness.AbelianCover.hasMinimumMorseChart_neg_of_maximal_morseCriticalIndex
+          #print axioms Uniruledness.AbelianCover.exists_positiveRiemannianMetric_of_disjoint_open_cover
+          #print axioms Uniruledness.AbelianCover.psc_of_isolated_minimum_morse_band
+          #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand_of_isolated_crossings
+          #print axioms Uniruledness.AbelianCover.psc_of_compact_morseBand_allowing_minima
+          #print axioms Uniruledness.AbelianCover.exists_psc_at_high_index_cut_below_round_end
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_psc_index_cut
           LEAN
