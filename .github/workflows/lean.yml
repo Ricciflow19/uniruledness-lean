@@ -4357,4 +4357,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedInteriorCircleTube.map_to_diffeomorph
           #print axioms Uniruledness.AbelianCover.exists_prescribed_framedCircleSurgery_transport
           #print axioms Uniruledness.AbelianCover.exists_prescribed_circle_surgery_comparison_after_retained_indexTwo_slide
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_lower_adjacent_critical_value_in_window_using_flow
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_lower_adjacent_critical_value_in_window_of_dimension
+          #print axioms Uniruledness.AbelianCover.exists_framed_circle_surgeries_realizing_indexTwo_critical_level_within
+          #print axioms Uniruledness.AbelianCover.exists_common_level_surgery_of_adjacent_index_two_pair_in_window
+          #print axioms Uniruledness.AbelianCover.height_tails_eq_of_perturbation_in_window
+          #print axioms Uniruledness.AbelianCover.exists_relative_sequential_level_surgery_of_adjacent_index_two_pair
           LEAN

@@ -27,8 +27,8 @@ variable {I M : Type} [Fintype I] [DecidableEq I] [TopologicalSpace M] [T2Space 
 /-- The actual common crossing is two successive operations on the
 two actual lower framed tubes, with the original cap coordinates
 on the actual upper level. -/
-def HasIndexTwoMorsePairSequentialSurgery (f : M → ℝ) (p : Bool → M) (c : ℝ) : Prop :=
-  ∃ (t : ℝ) (ht : 0 < t) (A : RegularLevelAtlas (I := I) f (c - t) 6)
+def HasIndexTwoMorsePairSequentialSurgery (f : M → ℝ) (p : Bool → M) (c : ℝ) (maxHalfWidth : ℝ := 1) : Prop :=
+  ∃ (t : ℝ) (ht : 0 < t) (_ : t < maxHalfWidth) (A : RegularLevelAtlas (I := I) f (c - t) 6)
     (B : RegularLevelAtlas (I := I) f (c + t) 6),
     let X := {x // f x = c - t}
     let Y := {x // f x = c + t}
@@ -108,11 +108,11 @@ omit [NormalSpace M] [SigmaCompactSpace M] in
 first actual attaching circle followed by surgery on the transferred
 second tube. The regular upper level records both actual cap charts. -/
 theorem HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
-    {f : M → ℝ} {p : Bool → M} {c : ℝ}
-    (h : HasIndexTwoMorsePairFramedCover (I := I) f p c)
+    {f : M → ℝ} {p : Bool → M} {c maxHalfWidth : ℝ}
+    (h : HasIndexTwoMorsePairFramedCover (I := I) f p c maxHalfWidth)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u)) :
-    HasIndexTwoMorsePairSequentialSurgery (I := I) f p c := by
-  obtain ⟨t, ht, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ, hρ, hCut, S, hS₁, hS₂⟩ := h
+    HasIndexTwoMorsePairSequentialSurgery (I := I) f p c maxHalfWidth := by
+  obtain ⟨t, ht, htMax, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ, hρ, hCut, S, hS₁, hS₂⟩ := h
   let X := {x // f x = c - t}
   let Y := {x // f x = c + t}
   let := A.chartedSpace
@@ -159,7 +159,7 @@ theorem HasIndexTwoMorsePairFramedCover.exists_sequentialSurgery
     have h₂ : ρ true x = b := (hCut true).2.2 hOff
     exact ⟨⟨x, h₁.symm ▸ hd₁, h₂.symm ▸ hab⟩⟩
   obtain ⟨D, _, hD₁, hD₂⟩ := S'.exists_diffeomorph S
-  refine ⟨t, ht, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ false, hρ false,
+  refine ⟨t, ht, htMax, A, B, hPos, T, e₀, hDisj, hActual, a, b, ha, hab, hRad, ρ false, hρ false,
     (hCut false).1, (hCut false).2.1 b le_rfl, e₁, he₁, hei₁, hC₁, hT₁, hES₁, hET₁, hGraph₁,
     fun hO => exists_oriented_circleSurgery_glue_atlas (by decide : 0 < 4)
       (positiveJacobianAtlas_opens (hPos hO).1 _) ha hab q₀ e₁ hET₁ he₁ hei₁, T', σ, hσ, hKeep, hR', hRad', hCut', hCoords,

@@ -31,8 +31,8 @@ local instance indexTwoPairNormalDimension : Fact (Module.finrank ℝ V = 4 + 1)
 
 /-- The actual upper Morse level carries the exact pair surgery
 cover associated with the two actual lower framed tubes. -/
-def HasIndexTwoMorsePairFramedCover (f : M → ℝ) (p : Bool → M) (c : ℝ) : Prop :=
-  ∃ (t : ℝ) (ht : 0 < t) (A : RegularLevelAtlas (I := I) f (c - t) 6)
+def HasIndexTwoMorsePairFramedCover (f : M → ℝ) (p : Bool → M) (c : ℝ) (maxHalfWidth : ℝ := 1) : Prop :=
+  ∃ (t : ℝ) (ht : 0 < t) (_ : t < maxHalfWidth) (A : RegularLevelAtlas (I := I) f (c - t) 6)
     (B : RegularLevelAtlas (I := I) f (c + t) 6),
     let X := {x // f x = c - t}
     let Y := {x // f x = c + t}
@@ -65,10 +65,10 @@ set_option synthInstance.maxHeartbeats 300000 in
 cover with standard Euclidean coordinates on the regular levels. -/
 theorem HasIndexTwoCommonLevelSurgery.exists_framedPairCover
     [NormalSpace M] [SigmaCompactSpace M]
-    {f : M → ℝ} {p : Bool → M} {c : ℝ}
-    (h : HasIndexTwoCommonLevelSurgery (I := I) f p c) :
-    HasIndexTwoMorsePairFramedCover (I := I) f p c := by
-  obtain ⟨t, ht, A, B, hPos, ρ₀, hρ₀, a, b, r, ha, hab, hbr, T, H, e₀, hDisj, _, hClosed,
+    {f : M → ℝ} {p : Bool → M} {c maxHalfWidth : ℝ}
+    (h : HasIndexTwoCommonLevelSurgery (I := I) f p c maxHalfWidth) :
+    HasIndexTwoMorsePairFramedCover (I := I) f p c maxHalfWidth := by
+  obtain ⟨t, ht, htMax, A, B, hPos, ρ₀, hρ₀, a, b, r, ha, hab, hbr, T, H, e₀, hDisj, _, hClosed,
     hPieces, e, hGraph, _, he, hei, G, hG⟩ := h
   let X := {x // f x = c - t}
   let Y := {x // f x = c + t}
@@ -138,7 +138,7 @@ theorem HasIndexTwoCommonLevelSurgery.exists_framedPairCover
       PositiveJacobianAtlas (J W) X ∧ PositiveJacobianAtlas (J W) Y :=
     ⟨positiveJacobianAtlas_realLinearChartedSpace (hPos hO).1 levCoordinates,
       positiveJacobianAtlas_realLinearChartedSpace (hPos hO).2 levCoordinates⟩
-  refine ⟨t, ht, A, B, hPos', F, e₀, hFd, fun i => ⟨(hPieces i).1, (hPieces i).2.1,
+  refine ⟨t, ht, htMax, A, B, hPos', F, e₀, hFd, fun i => ⟨(hPieces i).1, (hPieces i).2.1,
     (hPieces i).2.2.1, hTE i⟩, a, b, ha, hab, hFr, ρ, hρ,
     fun i => ⟨hRadius i, hBelow i, hOff i⟩, S, ?_, ?_⟩
   · intro y

@@ -38,8 +38,8 @@ local instance indexTwoCommonLevelNormalDimension : Fact (finrank ℝ V = 4 + 1)
 
 /-- Regular levels enclosing the critical value have the explicit
 simultaneous circle-surgery presentation, including the exact annuli. -/
-def HasIndexTwoCommonLevelSurgery (f : M → ℝ) (p : ι → M) (c : ℝ) : Prop :=
-    ∃ (t : ℝ) (ht : 0 < t) (A : RegularLevelAtlas (I := I) f (c - t) 6)
+def HasIndexTwoCommonLevelSurgery (f : M → ℝ) (p : ι → M) (c : ℝ) (maxHalfWidth : ℝ := 1) : Prop :=
+    ∃ (t : ℝ) (ht : 0 < t) (_ : t < maxHalfWidth) (A : RegularLevelAtlas (I := I) f (c - t) 6)
       (B : RegularLevelAtlas (I := I) f (c + t) 6),
       letI := A.chartedSpace
       letI := A.isManifold
@@ -91,7 +91,7 @@ set_option synthInstance.maxHeartbeats 250000 in
 is simultaneous framed surgery on the level just below it. The
 attaching tubes are the actual tubes in disjoint diagonal charts
 around the given critical points. -/
-theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
+theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level_within
     (f : M → ℝ) (hf : ContMDiff (J (I → ℝ)) R ∞ f)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
     (hFinite : {x | mfderiv (J (I → ℝ)) R f x = 0}.Finite)
@@ -101,8 +101,9 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
     (hCrit : ∀ i, mfderiv (J (I → ℝ)) R f (p i) = 0)
     (hMorse : ∀ i, IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f (p i)) 0).det)
     (hIndex : ∀ i, morseCriticalIndex (I := I) f (p i) = 2)
+    {maxHalfWidth : ℝ} (hWidth : 0 < maxHalfWidth)
     (hAll : ∀ x, f x = c → mfderiv (J (I → ℝ)) R f x = 0 → x ∈ range p) :
-    HasIndexTwoCommonLevelSurgery (I := I) f p c := by
+    HasIndexTwoCommonLevelSurgery (I := I) f p c maxHalfWidth := by
   have hRankE : Module.finrank ℝ ℂ = 2 := Complex.finrank_real_complex
   have hRankV : Module.finrank ℝ V = 5 := finrank_euclideanSpace_fin
   obtain ⟨e₀, hDisj, hLocal⟩ := exists_disjoint_diagonal_morse_charts_with_fixed_models ℂ V f hf p hp
@@ -123,13 +124,14 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
   let r₁ := r₀ / 16
   let r₂ := r₀ / 8
   let r₃ := r₀ / 4
-  let t := min (ε / 4) (r₁ ^ 2 / 2)
+  let t := min (min (ε / 4) (r₁ ^ 2 / 2)) (maxHalfWidth / 2)
   have hr₁ : 0 < r₁ := by dsimp [r₁]; positivity
   have h12 : r₁ < r₂ := by dsimp [r₁, r₂]; linarith
   have h23 : r₂ < r₃ := by dsimp [r₂, r₃]; linarith
-  have ht : 0 < t := lt_min (by positivity) (by positivity)
-  have ht₁ : t ≤ ε / 4 := min_le_left _ _
-  have ht₂ : t ≤ r₁ ^ 2 / 2 := min_le_right _ _
+  have ht : 0 < t := lt_min (lt_min (by positivity) (by positivity)) (half_pos hWidth)
+  have htMax : t < maxHalfWidth := (min_le_right _ _).trans_lt (half_lt_self hWidth)
+  have ht₁ : t ≤ ε / 4 := (min_le_left _ _).trans (min_le_left _ _)
+  have ht₂ : t ≤ r₁ ^ 2 / 2 := (min_le_left _ _).trans (min_le_right _ _)
   have hCritical (x : M) (hx : f x ∈ Icc (c - 2 * t) (c + 2 * t))
       (hX : mfderiv (J (I → ℝ)) R f x = 0) : f x = c ∧ x ∈ range p := by
     have hIn : f x ∈ Icc (c - ε) (c + ε) :=
@@ -193,9 +195,30 @@ theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
   obtain ⟨e, hAnnulus, hTarget, he, hei, G, _, hGC⟩ :=
     exists_simultaneousFramedSurgery_realizes_morseTransition (n := 4) A B ρ hρ.continuous hr₁ h12 h23 D hExt
       indexTwoSurgeryCapCoordinates (1 : Circle) q₀ T H hTS hHS hHD hCover hRadT hRadH hMatch hH hHi
-  exact ⟨t, ht, A, B, fun h => ⟨hAO h, hBO h⟩, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD, hClosed,
+  exact ⟨t, ht, htMax, A, B, fun h => ⟨hAO h, hBO h⟩, ρ, hρ.continuous, r₁, r₂, r₃, hr₁, h12, h23, T, H, e₀, hTD, hHD, hClosed,
     fun i => ⟨hP i, hZ i, hHeight i, hTS i, hHS i, hT i, hTi i, hTE i, hHE i⟩,
     e, hAnnulus, hTarget, he, hei, G, hGC⟩
+
+set_option maxHeartbeats 16800000 in
+set_option synthInstance.maxHeartbeats 250000 in
+/-- The regular level just above a common index-two critical height
+is simultaneous framed surgery on the level just below it. The
+attaching tubes are the actual tubes in disjoint diagonal charts
+around the given critical points. -/
+theorem exists_framed_circle_surgeries_realizing_indexTwo_critical_level
+    (f : M → ℝ) (hf : ContMDiff (J (I → ℝ)) R ∞ f)
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    (hFinite : {x | mfderiv (J (I → ℝ)) R f x = 0}.Finite)
+    (hDim : Fintype.card I = 7)
+    (p : ι → M) (hp : Injective p) (c : ℝ)
+    (hValue : ∀ i, f (p i) = c)
+    (hCrit : ∀ i, mfderiv (J (I → ℝ)) R f (p i) = 0)
+    (hMorse : ∀ i, IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f (p i)) 0).det)
+    (hIndex : ∀ i, morseCriticalIndex (I := I) f (p i) = 2)
+    (hAll : ∀ x, f x = c → mfderiv (J (I → ℝ)) R f x = 0 → x ∈ range p) :
+    HasIndexTwoCommonLevelSurgery (I := I) f p c := by
+  exact exists_framed_circle_surgeries_realizing_indexTwo_critical_level_within
+    f hf hCompact hFinite hDim p hp c hValue hCrit hMorse hIndex zero_lt_one hAll
 
 end
 
