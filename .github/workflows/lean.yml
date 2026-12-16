@@ -4175,4 +4175,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fundamentalGroup_heightBandUpperLevelInclusion_bijective_of_index_one
           #print axioms Uniruledness.AbelianCover.HeightProductCollar.exists_of_eqOn_compl_preserving_lower_coverage
           #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_level_relations
+          #print axioms Uniruledness.AbelianCover.exists_handle_belt_crossing_loop
+          #print axioms Uniruledness.AbelianCover.exists_belt_crossing_loop_at_index_one_morse_transition
+          #print axioms Uniruledness.AbelianCover.exists_isolated_index_one_belt_crossing_loop
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_of_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_heightBandLowerLevel_of_indices_ge_two
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_heightBandUpperLevel_of_index_one
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_regular_level_of_collared_index_one_band
+          #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_belt_crossing_loops
           LEAN
