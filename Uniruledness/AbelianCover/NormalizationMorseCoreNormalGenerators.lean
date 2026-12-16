@@ -20,8 +20,8 @@ private abbrev Zmodel := Fin 3 → ℂ
 private abbrev Zcorn := 𝓘(ℝ, Zmodel)
 private abbrev S := sphere (0 : EuclideanSpace ℝ (Fin 7)) 1
 
-local instance : ChartedSpace Zmodel Z := normalizationComplexAnalyticChartedSpace
-local instance : IsManifold Zcorn ω Z := normalizationComplexPoints_isRealManifold
+local instance normalizationRelationsChartedSpace : ChartedSpace Zmodel Z := normalizationComplexAnalyticChartedSpace
+local instance normalizationRelationsIsManifold : IsManifold Zcorn ω Z := normalizationComplexPoints_isRealManifold
 
 variable {B : Type} [TopologicalSpace B] [CompactSpace B]
 
