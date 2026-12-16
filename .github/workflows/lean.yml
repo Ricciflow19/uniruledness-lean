@@ -3672,4 +3672,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.signedTimeCoordinates_time
           #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_morse_height
           #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_morse_height_with_level_collars
+          #print axioms Uniruledness.AbelianCover.cylindricalCollarTimeDiffeomorph_coordinate
+          #print axioms Uniruledness.AbelianCover.restrictSmoothProductCollar_val
+          #print axioms Uniruledness.AbelianCover.isOpen_smoothHalfSpaceCollarStrip
+          #print axioms Uniruledness.AbelianCover.isCompact_smoothHalfSpaceCollar_closedStrip
+          #print axioms Uniruledness.AbelianCover.exists_halfSpaceCollar_closed_radius
+          #print axioms Uniruledness.AbelianCover.halfLine_isInteriorPoint_iff
+          #print axioms Uniruledness.AbelianCover.smoothHalfSpaceCollar_mem_interior_iff
+          #print axioms Uniruledness.AbelianCover.restrictedPositiveHalfSpaceCollar_subset_interior
+          #print axioms Uniruledness.AbelianCover.halfSpaceInteriorReal_isManifold
+          #print axioms Uniruledness.AbelianCover.exists_properCylindricalEnd_of_smoothHalfSpaceCollar
+          #print axioms Uniruledness.AbelianCover.exists_morse_height_of_compact_smooth_bordism_collars
           LEAN
