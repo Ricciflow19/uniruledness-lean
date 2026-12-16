@@ -78,6 +78,7 @@ def IsTransverseIntersectionAt (e : P → M) (j : Q → M) (x : P) (y : Q) : Pro
     ContMDiffOn (Model D) (Model D) ∞ c₁.symm c₁.target ∧
     ContMDiffOn (Model D') (Model D') ∞ c₂.symm c₂.target ∧
     ContMDiffOn (Model F) (Model F) ∞ c c.source ∧
+    ContMDiffOn (Model F) (Model F) ∞ c.symm c.target ∧
     Surjective (fderiv ℝ (intersectionEquationInCharts e j c₁ c₂ c) (c₁ x, c₂ y))
 
 /-- Difference of the two maps expressed in their canonical charts. -/
@@ -100,7 +101,7 @@ theorem finite_intersection_of_complementary_transverse_maps_in_charts
     apply isDiscrete_of_locally_regular_equidimensional_zeros
       (D := D × D') (F := F) (by rw [Module.finrank_prod, hDim])
     rintro ⟨x, y⟩ (hxy : e x = j y)
-    obtain ⟨c₁, c₂, c, hx, hy, hxC, hyC, hc₁i, hc₂i, hc, hSurj⟩ := hTrans x y hxy
+    obtain ⟨c₁, c₂, c, hx, hy, hxC, hyC, hc₁i, hc₂i, hc, _, hSurj⟩ := hTrans x y hxy
     let k (z : P × Q) := (c₁ z.1, c₂ z.2)
     let U := c₁.source ×ˢ c₂.source
     have hU : U ∈ 𝓝 (x, y) := (c₁.open_source.prod c₂.open_source).mem_nhds ⟨hx, hy⟩
@@ -149,7 +150,8 @@ theorem finite_intersection_of_complementary_transverse_maps
   exact ⟨chartAt D x, chartAt D' y, chartAt F (e x), mem_chart_source D x,
     mem_chart_source D' y, mem_chart_source F (e x), h ▸ mem_chart_source F (e x),
     contMDiffOn_chart_symm (I := Model D) (x := x), contMDiffOn_chart_symm (I := Model D') (x := y),
-    contMDiffOn_chart (I := Model F) (x := e x), hTrans x y h⟩
+    contMDiffOn_chart (I := Model F) (x := e x),
+    contMDiffOn_chart_symm (I := Model F) (x := e x), hTrans x y h⟩
 
 end
 

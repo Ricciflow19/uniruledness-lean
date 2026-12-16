@@ -3847,4 +3847,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.parameter_eq_symm_of_preserved
           #print axioms Uniruledness.AbelianCover.exists_time_preserving_pullback_of_parameter_family
           #print axioms Uniruledness.AbelianCover.exists_transverse_intersection_after_compact_ambient_isotopy
+          #print axioms Uniruledness.AbelianCover.exists_smooth_flow_targetLevel_time
+          #print axioms Uniruledness.AbelianCover.exists_regularBand_orbitChart
+          #print axioms Uniruledness.AbelianCover.exists_stationary_product_isotopy
+          #print axioms Uniruledness.AbelianCover.contMDiff_heightSlope_of_smooth_field
+          #print axioms Uniruledness.AbelianCover.contMDiffOn_regularHeightChartLift
+          #print axioms Uniruledness.AbelianCover.mfderiv_regularHeightChartLift_eq_one
+          #print axioms Uniruledness.AbelianCover.regularHeightChartLift_eq_normalized_field_of_orbitChart
+          #print axioms Uniruledness.AbelianCover.exists_gradientField_isotopy_in_regular_band
+          #print axioms Uniruledness.AbelianCover.exists_open_interval_of_isOpen_ordConnected
+          #print axioms Uniruledness.AbelianCover.regularHeightChartLift_orbit_first_coordinate_eq
+          #print axioms Uniruledness.AbelianCover.exists_flow_level_transport_along_regularHeightChart
+          #print axioms Uniruledness.AbelianCover.monotone_height_of_gradientLikeFlow
+          #print axioms Uniruledness.AbelianCover.eq_gradientFlows_on_unchanged_height_interval
+          #print axioms Uniruledness.AbelianCover.tendsto_atTop_orbit_time_shift_iff
+          #print axioms Uniruledness.AbelianCover.tendsto_atBot_orbit_time_shift_iff
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_realizing_level_isotopy
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_with_transverse_connecting_orbits
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_transverse_connecting_orbits
           LEAN

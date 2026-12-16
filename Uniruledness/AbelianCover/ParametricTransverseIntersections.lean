@@ -150,7 +150,8 @@ theorem measure_nontransverse_intersection_parameters_eq_zero
     apply hzS.2.2
     have hLc : L (z.1, k z.2) ∈ c.source := hz'.1.2
     have hRc : R (z.1, k z.2) ∈ c.source := hz'.2
-    refine ⟨c₁, c₂, c, hx', hy', hL' ▸ hLc, hR' ▸ hRc, hci₁, hci₂, hc, ?_⟩
+    refine ⟨c₁, c₂, c, hx', hy', hL' ▸ hLc, hR' ▸ hRc, hci₁, hci₂, hc,
+      contMDiffOn_chart_symm (I := Model F) (x := E a x), ?_⟩
     let w := k z.2
     have hLin : HasFDerivAt (fun u : D × D' => (z.1, u))
         (ContinuousLinearMap.inr ℝ A (D × D')) w :=

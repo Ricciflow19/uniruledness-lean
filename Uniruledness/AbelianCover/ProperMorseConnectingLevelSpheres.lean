@@ -36,13 +36,16 @@ theorem exists_properMorse_smooth_connecting_level_spheres
     let Crit := {p : M // mfderiv (Model I) R f p = 0}
     let H (p : Crit) := morseTaylorMatrix (centeredMorseCoordinateFunction (I := I) f p.val) 0
     ∃ hH : ∀ p : Crit, (H p).IsSymm,
-      ∃ (W : ∀ x : M, TangentSpace (Model I) x) (Φ : M × ℝ → M),
+      ∃ (W : ∀ x : M, TangentSpace (Model I) x) (Φ : M × ℝ → M) (K : Set M),
+      IsCompact K ∧ (∀ x ∉ K, W x = 0) ∧
       ContMDiff (Model I) ((Model I).prod (Model I)) ∞ (fun x => TotalSpace.mk' (I → ℝ) x (W x)) ∧
       ContMDiff ((Model I).prod R) (Model I) ∞ Φ ∧
       (∀ x, Φ (x, 0) = x) ∧
       (∀ x, IsMIntegralCurve (I := Model I) (fun t => Φ (x, t)) W) ∧
       (∀ x s t, Φ (x, s + t) = Φ (Φ (x, s), t)) ∧
       (∀ x, (0 : ℝ) ≤ mfderiv (Model I) R f x (W x)) ∧
+      (∀ (p q : Crit) x, f x ∈ Icc (f p.val) (f q.val) → mfderiv (Model I) R f x ≠ 0 →
+        (0 : ℝ) < mfderiv (Model I) R f x (W x)) ∧
       ∀ (p q : Crit) (b : ℝ), f p.val < b → b < f q.val →
         (∀ a : Crit, f a.val ∉ Ioo (f p.val) (f q.val)) →
         let E := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H q) (hH q) i}
@@ -59,10 +62,8 @@ theorem exists_properMorse_smooth_connecting_level_spheres
             ContMDiff (𝓡 m) (Model (Fin d)) ∞ e ∧ ContMDiff (𝓡 n) (Model (Fin d)) ∞ j ∧
             (∀ x, Injective (mfderiv (𝓡 m) (Model (Fin d)) e x)) ∧
             (∀ y, Injective (mfderiv (𝓡 n) (Model (Fin d)) j y)) ∧
-            range e ∩ range j =
-              {z : {y : M // f y = b} |
-                Tendsto (fun t => Φ (z.val, t)) atBot (𝓝 p.val) ∧
-                Tendsto (fun t => Φ (z.val, t)) atTop (𝓝 q.val)} := by
+            range e = {z : {y : M // f y = b} | Tendsto (fun t => Φ (z.val, t)) atBot (𝓝 p.val)} ∧
+            range j = {z : {y : M // f y = b} | Tendsto (fun t => Φ (z.val, t)) atTop (𝓝 q.val)} := by
   classical
   dsimp only
   let Crit := {p : M // mfderiv (Model I) R f p = 0}
@@ -95,43 +96,53 @@ theorem exists_properMorse_smooth_connecting_level_spheres
   have hCrit (x : M) (_ : f x ∈ Icc (l' - 1) (u' + 1))
       (hx : mfderiv (Model I) R f x = 0) : x ∈ range (Subtype.val : Crit → M) :=
     ⟨⟨x, hx⟩, rfl⟩
-  obtain ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, _, hModel⟩ :=
+  obtain ⟨U, W, Φ, hU, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, _, hOff, hModel⟩ :=
     exists_finiteMorseBand_gradientLikeFlow f hf (Subtype.val : Crit → M)
       Subtype.val_injective k hc hci hpC h₀ hQ (sub_lt_self _ zero_lt_one)
       (lt_add_of_pos_right _ zero_lt_one) hBand (hCompact (l' - 1) (u' + 1)) hCrit
-  refine ⟨hH, W, Φ, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_⟩
-  intro p q b hpb hbq hAdjacent m n d hm hn hd
-  letI : Fact (finrank ℝ (V p) = m + 1) := ⟨hm⟩
-  letI : Fact (finrank ℝ (E q) = n + 1) := ⟨hn⟩
-  have hBetween (x : M) (hx : f x ∈ Ioo (f p.val) (f q.val)) :
-      (0 : ℝ) < mfderiv (Model I) R f x (W x) := by
+  refine ⟨hH, W, Φ, f ⁻¹' Icc (l' - 1) (u' + 1), hCompact (l' - 1) (u' + 1),
+    hOff, hW, hΦ, hZero, hFlow, hAdd, hNonneg, ?_, ?_⟩
+  · intro p q x hx hReg
     have hX : f x ∈ Icc l' u' :=
-      ⟨((hBand p).1.trans hx.1).le, (hx.2.trans (hBand q).2).le⟩
-    exact hPos x hX (fun ⟨a, ha⟩ => hAdjacent a (ha.symm ▸ hx))
-  obtain ⟨r, s, hr, hs, e, j, hE, hJ, _, _, hELimit, hJLimit, S, T, hS, hSi, hT, hTi, hES, hJT⟩ :=
-    exists_morse_connecting_level_spheres f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
-      hpb hbq hBetween (k p) (k q) (hc p) (hc q) (hci p) (hci q) (hpC p) (hpC q) (h₀ p) (h₀ q) (hQ p) (hQ q)
-      (hU p).1 (hU p).2.1 (hU p).2.2 (hU q).1 (hU q).2.1 (hU q).2.2 (hModel p) (hModel q)
-  have hReg (x : M) (hx : f x = b) : mfderiv (Model I) R f x ≠ 0 := by
-    have h := hBetween x (hx.symm ▸ ⟨hpb, hbq⟩)
-    intro hz
-    rw [hz, ContinuousLinearMap.zero_apply] at h
-    exact (lt_irrefl (0 : ℝ)) h
-  obtain ⟨B⟩ := exists_regularLevelAtlas f b d hd hf hReg
-  let L : V p →L[ℝ] (E p × V p) := ContinuousLinearMap.inr ℝ (E p) (V p)
-  let K : E q →L[ℝ] (E q × V q) := ContinuousLinearMap.inl ℝ (E q) (V q)
-  have hL : Injective L := fun x y he => congrArg (Prod.snd : E p × V p → V p) he
-  have hK : Injective K := fun x y he => congrArg (Prod.fst : E q × V q → E q) he
-  obtain ⟨e', hE', hERange, hESm, hEImm⟩ :=
-    exists_smooth_unitSphere_parametrization_of_transport (n := m) hr e hE L hL S hS hSi hES
-  obtain ⟨j', hJ', hJRange, hJSm, hJImm⟩ :=
-    exists_smooth_unitSphere_parametrization_of_transport (n := n) hs j hJ K hK T hT hTi hJT
-  obtain ⟨hSmoothE, hImmE⟩ := B.sphere_immersion_of_ambient (n := m) e' hESm hEImm
-  obtain ⟨hSmoothJ, hImmJ⟩ := B.sphere_immersion_of_ambient (n := n) j' hJSm hJImm
-  refine ⟨B, e', j', hE', hJ', hSmoothE, hSmoothJ, hImmE, hImmJ, ?_⟩
-  rw [hERange, hJRange]
-  ext z
-  exact and_congr (hELimit z) (hJLimit z)
+      ⟨(hBand p).1.le.trans hx.1, hx.2.trans (hBand q).2.le⟩
+    apply hPos x hX
+    rintro ⟨r, hr⟩
+    exact hReg (hr ▸ r.property)
+  · intro p q b hpb hbq hAdjacent m n d hm hn hd
+    letI : Fact (finrank ℝ (V p) = m + 1) := ⟨hm⟩
+    letI : Fact (finrank ℝ (E q) = n + 1) := ⟨hn⟩
+    have hBetween (x : M) (hx : f x ∈ Ioo (f p.val) (f q.val)) :
+        (0 : ℝ) < mfderiv (Model I) R f x (W x) := by
+      have hX : f x ∈ Icc l' u' :=
+        ⟨((hBand p).1.trans hx.1).le, (hx.2.trans (hBand q).2).le⟩
+      exact hPos x hX (fun ⟨a, ha⟩ => hAdjacent a (ha.symm ▸ hx))
+    obtain ⟨r, s, hr, hs, e, j, hE, hJ, _, _, hELimit, hJLimit, S, T, hS, hSi, hT, hTi, hES, hJT⟩ :=
+      exists_morse_connecting_level_spheres f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
+        hpb hbq hBetween (k p) (k q) (hc p) (hc q) (hci p) (hci q) (hpC p) (hpC q) (h₀ p) (h₀ q) (hQ p) (hQ q)
+        (hU p).1 (hU p).2.1 (hU p).2.2 (hU q).1 (hU q).2.1 (hU q).2.2 (hModel p) (hModel q)
+    have hReg (x : M) (hx : f x = b) : mfderiv (Model I) R f x ≠ 0 := by
+      have h := hBetween x (hx.symm ▸ ⟨hpb, hbq⟩)
+      intro hz
+      rw [hz, ContinuousLinearMap.zero_apply] at h
+      exact (lt_irrefl (0 : ℝ)) h
+    obtain ⟨B⟩ := exists_regularLevelAtlas f b d hd hf hReg
+    let L : V p →L[ℝ] (E p × V p) := ContinuousLinearMap.inr ℝ (E p) (V p)
+    let K : E q →L[ℝ] (E q × V q) := ContinuousLinearMap.inl ℝ (E q) (V q)
+    have hL : Injective L := fun x y he => congrArg (Prod.snd : E p × V p → V p) he
+    have hK : Injective K := fun x y he => congrArg (Prod.fst : E q × V q → E q) he
+    obtain ⟨e', hE', hERange, hESm, hEImm⟩ :=
+      exists_smooth_unitSphere_parametrization_of_transport (n := m) hr e hE L hL S hS hSi hES
+    obtain ⟨j', hJ', hJRange, hJSm, hJImm⟩ :=
+      exists_smooth_unitSphere_parametrization_of_transport (n := n) hs j hJ K hK T hT hTi hJT
+    obtain ⟨hSmoothE, hImmE⟩ := B.sphere_immersion_of_ambient (n := m) e' hESm hEImm
+    obtain ⟨hSmoothJ, hImmJ⟩ := B.sphere_immersion_of_ambient (n := n) j' hJSm hJImm
+    refine ⟨B, e', j', hE', hJ', hSmoothE, hSmoothJ, hImmE, hImmJ, ?_, ?_⟩
+    · rw [hERange]
+      ext z
+      exact hELimit z
+    · rw [hJRange]
+      ext z
+      exact hJLimit z
 
 end
 

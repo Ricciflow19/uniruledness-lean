@@ -16,6 +16,17 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev Model (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 private abbrev R := Model ℝ
 
+/-- The height differential evaluated on a smooth vector field
+is a smooth real-valued function of the base point. -/
+theorem contMDiff_heightSlope_of_smooth_field
+    (f : M → ℝ) (hf : ContMDiff (Model E) R ∞ f)
+    (W : ∀ x : M, TangentSpace (Model E) x)
+    (hW : ContMDiff (Model E) ((Model E).prod (Model E)) ∞
+      (fun x => TotalSpace.mk' E x (W x))) :
+    ContMDiff (Model E) R ∞ (fun x => (mfderiv (Model E) R f x (W x) : ℝ)) :=
+  (contMDiff_snd_tangentBundle_modelSpace ℝ R (n := ∞)).comp
+    ((hf.contMDiff_tangentMap (by simp : ∞ + 1 ≤ ∞)).comp hW)
+
 /-- The height differential applied to a smooth vector field
 is a continuous real-valued function of the base point. -/
 theorem continuous_heightSlope_of_smooth_field
@@ -24,8 +35,7 @@ theorem continuous_heightSlope_of_smooth_field
     (hW : ContMDiff (Model E) ((Model E).prod (Model E)) ∞
       (fun x => TotalSpace.mk' E x (W x))) :
     Continuous (fun x => (mfderiv (Model E) R f x (W x) : ℝ)) :=
-  continuous_snd.comp ((tangentBundleModelSpaceHomeomorph R).continuous.comp
-    ((hf.continuous_tangentMap (by simp)).comp hW.continuous))
+  (contMDiff_heightSlope_of_smooth_field f hf W hW).continuous
 
 /-- Strict positivity of a smooth height slope on a compact set
 gives a uniform positive lower bound there. -/
