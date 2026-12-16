@@ -3976,4 +3976,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_truncated_extended_morse_height_interval
           #print axioms Uniruledness.AbelianCover.isCompact_morse_transverse_disk
           #print axioms Uniruledness.AbelianCover.exists_cancel_extended_morse_tube_of_small_critical_height_gap
+          #print axioms Uniruledness.AbelianCover.fderiv_modifiedSeparableMorseHeight_ne_zero_of_coefficients
+          #print axioms Uniruledness.AbelianCover.exists_remove_critical_points_in_separable_height_tube_of_coefficients
+          #print axioms Uniruledness.AbelianCover.exists_smooth_lowering_height_replacement_of_barrier
+          #print axioms Uniruledness.AbelianCover.extendedConnectingOrbitHeight_reflect
+          #print axioms Uniruledness.AbelianCover.exists_smooth_lowering_of_extended_morse_height
+          #print axioms Uniruledness.AbelianCover.exists_smooth_raising_of_extended_morse_height
+          #print axioms Uniruledness.AbelianCover.exists_cancel_definite_extended_morse_tube
+          #print axioms Uniruledness.AbelianCover.HasExtendedSeparableMorseOrbitTube.cancel_definite
           LEAN

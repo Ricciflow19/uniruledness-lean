@@ -51,6 +51,19 @@ theorem extendedConnectingOrbitHeight_eq_compact {a b δ s : ℝ}
   rw [smoothRamp_nonpos (by linarith [hs.1]), smoothRamp_nonpos (by linarith [hs.2]),
     add_zero, sub_zero]
 
+/-- Reversing the parameter and negating height exchanges
+the roles of the two critical values. -/
+theorem extendedConnectingOrbitHeight_reflect {a b : ℝ} (hab : a ≤ b) (δ s : ℝ) :
+    extendedConnectingOrbitHeight (-b) (-a) δ (1 - s) = -extendedConnectingOrbitHeight a b δ s := by
+  have hR : connectingOrbitInitialRadius (-b) (-a) (1 - s) =
+      connectingOrbitTerminalRadius a b s := by
+    unfold connectingOrbitTerminalRadius connectingOrbitInitialRadius
+    rw [show -a - -b = b - a by ring]
+  unfold extendedConnectingOrbitHeight
+  rw [connectingOrbitCompactHeight_initial (neg_le_neg hab), connectingOrbitCompactHeight_terminal hab, hR]
+  rw [show -(1 - s) - δ = s - 1 - δ by ring, show 1 - s - 1 - δ = -s - δ by ring]
+  ring
+
 theorem deriv_extendedConnectingOrbitHeight_neg {a b δ s : ℝ} (hab : a < b)
     (hs : s < 0 ∨ 1 < s) : deriv (extendedConnectingOrbitHeight a b δ) s < 0 := by
   have hDer : ∀ t : ℝ, 0 ≤ deriv smoothRamp t :=

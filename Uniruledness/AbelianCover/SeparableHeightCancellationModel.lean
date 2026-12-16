@@ -35,14 +35,14 @@ theorem contDiff_modifiedSeparableMorseHeight
     ((hβ.comp contDiff_fst).mul (hχ.comp (contDiff_morseTransverseRadiusSq.comp contDiff_snd)))
 
 set_option maxHeartbeats 4200000 in
-/-- The transverse coefficients retain their original signs
-when the radial derivative of the change has size below one.
-Any critical point must then lie on the central axis and be
-critical for the modified longitudinal profile. -/
-theorem fderiv_modifiedSeparableMorseHeight_ne_zero
+/-- A longitudinal perturbation is regular when each
+occupied transverse block has a nonzero differential
+coefficient and the axial derivative is nonzero. -/
+theorem fderiv_modifiedSeparableMorseHeight_ne_zero_of_coefficients
     {h β χ : ℝ → ℝ} (hh : Differentiable ℝ h) (hβ : Differentiable ℝ β) (hχ : Differentiable ℝ χ)
     (hχ₀ : χ 0 = 1) (z : ℝ × (E × V))
-    (hBound : |β z.1 * deriv χ (morseTransverseRadiusSq z.2)| < 1)
+    (hNegativeCoeff : z.2.1 ≠ 0 → β z.1 * deriv χ (morseTransverseRadiusSq z.2) ≠ 1)
+    (hPositiveCoeff : z.2.2 ≠ 0 → β z.1 * deriv χ (morseTransverseRadiusSq z.2) ≠ -1)
     (hAxis : deriv h z.1 + deriv β z.1 ≠ 0) :
     fderiv ℝ (modifiedSeparableMorseHeight h β χ) z ≠ 0 := by
   let D := ℝ × (E × V)
@@ -75,19 +75,36 @@ theorem fderiv_modifiedSeparableMorseHeight_ne_zero
         χ (morseTransverseRadiusSq z.2) * (w.1 * deriv β z.1)) = _
     ring
   intro hZero
-  obtain ⟨hLow, hHigh⟩ := abs_lt.mp hBound
   have hNegative := congrArg (fun L : D →L[ℝ] ℝ => L (0, (z.2.1, 0))) hZero
   have hPositive := congrArg (fun L : D →L[ℝ] ℝ => L (0, (0, z.2.2))) hZero
   change fderiv ℝ (modifiedSeparableMorseHeight h β χ) z (0, (z.2.1, 0)) = 0 at hNegative
   change fderiv ℝ (modifiedSeparableMorseHeight h β χ) z (0, (0, z.2.2)) = 0 at hPositive
   simp only [hEval, mul_zero, zero_add, inner_zero_right, add_zero] at hNegative hPositive
-  have hN : z.2.1 = 0 := inner_self_eq_zero.mp
-    ((mul_eq_zero.mp hNegative).resolve_left (by linarith))
-  have hP : z.2.2 = 0 := inner_self_eq_zero.mp
-    ((mul_eq_zero.mp hPositive).resolve_left (by linarith))
+  have hN : z.2.1 = 0 := by
+    by_contra hn
+    refine hNegativeCoeff hn ?_
+    have he := (mul_eq_zero.mp hNegative).resolve_right (fun h => hn (inner_self_eq_zero.mp h))
+    linarith
+  have hP : z.2.2 = 0 := by
+    by_contra hp
+    refine hPositiveCoeff hp ?_
+    have he := (mul_eq_zero.mp hPositive).resolve_right (fun h => hp (inner_self_eq_zero.mp h))
+    linarith
   have hLong := congrArg (fun L : D →L[ℝ] ℝ => L (1, (0, 0))) hZero
   change fderiv ℝ (modifiedSeparableMorseHeight h β χ) z (1, (0, 0)) = 0 at hLong
   exact hAxis (by simpa [hEval, morseTransverseRadiusSq, hN, hP, hχ₀] using hLong)
+
+/-- A small radial derivative preserves both transverse
+coefficients of the original quadratic form. -/
+theorem fderiv_modifiedSeparableMorseHeight_ne_zero
+    {h β χ : ℝ → ℝ} (hh : Differentiable ℝ h) (hβ : Differentiable ℝ β) (hχ : Differentiable ℝ χ)
+    (hχ₀ : χ 0 = 1) (z : ℝ × (E × V))
+    (hBound : |β z.1 * deriv χ (morseTransverseRadiusSq z.2)| < 1)
+    (hAxis : deriv h z.1 + deriv β z.1 ≠ 0) :
+    fderiv ℝ (modifiedSeparableMorseHeight h β χ) z ≠ 0 := by
+  obtain ⟨hLo, hHi⟩ := abs_lt.mp hBound
+  exact fderiv_modifiedSeparableMorseHeight_ne_zero_of_coefficients hh hβ hχ hχ₀ z
+    (fun _ => hHi.ne) (fun _ => hLo.ne') hAxis
 
 end
 

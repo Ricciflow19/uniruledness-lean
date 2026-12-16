@@ -35,9 +35,9 @@ theorem isCompact_morse_transverse_disk (r : ℝ) :
 
 set_option maxHeartbeats 6500000 in
 /-- A compactly supported longitudinal replacement cancels
-the critical set in a separable tube when the transverse
-cutoff satisfies the quantitative derivative bound. -/
-theorem exists_remove_critical_points_in_separable_height_tube
+the critical set in a separable tube when the occupied
+transverse coefficients remain nonzero. -/
+theorem exists_remove_critical_points_in_separable_height_tube_of_coefficients
     {f : M → ℝ} (hf : ContMDiff (Model D) R ∞ f)
     (T : OpenPartialHomeomorph (ℝ × (E × V)) M)
     (hT : ContMDiffOn (S (E := E) (V := V)) (Model D) ∞ T T.source)
@@ -47,7 +47,10 @@ theorem exists_remove_critical_points_in_separable_height_tube
     (h β χ : ℝ → ℝ) (hh : ContDiff ℝ ∞ h) (hβ : ContDiff ℝ ∞ β) (hχ : ContDiff ℝ ∞ χ)
     (hProfile : ∀ z ∈ T.source, f (T z) = h z.1 + quadraticMorseFunction z.2)
     (hβSupp : ∀ t ∉ Icc l u, β t = 0) (hχSupp : ∀ s > r, χ s = 0) (hχ₀ : χ 0 = 1)
-    (hTransverse : ∀ t ∈ Icc l u, ∀ s ∈ Icc 0 r, |β t * deriv χ s| < 1)
+    (hNegative : ∀ t ∈ Icc l u, ∀ w : E × V, morseTransverseRadiusSq w ≤ r →
+      w.1 ≠ 0 → β t * deriv χ (morseTransverseRadiusSq w) ≠ 1)
+    (hPositive : ∀ t ∈ Icc l u, ∀ w : E × V, morseTransverseRadiusSq w ≤ r →
+      w.2 ≠ 0 → β t * deriv χ (morseTransverseRadiusSq w) ≠ -1)
     (hLongitudinal : ∀ t ∈ Icc l u, deriv h t + deriv β t ≠ 0) :
     let K := T '' (Icc l u ×ˢ {w : E × V | morseTransverseRadiusSq w ≤ r})
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ EqOn g f Kᶜ ∧
@@ -101,11 +104,10 @@ theorem exists_remove_critical_points_in_separable_height_tube
     have hChart := (fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero hg T.symm hTi hT hxT).mpr hd
     change fderiv ℝ (g ∘ T) (T.symm (T z)) = 0 at hChart
     rw [T.left_inv hzT, hGerm.fderiv_eq] at hChart
-    have hR : morseTransverseRadiusSq z.2 ∈ Icc 0 r :=
-      ⟨by unfold morseTransverseRadiusSq; positivity, hz.2⟩
-    exact fderiv_modifiedSeparableMorseHeight_ne_zero (hh.differentiable (by simp))
+    exact fderiv_modifiedSeparableMorseHeight_ne_zero_of_coefficients (hh.differentiable (by simp))
       (hβ.differentiable (by simp)) (hχ.differentiable (by simp)) hχ₀ z
-      (hTransverse z.1 hz.1 _ hR) (hLongitudinal z.1 hz.1) hChart
+      (hNegative z.1 hz.1 z.2 hz.2) (hPositive z.1 hz.1 z.2 hz.2)
+      (hLongitudinal z.1 hz.1) hChart
   refine ⟨g, hg, hFixed, ?_⟩
   ext x
   change mfderiv (Model D) R g x = 0 ↔ mfderiv (Model D) R f x = 0 ∧ x ∉ K
@@ -114,6 +116,29 @@ theorem exists_remove_critical_points_in_separable_height_tube
   · have he : g =ᶠ[𝓝 x] f := (hK.isOpen_compl.eventually_mem hx).mono hFixed
     rw [he.mfderiv_eq]
     exact ⟨fun h => ⟨h, hx⟩, And.left⟩
+
+/-- The quantitative cutoff bound implies regularity in
+both transverse blocks. -/
+theorem exists_remove_critical_points_in_separable_height_tube
+    {f : M → ℝ} (hf : ContMDiff (Model D) R ∞ f)
+    (T : OpenPartialHomeomorph (ℝ × (E × V)) M)
+    (hT : ContMDiffOn (S (E := E) (V := V)) (Model D) ∞ T T.source)
+    (hTi : ContMDiffOn (Model D) (S (E := E) (V := V)) ∞ T.symm T.target)
+    {l u r : ℝ}
+    (hDomain : Icc l u ×ˢ {w : E × V | morseTransverseRadiusSq w ≤ r} ⊆ T.source)
+    (h β χ : ℝ → ℝ) (hh : ContDiff ℝ ∞ h) (hβ : ContDiff ℝ ∞ β) (hχ : ContDiff ℝ ∞ χ)
+    (hProfile : ∀ z ∈ T.source, f (T z) = h z.1 + quadraticMorseFunction z.2)
+    (hβSupp : ∀ t ∉ Icc l u, β t = 0) (hχSupp : ∀ s > r, χ s = 0) (hχ₀ : χ 0 = 1)
+    (hTransverse : ∀ t ∈ Icc l u, ∀ s ∈ Icc 0 r, |β t * deriv χ s| < 1)
+    (hLongitudinal : ∀ t ∈ Icc l u, deriv h t + deriv β t ≠ 0) :
+    let K := T '' (Icc l u ×ˢ {w : E × V | morseTransverseRadiusSq w ≤ r})
+    ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ EqOn g f Kᶜ ∧
+      {x | mfderiv (Model D) R g x = 0} = {x | mfderiv (Model D) R f x = 0} \ K := by
+  have hBounds (t : ℝ) (ht : t ∈ Icc l u) (w : E × V) (hw : morseTransverseRadiusSq w ≤ r) :=
+    abs_lt.mp (hTransverse t ht _ ⟨by unfold morseTransverseRadiusSq; positivity, hw⟩)
+  exact exists_remove_critical_points_in_separable_height_tube_of_coefficients hf T hT hTi hDomain
+    h β χ hh hβ hχ hProfile hβSupp hχSupp hχ₀ (fun t ht w hw _ => (hBounds t ht w hw).2.ne)
+    (fun t ht w hw _ => (hBounds t ht w hw).1.ne') hLongitudinal
 
 end
 
