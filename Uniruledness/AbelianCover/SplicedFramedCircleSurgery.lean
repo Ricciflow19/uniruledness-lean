@@ -1,12 +1,13 @@
 import Uniruledness.AbelianCover.FramedCircleSurgeryMarkedMorseTrace
 import Uniruledness.AbelianCover.SplicedSingleMorseTrace
+import Uniruledness.AbelianCover.FramedCircleTraceAttachingFlow
 
 /-! A prescribed framed circle surgery can be appended to a
 retained Morse band at a marked regular level. -/
 
 namespace Uniruledness.AbelianCover
 
-open Function Metric Set Topology TopologicalSpace
+open Filter Function Metric Set Topology TopologicalSpace
 open scoped ContDiff Manifold
 
 noncomputable section
@@ -86,9 +87,13 @@ theorem exists_spliced_framedCircleSurgery_morseBand
                      IsLocalDiffeomorph (J (ℂ × Euc (n + 1))) (S n) ∞ j ∧ Injective j ∧
                      (∀ y, F (j y) = c + quadraticMorseFunction y.val) ∧
                      (∃ y : Y', y.val = 0 ∧ j y = p) ∧
-                     ∀ z : circleSurgeryTraceLowerDisk n s,
+                     (∀ z : circleSurgeryTraceLowerDisk n s,
                        ∃ (x : U) (y : Y'), x.val = (D.symm (T.tube z.val)).val ∧
                          y.val = (negativeQuadraticMorseLevel τ hτ z.val).val ∧ i x = j y) ∧
+                     ∃ A : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) F,
+                       ∀ z : Circle, ∃ x : U, x.val = (D.symm (T.tube (z, 0))).val ∧
+                         (∀ t ≥ 0, ∃ y : Y', y.val = (Real.exp (-t) • (Real.sqrt τ • z.val), 0) ∧
+                           A.flow (i x, t) = j y) ∧ Tendsto (fun t => A.flow (i x, t)) atTop (𝓝 p)) ∧
                   ∃ (B₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
                     (B₁ : RegularLevelAtlas (I := Fin (n + 3)) F (c + τ) (n + 2)),
                     letI := B₀.chartedSpace
@@ -160,14 +165,16 @@ theorem exists_spliced_framedCircleSurgery_morseBand
       Set.ext (fun _ => ⟨fun hy => mem_singleton_iff.mpr (Subtype.ext hy),
         fun hy => congrArg (fun y : V => y.val) (mem_singleton_iff.mp hy)⟩)
     rw [hSet, image_singleton]
+  have hCritAll : {z | mfderiv (S n) R F z = 0} =
+      openOverlapGlueInl G' '' {x | mfderiv (S n) R f x.val = 0} ∪ {p} :=
+    hCritF.trans (by rw [hCritOne])
   obtain ⟨Q, hpQ, hQ₀, hQ, hQi, hQEq⟩ := hQuadratic
   obtain ⟨Q', hpQ', hQ₀', hQ', hQi', hQEq'⟩ :=
     exists_quadraticMorseChart_of_openPiece V p₁ (openOverlapGlueInr G') hj hRight Q hpQ hQ₀ hQ hQi hQEq
   refine ⟨ε, hε, hεδ, hεP.trans_eq (by rw [hCenter, add_zero]), W, wT, wC, wM, hHaus', hSigma',
     F, openOverlapGlueInl G', p, hF, hi, (openOverlapGlueInl_isOpenEmbedding G').injective, hLeft,
-    hBand, hHeight, hCritF.trans ?_, hDist, hMorse, ⟨Q', hpQ', hQ₀', hQ', hQi', ?_⟩, ?_,
+    hBand, hHeight, hCritAll, hDist, hMorse, ⟨Q', hpQ', hQ₀', hQ', hQi', ?_⟩, ?_,
     B₀, B₁, D₀, E₁.trans D₁, hD₀⟩
-  · rw [hCritOne]
   · intro z hz
     rw [← hHeight]
     exact hQEq' z hz
@@ -203,13 +210,15 @@ theorem exists_spliced_framedCircleSurgery_morseBand
       exact Subtype.ext (congrArg (fun z : Y => z.val) h₂)
     have hValW (y : Y') : F (jW y) = c + quadraticMorseFunction y.val :=
       (hRight (jV y)).trans (congrArg (c + ·) (hValue y))
-    refine ⟨jW, hjW, hInj, hValW, ?_, ?_⟩
-    · have h₀ : y₀.val ∈ Y' := by
+    have hJCenter : ∃ y : Y', y.val = 0 ∧ jW y = p := by
+      have h₀ : y₀.val ∈ Y' := by
         have hBase := y₀.property
         have hQ₀ : quadraticMorseFunction y₀.val = 0 := (hTraceY y₀).symm.trans hCenter
         exact ⟨⟨max_lt hBase.1.1 (hQ₀.symm ▸ (by linarith : -τ - ε < 0)), hBase.1.2⟩, hBase.2⟩
       exact ⟨⟨y₀.val, h₀⟩, hy₀, rfl⟩
-    · intro z
+    have hPatchMark (z : circleSurgeryTraceLowerDisk n s) :
+        ∃ (x : U) (y : Y'), x.val = (D.symm (T.tube z.val)).val ∧
+          y.val = (negativeQuadraticMorseLevel τ hτ z.val).val ∧ openOverlapGlueInl G' x = jW y := by
       let xₐ := D.symm (T.tube z.val)
       let x : U := ⟨xₐ.val, xₐ.property.trans_lt (lt_add_of_pos_right a hε)⟩
       let y₀' := (circleSurgeryTraceLowerHandleLevel hτ (hr.trans hrs) ht₀ z).val
@@ -230,6 +239,59 @@ theorem exists_spliced_framedCircleSurgery_morseBand
           _ = (E₀ (D xₐ)).val := hMarked x xₐ.property
           _ = (H₀ (T.tube z.val)).val := by rw [D.apply_symm_apply, hE₀]
           _ = jN y := hDisk z
+    refine ⟨jW, hjW, hInj, hValW, hJCenter, hPatchMark, ?_⟩
+    obtain ⟨yC, hYC, hjC⟩ := hJCenter
+    have hCritP : mfderiv (S n) R F p = 0 := by
+      change p ∈ {z | mfderiv (S n) R F z = 0}
+      rw [hCritAll]
+      exact Or.inr (mem_singleton _)
+    have hLowCrit (x : U) (hx : mfderiv (S n) R f x.val = 0) : f x.val < a - δ := by
+      by_contra! h
+      have hu : f x.val < a + ε := x.property
+      exact hRf x.val ⟨h, hu.le.trans (add_le_add_right hεδ a)⟩ hx
+    have hSplitCrit (z : W) (hz : mfderiv (S n) R F z = 0) :
+        (∃ x : U, mfderiv (S n) R f x.val = 0 ∧ z = openOverlapGlueInl G' x) ∨ z = p := by
+      have hz' : z ∈ {z | mfderiv (S n) R F z = 0} := hz
+      rw [hCritAll] at hz'
+      exact hz'.imp (fun ⟨x, hx, he⟩ => ⟨x, hx, he.symm⟩) mem_singleton_iff.mp
+    have hcLabel : c - τ = a := by dsimp [c]; ring
+    have hLo : t₀ < c - τ := by rw [hcLabel]; linarith
+    have hRl (z : W) (hz : F z = t₀) : mfderiv (S n) R F z ≠ 0 := by
+      intro hDz
+      rcases hSplitCrit z hDz with ⟨x, hx, rfl⟩ | rfl
+      · exact hR₀ x.val ((hLeft x).symm.trans hz) hx
+      · rw [hHeight] at hz
+        linarith
+    have hRu (z : W) (hz : F z = c + τ) : mfderiv (S n) R F z ≠ 0 := by
+      intro hDz
+      rcases hSplitCrit z hDz with ⟨x, hx, rfl⟩ | rfl
+      · rw [hLeft] at hz
+        linarith [hLowCrit x hx]
+      · rw [hHeight] at hz
+        linarith
+    have hSep (z : W) (_ : F z ∈ Icc t₀ (c + τ)) (hz : mfderiv (S n) R F z = 0)
+        (hne : z ≠ jW yC) : F z ∉ Icc (c - τ) c := by
+      rcases hSplitCrit z hz with ⟨x, hx, rfl⟩ | rfl
+      · rw [hLeft, hcLabel]
+        exact fun h => (hLowCrit x hx).not_ge ((sub_le_self _ hδ.le).trans h.1)
+      · exact (hne hjC.symm).elim
+    let xMark (z : Circle) : U :=
+      ⟨(D.symm (T.tube (z, 0))).val, (D.symm (T.tube (z, 0))).property.trans_lt (lt_add_of_pos_right a hε)⟩
+    let m (z : Circle) := openOverlapGlueInl G' (xMark z)
+    have hMarkFlow (z : Circle) :
+        ∃ y : Y', y.val = (negativeQuadraticMorseLevel τ hτ (z, (0 : Euc (n + 1)))).val ∧
+          jW y = m z := by
+      let z' : circleSurgeryTraceLowerDisk n s := ⟨(z, 0), mem_univ _, mem_ball_self (hr.trans hrs)⟩
+      obtain ⟨x, y, hx, hy, hEq⟩ := hPatchMark z'
+      have hx' : x = xMark z := Subtype.ext hx
+      exact ⟨y, hy, hEq.symm.trans (congrArg (openOverlapGlueInl G') hx')⟩
+    let : T2Space W := hHaus'
+    let : SigmaCompactSpace W := hSigma'
+    obtain ⟨A, hA⟩ := exists_framedCircleTrace_attachingCircle_flow F hF hBand hRl hRu
+      (by simp : Fintype.card (Fin (n + 3)) = (n + 2) + 1) hMorse hτ hr (hr.trans hrs) hε hLo
+      (lt_add_of_pos_right c hτ) yC hYC jW hjW hInj hValW (hjC.symm ▸ hCritP) hSep m hMarkFlow
+    refine ⟨A, fun z => ⟨xMark z, rfl, (hA z).1, ?_⟩⟩
+    simpa only [hjC] using (hA z).2
 
 end
 

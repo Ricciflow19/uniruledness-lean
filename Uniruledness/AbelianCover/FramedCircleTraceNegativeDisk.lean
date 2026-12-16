@@ -58,17 +58,17 @@ theorem exists_full_circleSurgeryTrace_negativeDisk_chart
       (_hMark : ∀ z, ∃ y : Y, y.val = (negativeQuadraticMorseLevel τ hτ (z, (0 : Euc (n + 1)))).val ∧
         j y = m z),
       ∃ c : OpenPartialHomeomorph W (V n),
-        c.source = range j ∧ c.target = (Y : Set (V n)) ∧
+        c.source = range j ∧ c.target = (Y : Set (V n)) ∧ (∀ y : Y, c.symm y.val = j y) ∧
         j y₀ ∈ c.source ∧ c (j y₀) = 0 ∧ F (j y₀) = a ∧
         ContMDiffOn (J E) (J (V n)) ∞ c c.source ∧ ContMDiffOn (J (V n)) (J E) ∞ c.symm c.target ∧
         (∀ x ∈ c.source, F x = F (j y₀) + quadraticMorseFunction (c x)) ∧
         (∀ z : ℂ, ‖z‖ ≤ Real.sqrt τ → (z, (0 : Euc (n + 1))) ∈ c.target) ∧
         ∀ z : Circle, m z ∈ c.source ∧ c (m z) = (Real.sqrt τ • z.val, 0) := by
   intro Y y₀ h₀ j hj hInj hF m hMark
-  obtain ⟨c, hS, hT, hC, _, hp, hZero, hc, hci, hQ⟩ :=
+  obtain ⟨c, hS, hT, hC, hInv, hp, hZero, hc, hci, hQ⟩ :=
     exists_full_quadratic_chart_of_open_parametrization Y y₀ h₀ j hj hInj F hF
   have hHeight : F (j y₀) = a := by rw [hF, h₀]; simp [quadraticMorseFunction]
-  refine ⟨c, hS, hT, hp, hZero, hHeight, hc, hci, hQ, ?_, ?_⟩
+  refine ⟨c, hS, hT, hInv, hp, hZero, hHeight, hc, hci, hQ, ?_, ?_⟩
   · intro z hz
     rw [hT]
     exact circleSurgeryTrace_negativeDisk_subset_handle hτ hr hs hε z hz

@@ -129,6 +129,64 @@ theorem exists_compactMorseBand_flow_preserving_one_marked_disk
     hCrit' none hr hLow hSep' hDisk
   exact ⟨A, fun x hx hR => hPos x hx (fun ⟨i, hi⟩ => hR (hi ▸ (hInfo i).2)), hDisk'⟩
 
+set_option maxHeartbeats 8400000 in
+/-- Regular outer levels leave room for a smaller interior band containing
+all the critical points and the whole prescribed negative disk. -/
+theorem exists_marked_disk_flow_between_regular_levels
+    (f : M → ℝ) (hf : ContMDiff (J (I → ℝ)) R ∞ f) {l u : ℝ}
+    (hK : IsCompact (f ⁻¹' Icc l u))
+    (hRl : ∀ x, f x = l → mfderiv (J (I → ℝ)) R f x ≠ 0)
+    (hRu : ∀ x, f x = u → mfderiv (J (I → ℝ)) R f x ≠ 0)
+    {d : ℕ} (hDim : Fintype.card I = d + 1)
+    (hM : ∀ x, f x ∈ Icc l u → mfderiv (J (I → ℝ)) R f x = 0 → HasPSCMorseChart (I := I) f x d)
+    (q : M) (hqBand : f q ∈ Icc l u) (hqCrit : mfderiv (J (I → ℝ)) R f q = 0)
+    (c : OpenPartialHomeomorph M (D × E)) (hqC : q ∈ c.source) (h₀ : c q = 0)
+    (hc : ContMDiffOn (J (I → ℝ)) (J (D × E)) ∞ c c.source)
+    (hci : ContMDiffOn (J (D × E)) (J (I → ℝ)) ∞ c.symm c.target)
+    (hQ : ∀ x ∈ c.source, f x = f q + quadraticMorseFunction (c x))
+    {r : ℝ} (hr : 0 ≤ r) (hLow : l < f q - r ^ 2)
+    (hSep : ∀ x, f x ∈ Icc l u → mfderiv (J (I → ℝ)) R f x = 0 → x ≠ q →
+      f x ∉ Icc (f q - r ^ 2) (f q))
+    (hDisk : ∀ z : D, ‖z‖ ≤ r → (z, (0 : E)) ∈ c.target) :
+    ∃ (l' u' : ℝ) (A : CompactGradientLikeFlow (D := I → ℝ) f),
+      l < l' ∧ l' < f q - r ^ 2 ∧ f q < u' ∧ u' < u ∧
+      (∀ x, f x ∈ Icc l u → mfderiv (J (I → ℝ)) R f x = 0 → f x ∈ Ioo l' u') ∧
+      (∀ x, f x ∈ Icc l' u' → mfderiv (J (I → ℝ)) R f x ≠ 0 →
+        (0 : ℝ) < mfderiv (J (I → ℝ)) R f x (A.field x)) ∧
+      ∀ z : D, ‖z‖ ≤ r →
+        (∀ t ≥ 0, A.flow (c.symm (z, 0), t) = c.symm (Real.exp (-t) • z, 0)) ∧
+        Tendsto (fun t => A.flow (c.symm (z, 0), t)) atTop (𝓝 q) := by
+  let C := {x | f x ∈ Icc l u ∧ mfderiv (J (I → ℝ)) R f x = 0}
+  let H := insert (f q - r ^ 2) (f '' C)
+  have hC : C.Finite := finite_criticalPointsIn_compactMorseBand f hf hDim hK hM
+  have hH : H.Finite := (hC.image _).insert _
+  have hInside (x : M) (hx : x ∈ C) : f x ∈ Ioo l u :=
+    ⟨lt_of_le_of_ne hx.1.1 (fun h => hRl x h.symm hx.2),
+      lt_of_le_of_ne hx.1.2 (fun h => hRu x h hx.2)⟩
+  have hHInside (s : ℝ) (hs : s ∈ H) : s ∈ Ioo l u := by
+    rcases mem_insert_iff.mp hs with rfl | ⟨x, hx, rfl⟩
+    · exact ⟨hLow, (sub_le_self _ (sq_nonneg r)).trans_lt (hInside q ⟨hqBand, hqCrit⟩).2⟩
+    · exact hInside x hx
+  have hNE : H.Nonempty := ⟨_, mem_insert _ _⟩
+  obtain ⟨v, hv, hMin⟩ := hH.isCompact.exists_isMinOn hNE continuous_id.continuousOn
+  obtain ⟨w, hw, hMax⟩ := hH.isCompact.exists_isMaxOn hNE continuous_id.continuousOn
+  let l' := (l + v) / 2
+  let u' := (w + u) / 2
+  have hL : l < l' := by dsimp [l']; linarith [(hHInside v hv).1]
+  have hU : u' < u := by dsimp [u']; linarith [(hHInside w hw).2]
+  have hH' (s : ℝ) (hs : s ∈ H) : s ∈ Ioo l' u' := by
+    have hV : v ≤ s := hMin hs
+    have hW : s ≤ w := hMax hs
+    exact ⟨by dsimp [l']; linarith [(hHInside v hv).1], by dsimp [u']; linarith [(hHInside w hw).2]⟩
+  have hCritical (x : M) (hx : f x ∈ Icc l u) (hxC : mfderiv (J (I → ℝ)) R f x = 0) :
+      f x ∈ Ioo l' u' :=
+    hH' _ (mem_insert_of_mem _ (mem_image_of_mem f (show x ∈ C from ⟨hx, hxC⟩)))
+  have hL' : l' < f q - r ^ 2 := (hH' _ (mem_insert _ _)).1
+  obtain ⟨A, hPos, hPath⟩ := exists_compactMorseBand_flow_preserving_one_marked_disk f hf hL hU hK
+    hCritical hDim hM q hqBand hqCrit c hqC h₀ hc hci hQ hr hL' hSep hDisk
+  exact ⟨l', u', A, hL, hL', (hCritical q hqBand hqCrit).2, hU, hCritical, hPos, hPath⟩
+
+
 end
 
 end Uniruledness.AbelianCover
