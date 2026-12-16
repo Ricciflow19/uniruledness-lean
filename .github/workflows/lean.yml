@@ -3730,4 +3730,25 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_morse_height_of_punctured_smooth_filling
           #print axioms Uniruledness.AbelianCover.CollaredNormalizationManifold.interior_nonempty
           #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_filling_punctured_morse_height
+          #print axioms Uniruledness.AbelianCover.volume_range_eq_zero_of_contDiff_fin_lt
+          #print axioms Uniruledness.AbelianCover.exists_cube_map_close_avoiding_zero
+          #print axioms Uniruledness.AbelianCover.exists_cube_homotopy_avoiding_chart_center
+          #print axioms Uniruledness.AbelianCover.exists_cube_map_to_puncture_homotopicRel
+          #print axioms Uniruledness.AbelianCover.unitIntervalProdCubeHomeomorph
+          #print axioms Uniruledness.AbelianCover.homotopicRel_in_puncture_of_homotopicRel_in_ambient
+          #print axioms Uniruledness.AbelianCover.homotopyGroupInducedMap_puncture_bijective
+          #print axioms Uniruledness.AbelianCover.pathConnectedSpace_puncture
+          #print axioms Uniruledness.AbelianCover.simplyConnectedSpace_puncture
+          #print axioms Uniruledness.AbelianCover.halfSpaceInteriorChartInAmbient_spec
+          #print axioms Uniruledness.AbelianCover.CollaredNormalizationSurgeryState.incomingInPuncture
+          #print axioms Uniruledness.AbelianCover.normalization_punctured_filling_simplyConnected
+          #print axioms Uniruledness.AbelianCover.normalization_punctured_filling_incoming_secondHomotopy_surjective
+          #print axioms Uniruledness.AbelianCover.normalization_punctured_filling_incoming_disk_homotopic_rel_boundary
+          #print axioms Uniruledness.AbelianCover.exists_homotopy_push_full_boundary_collar_preserving_interior
+          #print axioms Uniruledness.AbelianCover.exists_full_boundary_collar_interior_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.openIntersectionPunctureHomeomorph
+          #print axioms Uniruledness.AbelianCover.exists_punctured_collar_interior_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.secondHomotopy_induced_bijective_of_idempotent_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_interior_twoConnected_marking
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_interior_fixedBoundary_disks
           LEAN
