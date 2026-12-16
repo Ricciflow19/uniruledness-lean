@@ -3984,4 +3984,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_raising_of_extended_morse_height
           #print axioms Uniruledness.AbelianCover.exists_cancel_definite_extended_morse_tube
           #print axioms Uniruledness.AbelianCover.HasExtendedSeparableMorseOrbitTube.cancel_definite
+          #print axioms Uniruledness.AbelianCover.exists_uniform_escape_of_compact_monotone_family
+          #print axioms Uniruledness.AbelianCover.exists_uniform_escape_of_compact_unique_morse_sheets
+          #print axioms Uniruledness.AbelianCover.exists_closedEmbedding_transverse_orbit_height_transport
+          #print axioms Uniruledness.AbelianCover.exists_transverse_hits_beyond_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.exists_transported_compact_sheets_beyond_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_transported_compact_connecting_sheets
           LEAN
