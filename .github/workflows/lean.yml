@@ -4235,4 +4235,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.det_eq_det_height_slice
           #print axioms Uniruledness.AbelianCover.det_fderiv_eq_det_fderiv_height_slice
           #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.positiveJacobianAtlas_of_ambient
+          #print axioms Uniruledness.AbelianCover.exists_openOverlapGlue_diffeomorph_of_piece_diffeomorphs
+          #print axioms Uniruledness.AbelianCover.exists_diffeomorphic_framed_surgeries_of_aligned_tubes
+          #print axioms Uniruledness.AbelianCover.RelatorSlide.map_eq_of_retained_eq_one
+          #print axioms Uniruledness.AbelianCover.framedSurgery_homotopic_of_relatorSlide
           LEAN

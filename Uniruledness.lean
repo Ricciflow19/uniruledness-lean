@@ -1819,3 +1819,5 @@ import Uniruledness.AbelianCover.BandPathGeometry
 import Uniruledness.AbelianCover.FramedBandEndCollars
 import Uniruledness.AbelianCover.BandBetweenFramedCircles
 import Uniruledness.AbelianCover.HeightPreservingJacobian
+import Uniruledness.AbelianCover.AlignedFramedSurgeryDiffeomorphism
+import Uniruledness.AbelianCover.RelatorSlideAfterSurgery

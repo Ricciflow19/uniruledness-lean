@@ -128,6 +128,46 @@ theorem exists_openOverlapGlue_diffeomorph_of_open_cover
     · exact localDiffeomorph_lift_from_piece hFr y (hrD y) (hgD y)
   exact ⟨hFD.diffeomorphOfBijective hFbij, hFl, hFr⟩
 
+/-- Diffeomorphisms of the two pieces induce a diffeomorphism
+of the gluings when they identify the open overlap maps. -/
+theorem exists_openOverlapGlue_diffeomorph_of_piece_diffeomorphs
+    {M' N' : Type u} [TopologicalSpace M'] [TopologicalSpace N']
+    [ChartedSpace E M'] [ChartedSpace E N']
+    [IsManifold (Model E) ∞ M'] [IsManifold (Model E) ∞ N']
+    (e : OpenPartialHomeomorph M N) (e' : OpenPartialHomeomorph M' N')
+    (he : ContMDiffOn (Model E) (Model E) ∞ e e.source)
+    (hei : ContMDiffOn (Model E) (Model E) ∞ e.symm e.target)
+    (he' : ContMDiffOn (Model E) (Model E) ∞ e' e'.source)
+    (hei' : ContMDiffOn (Model E) (Model E) ∞ e'.symm e'.target)
+    (A : M ≃ₘ^∞⟮Model E, Model E⟯ M') (B : N ≃ₘ^∞⟮Model E, Model E⟯ N')
+    (hSource : ∀ x, A x ∈ e'.source ↔ x ∈ e.source)
+    (hMatch : ∀ x ∈ e.source, e' (A x) = B (e x)) :
+    letI := openOverlapChartedSpace (E := E) e
+    letI := openOverlapChartedSpace (E := E) e'
+    ∃ D : OpenOverlapGlue e ≃ₘ^∞⟮Model E, Model E⟯ OpenOverlapGlue e',
+      (∀ x, D (openOverlapGlueInl e x) = openOverlapGlueInl e' (A x)) ∧
+      (∀ y, D (openOverlapGlueInr e y) = openOverlapGlueInr e' (B y)) := by
+  let := openOverlapChartedSpace (E := E) e'
+  obtain ⟨hL, hR⟩ := openOverlapGlue_isLocalDiffeomorph_inclusions e' he' hei'
+  apply exists_openOverlapGlue_diffeomorph_of_open_cover e he hei
+    (openOverlapGlueInl e' ∘ A) (openOverlapGlueInr e' ∘ B)
+    ((openOverlapGlueInl_isOpenEmbedding e').injective.comp A.injective)
+    ((openOverlapGlueInr_isOpenEmbedding e').injective.comp B.injective)
+  · intro x
+    exact (A.isLocalDiffeomorph x).comp _ _ (hL (A x))
+  · intro y
+    exact (B.isLocalDiffeomorph y).comp _ _ (hR (B y))
+  · intro x y
+    change openOverlapGlueInl e' (A x) = openOverlapGlueInr e' (B y) ↔ _
+    rw [openOverlapGlueInl_eq_inr_iff, hSource]
+    exact and_congr_right fun hx => by
+      rw [hMatch x hx]
+      exact ⟨fun h => B.injective h, congrArg B⟩
+  · intro z
+    rcases openOverlapGlue_cover e' z with ⟨x, rfl⟩ | ⟨y, rfl⟩
+    · exact Or.inl ⟨A.symm x, congrArg (openOverlapGlueInl e') (A.apply_symm_apply x)⟩
+    · exact Or.inr ⟨B.symm y, congrArg (openOverlapGlueInr e') (B.apply_symm_apply y)⟩
+
 end
 
 end Uniruledness.AbelianCover

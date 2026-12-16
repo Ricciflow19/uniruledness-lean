@@ -28,6 +28,13 @@ private theorem relatorSlide_factor_mem_normalClosure {r : Set G} {a b : G}
     exact inv_mem (conjugatesOfSet_subset_normalClosure
       (mem_conjugatesOfSet_iff.mpr ⟨w, hw, isConj_iff.mpr ⟨v, rfl⟩⟩))
 
+/-- A homomorphism that kills the retained relators cannot
+distinguish the original relator from its slide. -/
+theorem RelatorSlide.map_eq_of_retained_eq_one {H : Type*} [Group H]
+    {r : Set G} {a b : G} (h : RelatorSlide r a b) (F : G →* H)
+    (hF : ∀ w ∈ r, F w = 1) : F a = F b := by
+  obtain ⟨v, w, hw, rfl | rfl⟩ := h <;> simp [map_mul, hF w hw]
+
 /-- A slide preserves the presented group relations, expressed
 as equality of normal closures before and after the slide. -/
 theorem RelatorSlide.normalClosure_insert_eq {r : Set G} {a b : G}
