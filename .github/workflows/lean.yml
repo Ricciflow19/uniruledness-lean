@@ -3776,4 +3776,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_morseChartNegativeDisk_attachment
           #print axioms Uniruledness.AbelianCover.exists_closed_height_interval_isolating_morse_critical_point
           #print axioms Uniruledness.AbelianCover.exists_morse_critical_cell_attachment
+          #print axioms Uniruledness.AbelianCover.exists_compactlySupported_heightVectorField_matching_convex
+          #print axioms Uniruledness.AbelianCover.fderiv_quadraticMorseFunction_gradientField
+          #print axioms Uniruledness.AbelianCover.hasDerivAt_quadraticMorseGradientFlow
+          #print axioms Uniruledness.AbelianCover.strictMono_height_quadraticMorseGradientFlow
+          #print axioms Uniruledness.AbelianCover.tendsto_quadraticMorseGradientFlow_atTop_iff
+          #print axioms Uniruledness.AbelianCover.exists_compactMorseBand_gradientLikeField
+          #print axioms Uniruledness.AbelianCover.isMIntegralCurveOn_quadraticMorseGradientFlow_in_chart
+          #print axioms Uniruledness.AbelianCover.exists_compactMorseBand_gradientLikeFlow
+          #print axioms Uniruledness.AbelianCover.exists_morseGradientFlow_stable_unstable_disks
+          #print axioms Uniruledness.AbelianCover.linearFeaturePerturbation_collision_regular
+          #print axioms Uniruledness.AbelianCover.dimH_linearFeatureCollisionParameters_le
+          #print axioms Uniruledness.AbelianCover.exists_cutoffAffineFeature_two_values
+          #print axioms Uniruledness.AbelianCover.exists_cutoffAffineFeature_value_direction
+          #print axioms Uniruledness.AbelianCover.linearFeaturePerturbation_eq_and_fderiv_eq_at_inactive_cutoff
+          #print axioms Uniruledness.AbelianCover.linearFeaturePerturbation_direction_regular
+          #print axioms Uniruledness.AbelianCover.dimH_linearFeatureRelativeDegeneracyParameters_le
+          #print axioms Uniruledness.AbelianCover.exists_dense_cutoffAffine_relative_collision_avoidance
+          #print axioms Uniruledness.AbelianCover.exists_dense_cutoffAffine_relative_immersed_embeddings
+          #print axioms Uniruledness.AbelianCover.exists_relative_coordinateDomain_immersed_embedding_homotopic
+          #print axioms Uniruledness.AbelianCover.exists_relative_immersed_embedding_into_compact_manifold
           LEAN
