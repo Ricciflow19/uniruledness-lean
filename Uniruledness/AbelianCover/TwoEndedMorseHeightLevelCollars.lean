@@ -1,3 +1,4 @@
+import Uniruledness.AbelianCover.FullLowerHeightCollarRetraction
 import Uniruledness.AbelianCover.TwoEndedMorseHeight
 import Uniruledness.AbelianCover.MorseBandFromBordism
 
@@ -28,7 +29,7 @@ omit [IsManifold (J (d + 1)) ∞ M] [T2Space M] [NormalSpace M] [SigmaCompactSpa
 tails admits full level collars and a compact core between
 them. The core is the complement of the corresponding
 open tails. -/
-theorem exists_core_levels_of_height_eq_signed_cylinder_time
+theorem exists_core_levels_with_full_lower_collar_of_signed_cylinder_time
     (C : ProperCylindricalEnd (d := d) I P M) (D : ProperCylindricalEnd (d := d) I' P' M)
     (hCompact : ∀ t : ℝ, 0 < t → IsCompact (C.openTail t ∪ D.openTail t)ᶜ)
     (f : M → ℝ) (hf : Continuous f) {t : ℝ} (ht : 0 < t)
@@ -37,7 +38,7 @@ theorem exists_core_levels_of_height_eq_signed_cylinder_time
     ∃ (a b : ℝ) (ha : 0 < -a) (hb : 0 < b)
         (L : HeightProductCollar (J (d + 1)) I (P := P) f a)
         (U : HeightProductCollar (J (d + 1)) I' (P := P') f b),
-      a < b ∧ f ⁻¹' Icc a b = (C.openTail (-a) ∪ D.openTail b)ᶜ ∧
+      a < b ∧ L.CoversLowerSublevel ∧ f ⁻¹' Icc a b = (C.openTail (-a) ∪ D.openTail b)ᶜ ∧
       (∀ p, (L.identify (p, ⟨a, L.level_mem⟩)).val = (C.identify (p, ⟨-a, ha⟩)).val) ∧
       ∀ p, (U.identify (p, ⟨b, U.level_mem⟩)).val = (D.identify (p, ⟨b, hb⟩)).val := by
   let K := (C.openTail t ∪ D.openTail t)ᶜ
@@ -130,7 +131,12 @@ theorem exists_core_levels_of_height_eq_signed_cylinder_time
       have ht : t < D.time z := hz
       rw [hHi z ht.le] at hx
       exact ⟨z, hx, rfl⟩
-  refine ⟨a, b, ha, hb, L, U, by linarith, ?_, ?_, ?_⟩
+  refine ⟨a, b, ha, hb, L, U, by linarith, ?_, ?_, ?_, ?_⟩
+  · refine ⟨hLower, fun q _ _ v hv => ?_⟩
+    change t < -1 * v
+    have haL := L.level_mem
+    change t < -1 * a at haL
+    linarith [hv.2]
   · ext x
     simp only [mem_preimage, mem_Icc, mem_compl_iff, mem_union, hA, hB, not_or, not_lt]
   · intro p
@@ -139,6 +145,24 @@ theorem exists_core_levels_of_height_eq_signed_cylinder_time
   · intro p
     change (D.identify (p, ⟨1 * b, _⟩)).val = (D.identify (p, ⟨b, hb⟩)).val
     exact congrArg (fun t => (D.identify (p, t)).val) (Subtype.ext (one_mul b))
+
+/-- Choose collared core levels for a height that is signed
+cylinder time on both ends. -/
+theorem exists_core_levels_of_height_eq_signed_cylinder_time
+    (C : ProperCylindricalEnd (d := d) I P M) (D : ProperCylindricalEnd (d := d) I' P' M)
+    (hCompact : ∀ t : ℝ, 0 < t → IsCompact (C.openTail t ∪ D.openTail t)ᶜ)
+    (f : M → ℝ) (hf : Continuous f) {t : ℝ} (ht : 0 < t)
+    (hLo : ∀ x : C.region, t ≤ C.time x → f x.val = -C.time x)
+    (hHi : ∀ x : D.region, t ≤ D.time x → f x.val = D.time x) :
+    ∃ (a b : ℝ) (ha : 0 < -a) (hb : 0 < b)
+        (L : HeightProductCollar (J (d + 1)) I (P := P) f a)
+        (U : HeightProductCollar (J (d + 1)) I' (P := P') f b),
+      a < b ∧ f ⁻¹' Icc a b = (C.openTail (-a) ∪ D.openTail b)ᶜ ∧
+      (∀ p, (L.identify (p, ⟨a, L.level_mem⟩)).val = (C.identify (p, ⟨-a, ha⟩)).val) ∧
+      ∀ p, (U.identify (p, ⟨b, U.level_mem⟩)).val = (D.identify (p, ⟨b, hb⟩)).val := by
+  obtain ⟨a, b, ha, hb, L, U, hab, _, hCore, hLower, hUpper⟩ :=
+    exists_core_levels_with_full_lower_collar_of_signed_cylinder_time C D hCompact f hf ht hLo hHi
+  exact ⟨a, b, ha, hb, L, U, hab, hCore, hLower, hUpper⟩
 
 /-- The two-ended Morse height has compact bands, regular
 cross-sections at the ends, and nondegenerate critical points

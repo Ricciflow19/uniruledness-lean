@@ -282,6 +282,21 @@ theorem exists_lower_morse_value_adjacent_to_chosen_lower_point
     have hMem : x' ∈ interval g := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpG.symm.trans_lt hl, hu⟩
     exact (Finset.notMem_empty x' (hEmpty ▸ hMem)).elim
 
+omit [FiniteDimensional ℝ D] [IsManifold 𝓘(ℝ, D) ∞ M] [T2Space M] in
+/-- A supported height adjustment preserves every sublevel
+whose boundary height is outside the open support window. -/
+theorem height_sublevels_eq_outside_open_height_window
+    (f g : M → ℝ) {K : Set M} {a b t : ℝ}
+    (hEq : EqOn g f Kᶜ) (hF : MapsTo f K (Ioo a b)) (hG : MapsTo g K (Ioo a b))
+    (ht : t ≤ a ∨ b ≤ t) : g ⁻¹' Iic t = f ⁻¹' Iic t := by
+  ext x
+  change g x ≤ t ↔ f x ≤ t
+  by_cases hx : x ∈ K
+  · rcases ht with ht | ht
+    · exact iff_of_false (ht.trans_lt (hG hx).1).not_ge (ht.trans_lt (hF hx).1).not_ge
+    · exact iff_of_true ((hG hx).2.le.trans ht) ((hF hx).2.le.trans ht)
+  · rw [hEq hx]
+
 end
 
 end Uniruledness.AbelianCover

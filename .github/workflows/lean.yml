@@ -4142,4 +4142,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_morse_critical_crossing_fundamentalGroup_quotient
           #print axioms Uniruledness.AbelianCover.fundamentalGroup_sublevelInclusion_bijective_of_regular_band
           #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_bijective_of_homotopyEquiv
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_commutes_with_basepoint_path
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_ker_eq_of_basepoint_path
+          #print axioms Uniruledness.AbelianCover.sublevelSequence_fundamentalGroup_surjective_and_ker_eq_normalClosure
+          #print axioms Uniruledness.AbelianCover.morseBand_sublevel_inclusion_normalGenerators
+          #print axioms Uniruledness.AbelianCover.normalClosure_attachingSphere_range_of_finrank_two
+          #print axioms Uniruledness.AbelianCover.normalClosure_attachingSphere_range_of_three_le_finrank
+          #print axioms Uniruledness.AbelianCover.exists_morse_critical_crossing_normalGenerators
+          #print axioms Uniruledness.AbelianCover.isPathConnected_sublevel_of_compact_descending_band
+          #print axioms Uniruledness.AbelianCover.exists_strictly_descending_path_of_regular_point
+          #print axioms Uniruledness.AbelianCover.exists_strictly_descending_path_of_positive_morse_index
+          #print axioms Uniruledness.AbelianCover.isPathConnected_morse_sublevel_of_no_minima
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.centralLevelHomeomorph
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.exists_retract_to_band
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.simplyConnected_lower_sublevel
+          #print axioms Uniruledness.AbelianCover.height_sublevels_eq_outside_open_height_window
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_sublevelInclusion_comp
+          #print axioms Uniruledness.AbelianCover.exists_core_levels_with_full_lower_collar_of_signed_cylinder_time
+          #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_index_ordered_morse_height_with_full_lower_collar
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_index_ordered_morse_core_with_full_lower_collar
+          #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_normally_generating_relations
           LEAN

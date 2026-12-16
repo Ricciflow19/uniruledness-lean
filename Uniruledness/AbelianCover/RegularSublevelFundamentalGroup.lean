@@ -11,13 +11,23 @@ open scoped ContDiff Manifold
 
 noncomputable section
 
-variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M] [SigmaCompactSpace M]
 
 /-- The inclusion of a lower sublevel into a higher one. -/
 def heightSublevelInclusion (f : M → ℝ) {a b : ℝ} (h : a ≤ b) :
     C(f ⁻¹' Iic a, f ⁻¹' Iic b) :=
   ⟨fun x => ⟨x.val, x.property.trans h⟩, continuous_subtype_val.subtype_mk _⟩
+
+/-- Sublevel inclusions compose with the same ambient
+point value, independent of the intermediate height. -/
+theorem fundamentalGroup_sublevelInclusion_comp
+    (f : M → ℝ) {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (o : f ⁻¹' Iic a) :
+    (FundamentalGroup.map (heightSublevelInclusion f hbc) (heightSublevelInclusion f hab o)).comp
+      (FundamentalGroup.map (heightSublevelInclusion f hab) o) =
+        FundamentalGroup.map (heightSublevelInclusion f (hab.trans hbc)) o := by
+  rw [← fundamentalGroup_map_comp']
+  rfl
 
 /-- Through a compact band with no critical point, the
 sublevel inclusion itself induces the fundamental group

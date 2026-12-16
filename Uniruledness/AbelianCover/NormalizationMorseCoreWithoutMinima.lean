@@ -51,6 +51,7 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
       (∀ x, mfderiv J R g x = 0 → g x ∈ Icc a c →
         morseCriticalIndex («I» := Fin 7) g x ∈ Icc (1 : ℕ) 2) ∧
       (∀ x, mfderiv J R g x = 0 → g x ∈ Icc c b → 3 ≤ morseCriticalIndex («I» := Fin 7) g x) ∧
+      SimplyConnectedSpace (g ⁻¹' Iic a) ∧ SimplyConnectedSpace (g ⁻¹' Iic b) ∧
       ∃ (L : HeightProductCollar J Zcorn (P := Z) g a)
         (_ : HeightProductCollar J (𝓡 6) (P := S) g b)
         (D : RegularLevelAtlas («I» := Fin 7) (-g) (-c) 6),
@@ -72,8 +73,12 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
   let X := puncturedManifoldOpen p
   let : LocallyCompactSpace X := ChartedSpace.locallyCompactSpace (Fin (6 + 1) → ℝ) X
   let : SigmaCompactSpace X := inferInstance
-  obtain ⟨f, a, b, hab, hf, hCompact, hFin, hInj, hMorse, hOrder, L, U, hCore, hDisks⟩ :=
-    exists_normalization_punctured_index_ordered_morse_core_with_fixedBoundary_disks C h₂ hCover p
+  obtain ⟨f, a, b, hab, hf, hCompact, hFin, hInj, hMorse, hOrder, L, U, hL, hCore, hDisks⟩ :=
+    exists_normalization_punctured_index_ordered_morse_core_with_full_lower_collar C h₂ hCover p
+  let : SimplyConnectedSpace Z := normalizationComplexPoints_simplyConnected
+  have hFLower := L.simplyConnected_lower_sublevel hL hf.continuous
+  obtain ⟨H, _⟩ := L.exists_retract_to_band hL hf.continuous hab.le
+  have hFUpper := H.simplyConnectedSpace_iff.mpr hCore
   have hRa (x : X) (hx : f x = a) : mfderiv J R f x ≠ 0 :=
     regularLevel_mfderiv_ne_zero_of_productCollar hf L.region L.interval L.identify L.height_eq
       ⟨x, L.covers_level x hx⟩
@@ -135,13 +140,18 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
     (height_bands_eq_of_eq_off_support_in_open_height_window f g hEq
       (hFK.mono_right (Ioo_subset_Ioo_right (ht.2.trans hc.2).le))
       (hGK.mono_right (Ioo_subset_Ioo_right (ht.2.trans hc.2).le))).2
+  have hGLower : SimplyConnectedSpace (g ⁻¹' Iic a) :=
+    (height_sublevels_eq_outside_open_height_window f g hEq hFK hGK (Or.inl le_rfl)).symm ▸ hFLower
+  have hGUpper : SimplyConnectedSpace (g ⁻¹' Iic b) :=
+    (height_sublevels_eq_outside_open_height_window f g hEq hFK hGK
+      (Or.inr (ht.2.trans hc.2).le)).symm ▸ hFUpper
   have hHess (w : X) (hw : mfderiv J R g w = 0) :=
     centeredMorseHessian_eq_of_add_constant_germ («I» := Fin 7)
       (show g =ᶠ[𝓝 w] fun q => f q + 0 from (hGerm w hw).mono fun q he => he.trans (add_zero (f q)).symm)
   have hIdx (w : X) (hw : mfderiv J R g w = 0) :
       morseCriticalIndex («I» := Fin 7) g w = morseCriticalIndex («I» := Fin 7) f w :=
     morseCriticalIndex_eq_of_hessian_eq (hHess w hw)
-  refine ⟨g, a, b, c, hab, hc, hg, hCg, hFin.subset hSub, ?_, ?_, ?_, hGReg, ?_, ?_,
+  refine ⟨g, a, b, c, hab, hc, hg, hCg, hFin.subset hSub, ?_, ?_, ?_, hGReg, ?_, ?_, hGLower, hGUpper,
     L', U', D', hPSC', hEqC.symm ▸ inferInstance, hEqB.symm ▸ hCore, ?_⟩
   · intro v hv w hw he
     exact hInj (hSub hv) (hSub hw) (((hGerm v hv).eq_of_nhds).symm.trans (he.trans (hGerm w hw).eq_of_nhds))
@@ -219,7 +229,7 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
   let := halfSpaceInteriorRealChartedSpace (d := 6) (W := C.carrier)
   let := halfSpaceInteriorReal_isManifold (d := 6) (W := C.carrier)
-  obtain ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, _, hCollars⟩ :=
+  obtain ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, _, _, _, hCollars⟩ :=
     exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut C h₂ hCover p
   exact ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, hCollars⟩
 
