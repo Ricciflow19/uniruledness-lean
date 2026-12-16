@@ -4309,4 +4309,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_normalization_collared_surgery_sequence_surjective_secondHomotopy_preserving_orientation
           #print axioms Uniruledness.AbelianCover.exists_oriented_normalization_twoConnected_bordism_by_interior_surgeries
           #print axioms Uniruledness.AbelianCover.exists_oriented_normalization_twoConnected_filling
+          #print axioms Uniruledness.AbelianCover.exists_nullhomotopic_attaching_sphere_in_separable_sublevel
+          #print axioms Uniruledness.AbelianCover.exists_birth_with_null_attaching_sphere_in_separable_regular_height_chart
+          #print axioms Uniruledness.AbelianCover.bijective_sublevel_map_of_finite_critical_set
+          #print axioms Uniruledness.AbelianCover.exists_trivial_traced_attaching_relation_of_unchanged_sublevels
+          #print axioms Uniruledness.AbelianCover.exists_index_two_birth_with_trivial_traced_attaching_relation
+          #print axioms Uniruledness.AbelianCover.IsLiftedMorseAttachingCircleClass.of_sublevel_map
+          #print axioms Uniruledness.AbelianCover.exists_traced_normal_relations_from_later_morse_band
           LEAN

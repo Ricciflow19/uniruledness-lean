@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.QuantitativeMorseTubeCancellation
 import Uniruledness.AbelianCover.MorseBirthLongitudinalProfile
 import Uniruledness.AbelianCover.CompactSeparableMorseTube
 import Uniruledness.AbelianCover.ManifoldModelCoordinateDerivatives
+import Uniruledness.AbelianCover.BirthAttachingSphereNullhomotopy
 
 /-! A regular separable height chart admits a compactly
 supported cubic birth with any prescribed transverse signature. -/
@@ -58,7 +59,7 @@ set_option maxHeartbeats 8300000 in
 two critical points lie on the chart axis, and both the old
 and new heights of the compact support lie in the given
 open height window. -/
-theorem exists_birth_in_separable_regular_height_chart
+theorem exists_birth_with_null_attaching_sphere_in_separable_regular_height_chart
     (f : M → ℝ) (hf : ContMDiff (J D) R ∞ f)
     (T : OpenPartialHomeomorph (P E V) M)
     (hT : ContMDiffOn (J (P E V)) (J D) ∞ T T.source)
@@ -74,7 +75,13 @@ theorem exists_birth_in_separable_regular_height_chart
         {x | mfderiv (J D) R f x = 0} ∪ {T (Real.sqrt τ, 0), T (-Real.sqrt τ, 0)} ∧
       (∀ t ∈ ({Real.sqrt τ, -Real.sqrt τ} : Set ℝ),
         (g ∘ T) =ᶠ[𝓝 (t, (0 : E × V))]
-          fun z => c + z.1^3 / 3 - τ * z.1 + quadraticMorseFunction z.2) := by
+          fun z => c + z.1^3 / 3 - τ * z.1 + quadraticMorseFunction z.2) ∧
+      ∃ s r : ℝ, 0 < r ∧ s + r ^ 2 = g (T (Real.sqrt τ, 0)) ∧
+        (∀ v : E, ‖v‖ ≤ r → (Real.sqrt τ, (v, (0 : V))) ∈ T.source ∧
+          g (T (Real.sqrt τ, (v, 0))) = g (T (Real.sqrt τ, 0)) - ‖v‖ ^ 2) ∧
+        ∃ γ : C(sphere (0 : E) 1, g ⁻¹' Iic s), ∃ q : g ⁻¹' Iic s,
+          (∀ z, (γ z).val = T (Real.sqrt τ, (r • z.val, (0 : V)))) ∧
+          γ.Homotopic (ContinuousMap.const _ q) := by
   obtain ⟨C, hC, hCut⟩ := exists_quantitative_radial_plateau
   obtain ⟨ρ, hρ, hBall⟩ := Metric.mem_nhds_iff.mp (T.open_source.mem_nhds h₀)
   let m := min (c - a) (b - c)
@@ -83,11 +90,14 @@ theorem exists_birth_in_separable_regular_height_chart
   have hr : 0 < r := lt_min (by positivity) (by positivity)
   have hrρ : r < ρ^2 := (min_le_left _ _).trans_lt (by nlinarith [sq_pos_of_pos hρ])
   have hrm : r ≤ m / 8 := min_le_right _ _
-  let ε := min 1 (min (ρ / 2) (min (r / (4 * C)) (m / 8)))
+  let ε := min 1 (min (ρ / 2) (min (r / (4 * C)) (min (r / 16) (m / 8))))
   have hε : 0 < ε := lt_min zero_lt_one (lt_min (by positivity) (lt_min (by positivity) (by positivity)))
   have hερ : ε ≤ ρ / 2 := (min_le_right _ _).trans (min_le_left _ _)
   have hεr : ε ≤ r / (4 * C) := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hεm : ε ≤ m / 8 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hεsmall : ε ≤ min (r / 16) (m / 8) :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hεr' : ε ≤ r / 16 := hεsmall.trans (min_le_left _ _)
+  have hεm : ε ≤ m / 8 := hεsmall.trans (min_le_right _ _)
   let τ := (ε / 4)^2
   have hτ : 0 < τ := sq_pos_of_pos (by positivity)
   have hτ' : τ < (ε / 2)^2 := by dsimp [τ]; nlinarith [sq_pos_of_pos hε]
@@ -194,7 +204,7 @@ theorem exists_birth_in_separable_regular_height_chart
         by linarith [(abs_le.mp hQ).2, hs.2, (abs_le.mp hB).2]⟩⟩
   refine ⟨g, K, τ, hτ, hg, hK, hKT, hEq, ?_, ?_, hDomain (hAxis _ (Or.inl rfl)).1,
     hDomain (hAxis _ (Or.inr rfl)).1, ⟨_, (hAxis _ (Or.inl rfl)).1, rfl⟩,
-    ⟨_, (hAxis _ (Or.inr rfl)).1, rfl⟩, ?_, ?_⟩
+    ⟨_, (hAxis _ (Or.inr rfl)).1, rfl⟩, ?_, ?_, ?_⟩
   · rintro _ ⟨z, hz, rfl⟩
     exact (hHeights z hz).1
   · rintro _ ⟨z, hz, rfl⟩
@@ -244,6 +254,119 @@ theorem exists_birth_in_separable_regular_height_chart
     have hs : morseTransverseRadiusSq z.2 < r / 2 := hNear.2
     rw [hχOne _ hs.le, mul_one]
     linarith [hLocal z.1 hNear.1]
+
+
+  · let l := -(3 / 2) * ε
+    let u := Real.sqrt τ
+    let s := c - ε / 2
+    let R := Real.sqrt (r / 4)
+    let f₀ (t : ℝ) := c + t + β t
+    have huEq : u = ε / 4 := Real.sqrt_sq (by positivity)
+    have hU : 0 < u := Real.sqrt_pos.mpr hτ
+    have hlu : l ≤ u := (show l ≤ 0 by dsimp [l]; linarith).trans hU.le
+    have hle : u ≤ ε := by rw [huEq]; linarith
+    have hR : 0 ≤ R := Real.sqrt_nonneg _
+    have hRSq : R ^ 2 = r / 4 := Real.sq_sqrt (by positivity)
+    have hDomain' (t : ℝ) (ht : t ∈ Icc l u) (v : E) (hv : ‖v‖ ≤ R) : (t, (v, (0 : V))) ∈ T.source := by
+      apply hBall
+      rw [mem_ball_zero_iff]
+      change max ‖t‖ ‖(v, (0 : V))‖ < ρ
+      rw [max_lt_iff, Real.norm_eq_abs, Prod.norm_def, norm_zero]
+      have hT₁ : |t| ≤ (3 / 2) * ε := by
+        apply abs_le.mpr
+        have hLower := ht.1
+        dsimp [l] at hLower
+        exact ⟨by linarith, ht.2.trans (hle.trans (by linarith))⟩
+      have hT₂ : (3 / 2) * ε < ρ := by linarith
+      have hRad : R < ρ := by
+        apply lt_of_pow_lt_pow_left₀ (by positivity : 0 ≤ ρ) (n := 2)
+        rw [hRSq]
+        linarith
+      exact ⟨hT₁.trans_lt hT₂, max_lt (hv.trans_lt hRad) hρ⟩
+    have hHeight' (t : ℝ) (ht : t ∈ Icc l u) (v : E) (hv : ‖v‖ ≤ R) :
+        g (T (t, (v, (0 : V)))) = f₀ t - ‖v‖ ^ 2 := by
+      have hIn := hDomain' t ht v hv
+      have hSz : morseTransverseRadiusSq (v, (0 : V)) ≤ r / 2 := by
+        have hV := pow_le_pow_left₀ (norm_nonneg v) hv 2
+        rw [hRSq] at hV
+        change ‖v‖ ^ 2 + ‖(0 : V)‖ ^ 2 ≤ r / 2
+        simp
+        linarith
+      rw [hInChart _ hIn, hProfile _ hIn]
+      simp [Δ, f₀, quadraticMorseFunction, hχOne _ hSz]
+      ring
+    have hCritHeight : g (T (u, (0 : E × V))) = f₀ u := by
+      change g (T (u, ((0 : E), (0 : V)))) = f₀ u
+      rw [hHeight' u ⟨hlu, le_rfl⟩ 0 (by simpa using hR)]
+      simp
+    have hUβ : β u = u^3 / 3 - τ * u - u := by
+      linarith [hLocal u (hAxis _ (Or.inl rfl)).2.1]
+    have hτLe : τ ≤ 1 := by
+      dsimp [τ]
+      have h := pow_le_pow_left₀ (show 0 ≤ ε / 4 by positivity)
+        (show ε / 4 ≤ 1 by linarith [min_le_left (1 : ℝ) (min (ρ / 2) (min (r / (4 * C)) (min (r / 16) (m / 8))))]) 2
+      simpa using h
+    have hGap : 0 < f₀ u - s := by
+      have hτu : τ * u ≤ u := mul_le_of_le_one_left hU.le hτLe
+      have hCube : 0 ≤ u^3 / 3 := by positivity
+      dsimp [f₀, s]
+      rw [hUβ]
+      linarith [huEq]
+    have hGapSmall : f₀ u - s ≤ r / 4 := by
+      have hBound := abs_le.mp (hβSize u)
+      dsimp [f₀, s]
+      linarith [hle, hεr']
+    let r₀ := Real.sqrt (f₀ u - s)
+    have hr₀ : 0 < r₀ := Real.sqrt_pos.mpr hGap
+    have hr₀R : r₀ ≤ R := Real.sqrt_le_sqrt hGapSmall
+    have hr₀Sq : r₀ ^ 2 = f₀ u - s := Real.sq_sqrt hGap.le
+    have hWall (t : ℝ) (ht : t ∈ Icc l u) : f₀ t - R ^ 2 ≤ s := by
+      have hBound := abs_le.mp (hβSize t)
+      dsimp [f₀, s]
+      rw [hRSq]
+      linarith [ht.2.trans hle, hεr']
+    have hLβ : β l = 0 := hβOff l (by
+      intro h
+      have h' := h.1
+      dsimp [l] at h'
+      linarith)
+    have hFinish : f₀ l ≤ s := by
+      dsimp [f₀, s]
+      rw [hLβ]
+      dsimp [l]
+      linarith
+    obtain ⟨γ, q, hγ, hHom⟩ := exists_nullhomotopic_attaching_sphere_in_separable_sublevel
+      g T f₀ hlu hr₀.le hr₀R hDomain' hHeight' (by rw [hr₀Sq]; linarith) hWall hFinish
+    refine ⟨s, r₀, hr₀, ?_, ?_, γ, q, hγ, hHom⟩
+    · rw [hCritHeight, hr₀Sq]
+      ring
+    · intro v hv
+      exact ⟨hDomain' u ⟨hlu, le_rfl⟩ v (hv.trans hr₀R),
+        (hHeight' u ⟨hlu, le_rfl⟩ v (hv.trans hr₀R)).trans (by rw [hCritHeight])⟩
+
+set_option maxHeartbeats 8300000 in
+/-- Insert a compactly supported cubic birth in a regular separable
+height chart, with the exact cubic germs at the new critical points. -/
+theorem exists_birth_in_separable_regular_height_chart
+    (f : M → ℝ) (hf : ContMDiff (J D) R ∞ f)
+    (T : OpenPartialHomeomorph (P E V) M)
+    (hT : ContMDiffOn (J (P E V)) (J D) ∞ T T.source)
+    (hTi : ContMDiffOn (J D) (J (P E V)) ∞ T.symm T.target)
+    (h₀ : (0 : P E V) ∈ T.source)
+    {a b c : ℝ} (hc : c ∈ Ioo a b)
+    (hProfile : ∀ z ∈ T.source, f (T z) = c + z.1 + quadraticMorseFunction z.2) :
+    ∃ (g : M → ℝ) (K : Set M) (τ : ℝ), 0 < τ ∧ ContMDiff (J D) R ∞ g ∧
+      IsCompact K ∧ K ⊆ T.target ∧ EqOn g f Kᶜ ∧ MapsTo f K (Ioo a b) ∧ MapsTo g K (Ioo a b) ∧
+      (Real.sqrt τ, (0 : E × V)) ∈ T.source ∧ (-Real.sqrt τ, (0 : E × V)) ∈ T.source ∧
+      T (Real.sqrt τ, 0) ∈ K ∧ T (-Real.sqrt τ, 0) ∈ K ∧
+      {x | mfderiv (J D) R g x = 0} =
+        {x | mfderiv (J D) R f x = 0} ∪ {T (Real.sqrt τ, 0), T (-Real.sqrt τ, 0)} ∧
+      (∀ t ∈ ({Real.sqrt τ, -Real.sqrt τ} : Set ℝ),
+        (g ∘ T) =ᶠ[𝓝 (t, (0 : E × V))]
+          fun z => c + z.1^3 / 3 - τ * z.1 + quadraticMorseFunction z.2) := by
+  obtain ⟨g, K, τ, hτ, hg, hK, hKT, hEq, hFK, hGK, hX, hY, hxK, hyK, hCrit, hGerm, _⟩ :=
+    exists_birth_with_null_attaching_sphere_in_separable_regular_height_chart f hf T hT hTi h₀ hc hProfile
+  exact ⟨g, K, τ, hτ, hg, hK, hKT, hEq, hFK, hGK, hX, hY, hxK, hyK, hCrit, hGerm⟩
 
 end
 

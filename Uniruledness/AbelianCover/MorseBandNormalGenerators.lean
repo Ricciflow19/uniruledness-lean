@@ -22,7 +22,9 @@ private abbrev R := 𝓘(ℝ, ℝ)
 
 omit [DecidableEq I] [LocallyPathConnectedSpace M] in
 
-private theorem bijective_sublevel_map_of_finite_critical_set
+/-- A regular interval in a proper height with finitely many
+critical points induces a bijection on sublevel fundamental groups. -/
+theorem bijective_sublevel_map_of_finite_critical_set
     (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
     (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
     (hFin : {x | mfderiv (J I) R f x = 0}.Finite)
