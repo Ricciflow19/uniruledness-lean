@@ -4283,4 +4283,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_embedded_circle_homotopic_avoiding
           #print axioms Uniruledness.AbelianCover.exists_framed_circle_homotopic_avoiding_link
           #print axioms Uniruledness.AbelianCover.exists_framed_circle_representing_class_avoiding_link
+          #print axioms Uniruledness.AbelianCover.FramedInteriorCircleTube.exists_restriction_into_open
+          #print axioms Uniruledness.AbelianCover.exists_framed_circle_representing_class_avoiding_finite_link
+          #print axioms Uniruledness.AbelianCover.fullSourceChartedSpace_isManifold
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_fullSourceChartedSpace
+          #print axioms Uniruledness.AbelianCover.fullSourceChartedSpace_isInteriorPoint
+          #print axioms Uniruledness.AbelianCover.fullSourceChartedSpace_contMDiff_id
+          #print axioms Uniruledness.AbelianCover.exists_halfSpace_surgeryCap_global_chart
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_openOverlapGlue
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_opens_withCorners
           LEAN

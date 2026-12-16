@@ -1,6 +1,7 @@
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Uniruledness.AbelianCover.OpenOverlapGluing
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+import Uniruledness.AbelianCover.PositiveJacobianAtlas
 
 /-! Smooth manifold gluing along a smooth open overlap. -/
 
@@ -158,6 +159,74 @@ theorem openOverlapGlue_isManifold_withCorners {F : Type*} [NormedAddCommGroup F
   · exact liftedCharts_cross_transition_contDiffOn I f g hf hg e hEq he c' d' hc' hd'
   · exact liftedCharts_cross_transition_contDiffOn I g f hg hf e.symm hEq' he' c' d' hc' hd'
   · exact samePiece_transition_contDiffOn I g hg c' d' hc' hd'
+
+omit [ChartedSpace E M] [ChartedSpace E N] in
+/-- In overlap coordinates the determinant of a mixed transition is
+the determinant of the gluing map expressed in the two original charts. -/
+private theorem liftedCharts_cross_transition_fderivWithin {F P : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace P]
+    (I : ModelWithCorners ℝ F E)
+    (f : M → P) (g : N → P) (hf : IsOpenEmbedding f) (hg : IsOpenEmbedding g)
+    (e : OpenPartialHomeomorph M N) (hEq : ∀ x y, f x = g y ↔ x ∈ e.source ∧ e x = y)
+    (c : OpenPartialHomeomorph M E) (d : OpenPartialHomeomorph N E) {x : F}
+    (hx : x ∈ I.symm ⁻¹' ((c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hg)).source ∩ range I) :
+    (I.symm x ∈ c.target ∧ c.symm (I.symm x) ∈ e.source ∧ e (c.symm (I.symm x)) ∈ d.source) ∧
+      fderivWithin ℝ (I ∘ ((c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hg)) ∘ I.symm)
+        (range I) x = fderivWithin ℝ (I ∘ d ∘ e ∘ c.symm ∘ I.symm) (range I) x := by
+  let T := (c.lift_openEmbedding hf).symm.trans (d.lift_openEmbedding hg)
+  obtain ⟨hSrc, hFun⟩ := liftedCharts_cross_transition f g hf hg e hEq c d
+  have hxSrc : I.symm x ∈ T.source := hx.1
+  have hNear : I.symm ⁻¹' T.source ∈ 𝓝[range I] x :=
+    I.continuousOn_symm x hx.2 ((T.open_source).mem_nhds hxSrc)
+  have hEv : (I ∘ T ∘ I.symm) =ᶠ[𝓝[range I] x] (I ∘ d ∘ e ∘ c.symm ∘ I.symm) :=
+    Filter.mem_of_superset hNear (fun y hy => congrArg I (hFun hy))
+  have hCoord : I.symm x ∈ {y | y ∈ c.target ∧ c.symm y ∈ e.source ∧ e (c.symm y) ∈ d.source} := by
+    rw [← hSrc]
+    exact hxSrc
+  exact ⟨hCoord, hEv.fderivWithin_eq (congrArg I (hFun hxSrc))⟩
+
+/-- The two oriented atlases glue when the coordinate expressions
+of the overlap preserve orientation in both directions. This also
+applies to a model with boundary, using derivatives within its range. -/
+theorem positiveJacobianAtlas_openOverlapGlue {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (I : ModelWithCorners ℝ F E) (e : OpenPartialHomeomorph M N)
+    (hM : PositiveJacobianAtlas I M) (hN : PositiveJacobianAtlas I N)
+    (hMN : ∀ c ∈ atlas E M, ∀ d ∈ atlas E N, ∀ x ∈ range I,
+      I.symm x ∈ c.target → c.symm (I.symm x) ∈ e.source → e (c.symm (I.symm x)) ∈ d.source →
+      0 < (fderivWithin ℝ (I ∘ d ∘ e ∘ c.symm ∘ I.symm) (range I) x).toLinearMap.det)
+    (hNM : ∀ c ∈ atlas E N, ∀ d ∈ atlas E M, ∀ x ∈ range I,
+      I.symm x ∈ c.target → c.symm (I.symm x) ∈ e.target → e.symm (c.symm (I.symm x)) ∈ d.source →
+      0 < (fderivWithin ℝ (I ∘ d ∘ e.symm ∘ c.symm ∘ I.symm) (range I) x).toLinearMap.det) :
+    letI := openOverlapChartedSpace (E := E) e
+    PositiveJacobianAtlas I (OpenOverlapGlue e) := by
+  let := openOverlapChartedSpace (E := E) e
+  let f := openOverlapGlueInl e
+  let g := openOverlapGlueInr e
+  let hf := openOverlapGlueInl_isOpenEmbedding e
+  let hg := openOverlapGlueInr_isOpenEmbedding e
+  have hEq (x : M) (y : N) : f x = g y ↔ x ∈ e.source ∧ e x = y :=
+    openOverlapGlueInl_eq_inr_iff e x y
+  have hEq' (y : N) (x : M) : g y = f x ↔ y ∈ e.target ∧ e.symm y = x := by
+    constructor
+    · intro h
+      obtain ⟨hx, rfl⟩ := (hEq x y).mp h.symm
+      exact ⟨e.map_source hx, e.left_inv hx⟩
+    · rintro ⟨hy, rfl⟩
+      exact ((hEq (e.symm y) y).mpr ⟨e.map_target hy, e.right_inv hy⟩).symm
+  intro c hc d hd x hx
+  change c ∈ openOverlapAtlas (E := E) e at hc
+  change d ∈ openOverlapAtlas (E := E) e at hd
+  rcases hc with ⟨c, hc, rfl⟩ | ⟨c, hc, rfl⟩ <;> rcases hd with ⟨d, hd, rfl⟩ | ⟨d, hd, rfl⟩
+  · simp only [OpenPartialHomeomorph.lift_openEmbedding_trans] at hx ⊢
+    exact hM c hc d hd x hx
+  · obtain ⟨⟨h₁, h₂, h₃⟩, h⟩ := liftedCharts_cross_transition_fderivWithin I f g hf hg e hEq c d hx
+    rw [h]
+    exact hMN c hc d hd x hx.2 h₁ h₂ h₃
+  · obtain ⟨⟨h₁, h₂, h₃⟩, h⟩ := liftedCharts_cross_transition_fderivWithin I g f hg hf e.symm hEq' c d hx
+    rw [h]
+    exact hNM c hc d hd x hx.2 h₁ h₂ h₃
+  · simp only [OpenPartialHomeomorph.lift_openEmbedding_trans] at hx ⊢
+    exact hN c hc d hd x hx
 
 /-- Gluing boundaryless manifolds along a smooth open overlap gives a
 boundaryless manifold. -/

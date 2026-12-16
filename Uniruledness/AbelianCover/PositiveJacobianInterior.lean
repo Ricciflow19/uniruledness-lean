@@ -56,37 +56,47 @@ theorem positiveJacobianAtlas_boundarylessInterior (h : PositiveJacobianAtlas I 
   change 0 < (fderiv ℝ (d₀ ∘ c₀.symm) x).toLinearMap.det
   rwa [hGerm.fderiv_eq]
 
-/-- The induced charts of an open subset of a full-model
-oriented manifold retain the same transition orientation. -/
-theorem positiveJacobianAtlas_opens {F X : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [TopologicalSpace X] [ChartedSpace F X]
-    (h : PositiveJacobianAtlas 𝓘(ℝ, F) X) (U : Opens X) : PositiveJacobianAtlas 𝓘(ℝ, F) U := by
-  apply positiveJacobianAtlas_self_iff.mpr
+omit [IsManifold I ∞ M] in
+/-- The induced charts of an open subset retain the orientation of
+their original charts, including along the model boundary. -/
+theorem positiveJacobianAtlas_opens_withCorners
+    (h : PositiveJacobianAtlas I M) (U : Opens M) : PositiveJacobianAtlas I U := by
   intro c hc d hd x hx
-  change c ∈ ⋃ p : U, {chartAt F p} at hc
-  change d ∈ ⋃ p : U, {chartAt F p} at hd
+  change c ∈ ⋃ p : U, {chartAt H p} at hc
+  change d ∈ ⋃ p : U, {chartAt H p} at hd
   obtain ⟨p, rfl⟩ := mem_iUnion.mp hc
   obtain ⟨q, rfl⟩ := mem_iUnion.mp hd
-  let c₀ := chartAt F p
-  let d₀ := chartAt F q
-  let c₁ := chartAt F p.val
-  let d₁ := chartAt F q.val
-  have hInv (y : F) (hy : y ∈ c₀.target) : (c₀.symm y).val = c₁.symm y :=
+  let c₀ := chartAt H p
+  let d₀ := chartAt H q
+  let c₁ := chartAt H p.val
+  let d₁ := chartAt H q.val
+  have hInv (y : H) (hy : y ∈ c₀.target) : (c₀.symm y).val = c₁.symm y :=
     c₁.subtypeRestr_symm_apply ⟨p⟩ hy
-  have ht : x ∈ (c₁.symm.trans d₁).source := by
-    change x ∈ c₁.target ∧ c₁.symm x ∈ d₁.source
-    refine ⟨c₁.subtypeRestr_target_subset ⟨p⟩ hx.1, ?_⟩
-    have hQ : (c₀.symm x).val ∈ d₁.source := by
-      have h' : c₀.symm x ∈ d₀.source := hx.2
-      change c₀.symm x ∈ (d₁.subtypeRestr ⟨q⟩).source at h'
+  have ht : I.symm x ∈ (c₁.symm.trans d₁).source := by
+    change I.symm x ∈ c₁.target ∧ c₁.symm (I.symm x) ∈ d₁.source
+    refine ⟨c₁.subtypeRestr_target_subset ⟨p⟩ hx.1.1, ?_⟩
+    have hQ : (c₀.symm (I.symm x)).val ∈ d₁.source := by
+      have h' : c₀.symm (I.symm x) ∈ d₀.source := hx.1.2
+      change c₀.symm (I.symm x) ∈ (d₁.subtypeRestr ⟨q⟩).source at h'
       rwa [d₁.subtypeRestr_source ⟨q⟩] at h'
-    exact hInv x hx.1 ▸ hQ
-  have hGerm : d₀ ∘ c₀.symm =ᶠ[𝓝 x] d₁ ∘ c₁.symm := by
-    filter_upwards [c₀.open_target.eventually_mem hx.1] with y hy
-    exact congrArg d₁ (hInv y hy)
-  change 0 < (fderiv ℝ (d₀ ∘ c₀.symm) x).toLinearMap.det
-  rw [hGerm.fderiv_eq]
-  exact positiveJacobianAtlas_self_iff.mp h c₁ (chart_mem_atlas F p.val) d₁ (chart_mem_atlas F q.val) x ht
+    exact hInv _ hx.1.1 ▸ hQ
+  have hNear : I.symm ⁻¹' c₀.target ∈ 𝓝[range I] x :=
+    I.continuousOn_symm x hx.2 (c₀.open_target.mem_nhds hx.1.1)
+  have hEq (y : E) (hy : I.symm y ∈ c₀.target) :
+      (I ∘ d₀ ∘ c₀.symm ∘ I.symm) y = (I ∘ d₁ ∘ c₁.symm ∘ I.symm) y :=
+    congrArg (I ∘ d₁) (hInv _ hy)
+  have hGerm : (I ∘ d₀ ∘ c₀.symm ∘ I.symm) =ᶠ[𝓝[range I] x] (I ∘ d₁ ∘ c₁.symm ∘ I.symm) :=
+    Filter.mem_of_superset hNear hEq
+  change 0 < (fderivWithin ℝ (I ∘ d₀ ∘ c₀.symm ∘ I.symm) (range I) x).toLinearMap.det
+  rw [hGerm.fderivWithin_eq (hEq x hx.1.1)]
+  exact h c₁ (chart_mem_atlas H p.val) d₁ (chart_mem_atlas H q.val) x ⟨ht, hx.2⟩
+
+/-- The induced charts of an open subset of a vector-space
+model retain their orientation. -/
+theorem positiveJacobianAtlas_opens {F X : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [TopologicalSpace X] [ChartedSpace F X]
+    (h : PositiveJacobianAtlas 𝓘(ℝ, F) X) (U : Opens X) : PositiveJacobianAtlas 𝓘(ℝ, F) U :=
+  positiveJacobianAtlas_opens_withCorners 𝓘(ℝ, F) h U
 
 end
 
