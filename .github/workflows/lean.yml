@@ -4079,4 +4079,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.isOpen_orbit_saturation_union_morse_backward_basin
           #print axioms Uniruledness.AbelianCover.negative_morse_sphere_meets_both_lower_parts_of_connected_crossing
           #print axioms Uniruledness.AbelianCover.exists_unique_index_one_morse_connection_of_distinct_branches
+          #print axioms Uniruledness.AbelianCover.exists_basin_with_exits_in_both_open_parts
+          #print axioms Uniruledness.AbelianCover.open_height_band_subset_flowOrbitSaturation_union_backward_basins
+          #print axioms Uniruledness.AbelianCover.exists_morse_descending_sphere_linking_both_lower_parts
+          #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_connected_zero_one_cut
+          #print axioms Uniruledness.AbelianCover.exists_smooth_isotopy_moving_two_nearby_points
+          #print axioms Uniruledness.AbelianCover.exists_mem_open_avoiding_countable_lower_dimensional_images
+          #print axioms Uniruledness.AbelianCover.exists_point_in_open_regular_level_of_flow_invariant_avoidance
+          #print axioms Uniruledness.AbelianCover.exists_point_in_open_regular_level_avoiding_countable_backward_sheets
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_avoiding_limits_at_two_reference_points
+          #print axioms Uniruledness.AbelianCover.eq_gradientFlows_of_forward_limit_below_unchanged_height
+          #print axioms Uniruledness.AbelianCover.mem_index_one_negative_sphere_of_forward_limit_at_common_height
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_isolating_index_one_point_from_lower_basins
+          #print axioms Uniruledness.AbelianCover.exists_compactGradientLikeFlow_without_connections_of_local_perturbations
+          #print axioms Uniruledness.AbelianCover.exists_no_connections_between_index_one_points_by_regular_strip_perturbations
+          #print axioms Uniruledness.AbelianCover.exists_compactGradientLikeFlow_matching_proper_morse_charts
+          #print axioms Uniruledness.AbelianCover.exists_proper_morse_flow_without_index_one_connections_in_band
+          #print axioms Uniruledness.AbelianCover.exists_unique_morse_connection_from_minimum_in_connected_zero_one_band
           LEAN

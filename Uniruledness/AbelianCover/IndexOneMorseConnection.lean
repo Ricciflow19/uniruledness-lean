@@ -93,6 +93,39 @@ theorem exists_unique_index_one_morse_connection_of_distinct_branches
   · have he : x = c.symm (v.val, 0) := by rw [hW', hw, hvNeg]
     exact (hv (he ▸ hxP)).elim
 
+/-- The two small negative-sphere points of an index-one
+critical point account for every forward-convergent orbit
+through their regular level. -/
+theorem mem_index_one_negative_sphere_of_forward_limit_at_common_height
+    (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f)
+    (W : ∀ y : M, TangentSpace (Model D) y)
+    (Φ : M × ℝ → M) (hZero : ∀ x, Φ (x, 0) = x)
+    (hFlow : ∀ x, IsMIntegralCurve (I := Model D) (fun t => Φ (x, t)) W)
+    (hAdd : ∀ x s t, Φ (x, s + t) = Φ (Φ (x, s), t))
+    (hNonneg : ∀ x, (0 : ℝ) ≤ mfderiv (Model D) R f x (W x))
+    (c : OpenPartialHomeomorph M (E × V)) {q : M} (hq₀ : c q = 0)
+    {U : Set M} (hU : IsOpen U) (hqU : q ∈ U) (hUS : U ⊆ c.source)
+    (hModel : ∀ z : E × V, ∀ {a b : ℝ}, (0 : ℝ) ∈ Ioo a b →
+      (∀ t ∈ Ioo a b, quadraticMorseGradientFlow t z ∈ c.target ∧ c.symm (quadraticMorseGradientFlow t z) ∈ U) →
+      ∀ t ∈ Ioo a b, Φ (c.symm z, t) = c.symm (quadraticMorseGradientFlow t z))
+    (hDim : finrank ℝ E = 1)
+    {r R₀ l : ℝ} (hr : 0 < r) (hrR : r < R₀) (hl : l < f q)
+    (hBall : ∀ z ∈ ball (0 : E × V) R₀, z ∈ c.target ∧ c.symm z ∈ U)
+    (hLevel : ∀ u : sphere (0 : E) r, f (c.symm (u.val, 0)) = l)
+    (hSlope : ∀ x, f x = l → (0 : ℝ) < mfderiv (Model D) R f x (W x))
+    (u : sphere (0 : E) r) {x : M} (hx : f x = l)
+    (hQ : Tendsto (fun t => Φ (x, t)) atTop (𝓝 q)) :
+    x = c.symm (u.val, 0) ∨ x = c.symm (-u.val, 0) := by
+  have hxNe : x ≠ q := fun h => hl.ne (hx.symm.trans (congrArg f h))
+  obtain ⟨t, w, hw⟩ := exists_morseGradientFlow_meets_negative_sphere
+    c Φ hZero hAdd hU hUS hModel hqU hq₀ hQ hxNe hr hrR hBall
+  have ht : t = 0 := eq_orbit_times_of_same_regular_height f hf W Φ hFlow hNonneg hSlope x
+    ((congrArg f hw).trans (hLevel w)) (by rw [hZero, hx])
+  rw [ht, hZero] at hw
+  rcases sphere_point_eq_or_eq_neg_in_finrank_one hDim hr u w with h | h
+  · exact Or.inl (hw.trans (congrArg (fun v : E => c.symm (v, 0)) h))
+  · exact Or.inr (hw.trans (congrArg (fun v : E => c.symm (v, 0)) h))
+
 end
 
 end Uniruledness.AbelianCover
