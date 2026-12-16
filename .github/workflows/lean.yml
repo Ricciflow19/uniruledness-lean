@@ -4239,4 +4239,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_diffeomorphic_framed_surgeries_of_aligned_tubes
           #print axioms Uniruledness.AbelianCover.RelatorSlide.map_eq_of_retained_eq_one
           #print axioms Uniruledness.AbelianCover.framedSurgery_homotopic_of_relatorSlide
+          #print axioms Uniruledness.AbelianCover.polarCoordinates_smul
+          #print axioms Uniruledness.AbelianCover.polarCoordinates_smooth_and_immersive
+          #print axioms Uniruledness.AbelianCover.exists_collared_circle_homotopy_annulus
+          #print axioms Uniruledness.AbelianCover.exists_relative_immersed_embedding_in_local_coordinate_domain
+          #print axioms Uniruledness.AbelianCover.exists_smooth_circle_isotopy_of_collared_annulus
+          #print axioms Uniruledness.AbelianCover.exists_smooth_isotopy_of_homotopic_framed_cores
+          #print axioms Uniruledness.AbelianCover.isLocalDiffeomorphAt_timePreserving_of_fixed_slice
+          #print axioms Uniruledness.AbelianCover.exists_compactIsotopyExtension_between_times
           LEAN
