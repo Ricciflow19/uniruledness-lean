@@ -60,6 +60,15 @@ theorem connectingOrbitTerminalRadius_pos {a b s : ℝ} (hab : a < b) (hs : s < 
     0 < connectingOrbitTerminalRadius a b s :=
   connectingOrbitInitialRadius_pos hab (sub_pos.mpr hs)
 
+theorem connectingOrbitInitialRadius_neg {a b s : ℝ} (hab : a < b) (hs : s < 0) :
+    connectingOrbitInitialRadius a b s < 0 :=
+  div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (Real.sqrt_pos.2 (sub_pos.mpr hab)) hs)
+    (Real.sqrt_pos.2 (parameterDenominator_pos s))
+
+theorem connectingOrbitTerminalRadius_neg {a b s : ℝ} (hab : a < b) (hs : 1 < s) :
+    connectingOrbitTerminalRadius a b s < 0 :=
+  connectingOrbitInitialRadius_neg hab (sub_neg.mpr hs)
+
 theorem connectingOrbitCompactHeight_initial {a b : ℝ} (hab : a ≤ b) (s : ℝ) :
     connectingOrbitCompactHeight a b s = a + connectingOrbitInitialRadius a b s ^ 2 := by
   unfold connectingOrbitCompactHeight connectingOrbitInitialRadius

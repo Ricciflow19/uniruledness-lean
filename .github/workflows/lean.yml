@@ -3943,4 +3943,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.deriv_extendedConnectingOrbitHeight_neg
           #print axioms Uniruledness.AbelianCover.exists_extendedConnectingOrbitHeight_left
           #print axioms Uniruledness.AbelianCover.exists_extendedConnectingOrbitHeight_right
+          #print axioms Uniruledness.AbelianCover.exists_wider_band_with_two_critical_points
+          #print axioms Uniruledness.AbelianCover.exists_height_coordinates_of_escaping_morse_branches
+          #print axioms Uniruledness.AbelianCover.orbit_range_eq_of_common_point
+          #print axioms Uniruledness.AbelianCover.disjoint_escaping_and_connecting_morse_orbits
+          #print axioms Uniruledness.AbelianCover.strictAntiOn_extendedConnectingOrbitHeight_left
+          #print axioms Uniruledness.AbelianCover.strictAntiOn_extendedConnectingOrbitHeight_right
+          #print axioms Uniruledness.AbelianCover.connectingOrbitInitialRadius_neg
+          #print axioms Uniruledness.AbelianCover.connectingOrbitTerminalRadius_neg
+          #print axioms Uniruledness.AbelianCover.exists_smooth_extended_morse_connecting_arc
+          #print axioms Uniruledness.AbelianCover.exists_extended_arc_of_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_extended_arcs_of_unique_connection
           LEAN

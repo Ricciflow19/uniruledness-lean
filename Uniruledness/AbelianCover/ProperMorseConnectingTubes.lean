@@ -86,7 +86,7 @@ theorem exists_properMorse_transverse_connecting_tubes
     exists_properMorse_transverse_connecting_orbits f hf hCompact hFinite hNondegenerate
   refine ⟨hH, ?_⟩
   intro p q b hpb hbq hAdjacent m n d hm hn hd hmn hd'
-  obtain ⟨B, W, Φ, e, j, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, hTrans, hFinite',
+  obtain ⟨B, W, Φ, e, j, hW, hΦ, hZero, hFlow, hAdd, hNonneg, hPos, _, hTrans, hFinite',
     hCharts, _, _, _, _, _, _, hIntersection⟩ :=
     hConnections p q b hpb hbq hAdjacent m n d hm hn hd hmn
   let := B.chartedSpace

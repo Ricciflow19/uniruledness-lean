@@ -58,6 +58,8 @@ theorem exists_properMorse_transverse_connecting_orbits
                 (∀ x s t, Φ (x, s + t) = Φ (Φ (x, s), t)) ∧
                 (∀ x, (0 : ℝ) ≤ mfderiv (Model I) R f x (W x)) ∧
                 (∀ x, f x ∈ Ioo (f p.val) (f q.val) → (0 : ℝ) < mfderiv (Model I) R f x (W x)) ∧
+                (∃ ε > 0, ∀ x, f x ∈ Icc (f p.val - ε) (f q.val + ε) →
+                  mfderiv (Model I) R f x ≠ 0 → (0 : ℝ) < mfderiv (Model I) R f x (W x)) ∧
                 (∀ x y, e x = j y → IsTransverseIntersectionAt
                   (D := EuclideanSpace ℝ (Fin m)) (D' := EuclideanSpace ℝ (Fin n))
                   (F := Fin d → ℝ) e j x y) ∧
@@ -108,9 +110,10 @@ theorem exists_properMorse_transverse_connecting_orbits
   have ha₂ : a₂ < b := by dsimp [a₂]; linarith
   have hbu : b < u := by dsimp [u]; linarith
   have huq : u < f q.val := by dsimp [u]; linarith
+  obtain ⟨ε, hε, hPosBand⟩ := hPos₀ p q
   have hPos (x : M) (hx : f x ∈ Ioo (f p.val) (f q.val)) :
       (0 : ℝ) < mfderiv (Model I) R f x (W x) := by
-    apply hPos₀ p q x (Ioo_subset_Icc_self hx)
+    apply hPosBand x ⟨(sub_le_self _ hε.le).trans hx.1.le, hx.2.le.trans (le_add_of_nonneg_right hε.le)⟩
     intro h
     exact hAdjacent ⟨x, h⟩ hx
   have hStrip (x : M) (hx : f x ∈ Icc l u) :
@@ -133,7 +136,9 @@ theorem exists_properMorse_transverse_connecting_orbits
       p.val q.val e j he hj heEmb hE hJ
   refine ⟨B, W', Ψ, e₁, j, hW', hΨ, hZero', hFlow', hAdd',
     (fun x => (hSlope x).symm ▸ hNonneg x),
-    (fun x hx => (hSlope x).symm ▸ hPos x hx), hTrans, hFin, ?_, he₁, he₁Emb, hj, hjEmb, hE', hJ', hFinal⟩
+    (fun x hx => (hSlope x).symm ▸ hPos x hx),
+    ⟨ε, hε, fun x hx hReg => (hSlope x).symm ▸ hPosBand x hx hReg⟩,
+    hTrans, hFin, ?_, he₁, he₁Emb, hj, hjEmb, hE', hJ', hFinal⟩
   intro a
   obtain ⟨hOpen, hCenter, hChart, h₀, hc, hci, hQ, hModel⟩ := hCharts a
   let V₀ := f ⁻¹' (Icc a₁ a₂)ᶜ

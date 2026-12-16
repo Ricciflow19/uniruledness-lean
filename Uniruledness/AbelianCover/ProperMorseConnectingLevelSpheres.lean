@@ -52,8 +52,8 @@ theorem exists_properMorse_smooth_connecting_level_spheres
       (∀ x, IsMIntegralCurve (I := Model I) (fun t => Φ (x, t)) W) ∧
       (∀ x s t, Φ (x, s + t) = Φ (Φ (x, s), t)) ∧
       (∀ x, (0 : ℝ) ≤ mfderiv (Model I) R f x (W x)) ∧
-      (∀ (p q : Crit) x, f x ∈ Icc (f p.val) (f q.val) → mfderiv (Model I) R f x ≠ 0 →
-        (0 : ℝ) < mfderiv (Model I) R f x (W x)) ∧
+      (∀ p q : Crit, ∃ ε > 0, ∀ x, f x ∈ Icc (f p.val - ε) (f q.val + ε) →
+        mfderiv (Model I) R f x ≠ 0 → (0 : ℝ) < mfderiv (Model I) R f x (W x)) ∧
       ∀ (p q : Crit) (b : ℝ), f p.val < b → b < f q.val →
         (∀ a : Crit, f a.val ∉ Ioo (f p.val) (f q.val)) →
         let E := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H q) (hH q) i}
@@ -113,9 +113,15 @@ theorem exists_properMorse_smooth_connecting_level_spheres
   · intro p
     obtain ⟨hOpen, hCenter, hChart⟩ := hU p
     exact ⟨hOpen, hCenter, hChart, h₀ p, hc p, hci p, hQ p, hMatches p⟩
-  · intro p q x hx hReg
+  · intro p q
+    let ε := min (f p.val - l') (u' - f q.val)
+    have hε : 0 < ε := lt_min (sub_pos.mpr (hBand p).1) (sub_pos.mpr (hBand q).2)
+    have hεL : ε ≤ f p.val - l' := min_le_left _ _
+    have hεU : ε ≤ u' - f q.val := min_le_right _ _
+    refine ⟨ε, hε, fun x hx hReg => ?_⟩
     have hX : f x ∈ Icc l' u' :=
-      ⟨(hBand p).1.le.trans hx.1, hx.2.trans (hBand q).2.le⟩
+      ⟨(by linarith : l' ≤ f p.val - ε).trans hx.1,
+        hx.2.trans (by linarith : f q.val + ε ≤ u')⟩
     apply hPos x hX
     rintro ⟨r, hr⟩
     exact hReg (hr ▸ r.property)

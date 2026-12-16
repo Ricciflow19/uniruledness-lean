@@ -63,22 +63,28 @@ theorem exists_escaping_opposite_radial_ends_of_unique_morse_connection
       y₁ = c₁.symm (-(r₁ • w), 0) ∧ Φ (x, s₁) = c₁.symm (r₁ • w, 0) ∧
       (Tendsto (fun t => Φ (y₀, t)) atBot (𝓝 p)) ∧
       (Tendsto (fun t => Φ (y₁, t)) atTop (𝓝 q)) ∧
-      (∃ t ≥ 0, f q < f (Φ (y₀, t))) ∧ (∃ t ≤ 0, f (Φ (y₁, t)) < f p) := by
+      (∃ t ≥ 0, f q < f (Φ (y₀, t))) ∧ (∃ t ≤ 0, f (Φ (y₁, t)) < f p) ∧
+      (∀ d ∈ Ioo 0 r₀,
+        ((0 : E), d • v) ∈ c₀.target ∧ ((0 : E), -(d • v)) ∈ c₀.target ∧
+        (∃ t, Φ (x, t) = c₀.symm (0, d • v)) ∧ ∃ t, Φ (y₀, t) = c₀.symm (0, -(d • v))) ∧
+      ∀ d ∈ Ioo 0 r₁,
+        (d • w, (0 : V')) ∈ c₁.target ∧ (-(d • w), (0 : V')) ∈ c₁.target ∧
+        (∃ t, Φ (x, t) = c₁.symm (d • w, 0)) ∧ ∃ t, Φ (y₁, t) = c₁.symm (-(d • w), 0) := by
   have hpq := hx.1.trans hx.2
   have hneP : x ≠ p := fun h => hx.1.ne (congrArg f h).symm
   have hneQ : x ≠ q := fun h => hx.2.ne (congrArg f h)
   have hModel₀ := morseGradientFlow_eq_quadratic_in_chart_interval c₀ hci₀ W hW Φ hZero hFlow hMatch₀
   have hModel₁ := morseGradientFlow_eq_quadratic_in_chart_interval c₁ hci₁ W hW Φ hZero hFlow hMatch₁
-  obtain ⟨y₀, s₀, r₀, v, hr₀, hv, hy₀, hLevel₀, hDiff₀, hRad₀, hOrig₀, hLim₀⟩ :=
+  obtain ⟨y₀, s₀, r₀, v, hr₀, hv, hy₀, hLevel₀, hDiff₀, hRad₀, hOrig₀, hLim₀, hRadial₀⟩ :=
     exists_opposite_positive_morse_radial_branch f c₀ Φ hZero hAdd hU₀ hSub₀ hModel₀ hpU hp₀ hHeight₀ hpq hP hneP
-  obtain ⟨y₁, s₁, r₁, w, hr₁, hw, hy₁, hLevel₁, hDiff₁, hRad₁, hOrig₁, hLim₁⟩ :=
+  obtain ⟨y₁, s₁, r₁, w, hr₁, hw, hy₁, hLevel₁, hDiff₁, hRad₁, hOrig₁, hLim₁, hRadial₁⟩ :=
     exists_opposite_negative_morse_radial_branch f c₁ Φ hZero hAdd hU₁ hSub₁ hModel₁ hqU hq₀ hHeight₁ hpq hQ hneQ
   have hEscape₀ := (opposite_connecting_orbit_escapes f hf W Φ hΦ hZero hFlow hAdd hNonneg
     hCompact hx hPos hUnique hUpper hLower hy₀ hLevel₀ hDiff₀).1 hLim₀
   have hEscape₁ := (opposite_connecting_orbit_escapes f hf W Φ hΦ hZero hFlow hAdd hNonneg
     hCompact hx hPos hUnique hUpper hLower hy₁ hLevel₁ hDiff₁).2 hLim₁
   exact ⟨y₀, y₁, s₀, s₁, r₀, r₁, v, w, hr₀, hr₁, hv, hw, hRad₀, hOrig₀, hRad₁, hOrig₁, hLim₀, hLim₁,
-    hEscape₀, hEscape₁⟩
+    hEscape₀, hEscape₁, hRadial₀, hRadial₁⟩
 
 end
 

@@ -67,6 +67,20 @@ theorem deriv_extendedConnectingOrbitHeight_neg {a b δ s : ℝ} (hab : a < b)
   rw [h]
   linarith [deriv_connectingOrbitCompactHeight_neg hab hs, hDer (-s - δ), hDer (s - 1 - δ)]
 
+theorem strictAntiOn_extendedConnectingOrbitHeight_left {a b : ℝ} (hab : a < b) (δ : ℝ) :
+    StrictAntiOn (extendedConnectingOrbitHeight a b δ) (Iic 0) := by
+  apply strictAntiOn_of_deriv_neg (convex_Iic _) (contDiff_extendedConnectingOrbitHeight hab.le δ).continuous.continuousOn
+  intro s hs
+  rw [interior_Iic] at hs
+  exact deriv_extendedConnectingOrbitHeight_neg hab (Or.inl hs)
+
+theorem strictAntiOn_extendedConnectingOrbitHeight_right {a b : ℝ} (hab : a < b) (δ : ℝ) :
+    StrictAntiOn (extendedConnectingOrbitHeight a b δ) (Ici 1) := by
+  apply strictAntiOn_of_deriv_neg (convex_Ici _) (contDiff_extendedConnectingOrbitHeight hab.le δ).continuous.continuousOn
+  intro s hs
+  rw [interior_Ici] at hs
+  exact deriv_extendedConnectingOrbitHeight_neg hab (Or.inr hs)
+
 /-- Each height above the lower critical value is attained on
 the left decreasing extension. -/
 theorem exists_extendedConnectingOrbitHeight_left {a b δ c : ℝ} (hab : a < b)

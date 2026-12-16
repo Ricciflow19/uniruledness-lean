@@ -57,7 +57,11 @@ theorem exists_opposite_positive_morse_radial_branch
     ∃ (y : M) (t r : ℝ) (v : V), 0 < r ∧ ‖v‖ = 1 ∧
       f y ∈ Ioo (f p) u ∧ f (Φ (x, t)) = f y ∧ Φ (x, t) ≠ y ∧
       y = c.symm (0, -(r • v)) ∧ Φ (x, t) = c.symm (0, r • v) ∧
-      Tendsto (fun s => Φ (y, s)) atBot (𝓝 p) := by
+      Tendsto (fun s => Φ (y, s)) atBot (𝓝 p) ∧
+      ∀ d ∈ Ioo 0 r,
+        ((0 : E), d • v) ∈ c.target ∧ ((0 : E), -(d • v)) ∈ c.target ∧
+        (∃ s, Φ (x, s) = c.symm (0, d • v)) ∧
+        ∃ s, Φ (y, s) = c.symm (0, -(d • v)) := by
   obtain ⟨ρ, v, hρ, hv, hEnd⟩ :=
     exists_morse_connecting_orbit_positive_radial_end c Φ hZero hAdd hU hUS hModel hpU h₀ hLim hne
   obtain ⟨S, hS, _, hDisk⟩ :=
@@ -82,11 +86,25 @@ theorem exists_opposite_positive_morse_radial_branch
     rw [ht, hHeight _ (c.map_target hPlus), c.right_inv hPlus]
     simp [quadraticMorseFunction, hw]
   refine ⟨y, t, r, v, hr, hv, ⟨hy ▸ lt_add_of_pos_right _ (sq_pos_of_pos hr), by rw [hy]; linarith⟩,
-    hx.trans hy.symm, ?_, rfl, ht, (hDisk (-w) (by rwa [norm_neg, hw])).2⟩
-  intro he
-  rw [ht] at he
-  have hAxes : ((0 : E), w) = (0, -w) := c.symm.injOn hPlus hMinus he
-  exact radial_vector_ne_negative (norm_pos_iff.mp (hw.symm ▸ hr)) (congrArg Prod.snd hAxes)
+    hx.trans hy.symm, ?_, rfl, ht, (hDisk (-w) (by rwa [norm_neg, hw])).2, ?_⟩
+  · intro he
+    rw [ht] at he
+    have hAxes : ((0 : E), w) = (0, -w) := c.symm.injOn hPlus hMinus he
+    exact radial_vector_ne_negative (norm_pos_iff.mp (hw.symm ▸ hr)) (congrArg Prod.snd hAxes)
+  · intro d hd
+    obtain ⟨hPlus', hs⟩ := hEnd d ⟨hd.1, hd.2.trans hrρ⟩
+    have hn : ‖d • v‖ = d := by simp [norm_smul, Real.norm_of_nonneg hd.1.le, hv]
+    have hMinus' : ((0 : E), -(d • v)) ∈ c.target := by
+      apply hBall
+      rw [mem_ball_zero_iff, Prod.norm_def, norm_zero, norm_neg, hn, max_eq_right hd.1.le]
+      exact hd.2.trans hrR
+    let s := Real.log (d / r)
+    have hs' : s ≤ 0 := Real.log_nonpos (div_nonneg hd.1.le hr.le) ((div_le_one hr).2 hd.2.le)
+    have he := (hDisk (-w) (by rwa [norm_neg, hw])).1 s hs'
+    have hScale : Real.exp s • (-w) = -(d • v) := by
+      rw [show Real.exp s = d / r from Real.exp_log (div_pos hd.1 hr)]
+      rw [smul_neg, show w = r • v from rfl, smul_smul, div_mul_cancel₀ d hr.ne']
+    exact ⟨hPlus', hMinus', hs, s, (he.trans (congrArg (fun z : V => c.symm (0, z)) hScale))⟩
 
 include hZero hAdd hU hUS hModel hpU h₀ hHeight in
 /-- The opposite incoming radial branch converges to the
@@ -98,7 +116,11 @@ theorem exists_opposite_negative_morse_radial_branch
     ∃ (y : M) (t r : ℝ) (v : E), 0 < r ∧ ‖v‖ = 1 ∧
       f y ∈ Ioo l (f p) ∧ f (Φ (x, t)) = f y ∧ Φ (x, t) ≠ y ∧
       y = c.symm (-(r • v), 0) ∧ Φ (x, t) = c.symm (r • v, 0) ∧
-      Tendsto (fun s => Φ (y, s)) atTop (𝓝 p) := by
+      Tendsto (fun s => Φ (y, s)) atTop (𝓝 p) ∧
+      ∀ d ∈ Ioo 0 r,
+        (d • v, (0 : V)) ∈ c.target ∧ (-(d • v), (0 : V)) ∈ c.target ∧
+        (∃ s, Φ (x, s) = c.symm (d • v, 0)) ∧
+        ∃ s, Φ (y, s) = c.symm (-(d • v), 0) := by
   obtain ⟨ρ, v, hρ, hv, hEnd⟩ :=
     exists_morse_connecting_orbit_negative_radial_end c Φ hZero hAdd hU hUS hModel hpU h₀ hLim hne
   obtain ⟨S, hS, hDisk, _⟩ :=
@@ -123,11 +145,25 @@ theorem exists_opposite_negative_morse_radial_branch
     rw [ht, hHeight _ (c.map_target hPlus), c.right_inv hPlus]
     simp [quadraticMorseFunction, hw, sub_eq_add_neg]
   refine ⟨y, t, r, v, hr, hv, ⟨by rw [hy]; linarith, hy ▸ sub_lt_self _ (sq_pos_of_pos hr)⟩,
-    hx.trans hy.symm, ?_, rfl, ht, (hDisk (-w) (by rwa [norm_neg, hw])).2⟩
-  intro he
-  rw [ht] at he
-  have hAxes : (w, (0 : V)) = (-w, 0) := c.symm.injOn hPlus hMinus he
-  exact radial_vector_ne_negative (norm_pos_iff.mp (hw.symm ▸ hr)) (congrArg Prod.fst hAxes)
+    hx.trans hy.symm, ?_, rfl, ht, (hDisk (-w) (by rwa [norm_neg, hw])).2, ?_⟩
+  · intro he
+    rw [ht] at he
+    have hAxes : (w, (0 : V)) = (-w, 0) := c.symm.injOn hPlus hMinus he
+    exact radial_vector_ne_negative (norm_pos_iff.mp (hw.symm ▸ hr)) (congrArg Prod.fst hAxes)
+  · intro d hd
+    obtain ⟨hPlus', hs⟩ := hEnd d ⟨hd.1, hd.2.trans hrρ⟩
+    have hn : ‖d • v‖ = d := by simp [norm_smul, Real.norm_of_nonneg hd.1.le, hv]
+    have hMinus' : (-(d • v), (0 : V)) ∈ c.target := by
+      apply hBall
+      rw [mem_ball_zero_iff, Prod.norm_def, norm_zero, norm_neg, hn, max_eq_left hd.1.le]
+      exact hd.2.trans hrR
+    let s := Real.log (d / r)
+    have hs' : s ≤ 0 := Real.log_nonpos (div_nonneg hd.1.le hr.le) ((div_le_one hr).2 hd.2.le)
+    have he := (hDisk (-w) (by rwa [norm_neg, hw])).1 (-s) (neg_nonneg.mpr hs')
+    have hScale : Real.exp (- -s) • (-w) = -(d • v) := by
+      rw [neg_neg, show Real.exp s = d / r from Real.exp_log (div_pos hd.1 hr)]
+      rw [smul_neg, show w = r • v from rfl, smul_smul, div_mul_cancel₀ d hr.ne']
+    exact ⟨hPlus', hMinus', hs, -s, (he.trans (congrArg (fun z : E => c.symm (z, 0)) hScale))⟩
 
 end
 
