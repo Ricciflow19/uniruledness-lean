@@ -137,7 +137,7 @@ theorem exists_separable_tube_of_connecting_gradient_orbit
     have hVal : f (Φ (x.val, t)) ∈ Ioo (f p) (f q) :=
       hEq.symm ▸ ⟨hl₀.trans hs.1, hs.2.trans hu₀⟩
     exact ⟨hIn, ht.trans ((hγInv t hVal).2.symm.trans (congrArg γ hEq))⟩
-  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH⟩ :=
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _⟩ :=
     exists_separable_tube_along_compact_orbit hZdim hNZ f p q hpm hmq γ Γ hΓ hΓCore
       c₀ c₁ hc₀ hci₀ hc₁ hci₁ (hSub₀ hpU) (hSub₁ hqU) hp₀ hq₀ L₀ L₁ hEnd₀ hEnd₁ hSplit₀ hSplit₁ hReg
   refine ⟨v, hv, r, U, T, hr, hU, hKU, hTS, hT, hTi, ?_, ?_, ?_, hTH⟩

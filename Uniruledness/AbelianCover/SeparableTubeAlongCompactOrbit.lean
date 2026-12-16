@@ -59,7 +59,8 @@ theorem exists_separable_tube_along_compact_orbit
       ContMDiffOn (I (E := E) (V := V)) (Model D) ∞ T T.source ∧
       ContMDiffOn (Model D) (I (E := E) (V := V)) ∞ T.symm T.target ∧
       (∀ t ∈ Icc (0 : ℝ) 1, T (t, 0) = Γ t) ∧
-      ∀ z ∈ T.source, f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2 := by
+      (∀ z ∈ T.source, f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2) ∧
+      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) := by
   have hOrder := hpm.trans hmq
   let h := connectingOrbitCompactHeight (f p) (f q)
   let Q := quadraticMorseFunction (E := E) (V := V)
@@ -229,13 +230,19 @@ theorem exists_separable_tube_along_compact_orbit
   have hMatch₀ := eventually_separable_endpoint_germ_from_height_germ H hs₀H hMidT T₀ S₀
     (ContinuousLinearEquiv.refl ℝ _) (fun _ => rfl) hSNear₀ hLocal₀
   have hMatch₁ := eventually_separable_endpoint_germ_from_height_germ H hs₁H hMidT T₁ S₁ A hA hSNear₁ hLocal₁
-  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, hTH, _, _⟩ :=
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, hTH, hTGerm₀, hTGerm₁⟩ :=
     exists_separable_morse_tube_from_aligned_height_chart f Γ hΓ H hHS hH hHi T₀ hMidT T₁'
       hT₀ hTi₀ (hS.comp contMDiff_height_normed_to_product_id.contMDiffOn (mapsTo_id _))
       (contMDiff_height_product_to_normed_id.comp_contMDiffOn hSi) hT₁' hTi₁' hs₀ hs₀₁ hs₁
       (fun t ht => ⟨(hK₀ t ht).1, (hK₀ t ht).2.1⟩) hSMid' hK₁' hMatch₀ hMatch₁
       (fun z hz => (hT₀Height z hz).trans (by rw [hHE])) hSHeight hT₁'H
-  exact ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, fun z hz => (hTH z hz).trans (by rw [hHE])⟩
+  refine ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, fun z hz => (hTH z hz).trans (by rw [hHE]), ?_, ?_⟩
+  · filter_upwards [hι.continuousAt.eventually hTGerm₀, hNear₀] with t he ht
+    exact he.trans ht.2.1
+  · filter_upwards [hι.continuousAt.eventually hTGerm₁, hNear₁] with t he ht
+    have he' : T (t, 0) = T₁ (t, A 0) := he
+    rw [map_zero] at he'
+    exact he'.trans ht.2.1
 
 end
 

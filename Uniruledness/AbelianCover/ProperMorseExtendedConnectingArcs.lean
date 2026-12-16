@@ -25,13 +25,14 @@ def HasExtendedMorseOrbitArc
     {E V E' V' : Type} [NormedAddCommGroup E] [NormedAddCommGroup V]
     [NormedAddCommGroup E'] [NormedAddCommGroup V'] [NormedSpace ℝ V] [NormedSpace ℝ E']
     (c₀ : OpenPartialHomeomorph M (E × V)) (c₁ : OpenPartialHomeomorph M (E' × V'))
-    (f : M → ℝ) (Φ : M × ℝ → M) (x p q : M) : Prop :=
+    (f : M → ℝ) (W : ∀ y : M, TangentSpace (J I) y) (Φ : M × ℝ → M) (x p q : M) : Prop :=
   let H := extendedConnectingOrbitHeight (f p) (f q) 1
   ∃ (l u : ℝ) (Γ : ℝ → M) (y₀ y₁ : M) (v : V) (w : E'),
     l < 0 ∧ 1 < u ∧ ‖v‖ = 1 ∧ ‖w‖ = 1 ∧
     InjOn Γ (Icc l u) ∧ (∀ s ∈ Icc l u, ContMDiffAt R (J I) ∞ Γ s) ∧
     Γ 0 = p ∧ Γ 1 = q ∧ (∀ s ∈ Icc l u, f (Γ s) = H s) ∧
     f q < H l ∧ H u < f p ∧ deriv H l < 0 ∧ deriv H u < 0 ∧
+    (∀ s ∈ Icc l u, s ≠ 0 → s ≠ 1 → (0 : ℝ) < mfderiv (J I) R f (Γ s) (W (Γ s))) ∧
     (∀ s ∈ Ico l 0, ∃ t, Γ s = Φ (y₀, t)) ∧
     (∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, Γ s = Φ (x, t)) ∧
     (∀ s ∈ Ioc 1 u, ∃ t, Γ s = Φ (y₁, t)) ∧
@@ -62,7 +63,8 @@ theorem exists_properMorse_extended_arcs_of_unique_connection
           Fintype.card I = d + 1 → m + n = d →
           letI : Fact (finrank ℝ (V p) = m + 1) := ⟨hm⟩
           letI : Fact (finrank ℝ (E q) = n + 1) := ⟨hn⟩
-          ∃ (B : RegularLevelAtlas (I := I) f b d) (Φ : M × ℝ → M),
+          ∃ (B : RegularLevelAtlas (I := I) f b d)
+            (W : ∀ y : M, TangentSpace (J I) y) (Φ : M × ℝ → M),
             letI := B.chartedSpace
             let N := {y : M // f y = b}
             ∃ (e : sphere (0 : V p) 1 → N) (j : sphere (0 : E q) 1 → N),
@@ -74,7 +76,7 @@ theorem exists_properMorse_extended_arcs_of_unique_connection
                 {x : N | Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p.val) ∧
                   Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q.val)} ∧
               ∀ x ∈ range e ∩ range j, (∀ z ∈ range e ∩ range j, z = x) →
-                HasExtendedMorseOrbitArc (I := I) (c p) (c q) f Φ x.val p.val q.val := by
+                HasExtendedMorseOrbitArc (I := I) (c p) (c q) f W Φ x.val p.val q.val := by
   dsimp only
   obtain ⟨hH, c, hConnections⟩ :=
     exists_properMorse_transverse_connecting_orbits f hf hCompact hFinite hNondegenerate
@@ -84,7 +86,7 @@ theorem exists_properMorse_extended_arcs_of_unique_connection
     hCharts, _, _, _, _, _, _, hIntersection⟩ :=
     hConnections p q b hpb hbq hAdjacent m n d hm hn hd hmn
   let := B.chartedSpace
-  refine ⟨B, Φ, e, j, hTrans, hFinite', hIntersection, ?_⟩
+  refine ⟨B, W, Φ, e, j, hTrans, hFinite', hIntersection, ?_⟩
   intro x hx hUnique
   have hLimit : x ∈ {z | Tendsto (fun t => Φ (z.val, t)) atBot (𝓝 p.val) ∧
       Tendsto (fun t => Φ (z.val, t)) atTop (𝓝 q.val)} := hIntersection ▸ hx

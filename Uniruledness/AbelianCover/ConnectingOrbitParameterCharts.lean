@@ -48,6 +48,19 @@ private theorem exists_scalar_chart_at_of_deriv_ne_zero
       (subset_univ _) hInj hLoc
   exact ⟨T, hSrc (mem_singleton _), hEq, hT.contDiffOn, hTi.contDiffOn⟩
 
+/-- A smooth injective scalar function with nonzero
+derivative has a smooth inverse on its open domain. -/
+theorem exists_smooth_scalar_chart_on_of_injOn_deriv_ne_zero
+    (g : ℝ → ℝ) (hg : ContDiff ℝ ∞ g) {U : Set ℝ} (hU : IsOpen U)
+    (hInj : InjOn g U) (hDer : ∀ s ∈ U, deriv g s ≠ 0) :
+    ∃ T : OpenPartialHomeomorph ℝ ℝ, T.source = U ∧ T.target = g '' U ∧
+      (T : ℝ → ℝ) = g ∧ ContDiffOn ℝ ∞ T T.source ∧ ContDiffOn ℝ ∞ T.symm T.target := by
+  have hLoc : IsLocalDiffeomorphOn R R ∞ g U :=
+    fun s => scalar_local_diffeomorph_of_deriv_ne_zero hg (hDer s s.property)
+  obtain ⟨T, hS, hT, hEq, hSm, hInv⟩ :=
+    exists_openPartialHomeomorph_of_injOn_isLocalDiffeomorphOn R R hU hInj hLoc
+  exact ⟨T, hS, hT, hEq, hSm.contDiffOn, hInv.contDiffOn⟩
+
 /-- Local scalar inverse charts for the two radial
 coordinates at the endpoints of the compact parameter. -/
 theorem exists_connectingOrbit_radial_parameter_charts {a b : ℝ} (hab : a < b) :

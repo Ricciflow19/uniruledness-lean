@@ -63,6 +63,7 @@ theorem exists_extended_arc_of_unique_morse_connection
       InjOn Γ (Icc l u) ∧ (∀ s ∈ Icc l u, ContMDiffAt R (Model D) ∞ Γ s) ∧
       Γ 0 = p ∧ Γ 1 = q ∧ (∀ s ∈ Icc l u, f (Γ s) = H s) ∧
       f q < H l ∧ H u < f p ∧ deriv H l < 0 ∧ deriv H u < 0 ∧
+      (∀ s ∈ Icc l u, s ≠ 0 → s ≠ 1 → (0 : ℝ) < mfderiv (Model D) R f (Γ s) (W (Γ s))) ∧
       (∀ s ∈ Ico l 0, ∃ t, Γ s = Φ (y₀, t)) ∧
       (∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, Γ s = Φ (x, t)) ∧
       (∀ s ∈ Ioc 1 u, ∃ t, Γ s = Φ (y₁, t)) ∧
@@ -244,7 +245,33 @@ theorem exists_extended_arc_of_unique_morse_connection
       (hLR.mono hImgL hImgR) hDisCR
   refine ⟨l, u, Γ, y₀, y₁, v, w, hl, hu, hv, hw, hInj, hSm,
     (hC ⟨le_rfl, zero_le_one⟩).trans hΓp, (hC ⟨zero_le_one, le_rfl⟩).trans hΓq,
-    hTop, hHigh, hLow, hDerL, hDerR, ?_, ?_, ?_, he₀.trans hGerm₀, he₁.trans hGerm₁⟩
+    hTop, hHigh, hLow, hDerL, hDerR, ?_, ?_, ?_, ?_, he₀.trans hGerm₀, he₁.trans hGerm₁⟩
+  · intro s hs hs₀ hs₁
+    by_cases h₀ : s < 0
+    · have hR := hML ⟨hs.1, h₀⟩
+      have hMem : Γ s ∈ O y₀ := by
+        rw [hEL h₀]
+        exact hImgL ⟨_, hR, rfl⟩
+      apply hPosBand
+      · rw [hTop s hs]
+        exact ⟨(sub_le_self _ hη.1.le).trans hR.1.le, hR.2.le.trans hb.2.le⟩
+      · exact fun he => hAvoidL hpq.le hFixedP (he ▸ hMem)
+      · exact fun he => hAvoidL le_rfl hFixedQ (he ▸ hMem)
+    by_cases h₁ : 1 < s
+    · have hR := hMR ⟨h₁, hs.2⟩
+      have hMem : Γ s ∈ O y₁ := by
+        rw [hER h₁]
+        exact hImgR ⟨_, hR, rfl⟩
+      apply hPosBand
+      · rw [hTop s hs]
+        exact ⟨ha.1.le.trans hR.1.le, hR.2.le.trans (le_add_of_nonneg_right hη.1.le)⟩
+      · exact fun he => hAvoidR le_rfl hFixedP (he ▸ hMem)
+      · exact fun he => hAvoidR hpq.le hFixedQ (he ▸ hMem)
+    have hsI : s ∈ Ioo (0 : ℝ) 1 :=
+      ⟨lt_of_le_of_ne (le_of_not_gt h₀) hs₀.symm, lt_of_le_of_ne (le_of_not_gt h₁) hs₁⟩
+    apply hPos
+    rw [hC (Ioo_subset_Icc_self hsI), hΓH _ (Ioo_subset_Icc_self hsI)]
+    exact connectingOrbitCompactHeight_between hpq hsI
   · intro s hs
     obtain ⟨t, ht⟩ := (hLeft.2.2.1 _ (hML hs)).1
     exact ⟨t, (hEL hs.2).trans ht⟩

@@ -3954,4 +3954,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_extended_morse_connecting_arc
           #print axioms Uniruledness.AbelianCover.exists_extended_arc_of_unique_morse_connection
           #print axioms Uniruledness.AbelianCover.exists_properMorse_extended_arcs_of_unique_connection
+          #print axioms Uniruledness.AbelianCover.eq_of_monotone_of_hasDerivAt_ne_zero_of_eq
+          #print axioms Uniruledness.AbelianCover.exists_smooth_hitting_time_on_transverseLevelHitSet
+          #print axioms Uniruledness.AbelianCover.continuous_morse_height_slope
+          #print axioms Uniruledness.AbelianCover.exists_smooth_transverse_flow_height_time
+          #print axioms Uniruledness.AbelianCover.exists_transverse_orbit_flow_chart
+          #print axioms Uniruledness.AbelianCover.exists_centered_transverse_orbit_flow_tube
+          #print axioms Uniruledness.AbelianCover.exists_glued_two_height_charts_along_compact_arc
+          #print axioms Uniruledness.AbelianCover.exists_regular_height_tube_matching_one_interface
+          #print axioms Uniruledness.AbelianCover.exists_smooth_scalar_chart_on_of_injOn_deriv_ne_zero
+          #print axioms Uniruledness.AbelianCover.exists_height_coordinates_of_separable_profile
+          #print axioms Uniruledness.AbelianCover.height_coordinates_comp_profile
+          #print axioms Uniruledness.AbelianCover.exists_separable_height_tube_matching_regular_branch
+          #print axioms Uniruledness.AbelianCover.exists_separable_tube_along_transverse_orbit_branch
+          #print axioms Uniruledness.AbelianCover.exists_separable_tube_along_extended_morse_arc
           LEAN
