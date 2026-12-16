@@ -95,6 +95,32 @@ theorem exists_openOverlapGlue_diffeomorph_of_covering_local_diffeomorphs
     exists_openOverlapGlue_diffeomorph_of_open_cover e T.contMDiffOn_toFun T.contMDiffOn_invFun
       f g hf hg hfD hgD hEq hCover⟩
 
+/-- Two smooth manifolds with the same open-cover gluing data are
+diffeomorphic by the map fixed on each of the two pieces. -/
+theorem exists_diffeomorph_of_matching_local_diffeomorph_covers
+    [IsManifold (J E) ∞ M] [IsManifold (J E) ∞ N] [Nonempty M] [Nonempty N]
+    {G Q : Type u} [NormedAddCommGroup G] [NormedSpace ℝ G] [TopologicalSpace Q] [ChartedSpace G Q]
+    (f : M → P) (g : N → P) (f' : M → Q) (g' : N → Q)
+    (hf : Injective f) (hg : Injective g) (hf' : Injective f') (hg' : Injective g')
+    (hfD : IsLocalDiffeomorph (J E) (J F) ∞ f) (hgD : IsLocalDiffeomorph (J E) (J F) ∞ g)
+    (hfD' : IsLocalDiffeomorph (J E) (J G) ∞ f') (hgD' : IsLocalDiffeomorph (J E) (J G) ∞ g')
+    (hCover : ∀ z : P, z ∈ range f ∪ range g) (hCover' : ∀ z : Q, z ∈ range f' ∪ range g')
+    (hRel : ∀ x y, f x = g y ↔ f' x = g' y) :
+    ∃ D : P ≃ₘ^∞⟮J F, J G⟯ Q, (∀ x, D (f x) = f' x) ∧ (∀ y, D (g y) = g' y) := by
+  obtain ⟨e, _, _, hGraph, he, hei, D, hLeft, hRight⟩ :=
+    exists_openOverlapGlue_diffeomorph_of_covering_local_diffeomorphs f g hf hg hfD hgD hCover
+  let := openOverlapChartedSpace (E := E) e
+  let := openOverlapGlue_isManifold e he hei
+  obtain ⟨D', hLeft', hRight'⟩ := exists_openOverlapGlue_diffeomorph_of_open_cover e he hei f' g' hf' hg'
+    hfD' hgD' (fun x y => (hRel x y).symm.trans (hGraph x y)) hCover'
+  refine ⟨D.symm.trans D', ?_, ?_⟩
+  · intro x
+    change D' (D.symm (f x)) = f' x
+    rw [← hLeft x, D.symm_apply_apply, hLeft']
+  · intro y
+    change D' (D.symm (g y)) = g' y
+    rw [← hRight y, D.symm_apply_apply, hRight']
+
 end
 
 end Uniruledness.AbelianCover

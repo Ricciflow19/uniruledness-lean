@@ -20,12 +20,13 @@ variable {n r : ℕ} {H W W' : Type} [TopologicalSpace H]
 
 /-- Carry a surviving framed tube through a smooth open embedding
 of the retained region, with exact control of its new target. -/
-theorem exists_transferred_framed_interior_circle_tube
+theorem exists_transferred_framed_interior_circle_tube_with_coordinates
     (C : FramedInteriorCircleTube J W r) (U : Opens W) (hU : C.tube.target ⊆ U)
     (j : U → W') (hj : IsLocalDiffeomorph J J ∞ j) (hEmb : IsOpenEmbedding j) :
     ∃ (C' : FramedInteriorCircleTube J W' r),
       C'.tube.target = j '' (Subtype.val ⁻¹' C.tube.target : Set U) ∧
-      ∀ z : Circle, ∃ x : U, x.val = C.core z ∧ C'.core z = j x := by
+      (∀ z : Circle, ∃ x : U, x.val = C.core z ∧ C'.core z = j x) ∧ C'.radius = C.radius ∧
+      ∀ z ∈ C.tube.source, ∃ x : U, x.val = C.tube z ∧ C'.tube z = j x := by
   have hCore (z : Circle) : C.core z ∈ C.tube.target := by
     rw [← C.tube_core]
     exact C.tube.map_source (C.tube_source.symm ▸ ⟨mem_univ _, mem_ball_self C.radius_pos⟩)
@@ -67,7 +68,10 @@ theorem exists_transferred_framed_interior_circle_tube
   refine ⟨{ core := g, radius := C.radius, radius_pos := C.radius_pos, tube := t
             tube_source := hSrc.trans C.tube_source
             tube_core := ?_, interior := ?_, smooth := ?_, inv_smooth := ?_ }, hTarget,
-    fun z => ⟨⟨C.core z, hU (hCore z)⟩, rfl, rfl⟩⟩
+    (fun z => ⟨⟨C.core z, hU (hCore z)⟩, rfl, rfl⟩), rfl, fun z hz =>
+      ⟨⟨C.tube z, hU (C.tube.map_source hz)⟩, rfl,
+        show p (C.tube z) = j ⟨C.tube z, hU (C.tube.map_source hz)⟩ from
+          hpApply ⟨C.tube z, hU (C.tube.map_source hz)⟩⟩⟩
   · intro z
     change p (C.tube (z, 0)) = j ⟨C.core z, hU (hCore z)⟩
     rw [C.tube_core]
@@ -83,6 +87,17 @@ theorem exists_transferred_framed_interior_circle_tube
   · change ContMDiffOn J ((𝓡 1).prod 𝓘(ℝ, Euc r)) ∞ (C.tube.symm ∘ p.symm) t.target
     have hT : t.target ⊆ p.target := by rw [OpenPartialHomeomorph.trans_target]; exact inter_subset_left
     exact C.inv_smooth.comp (P.contMDiffOn_invFun.mono hT) (fun _ hy => hy.2)
+
+/-- Transport a surviving framed circle to the retained open image. -/
+theorem exists_transferred_framed_interior_circle_tube
+    (C : FramedInteriorCircleTube J W r) (U : Opens W) (hU : C.tube.target ⊆ U)
+    (j : U → W') (hj : IsLocalDiffeomorph J J ∞ j) (hEmb : IsOpenEmbedding j) :
+    ∃ (C' : FramedInteriorCircleTube J W' r),
+      C'.tube.target = j '' (Subtype.val ⁻¹' C.tube.target : Set U) ∧
+      ∀ z : Circle, ∃ x : U, x.val = C.core z ∧ C'.core z = j x := by
+  obtain ⟨C', hTarget, hCore, _, _⟩ :=
+    exists_transferred_framed_interior_circle_tube_with_coordinates C U hU j hj hEmb
+  exact ⟨C', hTarget, hCore⟩
 
 end
 

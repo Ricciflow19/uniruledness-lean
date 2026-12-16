@@ -16,12 +16,12 @@ variable {P V M : Type*} [TopologicalSpace P] [TopologicalSpace M]
 /-- Extend the radius of a framed tube by a constant outside a smaller tube.
 The level sets below the cutoff radius are the images of the corresponding
 disks in the framing. -/
-theorem exists_framedTube_radial_cutoff [CompactSpace P] [T2Space M]
+theorem exists_framedTube_radial_cutoff_constant_outside [CompactSpace P] [T2Space M]
     (e : OpenPartialHomeomorph (P × V) M) {r R : ℝ}
     (he : e.source = univ ×ˢ ball (0 : V) r) (hR : R < r) :
     ∃ ρ : M → ℝ, Continuous ρ ∧
       (∀ p v, ‖v‖ ≤ R → ρ (e (p, v)) = ‖v‖) ∧
-      (∀ b ≤ R, ρ ⁻¹' Iio b = e '' (univ ×ˢ ball (0 : V) b)) := by
+      (∀ b ≤ R, ρ ⁻¹' Iio b = e '' (univ ×ˢ ball (0 : V) b)) ∧ EqOn ρ (fun _ => R) e.targetᶜ := by
   classical
   let ρ (x : M) := if x ∈ e.target then min R ‖(e.symm x).2‖ else R
   let D : Set (P × V) := univ ×ˢ closedBall (0 : V) R
@@ -48,7 +48,7 @@ theorem exists_framedTube_radial_cutoff [CompactSpace P] [T2Space M]
     · have hxD : x ∉ e '' D := fun ⟨y, hy, hw⟩ => hx (hw ▸ e.map_source (hD hy))
       exact continuousAt_const.congr_of_eventuallyEq
         (hDisc.isOpen_compl.eventually_mem hxD |>.mono fun y hy => hOuter y hy)
-  refine ⟨ρ, hRho, ?_, ?_⟩
+  refine ⟨ρ, hRho, ?_, ?_, fun _ hx => ite_eq_right hx⟩
   · intro p v hv
     have hz : (p, v) ∈ D := ⟨mem_univ _, by simpa only [mem_closedBall, dist_zero_right] using hv⟩
     simp only [ρ, ite_eq_left (e.map_source (hD hz)), e.left_inv (hD hz), min_eq_right hv]
@@ -74,6 +74,17 @@ theorem exists_framedTube_radial_cutoff [CompactSpace P] [T2Space M]
       change ρ (e (p, v)) < b
       simp only [ρ, ite_eq_left (e.map_source (hD hz)), e.left_inv (hD hz), min_lt_iff]
       exact Or.inr hvb
+
+/-- A continuous radial cutoff gives the original radius below the
+chosen cutoff and has exactly the corresponding framed disk sublevels. -/
+theorem exists_framedTube_radial_cutoff [CompactSpace P] [T2Space M]
+    (e : OpenPartialHomeomorph (P × V) M) {r R : ℝ}
+    (he : e.source = univ ×ˢ ball (0 : V) r) (hR : R < r) :
+    ∃ ρ : M → ℝ, Continuous ρ ∧
+      (∀ p v, ‖v‖ ≤ R → ρ (e (p, v)) = ‖v‖) ∧
+      (∀ b ≤ R, ρ ⁻¹' Iio b = e '' (univ ×ˢ ball (0 : V) b)) := by
+  obtain ⟨ρ, hρ, hRadius, hBelow, _⟩ := exists_framedTube_radial_cutoff_constant_outside e he hR
+  exact ⟨ρ, hρ, hRadius, hBelow⟩
 
 omit [NormedSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- The exterior of an inner radial cutoff has compact outer truncations
