@@ -19,9 +19,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- In a fixed chart the vanishing of the coordinate derivative
 is equivalent to vanishing of the manifold derivative. -/
 theorem fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero
-    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) R ∞ f) (c : OpenPartialHomeomorph M E)
-    (hcOn : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ c c.source)
-    (hciOn : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ c.symm c.target) {x : M} (hx : x ∈ c.source) :
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) R ∞ f) (c : OpenPartialHomeomorph M F)
+    (hcOn : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, F) ∞ c c.source)
+    (hciOn : ContMDiffOn 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ c.symm c.target) {x : M} (hx : x ∈ c.source) :
     fderiv ℝ (f ∘ c.symm) (c x) = 0 ↔
       mfderiv 𝓘(ℝ, E) R f x = 0 := by
   let g := f ∘ c.symm
@@ -29,22 +30,22 @@ theorem fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero
   have hci := hciOn.contMDiffAt
     (c.open_target.mem_nhds (c.map_source hx))
   have hg := hf.contMDiffAt.comp (c x) hci
-  have hFM : fderiv ℝ g (c x) = mfderiv 𝓘(ℝ, E) R g (c x) :=
+  have hFM : fderiv ℝ g (c x) = mfderiv 𝓘(ℝ, F) R g (c x) :=
     (mfderiv_eq_fderiv (f := g) (x := c x)).symm
   constructor
   · intro h
     have hId : f =ᶠ[𝓝 x] g ∘ c := (c.open_source.eventually_mem hx).mono fun y hy =>
       (congrArg f (c.left_inv hy)).symm
-    have hG₀ : mfderiv 𝓘(ℝ, E) R g (c x) = 0 := hFM.symm.trans h
+    have hG₀ : mfderiv 𝓘(ℝ, F) R g (c x) = 0 := hFM.symm.trans h
     have hComp := mfderiv_comp x (hg.mdifferentiableAt (by simp)) (hc.mdifferentiableAt (by simp))
-    change mfderiv 𝓘(ℝ, E) R (g ∘ c) x = (mfderiv 𝓘(ℝ, E) R g (c x)).comp (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c x) at hComp
+    change mfderiv 𝓘(ℝ, E) R (g ∘ c) x = (mfderiv 𝓘(ℝ, F) R g (c x)).comp (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) c x) at hComp
     have hZero : mfderiv 𝓘(ℝ, E) R (g ∘ c) x = 0 := hComp.trans (by rw [hG₀, ContinuousLinearMap.zero_comp])
     rw [hId.mfderiv_eq, hZero, ContinuousLinearMap.comp_zero]
   · intro h
     have hL := mfderiv_comp (c x) (hf.contMDiffAt.mdifferentiableAt (by simp)) (hci.mdifferentiableAt (by simp))
-    change mfderiv 𝓘(ℝ, E) R g (c x) =
+    change mfderiv 𝓘(ℝ, F) R g (c x) =
       (mfderiv 𝓘(ℝ, E) R f (c.symm (c x)) : E →L[ℝ] ℝ).comp
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) c.symm (c x) : E →L[ℝ] E) at hL
+        (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) c.symm (c x) : F →L[ℝ] E) at hL
     have hZero : mfderiv 𝓘(ℝ, E) R f (c.symm (c x)) = 0 := by rwa [c.left_inv hx]
     rw [hZero, ContinuousLinearMap.zero_comp] at hL
     exact hFM.trans hL

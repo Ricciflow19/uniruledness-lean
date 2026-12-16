@@ -3760,4 +3760,20 @@ jobs:
           #print axioms Uniruledness.AbelianCover.cube_homotopicRel_into_image_of_homotopic_marking
           #print axioms Uniruledness.AbelianCover.HeightProductCollar.levelSectionInBand
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_fixedBoundary_disks
+          #print axioms Uniruledness.AbelianCover.norm_radialNormClamp
+          #print axioms Uniruledness.AbelianCover.continuous_radialNormClamp
+          #print axioms Uniruledness.AbelianCover.exists_quadraticMorseLowerCore_homotopy
+          #print axioms Uniruledness.AbelianCover.regularBandFlow_height_eq
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_sublevel_deformation_retraction
+          #print axioms Uniruledness.AbelianCover.exists_morseSublevelCutoff
+          #print axioms Uniruledness.AbelianCover.fderiv_loweredQuadraticMorse_apply
+          #print axioms Uniruledness.AbelianCover.fderiv_loweredQuadraticMorse_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.loweredQuadraticMorse_negative_axis_le
+          #print axioms Uniruledness.AbelianCover.morseChartLoweredHeight_spec
+          #print axioms Uniruledness.AbelianCover.exists_morseLoweredSublevel_deformation_retraction
+          #print axioms Uniruledness.AbelianCover.homotopicRel_comp_strong_deformation_retractions
+          #print axioms Uniruledness.AbelianCover.exists_morse_singleCritical_sublevel_deformation_retraction
+          #print axioms Uniruledness.AbelianCover.exists_morseChartNegativeDisk_attachment
+          #print axioms Uniruledness.AbelianCover.exists_closed_height_interval_isolating_morse_critical_point
+          #print axioms Uniruledness.AbelianCover.exists_morse_critical_cell_attachment
           LEAN

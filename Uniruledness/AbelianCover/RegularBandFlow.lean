@@ -70,6 +70,38 @@ private theorem height_deriv_of_integralCurve (f : M → ℝ)
   rwa [h1, hW'] at h'
 
 set_option maxHeartbeats 2500000 in
+/-- The unit-height flow realizes a prescribed change of
+height whenever both heights lie in the regular band. -/
+theorem regularBandFlow_height_eq (f : M → ℝ)
+    (hf : ContMDiff (Model E) (Model ℝ) ∞ f)
+    (W : ∀ x : M, TangentSpace (Model E) x) (Φ : M × ℝ → M)
+    (hΦ : ContMDiff ((Model E).prod (Model ℝ)) (Model E) ∞ Φ)
+    (hZero : ∀ p, Φ (p, 0) = p)
+    (hFlow : ∀ p, IsMIntegralCurve (I := Model E) (fun t => Φ (p, t)) W)
+    {l u : ℝ}
+    (hW : ∀ p, f p ∈ Ioo l u → mfderiv (Model E) (Model ℝ) f p (W p) = (1 : ℝ))
+    (x : M) {c d : ℝ} (hc : c ∈ Ioo l u) (hd : d ∈ Ioo l u) (hx : f x = c) :
+    f (Φ (x, d - c)) = d := by
+  let g (t : ℝ) := f (Φ (x, t))
+  have hg : Continuous g := hf.continuous.comp (hΦ.continuous.comp (continuous_const.prodMk continuous_id))
+  have hG₀ : g 0 = c := (congrArg f (hZero x)).trans hx
+  have h₀ : (0 : ℝ) ∈ uIcc 0 (d - c) := left_mem_uIcc
+  have hEnd : d - c ∈ uIcc (0 : ℝ) (d - c) := right_mem_uIcc
+  have hSafe (t : ℝ) (ht : t ∈ uIcc (0 : ℝ) (d - c)) : g 0 + (t - 0) ∈ Ioo l u := by
+    rw [hG₀, sub_zero]
+    rcases le_total c d with hcd | hdc
+    · rw [uIcc_of_le (sub_nonneg.mpr hcd)] at ht
+      exact ⟨by linarith [hc.1, ht.1], by linarith [hd.2, ht.2]⟩
+    · rw [uIcc_of_ge (sub_nonpos.mpr hdc)] at ht
+      exact ⟨by linarith [hd.1, ht.1], by linarith [hc.2, ht.2]⟩
+  have hDer (t : ℝ) (ht : g t ∈ Ioo l u) : HasDerivAt g 1 t :=
+    height_deriv_of_integralCurve f (hf.mdifferentiable (by simp)) W (hFlow x) t (hW _ ht)
+  have h := eqOn_affine_of_unit_derivative_in_band g hg h₀ hSafe hDer _ hEnd
+  change g (d - c) = d
+  rw [h, hG₀]
+  ring
+
+set_option maxHeartbeats 2500000 in
 /-- The time difference between two levels in a regular open band
 is exactly the time needed by the unit-height flow to identify them. -/
 def regularBandLevelHomeomorph (f : M → ℝ)
@@ -82,26 +114,7 @@ def regularBandLevelHomeomorph (f : M → ℝ)
     {l u a b : ℝ} (ha : a ∈ Ioo l u) (hb : b ∈ Ioo l u)
     (hW : ∀ p, f p ∈ Ioo l u → mfderiv (Model E) (Model ℝ) f p (W p) = (1 : ℝ)) :
     {p : M // f p = a} ≃ₜ {p : M // f p = b} := by
-  have hMap (x : M) {c d : ℝ} (hc : c ∈ Ioo l u) (hd : d ∈ Ioo l u) (hx : f x = c) :
-      f (Φ (x, d - c)) = d := by
-    let g (t : ℝ) := f (Φ (x, t))
-    have hg : Continuous g := hf.continuous.comp (hΦ.continuous.comp (continuous_const.prodMk continuous_id))
-    have hG₀ : g 0 = c := (congrArg f (hZero x)).trans hx
-    have h₀ : (0 : ℝ) ∈ uIcc 0 (d - c) := left_mem_uIcc
-    have hEnd : d - c ∈ uIcc (0 : ℝ) (d - c) := right_mem_uIcc
-    have hSafe (t : ℝ) (ht : t ∈ uIcc (0 : ℝ) (d - c)) : g 0 + (t - 0) ∈ Ioo l u := by
-      rw [hG₀, sub_zero]
-      rcases le_total c d with hcd | hdc
-      · rw [uIcc_of_le (sub_nonneg.mpr hcd)] at ht
-        exact ⟨by linarith [hc.1, ht.1], by linarith [hd.2, ht.2]⟩
-      · rw [uIcc_of_ge (sub_nonpos.mpr hdc)] at ht
-        exact ⟨by linarith [hd.1, ht.1], by linarith [hc.2, ht.2]⟩
-    have hDer (t : ℝ) (ht : g t ∈ Ioo l u) : HasDerivAt g 1 t :=
-      height_deriv_of_integralCurve f (hf.mdifferentiable (by simp)) W (hFlow x) t (hW _ ht)
-    have h := eqOn_affine_of_unit_derivative_in_band g hg h₀ hSafe hDer _ hEnd
-    change g (d - c) = d
-    rw [h, hG₀]
-    ring
+  let hMap := regularBandFlow_height_eq f hf W Φ hΦ hZero hFlow hW
   exact {
     toFun := fun x => ⟨Φ (x.1, b - a), hMap x.1 ha hb x.2⟩
     invFun := fun y => ⟨Φ (y.1, a - b), hMap y.1 hb ha y.2⟩
