@@ -19,7 +19,8 @@ private abbrev Model (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := �
 private abbrev TimeModel (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :=
   (Model ℝ).prod (Model E)
 
-private theorem constantTimeSection_contMDiff :
+/-- The constant unit time direction is a smooth tangent section on a product. -/
+theorem constantTimeSection_contMDiff :
     ContMDiff (TimeModel F) ((TimeModel F).prod (Model (ℝ × F))) ∞
       (fun x : ℝ × P => (⟨x, (1, 0)⟩ : TangentBundle (TimeModel F) (ℝ × P))) := by
   have hR : ContMDiff (Model ℝ) ((Model ℝ).prod (Model ℝ)) ∞

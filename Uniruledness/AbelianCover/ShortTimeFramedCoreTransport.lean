@@ -33,15 +33,18 @@ private abbrev TubeModel (r : ℕ) := (𝓡 1).prod (J (Euc r))
 set_option maxHeartbeats 6700000 in
 set_option synthInstance.maxHeartbeats 140000 in
 /-- For nearby times, an ambient diffeomorphism moves the chosen
-initial tube to its translated coordinates over the moving core. -/
-theorem exists_ambientDiffeomorph_near_time_of_framed_core_isotopy
+initial tube to its translated coordinates while fixing a closed
+subset disjoint from the initial core. -/
+theorem exists_ambientDiffeomorph_near_time_of_framed_core_isotopy_fixing_closed
     (g : ℝ × Circle → M) (hg : ContMDiff ((J ℝ).prod (𝓡 1)) (J (Euc (r + 1))) ∞ g)
     (hInj : ∀ t : ℝ, Injective (fun z : Circle => g (t, z)))
-    (t₀ : ℝ) (A : Framed (M := M) (r := r)) (hCore : ∀ z, A.core z = g (t₀, z)) :
+    (t₀ : ℝ) (A : Framed (M := M) (r := r)) (hCore : ∀ z, A.core z = g (t₀, z))
+    {S : Set M} (hS : IsClosed S) (hAvoid : ∀ z : Circle, g (t₀, z) ∉ S) :
     ∃ ε > 0, ∃ R > 0, R < A.radius ∧
       ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε), (∀ z, g (t, z) ∈ A.tube.target) ∧ ∃ D : M ≃ₘ^∞⟮J (Euc (r + 1)), J (Euc (r + 1))⟯ M,
-        ∀ z v, ‖v‖ ≤ R → D (A.tube (z, v)) =
-          A.tube ((A.tube.symm (g (t, z))).1, (A.tube.symm (g (t, z))).2 + v) := by
+        (∀ z v, ‖v‖ ≤ R → D (A.tube (z, v)) =
+          A.tube ((A.tube.symm (g (t, z))).1, (A.tube.symm (g (t, z))).2 + v)) ∧
+        ∀ x ∈ S, D x = x := by
   let J₀ := (J ℝ).prod (TubeModel r)
   let J₁ := (J ℝ).prod (J (Euc (r + 1)))
   let X := ℝ × Tube r
@@ -112,18 +115,44 @@ theorem exists_ambientDiffeomorph_near_time_of_framed_core_isotopy
       ∞ B (t₀, (z, 0)) at hBLoc
     rw [hBModel] at hBLoc
     exact hBLoc.comp _ _ (T'.isLocalDiffeomorphAt _ _ _ (hIn z).2)
-  obtain ⟨ε, hε, R, hR, hMove⟩ := exists_ambientDiffeomorph_near_time_of_tubular_motion Φ t₀ hU
-    (fun _ _ => rfl) (fun t z w hz hw he => hInj t ((hAtCore t z hz).symm.trans (he.trans (hAtCore t w hw))))
-    hIn hLoc
+  have hΦ : ContMDiffOn J₀ J₁ ∞ Φ U :=
+    T'.contMDiffOn_toFun.comp (hB.mono inter_subset_left) (fun _ h => h.2)
+  let U' := U ∩ (fun z => (Φ z).2) ⁻¹' Sᶜ
+  have hU' : IsOpen U' :=
+    (contMDiff_snd.comp_contMDiffOn hΦ).continuousOn.isOpen_inter_preimage hU hS.isOpen_compl
+  have hIn' (z : Circle) : (t₀, (z, 0)) ∈ U' := by
+    refine ⟨hIn z, ?_⟩
+    change (Φ (t₀, (z, 0))).2 ∉ S
+    rw [hAtCore t₀ z (hIn z)]
+    exact hAvoid z
+  obtain ⟨ε, hε, R, hR, hMove⟩ := exists_ambientDiffeomorph_near_time_of_tubular_motion_fixing_closed Φ t₀ hU'
+    (fun _ _ => rfl) (fun t z w hz hw he => hInj t ((hAtCore t z hz.1).symm.trans (he.trans (hAtCore t w hw.1))))
+    hIn' hLoc hS (fun _ h => h.2)
   refine ⟨ε, hε, min R (A.radius / 2), lt_min hR (half_pos A.radius_pos),
     (min_le_right _ _).trans_lt (half_lt_self A.radius_pos), ?_⟩
   intro t ht
-  obtain ⟨hDom, D, hD⟩ := hMove t ht
-  refine ⟨fun z => (hDom z).1, D, fun z v hv => ?_⟩
+  obtain ⟨hDom, D, hD, hFix⟩ := hMove t ht
+  refine ⟨fun z => (hDom z).1.1, D, (fun z v hv => ?_), hFix⟩
   have he := hD z v (hv.trans (min_le_left _ _))
   change D (T (B (t₀, (z, v)))).2 = (T (B (t, (z, v)))).2 at he
   rw [hFixed] at he
   exact he
+
+/-- For nearby times, an ambient diffeomorphism moves the chosen
+initial tube to its translated coordinates over the moving core. -/
+theorem exists_ambientDiffeomorph_near_time_of_framed_core_isotopy
+    (g : ℝ × Circle → M) (hg : ContMDiff ((J ℝ).prod (𝓡 1)) (J (Euc (r + 1))) ∞ g)
+    (hInj : ∀ t : ℝ, Injective (fun z : Circle => g (t, z)))
+    (t₀ : ℝ) (A : Framed (M := M) (r := r)) (hCore : ∀ z, A.core z = g (t₀, z)) :
+    ∃ ε > 0, ∃ R > 0, R < A.radius ∧
+      ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε), (∀ z, g (t, z) ∈ A.tube.target) ∧ ∃ D : M ≃ₘ^∞⟮J (Euc (r + 1)), J (Euc (r + 1))⟯ M,
+        ∀ z v, ‖v‖ ≤ R → D (A.tube (z, v)) =
+          A.tube ((A.tube.symm (g (t, z))).1, (A.tube.symm (g (t, z))).2 + v) := by
+  obtain ⟨ε, hε, R, hR, hLt, hMove⟩ := exists_ambientDiffeomorph_near_time_of_framed_core_isotopy_fixing_closed
+    g hg hInj t₀ A hCore (S := ∅) isClosed_empty (fun _ => notMem_empty _)
+  refine ⟨ε, hε, R, hR, hLt, fun t ht => ?_⟩
+  obtain ⟨hDom, D, hD, _⟩ := hMove t ht
+  exact ⟨hDom, D, hD⟩
 
 end
 

@@ -113,18 +113,20 @@ set_option maxHeartbeats 5300000 in
 set_option synthInstance.maxHeartbeats 150000 in
 /-- A time-preserving tubular motion that is locally invertible
 along the compact zero section at a given time is realized by
-ambient diffeomorphisms for all sufficiently close times. -/
-theorem exists_ambientDiffeomorph_near_time_of_tubular_motion
+ambient diffeomorphisms fixing a closed subset outside the motion. -/
+theorem exists_ambientDiffeomorph_near_time_of_tubular_motion_fixing_closed
     (Φ : ℝ × (P × V) → ℝ × M) (t₀ : ℝ)
     {U : Set (ℝ × (P × V))} (hU : IsOpen U) (hTime : ∀ z ∈ U, (Φ z).1 = z.1)
     (hCoreInj : ∀ (t : ℝ) ⦃p q : P⦄, (t, (p, 0)) ∈ U → (t, (q, 0)) ∈ U →
       (Φ (t, (p, 0))).2 = (Φ (t, (q, 0))).2 → p = q)
     (hDomain : ∀ p, (t₀, (p, 0)) ∈ U)
-    (hLoc : ∀ p, IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ (t₀, (p, 0))) :
+    (hLoc : ∀ p, IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ (t₀, (p, 0)))
+    {S : Set M} (hS : IsClosed S) (hAway : ∀ z ∈ U, (Φ z).2 ∉ S) :
     ∃ ε > 0, ∃ r > 0, ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε),
       (∀ p, (t, (p, 0)) ∈ U) ∧
       ∃ D : M ≃ₘ^∞⟮Model E, Model E⟯ M,
-        ∀ p : P, ∀ v : V, ‖v‖ ≤ r → D (Φ (t₀, (p, v))).2 = (Φ (t, (p, v))).2 := by
+        (∀ p : P, ∀ v : V, ‖v‖ ≤ r → D (Φ (t₀, (p, v))).2 = (Φ (t, (p, v))).2) ∧
+        ∀ x ∈ S, D x = x := by
   let L := {z | IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ z}
   have hL : IsOpen L := isOpen_iff_mem_nhds.mpr fun z hz => by
     obtain ⟨T, hTz, hT⟩ := hz
@@ -201,10 +203,34 @@ theorem exists_ambientDiffeomorph_near_time_of_tubular_motion
   have ht₀ : t₀ ∈ Ioo (t₀ - ε) (t₀ + ε) := ⟨by linarith, by linarith⟩
   refine ⟨ε, hε, r, half_pos hη, ?_⟩
   intro t ht
-  obtain ⟨D, hD⟩ := exists_compactIsotopyExtension_between_times T hTS hTi hTimeT hK ht₀ ht hDom
+  obtain ⟨D, hD, hDfix⟩ := exists_compactIsotopyExtension_between_times_fixing_closed T hTS hTi hTimeT
+    hK ht₀ ht hDom hS (fun u hu p hp => by
+      have hp' : (u, p) ∈ T.source := hDom (show (u, p) ∈ B ×ˢ K from ⟨hu, hp⟩)
+      rw [hT]
+      exact hAway _ (hTU hp'))
   refine ⟨fun p => hTU (hDom ⟨Ioo_subset_Icc_self ht, mem_univ p, mem_closedBall_self (half_pos hη).le⟩),
-    D, fun p v hv => ?_⟩
+    D, (fun p v hv => ?_), hDfix⟩
   simpa only [hT] using hD (p, v) ⟨mem_univ _, by simpa only [mem_closedBall, dist_zero_right] using hv⟩
+
+/-- A time-preserving tubular motion that is locally invertible
+along the compact zero section at a given time is realized by
+ambient diffeomorphisms for all sufficiently close times. -/
+theorem exists_ambientDiffeomorph_near_time_of_tubular_motion
+    (Φ : ℝ × (P × V) → ℝ × M) (t₀ : ℝ)
+    {U : Set (ℝ × (P × V))} (hU : IsOpen U) (hTime : ∀ z ∈ U, (Φ z).1 = z.1)
+    (hCoreInj : ∀ (t : ℝ) ⦃p q : P⦄, (t, (p, 0)) ∈ U → (t, (q, 0)) ∈ U →
+      (Φ (t, (p, 0))).2 = (Φ (t, (q, 0))).2 → p = q)
+    (hDomain : ∀ p, (t₀, (p, 0)) ∈ U)
+    (hLoc : ∀ p, IsLocalDiffeomorphAt (Model (ℝ × (F × V))) (Model (ℝ × E)) ∞ Φ (t₀, (p, 0))) :
+    ∃ ε > 0, ∃ r > 0, ∀ t ∈ Ioo (t₀ - ε) (t₀ + ε),
+      (∀ p, (t, (p, 0)) ∈ U) ∧
+      ∃ D : M ≃ₘ^∞⟮Model E, Model E⟯ M,
+        ∀ p : P, ∀ v : V, ‖v‖ ≤ r → D (Φ (t₀, (p, v))).2 = (Φ (t, (p, v))).2 := by
+  obtain ⟨ε, hε, r, hr, hMove⟩ := exists_ambientDiffeomorph_near_time_of_tubular_motion_fixing_closed
+    Φ t₀ hU hTime hCoreInj hDomain hLoc (S := ∅) isClosed_empty (fun _ _ => notMem_empty _)
+  refine ⟨ε, hε, r, hr, fun t ht => ?_⟩
+  obtain ⟨hDom, D, hD, _⟩ := hMove t ht
+  exact ⟨hDom, D, hD⟩
 
 end
 

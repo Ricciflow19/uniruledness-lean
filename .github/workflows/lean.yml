@@ -4252,4 +4252,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_smooth_circle_core_isotopy
           #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_homotopic_framed_cores
           #print axioms Uniruledness.AbelianCover.circle_homotopic_of_based_loop_homotopic
+          #print axioms Uniruledness.AbelianCover.constantTimeSection_contMDiff
+          #print axioms Uniruledness.AbelianCover.exists_compactIsotopyExtension_between_times_fixing_closed
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_near_time_of_tubular_motion_fixing_closed
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_near_time_of_framed_core_isotopy_fixing_closed
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_smooth_circle_core_isotopy_fixing_closed
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_homotopic_framed_cores_fixing_neighborhood
+          #print axioms Uniruledness.AbelianCover.FramedInteriorCircleTube.map_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_aligned_framing_of_homotopic_framed_cores_fixing_neighborhood
           LEAN
