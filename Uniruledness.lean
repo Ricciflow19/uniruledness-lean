@@ -1909,3 +1909,7 @@ import Uniruledness.AbelianCover.GluedMorseHeightBands
 import Uniruledness.AbelianCover.GluedHeightOuterLevels
 import Uniruledness.AbelianCover.QuadraticMorseChartOpenPiece
 import Uniruledness.AbelianCover.SplicedCompactMorseBand
+import Uniruledness.AbelianCover.OpenOverlapSigmaCompact
+import Uniruledness.AbelianCover.MorseHeightTranslation
+import Uniruledness.AbelianCover.SplicedSingleMorseTrace
+import Uniruledness.AbelianCover.SplicedFramedCircleSurgery

@@ -4394,4 +4394,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasPSCMorseChart.of_openPiece
           #print axioms Uniruledness.AbelianCover.openOverlapGlue_sigmaCompact
           #print axioms Uniruledness.AbelianCover.exists_spliced_compactMorseBand
+          #print axioms Uniruledness.AbelianCover.exists_regularLevel_heightTranslation
+          #print axioms Uniruledness.AbelianCover.heightTranslation_data
+          #print axioms Uniruledness.AbelianCover.exists_spliced_singleMorseTrace
+          #print axioms Uniruledness.AbelianCover.exists_spliced_framedCircleSurgery_morseBand
           LEAN

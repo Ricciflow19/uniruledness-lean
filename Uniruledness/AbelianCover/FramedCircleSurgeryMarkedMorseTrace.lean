@@ -3,6 +3,7 @@ import Uniruledness.AbelianCover.CircleSurgeryTraceLowerLevel
 import Uniruledness.AbelianCover.CircleSurgeryTraceUpperLevel
 import Uniruledness.AbelianCover.CircleSurgeryTraceSmoothMarkedLevels
 import Uniruledness.AbelianCover.CircleSurgeryTraceMorseChart
+import Uniruledness.AbelianCover.OpenOverlapSigmaCompact
 
 /-! A framed circle surgery has a smooth quadratic trace with its
 two prescribed levels marked by the original spaces. -/
@@ -80,6 +81,14 @@ theorem exists_framedCircleSurgery_marked_morseTrace
             letI := openOverlapChartedSpace (E := Euc (n + 2)) e
             letI := realLinearChartedSpace (M := W) (circleSurgeryTraceRealCoordinates n)
             letI := realLinearChartedSpace_isManifold (M := W) (n := ∞) (circleSurgeryTraceRealCoordinates n)
+            SigmaCompactSpace W ∧
+            ContMDiff (J (Fin (n + 3) → ℝ)) R ∞ F ∧ F (openOverlapGlueInr G y₀) = 0 ∧
+            {z | mfderiv (J (Fin (n + 3) → ℝ)) R F z = 0} = {openOverlapGlueInr G y₀} ∧
+            (∃ Q : OpenPartialHomeomorph W (Euc 2 × Euc (n + 1)),
+              openOverlapGlueInr G y₀ ∈ Q.source ∧ Q (openOverlapGlueInr G y₀) = 0 ∧
+              ContMDiffOn (J (Fin (n + 3) → ℝ)) (J (Euc 2 × Euc (n + 1))) ∞ Q Q.source ∧
+              ContMDiffOn (J (Euc 2 × Euc (n + 1))) (J (Fin (n + 3) → ℝ)) ∞ Q.symm Q.target ∧
+              ∀ z ∈ Q.source, F z = F (openOverlapGlueInr G y₀) + quadraticMorseFunction (Q z)) ∧
             (2 ≤ n → HasPSCMorseChart (I := Fin (n + 3)) F (openOverlapGlueInr G y₀) (n + 2)) ∧
             ∃ (A₀ : RegularLevelAtlas (I := Fin (n + 3)) F (-τ) (n + 2))
               (A₁ : RegularLevelAtlas (I := Fin (n + 3)) F τ (n + 2)),
@@ -137,11 +146,26 @@ theorem exists_framedCircleSurgery_marked_morseTrace
   have hj : IsLocalDiffeomorph (J (ℂ × Euc (n + 1))) (J (Fin (n + 3) → ℝ)) ∞ (openOverlapGlueInr G) :=
     fun y => ((DY.isLocalDiffeomorph y).comp _ _ (hRightLocal y)).comp _ _
       (DW.isLocalDiffeomorph (openOverlapGlueInr G y))
-  have hChart (hn : 2 ≤ n) : HasPSCMorseChart (I := Fin (n + 3)) F (openOverlapGlueInr G y₀) (n + 2) :=
-    circleSurgeryTrace_center_hasPSCMorseChart hn (by simp) F (openOverlapGlueInr G) hj
-      (openOverlapGlueInr_isOpenEmbedding G).injective hRight y₀ hy₀
+  have hQuadratic := exists_circleSurgeryTrace_center_MorseChart F (openOverlapGlueInr G) hj
+    (openOverlapGlueInr_isOpenEmbedding G).injective hRight y₀ hy₀
+  have hChart (hn : 2 ≤ n) : HasPSCMorseChart (I := Fin (n + 3)) F (openOverlapGlueInr G y₀) (n + 2) := by
+    obtain ⟨Q, hQ, hQ₀, hQS, hQT, hQQ⟩ := hQuadratic
+    exact ⟨2, n + 1, Q, by decide, by omega, by omega, hQ, hQ₀, hQS, hQT, hQQ⟩
+  let : SigmaCompactSpace U := sigmaCompactSpace_manifold_open (H := Euc (n + 2)) U
+  let : SigmaCompactSpace X := sigmaCompactSpace_manifold_open (H := OutsideModel n) X
+  let : SigmaCompactSpace Y := sigmaCompactSpace_manifold_open (H := ℂ × Euc (n + 1)) Y
+  have hF' : ContMDiff (J (Fin (n + 3) → ℝ)) R ∞ F := hF.comp DW.symm.contMDiff
+  have hCrit' : {z | mfderiv (J (Fin (n + 3) → ℝ)) R F z = 0} = {openOverlapGlueInr G y₀} := by
+    rw [← hCrit]
+    ext z
+    exact (smoothHeight_critical_iff_in_localDiffeomorph_piece (fun _ => rfl)
+      DW.symm.isLocalDiffeomorph hF z).symm
+  have hZero := hOnlyCrit (openOverlapGlueInr G y₀) (by
+    have h := mem_singleton (openOverlapGlueInr G y₀)
+    rwa [← hCrit] at h)
   exact ⟨G, hG, hGi, hHaus, y₀, F, hy₀, hF, hLeft, hRight, hCrit, hComp,
-    ht₀, ht₁, D₀, D₁, hD₀L, hD₀R, hD₁L, hD₁R, hChart, hLevels⟩
+    ht₀, ht₁, D₀, D₁, hD₀L, hD₀R, hD₁L, hD₁R, openOverlapGlue_sigmaCompact G, hF', hZero,
+    hCrit', hQuadratic, hChart, hLevels⟩
 
 end
 
