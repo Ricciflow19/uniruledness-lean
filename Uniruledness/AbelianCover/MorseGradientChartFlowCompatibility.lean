@@ -61,6 +61,30 @@ theorem isMIntegralCurveOn_quadraticMorseGradientFlow_in_chart
   rw [hVal, map_smul]
   rfl
 
+set_option maxHeartbeats 5500000 in
+/-- A global integral flow agrees with the explicit quadratic
+trajectory on any chart interval containing time zero on which
+the ambient field agrees with the prescribed chart field. -/
+theorem morseGradientFlow_eq_quadratic_in_chart_interval
+    (c : OpenPartialHomeomorph M (E × V))
+    (hci : ContMDiffOn (Model (E × V)) (Model F) ∞ c.symm c.target)
+    (W : ∀ x : M, TangentSpace (Model F) x)
+    (hW : ContMDiff (Model F) ((Model F).prod (Model F)) ∞ (fun x => TotalSpace.mk' F x (W x)))
+    (Φ : M × ℝ → M) (hZero : ∀ x, Φ (x, 0) = x)
+    (hFlow : ∀ x, IsMIntegralCurve (I := Model F) (fun t => Φ (x, t)) W)
+    {U : Set M} (hMatch : ∀ x ∈ U, W x = morseChartGradientField c x)
+    (z : E × V) {a b : ℝ} (hStart : (0 : ℝ) ∈ Ioo a b)
+    (hDomain : ∀ t ∈ Ioo a b, quadraticMorseGradientFlow t z ∈ c.target ∧
+      c.symm (quadraticMorseGradientFlow t z) ∈ U) :
+    ∀ t ∈ Ioo a b, Φ (c.symm z, t) = c.symm (quadraticMorseGradientFlow t z) := by
+  let γ (t : ℝ) := c.symm (quadraticMorseGradientFlow t z)
+  have hγ : IsMIntegralCurveOn (I := Model F) γ W (Ioo a b) :=
+    isMIntegralCurveOn_quadraticMorseGradientFlow_in_chart c hci W z
+      (fun t ht => ⟨(hDomain t ht).1, hMatch _ (hDomain t ht).2⟩)
+  have hStart' : Φ (c.symm z, 0) = γ 0 := by simp [γ, hZero]
+  exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless hStart
+    (hW.of_le (by simp : (1 : ℕ∞ω) ≤ ∞)) ((hFlow _).isMIntegralCurveOn _) hγ hStart'
+
 set_option maxHeartbeats 7000000 in
 /-- The global gradient-like flow of a compact isolated Morse
 band has the specified quadratic trajectories on chart intervals. -/
@@ -90,13 +114,8 @@ theorem exists_compactMorseBand_gradientLikeFlow
   obtain ⟨Φ, hΦ, hZero, hFlow, hAdd⟩ := exists_smooth_manifoldFlow_of_compact_support W hW hC hOff
   refine ⟨U, W, Φ, hU, hpU, hUS, hpW, hW, hΦ, hZero, hFlow, hAdd, hPos, ?_⟩
   intro z a b hStart hDomain
-  let γ (t : ℝ) := c.symm (quadraticMorseGradientFlow t z)
-  have hγ : IsMIntegralCurveOn (I := Model F) γ W (Ioo a b) :=
-    isMIntegralCurveOn_quadraticMorseGradientFlow_in_chart c hci W z
-      (fun t ht => ⟨(hDomain t ht).1, hMatch _ (hDomain t ht).2⟩)
-  have hStart' : Φ (c.symm z, 0) = γ 0 := by simp [γ, hZero]
-  exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless hStart
-    (hW.of_le (by simp : (1 : ℕ∞ω) ≤ ∞)) ((hFlow _).isMIntegralCurveOn _) hγ hStart'
+  exact morseGradientFlow_eq_quadratic_in_chart_interval c hci W hW Φ hZero hFlow hMatch
+    z hStart hDomain
 
 end
 

@@ -52,12 +52,13 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev Model (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
-private theorem height_deriv_of_integralCurve (f : M → ℝ)
+/-- Along an integral curve, the derivative of a height function
+is the height differential applied to the generating field. -/
+theorem hasDerivAt_height_along_integralCurve (f : M → ℝ)
     (hf : MDifferentiable (Model E) (Model ℝ) f)
     (W : ∀ x : M, TangentSpace (Model E) x) {γ : ℝ → M}
-    (hγ : IsMIntegralCurve (I := Model E) γ W) (t : ℝ)
-    (hW : mfderiv (Model E) (Model ℝ) f (γ t) (W (γ t)) = (1 : ℝ)) :
-    HasDerivAt (f ∘ γ) 1 t := by
+    (hγ : IsMIntegralCurve (I := Model E) γ W) (t : ℝ) :
+    HasDerivAt (f ∘ γ) (mfderiv (Model E) (Model ℝ) f (γ t) (W (γ t))) t := by
   let D : TangentSpace (Model E) (γ t) →L[ℝ] ℝ := mfderiv (Model E) (Model ℝ) f (γ t)
   have h := HasMFDerivAt.comp t (hf (γ t)).hasMFDerivAt (hγ t)
   have hF : HasFDerivAt (f ∘ γ) (D.comp ((1 : ℝ →L[ℝ] ℝ).smulRight (W (γ t)))) t :=
@@ -66,8 +67,7 @@ private theorem height_deriv_of_integralCurve (f : M → ℝ)
     rw [ContinuousLinearMap.smulRight_apply, one_apply_eq_self, one_smul]
   have h' := hF.hasDerivAt
   change HasDerivAt (f ∘ γ) (D ((1 : ℝ →L[ℝ] ℝ).smulRight (W (γ t)) 1)) t at h'
-  have hW' : D (W (γ t)) = 1 := hW
-  rwa [h1, hW'] at h'
+  rwa [h1] at h'
 
 set_option maxHeartbeats 2500000 in
 /-- The unit-height flow realizes a prescribed change of
@@ -95,7 +95,7 @@ theorem regularBandFlow_height_eq (f : M → ℝ)
     · rw [uIcc_of_ge (sub_nonpos.mpr hdc)] at ht
       exact ⟨by linarith [hd.1, ht.1], by linarith [hc.2, ht.2]⟩
   have hDer (t : ℝ) (ht : g t ∈ Ioo l u) : HasDerivAt g 1 t :=
-    height_deriv_of_integralCurve f (hf.mdifferentiable (by simp)) W (hFlow x) t (hW _ ht)
+    (hW _ ht) ▸ hasDerivAt_height_along_integralCurve f (hf.mdifferentiable (by simp)) W (hFlow x) t
   have h := eqOn_affine_of_unit_derivative_in_band g hg h₀ hSafe hDer _ hEnd
   change g (d - c) = d
   rw [h, hG₀]

@@ -3796,4 +3796,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_dense_cutoffAffine_relative_immersed_embeddings
           #print axioms Uniruledness.AbelianCover.exists_relative_coordinateDomain_immersed_embedding_homotopic
           #print axioms Uniruledness.AbelianCover.exists_relative_immersed_embedding_into_compact_manifold
+          #print axioms Uniruledness.AbelianCover.exists_continuous_fill_unitSphere_exterior
+          #print axioms Uniruledness.AbelianCover.exists_relative_embedded_disk_filling
+          #print axioms Uniruledness.AbelianCover.exists_smooth_local_level_hitting_time
+          #print axioms Uniruledness.AbelianCover.exists_smooth_level_hitting_time_of_unique
+          #print axioms Uniruledness.AbelianCover.exists_unique_higher_level_of_monotone
+          #print axioms Uniruledness.AbelianCover.exists_unique_lower_level_of_monotone
+          #print axioms Uniruledness.AbelianCover.hasDerivAt_height_along_integralCurve
+          #print axioms Uniruledness.AbelianCover.exists_compactlySupported_gradientLikeField_matching_finite
+          #print axioms Uniruledness.AbelianCover.continuous_heightSlope_of_smooth_field
+          #print axioms Uniruledness.AbelianCover.exists_positive_heightSlope_lowerBound_on_compact
+          #print axioms Uniruledness.AbelianCover.exists_compact_nonnegative_heightField_matching
+          #print axioms Uniruledness.AbelianCover.exists_smooth_flow_time_of_regular_height_shift
+          #print axioms Uniruledness.AbelianCover.exists_flow_openPartialHomeomorph_of_regular_height_shift
+          #print axioms Uniruledness.AbelianCover.exists_flow_openPartialHomeomorph_on_compact_regular_band
+          #print axioms Uniruledness.AbelianCover.morseChartGradientField_eq_zero_at_center
+          #print axioms Uniruledness.AbelianCover.mfderiv_morseChartGradientField_pos
+          #print axioms Uniruledness.AbelianCover.morseGradientFlow_eq_quadratic_in_chart_interval
+          #print axioms Uniruledness.AbelianCover.exists_finiteMorseBand_gradientLikeFlow
           LEAN

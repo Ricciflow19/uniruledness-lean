@@ -81,6 +81,36 @@ theorem mfderiv_morseChartGradientField
   rw [c.left_inv hx, fderiv_quadraticMorseFunction_gradientField] at hEv
   exact hEv.symm
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ F]
+  [IsManifold 𝓘(ℝ, F) ∞ M] [T2Space M] [SigmaCompactSpace M] in
+/-- The prescribed quadratic field vanishes at the chart center. -/
+theorem morseChartGradientField_eq_zero_at_center
+    (c : OpenPartialHomeomorph M (E × V)) {p : M} (h₀ : c p = 0) :
+    morseChartGradientField (F := F) c p = 0 := by
+  rw [morseChartGradientField, h₀, show quadraticMorseGradientField (0 : E × V) = 0 by
+    simp [quadraticMorseGradientField]]
+  exact map_zero _
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ F]
+  [IsManifold 𝓘(ℝ, F) ∞ M] [T2Space M] [SigmaCompactSpace M] in
+/-- Away from the center, the quadratic field has strictly
+positive height slope throughout the chart. -/
+theorem mfderiv_morseChartGradientField_pos
+    {f : M → ℝ} (hf : ContMDiff (Model F) R ∞ f)
+    (c : OpenPartialHomeomorph M (E × V))
+    (hci : ContMDiffOn (Model (E × V)) (Model F) ∞ c.symm c.target)
+    {p : M} (hp : p ∈ c.source) (h₀ : c p = 0)
+    (hQ : ∀ x ∈ c.source, f x = f p + quadraticMorseFunction (c x))
+    {x : M} (hx : x ∈ c.source) (hne : x ≠ p) :
+    (0 : ℝ) < mfderiv (Model F) R f x (morseChartGradientField c x) := by
+  have he : c x ≠ 0 := fun h => hne (c.injOn hx hp (h.trans h₀.symm))
+  rw [mfderiv_morseChartGradientField hf c hci hQ hx]
+  apply mul_pos (by norm_num)
+  by_cases h₁ : (c x).1 = 0
+  · have h₂ : (c x).2 ≠ 0 := fun he' => he (Prod.ext h₁ he')
+    exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (norm_pos_iff.mpr h₂))
+  · exact add_pos_of_pos_of_nonneg (sq_pos_of_pos (norm_pos_iff.mpr h₁)) (sq_nonneg _)
+
 set_option maxHeartbeats 6200000 in
 /-- On a compact band with one critical point, a compactly
 supported smooth field agrees with the Morse gradient near
@@ -115,13 +145,7 @@ theorem exists_compactMorseBand_gradientLikeField
     fun he => hx.2 ((hCrit x hx.1 he).symm ▸ hpA)
   have hPos (x : M) (hx : x ∈ c.source) (hne : x ≠ p) :
       (0 : ℝ) < mfderiv (Model F) R f x (morseChartGradientField c x) := by
-    have he : c x ≠ 0 := fun h => hne (c.injOn hx hp (h.trans h₀.symm))
-    rw [mfderiv_morseChartGradientField hf c hci hQ hx]
-    apply mul_pos (by norm_num)
-    by_cases h₁ : (c x).1 = 0
-    · have h₂ : (c x).2 ≠ 0 := fun he' => he (Prod.ext h₁ he')
-      exact add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos (norm_pos_iff.mpr h₂))
-    · exact add_pos_of_pos_of_nonneg (sq_pos_of_pos (norm_pos_iff.mpr h₁)) (sq_nonneg _)
+    exact mfderiv_morseChartGradientField_pos hf c hci hp h₀ hQ hx hne
   obtain ⟨C, W, hC, hOff, hW, hSlope, hMatch⟩ :=
     exists_compactlySupported_heightVectorField_matching_convex f hf
       (convex_Ioi (𝕜 := ℝ) (0 : ℝ)) (show (1 : ℝ) ∈ Ioi 0 by norm_num)
@@ -130,10 +154,7 @@ theorem exists_compactMorseBand_gradientLikeField
       (fun x hx => hPos x hx.1.1 (fun he => hx.2 (he.symm ▸ hpA)))
   refine ⟨C, U, W, hC, hU, hPU (mem_singleton _), subset_closure.trans hAU,
     hOff, hW, fun x hx => hMatch x (subset_closure hx), ?_, ?_⟩
-  · rw [hMatch p hpA]
-    rw [morseChartGradientField, h₀, show quadraticMorseGradientField (0 : E × V) = 0 by
-      simp [quadraticMorseGradientField]]
-    exact map_zero _
+  · exact (hMatch p hpA).trans (morseChartGradientField_eq_zero_at_center (F := F) c h₀)
   · intro x hx hne
     by_cases hA : x ∈ A
     · rw [hMatch x hA]
