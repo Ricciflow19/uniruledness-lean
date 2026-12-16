@@ -3683,4 +3683,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.halfSpaceInteriorReal_isManifold
           #print axioms Uniruledness.AbelianCover.exists_properCylindricalEnd_of_smoothHalfSpaceCollar
           #print axioms Uniruledness.AbelianCover.exists_morse_height_of_compact_smooth_bordism_collars
+          #print axioms Uniruledness.AbelianCover.SmoothMarkedBoundaryCollar.exists_transfer
+          #print axioms Uniruledness.AbelianCover.SmoothMarkedBoundaryCollar.exists_transfer_along_boundary_equiv
+          #print axioms Uniruledness.AbelianCover.SmoothBoundaryCollarPair.exists_transfer_along_boundary_equiv
+          #print axioms Uniruledness.AbelianCover.SmoothBoundaryCollarPair.exists_disjoint_regions
+          #print axioms Uniruledness.AbelianCover.NormalizationInteriorCircleSurgery.exists_transfer_smooth_boundary_collars
+          #print axioms Uniruledness.AbelianCover.NormalizationInteriorTwoSphereSurgery.exists_transfer_smooth_boundary_collars
+          #print axioms Uniruledness.AbelianCover.normalization_circle_surgery_sequence_transfers_smooth_boundary_collars
+          #print axioms Uniruledness.AbelianCover.normalization_two_sphere_surgery_sequence_transfers_smooth_boundary_collars
+          #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_bordism_with_smooth_boundary_collars
+          #print axioms Uniruledness.AbelianCover.SmoothBoundaryCollarPair.exists_bordism_morse_height
+          #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_bordism_morse_height
           LEAN

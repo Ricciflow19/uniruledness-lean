@@ -67,6 +67,9 @@ structure NormalizationInteriorTwoSphereSurgery
     (overlap y).val.1 = radial y.val • (p.1 : E) ∧
     ((overlap y).val.2 : V) = (radial y.val)⁻¹ • p.2
   identify : OpenOverlapGlue overlap ≃ₜ C'.carrier
+  retained_smooth :
+    let U : Opens C.carrier := ⟨{x | a < radial x}, isOpen_lt continuous_const radial_continuous⟩
+    IsLocalDiffeomorph BordismModel BordismModel ∞ (fun x : U => identify (openOverlapGlueInl overlap x))
   boundary :
     letI := C.boundaryCharts
     letI := C'.boundaryCharts
@@ -199,7 +202,7 @@ theorem exists_normalization_interior_surgery_reduction [CompactSpace B]
                      tube_inv_smooth := hSmoothInv, radial := ρ, radial_continuous := hρ
                      radius_eq := hRadius, below_cap := hBelow, overlap := e
                      overlap_source := hES, overlap_target := hET, overlap_formula := hSwap
-                     identify := Homeomorph.refl W', boundary := D
+                     identify := Homeomorph.refl W', retained_smooth := hLoc, boundary := D
                      boundary_eq := hD, incoming_eq := ?_ }⟩, hL', hComm', hRange'⟩
   intro z
   exact ⟨i z, rfl, DFunLike.congr_fun hi z⟩
