@@ -12,18 +12,6 @@ open scoped ContinuousMap Manifold
 
 noncomputable section
 
-private theorem fundamentalGroup_map_bijective_of_homotopyEquiv
-    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    (D : X ≃ₕ Y) (x : X) : Bijective (FundamentalGroup.map D.toFun x) := by
-  let F := FundamentalGroupoidFunctor.equivOfHomotopyEquiv D
-  have hF := F.fullyFaithfulFunctor.map_bijective (FundamentalGroupoid.mk x) (FundamentalGroupoid.mk x)
-  constructor
-  · intro a b hab
-    exact congrArg FundamentalGroup.fromArrow (hF.injective (congrArg FundamentalGroup.toArrow hab))
-  · intro b
-    obtain ⟨a, ha⟩ := hF.surjective b.toArrow
-    exact ⟨FundamentalGroup.fromArrow a, congrArg FundamentalGroup.fromArrow ha⟩
-
 
 universe u
 

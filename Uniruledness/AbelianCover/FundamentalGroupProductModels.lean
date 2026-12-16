@@ -1,5 +1,6 @@
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 import Mathlib.Topology.Homotopy.Product
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 
 /-!
 # Fundamental group coordinates for homeomorphisms and products
@@ -63,6 +64,21 @@ def fundamentalGroupHomeomorphEquiv {X Y : Type*} [TopologicalSpace X] [Topologi
     change FundamentalGroup.fromPath (mk (q.map E.continuous)) = FundamentalGroup.fromPath (mk p)
     have h : q.map E.continuous = p := by ext t; exact e.apply_symm_apply (p t)
     rw [h]
+
+/-- A homotopy equivalence induces a bijection of fundamental groups
+at corresponding basepoints. -/
+theorem fundamentalGroup_map_bijective_of_homotopyEquiv
+    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    (D : ContinuousMap.HomotopyEquiv X Y) (x : X) : Function.Bijective (FundamentalGroup.map D.toFun x) := by
+  let F := FundamentalGroupoidFunctor.equivOfHomotopyEquiv D
+  have hF := F.fullyFaithfulFunctor.map_bijective (FundamentalGroupoid.mk x) (FundamentalGroupoid.mk x)
+  constructor
+  · intro a b hab
+    exact congrArg FundamentalGroup.fromArrow (hF.injective (congrArg FundamentalGroup.toArrow hab))
+  · intro b
+    obtain ⟨a, ha⟩ := hF.surjective b.toArrow
+    exact ⟨FundamentalGroup.fromArrow a, congrArg FundamentalGroup.fromArrow ha⟩
+
 
 /-- The fundamental group of a product is the product of the two
 fundamental groups, via the coordinate projections. -/

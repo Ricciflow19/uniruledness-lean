@@ -4125,4 +4125,21 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_psc_cut_between_new_index_two_and_three
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut
           #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_auxiliary_pair_at_psc_cut
+          #print axioms Uniruledness.AbelianCover.RelatorSlide.normalClosure_insert_eq
+          #print axioms Uniruledness.AbelianCover.exists_relator_slide_sequence_of_mem_normalClosure
+          #print axioms Uniruledness.AbelianCover.exists_relator_slides_from_trivial_word_to_generator
+          #print axioms Uniruledness.AbelianCover.ker_comp_eq_normalClosure_union_of_surjective
+          #print axioms Uniruledness.AbelianCover.normalClosure_union_eq_top_of_trivial_composite
+          #print axioms Uniruledness.AbelianCover.diskAttachment_open_cover
+          #print axioms Uniruledness.AbelianCover.exists_diskAttachmentExterior_retraction
+          #print axioms Uniruledness.AbelianCover.openAnnulusHomeomorphSphereProd
+          #print axioms Uniruledness.AbelianCover.normalClosure_denseChartBasedLoops_eq_overlap_range
+          #print axioms Uniruledness.AbelianCover.diskAttachment_fundamentalGroup_quotient
+          #print axioms Uniruledness.AbelianCover.exists_diskAttachmentSphereLoopModel
+          #print axioms Uniruledness.AbelianCover.diskAttachment_fundamentalGroup_inclusion_of_boundary
+          #print axioms Uniruledness.AbelianCover.diskAttachment_fundamentalGroup_quotient_of_boundary
+          #print axioms Uniruledness.AbelianCover.exists_morse_critical_crossing_fundamentalGroup_inclusion
+          #print axioms Uniruledness.AbelianCover.exists_morse_critical_crossing_fundamentalGroup_quotient
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_sublevelInclusion_bijective_of_regular_band
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_map_bijective_of_homotopyEquiv
           LEAN
