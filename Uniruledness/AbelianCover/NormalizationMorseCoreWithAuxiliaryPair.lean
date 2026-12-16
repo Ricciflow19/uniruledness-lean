@@ -71,7 +71,7 @@ theorem exists_normalization_morse_core_with_auxiliary_pair_at_psc_cut
   let X := puncturedManifoldOpen p
   let : LocallyCompactSpace X := ChartedSpace.locallyCompactSpace (Fin (6 + 1) → ℝ) X
   let : SigmaCompactSpace X := inferInstance
-  obtain ⟨f, a, b, c, hab, hc, hf, hCompact, hFin, hInj, hMorse, _, hRc, hLow, hHigh, _, _, L, U, A₀, hPSC,
+  obtain ⟨f, a, b, c, hab, hc, hf, hCompact, hFin, hInj, hMorse, _, hRc, hLow, hHigh, _, _, L, U, A₀, _, hPSC,
     _, hCore, hDisks⟩ := exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut C h₂ hCover p
   let F : Set X := f ⁻¹' Icc a b
   let : SimplyConnectedSpace F := hCore

@@ -55,7 +55,7 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
       ∃ (L : HeightProductCollar J Zcorn (P := Z) g a)
         (_ : HeightProductCollar J (𝓡 6) (P := S) g b)
         (D : RegularLevelAtlas («I» := Fin 7) (-g) (-c) 6),
-      D.HasPositiveScalarCurvature ∧
+      L.CoversLowerSublevel ∧ D.HasPositiveScalarCurvature ∧
       let K := g ⁻¹' Icc a b
       let i := L.levelSectionInBand (l := a) (u := b) ⟨le_rfl, hab.le⟩
       SimplyConnectedSpace (g ⁻¹' Icc a c) ∧ SimplyConnectedSpace K ∧
@@ -110,7 +110,7 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
   have hOutside (r : ℝ) (hr : r ≤ a ∨ t ≤ r) : r ∉ f '' K ∧ r ∉ g '' K := by
     have hNot : r ∉ Ioo a t := fun h => hr.elim (fun he => he.not_gt h.1) (fun he => he.not_gt h.2)
     exact ⟨fun ⟨w, hw, he⟩ => hNot (he ▸ hFK hw), fun ⟨w, hw, he⟩ => hNot (he ▸ hGK hw)⟩
-  obtain ⟨L', hL'⟩ := L.exists_of_eqOn_compl hK hf.continuous hEq
+  obtain ⟨L', hL', hFull⟩ := L.exists_of_eqOn_compl_preserving_lower_coverage hK hf.continuous hEq
     (hOutside a (Or.inl le_rfl)).1 (hOutside a (Or.inl le_rfl)).2
   obtain ⟨U', _⟩ := U.exists_of_eqOn_compl hK hf.continuous hEq
     (hOutside b (Or.inr (ht.2.trans hc.2).le)).1 (hOutside b (Or.inr (ht.2.trans hc.2).le)).2
@@ -152,7 +152,7 @@ theorem exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_
       morseCriticalIndex («I» := Fin 7) g w = morseCriticalIndex («I» := Fin 7) f w :=
     morseCriticalIndex_eq_of_hessian_eq (hHess w hw)
   refine ⟨g, a, b, c, hab, hc, hg, hCg, hFin.subset hSub, ?_, ?_, ?_, hGReg, ?_, ?_, hGLower, hGUpper,
-    L', U', D', hPSC', hEqC.symm ▸ inferInstance, hEqB.symm ▸ hCore, ?_⟩
+    L', U', D', hFull hL (fun x hx => (hFK hx).1) (fun x hx => (hGK hx).1), hPSC', hEqC.symm ▸ inferInstance, hEqB.symm ▸ hCore, ?_⟩
   · intro v hv w hw he
     exact hInj (hSub hv) (hSub hw) (((hGerm v hv).eq_of_nhds).symm.trans (he.trans (hGerm w hw).eq_of_nhds))
   · intro w hw
@@ -229,9 +229,9 @@ theorem exists_normalization_punctured_morse_core_with_minimum_free_psc_cut
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
   let := halfSpaceInteriorRealChartedSpace (d := 6) (W := C.carrier)
   let := halfSpaceInteriorReal_isManifold (d := 6) (W := C.carrier)
-  obtain ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, _, _, _, hCollars⟩ :=
+  obtain ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, _, _, _, L, U, D, _, hCollars⟩ :=
     exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut C h₂ hCover p
-  exact ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, hCollars⟩
+  exact ⟨g, a, b, c, hab, hc, hg, hCompact, hFin, hInj, hMorse, hOrder, hReg, hLow, L, U, D, hCollars⟩
 
 end
 

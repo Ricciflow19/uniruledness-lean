@@ -1,4 +1,4 @@
-import Uniruledness.AbelianCover.HeightProductCollarLevelSection
+import Uniruledness.AbelianCover.FullLowerHeightCollarRetraction
 import Uniruledness.AbelianCover.MorseCriticalBandPSC
 import Uniruledness.AbelianCover.SmoothProductCollarRestriction
 
@@ -22,12 +22,13 @@ variable {E F H K W P : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A collar can be restricted to avoid the compact image of
 the height perturbation, with its central marking unchanged. -/
-theorem HeightProductCollar.exists_of_eqOn_compl
+theorem HeightProductCollar.exists_of_eqOn_compl_preserving_lower_coverage
     (C : HeightProductCollar I J (P := P) f a) {S : Set W}
     (hS : IsCompact S) (hf : Continuous f) (hEq : EqOn g f Sᶜ)
     (haF : a ∉ f '' S) (haG : a ∉ g '' S) :
-    ∃ D : HeightProductCollar I J (P := P) g a, ∀ p : P,
-      (D.identify (p, ⟨a, D.level_mem⟩)).val = (C.identify (p, ⟨a, C.level_mem⟩)).val := by
+    ∃ D : HeightProductCollar I J (P := P) g a, (∀ p : P,
+      (D.identify (p, ⟨a, D.level_mem⟩)).val = (C.identify (p, ⟨a, C.level_mem⟩)).val) ∧
+      (C.CoversLowerSublevel → (∀ x ∈ S, a < f x) → (∀ x ∈ S, a < g x) → D.CoversLowerSublevel) := by
   let T : Opens ℝ := ⟨(C.interval : Set ℝ) ∩ (f '' S)ᶜ,
     C.interval.isOpen.inter (hS.image hf).isClosed.isOpen_compl⟩
   have hT : T ≤ C.interval := fun _ h => h.1
@@ -50,7 +51,31 @@ theorem HeightProductCollar.exists_of_eqOn_compl
     change p.2.val ∈ T
     rw [hpa]
     exact haT
-  exact ⟨⟨_, T, haT, B, hNew, hCover⟩, fun p => rfl⟩
+  refine ⟨⟨_, T, haT, B, hNew, hCover⟩, fun p => rfl, fun hC hF hG => ⟨?_, ?_⟩⟩
+  · intro x hx
+    have hxS : x ∉ S := fun hs => (hG x hs).not_ge hx
+    have hxF : f x ≤ a := (hEq hxS).symm.trans_le hx
+    let y : C.region := ⟨x, hC.1 x hxF⟩
+    let p := C.identify.symm y
+    have hp : C.identify p = y := C.identify.apply_symm_apply y
+    have htime : p.2.val = f x :=
+      (C.height_eq p).symm.trans (congrArg (fun z : C.region => f z.val) hp)
+    refine ⟨y, ⟨p, ⟨p.2.property, ?_⟩, hp⟩, rfl⟩
+    rintro ⟨z, hz, he⟩
+    exact (hF z hz).not_ge (he.trans_le (htime.trans_le hxF))
+  · intro t ht hta u hu
+    exact ⟨hC.2 t ht.1 hta hu, fun ⟨x, hx, he⟩ => (hF x hx).not_ge (he.trans_le hu.2)⟩
+
+/-- A collar can be restricted to avoid the compact image of
+the height perturbation, with its central marking unchanged. -/
+theorem HeightProductCollar.exists_of_eqOn_compl
+    (C : HeightProductCollar I J (P := P) f a) {S : Set W}
+    (hS : IsCompact S) (hf : Continuous f) (hEq : EqOn g f Sᶜ)
+    (haF : a ∉ f '' S) (haG : a ∉ g '' S) :
+    ∃ D : HeightProductCollar I J (P := P) g a, ∀ p : P,
+      (D.identify (p, ⟨a, D.level_mem⟩)).val = (C.identify (p, ⟨a, C.level_mem⟩)).val := by
+  obtain ⟨D, hD, _⟩ := C.exists_of_eqOn_compl_preserving_lower_coverage hS hf hEq haF haG
+  exact ⟨D, hD⟩
 
 end Collar
 

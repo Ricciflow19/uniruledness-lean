@@ -4162,4 +4162,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_proper_twoEnded_index_ordered_morse_height_with_full_lower_collar
           #print axioms Uniruledness.AbelianCover.exists_normalization_punctured_index_ordered_morse_core_with_full_lower_collar
           #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_normally_generating_relations
+          #print axioms Uniruledness.AbelianCover.exists_height_band_homotopyEquiv_of_regular_end_windows
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_retract_to_lower_level
+          #print axioms Uniruledness.AbelianCover.exists_low_dimensional_map_homotopy_into_padded_lower_morse_band
+          #print axioms Uniruledness.AbelianCover.exists_separated_regular_height_windows
+          #print axioms Uniruledness.AbelianCover.path_homotopic_of_map_heightBandLowerInclusion
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_heightBandLowerInclusion_injective
+          #print axioms Uniruledness.AbelianCover.loop_class_in_range_of_lifted_endpoint_tracks
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_heightBandLowerInclusion_surjective
+          #print axioms Uniruledness.AbelianCover.morseCriticalIndex_neg
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_heightBandLowerLevelInclusion_bijective
+          #print axioms Uniruledness.AbelianCover.fundamentalGroup_heightBandUpperLevelInclusion_bijective_of_index_one
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.exists_of_eqOn_compl_preserving_lower_coverage
+          #print axioms Uniruledness.AbelianCover.exists_normalization_morse_core_with_level_relations
           LEAN

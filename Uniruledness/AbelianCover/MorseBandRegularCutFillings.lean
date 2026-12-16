@@ -35,6 +35,42 @@ theorem exists_closed_regular_height_window (f : M → ℝ)
     exact ⟨by linarith [hy.1], by linarith [hy.2]⟩
   exact (hSub hBall) ⟨y, h, rfl⟩
 
+/-- Choose one regular window size for two end levels
+and a regular cut, keeping the three windows separated. -/
+theorem exists_separated_regular_height_windows
+    (f : M → ℝ) (hFinite : {p | mfderiv (J ι) R f p = 0}.Finite)
+    {a c b : ℝ} (hac : a < c) (hcb : c < b)
+    (hRegA : ∀ y, f y = a → mfderiv (J ι) R f y ≠ 0)
+    (hRegB : ∀ y, f y = b → mfderiv (J ι) R f y ≠ 0)
+    (hRegC : ∀ y, f y = c → mfderiv (J ι) R f y ≠ 0) :
+    ∃ η > 0, a + η ≤ c - η ∧ c + η ≤ b - η ∧
+      (∀ y, f y ∈ Icc (a - η) (a + η) → mfderiv (J ι) R f y ≠ 0) ∧
+      (∀ y, f y ∈ Icc (b - η) (b + η) → mfderiv (J ι) R f y ≠ 0) ∧
+      (∀ y, f y ∈ Icc (c - η) (c + η) → mfderiv (J ι) R f y ≠ 0) := by
+  obtain ⟨δa, hδa, hWa⟩ := exists_closed_regular_height_window f hFinite a hRegA
+  obtain ⟨δb, hδb, hWb⟩ := exists_closed_regular_height_window f hFinite b hRegB
+  obtain ⟨δc, hδc, hWc⟩ := exists_closed_regular_height_window f hFinite c hRegC
+  let η := min (min δa δb) (min δc (min ((c - a) / 2) ((b - c) / 2)))
+  have hη : 0 < η := lt_min (lt_min hδa hδb)
+    (lt_min hδc (lt_min (half_pos (sub_pos.mpr hac)) (half_pos (sub_pos.mpr hcb))))
+  have hηa : η ≤ δa := (min_le_left _ _).trans (min_le_left _ _)
+  have hηb : η ≤ δb := (min_le_left _ _).trans (min_le_right _ _)
+  have hηc : η ≤ δc := (min_le_right _ _).trans (min_le_left _ _)
+  have hSep₁ : a + η ≤ c - η := by
+    have h := (min_le_right (min δa δb) _).trans
+      ((min_le_right δc _).trans (min_le_left ((c - a) / 2) ((b - c) / 2)))
+    dsimp [η]
+    linarith
+  have hSep₂ : c + η ≤ b - η := by
+    have h := (min_le_right (min δa δb) _).trans
+      ((min_le_right δc _).trans (min_le_right ((c - a) / 2) ((b - c) / 2)))
+    dsimp [η]
+    linarith
+  exact ⟨η, hη, hSep₁, hSep₂,
+    (fun y hy => hWa y ⟨by linarith [hy.1], by linarith [hy.2]⟩),
+    (fun y hy => hWb y ⟨by linarith [hy.1], by linarith [hy.2]⟩),
+    (fun y hy => hWc y ⟨by linarith [hy.1], by linarith [hy.2]⟩)⟩
+
 /-- Transfer a cubical filling across a high-index part of a
 proper Morse band when the ends and the cut are regular. -/
 theorem exists_cubical_filling_below_regular_morse_cut
@@ -55,31 +91,10 @@ theorem exists_cubical_filling_below_regular_morse_cut
     (hF : ∀ x ∈ Cube.boundary (Fin d), f (F x).val ≤ c) :
     ∃ G : C(I^(Fin d), ↥(f ⁻¹' Icc a c)),
       ∀ x ∈ Cube.boundary (Fin d), (G x).val = (F x).val := by
-  obtain ⟨δa, hδa, hWa⟩ := exists_closed_regular_height_window f hFinite a hRegA
-  obtain ⟨δb, hδb, hWb⟩ := exists_closed_regular_height_window f hFinite b hRegB
-  obtain ⟨δc, hδc, hWc⟩ := exists_closed_regular_height_window f hFinite c hRegC
-  let η := min (min δa δb) (min δc (min ((c - a) / 2) ((b - c) / 2)))
-  have hη : 0 < η := lt_min (lt_min hδa hδb)
-    (lt_min hδc (lt_min (half_pos (sub_pos.mpr hac)) (half_pos (sub_pos.mpr hcb))))
-  have hηa : η ≤ δa := (min_le_left _ _).trans (min_le_left _ _)
-  have hηb : η ≤ δb := (min_le_left _ _).trans (min_le_right _ _)
-  have hηc : η ≤ δc := (min_le_right _ _).trans (min_le_left _ _)
-  have hSep₁ : a + η ≤ c - η := by
-    have h := (min_le_right (min δa δb) _).trans
-      ((min_le_right δc _).trans (min_le_left ((c - a) / 2) ((b - c) / 2)))
-    dsimp [η]
-    linarith
-  have hSep₂ : c + η ≤ b - η := by
-    have h := (min_le_right (min δa δb) _).trans
-      ((min_le_right δc _).trans (min_le_right ((c - a) / 2) ((b - c) / 2)))
-    dsimp [η]
-    linarith
+  obtain ⟨η, hη, hSep₁, hSep₂, hWa, hWb, hWc⟩ :=
+    exists_separated_regular_height_windows f hFinite hac hcb hRegA hRegB hRegC
   exact exists_cubical_filling_in_lower_morse_band f hf hCompact hFinite hDistinct hMorse
-    hη hSep₁ hSep₂
-    (fun y hy => hWa y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-    (fun y hy => hWb y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-    (fun y hy => hWc y ⟨by linarith [hy.1], by linarith [hy.2]⟩)
-    hIndex F hF
+    hη hSep₁ hSep₂ hWa hWb hWc hIndex F hF
 
 end
 
