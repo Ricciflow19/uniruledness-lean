@@ -22,7 +22,9 @@ private abbrev Model (I : Type) [Fintype I] := 𝓘(ℝ, I → ℝ)
 private abbrev R := 𝓘(ℝ, ℝ)
 
 omit [T2Space M] [SigmaCompactSpace M] [ConnectedSpace M] in
-private theorem centeredMorseHessian_eq_of_add_constant_germ
+/-- Adding a constant to a height germ preserves its
+Hessian in the centered preferred coordinates. -/
+theorem centeredMorseHessian_eq_of_add_constant_germ
     {f g : M → ℝ} {x : M} {a : ℝ} (he : g =ᶠ[𝓝 x] fun y => f y + a) :
     morseHessianMatrix (centeredMorseCoordinateFunction (I := I) g x) 0 =
       morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f x) 0 := by

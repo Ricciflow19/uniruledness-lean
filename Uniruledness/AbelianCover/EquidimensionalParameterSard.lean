@@ -165,6 +165,60 @@ theorem measure_singular_equidimensional_parameters_of_local_charts
   rintro _ ⟨w, hw, rfl⟩
   exact ⟨C w, ⟨hw.2.2 hw.1, hw.2.1⟩, rfl⟩
 
+set_option maxHeartbeats 5900000 in
+/-- The local null-set theorem also applies when there are
+fewer auxiliary coordinates than equations. Additional
+coordinates on which the equations are constant reduce
+this case to the equidimensional theorem. -/
+theorem measure_singular_parameters_of_local_charts_of_finrank_le
+    {A : Type*} [TopologicalSpace A] [SecondCountableTopology A]
+    (μ : Measure P) [IsAddHaarMeasure μ] {S : Set (P × A)}
+    (hDim : finrank ℝ X ≤ finrank ℝ F)
+    (hLocal : ∀ z ∈ S, ∃ (c : A → X) (g : P × X → F) (U : Set (P × X)),
+      ContinuousAt c z.2 ∧ IsOpen U ∧ (z.1, c z.2) ∈ U ∧ ContDiffOn ℝ ∞ g U ∧
+      Surjective (fderiv ℝ g (z.1, c z.2)) ∧
+      ∀ᶠ w in 𝓝 z, w ∈ S → g (w.1, c w.2) = 0 ∧
+        ¬ Surjective ((fderiv ℝ g (w.1, c w.2)).comp vertical)) :
+    μ (Prod.fst '' S) = 0 := by
+  let N := Fin (finrank ℝ F - finrank ℝ X) → ℝ
+  have hEqDim : finrank ℝ (X × N) = finrank ℝ F := by
+    rw [Module.finrank_prod]
+    change finrank ℝ X + finrank ℝ (Fin (finrank ℝ F - finrank ℝ X) → ℝ) = _
+    rw [Module.finrank_fin_fun]
+    omega
+  let L : P × (X × N) →L[ℝ] P × X := (ContinuousLinearMap.fst ℝ P (X × N)).prod
+    ((ContinuousLinearMap.fst ℝ X N).comp (ContinuousLinearMap.snd ℝ P (X × N)))
+  have hL : Surjective L := fun w => ⟨(w.1, w.2, 0), rfl⟩
+  apply measure_singular_equidimensional_parameters_of_local_charts (X := X × N) (F := F) μ hEqDim
+  intro z hz
+  obtain ⟨c, g, U, hc, hU, hzU, hg, hReg, hEv⟩ := hLocal z hz
+  let c' (x : A) := (c x, (0 : N))
+  let U' := L ⁻¹' U
+  let g' := g ∘ L
+  have hD {w : P × (X × N)} (hw : L w ∈ U) :
+      fderiv ℝ g' w = (fderiv ℝ g (L w)).comp L := by
+    have hgAt := ((hg.contDiffAt (hU.mem_nhds hw)).differentiableAt (by simp)).hasFDerivAt
+    exact (hgAt.comp w L.hasFDerivAt).fderiv
+  have hAt : L (z.1, c' z.2) ∈ U := hzU
+  refine ⟨c', g', U', hc.prodMk continuousAt_const, hU.preimage L.continuous, hAt,
+    hg.comp L.contDiff.contDiffOn (fun _ hw => hw), ?_, ?_⟩
+  · rw [hD hAt]
+    exact hReg.comp hL
+  · have hCont : ContinuousAt (fun w : P × A => (w.1, c w.2)) z :=
+      continuousAt_fst.prodMk (hc.comp continuousAt_snd)
+    have hNear := hCont.eventually (hU.eventually_mem hzU)
+    filter_upwards [hNear, hEv] with w hw hCond hwS
+    obtain ⟨hZero, hSing⟩ := hCond hwS
+    refine ⟨hZero, ?_⟩
+    have hAt' : L (w.1, c' w.2) ∈ U := hw
+    rw [hD hAt']
+    intro hOnto
+    apply hSing
+    intro v
+    obtain ⟨u, hu⟩ := hOnto v
+    refine ⟨u.1, ?_⟩
+    exact hu
+
 end
 
 end Uniruledness.AbelianCover

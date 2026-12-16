@@ -26,8 +26,8 @@ private abbrev Model (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := �
 private abbrev R := Model ℝ
 
 set_option maxHeartbeats 8500000 in
-/-- When the two connecting spheres have complementary
-dimensions, a modification of the gradient field in a
+/-- When the sum of the connecting sphere dimensions is
+at most the level dimension, a modification of the gradient field in a
 lower regular strip makes their intersection transverse
 in the actual regular level. The intersection still
 parametrizes precisely the connecting trajectories. -/
@@ -47,7 +47,7 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
     (hK : IsCompact (f ⁻¹' Icc l u))
     (hPos : ∀ x, f x ∈ Icc l u → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f x (W x))
     [Nonempty {x : M // f x = b}] {d : ℕ} (A : RegularLevelAtlas (I := I) f b d)
-    (hDim : finrank ℝ D + finrank ℝ D' = d) (p q : M) :
+    (hDim : finrank ℝ D + finrank ℝ D' ≤ d) (p q : M) :
     let N := {x : M // f x = b}
     letI := A.chartedSpace
     ∀ (e : P → N) (j : Q → N),
@@ -86,10 +86,10 @@ theorem exists_gradientFlow_with_transverse_connecting_orbits
       rw [show f x = b from hx]
       exact ⟨hLb.le, hb.le⟩)
   let : CompactSpace N := isCompact_iff_compactSpace.mp hLevel
-  have hDIM : finrank ℝ D + finrank ℝ D' = finrank ℝ (Fin d → ℝ) :=
-    hDim.trans (Module.finrank_fin_fun (R := ℝ) (n := d)).symm
+  have hDIM : finrank ℝ D + finrank ℝ D' ≤ finrank ℝ (Fin d → ℝ) :=
+    hDim.trans_eq (Module.finrank_fin_fun (R := ℝ) (n := d)).symm
   obtain ⟨S, hSrc, hTgt, hS, hSi, hTime, hS₀, hTrans, hFinite⟩ :=
-    exists_transverse_intersection_after_compact_ambient_isotopy e j he hj hDIM
+    exists_transverse_intersection_after_compact_ambient_isotopy_of_finrank_le e j he hj hDIM
   obtain ⟨V, Ψ, hV, hΨ, hZero', hFlow', hAdd', hSlope, hMatch, hBack, hForth⟩ :=
     exists_gradientFlow_realizing_level_isotopy f hf W hW hK₀ hOff Φ hΦ hZero hFlow hAdd hNonneg
       hl ha₀ ha₁ ha₂ hb hK hPos A S hSrc hTgt hS hSi hTime hS₀

@@ -29,16 +29,16 @@ private abbrev Model (D : Type*) [NormedAddCommGroup D] [NormedSpace ℝ D] := �
 set_option maxHeartbeats 7800000 in
 /-- The nontransverse parameters have measure zero when the
 parameter variation of the first map covers all target
-directions and the two source dimensions sum to the target
-dimension. -/
-theorem measure_nontransverse_intersection_parameters_eq_zero
+directions and the sum of the source dimensions is at most
+the target dimension. -/
+theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
     (μ : Measure A) [IsAddHaarMeasure μ]
     (T : M × A → M) {U : Set A} (hU : IsOpen U)
     (hT : ContMDiffOn ((Model F).prod (Model A)) (Model F) ∞ T ((univ : Set M) ×ˢ U))
     (hSub : ∀ x a, a ∈ U → Surjective (mfderiv (Model A) (Model F) (fun b => T (x, b)) a))
     (e : P → M) (j : Q → M)
     (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
-    (hDim : finrank ℝ D + finrank ℝ D' = finrank ℝ F) :
+    (hDim : finrank ℝ D + finrank ℝ D' ≤ finrank ℝ F) :
     let E (a : A) (x : P) := T (e x, a)
     μ (Prod.fst '' {z : A × (P × Q) | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
       ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}) = 0 := by
@@ -46,8 +46,8 @@ theorem measure_nontransverse_intersection_parameters_eq_zero
   let S : Set (A × (P × Q)) := {z | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
     ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}
   change μ (Prod.fst '' S) = 0
-  apply measure_singular_equidimensional_parameters_of_local_charts (X := D × D') (F := F) μ
-    (by rw [Module.finrank_prod, hDim])
+  apply measure_singular_parameters_of_local_charts_of_finrank_le (X := D × D') (F := F) μ
+    (by rw [Module.finrank_prod]; exact hDim)
   rintro ⟨a, x, y⟩ ⟨ha, hMeet, _⟩
   let c₁ := chartAt D x
   let c₂ := chartAt D' y
@@ -162,6 +162,23 @@ theorem measure_nontransverse_intersection_parameters_eq_zero
     change Surjective (fderiv ℝ (G ∘ fun u : D × D' => (z.1, u)) w)
     rw [hEq]
     exact hOnto
+
+/-- The nontransverse parameters have measure zero when the
+parameter variation of the first map covers all target
+directions and the two source dimensions sum to the target
+dimension. -/
+theorem measure_nontransverse_intersection_parameters_eq_zero
+    (μ : Measure A) [IsAddHaarMeasure μ]
+    (T : M × A → M) {U : Set A} (hU : IsOpen U)
+    (hT : ContMDiffOn ((Model F).prod (Model A)) (Model F) ∞ T ((univ : Set M) ×ˢ U))
+    (hSub : ∀ x a, a ∈ U → Surjective (mfderiv (Model A) (Model F) (fun b => T (x, b)) a))
+    (e : P → M) (j : Q → M)
+    (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (hDim : finrank ℝ D + finrank ℝ D' = finrank ℝ F) :
+    let E (a : A) (x : P) := T (e x, a)
+    μ (Prod.fst '' {z : A × (P × Q) | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
+      ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}) = 0 :=
+  measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le μ T hU hT hSub e j he hj hDim.le
 
 end
 

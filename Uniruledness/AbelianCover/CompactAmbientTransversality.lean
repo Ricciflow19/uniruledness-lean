@@ -134,10 +134,10 @@ variable {D D' F P Q M : Type}
 set_option maxHeartbeats 5200000 in
 /-- Move the first map by an ambient isotopy so that its image
 meets the second image transversely and in finitely many points. -/
-theorem exists_transverse_intersection_after_compact_ambient_isotopy
+theorem exists_transverse_intersection_after_compact_ambient_isotopy_of_finrank_le
     (e : P → M) (j : Q → M)
     (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
-    (hDim : finrank ℝ D + finrank ℝ D' = finrank ℝ F) :
+    (hDim : finrank ℝ D + finrank ℝ D' ≤ finrank ℝ F) :
     ∃ H : OpenPartialHomeomorph (M × ℝ) (M × ℝ),
       H.source = (univ : Set M) ×ˢ Ioo (-1 : ℝ) 2 ∧ H.target = H.source ∧
       ContMDiffOn ((Model F).prod (Model ℝ)) ((Model F).prod (Model ℝ)) ∞ H H.source ∧
@@ -156,7 +156,7 @@ theorem exists_transverse_intersection_after_compact_ambient_isotopy
     z.1 ∈ U ∧ T (e z.2.1, z.1) = j z.2.2 ∧
     ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (fun x => T (e x, z.1)) j z.2.1 z.2.2}
   have hNull : volume Bad = 0 :=
-    measure_nontransverse_intersection_parameters_eq_zero volume T hU hT hSub e j he hj hDim
+    measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le volume T hU hT hSub e j he hj hDim
   obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds h0U)
   obtain ⟨a, ha, hGood⟩ : ∃ a ∈ ball (0 : A) (ε / 2), a ∉ Bad := by
     by_contra! h
@@ -200,8 +200,32 @@ theorem exists_transverse_intersection_after_compact_ambient_isotopy
     by_contra hn
     have haU : a ∈ U := by simpa [p] using hBall 1 hOne
     exact hGood ⟨(a, x, y), ⟨haU, h, hn⟩, rfl⟩
-  exact ⟨H, hHS, hHT.trans hHS.symm, hH, hHi, hTime, hH0,
-    hTrans, finite_intersection_of_complementary_transverse_maps_in_charts e₁ j hE₁ hj hDim hTrans⟩
+  have hFinite : (range e₁ ∩ range j).Finite := by
+    rcases hDim.eq_or_lt with h | h
+    · exact finite_intersection_of_complementary_transverse_maps_in_charts e₁ j hE₁ hj h hTrans
+    · have hEmpty : range e₁ ∩ range j = ∅ := by
+        apply Set.eq_empty_iff_forall_notMem.mpr
+        rintro u ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
+        exact h.not_ge (hTrans x y (hx.trans hy.symm)).finrank_le
+      rw [hEmpty]
+      exact finite_empty
+  exact ⟨H, hHS, hHT.trans hHS.symm, hH, hHi, hTime, hH0, hTrans, hFinite⟩
+
+/-- Move the first map by an ambient isotopy so that its image
+meets the second image transversely and in finitely many points. -/
+theorem exists_transverse_intersection_after_compact_ambient_isotopy
+    (e : P → M) (j : Q → M)
+    (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (hDim : finrank ℝ D + finrank ℝ D' = finrank ℝ F) :
+    ∃ H : OpenPartialHomeomorph (M × ℝ) (M × ℝ),
+      H.source = (univ : Set M) ×ˢ Ioo (-1 : ℝ) 2 ∧ H.target = H.source ∧
+      ContMDiffOn ((Model F).prod (Model ℝ)) ((Model F).prod (Model ℝ)) ∞ H H.source ∧
+      ContMDiffOn ((Model F).prod (Model ℝ)) ((Model F).prod (Model ℝ)) ∞ H.symm H.target ∧
+      (∀ z ∈ H.source, (H z).2 = z.2) ∧ (∀ x : M, H (x, 0) = (x, 0)) ∧
+      let e₁ (x : P) := (H (e x, 1)).1
+      (∀ x y, e₁ x = j y → IsTransverseIntersectionAt (D := D) (D' := D') (F := F) e₁ j x y) ∧
+      (range e₁ ∩ range j).Finite :=
+  exists_transverse_intersection_after_compact_ambient_isotopy_of_finrank_le e j he hj hDim.le
 
 end Transversality
 

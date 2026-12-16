@@ -81,6 +81,16 @@ def IsTransverseIntersectionAt (e : P → M) (j : Q → M) (x : P) (y : Q) : Pro
     ContMDiffOn (Model F) (Model F) ∞ c.symm c.target ∧
     Surjective (fderiv ℝ (intersectionEquationInCharts e j c₁ c₂ c) (c₁ x, c₂ y))
 
+/-- Transversality requires the two source dimensions
+to sum to at least the target dimension. -/
+theorem IsTransverseIntersectionAt.finrank_le {e : P → M} {j : Q → M} {x : P} {y : Q}
+    (h : IsTransverseIntersectionAt (D := D) (D' := D') (F := F) e j x y) :
+    finrank ℝ F ≤ finrank ℝ D + finrank ℝ D' := by
+  obtain ⟨c₁, c₂, c, _, _, _, _, _, _, _, _, hs⟩ := h
+  have he := LinearMap.finrank_le_finrank_of_surjective
+    (f := (fderiv ℝ (intersectionEquationInCharts e j c₁ c₂ c) (c₁ x, c₂ y)).toLinearMap) hs
+  rwa [Module.finrank_prod] at he
+
 /-- Difference of the two maps expressed in their canonical charts. -/
 def localIntersectionEquation (e : P → M) (j : Q → M) (x : P) (y : Q) (z : D × D') : F :=
   intersectionEquationInCharts e j (chartAt D x) (chartAt D' y) (chartAt F (e x)) z

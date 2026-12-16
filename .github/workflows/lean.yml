@@ -4022,4 +4022,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_transported_negative_morse_sectors_below_critical_height
           #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_aligned_disk_chart
           #print axioms Uniruledness.AbelianCover.exists_reorder_morse_critical_values_of_no_connecting_orbit
+          #print axioms Uniruledness.AbelianCover.IsTransverseIntersectionAt.finrank_le
+          #print axioms Uniruledness.AbelianCover.measure_singular_parameters_of_local_charts_of_finrank_le
+          #print axioms Uniruledness.AbelianCover.measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
+          #print axioms Uniruledness.AbelianCover.exists_transverse_intersection_after_compact_ambient_isotopy_of_finrank_le
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_transverse_connecting_orbits_of_finrank_le
+          #print axioms Uniruledness.AbelianCover.centeredMorseHessian_eq_of_add_constant_germ
+          #print axioms Uniruledness.AbelianCover.exists_orbit_hit_between_limit_heights
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_reorder_adjacent_critical_values_of_dimension
           LEAN
