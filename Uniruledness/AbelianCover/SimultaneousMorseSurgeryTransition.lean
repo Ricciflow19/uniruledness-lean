@@ -55,6 +55,7 @@ theorem exists_simultaneous_morseSurgeryTransition (f : M → ℝ)
         (H : ι → OpenPartialHomeomorph (E × Sphere V) {x // f x = c + t}),
         Pairwise (fun i j => Disjoint (T i).target (T j).target) ∧
         Pairwise (fun i j => Disjoint (H i).target (H j).target) ∧
+        (∀ x : {x // f x = c + t}, ρ x.val ≤ morseSurgeryRadius t r₁ → ∃ i, x ∈ (H i).target) ∧
         (∀ i, (T i).source = univ ×ˢ ball (0 : V) r₃ ∧
           (T i).target = {x | x.val ∈ (e i).source ∧ ρ x.val < morseSurgeryRadius t r₃} ∧
           (H i).source = ball (0 : E) r₂ ×ˢ univ ∧
@@ -152,7 +153,12 @@ theorem exists_simultaneous_morseSurgeryTransition (f : M → ℝ)
       rw [hHE i z hz, (e i).right_inv hZ]
     rw [hExact i _ hX.1 (hCoord.symm ▸ hRZ), hCoord]
     exact positiveQuadraticMorseLevel_radius t ht z
-  refine ⟨ρ, hρ, T, H, hTD, hHD,
+  have hCover (x : {x // f x = c + t}) (hx : ρ x.val ≤ morseSurgeryRadius t r₁) :
+      ∃ i, x ∈ (H i).target := by
+    have hBound := hx.trans_lt (hMono hr₁.le hr₂.le h12)
+    obtain ⟨i, hXi, _⟩ := hInside x.val (hBound.trans_le hR₂)
+    exact ⟨i, (hHT i).symm ▸ ⟨hXi, hBound⟩⟩
+  refine ⟨ρ, hρ, T, H, hTD, hHD, hCover,
     fun i => ⟨hTS i, hTT i, hHS i, hHT i, hT i, hTi i, hH i, hHi i,
       hRadT i, hRadH i, hTE i, hHE i⟩, D, hExterior, ?_⟩
   intro i r hr p q

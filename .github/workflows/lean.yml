@@ -4325,4 +4325,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smoothMorseRadiusCutoff_of_disjoint_charts
           #print axioms Uniruledness.AbelianCover.exists_simultaneous_morseCollar_ambientDiffeomorph
           #print axioms Uniruledness.AbelianCover.exists_simultaneous_morseSurgeryTransition
+          #print axioms Uniruledness.AbelianCover.sigmaManifold_isManifold
+          #print axioms Uniruledness.AbelianCover.sigmaManifold_isLocalDiffeomorph_of_pieces
+          #print axioms Uniruledness.AbelianCover.exists_openOverlapGlue_diffeomorph_of_covering_local_diffeomorphs
+          #print axioms Uniruledness.AbelianCover.exists_simultaneousFramedSurgery_realizes_morseTransition
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_diagonal_morse_charts_with_fixed_models
+          #print axioms Uniruledness.AbelianCover.exists_framed_circle_surgeries_realizing_indexTwo_critical_level
+          #print axioms Uniruledness.AbelianCover.exists_common_level_surgery_of_adjacent_index_two_pair
           LEAN

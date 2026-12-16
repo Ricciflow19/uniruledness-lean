@@ -35,7 +35,9 @@ theorem openOverlapGlue_isLocalDiffeomorph_inclusions (e : OpenPartialHomeomorph
       (fun c hc => Or.inr ⟨c, hc, rfl⟩)⟩
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] [IsManifold 𝓘(ℝ, E) ∞ N] [IsManifold 𝓘(ℝ, F) ∞ P] in
-private theorem localDiffeomorph_lift_from_piece {a : M → N} {f : M → P} {lift : N → P}
+/-- A lifted map is a local diffeomorphism at the image of a source
+point when both the inclusion and the map on that piece are. -/
+theorem localDiffeomorph_lift_from_piece {a : M → N} {f : M → P} {lift : N → P}
     (hF : ∀ x, lift (a x) = f x) (x : M)
     (ha : IsLocalDiffeomorphAt (Model E) (Model E) ∞ a x)
     (hf : IsLocalDiffeomorphAt (Model E) (Model F) ∞ f x) :
