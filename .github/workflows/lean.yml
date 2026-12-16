@@ -3694,4 +3694,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_bordism_with_smooth_boundary_collars
           #print axioms Uniruledness.AbelianCover.SmoothBoundaryCollarPair.exists_bordism_morse_height
           #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_bordism_morse_height
+          #print axioms Uniruledness.AbelianCover.diskCylinderBoundaryRetraction_val_of_mem
+          #print axioms Uniruledness.AbelianCover.exists_disk_homotopy_extension
+          #print axioms Uniruledness.AbelianCover.cubeToSupNormDisk_unitNorm_iff
+          #print axioms Uniruledness.AbelianCover.exists_cube_boundary_homotopy_extension
+          #print axioms Uniruledness.AbelianCover.exists_cube_prism_boundary_homotopy_extension
+          #print axioms Uniruledness.AbelianCover.exists_cube_prism_boundary_pasting
+          #print axioms Uniruledness.AbelianCover.exists_cube_pair_homotopy_with_lift_of_homotopyGroup_surjective
+          #print axioms Uniruledness.AbelianCover.cube_homotopicRel_of_lifted_boundary_backtrack
+          #print axioms Uniruledness.AbelianCover.exists_cube_homotopicRel_into_image_of_homotopyGroup_surjective
+          #print axioms Uniruledness.AbelianCover.squareBoundary_homotopicRel_const_of_simplyConnected
+          #print axioms Uniruledness.AbelianCover.normalization_incoming_path_homotopic_into_boundary
+          #print axioms Uniruledness.AbelianCover.normalization_incoming_disk_homotopic_rel_boundary
           LEAN
