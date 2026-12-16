@@ -4399,4 +4399,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_spliced_singleMorseTrace
           #print axioms Uniruledness.AbelianCover.exists_spliced_framedCircleSurgery_morseBand
           #print axioms Uniruledness.AbelianCover.exists_compactlySupported_gradientLikeField_matching_closed_sets
+          #print axioms Uniruledness.AbelianCover.exists_full_quadratic_chart_of_open_parametrization
+          #print axioms Uniruledness.AbelianCover.exists_compactMorseBand_flow_matching_compactChartSets
+          #print axioms Uniruledness.AbelianCover.morseGradientFlow_on_marked_negative_disk
+          #print axioms Uniruledness.AbelianCover.exists_morseBand_flow_with_marked_negative_disk
+          #print axioms Uniruledness.AbelianCover.exists_full_circleSurgeryTrace_negativeDisk_chart
+          #print axioms Uniruledness.AbelianCover.exists_compactMorseBand_flow_preserving_one_marked_disk
           LEAN
