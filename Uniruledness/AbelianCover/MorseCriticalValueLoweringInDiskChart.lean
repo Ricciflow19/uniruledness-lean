@@ -38,7 +38,8 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     {c d ρ : ℝ} (hcd : c < d) (hdp : d < f p) (hρ : 0 < ρ)
     (hDomain : closedBall (0 : E) (Real.sqrt (f p - c)) ×ˢ closedBall (0 : V) ρ ⊆ T.source) :
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = d ∧ (∀ y, g y ≤ f y) ∧
-      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ) ∧
+      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ici c ∧
+        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p)) ∧
       {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
       (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
       ∀ z ∈ T.source, z ≠ 0 →
@@ -78,6 +79,14 @@ theorem exists_lower_morse_critical_value_in_disk_chart
   have hKT : K ⊆ T.target := by
     rintro _ ⟨z, hz, rfl⟩
     exact T.map_source (hDomain hz)
+  have hKHeight : K ⊆ f ⁻¹' Ici c := by
+    rintro y ⟨z, hz, rfl⟩
+    change c ≤ f (T z)
+    rw [hHeight z (hDomain hz)]
+    have hCap := pow_le_pow_left₀ (norm_nonneg z.1) (mem_closedBall_zero_iff.mp hz.1) 2
+    rw [Real.sq_sqrt hGap.le] at hCap
+    change c ≤ f p + (‖z.2‖ ^ 2 - ‖z.1‖ ^ 2)
+    linarith [sq_nonneg ‖z.2‖]
   have hCentre : (0 : E × V) ∈ T.source :=
     hDomain ⟨mem_closedBall_self (Real.sqrt_nonneg _), mem_closedBall_self hρ.le⟩
   have hValue : g p = d := by
@@ -113,6 +122,10 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     rw [T.left_inv hz, hDerivative hν hModel hz] at he
     exact he.symm.trans (fderiv_loweredWeightedQuadraticMorse_eq_zero_iff hκ.le
       (hν.differentiable (by simp)) hνD z)
+  have hCenterCrit (y : M) (hyT : y ∈ T.target) (hy : mfderiv (Model D) R f y = 0) : y = p := by
+    have he := (hDetect hf contDiff_const (fun s => by simp) hModelF _ (T.map_target hyT)).mp
+      ((T.right_inv hyT).symm ▸ hy)
+    exact (T.right_inv hyT).symm.trans ((congrArg T he).trans hp)
   have hGermOff {y : M} (hy : y ∉ T.target) : g =ᶠ[𝓝 y] f :=
     (hK.isClosed.isOpen_compl.eventually_mem (show y ∈ Kᶜ from fun h => hy (hKT h))).mono hOff
   have hInvP : T.symm p = 0 := hp ▸ T.left_inv hCentre
@@ -136,7 +149,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     change g y = f y + -θ (f p - weightedMorseRadiusSq κ (T.symm y)) at he
     rw [hθY] at he
     exact he
-  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff⟩, ?_, ?_, ?_⟩
+  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff, hKHeight, fun y hy => hCenterCrit y (hKT hy)⟩, ?_, ?_, ?_⟩
   · ext y
     change mfderiv (Model D) R g y = 0 ↔ mfderiv (Model D) R f y = 0
     by_cases hy : y ∈ T.target
@@ -147,9 +160,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
       rfl
   · intro y hy
     by_cases hyT : y ∈ T.target
-    · have he := (hDetect hf contDiff_const (fun s => by simp) hModelF _ (T.map_target hyT)).mp
-        ((T.right_inv hyT).symm ▸ hy)
-      have hyp : y = p := (T.right_inv hyT).symm.trans ((congrArg T he).trans hp)
+    · have hyp : y = p := hCenterCrit y hyT hy
       subst y
       exact ⟨-θ (f p), hGermP⟩
     · exact ⟨0, (hGermOff hyT).mono (fun _ hs => hs.trans (add_zero _).symm)⟩

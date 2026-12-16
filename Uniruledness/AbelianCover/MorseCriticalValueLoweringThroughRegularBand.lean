@@ -46,7 +46,10 @@ theorem exists_lower_morse_critical_value_through_regular_band
     {U : Set M} (hU : IsOpen U) (hpU : p ∈ U) (hUS : U ⊆ c.source)
     (hMatch : ∀ y ∈ U, W y = morseChartGradientField c y) :
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = b ∧ (∀ y, g y ≤ f y) ∧
-      (∃ K : Set M, IsCompact K ∧ EqOn g f Kᶜ) ∧
+      (∃ K : Set M, IsCompact K ∧ EqOn g f Kᶜ ∧ K ⊆ f ⁻¹' Ioi d ∧
+        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p) ∧
+        (∀ y ∈ K, y ≠ p → (0 : ℝ) < mfderiv (Model D) R f y (W y))) ∧
+      (∀ l u, IsCompact (g ⁻¹' Icc l u)) ∧
       {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
       (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
       ∀ y, ∃ a : ℝ, 0 < a ∧
@@ -59,9 +62,37 @@ theorem exists_lower_morse_critical_value_through_regular_band
   obtain ⟨ρ, hρ, T, hDomain, hT, hTi, hpT, hHeightT, _, hAligned⟩ :=
     exists_transported_quadratic_negative_morse_disk f hf W hW Φ hΦ hZero hFlow hAdd
       hNonneg hCompact hdk (hkb.trans hbp) hPos c hc hci h₀ hHeight hU hpU hUS hMatch
-  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff⟩, hCrit, hGerm, hModelSlope⟩ :=
+  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff, hKHeight, hKCrit⟩, hCrit, hGerm, hModelSlope⟩ :=
     exists_lower_morse_critical_value_in_disk_chart f hf p T hT hTi hpT hHeightT hkb hbp hρ hDomain
-  refine ⟨g, hg, hVal, hBelow, ⟨K, hK, hOff⟩, hCrit, hGerm, fun y => ?_⟩
+  have hCompactG (l u : ℝ) : IsCompact (g ⁻¹' Icc l u) := by
+    apply (hK.union (hCompact l u)).of_isClosed_subset (isClosed_Icc.preimage hg.continuous)
+    intro y hy
+    by_cases hIn : y ∈ K
+    · exact Or.inl hIn
+    · exact Or.inr (show f y ∈ Icc l u from (hOff hIn) ▸ hy)
+  have hKLower : K ⊆ f ⁻¹' Ioi d := fun _ hy => hdk.trans_le (hKHeight hy)
+  have hOldModel (z : E × V) (hz : z ∈ T.source) (hne : z ≠ 0) :
+      0 < fderiv ℝ (f ∘ T) z (quadraticMorseGradientField z) := by
+    have hNear : f ∘ T =ᶠ[𝓝 z] quadraticMorseHeight (f p) :=
+      (T.open_source.eventually_mem hz).mono hHeightT
+    rw [hNear.fderiv_eq, fderiv_quadraticMorseHeight_gradientField]
+    apply mul_pos two_pos
+    change 0 < ‖z.1‖ ^ 2 + ‖z.2‖ ^ 2
+    by_contra! hh
+    have h₁ : z.1 = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖z.2‖])
+    have h₂ : z.2 = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖z.1‖])
+    exact hne (Prod.ext h₁ h₂)
+  have hKPos (y : M) (hy : y ∈ K) (hne : y ≠ p) :
+      (0 : ℝ) < mfderiv (Model D) R f y (W y) := by
+    let z := T.symm y
+    have hz : z ∈ T.source := T.map_target (hKT hy)
+    have hZ : z ≠ 0 := fun he => hne ((T.right_inv (hKT hy)).symm.trans ((congrArg T he).trans hpT))
+    obtain ⟨s, hs, hTest⟩ := hAligned z hz
+    let df : ℝ := mfderiv (Model D) R f (T z) (W (T z))
+    have hfTest : fderiv ℝ (f ∘ T) z (quadraticMorseGradientField z) = s * df := hTest f hf
+    have hPos : 0 < df := (mul_pos_iff_of_pos_left hs).mp (hfTest ▸ hOldModel z hz hZ)
+    exact T.right_inv (hKT hy) ▸ hPos
+  refine ⟨g, hg, hVal, hBelow, ⟨K, hK, hOff, hKLower, hKCrit, hKPos⟩, hCompactG, hCrit, hGerm, fun y => ?_⟩
   by_cases hy : y ∈ T.target
   · let z := T.symm y
     have hz : z ∈ T.source := T.map_target hy
@@ -79,16 +110,7 @@ theorem exists_lower_morse_critical_value_through_regular_band
       have hfZero : df = 0 := (mul_eq_zero.mp hfTest.symm).resolve_left hs.ne'
       exact ⟨1, one_pos, by rw [hgZero, hfZero, mul_zero]⟩
     · have hgPos : 0 < dg := (mul_pos_iff_of_pos_left hs).mp (hgTest ▸ hModelSlope z hz hZ)
-      have hNear : f ∘ T =ᶠ[𝓝 z] quadraticMorseHeight (f p) :=
-        (T.open_source.eventually_mem hz).mono hHeightT
-      rw [hNear.fderiv_eq, fderiv_quadraticMorseHeight_gradientField] at hfTest
-      have hRad : 0 < morseTransverseRadiusSq z := by
-        change 0 < ‖z.1‖ ^ 2 + ‖z.2‖ ^ 2
-        by_contra! hh
-        have h₁ : z.1 = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖z.2‖])
-        have h₂ : z.2 = 0 := norm_eq_zero.mp (by nlinarith [sq_nonneg ‖z.1‖])
-        exact hZ (Prod.ext h₁ h₂)
-      have hfPos : 0 < df := (mul_pos_iff_of_pos_left hs).mp (hfTest ▸ mul_pos two_pos hRad)
+      have hfPos : 0 < df := (mul_pos_iff_of_pos_left hs).mp (hfTest ▸ hOldModel z hz hZ)
       exact ⟨dg / df, div_pos hgPos hfPos, (div_mul_cancel₀ dg hfPos.ne').symm⟩
   · have hyK : y ∈ Kᶜ := fun hy' => hy (hKT hy')
     have he : g =ᶠ[𝓝 y] f := (hK.isClosed.isOpen_compl.eventually_mem hyK).mono hOff
