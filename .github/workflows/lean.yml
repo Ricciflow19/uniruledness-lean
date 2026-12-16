@@ -3716,4 +3716,18 @@ jobs:
           #print axioms Uniruledness.AbelianCover.birthDeathHeight_negative_directions_of_pos_axis
           #print axioms Uniruledness.AbelianCover.birthDeathHeight_negative_directions_of_neg_axis
           #print axioms Uniruledness.AbelianCover.exists_local_birthDeath_unfolding
+          #print axioms Uniruledness.AbelianCover.puncturedBallCylindricalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.norm_puncturedBallCylindricalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.restrictAmbientOpenDiffeomorph
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.restrictAmbient
+          #print axioms Uniruledness.AbelianCover.ProperCylindricalEnd.restrictAmbient_openTail
+          #print axioms Uniruledness.AbelianCover.exists_properCylindricalEnd_at_puncture
+          #print axioms Uniruledness.AbelianCover.centeredEuclideanManifoldChart_mem_source
+          #print axioms Uniruledness.AbelianCover.centeredEuclideanManifoldChart_apply
+          #print axioms Uniruledness.AbelianCover.centeredEuclideanManifoldChart_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.centeredEuclideanManifoldChart_symm_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.exists_cylindrical_ends_of_punctured_smooth_filling
+          #print axioms Uniruledness.AbelianCover.exists_morse_height_of_punctured_smooth_filling
+          #print axioms Uniruledness.AbelianCover.CollaredNormalizationManifold.interior_nonempty
+          #print axioms Uniruledness.AbelianCover.exists_normalization_twoConnected_filling_punctured_morse_height
           LEAN
