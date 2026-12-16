@@ -4267,4 +4267,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_diffeomorphic_circle_surgeries_of_homotopic_framed_cores
           #print axioms Uniruledness.AbelianCover.exists_aligned_framing_of_slide_after_retained_surgery
           #print axioms Uniruledness.AbelianCover.exists_diffeomorphic_circle_surgeries_after_retained_slide
+          #print axioms Uniruledness.AbelianCover.det_fderiv_chart_transition_pos_of_comparisons
+          #print axioms Uniruledness.AbelianCover.exists_height_preserving_orientation_reversal
+          #print axioms Uniruledness.AbelianCover.exists_positive_height_chart_comparison
+          #print axioms Uniruledness.AbelianCover.exists_oriented_regularLevelAtlas
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_boundarylessInterior
+          #print axioms Uniruledness.AbelianCover.positiveJacobianAtlas_opens
+          #print axioms Uniruledness.AbelianCover.exists_framed_belt_on_oriented_regular_level
+          #print axioms Uniruledness.AbelianCover.exists_framed_morse_belt_at_oriented_regular_level
+          #print axioms Uniruledness.AbelianCover.exists_normalization_core_with_traced_relations_and_framed_last_belt
           LEAN

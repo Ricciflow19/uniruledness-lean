@@ -14,7 +14,8 @@ variable {E V : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
-private theorem exists_linearIsometryEquiv_det_neg_one [Nontrivial V] :
+/-- A nonzero Euclidean space has a reflection of determinant negative one. -/
+theorem exists_linearIsometryEquiv_det_neg_one [Nontrivial V] :
     ∃ R : V ≃ₗᵢ[ℝ] V, R.toLinearMap.det = -1 := by
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   let K := (ℝ ∙ v)ᗮ
