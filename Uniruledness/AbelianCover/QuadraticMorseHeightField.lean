@@ -78,6 +78,22 @@ theorem quadraticMorseFunction_fderiv_ne_zero (w : E × V) (hw : w ≠ 0) :
   have hR : ‖w.2‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖w.1‖]
   exact hw (Prod.ext (norm_eq_zero.mp (sq_eq_zero_iff.mp hL)) (norm_eq_zero.mp (sq_eq_zero_iff.mp hR)))
 
+/-- The center is the unique critical point of the split quadratic
+Morse function. -/
+theorem quadraticMorseFunction_fderiv_zero_iff (z : E × V) :
+    fderiv ℝ quadraticMorseFunction z = 0 ↔ z = 0 := by
+  refine ⟨fun h => by_contra fun hz => quadraticMorseFunction_fderiv_ne_zero z hz h, ?_⟩
+  rintro rfl
+  have h₁ : DifferentiableAt ℝ (fun x : E × V => ‖x.1‖ ^ 2) 0 :=
+    ((contDiff_norm_sq ℝ).comp contDiff_fst : ContDiff ℝ 1 _).differentiable one_ne_zero _
+  have h₂ : DifferentiableAt ℝ (fun x : E × V => ‖x.2‖ ^ 2) 0 :=
+    ((contDiff_norm_sq ℝ).comp contDiff_snd : ContDiff ℝ 1 _).differentiable one_ne_zero _
+  change fderiv ℝ ((fun x : E × V => ‖x.2‖ ^ 2) - fun x => ‖x.1‖ ^ 2) 0 = 0
+  rw [fderiv_sub h₂ h₁]
+  apply ContinuousLinearMap.ext
+  intro v
+  simp [sub_apply, fderiv_squaredNorm_fst, fderiv_squaredNorm_snd]
+
 private theorem squaredNorm_directions (w : E × V) (hw : w ∈ quadraticMorseNonzeroDirections E V) :
     fderiv ℝ (fun x : E × V => ‖x.1‖ ^ 2) w (quadraticMorseHeightField w) = -(1 / 2 : ℝ) ∧
     fderiv ℝ (fun x : E × V => ‖x.2‖ ^ 2) w (quadraticMorseHeightField w) = (1 / 2 : ℝ) := by

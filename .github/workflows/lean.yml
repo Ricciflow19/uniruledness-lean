@@ -4363,4 +4363,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_common_level_surgery_of_adjacent_index_two_pair_in_window
           #print axioms Uniruledness.AbelianCover.height_tails_eq_of_perturbation_in_window
           #print axioms Uniruledness.AbelianCover.exists_relative_sequential_level_surgery_of_adjacent_index_two_pair
+          #print axioms Uniruledness.AbelianCover.morseTraceRadialStripDiffeomorph
+          #print axioms Uniruledness.AbelianCover.morseTraceAngularCollarDiffeomorph
+          #print axioms Uniruledness.AbelianCover.morseTraceHandleCollarDiffeomorph_height_radius
+          #print axioms Uniruledness.AbelianCover.exists_partialDiffeomorph_of_opens_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_morseTraceCapTransition
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_ambient_overlap
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryTrace_open_overlap
+          #print axioms Uniruledness.AbelianCover.openOverlapGlue_exists_smoothHeight
+          #print axioms Uniruledness.AbelianCover.quadraticMorseFunction_fderiv_zero_iff
+          #print axioms Uniruledness.AbelianCover.isCompact_openOverlapGlue_heightBand
+          #print axioms Uniruledness.AbelianCover.isCompact_circleSurgeryTrace_heightBand
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgery_morseTrace_height
           LEAN
