@@ -26,23 +26,20 @@ variable {A D D' F P Q M : Type*}
 
 private abbrev Model (D : Type*) [NormedAddCommGroup D] [NormedSpace ℝ D] := 𝓘(ℝ, D)
 
-set_option maxHeartbeats 7800000 in
+set_option maxHeartbeats 8100000 in
 /-- The nontransverse parameters have measure zero when the
-parameter variation of the first map covers all target
-directions and the sum of the source dimensions is at most
-the target dimension. -/
-theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
+parameter derivative is surjective at each intersection and
+the sum of the source dimensions is at most the target dimension. -/
+theorem measure_nontransverse_parameters_of_submersive_at_intersections
     (μ : Measure A) [IsAddHaarMeasure μ]
-    (T : M × A → M) {U : Set A} (hU : IsOpen U)
-    (hT : ContMDiffOn ((Model F).prod (Model A)) (Model F) ∞ T ((univ : Set M) ×ˢ U))
-    (hSub : ∀ x a, a ∈ U → Surjective (mfderiv (Model A) (Model F) (fun b => T (x, b)) a))
-    (e : P → M) (j : Q → M)
-    (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (E : A → P → M) {U : Set A} (hU : IsOpen U)
+    (hE : ContMDiffOn ((Model A).prod (Model D)) (Model F) ∞ (uncurry E) (U ×ˢ (univ : Set P)))
+    (j : Q → M) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (hSub : ∀ a x y, a ∈ U → E a x = j y →
+      Surjective (mfderiv (Model A) (Model F) (fun b => E b x) a))
     (hDim : finrank ℝ D + finrank ℝ D' ≤ finrank ℝ F) :
-    let E (a : A) (x : P) := T (e x, a)
     μ (Prod.fst '' {z : A × (P × Q) | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
       ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}) = 0 := by
-  intro E
   let S : Set (A × (P × Q)) := {z | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
     ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}
   change μ (Prod.fst '' S) = 0
@@ -76,11 +73,11 @@ theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
   have hProj₂ : ContMDiff (Model (A × (D × D'))) (Model D') ∞ (fun w : A × (D × D') => w.2.2) :=
     (contDiff_snd.comp contDiff_snd).contMDiff
   have hPar : ContMDiff (Model (A × (D × D'))) (Model A) ∞ Prod.fst := contDiff_fst.contMDiff
-  have hE : ContMDiffOn (Model (A × (D × D'))) (Model F) ∞
-      (fun w : A × (D × D') => e (c₁.symm w.2.1)) B :=
-    he.comp_contMDiffOn (hci₁.comp hProj₁.contMDiffOn (fun _ hw => hw.2.1))
+  have hXCoord :=
+    hci₁.comp hProj₁.contMDiffOn (show MapsTo (fun w : A × (D × D') => w.2.1) B c₁.target from
+      fun _ hw => hw.2.1)
   have hL : ContMDiffOn (Model (A × (D × D'))) (Model F) ∞ L B :=
-    hT.comp (hE.prodMk hPar.contMDiffOn) (fun w hw => ⟨mem_univ _, hw.1⟩)
+    hE.comp (hPar.contMDiffOn.prodMk hXCoord) (fun w hw => ⟨hw.1, mem_univ _⟩)
   have hR : ContMDiffOn (Model (A × (D × D'))) (Model F) ∞ R B :=
     hj.comp_contMDiffOn (hci₂.comp hProj₂.contMDiffOn (fun _ hw => hw.2.2))
   let O := B ∩ L ⁻¹' c.source ∩ R ⁻¹' c.source
@@ -99,8 +96,9 @@ theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
     hc.comp (hR.mono (inter_subset_left.trans inter_subset_left)) (fun _ hw => hw.2)
   have hG : ContDiffOn ℝ ∞ G O := (hGL.sub hGR).contDiffOn
   have hTAt : ContMDiffAt (Model A) (Model F) ∞ (fun b => E b x) a :=
-    (hT.contMDiffAt ((isOpen_univ.prod hU).mem_nhds (show (e x, a) ∈ univ ×ˢ U from ⟨mem_univ _, ha⟩))).comp a
-      ((contMDiff_const.prodMk contMDiff_id) a)
+    (hE.contMDiffAt ((hU.prod isOpen_univ).mem_nhds
+      (show (a, x) ∈ U ×ˢ univ from ⟨ha, mem_univ _⟩))).comp a
+      ((contMDiff_id.prodMk contMDiff_const) a)
   have hCS : E a x ∈ (extChartAt (Model F) (E a x)).source := mem_extChartAt_source _
   have hDerivative : Surjective (fderiv ℝ (c ∘ fun b => E b x) a) := by
     have hCAt := (hc.contMDiffAt (c.open_source.mem_nhds hpC)).mdifferentiableAt (by simp)
@@ -114,7 +112,7 @@ theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
     rw [hEq]
     have hOnto : Surjective (mvfderiv (Model F) c (E a x)) :=
       (isInvertible_mfderiv_extChartAt hCS).surjective
-    exact hOnto.comp (hSub (e x) a ha)
+    exact hOnto.comp (hSub a x y ha hMeet)
   have hTotal : Surjective (fderiv ℝ G (a, k (x, y))) := by
     let w := k (x, y)
     have hLin : HasFDerivAt (fun u : A => (u, w)) (ContinuousLinearMap.inl ℝ A (D × D')) a :=
@@ -162,6 +160,46 @@ theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
     change Surjective (fderiv ℝ (G ∘ fun u : D × D' => (z.1, u)) w)
     rw [hEq]
     exact hOnto
+
+
+/-- If the sum of the source dimensions is strictly smaller
+than the target dimension, almost every parameter avoids all
+intersections. -/
+theorem measure_intersection_parameters_eq_zero_of_finrank_lt
+    (μ : Measure A) [IsAddHaarMeasure μ]
+    (E : A → P → M) {U : Set A} (hU : IsOpen U)
+    (hE : ContMDiffOn ((Model A).prod (Model D)) (Model F) ∞ (uncurry E) (U ×ˢ (univ : Set P)))
+    (j : Q → M) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (hSub : ∀ a x y, a ∈ U → E a x = j y →
+      Surjective (mfderiv (Model A) (Model F) (fun b => E b x) a))
+    (hDim : finrank ℝ D + finrank ℝ D' < finrank ℝ F) :
+    μ {a ∈ U | ∃ x y, E a x = j y} = 0 := by
+  apply measure_mono_null _ (measure_nontransverse_parameters_of_submersive_at_intersections
+    μ E hU hE j hj hSub hDim.le)
+  rintro a ⟨ha, x, y, heq⟩
+  exact ⟨(a, x, y), ⟨ha, heq, fun h => hDim.not_ge h.finrank_le⟩, rfl⟩
+
+/-- The nontransverse parameters have measure zero when the
+parameter variation of the first map covers all target
+directions and the sum of the source dimensions is at most
+the target dimension. -/
+theorem measure_nontransverse_intersection_parameters_eq_zero_of_finrank_le
+    (μ : Measure A) [IsAddHaarMeasure μ]
+    (T : M × A → M) {U : Set A} (hU : IsOpen U)
+    (hT : ContMDiffOn ((Model F).prod (Model A)) (Model F) ∞ T ((univ : Set M) ×ˢ U))
+    (hSub : ∀ x a, a ∈ U → Surjective (mfderiv (Model A) (Model F) (fun b => T (x, b)) a))
+    (e : P → M) (j : Q → M)
+    (he : ContMDiff (Model D) (Model F) ∞ e) (hj : ContMDiff (Model D') (Model F) ∞ j)
+    (hDim : finrank ℝ D + finrank ℝ D' ≤ finrank ℝ F) :
+    let E (a : A) (x : P) := T (e x, a)
+    μ (Prod.fst '' {z : A × (P × Q) | z.1 ∈ U ∧ E z.1 z.2.1 = j z.2.2 ∧
+      ¬ IsTransverseIntersectionAt (D := D) (D' := D') (F := F) (E z.1) j z.2.1 z.2.2}) = 0 := by
+  let E (a : A) (x : P) := T (e x, a)
+  have hE : ContMDiffOn ((Model A).prod (Model D)) (Model F) ∞ (uncurry E) (U ×ˢ univ) :=
+    hT.comp ((he.comp contMDiff_snd).prodMk contMDiff_fst).contMDiffOn
+      (fun z hz => ⟨mem_univ _, hz.1⟩)
+  exact measure_nontransverse_parameters_of_submersive_at_intersections μ E hU hE j hj
+    (fun a x _ ha _ => hSub (e x) a ha) hDim
 
 /-- The nontransverse parameters have measure zero when the
 parameter variation of the first map covers all target

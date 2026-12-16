@@ -4053,4 +4053,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_uniform_backward_escape_of_compact_family_avoiding_critical_sheets
           #print axioms Uniruledness.AbelianCover.exists_homotopicRel_into_lower_band_of_transverse_flow_hits
           #print axioms Uniruledness.AbelianCover.exists_homotopicRel_into_lower_morse_band_of_avoiding_critical_sheets
+          #print axioms Uniruledness.AbelianCover.exists_compact_double_of_regular_ended_height_band
+          #print axioms Uniruledness.AbelianCover.exists_euclidean_submersive_retraction_of_compact_manifold
+          #print axioms Uniruledness.AbelianCover.measure_nontransverse_parameters_of_submersive_at_intersections
+          #print axioms Uniruledness.AbelianCover.measure_intersection_parameters_eq_zero_of_finrank_lt
+          #print axioms Uniruledness.AbelianCover.exists_smooth_homotopy_avoiding_countable_images
+          #print axioms Uniruledness.AbelianCover.exists_homotopy_avoiding_countable_images_in_open_embedding
+          #print axioms Uniruledness.AbelianCover.exists_euclidean_open_cover_of_morse_backward_sheet
+          #print axioms Uniruledness.AbelianCover.exists_properMorse_gradientFlow_with_countable_backward_sheets
+          #print axioms Uniruledness.AbelianCover.exists_height_band_retraction_of_regular_end_windows
           LEAN

@@ -1,9 +1,6 @@
 import Uniruledness.AbelianCover.CompactSmoothDiffeomorphFamily
-import Uniruledness.AbelianCover.SmoothRetractionSubmersion
-import Mathlib.Geometry.Manifold.WhitneyEmbedding
+import Uniruledness.AbelianCover.CompactManifoldEuclideanRetraction
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
-import Uniruledness.AbelianCover.RealLinearManifoldModel
-
 /-! Small Euclidean translations followed by a smooth retraction
 give ambient diffeomorphisms whose point evaluations are
 submersions in the translation parameter. -/
@@ -39,36 +36,9 @@ theorem exists_compact_manifold_submersive_diffeomorph_family :
         (∀ z ∈ S.source, (S z).2 = z.2) ∧
         ∀ (x : M) (a : E), a ∈ U →
           Surjective (mfderiv (Model E) (Model F) (fun b => (S (x, b)).1) a) := by
-  let F' := EuclideanSpace ℝ (Fin (finrank ℝ F))
-  let L : F ≃L[ℝ] F' := toEuclidean
-  let : ChartedSpace F' M := realLinearChartedSpace (M := M) L
-  let : IsManifold (Model F') ∞ M := realLinearChartedSpace_isManifold (M := M) L
-  have hTo : ContMDiff (Model F) (Model F') ∞ (id : M → M) :=
-    contMDiff_id_to_realLinearChartedSpace (M := M) L
-  have hFrom : ContMDiff (Model F') (Model F) ∞ (id : M → M) :=
-    contMDiff_id_from_realLinearChartedSpace (M := M) L
-  have hFromSub (x : M) : Surjective (mfderiv (Model F') (Model F) (id : M → M) x) := by
-    have h := mfderiv_comp x ((hFrom x).mdifferentiableAt (by simp))
-      ((hTo x).mdifferentiableAt (by simp))
-    rw [id_comp, mfderiv_id] at h
-    intro v
-    exact ⟨mfderiv (Model F) (Model F') (id : M → M) x v,
-      (congrArg (fun D : F →L[ℝ] F => D v) h).symm⟩
-  obtain ⟨n, e, he', hEmb, hImm⟩ :=
-    exists_embedding_euclidean_of_compact (I := Model F') (M := M)
+  obtain ⟨n, j, V, r, he, _, hV, hImage, hr, hRet, hSub⟩ :=
+    exists_euclidean_submersive_retraction_of_compact_manifold (F := F) (M := M)
   let E := EuclideanSpace ℝ (Fin n)
-  let j : C(M, E) := ⟨e, he'.continuous⟩
-  let r := compactNearestPoint j
-  obtain ⟨V, hV, hImage, hr', hSub'⟩ :=
-    compact_immersion_nearestPoint_smooth_submersion_on_neighborhood j he' hEmb.injective hImm
-  have he : ContMDiff (Model F) (Model E) ∞ j := he'.comp hTo
-  have hr : ContMDiffOn (Model E) (Model F) ∞ r V := hFrom.comp_contMDiffOn hr'
-  have hSub (y : E) (hy : y ∈ V) : Surjective (mfderiv (Model E) (Model F) r y) := by
-    have h := mfderiv_comp y ((hFrom (r y)).mdifferentiableAt (by simp))
-      ((hr'.contMDiffAt (hV.mem_nhds hy)).mdifferentiableAt (by simp))
-    change mfderiv (Model E) (Model F) r y = _ at h
-    rw [h]
-    exact (hFromSub (r y)).comp (hSub' y hy)
   let A (z : M × E) := j z.1 + z.2
   let K := A ⁻¹' V
   let G := r ∘ A
@@ -84,7 +54,7 @@ theorem exists_compact_manifold_submersive_diffeomorph_family :
   have hG0 (x : M) : G (x, 0) = x := by
     change r (j x + 0) = x
     rw [add_zero]
-    exact compactNearestPoint_leftInverse j hEmb.injective x
+    exact hRet x
   obtain ⟨U, S, hU, hU0, hSource, hTarget, hSK, hS, hSi, hEq⟩ :=
     exists_compact_smooth_diffeomorph_family G hK hK0 hG hG0
   have hIn (x : M) {a : E} (ha : a ∈ U) : (x, a) ∈ S.source :=

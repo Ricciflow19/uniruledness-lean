@@ -81,6 +81,7 @@ def IsTransverseIntersectionAt (e : P → M) (j : Q → M) (x : P) (y : Q) : Pro
     ContMDiffOn (Model F) (Model F) ∞ c.symm c.target ∧
     Surjective (fderiv ℝ (intersectionEquationInCharts e j c₁ c₂ c) (c₁ x, c₂ y))
 
+omit [CompactSpace P] [CompactSpace Q] [T2Space M] in
 /-- Transversality requires the two source dimensions
 to sum to at least the target dimension. -/
 theorem IsTransverseIntersectionAt.finrank_le {e : P → M} {j : Q → M} {x : P} {y : Q}
