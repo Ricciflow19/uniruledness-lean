@@ -3838,4 +3838,13 @@ jobs:
           #print axioms Uniruledness.AbelianCover.isDiscrete_of_locally_regular_equidimensional_zeros
           #print axioms Uniruledness.AbelianCover.finite_intersection_of_complementary_transverse_maps
           #print axioms Uniruledness.AbelianCover.exists_compact_smooth_diffeomorph_family
+          #print axioms Uniruledness.AbelianCover.exists_smooth_regularFiberChart
+          #print axioms Uniruledness.AbelianCover.measure_singular_equidimensional_parameters_eq_zero
+          #print axioms Uniruledness.AbelianCover.measure_singular_equidimensional_parameters_of_local_charts
+          #print axioms Uniruledness.AbelianCover.exists_compact_manifold_submersive_diffeomorph_family
+          #print axioms Uniruledness.AbelianCover.finite_intersection_of_complementary_transverse_maps_in_charts
+          #print axioms Uniruledness.AbelianCover.measure_nontransverse_intersection_parameters_eq_zero
+          #print axioms Uniruledness.AbelianCover.parameter_eq_symm_of_preserved
+          #print axioms Uniruledness.AbelianCover.exists_time_preserving_pullback_of_parameter_family
+          #print axioms Uniruledness.AbelianCover.exists_transverse_intersection_after_compact_ambient_isotopy
           LEAN
