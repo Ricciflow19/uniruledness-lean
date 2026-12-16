@@ -26,6 +26,36 @@ def fundamentalCircleLoop : Path (1 : Circle) 1 where
   source' := circleParameter_zero
   target' := circleParameter_one
 
+/-- A based homotopy of traces on the canonical circle loop
+descends to a homotopy of the circle maps themselves. -/
+theorem circle_homotopic_of_based_loop_homotopic {X : Type*} [TopologicalSpace X]
+    {f g : C(Circle, X)} (hBase : f 1 = g 1)
+    (h : (fundamentalCircleLoop.map f.continuous).Homotopic
+      ((fundamentalCircleLoop.map g.continuous).cast hBase hBase)) :
+    f.Homotopic g := by
+  obtain ⟨H⟩ := h
+  obtain ⟨K, hK⟩ := exists_circle_family_of_periodic_interval H.toContinuousMap
+    (fun t => (H.source t).trans (H.target t).symm)
+  let F := K.comp ⟨fun z : I × Circle => (z.1, Q.symm z.2),
+    continuous_fst.prodMk (Q.symm.continuous.comp continuous_snd)⟩
+  refine ⟨{
+    toFun := F
+    continuous_toFun := F.continuous
+    map_zero_left := ?_
+    map_one_left := ?_ }⟩
+  · intro z
+    obtain ⟨t, ht⟩ := unitIntervalCircle_surjective (Q.symm z)
+    have hz : z = Q (unitIntervalCircle t) := (Q.apply_symm_apply z).symm.trans (congrArg Q ht.symm)
+    change K (0, Q.symm z) = f z
+    rw [← ht, hK, hz]
+    exact H.apply_zero t
+  · intro z
+    obtain ⟨t, ht⟩ := unitIntervalCircle_surjective (Q.symm z)
+    have hz : z = Q (unitIntervalCircle t) := (Q.apply_symm_apply z).symm.trans (congrArg Q ht.symm)
+    change K (1, Q.symm z) = g z
+    rw [← ht, hK, hz]
+    exact H.apply_one t
+
 /-- A based loop factors through the canonical circle loop. Its
 homotopy class is the image of that circle class. -/
 theorem exists_circle_map_representing_fundamentalGroup {X : Type*} [TopologicalSpace X]

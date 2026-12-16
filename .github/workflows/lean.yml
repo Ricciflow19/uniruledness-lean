@@ -4247,4 +4247,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_smooth_isotopy_of_homotopic_framed_cores
           #print axioms Uniruledness.AbelianCover.isLocalDiffeomorphAt_timePreserving_of_fixed_slice
           #print axioms Uniruledness.AbelianCover.exists_compactIsotopyExtension_between_times
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_near_time_of_tubular_motion
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_near_time_of_framed_core_isotopy
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_smooth_circle_core_isotopy
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_homotopic_framed_cores
+          #print axioms Uniruledness.AbelianCover.circle_homotopic_of_based_loop_homotopic
           LEAN
