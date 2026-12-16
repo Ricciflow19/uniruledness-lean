@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.CompactChartHeightPerturbation
-import Uniruledness.AbelianCover.LoweredQuadraticMorseModel
+import Uniruledness.AbelianCover.QuadraticMorseGradientFlow
 import Uniruledness.AbelianCover.SmoothLoweringMorseHeight
 import Uniruledness.AbelianCover.ManifoldModelCoordinateDerivatives
 
@@ -40,7 +40,9 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = d ∧ (∀ y, g y ≤ f y) ∧
       (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ) ∧
       {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
-      ∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a := by
+      (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
+      ∀ z ∈ T.source, z ≠ 0 →
+        0 < fderiv ℝ (g ∘ T) z (quadraticMorseGradientField z) := by
   obtain ⟨θ, hθ, hθZero, hθD, hθValue, hθGerm⟩ := exists_smooth_height_lowering_to_value hcd hdp
   let μ (s : ℝ) := θ (f p - s)
   have hμ : ContDiff ℝ ∞ μ := hθ.comp (contDiff_const.sub contDiff_id)
@@ -93,6 +95,14 @@ theorem exists_lower_morse_critical_value_in_disk_chart
   have hModelF (z : E × V) (hz : z ∈ T.source) :
       f (T z) = f p + loweredWeightedQuadraticMorse κ (fun _ => 0) z := by
     rw [hHeight z hz, loweredWeightedQuadraticMorse, sub_zero]
+  have hDerivative {j : M → ℝ} {ν : ℝ → ℝ} (hν : ContDiff ℝ ∞ ν)
+      (hModel : ∀ z ∈ T.source, j (T z) = f p + loweredWeightedQuadraticMorse κ ν z)
+      {z : E × V} (hz : z ∈ T.source) :
+      fderiv ℝ (j ∘ T) z = fderiv ℝ (loweredWeightedQuadraticMorse κ ν) z := by
+    have hNear : j ∘ T =ᶠ[𝓝 z] fun w => f p + loweredWeightedQuadraticMorse κ ν w :=
+      (T.open_source.eventually_mem hz).mono hModel
+    exact hNear.fderiv_eq.trans (((contDiff_loweredWeightedQuadraticMorse κ hν).differentiable
+      (by simp) z).hasFDerivAt.const_add (f p)).fderiv
   have hDetect {j : M → ℝ} (hj : ContMDiff (Model D) R ∞ j)
       {ν : ℝ → ℝ} (hν : ContDiff ℝ ∞ ν) (hνD : ∀ s, -1 < deriv ν s ∧ deriv ν s ≤ 0)
       (hModel : ∀ z ∈ T.source, j (T z) = f p + loweredWeightedQuadraticMorse κ ν z)
@@ -100,10 +110,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
       mfderiv (Model D) R j (T z) = 0 ↔ z = 0 := by
     have he := (fderiv_smooth_openChart_eq_zero_iff_mfderiv_eq_zero hj T.symm hTi hT (T.map_source hz))
     change fderiv ℝ (j ∘ T) (T.symm (T z)) = 0 ↔ mfderiv (Model D) R j (T z) = 0 at he
-    have hNear : j ∘ T =ᶠ[𝓝 z] fun w => f p + loweredWeightedQuadraticMorse κ ν w :=
-      (T.open_source.eventually_mem hz).mono hModel
-    have hDer := (((contDiff_loweredWeightedQuadraticMorse κ hν).differentiable (by simp) z).hasFDerivAt.const_add (f p)).fderiv
-    rw [T.left_inv hz, hNear.fderiv_eq, hDer] at he
+    rw [T.left_inv hz, hDerivative hν hModel hz] at he
     exact he.symm.trans (fderiv_loweredWeightedQuadraticMorse_eq_zero_iff hκ.le
       (hν.differentiable (by simp)) hνD z)
   have hGermOff {y : M} (hy : y ∉ T.target) : g =ᶠ[𝓝 y] f :=
@@ -129,7 +136,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
     change g y = f y + -θ (f p - weightedMorseRadiusSq κ (T.symm y)) at he
     rw [hθY] at he
     exact he
-  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff⟩, ?_, ?_⟩
+  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff⟩, ?_, ?_, ?_⟩
   · ext y
     change mfderiv (Model D) R g y = 0 ↔ mfderiv (Model D) R f y = 0
     by_cases hy : y ∈ T.target
@@ -146,6 +153,10 @@ theorem exists_lower_morse_critical_value_in_disk_chart
       subst y
       exact ⟨-θ (f p), hGermP⟩
     · exact ⟨0, (hGermOff hyT).mono (fun _ hs => hs.trans (add_zero _).symm)⟩
+  · intro z hz hne
+    rw [hDerivative hμ hModelG hz]
+    exact fderiv_loweredWeightedQuadraticMorse_gradientField_pos hκ.le
+      (hμ.differentiable (by simp)) hμD hne
 
 end
 

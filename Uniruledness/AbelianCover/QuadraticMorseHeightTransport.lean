@@ -26,6 +26,17 @@ theorem contDiff_quadraticMorseHeight (a : ℝ) :
     ContDiff ℝ ∞ (quadraticMorseHeight (E := E) (V := V) a) :=
   contDiff_const.add ((contDiff_snd.norm_sq ℝ).sub (contDiff_fst.norm_sq ℝ))
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] in
+theorem fderiv_quadraticMorseHeight_gradientField (a : ℝ) (z : E × V) :
+    fderiv ℝ (quadraticMorseHeight a) z (quadraticMorseGradientField z) =
+      2 * morseTransverseRadiusSq z := by
+  have hQ : ContDiff ℝ ∞ (quadraticMorseFunction (E := E) (V := V)) :=
+    (contDiff_snd.norm_sq ℝ).sub (contDiff_fst.norm_sq ℝ)
+  have he : fderiv ℝ (quadraticMorseHeight a) z = fderiv ℝ quadraticMorseFunction z :=
+    ((hQ.differentiable (by simp) z).hasFDerivAt.const_add a).fderiv
+  rw [he, fderiv_quadraticMorseFunction_gradientField]
+  rfl
+
 /-- The normalized quadratic flow has smooth transverse
 height transport, with slope twice the squared radial norm. -/
 theorem exists_quadratic_morse_height_transport (a : ℝ) :

@@ -7,8 +7,8 @@ in the region where the fields agree. -/
 
 namespace Uniruledness.AbelianCover
 
-open Bundle Function Set
-open scoped ContDiff Manifold
+open Bundle Filter Function Set
+open scoped ContDiff Manifold Topology
 
 noncomputable section
 
@@ -62,6 +62,7 @@ theorem isMIntegralCurveOn_quadraticMorseGradientFlow_in_chart
   rfl
 
 set_option maxHeartbeats 5500000 in
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ F] [SigmaCompactSpace M] in
 /-- A global integral flow agrees with the explicit quadratic
 trajectory on any chart interval containing time zero on which
 the ambient field agrees with the prescribed chart field. -/
@@ -84,6 +85,56 @@ theorem morseGradientFlow_eq_quadratic_in_chart_interval
   have hStart' : Φ (c.symm z, 0) = γ 0 := by simp [γ, hZero]
   exact isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless hStart
     (hW.of_le (by simp : (1 : ℕ∞ω) ≤ ∞)) ((hFlow _).isMIntegralCurveOn _) hγ hStart'
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [FiniteDimensional ℝ F] [SigmaCompactSpace M] in
+/-- The ambient flow and the quadratic model agree for a
+joint neighborhood of a chart point and time zero. -/
+theorem eventually_local_quadratic_morse_flow_match
+    (c : OpenPartialHomeomorph M (E × V))
+    (hci : ContMDiffOn (Model (E × V)) (Model F) ∞ c.symm c.target)
+    (W : ∀ x : M, TangentSpace (Model F) x)
+    (hW : ContMDiff (Model F) ((Model F).prod (Model F)) ∞ (fun x => TotalSpace.mk' F x (W x)))
+    (Φ : M × ℝ → M) (hZero : ∀ x, Φ (x, 0) = x)
+    (hFlow : ∀ x, IsMIntegralCurve (I := Model F) (fun t => Φ (x, t)) W)
+    {U : Set M} (hU : IsOpen U) (hUS : U ⊆ c.source)
+    (hMatch : ∀ x ∈ U, W x = morseChartGradientField c x)
+    {z₀ : E × V} (hz₀ : z₀ ∈ c '' U) :
+    ∀ᶠ z : (E × V) × ℝ in 𝓝 (z₀, (0 : ℝ)), z.1 ∈ c.target ∧
+      quadraticMorseGradientFlow z.2 z.1 ∈ c.target ∧
+      Φ (c.symm z.1, z.2) = c.symm (quadraticMorseGradientFlow z.2 z.1) := by
+  let O := c '' U
+  have hO : IsOpen O := c.isOpen_image_of_subset_source hU hUS
+  have hOData {z : E × V} (hz : z ∈ O) : z ∈ c.target ∧ c.symm z ∈ U := by
+    obtain ⟨x, hx, rfl⟩ := hz
+    exact ⟨c.map_source (hUS hx), (c.left_inv (hUS hx)).symm ▸ hx⟩
+  let G (z : (E × V) × ℝ) := quadraticMorseGradientFlow z.2 z.1
+  have hFlowC : Continuous G :=
+    ((Real.continuous_exp.comp continuous_snd.neg).smul continuous_fst.fst).prodMk
+      ((Real.continuous_exp.comp continuous_snd).smul continuous_fst.snd)
+  have hAt : G (z₀, 0) ∈ O := by
+    change quadraticMorseGradientFlow 0 z₀ ∈ O
+    rw [quadraticMorseGradientFlow_zero]
+    exact hz₀
+  have hProdNear : G ⁻¹' O ∈ 𝓝 (z₀, (0 : ℝ)) :=
+    (hO.preimage hFlowC).mem_nhds hAt
+  obtain ⟨A, hA, B, hB, hAB⟩ := mem_nhds_prod_iff.mp hProdNear
+  obtain ⟨a, b, hStart, hI⟩ := mem_nhds_iff_exists_Ioo_subset.mp hB
+  have hNear : A ×ˢ Ioo a b ∈ 𝓝 (z₀, (0 : ℝ)) :=
+    mem_nhds_prod_iff.mpr ⟨A, hA, Ioo a b, isOpen_Ioo.mem_nhds hStart, Subset.rfl⟩
+  apply Filter.mem_of_superset hNear
+  intro z hz
+  have hAll (s : ℝ) (hs : s ∈ Ioo a b) :
+      quadraticMorseGradientFlow s z.1 ∈ c.target ∧
+        c.symm (quadraticMorseGradientFlow s z.1) ∈ U := by
+    have hProd : (z.1, s) ∈ A ×ˢ B := ⟨hz.1, hI hs⟩
+    have hIn : (z.1, s) ∈ G ⁻¹' O := @hAB (z.1, s) hProd
+    change quadraticMorseGradientFlow s z.1 ∈ O at hIn
+    exact hOData (z := quadraticMorseGradientFlow s z.1) hIn
+  have hzAt := (hAll 0 hStart).1
+  rw [quadraticMorseGradientFlow_zero] at hzAt
+  exact ⟨hzAt, (hAll _ hz.2).1,
+    morseGradientFlow_eq_quadratic_in_chart_interval c hci W hW Φ hZero hFlow hMatch
+      z.1 hStart hAll z.2 hz.2⟩
 
 set_option maxHeartbeats 7000000 in
 /-- The global gradient-like flow of a compact isolated Morse

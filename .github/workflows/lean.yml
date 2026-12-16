@@ -4001,4 +4001,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.fderiv_loweredWeightedQuadraticMorse_gradientField_pos
           #print axioms Uniruledness.AbelianCover.exists_smooth_height_lowering_to_value
           #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_in_disk_chart
+          #print axioms Uniruledness.AbelianCover.eventually_local_quadratic_morse_flow_match
+          #print axioms Uniruledness.AbelianCover.eventually_transported_height_chart_on_orbit
+          #print axioms Uniruledness.AbelianCover.exists_positive_time_change_for_transported_height_chart
+          #print axioms Uniruledness.AbelianCover.morseDiskChartAlignedAt_of_orbit_germ
+          #print axioms Uniruledness.AbelianCover.fderiv_quadraticMorseHeight_gradientField
+          #print axioms Uniruledness.AbelianCover.exists_transported_quadratic_negative_morse_disk
+          #print axioms Uniruledness.AbelianCover.exists_lower_morse_critical_value_through_regular_band
           LEAN

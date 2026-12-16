@@ -57,7 +57,10 @@ theorem exists_glued_quadratic_morse_disk_chart
       ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source ∧
       ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
       (∀ z ∈ T.source, f (T z) = quadraticMorseHeight a z) ∧
-      (T : E × V → M) =ᶠ[𝓝 0] T₀ := by
+      (T : E × V → M) =ᶠ[𝓝 0] T₀ ∧
+      ∀ z ∈ T.source,
+        (z ∈ T₀.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₀) ∨
+        (z ∈ T₁.source ∧ (T : E × V → M) =ᶠ[𝓝 z] T₁) := by
   classical
   let B := closedBall (0 : E) R
   let S := sphere (0 : E) r ×ˢ ({0} : Set V)
@@ -155,7 +158,7 @@ theorem exists_glued_quadratic_morse_disk_chart
       hAgree (isCompact_closedBall _ _) γ hInj hCover hCenter
   have hIn : B ×ˢ closedBall (0 : V) (ρ / 2) ⊆ T.source :=
     hSrc.symm ▸ prod_mono hBU (closedBall_subset_ball (half_lt_self hρ))
-  refine ⟨ρ / 2, half_pos hρ, T, hIn, hT, hTi, ?_, ?_⟩
+  refine ⟨ρ / 2, half_pos hρ, T, hIn, hT, hTi, ?_, ?_, ?_⟩
   · intro z hz
     obtain ⟨j, hj⟩ := mem_iUnion.mp (hPart hz)
     rw [hPatch j ⟨hz, hj⟩]
@@ -167,6 +170,14 @@ theorem exists_glued_quadratic_morse_disk_chart
     have hAt' : (0 : E × V) ∈ P false := hIn₀ 0 (by simpa using hr.le)
     filter_upwards [T.open_source.eventually_mem hAt, (hP false).eventually_mem hAt'] with z hz hz'
     exact hPatch false ⟨hz, hz'⟩
+  · intro z hz
+    obtain ⟨j, hj⟩ := mem_iUnion.mp (hPart hz)
+    have hEq : (T : E × V → M) =ᶠ[𝓝 z] A j := by
+      filter_upwards [T.open_source.eventually_mem hz, (hP j).eventually_mem hj] with u hu hPu
+      exact hPatch j ⟨hu, hPu⟩
+    cases j
+    · exact Or.inl ⟨hPT false hj, hEq⟩
+    · exact Or.inr ⟨hPT true hj, hEq⟩
 
 end
 
