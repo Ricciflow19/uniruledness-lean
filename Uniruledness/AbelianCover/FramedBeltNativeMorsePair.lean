@@ -3,7 +3,7 @@ import Uniruledness.AbelianCover.FramedCircleSurgeryUniqueMorseConnection
 import Uniruledness.AbelianCover.MorseConnectingOrbitTubeAtLevel
 import Uniruledness.AbelianCover.PartialDiffeomorphismOfRegularLevels
 import Uniruledness.AbelianCover.ProperMorseExtendedConnectingTubes
-import Uniruledness.AbelianCover.UniqueMorseConnectionOrthogonalDisk
+import Uniruledness.AbelianCover.WideTerminalDiskForUniqueMorseConnection
 
 /-! An index-two trace on the actual framed belt-crossing circle
 gives an adjacent Morse pair with exactly one connecting orbit. -/
@@ -101,8 +101,10 @@ theorem exists_native_morse_pair_from_framed_belt
                         Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
                       ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
                         HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ p₂ ∧
-                        ∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
-                          HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ p₂ t₀ K)) ∧
+                        (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
+                          HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ p₂ t₀ K) ∧
+                        ∃ w : ℂ, ‖w‖ = 1 ∧ ∀ k ∈ Ioo t₀ (F p₁),
+                          HasWideTerminalMorseTube (D := Fin (n + 3) → ℝ) F G.flow z p₁ p₂ k w (Euc (n + 1)))) ∧
                     (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
                         (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
                       a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
@@ -254,8 +256,10 @@ theorem exists_native_morse_pair_from_framed_belt
   have hExtended (hA : ∀ x, f x ∈ Icc t₀ a → x ≠ p →
       (0 : ℝ) < mfderiv (S n) R f x (A.field x)) :
       HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ q ∧
-      ∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
-        HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ q t₀ K := by
+      (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
+        HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ q t₀ K) ∧
+      ∃ w : ℂ, ‖w‖ = 1 ∧ ∀ k ∈ Ioo t₀ (F p₁),
+        HasWideTerminalMorseTube (D := Fin (n + 3) → ℝ) F G.flow z p₁ q k w (Euc (n + 1)) := by
     let U₁ := U ∩ (P.source ∩ f ⁻¹' Iio b)
     have hU₁ : IsOpen U₁ := hU.inter (P.open_source.inter (isOpen_Iio.preimage hf.continuous))
     have hpU₁ : p ∈ U₁ := ⟨hpU, hpS, hpB⟩
@@ -300,13 +304,12 @@ theorem exists_native_morse_pair_from_framed_belt
     have hIndex : finrank ℝ ℂ = finrank ℝ D + 1 := by rw [Complex.finrank_real_complex, hD]
     have hCoindex : finrank ℝ E = finrank ℝ (Euc (n + 1)) + 1 := by simp [hE]
     obtain ⟨v, hv, l, u', r', O, _, K, hl, hu', hr', hO, hOU, hKS, hKs, hKi, hpK, hqK, _, hOrbit,
-      hProfile, hL, hU, hDL, hDU, hKC⟩ :=
+      hProfile, hL, hU, hDL, hDU, hKC, ⟨y₀, y₁, hEscape, hLeftArc, hRightArc⟩,
+      ⟨w, L, hw, hLaxis, hLquad, hPGerm⟩⟩ :=
       exists_extended_separable_tube_of_unique_morse_connection F hF G.field G.smooth_field
         G.flow G.smooth_flow G.flow_zero G.integral_curve G.flow_add G.nonnegative_height
         hKpq hpA haQ ⟨z, hz⟩ hPos' hzP hzQ hUnique' ⟨η, hη, hWpos'⟩ Bₘ (by omega) hDim' hIndex hCoindex
         Kp Kq hKp hKpi hKq hKqi hKp₀ hKq₀ hKpF hKqF hUp hUq hpUp hqUq hUpK hUqK hPMatch hQMatch
-    refine ⟨⟨v, hv, l, u', r', O, K, hl, hu', hr', hO, hOU, hKS, hKs, hKi, hpK, hqK, hOrbit,
-      hProfile, hL, hU, hDL, hDU, hKC⟩, Kq, ?_⟩
     have hFixed (t : ℝ) : G.flow (p₁, t) = p₁ := by
       have hZ := (hPMatch p₁ hpUp).trans (morseChartGradientField_eq_zero_at_center Kp hKp₀)
       have he : (fun t => G.flow (p₁, t)) = fun _ : ℝ => p₁ :=
@@ -316,11 +319,26 @@ theorem exists_native_morse_pair_from_framed_belt
     have hKqBand : IsCompact (F ⁻¹' Icc t₀ (F q)) :=
       hC.of_isClosed_subset (isClosed_Icc.preimage hF.continuous)
         (preimage_mono (Icc_subset_Icc le_rfl (hqF.symm ▸ le_add_of_nonneg_right hτ.le)))
-    exact exists_transported_orthogonal_negative_disk_of_unique_morse_connection F hF G.field
+    have hDisk := exists_transported_orthogonal_negative_disk_of_unique_morse_connection F hF G.field
       G.smooth_field G.flow G.smooth_flow G.flow_zero G.integral_curve G.flow_add G.nonnegative_height
       hKqBand hT₀ (hz.symm ▸ ⟨hpA, haQ⟩) hFixed
       (fun x hx => hWpos x ⟨hx.1, hx.2.trans (le_add_of_nonneg_right hξ.le)⟩)
       hzP hzQ hUnique Kq hKq hKqi hKq₀ hKqF hUq hqUq hUqK hQMatch
+    refine ⟨⟨v, hv, l, u', r', O, K, hl, hu', hr', hO, hOU, hKS, hKs, hKi, hpK, hqK, hOrbit,
+      hProfile, hL, hU, hDL, hDU, hKC⟩, ⟨Kq, hDisk⟩, w, hw, ?_⟩
+    intro k hk
+    have hAxis : Icc l u' ×ˢ ({0} : Set (D × OrthogonalTo v)) ⊆ K.source :=
+      hKS.symm ▸ prod_mono hOU (singleton_subset_iff.mpr (mem_ball_self hr'))
+    obtain ⟨S, hSs, hSi, hSH, hSAxis, hSCrit, ε, hε, δ, hδ, hThin, hTerminal⟩ :=
+      exists_wide_terminal_disk_chart_of_unique_morse_connection F hF G.field G.flow
+        G.flow_zero G.integral_curve G.flow_add G.nonnegative_height (hpA.trans haQ) hFixed hPos' hzP
+        Kq hKqF hDisk hl hu' K hAxis hKs hKi hpK hqK hOrbit y₀ y₁ hEscape hLeftArc hRightArc w hw L
+        hLaxis hLquad hPGerm hk hProfile
+    have hSub : Icc (0 : ℝ) 1 ⊆ Icc l u' := Icc_subset_Icc hl.le hu'.le
+    exact ⟨l, u', S, hl, hu', hSs, hSi, hSH, (hSAxis 0 (hSub ⟨le_rfl, zero_le_one⟩)).2.trans hpK,
+      (hSAxis 1 (hSub ⟨zero_le_one, le_rfl⟩)).2.trans hqK,
+      fun t ht => (hOrbit t ht).imp fun _ h => (hSAxis t (hSub (Ioo_subset_Icc_self ht))).2.trans h,
+      hL, hU, hDL, hDU, hSCrit, ε, hε, δ, hδ, hThin, hTerminal⟩
   exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, e, hGraph, W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
     hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, ⟨z, hz, hzP, hzQ, hUnique, hExtended⟩,
     ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,

@@ -30,6 +30,8 @@ def HasTransportedOrthogonalNegativeMorseDisk
     ∃ (w : E) (r : ℝ), ‖w‖ = 1 ∧ 0 < r ∧ f p < f q - r ^ 2 ∧
       (r • w, (0 : V)) ∈ c.target ∧ (∃ t, Φ (c.symm (r • w, 0), t) = x) ∧
       Tendsto (fun t => Φ (c.symm (r • w, 0), t)) atBot (𝓝 p) ∧
+      (∀ v ∈ sphere (0 : E) 1, (r • v, (0 : V)) ∈ c.target ∧
+        ∀ t ≥ 0, Φ (c.symm (r • v, 0), t) = c.symm (Real.exp (-t) • (r • v), 0)) ∧
       ∀ k ∈ Ioo d (f p), ∃ ρ > 0, ∃ T : OpenPartialHomeomorph (E × V) M,
         (closedBall (0 : E) r ∪ {v : E | ‖v‖ ≤ Real.sqrt (f q - k) ∧ v ∈ (ℝ ∙ w)ᗮ}) ×ˢ
           closedBall (0 : V) ρ ⊆ T.source ∧
@@ -37,7 +39,11 @@ def HasTransportedOrthogonalNegativeMorseDisk
         ContMDiffOn (J D) (J (E × V)) ∞ T.symm T.target ∧ T 0 = q ∧
         (∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f q) z) ∧
         (T : E × V → M) =ᶠ[𝓝 0] c.symm ∧
-        ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z
+        (∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) ∧
+        ∀ v : E, v ≠ 0 → ‖v‖ ≤ Real.sqrt (f q - k) → v ∈ (ℝ ∙ w)ᗮ →
+          Tendsto (fun t => Φ (T (v, 0), t)) atTop (𝓝 q) ∧
+          (¬ Tendsto (fun t => Φ (T (v, 0), t)) atBot (𝓝 p)) ∧
+          ∃ t, T (v, 0) = Φ (c.symm (r • (‖v‖⁻¹ • v), 0), t)
 
 set_option maxHeartbeats 10500000 in
 /-- Near the upper point, the unique connection occupies one
@@ -142,32 +148,46 @@ theorem exists_transported_orthogonal_negative_disk_of_unique_morse_connection
     exact hvw (smul_right_injective E hr.ne' hVector)
   have hWP : Tendsto (fun t => Φ (seed w, t)) atBot (𝓝 p) :=
     (tendsto_atBot_orbit_time_shift_iff Φ hZero hAdd (seed w) p (s - t)).mp (hWx.symm ▸ hP)
-  refine ⟨w, r, hw, hr, hrDepth, (hSeed w hwS).1, ⟨s - t, hWx⟩, hWP, fun k hk => ?_⟩
+  refine ⟨w, r, hw, hr, hrDepth, (hSeed w hwS).1, ⟨s - t, hWx⟩, hWP,
+    fun v hv => ⟨(hSeed v hv).1, (hSeed v hv).2.2⟩, fun k hk => ?_⟩
   let K := sphere (0 : E) 1 ∩ {v : E | ⟪w, v⟫_ℝ = 0}
   have hK : IsCompact K := (isCompact_sphere _ _).inter_right (isClosed_eq (innerSL ℝ w).continuous continuous_const)
   have hKS : K ⊆ sphere (0 : E) 1 := inter_subset_left
   have hNo (v : E) (hv : v ∈ K) : ¬ Tendsto (fun t => Φ (seed v, t)) atBot (𝓝 p) :=
     hAvoid v hv.1 (fun he => (norm_ne_zero_iff.mp (hw.trans_ne one_ne_zero))
       (inner_self_eq_zero.mp (he ▸ hv.2)))
-  obtain ⟨ρ, hρ, T, hT, hTs, hTi, hTc, hTF, hGerm, hAligned⟩ := hSector K hK hKS hNo k hk
-  refine ⟨ρ, hρ, T, ?_, hTs, hTi, hTc, hTF, hGerm, hAligned⟩
-  rintro ⟨v, u⟩ ⟨hv, hu⟩
-  apply hT
-  refine ⟨?_, hu⟩
-  rcases hv with hv | ⟨hv, hvO⟩
-  · exact Or.inl hv
-  by_cases hv₀' : v = 0
-  · exact Or.inl (hv₀'.symm ▸ mem_closedBall_self hr.le)
-  · let n := ‖v‖
+  obtain ⟨ρ, hρ, T, hT, hTs, hTi, hTc, hTF, hGerm, hAligned, hLimits⟩ := hSector K hK hKS hNo k hk
+  have hPolar (v : E) (hv₀ : v ≠ 0) (hv : ‖v‖ ≤ Real.sqrt (f q - k)) (hvO : v ∈ (ℝ ∙ w)ᗮ) :
+      ∃ s ∈ Ioc (0 : ℝ) (Real.sqrt (f q - k)), ∃ j ∈ K, s • j = v := by
+    let n := ‖v‖
     let j := n⁻¹ • v
-    have hN : 0 < n := norm_pos_iff.mpr hv₀'
+    have hN : 0 < n := norm_pos_iff.mpr hv₀
     have hj : j ∈ K := by
       refine ⟨mem_sphere_zero_iff_norm.mpr ?_, ?_⟩
       · rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hN.le), inv_mul_cancel₀ hN.ne']
       · have hvInner : ⟪w, v⟫_ℝ = 0 := Submodule.mem_orthogonal_singleton_iff_inner_right.mp hvO
         change ⟪w, n⁻¹ • v⟫_ℝ = 0
         rw [real_inner_smul_right, hvInner, mul_zero]
-    exact Or.inr ⟨(n, j), ⟨⟨hN.le, hv⟩, hj⟩, by change n • (n⁻¹ • v) = v; rw [smul_smul, mul_inv_cancel₀ hN.ne', one_smul]⟩
+    refine ⟨n, ⟨hN, hv⟩, j, hj, ?_⟩
+    change n • (n⁻¹ • v) = v
+    rw [smul_smul, mul_inv_cancel₀ hN.ne', one_smul]
+  refine ⟨ρ, hρ, T, ?_, hTs, hTi, hTc, hTF, hGerm, hAligned, ?_⟩
+  · rintro ⟨v, u⟩ ⟨hv, hu⟩
+    apply hT
+    refine ⟨?_, hu⟩
+    rcases hv with hv | ⟨hv, hvO⟩
+    · exact Or.inl hv
+    by_cases hv₀ : v = 0
+    · exact Or.inl (hv₀.symm ▸ mem_closedBall_self hr.le)
+    · obtain ⟨s, hs, j, hj, rfl⟩ := hPolar v hv₀ hv hvO
+      exact Or.inr ⟨(s, j), ⟨⟨hs.1.le, hs.2⟩, hj⟩, rfl⟩
+  · intro v hv₀ hv hvO
+    obtain ⟨s, hs, j, hj, rfl⟩ := hPolar v hv₀ hv hvO
+    have hL := hLimits j hj s hs
+    have hjN := mem_sphere_zero_iff_norm.mp hj.1
+    have he : ‖s • j‖⁻¹ • (s • j) = j := by
+      rw [norm_smul, Real.norm_of_nonneg hs.1.le, hjN, mul_one, smul_smul, inv_mul_cancel₀ hs.1.ne', one_smul]
+    rwa [he]
 
 omit [FiniteDimensional ℝ D] [IsManifold (J D) ∞ M] [T2Space M] in
 set_option maxHeartbeats 8500000 in
@@ -177,8 +197,11 @@ theorem HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
     {f : M → ℝ} {W : ∀ y : M, TangentSpace (J D) y}
     {Φ : M × ℝ → M} {x p q : M} {d : ℝ} {c : OpenPartialHomeomorph M (E × V)}
     (hDisk : HasTransportedOrthogonalNegativeMorseDisk f W Φ x p q d c) :
-    ∃ (w : E) (r : ℝ), ‖w‖ = 1 ∧ 0 < r ∧ (r • w, (0 : V)) ∈ c.target ∧
+    ∃ (w : E) (hw : ‖w‖ = 1) (r : ℝ), 0 < r ∧ f p < f q - r ^ 2 ∧
+      (r • w, (0 : V)) ∈ c.target ∧
       (∃ t, Φ (c.symm (r • w, 0), t) = x) ∧
+      (∀ v ∈ sphere (0 : E) 1, (r • v, (0 : V)) ∈ c.target ∧
+        ∀ t ≥ 0, Φ (c.symm (r • v, 0), t) = c.symm (Real.exp (-t) • (r • v), 0)) ∧
       ∀ k ∈ Ioo d (f p), ∃ ε > 0, ∃ ρ > 0,
         ∃ S : OpenPartialHomeomorph (ℝ × (OrthogonalTo w × V)) M,
           closedBall (0 : ℝ) ε ×ˢ (closedBall (0 : OrthogonalTo w) (Real.sqrt (f q - k)) ×ˢ
@@ -186,10 +209,15 @@ theorem HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
           ContMDiffOn (J (ℝ × (OrthogonalTo w × V))) (J D) ∞ S S.source ∧
           ContMDiffOn (J D) (J (ℝ × (OrthogonalTo w × V))) ∞ S.symm S.target ∧ S 0 = q ∧
           (∀ z ∈ S.source, f (S z) = f q - z.1 ^ 2 + quadraticMorseFunction z.2) ∧
-          (fun t : ℝ => S (t, 0)) =ᶠ[𝓝 0] fun t => c.symm (t • w, 0) := by
-  obtain ⟨w, r, hw, hr, _, hR, hOrbit, _, hChart⟩ := hDisk
-  refine ⟨w, r, hw, hr, hR, hOrbit, fun k hk => ?_⟩
-  obtain ⟨ρ, hρ, T, hDom, hTs, hTi, hTq, hTH, hGerm, _⟩ := hChart k hk
+          ((S : ℝ × (OrthogonalTo w × V) → M) =ᶠ[𝓝 0]
+            fun z => c.symm (negativeMorseAxisLinearEquiv w hw z)) ∧
+          ∀ v : OrthogonalTo w, v ≠ 0 → ‖v‖ ≤ Real.sqrt (f q - k) →
+            Tendsto (fun t => Φ (S (0, (v, 0)), t)) atTop (𝓝 q) ∧
+            (¬ Tendsto (fun t => Φ (S (0, (v, 0)), t)) atBot (𝓝 p)) ∧
+            ∃ t, S (0, (v, 0)) = Φ (c.symm (r • (‖v‖⁻¹ • (v : E)), 0), t) := by
+  obtain ⟨w, r, hw, hr, hrDepth, hR, hOrbit, _, hSeeds, hChart⟩ := hDisk
+  refine ⟨w, hw, r, hr, hrDepth, hR, hOrbit, hSeeds, fun k hk => ?_⟩
+  obtain ⟨ρ, hρ, T, hDom, hTs, hTi, hTq, hTH, hGerm, _, hLimits⟩ := hChart k hk
   let L := negativeMorseAxisLinearEquiv (V := V) w hw
   let P := L.toHomeomorph.toOpenPartialHomeomorph
   let S := P.trans T
@@ -220,7 +248,7 @@ theorem HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
   have hS₀ : S 0 = q := by
     change T (L 0) = q
     rw [map_zero, hTq]
-  refine ⟨ε, hε, ρ, hρ, S, hBox, hS, hSi, hS₀, ?_, ?_⟩
+  refine ⟨ε, hε, ρ, hρ, S, hBox, hS, hSi, hS₀, ?_, ?_, ?_⟩
   · rintro ⟨t, v⟩ hz
     have hLT : L (t, v) ∈ T.source := hz.2
     change f (T (L (t, v))) = _
@@ -229,16 +257,15 @@ theorem HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
       f q - t ^ 2 + quadraticMorseFunction v
     rw [quadraticMorseFunction_negative_axis]
     ring
-  · have hCont : Continuous (fun t : ℝ => L (t, 0)) := L.continuous.comp (continuous_id.prodMk continuous_const)
-    have hNear : ∀ᶠ t : ℝ in 𝓝 0, T (L (t, 0)) = c.symm (L (t, 0)) := by
-      have he : Tendsto (fun t : ℝ => L (t, 0)) (𝓝 0) (𝓝 0) := by
-        have h := (hCont.continuousAt (x := (0 : ℝ))).tendsto
-        change Tendsto (fun t : ℝ => L (t, 0)) (𝓝 0) (𝓝 (L 0)) at h
-        rwa [map_zero] at h
-      exact he.eventually hGerm
-    filter_upwards [hNear] with t ht
-    change T (L (t, 0)) = c.symm (t • w, 0)
-    exact ht.trans (congrArg c.symm (negativeMorseAxisLinearEquiv_zero_transverse w hw t))
+  · have hNear : Tendsto L (𝓝 (0 : ℝ × (OrthogonalTo w × V))) (𝓝 (0 : E × V)) := by
+      have h := (L.continuous.continuousAt (x := (0 : ℝ × (OrthogonalTo w × V)))).tendsto
+      rwa [map_zero] at h
+    exact hNear.eventually hGerm
+  · intro v hv₀ hv
+    have hv₀' : (v : E) ≠ 0 := fun he => hv₀ (Subtype.ext he)
+    have hEq : S (0, (v, 0)) = T ((v : E), 0) := congrArg T (hL (v, 0))
+    rw [hEq]
+    exact hLimits v hv₀' hv v.property
 
 end
 

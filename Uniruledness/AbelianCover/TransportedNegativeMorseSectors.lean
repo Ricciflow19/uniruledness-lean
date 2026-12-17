@@ -74,7 +74,11 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
         ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
         T 0 = q ∧ (∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f q) z) ∧
         (T : E × V → M) =ᶠ[𝓝 0] c.symm ∧
-        ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z := by
+        (∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) ∧
+        ∀ v ∈ K, ∀ s ∈ Ioc 0 (Real.sqrt (f q - k)),
+          Tendsto (fun t => Φ (T (s • v, 0), t)) atTop (𝓝 q) ∧
+          (¬ Tendsto (fun t => Φ (T (s • v, 0), t)) atBot (𝓝 p)) ∧
+          ∃ t, T (s • v, 0) = Φ (c.symm (r • v, 0), t) := by
   obtain ⟨ε, hε, hStable, _⟩ := exists_morseGradientFlow_stable_unstable_disks c (hUS hqU) h₀
     Φ hU hqU hUS (fun z a b hStart hDom =>
       morseGradientFlow_eq_quadratic_in_chart_interval c hci W hW Φ hZero hFlow hMatch z
@@ -97,18 +101,22 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
   have hU₁ : IsOpen U₁ := (c.continuousOn.mono hUS).isOpen_inter_preimage hU isOpen_ball
   have hqU₁ : q ∈ U₁ := ⟨hqU, show c q ∈ ball 0 ε from h₀.symm ▸ mem_ball_self hε⟩
   have hU₁S : U₁ ⊆ c.source := inter_subset_left.trans hUS
-  have hSameRay {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb : b < ε)
+  have hRaySteps {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb : b < ε)
       {v : E} (hv : ‖v‖ = 1) :
-      Tendsto (fun t => Φ (c.symm (a • v, 0), t)) atBot (𝓝 p) ↔
-        Tendsto (fun t => Φ (c.symm (b • v, 0), t)) atBot (𝓝 p) := by
+      Φ (c.symm (b • v, 0), Real.log (b / a)) = c.symm (a • v, 0) := by
     have hb₀ := ha.trans_le hab
     have hbV : ‖b • v‖ < ε := by rwa [norm_smul, Real.norm_of_nonneg hb₀.le, hv, mul_one]
     let t := Real.log (b / a)
     have ht : 0 ≤ t := Real.log_nonneg ((le_div_iff₀ ha).mpr (by simpa using hab))
     have he := (hStable (b • v) hbV).1 t ht
     rw [smul_smul, exp_neg_log_ratio_mul ha hb₀] at he
-    rw [← he]
-    exact tendsto_atBot_orbit_time_shift_iff Φ hZero hAdd (c.symm (b • v, 0)) p t
+    exact he
+  have hSameRay {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb : b < ε)
+      {v : E} (hv : ‖v‖ = 1) :
+      Tendsto (fun t => Φ (c.symm (a • v, 0), t)) atBot (𝓝 p) ↔
+        Tendsto (fun t => Φ (c.symm (b • v, 0), t)) atBot (𝓝 p) := by
+    rw [← hRaySteps ha hab hb hv]
+    exact tendsto_atBot_orbit_time_shift_iff Φ hZero hAdd _ p _
   have hSeed (v : E) (hv : v ∈ sphere (0 : E) 1) :
       (r • v, (0 : V)) ∈ c.target ∧ Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atTop (𝓝 q) ∧
       ∀ t ≥ 0, Φ (c.symm (r • v, 0), t) = c.symm (Real.exp (-t) • (r • v), 0) := by
@@ -124,58 +132,96 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
   let B := closedBall (0 : E) r ∪ morseRadialSector K R₀
   have hB : IsCompact B := (isCompact_closedBall _ _).union (isCompact_morseRadialSector hK _)
   have hZeroB : (0 : E) ∈ B := Or.inl (mem_closedBall_self hr.le)
-  apply exists_transported_morse_chart_over_compact_negative_set f hf W hW Φ hΦ hZero hFlow hAdd
-    hNonneg hB hZeroB c hc hci h₀ hHeight hU₁ hqU₁ hU₁S (fun y hy => hMatch y hy.1)
-  intro x hx hx₀ t z hNorm hz hzU
-  have hZ : z.2 = 0 := by simp [z, quadraticMorseGradientFlow]
-  have hz₀ : z.1 ≠ 0 := smul_ne_zero (Real.exp_ne_zero (-t)) hx₀
-  let y := c.symm z
-  let b := f q - ‖x‖ ^ 2
-  have hY : f y = f q - ‖z.1‖ ^ 2 := by
-    rw [hHeight _ (c.map_target hz), c.right_inv hz]
-    simp [quadraticMorseFunction, hZ, sub_eq_add_neg]
-  have hYb : b ≤ f y := by
-    rw [hY]
-    exact sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg z.1) hNorm 2) _
-  have hYq : f y < f q := by rw [hY]; exact sub_lt_self _ (sq_pos_of_pos (norm_pos_iff.mpr hz₀))
-  have hZn : ‖z.1‖ < ε := by
-    have hBall : c (c.symm z) ∈ ball 0 ε := hzU.2
-    rw [c.right_inv hz, mem_ball_zero_iff, Prod.norm_def, hZ, norm_zero, max_eq_left (norm_nonneg z.1)] at hBall
+  have hReach : ∀ x ∈ B, x ≠ 0 → ∀ t : ℝ,
+      let z := quadraticMorseGradientFlow t (x, (0 : V))
+      ‖z.1‖ ≤ ‖x‖ → z ∈ c.target → c.symm z ∈ U₁ →
+      (c.symm z, f q - ‖x‖ ^ 2) ∈ transverseFlowHeightDomain f W Φ := by
+    intro x hx hx₀ t z hNorm hz hzU
+    have hZ : z.2 = 0 := by simp [z, quadraticMorseGradientFlow]
+    have hz₀ : z.1 ≠ 0 := smul_ne_zero (Real.exp_ne_zero (-t)) hx₀
+    let y := c.symm z
+    let b := f q - ‖x‖ ^ 2
+    have hY : f y = f q - ‖z.1‖ ^ 2 := by
+      rw [hHeight _ (c.map_target hz), c.right_inv hz]
+      simp [quadraticMorseFunction, hZ, sub_eq_add_neg]
+    have hYb : b ≤ f y := by
+      rw [hY]
+      exact sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg z.1) hNorm 2) _
+    have hYq : f y < f q := by rw [hY]; exact sub_lt_self _ (sq_pos_of_pos (norm_pos_iff.mpr hz₀))
+    have hZn : ‖z.1‖ < ε := by
+      have hBall : c (c.symm z) ∈ ball 0 ε := hzU.2
+      rw [c.right_inv hz, mem_ball_zero_iff, Prod.norm_def, hZ, norm_zero, max_eq_left (norm_nonneg z.1)] at hBall
+      exact hBall
+    have hBound : d ≤ b ∧ (f p < b ∨ ¬ Tendsto (fun s => Φ (y, s)) atBot (𝓝 p)) := by
+      rcases hx with h | ⟨⟨l, v⟩, ⟨hl, hv⟩, he⟩
+      · have hX := mem_closedBall_zero_iff.mp h
+        have hB : f p < b := hrDepth.trans_le (sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg x) hX 2) _)
+        exact ⟨hd.le.trans hB.le, Or.inl hB⟩
+      · change v ∈ K at hv
+        change l • v = x at he
+        have hV := mem_sphere_zero_iff_norm.mp (hSphere hv)
+        have hl₀ : 0 < l := lt_of_le_of_ne hl.1 (fun h => hx₀ (he.symm.trans (by rw [← h, zero_smul])))
+        have hB : k ≤ b := by
+          have hL : ‖x‖ ≤ R₀ := by rw [← he, norm_smul, Real.norm_of_nonneg hl.1, hV, mul_one]; exact hl.2
+          have hSq := pow_le_pow_left₀ (norm_nonneg x) hL 2
+          rw [hR₀Sq] at hSq
+          change k ≤ f q - ‖x‖ ^ 2
+          linarith
+        let a := Real.exp (-t) * l
+        have ha : 0 < a := mul_pos (Real.exp_pos _) hl₀
+        have hzRay : z.1 = a • v := by
+          change Real.exp (-t) • x = _
+          rw [← he, smul_smul]
+        have haε : a < ε := by
+          rwa [hzRay, norm_smul, Real.norm_of_nonneg ha.le, hV, mul_one] at hZn
+        have hEq : y = c.symm (a • v, 0) := congrArg c.symm (Prod.ext hzRay hZ)
+        refine ⟨hk.1.le.trans hB, Or.inr fun hLim => hAvoid v hv ?_⟩
+        rw [hEq] at hLim
+        rcases le_total a r with h | h
+        · exact (hSameRay ha h hrε hV).mp hLim
+        · exact (hSameRay hr h haε hV).mpr hLim
+    exact exists_transverse_backward_height_hit_away_from_critical_point f hf W Φ hΦ.continuous
+      hZero hFlow hAdd hNonneg hYb
+      (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+        (preimage_mono (Icc_subset_Icc hBound.1 hYq.le))) hFixed
+      (fun u hu hne => hSlope u ⟨hBound.1.trans hu.1, hu.2.trans hYq.le⟩ hne
+        (fun he => hYq.not_ge ((congrArg f he).symm ▸ hu.2))) hBound.2
+  obtain ⟨ρ, hρ, T, hT, hTs, hTi, hT₀, hTH, hGerm, hAlign, hOrbit⟩ :=
+    exists_transported_morse_chart_over_compact_negative_set f hf W hW Φ hΦ hZero hFlow hAdd
+      hNonneg hB hZeroB c hc hci h₀ hHeight hU₁ hqU₁ hU₁S (fun y hy => hMatch y hy.1) hReach
+  refine ⟨ρ, hρ, T, hT, hTs, hTi, hT₀, hTH, hGerm, hAlign, ?_⟩
+  intro v hv s hs
+  have hsT : (s • v, (0 : V)) ∈ T.source :=
+    hT ⟨Or.inr ⟨(s, v), ⟨⟨hs.1.le, hs.2⟩, hv⟩, rfl⟩, mem_closedBall_self hρ.le⟩
+  have hvNorm := mem_sphere_zero_iff_norm.mp (hSphere hv)
+  have hv₀ : v ≠ 0 := norm_ne_zero_iff.mp (hvNorm.trans_ne one_ne_zero)
+  obtain ⟨a, ha, haT, haU, t, ht⟩ := hOrbit (s • v) hsT (smul_ne_zero hs.1.ne' hv₀)
+  let b := a * s
+  have hb : 0 < b := mul_pos ha hs.1
+  have hbEq : a • (s • v) = b • v := smul_smul _ _ _
+  rw [hbEq] at haT haU ht
+  have hbε : b < ε := by
+    have hBall : c (c.symm (b • v, (0 : V))) ∈ ball (0 : E × V) ε := haU.2
+    rw [c.right_inv haT, mem_ball_zero_iff, Prod.norm_def, norm_zero, max_eq_left (norm_nonneg _),
+      norm_smul, Real.norm_of_nonneg hb.le, hvNorm, mul_one] at hBall
     exact hBall
-  have hBound : d ≤ b ∧ (f p < b ∨ ¬ Tendsto (fun s => Φ (y, s)) atBot (𝓝 p)) := by
-    rcases hx with h | ⟨⟨l, v⟩, ⟨hl, hv⟩, he⟩
-    · have hX := mem_closedBall_zero_iff.mp h
-      have hB : f p < b := hrDepth.trans_le (sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg x) hX 2) _)
-      exact ⟨hd.le.trans hB.le, Or.inl hB⟩
-    · change v ∈ K at hv
-      change l • v = x at he
-      have hV := mem_sphere_zero_iff_norm.mp (hSphere hv)
-      have hl₀ : 0 < l := lt_of_le_of_ne hl.1 (fun h => hx₀ (he.symm.trans (by rw [← h, zero_smul])))
-      have hB : k ≤ b := by
-        have hL : ‖x‖ ≤ R₀ := by rw [← he, norm_smul, Real.norm_of_nonneg hl.1, hV, mul_one]; exact hl.2
-        have hSq := pow_le_pow_left₀ (norm_nonneg x) hL 2
-        rw [hR₀Sq] at hSq
-        change k ≤ f q - ‖x‖ ^ 2
-        linarith
-      let a := Real.exp (-t) * l
-      have ha : 0 < a := mul_pos (Real.exp_pos _) hl₀
-      have hzRay : z.1 = a • v := by
-        change Real.exp (-t) • x = _
-        rw [← he, smul_smul]
-      have haε : a < ε := by
-        rwa [hzRay, norm_smul, Real.norm_of_nonneg ha.le, hV, mul_one] at hZn
-      have hEq : y = c.symm (a • v, 0) := congrArg c.symm (Prod.ext hzRay hZ)
-      refine ⟨hk.1.le.trans hB, Or.inr fun hLim => hAvoid v hv ?_⟩
-      rw [hEq] at hLim
-      rcases le_total a r with h | h
-      · exact (hSameRay ha h hrε hV).mp hLim
-      · exact (hSameRay hr h haε hV).mpr hLim
-  exact exists_transverse_backward_height_hit_away_from_critical_point f hf W Φ hΦ.continuous
-    hZero hFlow hAdd hNonneg hYb
-    (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
-      (preimage_mono (Icc_subset_Icc hBound.1 hYq.le))) hFixed
-    (fun u hu hne => hSlope u ⟨hBound.1.trans hu.1, hu.2.trans hYq.le⟩ hne
-      (fun he => hYq.not_ge ((congrArg f he).symm ▸ hu.2))) hBound.2
+  have hNorm : ‖b • v‖ < ε := by rwa [norm_smul, Real.norm_of_nonneg hb.le, hvNorm, mul_one]
+  have hB : ¬ Tendsto (fun u => Φ (c.symm (b • v, 0), u)) atBot (𝓝 p) := by
+    intro hLim
+    apply hAvoid v hv
+    rcases le_total b r with h | h
+    · exact (hSameRay hb h hrε hvNorm).mp hLim
+    · exact (hSameRay hr h hbε hvNorm).mpr hLim
+  rw [ht]
+  refine ⟨(tendsto_atTop_orbit_time_shift_iff Φ hZero hAdd _ q t).mpr (hStable _ hNorm).2,
+    (fun h => hB ((tendsto_atBot_orbit_time_shift_iff Φ hZero hAdd _ p t).mp h)), ?_⟩
+  obtain ⟨u, hu⟩ : ∃ u, Φ (c.symm (r • v, 0), u) = c.symm (b • v, 0) := by
+    rcases le_total b r with h | h
+    · exact ⟨_, hRaySteps hb h hrε hvNorm⟩
+    · have he := hRaySteps hr h hbε hvNorm
+      refine ⟨-Real.log (b / r), ?_⟩
+      rw [← he, ← hAdd, add_neg_cancel, hZero]
+  exact ⟨u + t, by rw [hAdd, hu]⟩
 
 end
 

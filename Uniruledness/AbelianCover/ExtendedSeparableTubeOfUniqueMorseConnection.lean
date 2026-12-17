@@ -74,7 +74,15 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
       (∀ s ∈ Ioo (0 : ℝ) 1, ∃ t, T (s, 0) = Φ (x.val, t)) ∧
       (∀ z ∈ T.source, f (T z) = H z.1 + quadraticMorseFunction z.2) ∧
       f q < H l ∧ H u < f p ∧ deriv H l < 0 ∧ deriv H u < 0 ∧
-      {y ∈ T.target | mfderiv (Model (I → ℝ)) R f y = 0} = {p, q} := by
+      {y ∈ T.target | mfderiv (Model (I → ℝ)) R f y = 0} = {p, q} ∧
+      (∃ (y₀ y₁ : M), (∃ t, f q < f (Φ (y₀, t))) ∧
+        (∀ s ∈ Ico l 0, ∃ t, T (s, 0) = Φ (y₀, t)) ∧
+        (∀ s ∈ Ioc 1 u, ∃ t, T (s, 0) = Φ (y₁, t))) ∧
+      ∃ (w : E') (L : (ℝ × (E × OrthogonalTo v)) ≃L[ℝ] (E' × V')),
+        ‖w‖ = 1 ∧ (∀ t, L (t, 0) = (t • w, 0)) ∧
+        (∀ t z, quadraticMorseFunction (L (t, z)) = -t ^ 2 + quadraticMorseFunction z) ∧
+        (T : ℝ × (E × OrthogonalTo v) → M) =ᶠ[𝓝 ((1 : ℝ), 0)]
+          fun z => c₁.symm (L (connectingOrbitTerminalRadius (f p) (f q) z.1, z.2)) := by
   dsimp only
   have hpq := hpm.trans hmq
   have hx : f x.val ∈ Ioo (f p) (f q) := x.property.symm ▸ ⟨hpm, hmq⟩
@@ -94,7 +102,7 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
       f (Γ s) = connectingOrbitCompactHeight (f p) (f q) s :=
     (hΓH s (hSub hs)).trans (hCompat s ⟨(by norm_num : (-1 : ℝ) < 0).trans_le hs.1,
       hs.2.trans_lt (by norm_num : (1 : ℝ) < 2)⟩)
-  obtain ⟨r₀, U₀', T₀, hr₀, _, hKU₀, hT₀Src, hT₀, hTi₀, hCenter₀, hProfile₀, hNear₀, hNear₁⟩ :=
+  obtain ⟨r₀, U₀', T₀, hr₀, _, hKU₀, hT₀Src, hT₀, hTi₀, hCenter₀, hProfile₀, hNear₀, hNear₁, ⟨L, hLaxis, hLquad, hGermL⟩⟩ :=
     exists_separable_tube_of_connecting_gradient_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
       hpm hmq x hPos hP hQ B hd hDim hIndex hCoindex c₀ c₁ hc₀ hci₀ hc₁ hci₁ hp₀ hq₀
       hHeight₀ hHeight₁ (hSub₀ hpU) (hSub₁ hqU) v hv w hw Γ
@@ -115,7 +123,7 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
     ((hι.continuousAt.eventually (T.open_source.eventually_mem (hCenter 1 ⟨zero_le_one, le_rfl⟩).1)).and hNear₁)
   have hQZ : ContDiff ℝ ∞ (quadraticMorseFunction (E := E) (V := OrthogonalTo v)) :=
     (contDiff_snd.norm_sq ℝ).sub (contDiff_fst.norm_sq ℝ)
-  obtain ⟨r, U, S, hr, hU, hKU, hSrc, hS, hSi, hAxis, hSProfile⟩ :=
+  obtain ⟨r, U, S, hr, hU, hKU, hSrc, hS, hSi, hAxis, hSProfile, hSGerm⟩ :=
     exists_separable_tube_along_extended_morse_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hpq 1 hl hu Γ hΓInj
       y₀ y₁ hLeft hRight hSlope hΓH quadraticMorseFunction hQZ (by simp [quadraticMorseFunction])
       T (hT₀.mono inter_subset_left) (hTi₀.mono inter_subset_left) hProfile hCenter hNearT₀ hNearT₁
@@ -129,10 +137,21 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
     ((contDiff_extendedConnectingOrbitHeight hpq.le 1).differentiable (by simp))
     (deriv_extendedConnectingOrbitHeight_eq_zero_iff hpq zero_lt_one) S hS hSi hAt₀ hAt₁ hpS hqS hSProfile
   refine ⟨v, hv, l, u, r, U, Γ, S, hl, hu, hr, hU, hKU, hSrc, hS, hSi, hpS, hqS,
-    hAxis, ?_, hSProfile, hOutL, hOutR, hDL, hDR, hScrit⟩
-  intro s hs
-  obtain ⟨t, ht⟩ := hCore s hs
-  exact ⟨t, (hAxis s (hSub (Ioo_subset_Icc_self hs))).trans ht⟩
+    hAxis, ?_, hSProfile, hOutL, hOutR, hDL, hDR, hScrit, ?_,
+    ⟨w, L, hw, hLaxis, hLquad, hSGerm.trans hGermL⟩⟩
+  · intro s hs
+    obtain ⟨t, ht⟩ := hCore s hs
+    exact ⟨t, (hAxis s (hSub (Ioo_subset_Icc_self hs))).trans ht⟩
+  · obtain ⟨t, ht⟩ := hLeft l ⟨le_rfl, hl⟩
+    have hEsc : f q < f (Φ (y₀, t)) := hOutL.trans_eq
+      ((hΓH l ⟨le_rfl, hl.le.trans (zero_le_one.trans hu.le)⟩).symm.trans (congrArg f ht))
+    refine ⟨y₀, y₁, ⟨t, hEsc⟩, ?_, ?_⟩
+    · intro s hs
+      obtain ⟨τ, hτ⟩ := hLeft s hs
+      exact ⟨τ, (hAxis s ⟨hs.1, hs.2.le.trans (zero_le_one.trans hu.le)⟩).trans hτ⟩
+    · intro s hs
+      obtain ⟨τ, hτ⟩ := hRight s hs
+      exact ⟨τ, (hAxis s ⟨hl.le.trans (zero_le_one.trans hs.1.le), hs.2⟩).trans hτ⟩
 
 end
 

@@ -78,7 +78,7 @@ theorem exists_lower_morse_critical_value_of_no_connecting_orbit_in_height_windo
   let k := (d + a) / 2
   have hdk : d < k := by dsimp [k]; linarith
   have hka : k < a := by dsimp [k]; linarith
-  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hT₀, hTH, _, hAligned⟩ :=
+  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hT₀, hTH, _, hAligned, _⟩ :=
     hSector (sphere (0 : E) 1) (isCompact_sphere _ _) Subset.rfl
       (fun v hv => hNo _ (hSeed v hv).2.1) k ⟨hdk, hka.trans_le hap⟩
   let ρ' := min ρ (Real.sqrt (upper - f q) / 2)

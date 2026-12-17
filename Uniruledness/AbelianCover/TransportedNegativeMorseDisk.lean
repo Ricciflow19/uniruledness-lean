@@ -55,7 +55,10 @@ theorem exists_transported_morse_chart_over_compact_negative_set
       ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
       T 0 = p ∧ (∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f p) z) ∧
       (T : E × V → M) =ᶠ[𝓝 0] c.symm ∧
-      ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z := by
+      (∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) ∧
+      ∀ x : E, (x, (0 : V)) ∈ T.source → x ≠ 0 →
+        ∃ (a : ℝ), 0 < a ∧ (a • x, (0 : V)) ∈ c.target ∧ c.symm (a • x, 0) ∈ U ∧
+          ∃ t, T (x, 0) = Φ (c.symm (a • x, 0), t) := by
   let Z := E × V
   let h := quadraticMorseHeight (E := E) (V := V) (f p)
   let O := c '' U
@@ -215,13 +218,31 @@ theorem exists_transported_morse_chart_over_compact_negative_set
       T₀ T₁ hT₀ hTi₀ hT₁ hTi₁
       (fun z hz => hCh z hz.1) hH₁
       (fun x hx => ⟨(hOData (hAxisC x hx)).1, hAxisC x hx⟩) hREach hGerm
-  refine ⟨ρ, hρ, T, hDom, hT, hTi, hNear.eq_of_nhds.trans ?_, hTH, hNear, ?_⟩
+  refine ⟨ρ, hρ, T, hDom, hT, hTi, hNear.eq_of_nhds.trans ?_, hTH, hNear, ?_, ?_⟩
   · change c.symm 0 = p
     rw [← h₀, c.left_inv (hUS hpU)]
   · intro z hz
     rcases hPatch z hz with ⟨hz₀, hG₀⟩ | ⟨hz₁, hG₁⟩
     · exact (hA₀ z hz₀).congr hG₀
     · exact (hA₁ z hz₁).congr hG₁
+  · intro x hx hx₀
+    rcases hPatch (x, (0 : V)) hx with ⟨hX, hG₀⟩ | ⟨hX, hG₁⟩
+    · have hO' : (x, (0 : V)) ∈ O := hX.2
+      have hEq : T (x, (0 : V)) = c.symm (x, 0) := hG₀.eq_of_nhds
+      have hSeed := hOData hO'
+      exact ⟨1, zero_lt_one, by simpa using hSeed.1, by simpa using hSeed.2,
+        0, by simpa only [one_smul, hZero] using hEq⟩
+    · obtain ⟨_, t, v, hv, hGo, hV⟩ := hRadialSeed x hx₀
+      let a := Real.exp (-t)
+      have ha : 0 < a := Real.exp_pos _
+      have hV' : v = a • x := (congrArg Prod.fst hV).symm
+      have hSeed := hOData (hAxisC v hv.le)
+      have hGo' : T₁ (x, (0 : V)) = A.go (c.symm (a • x, 0), h (x, 0)) := by
+        rw [congrFun hT₁Eq]
+        change A.go (c.symm (L.go ((x, 0), b)), h (x, 0)) = _
+        rw [hGo, hV']
+      refine ⟨a, ha, hV' ▸ hSeed.1, hV' ▸ hSeed.2, τ (c.symm (a • x, 0), h (x, 0)), ?_⟩
+      exact hG₁.eq_of_nhds.trans (hGo'.trans (hATime _))
 
 set_option maxHeartbeats 13500000 in
 set_option maxRecDepth 1300 in
@@ -257,40 +278,46 @@ theorem exists_transported_quadratic_negative_morse_disk
   let R₀ := Real.sqrt (f p - k)
   have hR₀ : 0 < R₀ := Real.sqrt_pos.mpr (sub_pos.mpr hkp)
   have hR₀Sq : R₀ ^ 2 = f p - k := Real.sq_sqrt (sub_nonneg.mpr hkp.le)
-  apply exists_transported_morse_chart_over_compact_negative_set f hf W hW Φ hΦ hZero hFlow hAdd
-    hNonneg (isCompact_closedBall (0 : E) R₀) (mem_closedBall_self hR₀.le) c hc hci h₀ hHeight
-    hU hpU hUS hMatch
-  intro x hx hx₀ t z hNorm hz _
-  have hZ : z.2 = 0 := by simp [z, quadraticMorseGradientFlow]
-  have hz₀ : z.1 ≠ 0 := smul_ne_zero (Real.exp_ne_zero (-t)) hx₀
-  let y := c.symm z
-  let b := f p - ‖x‖ ^ 2
-  have hY : f y = f p - ‖z.1‖ ^ 2 := by
-    rw [hHeight _ (c.map_target hz), c.right_inv hz]
-    simp [quadraticMorseFunction, hZ, sub_eq_add_neg]
-  have hB : k ≤ b := by
-    have hSq := pow_le_pow_left₀ (norm_nonneg x) (mem_closedBall_zero_iff.mp hx) 2
-    rw [hR₀Sq] at hSq
-    change k ≤ f p - ‖x‖ ^ 2
-    linarith
-  have hYb : b ≤ f y := by
-    rw [hY]
-    exact sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg z.1) hNorm 2) _
-  have hYp : f y < f p := by rw [hY]; exact sub_lt_self _ (sq_pos_of_pos (norm_pos_iff.mpr hz₀))
-  let lo := (d + k) / 2
-  let hi := (f y + f p) / 2
-  have hDLo : d < lo := by dsimp [lo]; linarith
-  have hLoK : lo < k := by dsimp [lo]; linarith
-  have hYHi : f y < hi := by dsimp [hi]; linarith
-  have hHiP : hi < f p := by dsimp [hi]; linarith
-  have hBandPos (u : M) (hu : f u ∈ Icc lo hi) : (0 : ℝ) < mfderiv (Model D) R f u (W u) :=
-    hPos u ⟨hDLo.trans_le hu.1, hu.2.trans_lt hHiP⟩
-  obtain ⟨τ, _, hTime⟩ :=
-    exists_smooth_flow_targetLevel_time f hf W hW Φ hΦ hZero hFlow hNonneg (hCompact lo hi) hBandPos
-  have hSeed : f y ∈ Ioo lo hi := ⟨hLoK.trans_le (hB.trans hYb), hYHi⟩
-  have hTarget : b ∈ Ioo lo hi := ⟨hLoK.trans_le hB, hYb.trans_lt hYHi⟩
-  have hHit := (hTime y b hSeed hTarget).1
-  exact ⟨τ (y, b), hHit, hBandPos _ (hHit.symm ▸ Ioo_subset_Icc_self hTarget)⟩
+  have hReach : ∀ x ∈ closedBall (0 : E) R₀, x ≠ 0 → ∀ t : ℝ,
+      let z := quadraticMorseGradientFlow t (x, (0 : V))
+      ‖z.1‖ ≤ ‖x‖ → z ∈ c.target → c.symm z ∈ U →
+      (c.symm z, f p - ‖x‖ ^ 2) ∈ transverseFlowHeightDomain f W Φ := by
+    intro x hx hx₀ t z hNorm hz _
+    have hZ : z.2 = 0 := by simp [z, quadraticMorseGradientFlow]
+    have hz₀ : z.1 ≠ 0 := smul_ne_zero (Real.exp_ne_zero (-t)) hx₀
+    let y := c.symm z
+    let b := f p - ‖x‖ ^ 2
+    have hY : f y = f p - ‖z.1‖ ^ 2 := by
+      rw [hHeight _ (c.map_target hz), c.right_inv hz]
+      simp [quadraticMorseFunction, hZ, sub_eq_add_neg]
+    have hB : k ≤ b := by
+      have hSq := pow_le_pow_left₀ (norm_nonneg x) (mem_closedBall_zero_iff.mp hx) 2
+      rw [hR₀Sq] at hSq
+      change k ≤ f p - ‖x‖ ^ 2
+      linarith
+    have hYb : b ≤ f y := by
+      rw [hY]
+      exact sub_le_sub_left (pow_le_pow_left₀ (norm_nonneg z.1) hNorm 2) _
+    have hYp : f y < f p := by rw [hY]; exact sub_lt_self _ (sq_pos_of_pos (norm_pos_iff.mpr hz₀))
+    let lo := (d + k) / 2
+    let hi := (f y + f p) / 2
+    have hDLo : d < lo := by dsimp [lo]; linarith
+    have hLoK : lo < k := by dsimp [lo]; linarith
+    have hYHi : f y < hi := by dsimp [hi]; linarith
+    have hHiP : hi < f p := by dsimp [hi]; linarith
+    have hBandPos (u : M) (hu : f u ∈ Icc lo hi) : (0 : ℝ) < mfderiv (Model D) R f u (W u) :=
+      hPos u ⟨hDLo.trans_le hu.1, hu.2.trans_lt hHiP⟩
+    obtain ⟨τ, _, hTime⟩ :=
+      exists_smooth_flow_targetLevel_time f hf W hW Φ hΦ hZero hFlow hNonneg (hCompact lo hi) hBandPos
+    have hSeed : f y ∈ Ioo lo hi := ⟨hLoK.trans_le (hB.trans hYb), hYHi⟩
+    have hTarget : b ∈ Ioo lo hi := ⟨hLoK.trans_le hB, hYb.trans_lt hYHi⟩
+    have hHit := (hTime y b hSeed hTarget).1
+    exact ⟨τ (y, b), hHit, hBandPos _ (hHit.symm ▸ Ioo_subset_Icc_self hTarget)⟩
+  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned, _⟩ :=
+    exists_transported_morse_chart_over_compact_negative_set f hf W hW Φ hΦ hZero hFlow hAdd
+      hNonneg (isCompact_closedBall (0 : E) R₀) (mem_closedBall_self hR₀.le) c hc hci h₀ hHeight
+      hU hpU hUS hMatch hReach
+  exact ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned⟩
 
 end
 

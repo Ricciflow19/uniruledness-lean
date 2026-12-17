@@ -127,7 +127,7 @@ theorem exists_cancel_minimum_and_index_one_pair_by_height_lowering
     exists_restricted_morse_chart_of_add_constant_germ f g G.field c₁ hc₁ hci₁ hq₀ hHeight₁
       hU₁ hqU hSub₁ hMatch₁ (hG.germs q hq)
   obtain ⟨v, hv, l, u, ρ, O, Γ, T, hl, hu, hρ, _, hO, hSrc, hT, hTi, hpT, hqT, _, _,
-    hProfile, hL, hU, _, _, hCritT⟩ :=
+    hProfile, hL, hU, _, _, hCritT, _, _⟩ :=
     exists_extended_separable_tube_of_unique_morse_connection g hG.smooth
       G.field G.smooth_field G.flow G.smooth_flow G.flow_zero G.integral_curve G.flow_add hNonneg
       (hG.compact_bands (g p) (g q)) hm'.1 hm'.2 ⟨x, hx⟩ hAround hxP hxQ

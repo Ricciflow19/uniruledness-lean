@@ -56,7 +56,8 @@ theorem exists_separable_tube_along_extended_morse_arc
       ContMDiffOn (J (Z := Z)) (Model D) ∞ S S.source ∧
       ContMDiffOn (Model D) (J (Z := Z)) ∞ S.symm S.target ∧
       (∀ s ∈ Icc l u, S (s, 0) = Γ s) ∧
-      ∀ z ∈ S.source, f (S z) = extendedConnectingOrbitHeight a b δ z.1 + Q z.2 := by
+      (∀ z ∈ S.source, f (S z) = extendedConnectingOrbitHeight a b δ z.1 + Q z.2) ∧
+      (S : ℝ × Z → M) =ᶠ[𝓝 ((1 : ℝ), 0)] T := by
   let H := extendedConnectingOrbitHeight a b δ
   have hH : ContDiff ℝ ∞ H := contDiff_extendedConnectingOrbitHeight hab.le δ
   obtain ⟨G₀, hG₀Src, _, hG₀Eq, hG₀, hGi₀⟩ := exists_smooth_scalar_chart_on_of_injOn_deriv_ne_zero
@@ -132,12 +133,14 @@ theorem exists_separable_tube_along_extended_morse_arc
       hAxisL hC hGerm₀ (fun z hz => by rw [← hG₀Eq]; exact hHeight₀ z hz) hHeightT
   have hL' (s : ℝ) (hs : s ∈ Icc l c₁) : (s, (0 : Z)) ∈ L.source ∧ L (s, 0) = Γ s :=
     ⟨hLSrc.symm ▸ ⟨hKUL hs, mem_ball_self hrL⟩, hLC s hs⟩
-  obtain ⟨r, U, S, hr, hU, hKU, hSS, hS, hSi, hAxis, hHeight, _, _⟩ :=
+  obtain ⟨r, U, S, hr, hU, hKU, hSS, hS, hSi, hAxis, hHeight, hSNear, _⟩ :=
     exists_glued_two_height_charts_along_compact_arc f H Q (hlc.trans hc).le hcu.le Γ hΓ
       L S₁ hLChart hLInv hS₁ hSi₁ hL' hAxisR
       ((hLNear _ ⟨hc.le, le_rfl⟩).trans hGerm₁.symm) hLH
       (fun z hz => by rw [← hG₁Eq]; exact hHeight₁ z hz)
-  exact ⟨r, U, S, hr, hU, hKU, hSS, hS, hSi, hAxis, hHeight⟩
+  have hOne : (1 : ℝ) ∈ Icc c₀ c₁ := ⟨(hc₀.trans zero_lt_one).le, hc₁.le⟩
+  exact ⟨r, U, S, hr, hU, hKU, hSS, hS, hSi, hAxis, hHeight,
+    (hSNear 1 ⟨((hlc.trans hc₀).trans zero_lt_one).le, hc₁.le⟩).trans (hLNear 1 hOne)⟩
 
 end
 

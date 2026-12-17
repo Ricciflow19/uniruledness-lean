@@ -24,6 +24,7 @@ variable {I M E V E' V' : Type} [Fintype I] [DecidableEq I]
 private abbrev Model (Z : Type*) [NormedAddCommGroup Z] [NormedSpace ℝ Z] := 𝓘(ℝ, Z)
 private abbrev R := Model ℝ
 
+omit [SigmaCompactSpace M] in
 set_option maxHeartbeats 8500000 in
 set_option maxRecDepth 1500 in
 /-- Build a separable tube about a prescribed compact arc
@@ -68,7 +69,12 @@ theorem exists_separable_tube_of_connecting_gradient_arc
       (∀ s ∈ Icc (0 : ℝ) 1, T (s, 0) = Γ s) ∧
       (∀ z ∈ T.source,
         f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2) ∧
-      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) := by
+      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) ∧
+      ∃ L : (ℝ × (E × OrthogonalTo v)) ≃L[ℝ] (E' × V'),
+        (∀ t, L (t, 0) = (t • w, 0)) ∧
+        (∀ t z, quadraticMorseFunction (L (t, z)) = -t ^ 2 + quadraticMorseFunction z) ∧
+        (T : ℝ × (E × OrthogonalTo v) → M) =ᶠ[𝓝 ((1 : ℝ), 0)]
+          fun z => c₁.symm (L (connectingOrbitTerminalRadius (f p) (f q) z.1, z.2)) := by
   obtain ⟨_, γ, _, _, _, _, hγInv⟩ :=
     exists_smooth_connecting_orbit_height_parametrization f hf W Φ hΦ x.val p q hFlow hNonneg hPos hP hQ
   have hΓCore (s : ℝ) (hs : s ∈ Ioo 0 1) :
@@ -133,10 +139,18 @@ theorem exists_separable_tube_of_connecting_gradient_arc
     have hVal : f (Φ (x.val, t)) ∈ Ioo (f p) (f q) :=
       hEq.symm ▸ ⟨hl₀.trans hs.1, hs.2.trans hu₀⟩
     exact ⟨hIn, ht.trans ((hγInv t hVal).2.symm.trans (congrArg γ hEq))⟩
-  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁⟩ :=
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁, A, hA, hGerm⟩ :=
     exists_separable_tube_along_compact_orbit hZdim hNZ f p q hpm hmq γ Γ hΓ hΓCore
       c₀ c₁ hc₀ hci₀ hc₁ hci₁ hpSource hqSource hp₀ hq₀ L₀ L₁ hEnd₀ hEnd₁ hSplit₀ hSplit₁ hReg
-  exact ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁⟩
+  let L := ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr A).trans L₁
+  have hL (t : ℝ) (z : Z) : L (t, z) = L₁ (t, A z) := rfl
+  refine ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, hTube₀, hTube₁, L, ?_, ?_, hGerm⟩
+  · intro t
+    rw [hL, map_zero]
+    exact (hAxis t).2
+  · intro t z
+    rw [hL, (hSplit t (A z)).2, hA]
+
 
 set_option maxHeartbeats 8500000 in
 set_option maxRecDepth 1500 in
@@ -188,7 +202,7 @@ theorem exists_separable_tube_of_connecting_gradient_orbit
   obtain ⟨Γ, v, w, hv, hw, hΓ, _, hΓ₀, hΓ₁, hΓH, hΓOrbit, hΓEnd₀, hΓEnd₁⟩ :=
     exists_compact_connecting_gradient_orbit f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hX
       hPos hP hQ c₀ c₁ hci₀ hci₁ hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
-  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _⟩ :=
+  obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _, _⟩ :=
     exists_separable_tube_of_connecting_gradient_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg (hCompact (f p) (f q))
       hpm hmq x hPos hP hQ B hd hDim hIndex hCoindex c₀ c₁ hc₀ hci₀ hc₁ hci₁ hp₀ hq₀
       hHeight₀ hHeight₁ (hSub₀ hpU) (hSub₁ hqU) v hv w hw Γ hΓ hΓH hΓOrbit hΓEnd₀ hΓEnd₁

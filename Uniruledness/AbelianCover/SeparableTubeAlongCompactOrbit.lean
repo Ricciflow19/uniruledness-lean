@@ -60,7 +60,11 @@ theorem exists_separable_tube_along_compact_orbit
       ContMDiffOn (Model D) (I (E := E) (V := V)) ∞ T.symm T.target ∧
       (∀ t ∈ Icc (0 : ℝ) 1, T (t, 0) = Γ t) ∧
       (∀ z ∈ T.source, f (T z) = connectingOrbitCompactHeight (f p) (f q) z.1 + quadraticMorseFunction z.2) ∧
-      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) := by
+      ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 0] Γ) ∧ ((fun t : ℝ => T (t, 0)) =ᶠ[𝓝 1] Γ) ∧
+      ∃ A : (E × V) ≃L[ℝ] (E × V),
+        (∀ z, quadraticMorseFunction (A z) = quadraticMorseFunction z) ∧
+        (T : Coord (E := E) (V := V) → M) =ᶠ[𝓝 ((1 : ℝ), 0)]
+          fun z => c₁.symm (L₁ (connectingOrbitTerminalRadius (f p) (f q) z.1, A z.2)) := by
   have hOrder := hpm.trans hmq
   let h := connectingOrbitCompactHeight (f p) (f q)
   let Q := quadraticMorseFunction (E := E) (V := V)
@@ -236,13 +240,16 @@ theorem exists_separable_tube_along_compact_orbit
       (contMDiff_height_product_to_normed_id.comp_contMDiffOn hSi) hT₁' hTi₁' hs₀ hs₀₁ hs₁
       (fun t ht => ⟨(hK₀ t ht).1, (hK₀ t ht).2.1⟩) hSMid' hK₁' hMatch₀ hMatch₁
       (fun z hz => (hT₀Height z hz).trans (by rw [hHE])) hSHeight hT₁'H
-  refine ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, fun z hz => (hTH z hz).trans (by rw [hHE]), ?_, ?_⟩
+  refine ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTMid, fun z hz => (hTH z hz).trans (by rw [hHE]), ?_, ?_, ⟨A, hA, ?_⟩⟩
   · filter_upwards [hι.continuousAt.eventually hTGerm₀, hNear₀] with t he ht
     exact he.trans ht.2.1
   · filter_upwards [hι.continuousAt.eventually hTGerm₁, hNear₁] with t he ht
     have he' : T (t, 0) = T₁ (t, A 0) := he
     rw [map_zero] at he'
     exact he'.trans ht.2.1
+  · refine hTGerm₁.mono fun z hz => ?_
+    change T z = T₁ (z.1, A z.2) at hz
+    exact hz.trans ((hT₁Eq _).trans (by rw [hP₁Eq]))
 
 end
 

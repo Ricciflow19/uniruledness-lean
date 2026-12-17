@@ -4445,4 +4445,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasTransportedOrthogonalNegativeMorseDisk
           #print axioms Uniruledness.AbelianCover.exists_transported_orthogonal_negative_disk_of_unique_morse_connection
           #print axioms Uniruledness.AbelianCover.HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
+          #print axioms Uniruledness.AbelianCover.exists_smooth_chart_gluing_two_compact_pieces
+          #print axioms Uniruledness.AbelianCover.longitudinal_coordinate_eq_of_quadratic_morse_axis
+          #print axioms Uniruledness.AbelianCover.negative_morse_axis_coordinate_change
+          #print axioms Uniruledness.AbelianCover.exists_separable_morse_tube_with_wide_terminal_disk
+          #print axioms Uniruledness.AbelianCover.exists_reparametrized_terminal_morse_disk_charts
+          #print axioms Uniruledness.AbelianCover.HasWideTerminalMorseTube
+          #print axioms Uniruledness.AbelianCover.exists_wide_terminal_disk_chart_of_unique_morse_connection
           LEAN
