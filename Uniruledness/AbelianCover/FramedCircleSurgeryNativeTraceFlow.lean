@@ -36,6 +36,11 @@ def HasFramedCircleSurgeryNativeTraceFlow (τ r : ℝ) (attach : Circle → M)
         ∃ (g : N → ℝ) (p : N),
           ContMDiff (S n) R ∞ g ∧ g p = 0 ∧ {y | mfderiv (S n) R g y = 0} = {p} ∧
           HasPSCMorseChart (I := Fin (n + 3)) g p (n + 2) ∧
+          (∃ K : OpenPartialHomeomorph N (Euc 2 × Euc (n + 1)),
+            p ∈ K.source ∧ K p = 0 ∧
+            ContMDiffOn (S n) (J (Euc 2 × Euc (n + 1))) ∞ K K.source ∧
+            ContMDiffOn (J (Euc 2 × Euc (n + 1))) (S n) ∞ K.symm K.target ∧
+            ∀ y ∈ K.source, g y = quadraticMorseFunction (K y)) ∧
           (∀ lo hi, -(τ + r ^ 2) < lo → hi < τ + r ^ 2 → IsCompact (g ⁻¹' Icc lo hi)) ∧
           ∃ (A₀ : RegularLevelAtlas (I := Fin (n + 3)) g (-τ) (n + 2))
             (A₁ : RegularLevelAtlas (I := Fin (n + 3)) g τ (n + 2)),
@@ -85,7 +90,7 @@ theorem exists_framedCircleSurgery_native_trace_flow
   let : IsManifold (J (OutsideModel n)) ∞ Y :=
     realLinearChartedSpace_isManifold (M := Y) (n := ∞) (circleSurgeryTraceHandleCoordinates n)
   obtain ⟨G, hG, hGi, hHaus, y₀, g, h₀, _, _, hRight, _, hCompact, ht₀, _, H₀, _, _, hDisk, _, _,
-    hSigma, hg, hHeight, hCrit, _, hPSC, A₀, A₁, D₀, D₁, hD₀, _⟩ :=
+    hSigma, hg, hHeight, hCrit, hQuadratic, hPSC, A₀, A₁, D₀, D₁, hD₀, _⟩ :=
     exists_framedCircleSurgery_marked_morseTrace T q hτ hr hrs hs ρ hρ hRadius hBelow e hES hET hGraph he hei
   let W := OpenOverlapGlue G
   let tW : TopologicalSpace W := inferInstance
@@ -166,8 +171,10 @@ theorem exists_framedCircleSurgery_native_trace_flow
     exists_framedCircleTrace_attachingCircle_flow g hg hK hLR hUR
       (by simp : Fintype.card (Fin (n + 3)) = (n + 2) + 1) hM hτ hr (hr.trans hrs) hε hLo hBu
       y' h₀ j' hj' hjInj hJ' ((hCrit' p).mpr rfl) hSep m hMark'
-  refine ⟨W, tW, cW, mW, hHaus, hSigma, g, p, hg, hHeight, hCrit, hPSC hn, hCompact,
+  refine ⟨W, tW, cW, mW, hHaus, hSigma, g, p, hg, hHeight, hCrit, hPSC hn, ?_, hCompact,
     A₀, A₁, D₀, D₁, lo, hi, B, ?_, hhi, hPos, ?_⟩
+  · obtain ⟨K, hP, h₀, hK, hKi, hKQ⟩ := hQuadratic
+    exact ⟨K, hP, h₀, hK, hKi, fun y hy => by rw [hKQ y hy, hHeight, zero_add]⟩
   · simpa using hlo
   · intro y
     have h := hStable y.val (by simpa using y.property)

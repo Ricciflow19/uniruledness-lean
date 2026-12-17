@@ -4425,4 +4425,10 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasFramedCircleSurgeryNativeTraceFlow
           #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_native_trace_flow
           #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_unique_connection_of_native_trace
+          #print axioms Uniruledness.AbelianCover.mem_range_iff_backward_limit_of_transported_positive_sphere
+          #print axioms Uniruledness.AbelianCover.existsUnique_attachingCircle_backward_limit_of_exact_belt
+          #print axioms Uniruledness.AbelianCover.exists_rescaled_gradientLikeFlow_unit_on_compact
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_ambientDiffeomorph_following_native_flow
+          #print axioms Uniruledness.AbelianCover.exists_framed_morse_belt_for_specified_flow
+          #print axioms Uniruledness.AbelianCover.exists_native_morse_pair_from_framed_belt
           LEAN

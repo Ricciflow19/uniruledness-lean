@@ -59,8 +59,18 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
             ∃ (F : W → ℝ) (P₀ : OpenPartialHomeomorph P W) (q : W)
               (H : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) F),
               ContMDiff (S n) R ∞ F ∧ p ∈ P₀.source ∧ F (P₀ p) = f p ∧ F q = a - (-τ) ∧
+              ContMDiffOn (S n) (S n) ∞ P₀ P₀.source ∧
+              ContMDiffOn (S n) (S n) ∞ P₀.symm P₀.target ∧
+              P₀.source ⊆ f ⁻¹' Iio (a + δ) ∧ (∀ x ∈ P₀.source, F (P₀ x) = f x) ∧
+              {z | mfderiv (S n) R F z = 0} =
+                P₀ '' {x | x ∈ P₀.source ∧ mfderiv (S n) R f x = 0} ∪ {q} ∧
               IsCompact (F ⁻¹' Icc t₀ (a - (-τ) + τ)) ∧
               HasPSCMorseChart (I := Fin (n + 3)) F q (n + 2) ∧
+              (∃ K : OpenPartialHomeomorph W (Euc 2 × Euc (n + 1)),
+                q ∈ K.source ∧ K q = 0 ∧
+                ContMDiffOn (S n) (J (Euc 2 × Euc (n + 1))) ∞ K K.source ∧
+                ContMDiffOn (J (Euc 2 × Euc (n + 1))) (S n) ∞ K.symm K.target ∧
+                ∀ z ∈ K.source, F z = F q + quadraticMorseFunction (K z)) ∧
               (∃ z : W, F z = a ∧
                 Tendsto (fun t => H.flow (z, t)) atBot (𝓝 (P₀ p)) ∧
                 Tendsto (fun t => H.flow (z, t)) atTop (𝓝 q) ∧
@@ -76,7 +86,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   let := A₀.chartedSpace
   intro D hSingle
   unfold HasFramedCircleSurgeryNativeTraceFlow at hTrace
-  obtain ⟨N, tN, cN, mN, hN, hSigmaN, g, q, hg, hqHeight, hGcrit, hGchart, hGcompact,
+  obtain ⟨N, tN, cN, mN, hN, hSigmaN, g, q, hg, hqHeight, hGcrit, hGchart, hGq, hGcompact,
     L₀, L₁, E₀, E₁, lo, hi, B, hlo, hhi, hGB, hStable⟩ := hTrace
   let := tN
   let := cN
@@ -153,7 +163,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     rw [hDer]
     exact hGB y hN (fun h => hy' ((hCrit' y).mp ((hDer y).trans h)))
   obtain ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, Q, hF, hP, hPi, hQ, hQi, hPS, hPT, hQS, hQT,
-    hPf, hQg, hMark, _, hCompact, H, _, _, _, hBack, hForward⟩ :=
+    hPf, hQg, hMark, hCritF, hCompact, H, _, _, _, hBack, hForward⟩ :=
     exists_heightSplice_with_specified_flows f g' hf hg' A B' hl hba hac hu
       Am L₀' hK' hG' hRf' hRg' x₀ Δ
   let := tW
@@ -163,6 +173,16 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   let q' := Q q
   have hpS : p ∈ P₀.source := hPS.symm ▸ (show p ∈ f ⁻¹' Iio u from hp.2.trans (hac.trans hu))
   have hqS : q ∈ Q.source := hQS.symm ▸ (show q ∈ g' ⁻¹' Ioi l from (hl.trans (hba.trans hac)).trans hqC)
+  have hBound : P₀.source ⊆ f ⁻¹' Iio (a + δ) := by
+    rw [hPS]
+    exact preimage_mono (Iio_subset_Iio (by dsimp [u]; linarith))
+  have hCritQ : Q '' {y | y ∈ Q.source ∧ mfderiv (S n) R g' y = 0} = {q'} := by
+    have hSet : {y | y ∈ Q.source ∧ mfderiv (S n) R g' y = 0} = {q} := by
+      ext y
+      exact ⟨fun hy => mem_singleton_iff.mpr ((hCrit' y).mp hy.2),
+        fun hy => (mem_singleton_iff.mp hy).symm ▸ ⟨hqS, (hCrit' q).mpr rfl⟩⟩
+    rw [hSet, image_singleton]
+  rw [hCritQ] at hCritF
   have hp'F : F p' = f p := hPf p hpS
   have hq'F : F q' = k := (hQg q hqS).trans hQHeight
   have hSource (x : {x // f x = a}) : x.val ∈ P₀.source :=
@@ -202,6 +222,11 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   have hChartQ : HasPSCMorseChart (I := Fin (n + 3)) F q' (n + 2) :=
     HasPSCMorseChart.of_openPiece U ⟨q, hqU⟩ (fun y : U => Q y.val) hLocal
       (fun y => (hQg y.val (hUQ y.property)).trans (zero_add _).symm) (hShiftChart q _ hGchart)
+  obtain ⟨K, hqK, hK₀, hKS, hKi, hKQ⟩ := hGq
+  obtain ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩ :=
+    exists_quadraticMorseChart_of_openPiece U ⟨q, hqU⟩ (fun y : U => Q y.val) hLocal
+      (fun y => hQg y.val (hUQ y.property)) K hqK hK₀ hKS hKi
+      (fun y hy => (hKQ y hy).trans (by rw [hqHeight, zero_add]))
   have hTopU : u < k + τ := by dsimp [u, k]; linarith
   have hComp : IsCompact (F ⁻¹' Icc t₀ (k + τ)) := by
     apply hCompact
@@ -236,8 +261,8 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     (fun y hy => (hl.trans (hba.trans (hac.trans (hu.trans hTopU)))).trans_eq hy.symm) hCov₁
   let := B₀.chartedSpace
   let := B₁.chartedSpace
-  exact ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, q', H, hF, hpS, hp'F, hq'F, hComp,
-    hChartQ, hConn, B₀, B₁, ⟨D₀⟩, ⟨(E₁.trans J₁).trans D₁⟩⟩
+  exact ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, q', H, hF, hpS, hp'F, hq'F, hP, hPi, hBound, hPf, hCritF, hComp,
+    hChartQ, ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩, hConn, B₀, B₁, ⟨D₀⟩, ⟨(E₁.trans J₁).trans D₁⟩⟩
 
 end
 
