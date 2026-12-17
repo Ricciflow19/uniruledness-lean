@@ -4437,4 +4437,9 @@ jobs:
           #print axioms Uniruledness.AbelianCover.field_eq_morseChartGradient_of_local_flow
           #print axioms Uniruledness.AbelianCover.morseChartGradientField_transport
           #print axioms Uniruledness.AbelianCover.transported_quadraticMorseChart_matching_field
+          #print axioms Uniruledness.AbelianCover.fderiv_scaledCutoffMorseHeight_ne_zero_of_lowering
+          #print axioms Uniruledness.AbelianCover.exists_anisotropic_separable_morse_tube_lowering
+          #print axioms Uniruledness.AbelianCover.exists_cancel_anisotropic_morse_tube_in_height_window
+          #print axioms Uniruledness.AbelianCover.exists_closedRegularBand_ambientDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_originalLevelDiffeomorph_of_anisotropic_morse_pair_cancellation
           LEAN

@@ -13,27 +13,23 @@ open scoped ContDiff Manifold Topology
 
 noncomputable section
 
-/-- If a real curve has unit derivative inside an open band, it
-follows the predicted affine path on every interval for which that
-path stays strictly inside the band. -/
-theorem eqOn_affine_of_unit_derivative_in_band (g : ℝ → ℝ) (hg : Continuous g)
-    {a b t₀ l u : ℝ} (ht₀ : t₀ ∈ Icc a b)
-    (hSafe : ∀ t ∈ Icc a b, g t₀ + (t - t₀) ∈ Ioo l u)
-    (hDer : ∀ t, g t ∈ Ioo l u → HasDerivAt g 1 t) :
+/-- A real curve follows the affine path when it has unit derivative
+near each coincidence with that path on the interval. -/
+theorem eqOn_affine_of_locally_unit_derivative_at_coincidence (g : ℝ → ℝ) (hg : Continuous g)
+    {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b)
+    (hDer : ∀ t ∈ Icc a b, g t = g t₀ + (t - t₀) → ∀ᶠ s in 𝓝 t, HasDerivAt g 1 s) :
     ∀ t ∈ Icc a b, g t = g t₀ + (t - t₀) := by
   let G (t : ℝ) := g t₀ + (t - t₀)
   let S := {t | g t = G t}
   have hG (t : ℝ) : HasDerivAt G 1 t := ((hasDerivAt_id t).sub_const t₀).const_add (g t₀)
   have hS : IsClosed S := isClosed_eq hg (continuous_const.add (continuous_id.sub continuous_const))
   have hInt (t : ℝ) (ht : t ∈ Icc a b) (h : t ∈ S) : t ∈ interior S := by
-    have hIn : g t ∈ Ioo l u := by rw [show g t = G t from h]; exact hSafe t ht
-    have hN := hg.continuousAt.preimage_mem_nhds (isOpen_Ioo.mem_nhds hIn)
-    obtain ⟨r, hr, hrSub⟩ := Metric.mem_nhds_iff.mp hN
-    have hInside (s : ℝ) (hs : s ∈ Metric.ball t r) : g s ∈ Ioo l u := hrSub hs
+    obtain ⟨r, hr, hrSub⟩ := Metric.mem_nhds_iff.mp (hDer t ht h)
     have hEq : EqOn g G (Metric.ball t r) :=
-      isOpen_ball.eqOn_of_deriv_eq isPreconnected_ball (fun s hs => (hDer s (hInside s hs)).differentiableAt.differentiableWithinAt)
+      isOpen_ball.eqOn_of_deriv_eq isPreconnected_ball
+        (fun s hs => (hrSub hs).differentiableAt.differentiableWithinAt)
         (fun s _ => (hG s).differentiableAt.differentiableWithinAt)
-        (fun s hs => (hDer s (hInside s hs)).deriv.trans (hG s).deriv.symm) (mem_ball_self hr) h
+        (fun s hs => (hrSub hs).deriv.trans (hG s).deriv.symm) (mem_ball_self hr) h
     exact mem_interior_iff_mem_nhds.mpr ((isOpen_ball.eventually_mem (mem_ball_self hr)).mono hEq)
   have hCover : Icc a b ⊆ interior S ∪ Sᶜ := by
     intro t ht
@@ -45,6 +41,19 @@ theorem eqOn_affine_of_unit_derivative_in_band (g : ℝ → ℝ) (hg : Continuou
     isOpen_interior hS.isOpen_compl (disjoint_compl_right.mono_left interior_subset)
     hCover ⟨t₀, ht₀, hInt t₀ ht₀ hStart⟩
   exact fun t ht => interior_subset (hSub ht)
+
+/-- If a real curve has unit derivative inside an open band, it
+follows the predicted affine path on every interval for which that
+path stays strictly inside the band. -/
+theorem eqOn_affine_of_unit_derivative_in_band (g : ℝ → ℝ) (hg : Continuous g)
+    {a b t₀ l u : ℝ} (ht₀ : t₀ ∈ Icc a b)
+    (hSafe : ∀ t ∈ Icc a b, g t₀ + (t - t₀) ∈ Ioo l u)
+    (hDer : ∀ t, g t ∈ Ioo l u → HasDerivAt g 1 t) :
+    ∀ t ∈ Icc a b, g t = g t₀ + (t - t₀) := by
+  refine eqOn_affine_of_locally_unit_derivative_at_coincidence g hg ht₀ fun t ht he => ?_
+  have hIn : g t ∈ Ioo l u := he.symm ▸ hSafe t ht
+  filter_upwards [hg.continuousAt.preimage_mem_nhds (isOpen_Ioo.mem_nhds hIn)] with s hs
+  exact hDer s hs
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]

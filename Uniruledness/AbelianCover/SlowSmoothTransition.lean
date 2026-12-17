@@ -20,7 +20,8 @@ private theorem constant_derivatives_on_open {U : Set ℝ} (hU : IsOpen U)
   have hE : deriv f =ᶠ[𝓝 x] fun _ => 0 := (hU.eventually_mem hx).mono hD
   exact ⟨hD x hx, by rw [hE.deriv_eq, deriv_const]⟩
 
-private theorem smoothTransition_derivatives_bounded :
+/-- The fixed step has bounded first and second derivatives on the real line. -/
+theorem smoothTransition_derivatives_bounded :
     ∃ B : ℝ, 0 < B ∧ ∀ s, |deriv Real.smoothTransition s| ≤ B ∧ |deriv (deriv Real.smoothTransition) s| ≤ B := by
   let σ := Real.smoothTransition
   let F (s : ℝ) := |deriv σ s| + |deriv (deriv σ) s|
