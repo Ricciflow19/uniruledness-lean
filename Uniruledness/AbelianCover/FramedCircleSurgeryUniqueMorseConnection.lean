@@ -86,7 +86,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
                 ∃ U : Set W, IsOpen U ∧ q ∈ U ∧ U ⊆ K.source ∧
                   ∀ z ∈ U, H.field z = morseChartGradientField K z) ∧
               ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
-                ∃ ξ > 0, ∀ z, F z ∈ Icc (F (P₀ p) - ξ) (F q + ξ) →
+                ∃ ξ > 0, ∀ z, F z ∈ Icc t₀ (F q + ξ) →
                   z ≠ P₀ p → z ≠ q → (0 : ℝ) < mfderiv (S n) R F z (H.field z)) ∧
               (∃ lₘ uₘ : ℝ, a ∈ Ioo lₘ uₘ ∧ IsCompact (F ⁻¹' Icc lₘ uₘ) ∧
                 ∀ z, F z ∈ Icc lₘ uₘ → (0 : ℝ) < mfderiv (S n) R F z (H.field z)) ∧
@@ -270,12 +270,11 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     H.field hVq hqV hVQ (inter_subset_left.trans hUqD) hVmatch
   obtain ⟨hQModel, hQModelInv, hQModel₀, hQModelHeight, hQU, hQq, hQUS, hQUModel⟩ := hQmodel
   have hWide (hA : ∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) :
-      ∃ ξ > 0, ∀ z, F z ∈ Icc (F p' - ξ) (F q' + ξ) → z ≠ p' → z ≠ q' →
+      ∃ ξ > 0, ∀ z, F z ∈ Icc t₀ (F q' + ξ) → z ≠ p' → z ≠ q' →
         (0 : ℝ) < mfderiv (S n) R F z (H.field z) := by
-    let ξ := min (f p - t₀) hi / 2
-    have hξ : 0 < ξ := half_pos (lt_min (sub_pos.mpr hp.1) hhi)
-    have hξL : ξ ≤ f p - t₀ := (half_le_self (lt_min (sub_pos.mpr hp.1) hhi).le).trans (min_le_left _ _)
-    have hξR : ξ ≤ hi := (half_le_self (lt_min (sub_pos.mpr hp.1) hhi).le).trans (min_le_right _ _)
+    let ξ := hi / 2
+    have hξ : 0 < ξ := half_pos hhi
+    have hξR : ξ ≤ hi := half_le_self hhi.le
     refine ⟨ξ, hξ, ?_⟩
     intro z hz hzp hzq
     by_cases hZL : F z ≤ b
@@ -288,7 +287,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
       rw [hLeft z hZL, hSlopeLeft]
       apply hA
       · rw [hzRet]
-        exact ⟨(by rw [hp'F] at hz; linarith [hz.1]), hZL.trans hba.le⟩
+        exact ⟨hz.1, hZL.trans hba.le⟩
       · intro he
         exact hzp ((P₀.right_inv hzT).symm.trans (congrArg P₀ he))
     · by_cases hZR : c ≤ F z

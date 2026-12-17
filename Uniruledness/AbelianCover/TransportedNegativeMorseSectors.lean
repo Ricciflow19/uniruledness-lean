@@ -49,8 +49,7 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
     (hFlow : ∀ y, IsMIntegralCurve (I := Model D) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model D) R f y (W y))
-    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
-    {p q : M} {d : ℝ} (hd : d < f p) (hpq : f p < f q)
+    {p q : M} {d : ℝ} (hCompact : IsCompact (f ⁻¹' Icc d (f q))) (hd : d < f p) (hpq : f p < f q)
     (hFixed : ∀ t, Φ (p, t) = p)
     (hSlope : ∀ y, f y ∈ Icc d (f q) → y ≠ p → y ≠ q →
       (0 : ℝ) < mfderiv (Model D) R f y (W y))
@@ -61,9 +60,11 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
     (hHeight : ∀ y ∈ c.source, f y = f q + quadraticMorseFunction (c y))
     {U : Set M} (hU : IsOpen U) (hqU : q ∈ U) (hUS : U ⊆ c.source)
     (hMatch : ∀ y ∈ U, W y = morseChartGradientField c y) :
-    ∃ r > 0,
+    ∃ r > 0, f p < f q - r ^ 2 ∧
       (∀ v ∈ sphere (0 : E) 1,
-        (r • v, (0 : V)) ∈ c.target ∧ Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atTop (𝓝 q)) ∧
+        (r • v, (0 : V)) ∈ c.target ∧
+        Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atTop (𝓝 q) ∧
+        ∀ t ≥ 0, Φ (c.symm (r • v, 0), t) = c.symm (Real.exp (-t) • (r • v), 0)) ∧
       ∀ (K : Set E), IsCompact K → K ⊆ sphere (0 : E) 1 →
       (∀ v ∈ K, ¬ Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atBot (𝓝 p)) →
       ∀ k ∈ Ioo d (f p), ∃ ρ > 0, ∃ T : OpenPartialHomeomorph (E × V) M,
@@ -109,12 +110,14 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
     rw [← he]
     exact tendsto_atBot_orbit_time_shift_iff Φ hZero hAdd (c.symm (b • v, 0)) p t
   have hSeed (v : E) (hv : v ∈ sphere (0 : E) 1) :
-      (r • v, (0 : V)) ∈ c.target ∧ Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atTop (𝓝 q) := by
+      (r • v, (0 : V)) ∈ c.target ∧ Tendsto (fun t => Φ (c.symm (r • v, 0), t)) atTop (𝓝 q) ∧
+      ∀ t ≥ 0, Φ (c.symm (r • v, 0), t) = c.symm (Real.exp (-t) • (r • v), 0) := by
     have hV := mem_sphere_zero_iff_norm.mp hv
     have hNorm : ‖r • v‖ = r := by rw [norm_smul, Real.norm_of_nonneg hr.le, hV, mul_one]
-    refine ⟨hBall (mem_ball_zero_iff.mpr ?_), (hStable _ (hNorm.symm ▸ hrε)).2⟩
+    have h := hStable _ (hNorm.symm ▸ hrε)
+    refine ⟨hBall (mem_ball_zero_iff.mpr ?_), h.2, h.1⟩
     rwa [Prod.norm_def, norm_zero, max_eq_left (norm_nonneg _), hNorm]
-  refine ⟨r, hr, hSeed, fun K hK hSphere hAvoid k hk => ?_⟩
+  refine ⟨r, hr, hrDepth, hSeed, fun K hK hSphere hAvoid k hk => ?_⟩
   let R₀ := Real.sqrt (f q - k)
   have hR₀ : 0 < R₀ := Real.sqrt_pos.mpr (sub_pos.mpr (hk.2.trans hpq))
   have hR₀Sq : R₀ ^ 2 = f q - k := Real.sq_sqrt (sub_nonneg.mpr (hk.2.trans hpq).le)
@@ -168,7 +171,9 @@ theorem exists_transported_negative_morse_sectors_below_critical_height
       · exact (hSameRay ha h hrε hV).mp hLim
       · exact (hSameRay hr h haε hV).mpr hLim
   exact exists_transverse_backward_height_hit_away_from_critical_point f hf W Φ hΦ.continuous
-    hZero hFlow hAdd hNonneg hYb (hCompact b (f y)) hFixed
+    hZero hFlow hAdd hNonneg hYb
+    (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+      (preimage_mono (Icc_subset_Icc hBound.1 hYq.le))) hFixed
     (fun u hu hne => hSlope u ⟨hBound.1.trans hu.1, hu.2.trans hYq.le⟩ hne
       (fun he => hYq.not_ge ((congrArg f he).symm ▸ hu.2))) hBound.2
 

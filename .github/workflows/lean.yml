@@ -4442,4 +4442,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_cancel_anisotropic_morse_tube_in_height_window
           #print axioms Uniruledness.AbelianCover.exists_closedRegularBand_ambientDiffeomorph
           #print axioms Uniruledness.AbelianCover.exists_originalLevelDiffeomorph_of_anisotropic_morse_pair_cancellation
+          #print axioms Uniruledness.AbelianCover.HasTransportedOrthogonalNegativeMorseDisk
+          #print axioms Uniruledness.AbelianCover.exists_transported_orthogonal_negative_disk_of_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.HasTransportedOrthogonalNegativeMorseDisk.exists_separable_quadratic_box
           LEAN

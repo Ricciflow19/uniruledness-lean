@@ -72,15 +72,15 @@ theorem exists_lower_morse_critical_value_of_no_connecting_orbit_in_height_windo
         let dg : ℝ := mfderiv (Model D) R g y (W y)
         let df : ℝ := mfderiv (Model D) R f y (W y)
         dg = s * df := by
-  obtain ⟨r, hr, hSeed, hSector⟩ := exists_transported_negative_morse_sectors_below_critical_height
-    f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact (hda.trans_le hap) hpq hFixed hSlope
+  obtain ⟨r, hr, _, hSeed, hSector⟩ := exists_transported_negative_morse_sectors_below_critical_height
+    f hf W hW Φ hΦ hZero hFlow hAdd hNonneg (hCompact d (f q)) (hda.trans_le hap) hpq hFixed hSlope
     c hc hci h₀ hHeight hU hqU hUS hMatch
   let k := (d + a) / 2
   have hdk : d < k := by dsimp [k]; linarith
   have hka : k < a := by dsimp [k]; linarith
   obtain ⟨ρ, hρ, T, hDom, hT, hTi, hT₀, hTH, _, hAligned⟩ :=
     hSector (sphere (0 : E) 1) (isCompact_sphere _ _) Subset.rfl
-      (fun v hv => hNo _ (hSeed v hv).2) k ⟨hdk, hka.trans_le hap⟩
+      (fun v hv => hNo _ (hSeed v hv).2.1) k ⟨hdk, hka.trans_le hap⟩
   let ρ' := min ρ (Real.sqrt (upper - f q) / 2)
   have hρ' : 0 < ρ' := lt_min hρ (half_pos (Real.sqrt_pos.2 (sub_pos.mpr hUpper)))
   have hρUpper : ρ' ^ 2 < upper - f q := by
