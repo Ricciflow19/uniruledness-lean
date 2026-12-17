@@ -92,6 +92,50 @@ theorem IsTransverseIntersectionAt.finrank_le {e : P → M} {j : Q → M} {x : P
     (f := (fderiv ℝ (intersectionEquationInCharts e j c₁ c₂ c) (c₁ x, c₂ y)).toLinearMap) hs
   rwa [Module.finrank_prod] at he
 
+omit [FiniteDimensional ℝ D] [FiniteDimensional ℝ D'] [FiniteDimensional ℝ F]
+  [IsManifold (Model D) ∞ P] [IsManifold (Model D') ∞ Q]
+  [IsManifold (Model F) ∞ M] [CompactSpace P] [CompactSpace Q] [T2Space M] in
+/-- Interchanging the two submanifolds preserves transversality. -/
+theorem IsTransverseIntersectionAt.symm {e : P → M} {j : Q → M} {x : P} {y : Q}
+    (h : IsTransverseIntersectionAt (D := D) (D' := D') (F := F) e j x y)
+    (he : ContMDiff (Model D) (Model F) ∞ e)
+    (hj : ContMDiff (Model D') (Model F) ∞ j) :
+    IsTransverseIntersectionAt (D := D') (D' := D) (F := F) j e y x := by
+  obtain ⟨c₁, c₂, c, hx, hy, hxC, hyC, hc₁, hc₂, hc, hci, hSurj⟩ := h
+  refine ⟨c₂, c₁, c, hy, hx, hyC, hxC, hc₂, hc₁, hc, hci, ?_⟩
+  let g := intersectionEquationInCharts e j c₁ c₂ c
+  let P := ContinuousLinearEquiv.prodComm ℝ D' D
+  let b := (c₂ y, c₁ x)
+  have hLeft : ContDiffAt ℝ ∞ (c ∘ e ∘ c₁.symm) (c₁ x) := by
+    have h := (hc.contMDiffAt (c.open_source.mem_nhds hxC)).comp x (he x)
+    have h' := hc₁.contMDiffAt (c₁.open_target.mem_nhds (c₁.map_source hx))
+    exact ((show ContMDiffAt (Model D) (Model F) ∞ (c ∘ e) (c₁.symm (c₁ x)) by
+      rwa [c₁.left_inv hx]).comp (c₁ x) h').contDiffAt
+  have hRight : ContDiffAt ℝ ∞ (c ∘ j ∘ c₂.symm) (c₂ y) := by
+    have h := (hc.contMDiffAt (c.open_source.mem_nhds hyC)).comp y (hj y)
+    have h' := hc₂.contMDiffAt (c₂.open_target.mem_nhds (c₂.map_source hy))
+    exact ((show ContMDiffAt (Model D') (Model F) ∞ (c ∘ j) (c₂.symm (c₂ y)) by
+      rwa [c₂.left_inv hy]).comp (c₂ y) h').contDiffAt
+  have hSmooth : ContDiffAt ℝ ∞ g (c₁ x, c₂ y) := by
+    change ContDiffAt ℝ ∞ (fun z : D × D' =>
+      (c ∘ e ∘ c₁.symm) z.1 - (c ∘ j ∘ c₂.symm) z.2) (c₁ x, c₂ y)
+    exact (hLeft.comp (c₁ x, c₂ y) contDiffAt_fst).sub (hRight.comp (c₁ x, c₂ y) contDiffAt_snd)
+  have hDiff : DifferentiableAt ℝ g (P b) := hSmooth.differentiableAt (by simp)
+  have hDer := (hDiff.hasFDerivAt.comp b P.hasFDerivAt).neg
+  have hEq : intersectionEquationInCharts j e c₂ c₁ c = fun z => -g (P z) := by
+    funext z
+    exact (neg_sub _ _).symm
+  change Surjective (fderiv ℝ (intersectionEquationInCharts j e c₂ c₁ c) b)
+  rw [hEq]
+  change Surjective (fderiv ℝ (-(g ∘ P)) b)
+  rw [hDer.fderiv]
+  intro w
+  obtain ⟨v, hv⟩ := hSurj (-w)
+  refine ⟨P.symm v, ?_⟩
+  change -(fderiv ℝ g (P b) (P (P.symm v))) = w
+  rw [P.apply_symm_apply]
+  exact (congrArg Neg.neg hv).trans (neg_neg w)
+
 /-- Difference of the two maps expressed in their canonical charts. -/
 def localIntersectionEquation (e : P → M) (j : Q → M) (x : P) (y : Q) (z : D × D') : F :=
   intersectionEquationInCharts e j (chartAt D x) (chartAt D' y) (chartAt F (e x)) z

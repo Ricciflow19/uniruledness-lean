@@ -122,7 +122,7 @@ theorem exists_isolated_index_one_belt_crossing_loop
     unfold morseSurgeryRadius
     nlinarith [sq_nonneg radius]
   have hCenter : e.symm 0 = p := hZero ▸ e.left_inv hpE
-  obtain ⟨H, r, hr, hSrc, hH, γ, hLin, hBelt, hEmbedded⟩ :=
+  obtain ⟨H, r, hr, hSrc, hH, _, γ, hLin, hBelt, hEmbedded⟩ :=
     exists_smooth_belt_crossing_circle_at_index_one_morse_transition (n := d - 1)
       f hf A B e he hei hHeight (r₁ := radius / 8) (r₂ := radius / 6) (r₃ := radius / 4)
       (show f p - s ∈ Ioo (f p - δ) (f p + δ) from ⟨by linarith, by linarith⟩)

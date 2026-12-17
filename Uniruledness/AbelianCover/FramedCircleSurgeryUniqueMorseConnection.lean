@@ -76,6 +76,16 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
                 Tendsto (fun t => H.flow (z, t)) atTop (𝓝 q) ∧
                 ∀ y, Tendsto (fun t => H.flow (y, t)) atBot (𝓝 (P₀ p)) →
                   Tendsto (fun t => H.flow (y, t)) atTop (𝓝 q) → ∃ s : ℝ, H.flow (y, s) = z) ∧
+              (∃ lₘ uₘ : ℝ, a ∈ Ioo lₘ uₘ ∧ IsCompact (F ⁻¹' Icc lₘ uₘ) ∧
+                ∀ z, F z ∈ Icc lₘ uₘ → (0 : ℝ) < mfderiv (S n) R F z (H.field z)) ∧
+              (∃ Bₘ : RegularLevelAtlas (I := Fin (n + 3)) F a (n + 2),
+                letI := Bₘ.chartedSpace
+                ∃ J : {x // f x = a} ≃ₘ^∞⟮L n, L n⟯ {z // F z = a},
+                  (∀ x, (J x).val = P₀ x.val) ∧
+                  (∀ x, Tendsto (fun t => H.flow ((J x).val, t)) atBot (𝓝 (P₀ p)) ↔
+                    Tendsto (fun t => A.flow (x.val, t)) atBot (𝓝 p)) ∧
+                  ∀ x, Tendsto (fun t => H.flow ((J x).val, t)) atTop (𝓝 q) ↔
+                    D x ∈ range attach) ∧
               ∃ (B₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
                 (B₁ : RegularLevelAtlas (I := Fin (n + 3)) F (a - (-τ) + τ) (n + 2)),
                 letI := B₀.chartedSpace
@@ -163,7 +173,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     rw [hDer]
     exact hGB y hN (fun h => hy' ((hCrit' y).mp ((hDer y).trans h)))
   obtain ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, Q, hF, hP, hPi, hQ, hQi, hPS, hPT, hQS, hQT,
-    hPf, hQg, hMark, hCritF, hCompact, H, _, _, _, hBack, hForward⟩ :=
+    hPf, hQg, _, hCritF, hCompact, H, _, _, hSlope, hBack, hForward⟩ :=
     exists_heightSplice_with_specified_flows f g' hf hg' A B' hl hba hac hu
       Am L₀' hK' hG' hRf' hRg' x₀ Δ
   let := tW
@@ -248,6 +258,30 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
       (hl.trans (hba.trans (hac.trans (hu.trans hTopU)))).trans_eq hz.symm)
     have hy : Q.symm z ∈ g' ⁻¹' Ioi l := hQS ▸ Q.map_target hzt
     exact ⟨⟨Q.symm z, hy⟩, Q.right_inv hzt⟩
+  have hSlopeBand : ∃ lₘ uₘ : ℝ, a ∈ Ioo lₘ uₘ ∧ IsCompact (F ⁻¹' Icc lₘ uₘ) ∧
+      ∀ z, F z ∈ Icc lₘ uₘ → (0 : ℝ) < mfderiv (S n) R F z (H.field z) := by
+    refine ⟨b, c, ⟨hba, hac⟩, hComp.of_isClosed_subset (isClosed_Icc.preimage hF.continuous) ?_, ?_⟩
+    · exact preimage_mono (Icc_subset_Icc (hp.1.trans hpB).le (hu.trans hTopU).le)
+    · intro z hz
+      exact (hSlope z ⟨hl.trans_le hz.1, hz.2.trans_lt hu⟩).1
+  have hCovₘ (z : W) (hz : F z = a) : z ∈ range (fun y : U₀ => P₀ y.val) := by
+    have hzt := hTarget (show z ∈ F ⁻¹' {a} from hz)
+    have hzs : P₀.symm z ∈ f ⁻¹' Iio u := hPS ▸ P₀.map_target hzt
+    exact ⟨⟨P₀.symm z, hzs⟩, P₀.right_inv hzt⟩
+  obtain ⟨Bₘ, Dₘ, hDₘ⟩ := exists_regularLevelDiffeomorph_from_open_piece hDim hf hF Am U₀ _
+    hLocal₀ (fun x y he => Subtype.ext (P₀.injOn (hU₀P x.property) (hU₀P y.property) he))
+    (fun y => hPf y.val (hU₀P y.property)) (fun x hx hc => (hRf x
+      (hx.symm ▸ ⟨sub_le_self _ hδ.le, le_add_of_nonneg_right hδ.le⟩)).ne' (by rw [hc]; rfl))
+    (fun x hx => hx.trans_lt (hac.trans hu)) hCovₘ
+  let := Bₘ.chartedSpace
+  have hBackₘ (x : {x // f x = a}) : Tendsto (fun t => H.flow ((Dₘ x).val, t)) atBot (𝓝 p') ↔
+      Tendsto (fun t => A.flow (x.val, t)) atBot (𝓝 p) := by
+    rw [hDₘ x]
+    exact hBack p hpB x
+  have hForwardₘ (x : {x // f x = a}) : Tendsto (fun t => H.flow ((Dₘ x).val, t)) atTop (𝓝 q') ↔
+      D x ∈ range attach := by
+    rw [hDₘ x, hFw x, hStable]
+    exact ⟨fun ⟨z, hz⟩ => ⟨z, E₀.injective hz⟩, fun ⟨z, hz⟩ => ⟨z, congrArg E₀ hz⟩⟩
   let := L₁'.chartedSpace
   obtain ⟨B₀, D₀, _⟩ := exists_regularLevelDiffeomorph_from_open_piece hDim hf hF A₀ U₀ _
     hLocal₀ (fun x y he => Subtype.ext (P₀.injOn (hU₀P x.property) (hU₀P y.property) he))
@@ -262,7 +296,8 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   let := B₀.chartedSpace
   let := B₁.chartedSpace
   exact ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, q', H, hF, hpS, hp'F, hq'F, hP, hPi, hBound, hPf, hCritF, hComp,
-    hChartQ, ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩, hConn, B₀, B₁, ⟨D₀⟩, ⟨(E₁.trans J₁).trans D₁⟩⟩
+    hChartQ, ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩, hConn, hSlopeBand,
+    ⟨Bₘ, Dₘ, hDₘ, hBackₘ, hForwardₘ⟩, B₀, B₁, ⟨D₀⟩, ⟨(E₁.trans J₁).trans D₁⟩⟩
 
 end
 

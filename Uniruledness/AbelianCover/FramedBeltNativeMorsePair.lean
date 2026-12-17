@@ -1,5 +1,7 @@
 import Uniruledness.AbelianCover.FramedMorseBeltForSpecifiedFlow
 import Uniruledness.AbelianCover.FramedCircleSurgeryUniqueMorseConnection
+import Uniruledness.AbelianCover.MorseConnectingOrbitTubeAtLevel
+import Uniruledness.AbelianCover.PartialDiffeomorphismOfRegularLevels
 
 /-! An index-two trace on the actual framed belt-crossing circle
 gives an adjacent Morse pair with exactly one connecting orbit. -/
@@ -17,6 +19,9 @@ private abbrev S (n : ℕ) := J (Fin (n + 3) → ℝ)
 private abbrev L (n : ℕ) := J (Fin (n + 2) → ℝ)
 private abbrev H (n : ℕ) := J (Euc (n + 2))
 private abbrev R := J ℝ
+private abbrev V (n : ℕ) := Euc (n + 1) × Euc 1
+
+local instance beltPairCircleDim : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
 
 variable {M D E : Type} {n : ℕ}
   [TopologicalSpace M] [T2Space M] [SigmaCompactSpace M]
@@ -28,7 +33,8 @@ set_option maxHeartbeats 36500000 in
 set_option synthInstance.maxHeartbeats 1200000 in
 /-- Add an index-two trace on the framed circle crossing the original
 index-one belt. In the resulting compact height band, the two critical
-points have their exact Morse charts and a unique connecting orbit. -/
+points have exact Morse charts and a unique connecting orbit with
+a regular tube exhibiting its transverse limiting slices. -/
 theorem exists_native_morse_pair_from_framed_belt
     (hn : 2 ≤ n) (hOrient : PositiveJacobianAtlas (S n) M)
     (f : M → ℝ) (hf : ContMDiff (S n) R ∞ f)
@@ -91,6 +97,16 @@ theorem exists_native_morse_pair_from_framed_belt
                       Tendsto (fun t => G.flow (z, t)) atTop (𝓝 p₂) ∧
                       ∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
                         Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
+                    (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
+                        (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
+                      a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
+                      ContMDiffOn ((J (V n)).prod R) (S n) ∞ K K.source ∧
+                      ContMDiffOn (S n) ((J (V n)).prod R) ∞ K.symm K.target ∧
+                      (∀ z ∈ K.source, F (K z) = z.2 ∧
+                        (Tendsto (fun t => G.flow (K z, t)) atBot (𝓝 p₁) ↔ z.1.2 = c) ∧
+                        (Tendsto (fun t => G.flow (K z, t)) atTop (𝓝 p₂) ↔ z.1.1 = b)) ∧
+                      ∀ z ∈ U, ∀ s t, s ∈ Ioo l u → t ∈ Ioo l u →
+                        G.flow (K (z, s), σ (z, t) - σ (z, s)) = K (z, t)) ∧
                     ∃ (C₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
                       (C₁ : RegularLevelAtlas (I := Fin (n + 3)) F (a - (-τ) + τ) (n + 2)),
                       letI := C₀.chartedSpace
@@ -98,11 +114,12 @@ theorem exists_native_morse_pair_from_framed_belt
                       Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, L n⟯ {z // F z = t₀}) ∧
                       Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) := by
   let := A₀.chartedSpace
-  obtain ⟨_, belt, hBelt, B, _, T, hCross, _⟩ :=
+  obtain ⟨_, belt, hBelt, B, _, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
     exists_framed_morse_belt_for_specified_flow hOrient f hf A hCompact p hp.2 hu hδ
       (fun x hx hDx => hOnly x ⟨hδL.trans hx.1, hx.2.trans hδU⟩ hDx)
       hPos hPath c hpC h₀ hc hci hQ hU hpU hUS hModel (by omega : 1 < n + 1)
       (by simp : Fintype.card (Fin (n + 3)) = (n + 1 + 1) + 1) hD hE
+  let : Fact (finrank ℝ E = (n + 1) + 1) := ⟨hE⟩
   let Mₐ := {x // f x = a}
   let := B.chartedSpace
   let := B.isManifold
@@ -149,13 +166,54 @@ theorem exists_native_morse_pair_from_framed_belt
       (hBelt (T.tube (z, 0))).symm.trans (hz₀ z)
     exact ⟨z₀, (hZ z₀).mpr rfl, fun z h => (hZ z).mp h⟩
   obtain ⟨W, tW, cW, mW, hHaus, hSigma, F, P, q, G, hF, hpS, hpF, hqF, hP, hPi, hPS,
-    hPf, hCrit, hC, _, hQ₂, hConn, C₀, C₁, hD₀, hD₁⟩ :=
+    hPf, hCrit, hC, _, hQ₂, hConn, ⟨lₘ, uₘ, haₘ, hKₘ, hSlₘ⟩,
+    ⟨Bₘ, Dₘ, _, hBackₘ, hForwardₘ⟩, C₀, C₁, hD₀, hD₁⟩ :=
     exists_framedCircleSurgery_unique_connection_of_native_trace f hf A hη hτ hr (hCompact t₀ (a + η))
       hRf hR₀ p hp A₀ B (T.tube (z₀, 0)) (fun z => T.tube (z, 0)) hTrace Dₐ hSingle
   let := tW
   let := cW
   let := mW
   let p₁ := P p
+  let : T2Space W := hHaus
+  let := Bₘ.chartedSpace
+  let j (z : Circle) := T.tube (z, 0)
+  have hJSource (z : Circle) : (z, (0 : Euc (n + 1))) ∈ T.tube.source := by
+    rw [T.tube_source]
+    exact ⟨mem_univ _, mem_ball_self T.radius_pos⟩
+  have hJs₀ : ContMDiff (𝓡 1) (H n) ∞ j :=
+    T.smooth.comp_contMDiff (contMDiff_id.prodMk contMDiff_const) hJSource
+  have hJs : ContMDiff (𝓡 1) (L n) ∞ j :=
+    (contMDiff_id_from_realLinearChartedSpace (M := Mₐ) Lₐ).comp hJs₀
+  have hJEmb : IsClosedEmbedding j := Continuous.isClosedEmbedding hJs.continuous
+    (fun x y he => congrArg Prod.fst (T.tube.injOn (hJSource x) (hJSource y) he))
+  have hRangeDm {X : Type} (g : X → Mₐ) (x : Mₐ) :
+      Dₘ x ∈ range (Dₘ ∘ g) ↔ x ∈ range g := by
+    constructor
+    · rintro ⟨y, hy⟩
+      exact ⟨y, Dₘ.injective hy⟩
+    · rintro ⟨y, hy⟩
+      exact ⟨y, congrArg Dₘ hy⟩
+  have hBackward : range (Dₘ ∘ eBelt) =
+      {x | Tendsto (fun t => G.flow (x.val, t)) atBot (𝓝 p₁)} := by
+    ext y
+    obtain ⟨x, rfl⟩ := Dₘ.surjective y
+    have hNative : x ∈ range eBelt ↔ Tendsto (fun t => A.flow (x.val, t)) atBot (𝓝 p) := by
+      rw [hRangeBelt]
+      exact hBelt x
+    exact (hRangeDm eBelt x).trans (hNative.trans (hBackₘ x).symm)
+  have hForward : range (Dₘ ∘ j) =
+      {x | Tendsto (fun t => G.flow (x.val, t)) atTop (𝓝 q)} := by
+    ext y
+    obtain ⟨x, rfl⟩ := Dₘ.surjective y
+    exact (hRangeDm j x).trans (hForwardₘ x).symm
+  have hTrans := (hTransB.symm hJs heBelt).comp_diffeomorph Dₘ
+  obtain ⟨b₁, b₂, V₀, K₀, σ, hV₀, hbV, hK₀S, hK₀s, hK₀i, _, hK₀L, hK₀Track⟩ :=
+    exists_morse_connecting_orbit_tube_at_level F hF G.field G.smooth_field G.flow G.smooth_flow
+      G.flow_zero G.integral_curve G.flow_add G.nonnegative_height hKₘ hSlₘ haₘ Bₘ
+      (by simp) p₁ q (Dₘ ∘ eBelt) (Dₘ ∘ j)
+      (Dₘ.contMDiff.comp heBelt) (Dₘ.contMDiff.comp hJs)
+      (Dₘ.toHomeomorph.isClosedEmbedding.comp hEB) (Dₘ.toHomeomorph.isClosedEmbedding.comp hJEmb)
+      hBackward hForward wB zB (congrArg Dₘ hMeetB.symm) hTrans
   have hCritBand : {z | F z ∈ Icc t₀ (a - -τ + τ) ∧ mfderiv (S n) R F z = 0} = {p₁, q} := by
     ext z
     constructor
@@ -185,7 +243,9 @@ theorem exists_native_morse_pair_from_framed_belt
     exists_quadraticMorseChart_of_openPiece POpen ⟨p, hpS⟩ (fun x : POpen => P x.val)
       hPopen (fun x => (hPf x.val x.property).trans (zero_add _).symm) c hpC h₀ hc hci hQ
   exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, e, hGraph, W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
-    hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, hConn, C₀, C₁, hD₀, hD₁⟩
+    hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, hConn,
+    ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,
+    C₀, C₁, hD₀, hD₁⟩
 
 end
 

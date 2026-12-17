@@ -191,6 +191,9 @@ theorem exists_smooth_belt_crossing_circle_at_index_one_morse_transition
     ∃ (H : OpenPartialHomeomorph (E × Sphere V) {x // f x = c + t}) (r : ℝ),
       r ∈ Ioo r₁ r₂ ∧ H.source = ball (0 : E) r₂ ×ˢ univ ∧
       (∀ z ∈ H.source, (H z).val = e.symm (positiveQuadraticMorseLevel t ht z).val) ∧
+      (letI := B.chartedSpace
+       ContMDiffOn ((Model E).prod (𝓡 n)) (Model (Fin d → ℝ)) ∞ H H.source ∧
+       ContMDiffOn (Model (Fin d → ℝ)) ((Model E).prod (𝓡 n)) ∞ H.symm H.target) ∧
       ∃ γ : Path (H (-r • p.val, q)) (H (-r • p.val, q)),
         (∀ s : unitInterval, s.val ≤ 1 / 2 → γ s = H ((r * (4 * s.val - 1)) • p.val, q)) ∧
         (∀ s : unitInterval, γ s ∈ range (fun v : Sphere V => H (0, v)) ↔ s.val = 1 / 4) ∧
@@ -206,7 +209,7 @@ theorem exists_smooth_belt_crossing_circle_at_index_one_morse_transition
     exists_belt_crossing_loop_at_index_one_morse_transition_with_smooth_chart (n := n) f hf A B
       e he hei hHeight ha hb ht hr₀ hr₁ h12 h23 hOuter hMax hChart hComp hRegular p q hDim
   let Y := {x : M // f x = c + t}
-  refine ⟨H, r, hr, hHS, hChartH, γ, hLin, hB, fun hd => ?_⟩
+  refine ⟨H, r, hr, hHS, hChartH, ⟨hH, hHi⟩, γ, hLin, hB, fun hd => ?_⟩
   let : ChartedSpace (Fin d → ℝ) Y := B.chartedSpace
   let : IsManifold (Model (Fin d → ℝ)) ∞ Y := B.isManifold
   let : Nonempty Y := ⟨H (r • p.val, q)⟩
@@ -278,7 +281,7 @@ theorem exists_embedded_belt_crossing_circle_at_index_one_morse_transition
             loop (unitIntervalCircle s) = H ((r * (2 * s.val - 1 / 2)) • p.val, q)) ∧
           ∀ s : unitInterval, loop (unitIntervalCircle s) ∈ range (fun v : Sphere V => H (0, v)) ↔
             s.val = 1 / 4) := by
-  obtain ⟨H, r, hr, hs, hH, γ, hLine, hBelt, hEmbedded⟩ :=
+  obtain ⟨H, r, hr, hs, hH, _, γ, hLine, hBelt, hEmbedded⟩ :=
     exists_smooth_belt_crossing_circle_at_index_one_morse_transition (n := n) f hf A B
       e he hei hHeight ha hb ht hr₀ hr₁ h12 h23 hOuter hMax hChart hComp hRegular p q hDim
   exact ⟨H, r, hr, hs, hH, γ, hLine, hBelt, fun hd => (hEmbedded hd).1⟩

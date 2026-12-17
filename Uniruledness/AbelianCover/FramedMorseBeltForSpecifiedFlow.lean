@@ -3,6 +3,7 @@ import Uniruledness.AbelianCover.MorseIndexOneBeltCrossingLoop
 import Uniruledness.AbelianCover.MorseFlowLocalLevelSpheres
 import Uniruledness.AbelianCover.TransportedMorseBeltBackwardSlice
 import Uniruledness.AbelianCover.RegularBandAmbientFlowTransport
+import Uniruledness.AbelianCover.TransverseAxisBeltCrossing
 
 /-! Construct a framed crossing circle on an oriented regular level,
 using the exact unstable sphere of the specified old flow. -/
@@ -18,6 +19,8 @@ private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
 private abbrev J (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] := 𝓘(ℝ, E)
 private abbrev R := J ℝ
 private abbrev Sphere (E : Type) [NormedAddCommGroup E] := sphere (0 : E) 1
+
+local instance specifiedFlowCircleDim : Fact (finrank ℝ ℂ = 1 + 1) := ⟨Complex.finrank_real_complex⟩
 
 variable {I M D E : Type}
   [Fintype I] [DecidableEq I]
@@ -60,8 +63,14 @@ theorem exists_framed_morse_belt_for_specified_flow
         PositiveJacobianAtlas (J (Euc (r + 1))) {x // f x = a} ∧
         ∃ T : FramedInteriorCircleTube (J (Euc (r + 1))) {x // f x = a} r,
           (∃ z : Circle, ∀ w : Circle, T.tube (w, 0) ∈ belt ↔ w = z) ∧
-          ∃ (t₀ : ℝ) (θ : ℝ → ℝ), θ t₀ = 0 ∧ ContDiff ℝ ∞ θ ∧ 0 < deriv θ t₀ ∧
-            (fun t => T.tube (Circle.exp (2 * Real.pi * t), 0)) =ᶠ[𝓝 t₀] axis ∘ θ := by
+          (∃ (t₀ : ℝ) (θ : ℝ → ℝ), θ t₀ = 0 ∧ ContDiff ℝ ∞ θ ∧ 0 < deriv θ t₀ ∧
+            (fun t => T.tube (Circle.exp (2 * Real.pi * t), 0)) =ᶠ[𝓝 t₀] axis ∘ θ) ∧
+          letI : Fact (finrank ℝ E = r + 1) := ⟨hE⟩
+          ∃ (e : Sphere E → {x // f x = a}) (z : Circle) (w : Sphere E),
+            ContMDiff (𝓡 r) (J (Fin (r + 1) → ℝ)) ∞ e ∧ IsClosedEmbedding e ∧
+            range e = belt ∧ T.tube (z, 0) = e w ∧
+            IsTransverseIntersectionAt (D := Euc 1) (D' := Euc r) (F := Fin (r + 1) → ℝ)
+              (fun x => T.tube (x, 0)) e z w := by
   obtain ⟨R₀, hR, hBall, hSpheres⟩ :=
     exists_morseFlow_local_level_spheres f c hp h₀ hQ A.flow hU hpU hUS hModel
   let η := min (δ / 2) ((a - f p) / 2)
@@ -103,7 +112,7 @@ theorem exists_framed_morse_belt_for_specified_flow
     have h := min_le_right η (R₀ ^ 2 / 4)
     nlinarith
   have hC₀ : c.symm (0 : D × E) = p := h₀ ▸ c.left_inv hp
-  obtain ⟨H, _, _, hHS, hH, _, _, _, hSmooth⟩ :=
+  obtain ⟨H, _, _, hHS, hH, ⟨hHs, hHi⟩, _, _, _, hSmooth⟩ :=
     exists_smooth_belt_crossing_circle_at_index_one_morse_transition (n := r) f hf BLower BUpper c hc hci hQ
       (l := f p - δ) (u := f p + δ) (r₀ := R₀) (r₁ := R₀ / 8) (r₂ := R₀ / 6) (r₃ := R₀ / 4)
       ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ hs hR
@@ -188,7 +197,53 @@ theorem exists_framed_morse_belt_for_specified_flow
   have hC : IsCompact {x | f x = a} :=
     (hCompact a a).of_isClosed_subset (isClosed_singleton.preimage hf.continuous)
       (fun x hx => ⟨hx.ge, hx.le⟩)
-  exact ⟨axis, belt, hBelt, exists_framed_belt_on_oriented_regular_level hOrient f hr hDim hf hRegA hC BMark hSmooth'⟩
+  obtain ⟨B, hOrientB, T, hCross, t₀, θ, hθ₀, hθ, hSpeed, hGerm⟩ :=
+    exists_framed_belt_on_oriented_regular_level hOrient f hr hDim hf hRegA hC BMark hSmooth'
+  let := B.chartedSpace
+  let := B.isManifold
+  let := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (r + 1)) ℝ).symm
+  let DB := BMark.diffeomorphOfSameLevel B (fun _ => Iff.rfl)
+  let DH := @Diffeomorph.trans ℝ _ (Fin (r + 1) → ℝ) _ _ (Fin (r + 1) → ℝ) _ _
+    (Fin (r + 1) → ℝ) _ _ (Fin (r + 1) → ℝ) _ (Fin (r + 1) → ℝ) _ (Fin (r + 1) → ℝ) _
+    (J (Fin (r + 1) → ℝ)) (J (Fin (r + 1) → ℝ)) (J (Fin (r + 1) → ℝ))
+    {x // f x = f p + s} _ BUpper.chartedSpace {x // f x = a} _ BMark.chartedSpace
+    {x // f x = a} _ B.chartedSpace ∞ Dlevel DB
+  let K := H.trans DH.toHomeomorph.toOpenPartialHomeomorph
+  have hKS : K.source = H.source := by simp [K]
+  have hKT : ∀ z ∈ K.target, DH.symm z ∈ H.target := fun _ hz => hz.2
+  have hK : ContMDiffOn ((J D).prod (𝓡 r)) (J (Fin (r + 1) → ℝ)) ∞ K K.source := by
+    rw [hKS]
+    exact DH.contMDiff.comp_contMDiffOn hHs
+  have hKi : ContMDiffOn (J (Fin (r + 1) → ℝ)) ((J D).prod (𝓡 r)) ∞ K.symm K.target :=
+    hHi.comp DH.symm.contMDiff.contMDiffOn hKT
+  have hK' (z : D × Sphere E) : K z = Dlevel (H z) := by
+    change DB (Dlevel (H z)) = Dlevel (H z)
+    exact Subtype.ext rfl
+  have hZero (z : Sphere E) : ((0 : D), z) ∈ K.source := by
+    rw [hKS, hHS]
+    exact ⟨mem_ball_self (by linarith), mem_univ _⟩
+  have hKrange : range (fun z : Sphere E => K (0, z)) = belt := by simp only [hK', belt]
+  have hKe : ContMDiff (𝓡 r) (J (Fin (r + 1) → ℝ)) ∞ (fun z : Sphere E => K (0, z)) :=
+    hK.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) hZero
+  have hKemb : IsClosedEmbedding (fun z : Sphere E => K (0, z)) :=
+    Continuous.isClosedEmbedding hKe.continuous (fun x y he => congrArg Prod.snd (K.injOn (hZero x) (hZero y) he))
+  have hv₀ : v ≠ 0 := by
+    intro h
+    simp [h] at hv
+  have hGerm' : (fun t => T.tube (Circle.exp (2 * Real.pi * t), 0)) =ᶠ[𝓝 t₀]
+      (fun t => K (θ t • v, ⟨w, hw⟩)) := by
+    filter_upwards [hGerm] with t ht
+    rw [hK']
+    exact ht
+  let L : (D × Euc r) ≃L[ℝ] (Fin (r + 1) → ℝ) :=
+    (LinearEquiv.ofFinrankEq (R := ℝ) (D × Euc r) (Fin (r + 1) → ℝ)
+      (by rw [Module.finrank_prod, hD, finrank_euclideanSpace_fin, Module.finrank_fin_fun]; omega)).toContinuousLinearEquiv
+  have hTrans := transverse_axis_belt_crossing K hK hKi L hD v hv₀ ⟨w, hw⟩ (hZero _)
+    (fun x => T.tube (x, 0)) t₀ θ hθ₀ hθ hSpeed hGerm'
+  have hMeet : T.tube (Circle.exp (2 * Real.pi * t₀), 0) = K (0, ⟨w, hw⟩) := by
+    simpa only [hθ₀, zero_smul] using hGerm'.eq_of_nhds
+  exact ⟨axis, belt, hBelt, B, hOrientB, T, hCross, ⟨t₀, θ, hθ₀, hθ, hSpeed, hGerm⟩,
+    ⟨fun z => K (0, z), _, _, hKe, hKemb, hKrange, hMeet, hTrans⟩⟩
 
 end
 
