@@ -1,14 +1,15 @@
 import Uniruledness.AbelianCover.HeightSpliceAmbientCharts
 import Uniruledness.AbelianCover.RegularFlowCollarTransition
 import Uniruledness.AbelianCover.SplicedGradientLikeField
+import Uniruledness.AbelianCover.SplicedFlowMarkedLimits
 
 /-! A marked regular splice of two specified height flows extends
 the original dynamics on either side of the common collar. -/
 
 namespace Uniruledness.AbelianCover
 
-open Function Set Topology TopologicalSpace
-open scoped ContDiff Manifold
+open Filter Function Set Topology TopologicalSpace
+open scoped ContDiff Manifold Topology
 
 noncomputable section
 
@@ -66,12 +67,18 @@ theorem exists_heightSplice_with_specified_flows
               let B' := openChartPushforwardField (D := I → ℝ) (E := I → ℝ) Q B.field
               ∃ H : CompactGradientLikeFlow (D := I → ℝ) F,
                 (∀ z, F z ≤ b → H.field z = A' z) ∧ (∀ z, c ≤ F z → H.field z = B' z) ∧
-                ∀ z, F z ∈ Ioo l u →
+                (∀ z, F z ∈ Ioo l u →
                   let s (z : W) : ℝ := mfderiv (J (I → ℝ)) R F z (H.field z)
                   let sA (z : W) : ℝ := mfderiv (J (I → ℝ)) R F z (A' z)
                   let sB (z : W) : ℝ := mfderiv (J (I → ℝ)) R F z (B' z)
                   0 < s z ∧ (s z)⁻¹ • H.field z = (sA z)⁻¹ • A' z ∧
-                    (s z)⁻¹ • H.field z = (sB z)⁻¹ • B' z := by
+                    (s z)⁻¹ • H.field z = (sB z)⁻¹ • B' z) ∧
+                (∀ (p : M), f p < b → ∀ x : {x // f x = a},
+                  (Tendsto (fun t => H.flow (P x.val, t)) atBot (𝓝 (P p))) ↔
+                    Tendsto (fun t => A.flow (x.val, t)) atBot (𝓝 p)) ∧
+                ∀ (q : N), c < g q → ∀ x : {x // f x = a},
+                  (Tendsto (fun t => H.flow (P x.val, t)) atTop (𝓝 (Q q))) ↔
+                    Tendsto (fun t => B.flow ((D x).val, t)) atTop (𝓝 q) := by
   let := A₀.chartedSpace
   let := B₀.chartedSpace
   intro D
@@ -136,16 +143,79 @@ theorem exists_heightSplice_with_specified_flows
   obtain ⟨H, hLeft, hRight, hUnit⟩ :=
     exists_spliced_gradientLikeFlow f g F hf.continuous hg.continuous hF A B P Q hP hPi hQ hQi
       hl (hba.trans hac) hu hPS hPT hQS hQT hPf hQg hPosA hPosB hAgree
-  refine ⟨W, tW, cW, mW, hHaus, hSigma, F, P, Q, hF, hP, hPi, hQ, hQi, hPS, hPT, hQS, hQT,
-    hPf, hQg, ?_, hCrit, hCompact, H, hLeft, hRight, ?_⟩
-  · intro x
+  have hMarked (x : {x // f x = a}) : P x.val = Q (D x).val := by
     have hx' : x.val ∈ f ⁻¹' Ioo l u := by
       change f x.val ∈ Ioo l u
       rwa [x.property]
-    have hx : x.val ∈ e.source := hES.symm ▸ hx' 
+    have hx : x.val ∈ e.source := hES.symm ▸ hx'
     exact (hTrack x.val hx).trans (congrArg Q (hMark x))
+  have hBand : IsCompact (F ⁻¹' Icc l u) := by
+    apply hCompact l u
+    · exact hK.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+        (preimage_mono (Icc_subset_Icc le_rfl (min_le_left _ _)))
+    · exact hL.of_isClosed_subset (isClosed_Icc.preimage hg.continuous)
+        (preimage_mono (Icc_subset_Icc (le_max_left _ _) le_rfl))
+  have hPos (z : W) (hz : F z ∈ Icc l u) : (0 : ℝ) < mfderiv (J (I → ℝ)) R F z (H.field z) := by
+    by_cases h₀ : F z = l
+    · have hzI : z ∈ F ⁻¹' Iio u := by
+        change F z < u
+        rw [h₀]
+        exact ha.1.trans ha.2
+      have hzP : z ∈ P.target := hPT.symm ▸ hzI
+      have hzS := P.map_target hzP
+      have hValue : f (P.symm z) = F z := (hPf _ hzS).symm.trans (congrArg F (P.right_inv hzP))
+      have hSlope := openChartPushforwardField_heightSlope P hP hF hPf A.field hzS
+      rw [P.right_inv hzP] at hSlope
+      rw [hLeft z (h₀.symm ▸ hl.le), hSlope]
+      exact hPosA _ (hValue.symm ▸ hz)
+    · by_cases h₁ : F z = u
+      · have hzI : z ∈ F ⁻¹' Ioi l := by
+          change l < F z
+          rw [h₁]
+          exact ha.1.trans ha.2
+        have hzQ : z ∈ Q.target := hQT.symm ▸ hzI
+        have hzS := Q.map_target hzQ
+        have hValue : g (Q.symm z) = F z := (hQg _ hzS).symm.trans (congrArg F (Q.right_inv hzQ))
+        have hSlope := openChartPushforwardField_heightSlope Q hQ hF hQg B.field hzS
+        rw [Q.right_inv hzQ] at hSlope
+        rw [hRight z (h₁.symm ▸ hu.le), hSlope]
+        exact hPosB _ (hValue.symm ▸ hz)
+      · exact (hUnit z ⟨lt_of_le_of_ne hz.1 (Ne.symm h₀), lt_of_le_of_ne hz.2 h₁⟩).1
+  have hSp (x : M) (hx : f x < b) : x ∈ P.source :=
+    hPS.symm ▸ (show x ∈ f ⁻¹' Iio u from hx.trans (hba.trans (hac.trans hu)))
+  have hSq (y : N) (hy : c < g y) : y ∈ Q.source :=
+    hQS.symm ▸ (show y ∈ g ⁻¹' Ioi l from (hl.trans (hba.trans hac)).trans hy)
+  have hLeftMatch (x : M) (hx : f x < b) : H.field (P x) = A' (P x) :=
+    hLeft (P x) ((hPf x (hSp x hx)).trans_le hx.le)
+  have hRightMatch (y : N) (hy : c < g y) : H.field (Q y) = B' (Q y) :=
+    hRight (Q y) (hy.le.trans_eq (hQg y (hSq y hy)).symm)
+  refine ⟨W, tW, cW, mW, hHaus, hSigma, F, P, Q, hF, hP, hPi, hQ, hQi, hPS, hPT, hQS, hQT,
+    hPf, hQg, hMarked, hCrit, hCompact, H, hLeft, hRight, ?_, ?_, ?_⟩
   · intro z hz
     exact ⟨(hUnit z hz).1, (hUnit z hz).2, (hUnit z hz).2.trans (hAgree z hz)⟩
+  · intro p hp x
+    let t := (l + b) / 2
+    have ht : t ∈ Ioo l u := ⟨by dsimp [t]; linarith, by dsimp [t]; linarith [ha.2, hba]⟩
+    have htb : t < b := by dsimp [t]; linarith
+    exact tendsto_splicedFlow_iff_native_at_marked_level f F hf hF A H P hP hPi ha ht
+      (fun y hy => hPS.symm ▸ (show y ∈ f ⁻¹' Iio u from hy.2))
+      (fun y hy => hPT.symm ▸ (show y ∈ F ⁻¹' Iio u from hy.2))
+      hPf hK hBand hPosA hPos A₀ x p atBot
+      (fun s => tendsto_atBot_add_const_left atBot s tendsto_id)
+      (fun y hy => tendsto_splicedFlow_atBot_iff_native_below_cut hf A H P hP hSp hLeftMatch
+        (hy.trans_lt htb) (hSp p hp)) (fun z hz => (hUnit z hz).2)
+  · intro q hq x
+    rw [hMarked]
+    let t := (c + u) / 2
+    have ht : t ∈ Ioo l u := ⟨by dsimp [t]; linarith [ha.1, hac], by dsimp [t]; linarith⟩
+    have hct : c < t := by dsimp [t]; linarith
+    exact tendsto_splicedFlow_iff_native_at_marked_level g F hg hF B H Q hQ hQi ha ht
+      (fun y hy => hQS.symm ▸ (show y ∈ g ⁻¹' Ioi l from hy.1))
+      (fun y hy => hQT.symm ▸ (show y ∈ F ⁻¹' Ioi l from hy.1))
+      hQg hL hBand hPosB hPos B₀ (D x) q atTop
+      (fun s => tendsto_atTop_add_const_left atTop s tendsto_id)
+      (fun y hy => tendsto_splicedFlow_atTop_iff_native_above_cut hg B H Q hQ hSq hRightMatch
+        (hct.trans_eq hy.symm) (hSq q hq)) (fun z hz => (hUnit z hz).2.trans (hAgree z hz))
 
 end
 

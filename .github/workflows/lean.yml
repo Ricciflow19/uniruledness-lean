@@ -4415,4 +4415,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_heightSplice_of_ambient_transition
           #print axioms Uniruledness.AbelianCover.exists_spliced_gradientLikeFlow
           #print axioms Uniruledness.AbelianCover.exists_heightSplice_with_specified_flows
+          #print axioms Uniruledness.AbelianCover.flow_eq_openChart_of_field_agreement_on_time_interval
+          #print axioms Uniruledness.AbelianCover.tendsto_splicedFlow_atBot_iff_native_below_cut
+          #print axioms Uniruledness.AbelianCover.tendsto_splicedFlow_atTop_iff_native_above_cut
+          #print axioms Uniruledness.AbelianCover.exists_splicedFlow_collar_transport
+          #print axioms Uniruledness.AbelianCover.tendsto_splicedFlow_iff_native_at_marked_level
+          #print axioms Uniruledness.AbelianCover.exists_markedLevel_point_of_connecting_orbit
+          #print axioms Uniruledness.AbelianCover.exists_unique_spliced_connecting_orbit_of_marked_intersection
           LEAN

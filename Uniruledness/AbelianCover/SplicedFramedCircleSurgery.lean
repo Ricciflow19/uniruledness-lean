@@ -290,7 +290,7 @@ theorem exists_spliced_framedCircleSurgery_morseBand
       exact ⟨y, hy, hEq.symm.trans (congrArg (openOverlapGlueInl G') hx')⟩
     let : T2Space W := hHaus'
     let : SigmaCompactSpace W := hSigma'
-    obtain ⟨A, hStable, hA⟩ := exists_framedCircleTrace_attachingCircle_flow F hF hBand hRl hRu
+    obtain ⟨_, _, A, _, _, _, hStable, hA⟩ := exists_framedCircleTrace_attachingCircle_flow F hF hBand hRl hRu
       (by simp : Fintype.card (Fin (n + 3)) = (n + 2) + 1) hMorse hτ hr (hr.trans hrs) hε hLo
       (lt_add_of_pos_right c hτ) yC hYC jW hjW hInj hValW (hjC.symm ▸ hCritP) hSep m hMarkFlow
     refine ⟨A, ?_, fun z => ⟨xMark z, rfl, (hA z).1, ?_⟩⟩
