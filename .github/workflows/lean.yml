@@ -4408,4 +4408,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_marked_disk_flow_between_regular_levels
           #print axioms Uniruledness.AbelianCover.exists_framedCircleTrace_attachingCircle_flow
           #print axioms Uniruledness.AbelianCover.tendsto_morseFlow_iff_mem_marked_negative_sphere
+          #print axioms Uniruledness.AbelianCover.exists_heightBand_open_overlap_of_markedProducts
+          #print axioms Uniruledness.AbelianCover.exists_compactRegularBand_productDiffeomorph_following_flow
+          #print axioms Uniruledness.AbelianCover.exists_regularFlowCollarTransition
+          #print axioms Uniruledness.AbelianCover.contMDiffOn_openChartPushforwardField
+          #print axioms Uniruledness.AbelianCover.exists_heightSplice_of_ambient_transition
+          #print axioms Uniruledness.AbelianCover.exists_spliced_gradientLikeFlow
+          #print axioms Uniruledness.AbelianCover.exists_heightSplice_with_specified_flows
           LEAN
