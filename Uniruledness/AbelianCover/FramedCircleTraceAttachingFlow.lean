@@ -47,6 +47,12 @@ theorem exists_framedCircleTrace_attachingCircle_flow
         l' < a - τ ∧ a < u' ∧
         (∀ x, f x ∈ Icc l' u' → mfderiv (J (I → ℝ)) R f x ≠ 0 →
           (0 : ℝ) < mfderiv (J (I → ℝ)) R f x (A.field x)) ∧
+        (∃ C : OpenPartialHomeomorph M (V n),
+          ContMDiffOn (J (I → ℝ)) (J (V n)) ∞ C C.source ∧
+          ContMDiffOn (J (V n)) (J (I → ℝ)) ∞ C.symm C.target ∧ C (j y₀) = 0 ∧
+          (∀ x ∈ C.source, f x = a + quadraticMorseFunction (C x)) ∧
+          ∃ U : Set M, IsOpen U ∧ j y₀ ∈ U ∧ U ⊆ C.source ∧
+            ∀ x ∈ U, A.field x = morseChartGradientField C x) ∧
         (∀ x, f x = a - τ → ((Tendsto (fun t => A.flow (x, t)) atTop (𝓝 (j y₀))) ↔ x ∈ range m)) ∧
         ∀ z : Circle,
           (∀ t ≥ 0, ∃ y : Y, y.val = (Real.exp (-t) • (Real.sqrt τ • z.val), 0) ∧
@@ -62,7 +68,7 @@ theorem exists_framedCircleTrace_attachingCircle_flow
       f x ∉ Icc (f (j y₀) - (Real.sqrt τ) ^ 2) (f (j y₀)) := by
     rw [hHeight, hRadius]
     exact hSep x hx hDx hne
-  obtain ⟨l', u', A, _, hInnerL, hInnerU, _, _, hPos, hAxis, hPaths⟩ :=
+  obtain ⟨l', u', A, _, hInnerL, hInnerU, _, _, hPos, hMatch, hAxis, hPaths⟩ :=
     exists_marked_disk_flow_between_regular_levels f hf hK hRl hRu hDim hM (j y₀) hP hCrit
       c hp hZero hc hci hQ (Real.sqrt_nonneg _) hLow hSep' hDisk
   have hSlope (x : M) (hx : f x = f (j y₀) - (Real.sqrt τ) ^ 2) :
@@ -99,7 +105,8 @@ theorem exists_framedCircleTrace_attachingCircle_flow
       refine ⟨Real.sqrt τ • z.val, ?_, (hCz ▸ c.left_inv hz).symm⟩
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
         mem_sphere_zero_iff_norm.mp z.property, mul_one]
-  refine ⟨l', u', A, ?_, ?_, hPos, hStable, fun z => ?_⟩
+  refine ⟨l', u', A, ?_, ?_, hPos, ⟨c, hc, hci, hZero, fun x hx => by rw [hQ x hx, hHeight], hMatch⟩,
+    hStable, fun z => ?_⟩
   · rwa [hHeight, hRadius] at hInnerL
   · rwa [hHeight] at hInnerU
   let w : ℂ := Real.sqrt τ • z.val

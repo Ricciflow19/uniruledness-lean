@@ -37,16 +37,13 @@ theorem exists_extended_arc_of_unique_morse_connection
     (hFlow : ∀ y, IsMIntegralCurve (I := Model D) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model D) R f y (W y))
-    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
-    {x p q : M} (hx : f x ∈ Ioo (f p) (f q))
+    {x p q : M} (hCompact : IsCompact (f ⁻¹' Icc (f p) (f q))) (hx : f x ∈ Ioo (f p) (f q))
     (hP : Tendsto (fun t => Φ (x, t)) atBot (𝓝 p))
     (hQ : Tendsto (fun t => Φ (x, t)) atTop (𝓝 q))
     (hUnique : ∀ z, f z = f x → Tendsto (fun t => Φ (z, t)) atBot (𝓝 p) →
       Tendsto (fun t => Φ (z, t)) atTop (𝓝 q) → z = x)
-    (hFinite : {z | mfderiv (Model D) R f z = 0}.Finite)
-    (hOnly : ∀ z, mfderiv (Model D) R f z = 0 → f z ∈ Icc (f p) (f q) → z = p ∨ z = q)
-    (hWide : ∃ ε > 0, ∀ z, f z ∈ Icc (f p - ε) (f q + ε) →
-      mfderiv (Model D) R f z ≠ 0 → (0 : ℝ) < mfderiv (Model D) R f z (W z))
+    (hWide : ∃ η > 0, ∀ z, f z ∈ Icc (f p - η) (f q + η) →
+      z ≠ p → z ≠ q → (0 : ℝ) < mfderiv (Model D) R f z (W z))
     (c₀ : OpenPartialHomeomorph M (E × V)) (c₁ : OpenPartialHomeomorph M (E' × V'))
     (hci₀ : ContMDiffOn (Model (E × V)) (Model D) ∞ c₀.symm c₀.target)
     (hci₁ : ContMDiffOn (Model (E' × V')) (Model D) ∞ c₁.symm c₁.target)
@@ -71,16 +68,9 @@ theorem exists_extended_arc_of_unique_morse_connection
       (Γ =ᶠ[𝓝 1] fun s => c₁.symm (connectingOrbitTerminalRadius (f p) (f q) s • w, 0)) := by
   dsimp only
   have hpq := hx.1.trans hx.2
-  obtain ⟨ε, hε, hReg⟩ := hWide
-  obtain ⟨η, hη, hCrit⟩ := exists_wider_band_with_two_critical_points
-    f hFinite hpq (fun z hz hfz => hOnly z hz hfz) hε
-  have hSub : Icc (f p - η) (f q + η) ⊆ Icc (f p - ε) (f q + ε) :=
-    Icc_subset_Icc (sub_le_sub_left hη.2 _) (by linarith [hη.2])
-  have hPosBand (z : M) (hz : f z ∈ Icc (f p - η) (f q + η)) (hzp : z ≠ p) (hzq : z ≠ q) :
-      (0 : ℝ) < mfderiv (Model D) R f z (W z) :=
-    hReg z (hSub hz) (fun he => (hCrit z he hz).elim hzp hzq)
+  obtain ⟨η, hη, hPosBand⟩ := hWide
   have hIn (r : ℝ) (hr : r ∈ Icc (f p) (f q)) : r ∈ Icc (f p - η) (f q + η) :=
-    ⟨(sub_le_self _ hη.1.le).trans hr.1, hr.2.trans (le_add_of_nonneg_right hη.1.le)⟩
+    ⟨(sub_le_self _ hη.le).trans hr.1, hr.2.trans (le_add_of_nonneg_right hη.le)⟩
   have hPos (z : M) (hz : f z ∈ Ioo (f p) (f q)) :
       (0 : ℝ) < mfderiv (Model D) R f z (W z) :=
     hPosBand z (hIn _ (Ioo_subset_Icc_self hz)) (fun he => hz.1.ne (congrArg f he).symm)
@@ -109,7 +99,7 @@ theorem exists_extended_arc_of_unique_morse_connection
   have hEscR : ∃ t, f (Φ (y₁, t)) < f p := by obtain ⟨t, _, ht⟩ := hEsc₁; exact ⟨t, ht⟩
   obtain ⟨a, ha, b, hb, γL, γR, hLeft, hRight⟩ :=
     exists_height_coordinates_of_escaping_morse_branches f hf W Φ hΦ hZero hFlow hAdd hNonneg
-      hpq hFixedP hFixedQ hη.1 hPosBand hLim₀ hLim₁ hEscL hEscR
+      hpq hFixedP hFixedQ hη hPosBand hLim₀ hLim₁ hEscL hEscR
   obtain ⟨τ, γ, _, hγ, hInjγ, hγHeight, hγInv⟩ :=
     exists_smooth_connecting_orbit_height_parametrization f hf W Φ hΦ x p q hFlow hNonneg hPos hP hQ
   have hCoord : IsOrbitHeightCoordinateOn (D := D) f Φ x (Ioo (f p) (f q)) γ :=
@@ -254,7 +244,7 @@ theorem exists_extended_arc_of_unique_morse_connection
         exact hImgL ⟨_, hR, rfl⟩
       apply hPosBand
       · rw [hTop s hs]
-        exact ⟨(sub_le_self _ hη.1.le).trans hR.1.le, hR.2.le.trans hb.2.le⟩
+        exact ⟨(sub_le_self _ hη.le).trans hR.1.le, hR.2.le.trans hb.2.le⟩
       · exact fun he => hAvoidL hpq.le hFixedP (he ▸ hMem)
       · exact fun he => hAvoidL le_rfl hFixedQ (he ▸ hMem)
     by_cases h₁ : 1 < s
@@ -264,7 +254,7 @@ theorem exists_extended_arc_of_unique_morse_connection
         exact hImgR ⟨_, hR, rfl⟩
       apply hPosBand
       · rw [hTop s hs]
-        exact ⟨ha.1.le.trans hR.1.le, hR.2.le.trans (le_add_of_nonneg_right hη.1.le)⟩
+        exact ⟨ha.1.le.trans hR.1.le, hR.2.le.trans (le_add_of_nonneg_right hη.le)⟩
       · exact fun he => hAvoidR le_rfl hFixedP (he ▸ hMem)
       · exact fun he => hAvoidR hpq.le hFixedQ (he ▸ hMem)
     have hsI : s ∈ Ioo (0 : ℝ) 1 :=

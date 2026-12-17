@@ -109,7 +109,9 @@ theorem exists_properMorse_extended_arcs_of_unique_connection
   obtain ⟨U₀, hU₀, hpU, hSub₀, hp₀, _, hci₀, hHeight₀, hMatch₀⟩ := hCharts p
   obtain ⟨U₁, hU₁, hqU, hSub₁, hq₀, _, hci₁, hHeight₁, hMatch₁⟩ := hCharts q
   exact exists_extended_arc_of_unique_morse_connection f hf W hW Φ hΦ hZero hFlow hAdd hNonneg
-    hCompact hx' hLimit.1 hLimit.2 hUnique' hFinite hOnly hWide (c p) (c q) hci₀ hci₁ hp₀ hq₀
+    (hCompact (f p.val) (f q.val)) hx' hLimit.1 hLimit.2 hUnique'
+    (exists_wider_band_with_positive_regular_slope f (fun z => mfderiv (J I) R f z (W z))
+      hFinite (hpb.trans hbq) hOnly hWide) (c p) (c q) hci₀ hci₁ hp₀ hq₀
     hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
 
 end

@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.FramedMorseBeltForSpecifiedFlow
 import Uniruledness.AbelianCover.FramedCircleSurgeryUniqueMorseConnection
 import Uniruledness.AbelianCover.MorseConnectingOrbitTubeAtLevel
 import Uniruledness.AbelianCover.PartialDiffeomorphismOfRegularLevels
+import Uniruledness.AbelianCover.ProperMorseExtendedConnectingTubes
 
 /-! An index-two trace on the actual framed belt-crossing circle
 gives an adjacent Morse pair with exactly one connecting orbit. -/
@@ -95,8 +96,10 @@ theorem exists_native_morse_pair_from_framed_belt
                     (∃ z : W, F z = a ∧
                       Tendsto (fun t => G.flow (z, t)) atBot (𝓝 p₁) ∧
                       Tendsto (fun t => G.flow (z, t)) atTop (𝓝 p₂) ∧
-                      ∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
+                      (∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
                         Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
+                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                        HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ p₂)) ∧
                     (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
                         (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
                       a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
@@ -166,7 +169,9 @@ theorem exists_native_morse_pair_from_framed_belt
       (hBelt (T.tube (z, 0))).symm.trans (hz₀ z)
     exact ⟨z₀, (hZ z₀).mpr rfl, fun z h => (hZ z).mp h⟩
   obtain ⟨W, tW, cW, mW, hHaus, hSigma, F, P, q, G, hF, hpS, hpF, hqF, hP, hPi, hPS,
-    hPf, hCrit, hC, _, hQ₂, hConn, ⟨lₘ, uₘ, haₘ, hKₘ, hSlₘ⟩,
+    hPf, hCrit, hC, _, hQ₂, ⟨z, hz, hzP, hzQ, hUnique⟩, ⟨b, hpB, hLeft⟩,
+    ⟨Kq, hKq, hKqi, hKq₀, hKqF, Uq, hUq, hqUq, hUqK, hQMatch⟩, hWide,
+    ⟨lₘ, uₘ, haₘ, hKₘ, hSlₘ⟩,
     ⟨Bₘ, Dₘ, _, hBackₘ, hForwardₘ⟩, C₀, C₁, hD₀, hD₁⟩ :=
     exists_framedCircleSurgery_unique_connection_of_native_trace f hf A hη hτ hr (hCompact t₀ (a + η))
       hRf hR₀ p hp A₀ B (T.tube (z₀, 0)) (fun z => T.tube (z, 0)) hTrace Dₐ hSingle
@@ -242,8 +247,55 @@ theorem exists_native_morse_pair_from_framed_belt
   obtain ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩ :=
     exists_quadraticMorseChart_of_openPiece POpen ⟨p, hpS⟩ (fun x : POpen => P x.val)
       hPopen (fun x => (hPf x.val x.property).trans (zero_add _).symm) c hpC h₀ hc hci hQ
+  have hExtended (hA : ∀ x, f x ∈ Icc t₀ a → x ≠ p →
+      (0 : ℝ) < mfderiv (S n) R f x (A.field x)) :
+      HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ q := by
+    let U₁ := U ∩ (P.source ∩ f ⁻¹' Iio b)
+    have hU₁ : IsOpen U₁ := hU.inter (P.open_source.inter (isOpen_Iio.preimage hf.continuous))
+    have hpU₁ : p ∈ U₁ := ⟨hpU, hpS, hpB⟩
+    have hU₁P : U₁ ⊆ P.source := inter_subset_right.trans inter_subset_left
+    have hU₁c : U₁ ⊆ c.source := inter_subset_left.trans hUS
+    have hAMatch := field_eq_morseChartGradient_of_local_flow f A c hci hU hUS hModel
+    have hMatch (x : M) (hx : x ∈ U₁) : G.field (P x) =
+        openChartPushforwardField P (morseChartGradientField (F := Fin (n + 3) → ℝ) c) (P x) := by
+      rw [hLeft x hx.2.1 hx.2.2, openChartPushforwardField_apply_source P A.field hx.2.1,
+        openChartPushforwardField_apply_source P (morseChartGradientField (F := Fin (n + 3) → ℝ) c) hx.2.1, hAMatch x hx.1]
+    let Kp := P.symm.trans c
+    obtain ⟨hKp, hKpi, hKp₀, hKpF, hUp, hpUp, hUpK, hPMatch⟩ :=
+      transported_quadraticMorseChart_matching_field f F P c hP hPi hc hci h₀
+        (fun x hx => (hPf x hx).trans (zero_add _).symm) hQ G.field hU₁ hpU₁ hU₁P hU₁c hMatch
+    have hpA : F p₁ < a := hpF.symm ▸ hp.2
+    have haQ : a < F q := by rw [hqF]; linarith
+    have hKpq : IsCompact (F ⁻¹' Icc (F p₁) (F q)) :=
+      hC.of_isClosed_subset (isClosed_Icc.preimage hF.continuous)
+        (preimage_mono (Icc_subset_Icc (hpF.symm ▸ hp.1.le) (hqF.symm ▸ le_add_of_nonneg_right hτ.le)))
+    have hWide' := hWide hA
+    obtain ⟨ξ, hξ, hWpos⟩ := hWide'
+    have hPos' (x : W) (hx : F x ∈ Ioo (F p₁) (F q)) :
+        (0 : ℝ) < mfderiv (S n) R F x (G.field x) :=
+      hWpos x ⟨(sub_le_self _ hξ.le).trans hx.1.le, hx.2.le.trans (le_add_of_nonneg_right hξ.le)⟩
+        (fun he => hx.1.ne (congrArg F he).symm) (fun he => hx.2.ne (congrArg F he))
+    have hUnique' (y : W) (hy : F y = a)
+        (hP : Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁))
+        (hQ : Tendsto (fun t => G.flow (y, t)) atTop (𝓝 q)) : y = z := by
+      obtain ⟨t, ht⟩ := hUnique y hP hQ
+      have htZero := eq_orbit_times_of_same_regular_height F hF G.field G.flow G.integral_curve
+        G.nonnegative_height (fun w hw => hPos' w (hw.symm ▸ ⟨hpA, haQ⟩)) y ((congrArg F ht).trans hz)
+        ((congrArg F (G.flow_zero y)).trans hy)
+      exact (G.flow_zero y).symm.trans (htZero ▸ ht)
+    have hDim' : finrank ℝ D + finrank ℝ E = n + 2 + 1 := by omega
+    have hIndex : finrank ℝ ℂ = finrank ℝ D + 1 := by rw [Complex.finrank_real_complex, hD]
+    have hCoindex : finrank ℝ E = finrank ℝ (Euc (n + 1)) + 1 := by simp [hE]
+    obtain ⟨v, hv, l, u', r', O, _, K, hl, hu', hr', hO, hOU, hKS, hKs, hKi, hpK, hqK, _, hOrbit,
+      hProfile, hL, hU, hDL, hDU, hKC⟩ :=
+      exists_extended_separable_tube_of_unique_morse_connection F hF G.field G.smooth_field
+        G.flow G.smooth_flow G.flow_zero G.integral_curve G.flow_add G.nonnegative_height
+        hKpq hpA haQ ⟨z, hz⟩ hPos' hzP hzQ hUnique' ⟨ξ, hξ, hWpos⟩ Bₘ (by omega) hDim' hIndex hCoindex
+        Kp Kq hKp hKpi hKq hKqi hKp₀ hKq₀ hKpF hKqF hUp hUq hpUp hqUq hUpK hUqK hPMatch hQMatch
+    exact ⟨v, hv, l, u', r', O, K, hl, hu', hr', hO, hOU, hKS, hKs, hKi, hpK, hqK, hOrbit,
+      hProfile, hL, hU, hDL, hDU, hKC⟩
   exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, e, hGraph, W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
-    hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, hConn,
+    hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, ⟨z, hz, hzP, hzQ, hUnique, hExtended⟩,
     ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,
     C₀, C₁, hD₀, hD₁⟩
 

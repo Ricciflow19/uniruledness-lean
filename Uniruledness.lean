@@ -1941,3 +1941,4 @@ import Uniruledness.AbelianCover.RegularBandAmbientFlowTransport
 import Uniruledness.AbelianCover.FramedMorseBeltForSpecifiedFlow
 import Uniruledness.AbelianCover.FramedBeltNativeMorsePair
 import Uniruledness.AbelianCover.TransverseAxisBeltCrossing
+import Uniruledness.AbelianCover.MorseGradientUnderOpenChart

@@ -76,7 +76,7 @@ theorem exists_uniform_escape_of_compact_unique_morse_sheets
     ∃ t ≤ 0, ∃ ε > 0, ∀ z ∈ K₁, f (Φ (z, t)) ≤ f p - ε := by
   have hMono := monotone_height_of_gradientLikeFlow f (hf.mdifferentiable (by simp)) W Φ hFlow hNonneg
   have hEscape (z : M) (hz : f z = f x) (hNe : z ≠ x) :=
-    opposite_connecting_orbit_escapes f hf W Φ hΦ hZero hFlow hAdd hNonneg hCompact hx hPos
+    opposite_connecting_orbit_escapes f hf W Φ hΦ hZero hFlow hAdd hNonneg (hCompact (f p) (f q)) hx hPos
       hUnique hUpper hLower (s := 0) (hz.symm ▸ hx) ((congrArg f (hZero x)).trans hz.symm) (by
         rw [hZero]
         exact hNe.symm)

@@ -39,18 +39,15 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
     (hFlow : ∀ y, IsMIntegralCurve (I := Model (I → ℝ)) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model (I → ℝ)) R f y (W y))
-    (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
-    {p q : M} {m : ℝ} (hpm : f p < m) (hmq : m < f q)
+    {p q : M} (hCompact : IsCompact (f ⁻¹' Icc (f p) (f q))) {m : ℝ} (hpm : f p < m) (hmq : m < f q)
     (x : {y : M // f y = m})
     (hPos : ∀ y, f y ∈ Ioo (f p) (f q) → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f y (W y))
     (hP : Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p))
     (hQ : Tendsto (fun t => Φ (x.val, t)) atTop (𝓝 q))
     (hUnique : ∀ z, f z = m → Tendsto (fun t => Φ (z, t)) atBot (𝓝 p) →
       Tendsto (fun t => Φ (z, t)) atTop (𝓝 q) → z = x.val)
-    (hFinite : {z | mfderiv (Model (I → ℝ)) R f z = 0}.Finite)
-    (hOnly : ∀ z, mfderiv (Model (I → ℝ)) R f z = 0 → f z ∈ Icc (f p) (f q) → z = p ∨ z = q)
-    (hWide : ∃ ε > 0, ∀ z, f z ∈ Icc (f p - ε) (f q + ε) →
-      mfderiv (Model (I → ℝ)) R f z ≠ 0 → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f z (W z))
+    (hWide : ∃ η > 0, ∀ z, f z ∈ Icc (f p - η) (f q + η) →
+      z ≠ p → z ≠ q → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f z (W z))
     {d : ℕ} (B : RegularLevelAtlas (I := I) f m d) (hd : 1 < d)
     (hDim : finrank ℝ E + finrank ℝ V = d + 1)
     (hIndex : finrank ℝ E' = finrank ℝ E + 1) (hCoindex : finrank ℝ V = finrank ℝ V' + 1)
@@ -84,7 +81,7 @@ theorem exists_extended_separable_tube_of_unique_morse_connection
   obtain ⟨l, u, Γ, y₀, y₁, v, w, hl, hu, hv, hw, hΓInj, _, hΓp, hΓq, hΓH, hOutL, hOutR, hDL, hDR,
     hSlope, hLeft, hCore, hRight, hGerm₀, hGerm₁⟩ :=
     exists_extended_arc_of_unique_morse_connection f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
-      hx hP hQ (fun y hy => hUnique y (hy.trans x.property)) hFinite hOnly hWide c₀ c₁ hci₀ hci₁
+      hx hP hQ (fun y hy => hUnique y (hy.trans x.property)) hWide c₀ c₁ hci₀ hci₁
       hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
   let H := extendedConnectingOrbitHeight (f p) (f q) 1
   let Z := E × OrthogonalTo v

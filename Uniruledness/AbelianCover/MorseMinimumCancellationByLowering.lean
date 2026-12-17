@@ -130,8 +130,10 @@ theorem exists_cancel_minimum_and_index_one_pair_by_height_lowering
     hProfile, hL, hU, _, _, hCritT⟩ :=
     exists_extended_separable_tube_of_unique_morse_connection g hG.smooth
       G.field G.smooth_field G.flow G.smooth_flow G.flow_zero G.integral_curve G.flow_add hNonneg
-      hG.compact_bands hm'.1 hm'.2 ⟨x, hx⟩ hAround hxP hxQ
-      (fun y hy hyP hyQ => hX y ⟨hy, hyP, hyQ⟩) hFiniteG hAdj hWide B hd hDim₀ hIndex hCoindex
+      (hG.compact_bands (g p) (g q)) hm'.1 hm'.2 ⟨x, hx⟩ hAround hxP hxQ
+      (fun y hy hyP hyQ => hX y ⟨hy, hyP, hyQ⟩)
+      (exists_wider_band_with_positive_regular_slope g (fun z => mfderiv (J (I → ℝ)) R g z (G.field z))
+        hFiniteG hgpq hAdj hWide) B hd hDim₀ hIndex hCoindex
       k₀ k₁ hk₀ hki₀ hk₁ hki₁ hpK hqK hKHeight₀ hKHeight₁ hO₀ hO₁ hpO hqO hOK₀ hOK₁ hOKMatch₀ hOKMatch₁
   have hDomain : Icc l u ×ˢ ball (0 : D × OrthogonalTo v) ρ ⊆ T.source :=
     hSrc.symm ▸ prod_mono hO Subset.rfl

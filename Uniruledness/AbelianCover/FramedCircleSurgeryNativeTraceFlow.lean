@@ -52,6 +52,12 @@ def HasFramedCircleSurgeryNativeTraceFlow (τ r : ℝ) (attach : Circle → M)
               lo < -τ ∧ 0 < hi ∧
               (∀ y, g y ∈ Icc lo hi → mfderiv (S n) R g y ≠ 0 →
                 (0 : ℝ) < mfderiv (S n) R g y (B.field y)) ∧
+              (∃ K : OpenPartialHomeomorph N (ℂ × Euc (n + 1)),
+                ContMDiffOn (S n) (J (ℂ × Euc (n + 1))) ∞ K K.source ∧
+                ContMDiffOn (J (ℂ × Euc (n + 1))) (S n) ∞ K.symm K.target ∧ K p = 0 ∧
+                (∀ y ∈ K.source, g y = quadraticMorseFunction (K y)) ∧
+                ∃ U : Set N, IsOpen U ∧ p ∈ U ∧ U ⊆ K.source ∧
+                  ∀ y ∈ U, B.field y = morseChartGradientField K y) ∧
               ∀ y : {y // g y = -τ},
                 (Tendsto (fun t => B.flow (y.val, t)) atTop (𝓝 p)) ↔
                   ∃ z : Circle, D₀ (attach z) = y
@@ -167,15 +173,17 @@ theorem exists_framedCircleSurgery_native_trace_flow
     exact ⟨⟨y.val, hYY.symm ▸ y.property⟩, hy, hM⟩
   have hSep (x : W) (_ : g x ∈ Icc l u) (h : mfderiv (S n) R g x = 0) (hne : x ≠ p) :
       g x ∉ Icc (0 - τ) 0 := (hne ((hCrit' x).mp h)).elim
-  obtain ⟨lo, hi, B, hlo, hhi, hPos, hStable, _⟩ :=
+  obtain ⟨lo, hi, B, hlo, hhi, hPos, hModel, hStable, _⟩ :=
     exists_framedCircleTrace_attachingCircle_flow g hg hK hLR hUR
       (by simp : Fintype.card (Fin (n + 3)) = (n + 2) + 1) hM hτ hr (hr.trans hrs) hε hLo hBu
       y' h₀ j' hj' hjInj hJ' ((hCrit' p).mpr rfl) hSep m hMark'
   refine ⟨W, tW, cW, mW, hHaus, hSigma, g, p, hg, hHeight, hCrit, hPSC hn, ?_, hCompact,
-    A₀, A₁, D₀, D₁, lo, hi, B, ?_, hhi, hPos, ?_⟩
+    A₀, A₁, D₀, D₁, lo, hi, B, ?_, hhi, hPos, ?_, ?_⟩
   · obtain ⟨K, hP, h₀, hK, hKi, hKQ⟩ := hQuadratic
     exact ⟨K, hP, h₀, hK, hKi, fun y hy => by rw [hKQ y hy, hHeight, zero_add]⟩
   · simpa using hlo
+  · obtain ⟨K, hK, hKi, hK₀, hKQ, hKU⟩ := hModel
+    exact ⟨K, hK, hKi, hK₀, fun y hy => by simpa only [zero_add] using hKQ y hy, hKU⟩
   · intro y
     have h := hStable y.val (by simpa using y.property)
     constructor

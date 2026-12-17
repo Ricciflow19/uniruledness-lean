@@ -5,6 +5,7 @@ import Uniruledness.AbelianCover.SplicedUniqueConnectingOrbit
 import Uniruledness.AbelianCover.MorseHeightTranslation
 import Uniruledness.AbelianCover.GluedHeightOuterLevels
 import Uniruledness.AbelianCover.QuadraticMorseChartOpenPiece
+import Uniruledness.AbelianCover.MorseGradientUnderOpenChart
 
 /-! A native framed surgery trace can be joined to a retained
 Morse flow without losing its attaching-circle intersection. -/
@@ -76,6 +77,17 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
                 Tendsto (fun t => H.flow (z, t)) atTop (𝓝 q) ∧
                 ∀ y, Tendsto (fun t => H.flow (y, t)) atBot (𝓝 (P₀ p)) →
                   Tendsto (fun t => H.flow (y, t)) atTop (𝓝 q) → ∃ s : ℝ, H.flow (y, s) = z) ∧
+              (∃ b : ℝ, f p < b ∧ ∀ x ∈ P₀.source, f x < b →
+                H.field (P₀ x) = openChartPushforwardField P₀ A.field (P₀ x)) ∧
+              (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
+                ContMDiffOn (S n) (J (ℂ × Euc (n + 1))) ∞ K K.source ∧
+                ContMDiffOn (J (ℂ × Euc (n + 1))) (S n) ∞ K.symm K.target ∧ K q = 0 ∧
+                (∀ z ∈ K.source, F z = F q + quadraticMorseFunction (K z)) ∧
+                ∃ U : Set W, IsOpen U ∧ q ∈ U ∧ U ⊆ K.source ∧
+                  ∀ z ∈ U, H.field z = morseChartGradientField K z) ∧
+              ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                ∃ ξ > 0, ∀ z, F z ∈ Icc (F (P₀ p) - ξ) (F q + ξ) →
+                  z ≠ P₀ p → z ≠ q → (0 : ℝ) < mfderiv (S n) R F z (H.field z)) ∧
               (∃ lₘ uₘ : ℝ, a ∈ Ioo lₘ uₘ ∧ IsCompact (F ⁻¹' Icc lₘ uₘ) ∧
                 ∀ z, F z ∈ Icc lₘ uₘ → (0 : ℝ) < mfderiv (S n) R F z (H.field z)) ∧
               (∃ Bₘ : RegularLevelAtlas (I := Fin (n + 3)) F a (n + 2),
@@ -97,7 +109,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   intro D hSingle
   unfold HasFramedCircleSurgeryNativeTraceFlow at hTrace
   obtain ⟨N, tN, cN, mN, hN, hSigmaN, g, q, hg, hqHeight, hGcrit, hGchart, hGq, hGcompact,
-    L₀, L₁, E₀, E₁, lo, hi, B, hlo, hhi, hGB, hStable⟩ := hTrace
+    L₀, L₁, E₀, E₁, lo, hi, B, hlo, hhi, hGB, hModelQ, hStable⟩ := hTrace
   let := tN
   let := cN
   let := mN
@@ -173,7 +185,7 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     rw [hDer]
     exact hGB y hN (fun h => hy' ((hCrit' y).mp ((hDer y).trans h)))
   obtain ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, Q, hF, hP, hPi, hQ, hQi, hPS, hPT, hQS, hQT,
-    hPf, hQg, _, hCritF, hCompact, H, _, _, hSlope, hBack, hForward⟩ :=
+    hPf, hQg, _, hCritF, hCompact, H, hLeft, hRight, hSlope, hBack, hForward⟩ :=
     exists_heightSplice_with_specified_flows f g' hf hg' A B' hl hba hac hu
       Am L₀' hK' hG' hRf' hRg' x₀ Δ
   let := tW
@@ -237,6 +249,64 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
     exists_quadraticMorseChart_of_openPiece U ⟨q, hqU⟩ (fun y : U => Q y.val) hLocal
       (fun y => hQg y.val (hUQ y.property)) K hqK hK₀ hKS hKi
       (fun y hy => (hKQ y hy).trans (by rw [hqHeight, zero_add]))
+  have hLeftModel : ∃ b : ℝ, f p < b ∧ ∀ x ∈ P₀.source, f x < b →
+      H.field (P₀ x) = openChartPushforwardField P₀ A.field (P₀ x) :=
+    ⟨b, hpB, fun x hx hxL => hLeft _ ((hPf x hx).trans_le hxL.le)⟩
+  obtain ⟨Dq, hDq, hDqi, hDq₀, hDqg, Uq, hUq, hqUq, hUqD, hQMatch⟩ := hModelQ
+  let Vq := Uq ∩ g' ⁻¹' Ioi c
+  have hVq : IsOpen Vq := hUq.inter (isOpen_Ioi.preimage hg'.continuous)
+  have hqV : q ∈ Vq := ⟨hqUq, hqC⟩
+  have hVQ : Vq ⊆ Q.source := fun y hy => hQS.symm ▸ (show g' y ∈ Ioi l from
+    (hl.trans (hba.trans hac)).trans hy.2)
+  have hVmatch (y : N) (hy : y ∈ Vq) : H.field (Q y) =
+      openChartPushforwardField Q (morseChartGradientField (F := Fin (n + 3) → ℝ) Dq) (Q y) := by
+    have hyR : c ≤ F (Q y) := hy.2.le.trans_eq (hQg y (hVQ hy)).symm
+    rw [hRight _ hyR, openChartPushforwardField_apply_source Q B'.field (hVQ hy),
+      openChartPushforwardField_apply_source Q (morseChartGradientField (F := Fin (n + 3) → ℝ) Dq) (hVQ hy)]
+    exact congrArg (mfderiv (S n) (S n) Q y) (hQMatch y hy.1)
+  have hQmodel := transported_quadraticMorseChart_matching_field g' F Q Dq hQ hQi hDq hDqi hDq₀
+    (fun y hy => (hQg y hy).trans (zero_add _).symm)
+    (fun y hy => by change k + g y = g' q + _; rw [hDqg y hy, hQHeight])
+    H.field hVq hqV hVQ (inter_subset_left.trans hUqD) hVmatch
+  obtain ⟨hQModel, hQModelInv, hQModel₀, hQModelHeight, hQU, hQq, hQUS, hQUModel⟩ := hQmodel
+  have hWide (hA : ∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) :
+      ∃ ξ > 0, ∀ z, F z ∈ Icc (F p' - ξ) (F q' + ξ) → z ≠ p' → z ≠ q' →
+        (0 : ℝ) < mfderiv (S n) R F z (H.field z) := by
+    let ξ := min (f p - t₀) hi / 2
+    have hξ : 0 < ξ := half_pos (lt_min (sub_pos.mpr hp.1) hhi)
+    have hξL : ξ ≤ f p - t₀ := (half_le_self (lt_min (sub_pos.mpr hp.1) hhi).le).trans (min_le_left _ _)
+    have hξR : ξ ≤ hi := (half_le_self (lt_min (sub_pos.mpr hp.1) hhi).le).trans (min_le_right _ _)
+    refine ⟨ξ, hξ, ?_⟩
+    intro z hz hzp hzq
+    by_cases hZL : F z ≤ b
+    · have hzT : z ∈ P₀.target := hPT.symm ▸ (show z ∈ F ⁻¹' Iio u from hZL.trans_lt
+        (hba.trans (hac.trans hu)))
+      have hzS := P₀.map_target hzT
+      have hzRet : f (P₀.symm z) = F z := (hPf _ hzS).symm.trans (congrArg F (P₀.right_inv hzT))
+      have hSlopeLeft := openChartPushforwardField_heightSlope P₀ hP hF hPf A.field hzS
+      rw [P₀.right_inv hzT] at hSlopeLeft
+      rw [hLeft z hZL, hSlopeLeft]
+      apply hA
+      · rw [hzRet]
+        exact ⟨(by rw [hp'F] at hz; linarith [hz.1]), hZL.trans hba.le⟩
+      · intro he
+        exact hzp ((P₀.right_inv hzT).symm.trans (congrArg P₀ he))
+    · by_cases hZR : c ≤ F z
+      · have hzT : z ∈ Q.target := hQT.symm ▸ (show z ∈ F ⁻¹' Ioi l from
+          (hl.trans (hba.trans hac)).trans_le hZR)
+        have hzS := Q.map_target hzT
+        have hzRet : g' (Q.symm z) = F z := (hQg _ hzS).symm.trans (congrArg F (Q.right_inv hzT))
+        have hSlopeRight := openChartPushforwardField_heightSlope Q hQ hF hQg B'.field hzS
+        rw [Q.right_inv hzT] at hSlopeRight
+        rw [hRight z hZR, hSlopeRight, hDer]
+        apply hGB
+        · change k + g (Q.symm z) = F z at hzRet
+          rw [hq'F] at hz
+          exact ⟨by dsimp [c, k] at hZR hzRet; linarith, by linarith [hz.2]⟩
+        · intro hCrit
+          have he := (hCrit' (Q.symm z)).mp ((hDer _).trans hCrit)
+          exact hzq ((Q.right_inv hzT).symm.trans (congrArg Q he))
+      · exact (hSlope z ⟨hl.trans (lt_of_not_ge hZL), (lt_of_not_ge hZR).trans hu⟩).1
   have hTopU : u < k + τ := by dsimp [u, k]; linarith
   have hComp : IsCompact (F ⁻¹' Icc t₀ (k + τ)) := by
     apply hCompact
@@ -296,7 +366,9 @@ theorem exists_framedCircleSurgery_unique_connection_of_native_trace
   let := B₀.chartedSpace
   let := B₁.chartedSpace
   exact ⟨W, tW, cW, mW, hHaus, hSigma, F, P₀, q', H, hF, hpS, hp'F, hq'F, hP, hPi, hBound, hPf, hCritF, hComp,
-    hChartQ, ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩, hConn, hSlopeBand,
+    hChartQ, ⟨K', hKp, hK₀', hKs', hKi', hKQ'⟩, hConn, hLeftModel,
+    ⟨Q.symm.trans Dq, hQModel, hQModelInv, hQModel₀, hQModelHeight, Q '' Vq, hQU, hQq, hQUS, hQUModel⟩,
+    hWide, hSlopeBand,
     ⟨Bₘ, Dₘ, hDₘ, hBackₘ, hForwardₘ⟩, B₀, B₁, ⟨D₀⟩, ⟨(E₁.trans J₁).trans D₁⟩⟩
 
 end

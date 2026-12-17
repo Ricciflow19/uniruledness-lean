@@ -45,4 +45,17 @@ theorem exists_wider_band_with_two_critical_points
     exact (show f x ∈ Aᶜ from hBallQ hxB) hxA
   exact hIn _ ⟨le_of_not_gt hLower, le_of_not_gt hUpper⟩ hxA
 
+/-- A finite critical set and strict slope on the regular part of a
+wide band give a smaller wide band with strict slope off the two endpoints. -/
+theorem exists_wider_band_with_positive_regular_slope
+    {M : Type*} (f slope : M → ℝ) {C : Set M} (hC : C.Finite)
+    {p q : M} (hpq : f p < f q)
+    (hOnly : ∀ x ∈ C, f x ∈ Icc (f p) (f q) → x = p ∨ x = q)
+    (hWide : ∃ ε > 0, ∀ x, f x ∈ Icc (f p - ε) (f q + ε) → x ∉ C → 0 < slope x) :
+    ∃ η > 0, ∀ x, f x ∈ Icc (f p - η) (f q + η) → x ≠ p → x ≠ q → 0 < slope x := by
+  obtain ⟨ε, hε, hPos⟩ := hWide
+  obtain ⟨η, hη, hIso⟩ := exists_wider_band_with_two_critical_points f hC hpq hOnly hε
+  refine ⟨η, hη.1, fun x hx hxp hxq => hPos x ?_ (fun h => (hIso x h hx).elim hxp hxq)⟩
+  exact Icc_subset_Icc (sub_le_sub_left hη.2 _) (add_le_add_right hη.2 _) hx
+
 end Uniruledness.AbelianCover

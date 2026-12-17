@@ -129,7 +129,9 @@ theorem exists_properMorse_extended_connecting_tubes
   obtain ⟨v, hv, l, u, r, U, _, T, hl, hu, hr, hU, hKU, hTS, hT, hTi, hpT, hqT,
     _, hOrbit, hProfile, hOutL, hOutR, hDerL, hDerR, hCrit⟩ :=
     exists_extended_separable_tube_of_unique_morse_connection f hf W hW Φ hΦ hZero hFlow hAdd hNonneg
-      hCompact hpb hbq x hPos hLimit.1 hLimit.2 hUnique' hFinite hOnly hWide B hd' hDimP hIndex hCoindex
+      (hCompact (f p.val) (f q.val)) hpb hbq x hPos hLimit.1 hLimit.2 hUnique'
+      (exists_wider_band_with_positive_regular_slope f (fun z => mfderiv (J I) R f z (W z))
+        hFinite (hpb.trans hbq) hOnly hWide) B hd'  hDimP hIndex hCoindex
       (c p) (c q) hc₀ hci₀ hc₁ hci₁ hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
   exact ⟨v, hv, l, u, r, U, T, hl, hu, hr, hU, hKU, hTS, hT, hTi, hpT, hqT, hOrbit,
     hProfile, hOutL, hOutR, hDerL, hDerR, hCrit⟩

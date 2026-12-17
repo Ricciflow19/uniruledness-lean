@@ -68,8 +68,7 @@ theorem opposite_connecting_orbit_escapes
     (hFlow : ∀ y, IsMIntegralCurve (I := Model E) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model E) R f y (W y))
-    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
-    {x p q : M} (hx : f x ∈ Ioo (f p) (f q))
+    {x p q : M} (hCompact : IsCompact (f ⁻¹' Icc (f p) (f q))) (hx : f x ∈ Ioo (f p) (f q))
     (hPos : ∀ y, f y ∈ Ioo (f p) (f q) → (0 : ℝ) < mfderiv (Model E) R f y (W y))
     (hUnique : ∀ z : M, f z = f x →
       Tendsto (fun t => Φ (z, t)) atBot (𝓝 p) →
@@ -87,14 +86,16 @@ theorem opposite_connecting_orbit_escapes
     have hZeroSlope (z : M) (hz : f z ∈ Icc (f y) (f q)) : mfderiv (Model E) R f z (W z) = 0 → z = q :=
       hUpper z ⟨hy.1.trans_le hz.1, hz.2⟩
     rcases gradient_orbit_ascends_past_or_converges f hf W Φ hΦ.continuous hZero hFlow hAdd
-      hNonneg y q (f q) (hCompact _ _) hZeroSlope with h | hQ
+      hNonneg y q (f q) (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+        (preimage_mono (Icc_subset_Icc hy.1.le le_rfl))) hZeroSlope with h | hQ
     · exact h
     · exact (hNot ⟨hP, hQ⟩).elim
   · intro hQ
     have hZeroSlope (z : M) (hz : f z ∈ Icc (f p) (f y)) : mfderiv (Model E) R f z (W z) = 0 → z = p :=
       hLower z ⟨hz.1, hz.2.trans_lt hy.2⟩
     rcases gradient_orbit_descends_past_or_converges f hf W Φ hΦ.continuous hZero hFlow hAdd
-      hNonneg y p (f p) (hCompact _ _) hZeroSlope with h | hP
+      hNonneg y p (f p) (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+        (preimage_mono (Icc_subset_Icc le_rfl hy.2.le))) hZeroSlope with h | hP
     · exact h
     · exact (hNot ⟨hP, hQ⟩).elim
 

@@ -38,8 +38,7 @@ theorem exists_separable_tube_of_connecting_gradient_arc
     (hFlow : ∀ y, IsMIntegralCurve (I := Model (I → ℝ)) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model (I → ℝ)) R f y (W y))
-    (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
-    {p q : M} {m : ℝ} (hpm : f p < m) (hmq : m < f q)
+    {p q : M} (hCompact : IsCompact (f ⁻¹' Icc (f p) (f q))) {m : ℝ} (hpm : f p < m) (hmq : m < f q)
     (x : {y : M // f y = m})
     (hPos : ∀ y, f y ∈ Ioo (f p) (f q) → (0 : ℝ) < mfderiv (Model (I → ℝ)) R f y (W y))
     (hP : Tendsto (fun t => Φ (x.val, t)) atBot (𝓝 p))
@@ -125,7 +124,8 @@ theorem exists_separable_tube_of_connecting_gradient_arc
       hPos y ⟨hl₀.trans_le hy.1, hy.2.trans_lt hu₀⟩
     obtain ⟨A, C, _, hA, hCS, hC, hCi, hCH, _, hCOrbit⟩ :=
       exists_centered_regular_orbit_tube f hf W hW Φ hΦ hZero hFlow hAdd hNonneg
-        (hCompact l u) hPos' ⟨hl, hu⟩ B hZ x
+        (hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+          (preimage_mono (Icc_subset_Icc hl₀.le hu₀.le))) hPos' ⟨hl, hu⟩ B hZ x
     refine ⟨C, hC, hCi, hCH, fun s hs => ?_⟩
     have hIn : (s, (0 : Z)) ∈ C.source := by rw [hCS]; exact ⟨hs, hA⟩
     obtain ⟨t, ht⟩ := hCOrbit s hs
@@ -189,7 +189,7 @@ theorem exists_separable_tube_of_connecting_gradient_orbit
     exists_compact_connecting_gradient_orbit f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hX
       hPos hP hQ c₀ c₁ hci₀ hci₁ hp₀ hq₀ hHeight₀ hHeight₁ hU₀ hU₁ hpU hqU hSub₀ hSub₁ hMatch₀ hMatch₁
   obtain ⟨r, U, T, hr, hU, hKU, hTS, hT, hTi, hTΓ, hTH, _, _⟩ :=
-    exists_separable_tube_of_connecting_gradient_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg hCompact
+    exists_separable_tube_of_connecting_gradient_arc f hf W hW Φ hΦ hZero hFlow hAdd hNonneg (hCompact (f p) (f q))
       hpm hmq x hPos hP hQ B hd hDim hIndex hCoindex c₀ c₁ hc₀ hci₀ hc₁ hci₁ hp₀ hq₀
       hHeight₀ hHeight₁ (hSub₀ hpU) (hSub₁ hqU) v hv w hw Γ hΓ hΓH hΓOrbit hΓEnd₀ hΓEnd₁
   refine ⟨v, hv, r, U, T, hr, hU, hKU, hTS, hT, hTi, ?_, ?_, ?_, hTH⟩
