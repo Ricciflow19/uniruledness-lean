@@ -4422,4 +4422,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.tendsto_splicedFlow_iff_native_at_marked_level
           #print axioms Uniruledness.AbelianCover.exists_markedLevel_point_of_connecting_orbit
           #print axioms Uniruledness.AbelianCover.exists_unique_spliced_connecting_orbit_of_marked_intersection
+          #print axioms Uniruledness.AbelianCover.HasFramedCircleSurgeryNativeTraceFlow
+          #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_native_trace_flow
+          #print axioms Uniruledness.AbelianCover.exists_framedCircleSurgery_unique_connection_of_native_trace
           LEAN

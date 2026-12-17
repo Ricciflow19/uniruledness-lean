@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.CompactMorseBandPSC
+import Uniruledness.AbelianCover.FiniteMorseFlowConnectionElimination
 
 /-! Translating a Morse height changes only the labels of its levels. -/
 
@@ -59,6 +60,7 @@ theorem exists_regularLevel_heightTranslation
     contMDiff_invFun := (A.contMDiff_into_iff (J (Fin d → ℝ)) η).mpr B.contMDiff_subtype_val }
   exact ⟨B, D, fun _ => rfl⟩
 
+omit [DecidableEq I] [IsManifold (J (I → ℝ)) ∞ M] in
 /-- A constant shift leaves the critical set and its chart signatures
 unchanged. Its compact bands are the translates of the original bands. -/
 theorem heightTranslation_data {f : M → ℝ} (hf : ContMDiff (J (I → ℝ)) R ∞ f) (c : ℝ) :
@@ -83,6 +85,23 @@ theorem heightTranslation_data {f : M → ℝ} (hf : ContMDiff (J (I → ℝ)) R
     intro y hy
     change c + f y = c + f x + quadraticMorseFunction (e y)
     rw [hQ y hy, add_assoc]
+
+/-- A translation of the height leaves the same complete gradient-like flow. -/
+def CompactGradientLikeFlow.translateHeight {f : M → ℝ}
+    (A : CompactGradientLikeFlow (D := I → ℝ) f) (hf : ContMDiff (J (I → ℝ)) R ∞ f) (c : ℝ) :
+    CompactGradientLikeFlow (D := I → ℝ) (fun x => c + f x) where
+  field := A.field
+  flow := A.flow
+  support := A.support
+  compact_support := A.compact_support
+  zero_off_support := A.zero_off_support
+  smooth_field := A.smooth_field
+  smooth_flow := A.smooth_flow
+  flow_zero := A.flow_zero
+  integral_curve := A.integral_curve
+  flow_add := A.flow_add
+  nonnegative_height x :=
+    (mfderiv_height_add_const c hf x).symm ▸ A.nonnegative_height x
 
 end
 

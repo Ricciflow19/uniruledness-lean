@@ -1933,3 +1933,5 @@ import Uniruledness.AbelianCover.OpenChartOrbitLimits
 import Uniruledness.AbelianCover.SplicedFlowCollarTransport
 import Uniruledness.AbelianCover.SplicedFlowMarkedLimits
 import Uniruledness.AbelianCover.SplicedUniqueConnectingOrbit
+import Uniruledness.AbelianCover.FramedCircleSurgeryNativeTraceFlow
+import Uniruledness.AbelianCover.FramedCircleSurgeryUniqueMorseConnection
