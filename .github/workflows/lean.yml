@@ -4452,4 +4452,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_reparametrized_terminal_morse_disk_charts
           #print axioms Uniruledness.AbelianCover.HasWideTerminalMorseTube
           #print axioms Uniruledness.AbelianCover.exists_wide_terminal_disk_chart_of_unique_morse_connection
+          #print axioms Uniruledness.AbelianCover.variableCutoffMorseHeight
+          #print axioms Uniruledness.AbelianCover.contDiff_variableMorseTransverseRadiusSq
+          #print axioms Uniruledness.AbelianCover.fderiv_variableCutoffMorseHeight_ne_zero
+          #print axioms Uniruledness.AbelianCover.exists_sharp_morse_transverse_cutoff
+          #print axioms Uniruledness.AbelianCover.exists_cancel_variable_width_separable_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_with_height_dependent_widths
+          #print axioms Uniruledness.AbelianCover.exists_originalLevelDiffeomorph_of_supported_morse_pair_removal
           LEAN

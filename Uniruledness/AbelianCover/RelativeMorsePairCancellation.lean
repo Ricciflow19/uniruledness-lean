@@ -63,6 +63,33 @@ theorem exists_originalLevelDiffeomorph_of_supported_regular_height_change
   exact ⟨((A.diffeomorphOfSameLevel A' hAtA).trans
     (A'.ambientDiffeomorphToLevel B' D hD)).trans (B'.diffeomorphOfSameLevel B hAtB)⟩
 
+/-- Removing the critical pair inside a compact band identifies the two
+original boundary levels. The chart and the perturbation only enter
+through the equality of critical sets and the support conditions. -/
+theorem exists_originalLevelDiffeomorph_of_supported_morse_pair_removal
+    {f g : M → ℝ} (hg : ContMDiff (J (I → ℝ)) R ∞ g)
+    {a b : ℝ} (hab : a < b) {d : ℕ} (hDim : Fintype.card I = d + 1)
+    (A : RegularLevelAtlas (I := I) f a d) (B : RegularLevelAtlas (I := I) f b d)
+    (hK : IsCompact (f ⁻¹' Icc a b)) {p q : M}
+    (hCritBand : {x | f x ∈ Icc a b ∧ mfderiv (J (I → ℝ)) R f x = 0} = {p, q})
+    {K : Set M} (hEq : EqOn g f Kᶜ) (hfK : MapsTo f K (Ioo a b)) (hgK : MapsTo g K (Ioo a b))
+    (hRemoved : {x | mfderiv (J (I → ℝ)) R g x = 0} = {x | mfderiv (J (I → ℝ)) R f x = 0} \ {p, q}) :
+    letI := A.chartedSpace
+    letI := B.chartedSpace
+    Nonempty ({x // f x = a} ≃ₘ^∞⟮L d, L d⟯ {x // f x = b}) := by
+  have hReg (x : M) (hx : g x ∈ Icc a b) : mfderiv (J (I → ℝ)) R g x ≠ 0 := by
+    intro he
+    have hxCrit : x ∈ {y | mfderiv (J (I → ℝ)) R g y = 0} := he
+    rw [hRemoved] at hxCrit
+    have hF : f x ∈ Icc a b := by
+      by_cases hxK : x ∈ K
+      · exact Ioo_subset_Icc_self (hfK hxK)
+      · rwa [← hEq hxK]
+    exact hxCrit.2 (hCritBand ▸ (show x ∈ {y | f y ∈ Icc a b ∧ mfderiv (J (I → ℝ)) R f y = 0}
+      from ⟨hF, hxCrit.1⟩))
+  exact exists_originalLevelDiffeomorph_of_supported_regular_height_change hg
+    hab hDim A B hK hEq hfK hgK hReg
+
 set_option maxHeartbeats 7600000 in
 /-- The width criterion gives a diffeomorphism between the original
 ends of a compact band having exactly the indicated index-adjacent pair. -/
@@ -98,18 +125,8 @@ theorem exists_originalLevelDiffeomorph_of_anisotropic_morse_pair_cancellation :
     hCancel f hf p q hpq T hT hTi l u rNegative rPositive a b hl hu hrN hrP hb hGap hDomain hp hq hCrit
       hLeft hRight hProfile
   have hap : a < f p := by linarith [hGap.trans_le (min_le_right _ _), mul_pos hC (sub_pos.mpr hpq)]
-  have hReg (x : M) (hx : g x ∈ Icc a b) : mfderiv (J (I → ℝ)) R g x ≠ 0 := by
-    intro he
-    have hxCrit : x ∈ {y | mfderiv (J (I → ℝ)) R g y = 0} := he
-    rw [hRemoved] at hxCrit
-    have hF : f x ∈ Icc a b := by
-      by_cases hxK : x ∈ K
-      · exact Ioo_subset_Icc_self (hfK hxK)
-      · rwa [← hEq hxK]
-    exact hxCrit.2 (hCritBand ▸ (show x ∈ {y | f y ∈ Icc a b ∧ mfderiv (J (I → ℝ)) R f y = 0}
-      from ⟨hF, hxCrit.1⟩))
-  exact exists_originalLevelDiffeomorph_of_supported_regular_height_change hg
-    (hap.trans (hpq.trans hb)) hDim A B hK hEq hfK hgK hReg
+  exact exists_originalLevelDiffeomorph_of_supported_morse_pair_removal hg
+    (hap.trans (hpq.trans hb)) hDim A B hK hCritBand hEq hfK hgK hRemoved
 
 end
 
