@@ -249,7 +249,7 @@ set_option maxRecDepth 1300 in
 /-- In a proper regular band below the Morse point, its
 negative disk extends to a larger quadratic chart down to
 any height strictly inside the band. -/
-theorem exists_transported_quadratic_negative_morse_disk
+theorem exists_transported_quadratic_negative_morse_disk_in_compact_band
     (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f)
     (W : ∀ y : M, TangentSpace (Model D) y)
     (hW : ContMDiff (Model D) ((Model D).prod (Model D)) ∞
@@ -259,8 +259,8 @@ theorem exists_transported_quadratic_negative_morse_disk
     (hFlow : ∀ y, IsMIntegralCurve (I := Model D) (fun t => Φ (y, t)) W)
     (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
     (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model D) R f y (W y))
-    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
-    {p : M} {d k : ℝ} (hdk : d < k) (hkp : k < f p)
+    {p : M} {d k : ℝ} (hCompact : IsCompact (f ⁻¹' Icc d (f p)))
+    (hdk : d < k) (hkp : k < f p)
     (hPos : ∀ y, f y ∈ Ioo d (f p) → (0 : ℝ) < mfderiv (Model D) R f y (W y))
     (c : OpenPartialHomeomorph M (E × V))
     (hc : ContMDiffOn (Model D) (Model (E × V)) ∞ c c.source)
@@ -274,7 +274,10 @@ theorem exists_transported_quadratic_negative_morse_disk
       ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
       T 0 = p ∧ (∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f p) z) ∧
       (T : E × V → M) =ᶠ[𝓝 0] c.symm ∧
-      ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z := by
+      (∀ z ∈ T.source, MorseDiskChartAlignedAt T W z) ∧
+      ∀ x : E, (x, (0 : V)) ∈ T.source → x ≠ 0 →
+        ∃ (a : ℝ), 0 < a ∧ (a • x, (0 : V)) ∈ c.target ∧ c.symm (a • x, 0) ∈ U ∧
+          ∃ t, T (x, 0) = Φ (c.symm (a • x, 0), t) := by
   let R₀ := Real.sqrt (f p - k)
   have hR₀ : 0 < R₀ := Real.sqrt_pos.mpr (sub_pos.mpr hkp)
   have hR₀Sq : R₀ ^ 2 = f p - k := Real.sq_sqrt (sub_nonneg.mpr hkp.le)
@@ -307,16 +310,55 @@ theorem exists_transported_quadratic_negative_morse_disk
     have hHiP : hi < f p := by dsimp [hi]; linarith
     have hBandPos (u : M) (hu : f u ∈ Icc lo hi) : (0 : ℝ) < mfderiv (Model D) R f u (W u) :=
       hPos u ⟨hDLo.trans_le hu.1, hu.2.trans_lt hHiP⟩
+    have hLocalCompact : IsCompact (f ⁻¹' Icc lo hi) :=
+      hCompact.of_isClosed_subset (isClosed_Icc.preimage hf.continuous)
+        (preimage_mono (Icc_subset_Icc hDLo.le hHiP.le))
     obtain ⟨τ, _, hTime⟩ :=
-      exists_smooth_flow_targetLevel_time f hf W hW Φ hΦ hZero hFlow hNonneg (hCompact lo hi) hBandPos
+      exists_smooth_flow_targetLevel_time f hf W hW Φ hΦ hZero hFlow hNonneg hLocalCompact hBandPos
     have hSeed : f y ∈ Ioo lo hi := ⟨hLoK.trans_le (hB.trans hYb), hYHi⟩
     have hTarget : b ∈ Ioo lo hi := ⟨hLoK.trans_le hB, hYb.trans_lt hYHi⟩
     have hHit := (hTime y b hSeed hTarget).1
     exact ⟨τ (y, b), hHit, hBandPos _ (hHit.symm ▸ Ioo_subset_Icc_self hTarget)⟩
-  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned, _⟩ :=
+  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned, hRay⟩ :=
     exists_transported_morse_chart_over_compact_negative_set f hf W hW Φ hΦ hZero hFlow hAdd
       hNonneg (isCompact_closedBall (0 : E) R₀) (mem_closedBall_self hR₀.le) c hc hci h₀ hHeight
       hU hpU hUS hMatch hReach
+  exact ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned, hRay⟩
+
+set_option maxHeartbeats 13500000 in
+set_option maxRecDepth 1300 in
+/-- In a proper regular band below the Morse point, its
+negative disk extends to a larger quadratic chart down to
+any height strictly inside the band. -/
+theorem exists_transported_quadratic_negative_morse_disk
+    (f : M → ℝ) (hf : ContMDiff (Model D) R ∞ f)
+    (W : ∀ y : M, TangentSpace (Model D) y)
+    (hW : ContMDiff (Model D) ((Model D).prod (Model D)) ∞
+      (fun y => TotalSpace.mk' D y (W y)))
+    (Φ : M × ℝ → M) (hΦ : ContMDiff ((Model D).prod R) (Model D) ∞ Φ)
+    (hZero : ∀ y, Φ (y, 0) = y)
+    (hFlow : ∀ y, IsMIntegralCurve (I := Model D) (fun t => Φ (y, t)) W)
+    (hAdd : ∀ y s t, Φ (y, s + t) = Φ (Φ (y, s), t))
+    (hNonneg : ∀ y, (0 : ℝ) ≤ mfderiv (Model D) R f y (W y))
+    (hCompact : ∀ l u : ℝ, IsCompact (f ⁻¹' Icc l u))
+    {p : M} {d k : ℝ} (hdk : d < k) (hkp : k < f p)
+    (hPos : ∀ y, f y ∈ Ioo d (f p) → (0 : ℝ) < mfderiv (Model D) R f y (W y))
+    (c : OpenPartialHomeomorph M (E × V))
+    (hc : ContMDiffOn (Model D) (Model (E × V)) ∞ c c.source)
+    (hci : ContMDiffOn (Model (E × V)) (Model D) ∞ c.symm c.target)
+    (h₀ : c p = 0) (hHeight : ∀ y ∈ c.source, f y = f p + quadraticMorseFunction (c y))
+    {U : Set M} (hU : IsOpen U) (hpU : p ∈ U) (hUS : U ⊆ c.source)
+    (hMatch : ∀ y ∈ U, W y = morseChartGradientField c y) :
+    ∃ ρ > 0, ∃ T : OpenPartialHomeomorph (E × V) M,
+      closedBall (0 : E) (Real.sqrt (f p - k)) ×ˢ closedBall (0 : V) ρ ⊆ T.source ∧
+      ContMDiffOn (Model (E × V)) (Model D) ∞ T T.source ∧
+      ContMDiffOn (Model D) (Model (E × V)) ∞ T.symm T.target ∧
+      T 0 = p ∧ (∀ z ∈ T.source, f (T z) = quadraticMorseHeight (f p) z) ∧
+      (T : E × V → M) =ᶠ[𝓝 0] c.symm ∧
+      ∀ z ∈ T.source, MorseDiskChartAlignedAt T W z := by
+  obtain ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned, _⟩ :=
+    exists_transported_quadratic_negative_morse_disk_in_compact_band f hf W hW Φ hΦ hZero hFlow hAdd hNonneg
+      (hCompact d (f p)) hdk hkp hPos c hc hci h₀ hHeight hU hpU hUS hMatch
   exact ⟨ρ, hρ, T, hDom, hT, hTi, hP, hHeightT, hGerm, hAligned⟩
 
 end

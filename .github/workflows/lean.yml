@@ -4459,4 +4459,8 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_cancel_variable_width_separable_morse_tube
           #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_with_height_dependent_widths
           #print axioms Uniruledness.AbelianCover.exists_originalLevelDiffeomorph_of_supported_morse_pair_removal
+          #print axioms Uniruledness.AbelianCover.exists_transported_quadratic_negative_morse_disk_in_compact_band
+          #print axioms Uniruledness.AbelianCover.exists_transported_quadratic_positive_morse_disk_in_compact_band
+          #print axioms Uniruledness.AbelianCover.HasTransportedMorseDisksOfUniqueConnection
+          #print axioms Uniruledness.AbelianCover.exists_transported_morse_disks_of_unique_connection
           LEAN
