@@ -23,7 +23,9 @@ variable [IsDomain R]
 @[simp] theorem orderAtChartOrigin_T (n : ℤ) : orderAtChartOrigin R (T n) = n := by
   simp [orderAtChartOrigin]
 
-private theorem laurentUnit_monomial (u : (LaurentPolynomial R)ˣ) :
+/-- Every Laurent unit over a domain is a monomial with a nonzero
+constant coefficient. -/
+theorem laurentUnit_monomial (u : (LaurentPolynomial R)ˣ) :
     ∃ (c : R) (n : ℤ), c ≠ 0 ∧ (u : LaurentPolynomial R) = C c * T n := by
   obtain ⟨m, p, hp⟩ := LaurentPolynomial.exists_T_pow (u : LaurentPolynomial R)
   have hu : IsUnit (algebraMap (Polynomial R) (LaurentPolynomial R) p) := by

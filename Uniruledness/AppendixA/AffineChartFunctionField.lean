@@ -1,5 +1,6 @@
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.OpenImmersion
+import Mathlib.AlgebraicGeometry.Stalk
 
 /-!
 # Coordinates of an open affine chart in the function field
@@ -33,6 +34,39 @@ theorem affineChartFunctionFieldMap_injective [Nonempty (Spec A)] :
   letI := affineChartImage_nonempty f
   exact (X.germToFunctionField_injective _).comp
     (ConcreteCategory.bijective_of_isIso (affineChartCoordinates f).hom).injective
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine coordinate identification represents the given chart as an affine open. -/
+theorem affineChartCoordinates_fromSpec
+    (hU : IsAffineOpen (f ''ᵁ (⊤ : (Spec A).Opens))) :
+    Spec.map (affineChartCoordinates f).hom ≫ f = hU.fromSpec := by
+  let E := affineChartCoordinates f
+  have hApp : Spec.map (f.appIso ⊤).hom ≫ hU.fromSpec = (Spec A).isoSpec.inv ≫ f := by
+    rw [Scheme.Hom.appIso_hom', IsAffineOpen.SpecMap_appLE_fromSpec f hU (isAffineOpen_top (Spec A)),
+      IsAffineOpen.fromSpec_top]
+  have hInv : Spec.map E.inv ≫ hU.fromSpec = f := by
+    simp only [E, affineChartCoordinates, Iso.trans_inv, Iso.symm_inv, Spec.map_comp,
+      Category.assoc, hApp, ← Scheme.isoSpec_Spec_hom, Iso.hom_inv_id_assoc]
+  calc
+    Spec.map E.hom ≫ f = Spec.map E.hom ≫ (Spec.map E.inv ≫ hU.fromSpec) :=
+      (congrArg (fun g => Spec.map E.hom ≫ g) hInv).symm
+    _ = hU.fromSpec := by
+      rw [← Category.assoc, ← Spec.map_comp, E.inv_hom_id, Spec.map_id, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Coordinate maps of all nonempty affine charts represent the same generic point. -/
+theorem affineChartFunctionFieldMap_fromSpec [Nonempty (Spec A)] :
+    Spec.map (affineChartFunctionFieldMap f) ≫ f = X.fromSpecStalk (genericPoint X) := by
+  let U := f ''ᵁ (⊤ : (Spec A).Opens)
+  letI : Nonempty U := affineChartImage_nonempty f
+  have hU : IsAffineOpen U := by
+    rw [show U = f.opensRange from f.image_top_eq_opensRange]
+    exact isAffineOpen_opensRange f
+  have hη : genericPoint X ∈ U :=
+    ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using ‹Nonempty U›)
+  change Spec.map ((affineChartCoordinates f).hom ≫ X.germToFunctionField U) ≫ f = _
+  rw [Spec.map_comp, Category.assoc, affineChartCoordinates_fromSpec f hU]
+  exact hU.fromSpecStalk_eq_fromSpecStalk hη
 
 /-- The germ at a point in the image of the chart. -/
 noncomputable def affineChartStalkMap {x : X} (hx : x ∈ f ''ᵁ (⊤ : (Spec A).Opens)) :

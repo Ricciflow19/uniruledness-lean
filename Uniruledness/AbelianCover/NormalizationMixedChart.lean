@@ -83,9 +83,9 @@ theorem branchNormalization_hasMixedChart (U : X.Opens) (hU : IsAffineOpen U) [N
   rw [Category.assoc, ← Spec.map_comp, h]
   exact branchNormalizationChartIso_comp X L U hU s e
 
-/-- The restriction of the normalization to the transverse branch chart is smooth
-over the ground field, for its morphism induced by the affine base. -/
-theorem branchNormalization_mixedChart_smooth (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+/-- The restriction to the transverse branch chart is smooth of relative
+dimension three over the ground field. -/
+theorem branchNormalization_mixedChart_smoothOfRelativeDimension (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
     [Algebra k Γ(X, U)] (s : Fin 4 → Γ(X, U))
     (e : BranchAlgebra (algebraMap Γ(X, U) X.functionField ∘ s) ≃ₐ[X.functionField] L)
     (π : Equiv.Perm (Fin 4)) (v : Γ(X, U)ˣ) (hv : s (π 3) = (v : Γ(X, U)))
@@ -93,7 +93,7 @@ theorem branchNormalization_mixedChart_smooth (U : X.Opens) (hU : IsAffineOpen U
     (hr : ∀ i ∈ B, r i = branchLocalRatio (s ∘ π) v i)
     (hUnit : ∀ i ∉ B, IsUnit (branchLocalRatio (s ∘ π) v i))
     (h3 : IsUnit (3 : Γ(X, U))) [Etale (cubeChartCoordinateMap k Γ(X, U) r)] :
-    Smooth ((fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom ≫
+    SmoothOfRelativeDimension 3 ((fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom ≫
       Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, U)))) := by
   obtain ⟨j, hj⟩ := branchNormalization_hasMixedChart k X L U hU s e π v hv r B hr hUnit h3
   let A := Γ(X, U)
@@ -109,8 +109,22 @@ theorem branchNormalization_mixedChart_smooth (U : X.Opens) (hU : IsAffineOpen U
   have h : j.hom ≫ g = (fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom ≫ b := by
     rw [← hBase, ← Category.assoc, hj, Category.assoc]
   rw [← h]
-  let _ : Smooth g := mixedChart_smooth k A a r B hr hUnit h3
-  infer_instance
+  letI : SmoothOfRelativeDimension 3 g := mixedChart_smoothOfRelativeDimension k A a r B hr hUnit h3
+  exact inferInstanceAs (SmoothOfRelativeDimension (0 + 3) (j.hom ≫ g))
+
+/-- The restriction to the transverse branch chart is smooth over the ground field. -/
+theorem branchNormalization_mixedChart_smooth (U : X.Opens) (hU : IsAffineOpen U) [Nonempty U]
+    [Algebra k Γ(X, U)] (s : Fin 4 → Γ(X, U))
+    (e : BranchAlgebra (algebraMap Γ(X, U) X.functionField ∘ s) ≃ₐ[X.functionField] L)
+    (π : Equiv.Perm (Fin 4)) (v : Γ(X, U)ˣ) (hv : s (π 3) = (v : Γ(X, U)))
+    (r : Fin 3 → Γ(X, U)) (B : Finset (Fin 3))
+    (hr : ∀ i ∈ B, r i = branchLocalRatio (s ∘ π) v i)
+    (hUnit : ∀ i ∉ B, IsUnit (branchLocalRatio (s ∘ π) v i))
+    (h3 : IsUnit (3 : Γ(X, U))) [Etale (cubeChartCoordinateMap k Γ(X, U) r)] :
+    Smooth ((fieldNormalizationMap X L ∣_ U) ≫ hU.isoSpec.hom ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, U)))) := by
+  letI := branchNormalization_mixedChart_smoothOfRelativeDimension k X L U hU s e π v hv r B hr hUnit h3
+  exact SmoothOfRelativeDimension.smooth 3 _
 
 end
 

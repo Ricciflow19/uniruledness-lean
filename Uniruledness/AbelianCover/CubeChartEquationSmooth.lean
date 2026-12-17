@@ -47,25 +47,26 @@ theorem cubeChartEquationPullbackIso_comp_fst (r : Fin 3 → A) (B : Finset (Fin
   rw [Category.assoc, h.isoPullback_hom_fst, ← Spec.map_comp,
     cubeChartEquationIsoPushout_inv_inl]
 
+theorem cubeChartEquationPullbackIso_comp_structureMap (r : Fin 3 → A) (B : Finset (Fin 3)) :
+    (cubeChartEquationPullbackIso k A r B).hom ≫
+      pullback.snd (cubeChartCoordinateMap k A r) (cubeChartMorphism k B) ≫ cubeChartStructureMap k =
+        Spec.map (CommRingCat.ofHom (algebraMap k (CubeChartEquationAlgebra r B))) := by
+  calc
+    _ = ((cubeChartEquationPullbackIso k A r B).hom ≫ pullback.fst _ _) ≫
+          Spec.map (CommRingCat.ofHom (algebraMap k A)) := by
+      rw [← cubeChartCoordinateMap_comp, Category.assoc, pullback.condition_assoc,
+        cubeChartMorphism_comp_structureMap]
+    _ = _ := by
+      rw [cubeChartEquationPullbackIso_comp_fst, ← Spec.map_comp]
+      rfl
+
 /-- On an étale coordinate chart, the equations obtained by cubing the indicated
 coordinates define a smooth scheme over the base. -/
 theorem cubeChartEquation_smooth (r : Fin 3 → A) (B : Finset (Fin 3))
     [Etale (cubeChartCoordinateMap k A r)] :
     Smooth (Spec.map (CommRingCat.ofHom (algebraMap k (CubeChartEquationAlgebra r B)))) := by
-  let g := cubeChartCoordinateMap k A r
-  let c := cubeChartMorphism k B
-  let e := cubeChartEquationPullbackIso k A r B
-  have h : e.hom ≫ pullback.snd g c ≫ cubeChartStructureMap k =
-      Spec.map (CommRingCat.ofHom (algebraMap k (CubeChartEquationAlgebra r B))) := by
-    calc
-      _ = (e.hom ≫ pullback.fst g c) ≫ Spec.map (CommRingCat.ofHom (algebraMap k A)) := by
-        rw [← cubeChartCoordinateMap_comp, Category.assoc, pullback.condition_assoc,
-          cubeChartMorphism_comp_structureMap]
-      _ = _ := by
-        rw [cubeChartEquationPullbackIso_comp_fst, ← Spec.map_comp]
-        rfl
-  rw [← h]
-  let _ := cubeChartPullback_smooth k g B
+  rw [← cubeChartEquationPullbackIso_comp_structureMap k A r B]
+  let _ := cubeChartPullback_smooth k (cubeChartCoordinateMap k A r) B
   infer_instance
 
 end
