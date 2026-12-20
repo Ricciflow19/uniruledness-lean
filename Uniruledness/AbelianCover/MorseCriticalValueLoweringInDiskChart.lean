@@ -40,7 +40,8 @@ theorem exists_lower_morse_critical_value_in_disk_chart_with_band_control
     ∃ g : M → ℝ, ContMDiff (Model D) R ∞ g ∧ g p = d ∧ (∀ y, g y ≤ f y) ∧
       (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧
         (∀ y ∈ K, c ≤ g y ∧ f y ≤ f p + ρ ^ 2) ∧
-        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p)) ∧
+        (∀ y ∈ K, mfderiv (Model D) R f y = 0 → y = p) ∧
+        K = T '' (closedBall (0 : E) (Real.sqrt (f p - c)) ×ˢ closedBall (0 : V) ρ)) ∧
       {y | mfderiv (Model D) R g y = 0} = {y | mfderiv (Model D) R f y = 0} ∧
       (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
       ∀ z ∈ T.source, z ≠ 0 →
@@ -172,7 +173,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart_with_band_control
     change g y = f y + -θ (f p - weightedMorseRadiusSq κ (T.symm y)) at he
     rw [hθY] at he
     exact he
-  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff, hBandControl, fun y hy => hCenterCrit y (hKT hy)⟩, ?_, ?_, ?_⟩
+  refine ⟨g, hg, hValue, hBelow, ⟨K, hKT, hK, hOff, hBandControl, fun y hy => hCenterCrit y (hKT hy), rfl⟩, ?_, ?_, ?_⟩
   · ext y
     change mfderiv (Model D) R g y = 0 ↔ mfderiv (Model D) R f y = 0
     by_cases hy : y ∈ T.target
@@ -213,7 +214,7 @@ theorem exists_lower_morse_critical_value_in_disk_chart
       (∀ y, mfderiv (Model D) R f y = 0 → ∃ a : ℝ, g =ᶠ[𝓝 y] fun x => f x + a) ∧
       ∀ z ∈ T.source, z ≠ 0 →
         0 < fderiv ℝ (g ∘ T) z (quadraticMorseGradientField z) := by
-  obtain ⟨g, hg, hgp, hBelow, ⟨K, hKT, hK, hOff, hBound, hCritK⟩, hCrit, hGerm, hSlope⟩ :=
+  obtain ⟨g, hg, hgp, hBelow, ⟨K, hKT, hK, hOff, hBound, hCritK, _⟩, hCrit, hGerm, hSlope⟩ :=
     exists_lower_morse_critical_value_in_disk_chart_with_band_control f hf p T hT hTi hp
       hHeight hcd hdp hρ hDomain
   exact ⟨g, hg, hgp, hBelow, ⟨K, hKT, hK, hOff, fun y hy => (hBound y hy).1.trans (hBelow y), hCritK⟩,

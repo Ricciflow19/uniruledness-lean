@@ -48,7 +48,7 @@ theorem exists_lower_morse_critical_value_in_aligned_disk_chart_with_band_contro
         let dg : ℝ := mfderiv (Model D) R g y (W y)
         let df : ℝ := mfderiv (Model D) R f y (W y)
         dg = a * df := by
-  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff, hBandControl, hKCrit⟩, hCrit, hGerm, hModelSlope⟩ :=
+  obtain ⟨g, hg, hVal, hBelow, ⟨K, hKT, hK, hOff, hBandControl, hKCrit, _⟩, hCrit, hGerm, hModelSlope⟩ :=
     exists_lower_morse_critical_value_in_disk_chart_with_band_control f hf p T hT hTi hpT hHeightT hkb hbp hρ hDomain
   have hCompactG (l u : ℝ) : IsCompact (g ⁻¹' Icc l u) := by
     apply (hK.union (hCompact l u)).of_isClosed_subset (isClosed_Icc.preimage hg.continuous)

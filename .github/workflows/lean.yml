@@ -4499,4 +4499,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasCancelingFramedIndexOneSurgery
           #print axioms Uniruledness.AbelianCover.exists_canceling_framed_surgery_of_proper_index_one_crossing
           #print axioms Uniruledness.AbelianCover.exists_canceling_framed_surgery_for_last_index_one
+          #print axioms Uniruledness.AbelianCover.exists_compact_slice_isotopy_avoiding_countable_cylinder_images
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_avoiding_backward_sheets_on_reference_map
+          #print axioms Uniruledness.AbelianCover.exists_gradientFlow_isolating_morse_stable_sphere_from_lower_basins
+          #print axioms Uniruledness.AbelianCover.exists_no_connections_between_equal_index_points_by_regular_strip_perturbations
+          #print axioms Uniruledness.AbelianCover.exists_proper_morse_flow_without_equal_positive_index_connections_in_band
+          #print axioms Uniruledness.AbelianCover.exists_transverse_backward_height_hit_away_from_critical_points
+          #print axioms Uniruledness.AbelianCover.exists_transported_full_negative_morse_disk_avoiding_lower_critical_points
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_supported_morse_height_replacements
+          #print axioms Uniruledness.AbelianCover.exists_pairwise_disjoint_compact_disk_chart_thickenings
+          #print axioms Uniruledness.AbelianCover.exists_disjoint_open_neighborhoods_of_finite_compacts
+          #print axioms Uniruledness.AbelianCover.exists_coalesced_equal_positive_index_morse_critical_values
+          #print axioms Uniruledness.AbelianCover.exists_common_level_surgery_of_finite_index_two_band
           LEAN

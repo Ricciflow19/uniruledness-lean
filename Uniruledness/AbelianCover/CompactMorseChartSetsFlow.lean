@@ -13,7 +13,8 @@ open scoped ContDiff Manifold
 
 noncomputable section
 
-private theorem exists_disjoint_open_neighborhoods_of_finite_compacts
+/-- Finitely many pairwise disjoint compact sets have pairwise disjoint open neighborhoods. -/
+theorem exists_disjoint_open_neighborhoods_of_finite_compacts
     {M ι : Type*} [TopologicalSpace M] [T2Space M] [Finite ι]
     (B : ι → Set M) (hB : ∀ i, IsCompact (B i)) (hDisj : Pairwise (Disjoint on B)) :
     ∃ O : ι → Set M, (∀ i, IsOpen (O i) ∧ B i ⊆ O i) ∧ Pairwise (Disjoint on O) := by

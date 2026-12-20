@@ -1,4 +1,5 @@
 import Uniruledness.AbelianCover.FiniteIndexOneMorseFlowPerturbation
+import Uniruledness.AbelianCover.FiniteEqualIndexMorseFlowPerturbation
 import Uniruledness.AbelianCover.ProperMorseGradientFlowCharts
 
 /-! A proper Morse height admits a gradient-like flow
@@ -42,10 +43,10 @@ set_option maxHeartbeats 17000000 in
 set_option maxRecDepth 1900 in
 /-- The gradient flow of a proper Morse height may be
 chosen to have no ascending connections between critical
-points of index one in the band. It still agrees with the
+points of a fixed positive index in the band. It still agrees with the
 quadratic Morse models near every critical point. -/
-theorem exists_proper_morse_flow_without_index_one_connections_in_band
-    (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
+theorem exists_proper_morse_flow_without_equal_positive_index_connections_in_band
+    {k : ℕ} (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
     (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
     (hFinite : {p | mfderiv (J I) R f p = 0}.Finite)
     (hDistinct : InjOn f {p | mfderiv (J I) R f p = 0})
@@ -69,7 +70,7 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
         (∀ x, f x ∈ Icc a b → mfderiv (J I) R f x ≠ 0 →
           (0 : ℝ) < mfderiv (J I) R f x (G.field x)) ∧
         ∀ p q : Crit, f p.val ∈ Icc a b → f q.val ∈ Icc a b → f p.val < f q.val →
-          morseCriticalIndex (I := I) f p.val = 1 → morseCriticalIndex (I := I) f q.val = 1 →
+          morseCriticalIndex (I := I) f p.val = k + 1 → morseCriticalIndex (I := I) f q.val = k + 1 →
           ¬ G.connects p.val q.val := by
   classical
   dsimp only
@@ -92,7 +93,7 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
   let c' (p : Crit) : OpenPartialHomeomorph M (D p × E p) := c p
   obtain ⟨A, U, hU, hPos⟩ :=
     exists_compactGradientLikeFlow_matching_proper_morse_charts f hf hCompact hFinite c' hc hci hpC h₀ hQ a b
-  let Q := {p : Crit // f p.val ∈ Icc a b ∧ morseCriticalIndex (I := I) f p.val = 1}
+  let Q := {p : Crit // f p.val ∈ Icc a b ∧ morseCriticalIndex (I := I) f p.val = k + 1}
   let p (q : Q) := q.val.val
   let S := insert a (insert b (f '' {x | mfderiv (J I) R f x = 0}))
   have hS : S.Finite := ((hFinite.image f).insert b).insert a
@@ -183,17 +184,14 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
     · have hG := hGap (f (p q)) (hVal q.val) (f (p j)) (hVal j.val) h
       dsimp [a₁] at hj'
       linarith [hj'.1, hSmall j, hSmall q]
-  have hD₁ (q : Q) : finrank ℝ (D q.val) = 1 :=
+  have hD₁ (q : Q) : finrank ℝ (D q.val) = k + 1 :=
     (morseCriticalIndex_eq_finrank f (p q) (hH q.val)).symm.trans q.property.2
-  have hE₁ (q : Q) : finrank ℝ (E q.val) < Fintype.card I := by
+  have hE₁ (q : Q) : k + finrank ℝ (E q.val) < d + 1 := by
     have he : finrank ℝ (D q.val) + finrank ℝ (E q.val) = Fintype.card I := by
       simp only [D, E, finrank_euclideanSpace, Fintype.card_subtype_compl]
       exact Nat.add_sub_of_le (Fintype.card_subtype_le (morseNegativeEigenvalue (H q.val) (hH q.val)))
     rw [hD₁ q] at he
     omega
-  have hSphere (q : Q) : Nonempty (sphere (0 : D q.val) (r q)) := by
-    let : Nontrivial (D q.val) := Module.nontrivial_of_finrank_pos (by rw [hD₁]; decide)
-    exact (NormedSpace.sphere_nonempty.mpr (hr q).le).to_subtype
   have hRef (q : Q) (v : sphere (0 : D q.val) (r q)) :
       f ((c' q.val).symm (v.val, 0)) = b₀ q := by
     have hv := mem_sphere_zero_iff_norm.mp v.property
@@ -209,7 +207,7 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
     intro x y he
     exact Subtype.ext (Subtype.ext (hDistinct x.val.property y.val.property he))
   obtain ⟨G, hSlope, hNot, hNo⟩ :=
-    exists_no_connections_between_index_one_points_by_regular_strip_perturbations f hf hCompact p hp
+    exists_no_connections_between_equal_index_points_by_regular_strip_perturbations f hf hCompact p hp
       l a₀ a₁ a₂ b₀ u (fun q => by dsimp [l, a₀]; linarith [hs q])
       (fun q => by dsimp [a₀, a₁]; linarith [hs q])
       (fun q => by dsimp [a₁, a₂]; linarith [hs q]) (fun q => by dsimp [a₂, b₀]; linarith [hs q])
@@ -218,7 +216,7 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
       (fun q => U' q.val) (fun q => (hU q.val).1.inter hOff)
       (fun q => ⟨(hU q.val).2.1, hpOff q.val⟩) (fun q x hx => (hU q.val).2.2.1 hx.1)
       (fun j q x hx => mem_iInter.mp hx.2 q)
-      r (fun q => 2 * r q) hr (fun q => by linarith [hr q]) hBall hSphere hRef A
+      r (fun q => 2 * r q) hr (fun q => by linarith [hr q]) hBall hRef A
       (fun q x hx => (hU q.val).2.2.2 x hx.1)
       (fun q x hx => hPos x (hWin q hx) (hReg q x hx))
   refine ⟨hH, c', U', G, ?_, ?_, ?_⟩
@@ -232,6 +230,42 @@ theorem exists_proper_morse_flow_without_index_one_connections_in_band
     exact hPos x hx hCrit
   · intro x y hx hy hxy hxI hyI
     exact hNo ⟨x, hx, hxI⟩ ⟨y, hy, hyI⟩ hxy
+
+set_option maxHeartbeats 17000000 in
+set_option maxRecDepth 1900 in
+/-- The gradient flow of a proper Morse height may be
+chosen to have no ascending connections between critical
+points of index one in the band. It still agrees with the
+quadratic Morse models near every critical point. -/
+theorem exists_proper_morse_flow_without_index_one_connections_in_band
+    (f : M → ℝ) (hf : ContMDiff (J I) R ∞ f)
+    (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
+    (hFinite : {p | mfderiv (J I) R f p = 0}.Finite)
+    (hDistinct : InjOn f {p | mfderiv (J I) R f p = 0})
+    (hMorse : ∀ p, mfderiv (J I) R f p = 0 →
+      IsUnit (morseHessianMatrix (centeredMorseCoordinateFunction (I := I) f p) 0).det)
+    {a b : ℝ} (hRa : ∀ x, f x = a → mfderiv (J I) R f x ≠ 0)
+    (hRb : ∀ x, f x = b → mfderiv (J I) R f x ≠ 0)
+    {d : ℕ} (hDim : Fintype.card I = d + 1) :
+    let Crit := {p : M // mfderiv (J I) R f p = 0}
+    let H (p : Crit) := morseTaylorMatrix (centeredMorseCoordinateFunction (I := I) f p.val) 0
+    ∃ hH : ∀ p : Crit, (H p).IsSymm,
+      let D (p : Crit) := EuclideanSpace ℝ {i : I // morseNegativeEigenvalue (H p) (hH p) i}
+      let E (p : Crit) := EuclideanSpace ℝ {i : I // ¬ morseNegativeEigenvalue (H p) (hH p) i}
+      ∃ (c : ∀ p : Crit, OpenPartialHomeomorph M (D p × E p)) (U : Crit → Set M)
+        (G : CompactGradientLikeFlow (D := I → ℝ) f),
+        (∀ p, IsOpen (U p) ∧ p.val ∈ U p ∧ U p ⊆ (c p).source ∧ c p p.val = 0 ∧
+          ContMDiffOn (J I) 𝓘(ℝ, D p × E p) ∞ (c p) (c p).source ∧
+          ContMDiffOn 𝓘(ℝ, D p × E p) (J I) ∞ (c p).symm (c p).target ∧
+          (∀ x ∈ (c p).source, f x = f p.val + quadraticMorseFunction (c p x)) ∧
+          ∀ x ∈ U p, G.field x = morseChartGradientField (c p) x) ∧
+        (∀ x, f x ∈ Icc a b → mfderiv (J I) R f x ≠ 0 →
+          (0 : ℝ) < mfderiv (J I) R f x (G.field x)) ∧
+        ∀ p q : Crit, f p.val ∈ Icc a b → f q.val ∈ Icc a b → f p.val < f q.val →
+          morseCriticalIndex (I := I) f p.val = 1 → morseCriticalIndex (I := I) f q.val = 1 →
+          ¬ G.connects p.val q.val := by
+  exact exists_proper_morse_flow_without_equal_positive_index_connections_in_band (k := 0)
+    f hf hCompact hFinite hDistinct hMorse hRa hRb hDim
 
 end
 
