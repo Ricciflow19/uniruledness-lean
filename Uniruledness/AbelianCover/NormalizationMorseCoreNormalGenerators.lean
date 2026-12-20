@@ -74,6 +74,8 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
             morseCriticalIndex («I» := Fin 7) f x = 2}.ncard ∧
           Subgroup.normalClosure W = ⊤ ∧
           ∀ w : FundamentalGroup {x // f x = t} o, Relation.ReflTransGen (RelatorSlide W) 1 w) ∧
+      (∀ s ∈ Ioo a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
+        PathConnectedSpace {x : puncturedManifoldOpen p // f x = s}) ∧
       ∀ x, f x ∈ Ioo a t → mfderiv J R f x = 0 → HasIsolatedIndexOneBeltCrossingLoop (ι := Fin 7) f x a t := by
   let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
@@ -148,7 +150,12 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
     obtain ⟨q, _, hq⟩ :=
       isPreconnected_univ.intermediate_value (mem_univ a') (mem_univ b') hh.continuousOn hMid
     exact ⟨⟨q.val, hq⟩⟩
-  refine ⟨hRelations, hLevelNonempty t ⟨ht.1.le, (ht.2.trans hc.2).le⟩, ?_, ?_⟩
+  have hPathLevel (s : ℝ) (hs : s ∈ Ioo a t)
+      (hReg : ∀ x, f x = s → mfderiv J R f x ≠ 0) : PathConnectedSpace {x : X // f x = s} :=
+    pathConnectedSpace_regular_level_of_collared_index_one_band f hf hCompact hFin hInj hMorse
+      hs.1 (by decide) hRa hReg (fun y hy hCrit => h₀₁ y hCrit ⟨hy.1, hy.2.trans hs.2.le⟩)
+      L hFull inferInstance (hLevelNonempty s ⟨hs.1.le, (hs.2.trans (ht.2.trans hc.2)).le⟩)
+  refine ⟨hRelations, hLevelNonempty t ⟨ht.1.le, (ht.2.trans hc.2).le⟩, ?_, hPathLevel, ?_⟩
   · intro o
     let i := heightBandUpperLevelInclusion f ht.1.le
     obtain ⟨H, hH⟩ := L.exists_retract_to_band hFull hf.continuous ht.1.le
@@ -182,9 +189,7 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
       (hMorse x hCrit) (h₀₁ x hCrit ⟨hx.1.le, hx.2.le⟩) (Fintype.card_fin 7)
       (by decide : 1 < 6) hx.1 hx.2
     intro s hs hReg
-    exact pathConnectedSpace_regular_level_of_collared_index_one_band f hf hCompact hFin hInj hMorse
-      hs.1 (by decide) hRa hReg (fun y hy hyCrit => h₀₁ y hyCrit ⟨hy.1, hy.2.trans (hs.2.le.trans hx.2.le)⟩)
-      L hFull inferInstance (hLevelNonempty s ⟨hs.1.le, (hs.2.trans (hx.2.trans (ht.2.trans hc.2))).le⟩)
+    exact hPathLevel s ⟨hs.1, hs.2.trans hx.2⟩ hReg
 
 set_option maxHeartbeats 16000000 in
 set_option maxRecDepth 1800 in

@@ -74,7 +74,12 @@ theorem exists_native_morse_pair_from_framed_belt
         ∃ (ρ : Mₐ → ℝ) (hρ : Continuous ρ),
           let U₀ : Opens Mₐ := ⟨{x | r < ρ x}, isOpen_lt continuous_const hρ⟩
           letI := circleSurgeryCapEuclideanChartedSpace n s
+          PositiveJacobianAtlas (H n) Mₐ ∧
+          (∀ z v, ‖v‖ ≤ s → ρ (T.tube (z, v)) = ‖v‖) ∧
+          ρ ⁻¹' Iio s = T.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) s) ∧
           ∃ (e : OpenPartialHomeomorph U₀ (circleSurgeryCap n s)),
+            e.source = {x | ρ x.val < s} ∧ e.target = {y | r < ‖y.val.1‖} ∧
+            ContMDiffOn (H n) (H n) ∞ e e.source ∧ ContMDiffOn (H n) (H n) ∞ e.symm e.target ∧
             (∀ x y, x ∈ e.source ∧ e x = y ↔ FramedCircleAnnulusRel T r s x.val y.val) ∧
             letI := openOverlapChartedSpace (E := Euc (n + 2)) e
             ∃ (W : Type) (tW : TopologicalSpace W),
@@ -133,7 +138,7 @@ theorem exists_native_morse_pair_from_framed_belt
                       ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
                         Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e)) := by
   let := A₀.chartedSpace
-  obtain ⟨_, belt, hBelt, B, _, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
+  obtain ⟨_, belt, hBelt, B, hOrientB, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
     exists_framed_morse_belt_for_specified_flow hOrient f hf A hCompact p hp.2 hu hδ
       (fun x hx hDx => hOnly x ⟨hδL.trans hx.1, hx.2.trans hδU⟩ hDx)
       hPos hPath c hpC h₀ hc hci hQ hU hpU hUS hModel (by omega : 1 < n + 1)
@@ -421,7 +426,8 @@ theorem exists_native_morse_pair_from_framed_belt
     obtain ⟨d₀⟩ := hD₀
     obtain ⟨d₁⟩ := hD₁
     exact ⟨(d₀.trans d).trans d₁.symm⟩
-  exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, e, hGraph, W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
+  exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, hOrientB, hRadius, hBelow s le_rfl, e, hES, hET, he, hei, hGraph,
+    W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
     hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, ⟨z, hz, hzP, hzQ, hUnique, hExtended⟩,
     ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,
     C₀, C₁, hD₀, hD₁, hCancellation⟩

@@ -62,6 +62,8 @@ theorem exists_normalization_morse_core_with_last_belt_crossing_loop
             morseCriticalIndex («I» := Fin 7) f x = 2}.ncard ∧
           Subgroup.normalClosure W = ⊤ ∧
           ∀ w : FundamentalGroup {x // f x = t} o, Relation.ReflTransGen (RelatorSlide W) 1 w) ∧
+      (∀ s ∈ Ioo a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
+        PathConnectedSpace {x : puncturedManifoldOpen p // f x = s}) ∧
       ((∀ x, f x ∈ Ioo a t → mfderiv J R f x ≠ 0) ∨
         ∃ x, f x ∈ Ioo a t ∧ mfderiv J R f x = 0 ∧
           (∀ y, f y ∈ Ioc (f x) t → mfderiv J R f y ≠ 0) ∧
@@ -78,10 +80,10 @@ theorem exists_normalization_morse_core_with_last_belt_crossing_loop
   let : LocallyCompactSpace X := ChartedSpace.locallyCompactSpace (Fin (6 + 1) → ℝ) X
   let : SigmaCompactSpace X := inferInstance
   obtain ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hBelts⟩ :=
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, hBelts⟩ :=
     exists_normalization_morse_core_with_belt_crossing_loops C h₂ hCover p
   refine ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, ?_⟩
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, ?_⟩
   let C₁ := {x : X | f x ∈ Ioo a t ∧ mfderiv J R f x = 0}
   by_cases hEmpty : C₁ = ∅
   · exact Or.inl fun x hx hCrit => (show x ∉ C₁ by rw [hEmpty]; exact notMem_empty _)

@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationTracedLevelAndLastBelt
 import Uniruledness.AbelianCover.FramedMorseBeltAtRegularLevel
 import Uniruledness.AbelianCover.PositiveJacobianInterior
+import Uniruledness.AbelianCover.ProperMorseFramedIndexOneCancellation
 
 /-! Frame the last belt-crossing circle on the oriented
 normalization level carrying the traced index-two relations. -/
@@ -69,7 +70,11 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
         ∃ x, f x ∈ Ioo a t ∧ mfderiv J R f x = 0 ∧
           (∀ y, f y ∈ Ioc (f x) t → mfderiv J R f y ≠ 0) ∧
           HasBeltCrossingLoopAtRegularLevel (ι := Fin 7) f x t ∧
-          HasFramedMorseBeltAtRegularLevel (ι := Fin 7) f x t 5) ∧
+          HasFramedMorseBeltAtRegularLevel (ι := Fin 7) f x t 5 ∧
+          ∃ s ∈ Ioo a (f x),
+            (∀ y, f y ∈ Icc s t → mfderiv J R f y = 0 → y = x) ∧
+            ∃ A₀ : RegularLevelAtlas («I» := Fin 7) f s 6,
+              HasCancelingFramedIndexOneSurgery (n := 4) f s t A₀) ∧
       ∀ o : {x // f x = t}, HasTracedNormalRelationsAtRegularLevel (ι := Fin 7) f t b o := by
   let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
@@ -89,18 +94,21 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
     (EuclideanHalfSpace 7) C.carrier
   let : SigmaCompactSpace X := inferInstance
   obtain ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hLast, hTrace⟩ :=
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, hLast, hTrace⟩ :=
     exists_normalization_core_with_traced_level_relations_and_last_belt C h₂ hCover p
   refine ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
     hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, ?_, hTrace⟩
   rcases hLast with hNo | ⟨x, hx, hxCrit, hxLast, hBelt⟩
   · exact Or.inl hNo
-  · refine Or.inr ⟨x, hx, hxCrit, hxLast, hBelt, ?_⟩
-    have hLevelComp : IsCompact {x | f x = t} := by
-      have he : f ⁻¹' Icc t t = {x | f x = t} := by ext x; simp [Icc_self]
-      exact he ▸ hComp t t
-    exact exists_framed_morse_belt_at_oriented_regular_level hOpen f (by norm_num) (by simp)
-      hf hReg hLevelComp hBelt
+  · refine Or.inr ⟨x, hx, hxCrit, hxLast, hBelt, ?_, ?_⟩
+    · have hLevelComp : IsCompact {x | f x = t} := by
+        have he : f ⁻¹' Icc t t = {x | f x = t} := by ext x; simp [Icc_self]
+        exact he ▸ hComp t t
+      exact exists_framed_morse_belt_at_oriented_regular_level hOpen f (by norm_num) (by simp)
+        hf hReg hLevelComp hBelt
+    · exact exists_canceling_framed_surgery_for_last_index_one (n := 4) (by decide) hOpen f hf hComp hFin hInj
+        hMorse x hxCrit (hLow x hxCrit ⟨hx.1.le, hx.2.le⟩) hx hxLast
+        (fun s hs hRegS => hPathLevel s ⟨hs.1, hs.2.trans hx.2⟩ hRegS)
 
 end
 

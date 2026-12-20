@@ -1972,3 +1972,4 @@ import Uniruledness.AbelianCover.MorseWidthChartFromAlignedWings
 import Uniruledness.AbelianCover.WideMorseTubeFromTransportedDisks
 import Uniruledness.AbelianCover.CubicWidthMorseCancellation
 import Uniruledness.AbelianCover.CenteredTransverseMorseTube
+import Uniruledness.AbelianCover.ProperMorseFramedIndexOneCancellation

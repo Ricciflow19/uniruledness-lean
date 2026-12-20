@@ -4496,4 +4496,7 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_cancel_morse_pair_of_cubic_width_chart
           #print axioms Uniruledness.AbelianCover.exists_centered_transverse_morse_tube
           #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_with_height_dependent_widths_in_band
+          #print axioms Uniruledness.AbelianCover.HasCancelingFramedIndexOneSurgery
+          #print axioms Uniruledness.AbelianCover.exists_canceling_framed_surgery_of_proper_index_one_crossing
+          #print axioms Uniruledness.AbelianCover.exists_canceling_framed_surgery_for_last_index_one
           LEAN
