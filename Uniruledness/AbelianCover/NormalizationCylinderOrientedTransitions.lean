@@ -211,6 +211,57 @@ theorem normalizationCylinderActionTransition_smooth_positive (A B : Normalizati
   rw [hSimpl]
   exact hPos
 
+/-- At every actual cylinder overlap the ordinary transition formula
+is smooth to all orders on a full ordinary neighborhood, even when
+the anchor is a boundary point. -/
+theorem normalizationCylinderActionTransition_eventually_smooth (A B : NormalizationComplexAnalyticChart)
+    (a b reflect : Bool) (w : E)
+    (hw : w ∈ normalizationCylinderActionTransitionDomain A B a b reflect) :
+    ∀ᶠ v in 𝓝 w, ContDiffAt ℝ ∞ (normalizationCylinderActionTransition A B a b reflect) v := by
+  let c := normalizationComplexCylinderHalfChart A a
+  let x := c.symm (I.symm w)
+  let Ja := normalizationCylinderSideLinear a
+  let Jb := normalizationCylinderSideLinear b
+  let z (v : E) := Ja.symm (L.symm v).2
+  let G := normalizationCylinderBaseTransition A B reflect
+  let T (r : ℝ) := normalizationCylinderInwardTime b
+    (normalizationCylinderTimeSlope reflect * normalizationCylinderOutwardTime a r)
+  have hx := (normalizationComplexCylinderHalfChart_source A a x).mp (c.map_target hw.2.1)
+  have hCoord : L (normalizationCylinderInwardTime a x.2.val, Ja (A.chart x.1)) = w := by
+    rw [← normalizationComplexCylinderHalfChart_apply A a x]
+    change I (c (c.symm (I.symm w))) = w
+    rw [c.right_inv hw.2.1, I.right_inv hw.1]
+  have hInv : L.symm w = (normalizationCylinderInwardTime a x.2.val, Ja (A.chart x.1)) :=
+    L.symm_apply_eq.mpr hCoord.symm
+  have hz : z w = A.chart x.1 := by
+    change Ja.symm (L.symm w).2 = _
+    rw [hInv, Ja.symm_apply_apply]
+  have hAct := normalizationComplexCylinderAction_coordinates reflect x
+  have hB : normalizationComplexCylinderBaseAction reflect (A.chart.symm (z w)) ∈ B.chart.source := by
+    rw [hz, A.chart.left_inv hx.1, ← hAct.1]
+    exact ((normalizationComplexCylinderHalfChart_source B b _).mp hw.2.2).1
+  have hZ : z w ∈ A.chart.target := hz.symm ▸ A.chart.map_source hx.1
+  have hZdiff : ContDiff ℝ ∞ z := Ja.symm.contDiff.comp (contDiff_snd.comp L.symm.contDiff)
+  have hAnear : ∀ᶠ v in 𝓝 w, z v ∈ A.chart.target :=
+    hZdiff.continuous.continuousAt.eventually (A.chart.open_target.eventually_mem hZ)
+  have hActCont : Continuous (normalizationComplexCylinderBaseAction reflect) := by
+    cases reflect
+    · exact continuous_id
+    · exact normalizationComplexConjugation_continuous
+  have hBnear : ∀ᶠ v in 𝓝 w, normalizationComplexCylinderBaseAction reflect (A.chart.symm (z v)) ∈ B.chart.source :=
+    (hActCont.continuousAt.comp ((A.chart.symm.continuousAt hZ).comp hZdiff.continuous.continuousAt)).eventually
+      (B.chart.open_source.eventually_mem hB)
+  have hT : ContDiff ℝ ∞ T :=
+    contDiff_const.add (contDiff_const.mul (contDiff_const.mul (contDiff_const.mul (contDiff_id.sub contDiff_const))))
+  filter_upwards [hAnear, hBnear] with v hvA hvB
+  have hG := normalizationCylinderBaseTransition_contDiffAt A B reflect (z v) hvA hvB
+  have hG' : ContDiffAt ℝ ∞ (fun s : E => Jb (G (z s))) v :=
+    Jb.contDiff.comp_contDiffAt v (hG.comp v hZdiff.contDiffAt)
+  have hT' : ContDiffAt ℝ ∞ (fun s : E => T (L.symm s).1) v :=
+    hT.contDiffAt.comp v (contDiff_fst.contDiffAt.comp v L.symm.contDiff.contDiffAt)
+  exact L.contDiff.comp_contDiffAt v (hT'.prodMk hG')
+
+
 end
 
 end Uniruledness.AbelianCover

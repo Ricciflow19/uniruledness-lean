@@ -27,15 +27,14 @@ private theorem action_orbit (reflect : Bool) (x : Y) :
   · exact involutionOrbitMap_involution normalizationComplexCylinderReflection normalizationComplexCylinderReflection_involutive x
 
 set_option maxHeartbeats 16000000 in
-/-- Two actual ordinary blow-up free-sheet charts have smooth
-transitions of positive Jacobian determinant. The choice of sheet
-on each local overlap is the identity or cylinder involution. -/
-theorem normalizationRealBlowupFreeChart_transition_point (A B : NormalizationCylinderFreeSheet)
+/-- A local ordinary coordinate formula for the actual free-sheet
+transition, after choosing the identity or the cylinder involution. -/
+theorem normalizationRealBlowupFreeChart_transition_localFormula (A B : NormalizationCylinderFreeSheet)
     (w : E)
     (hw : w ∈ I.symm ⁻¹' (A.blowupChart.symm.trans B.blowupChart).source ∩ range I) :
-    ContDiffWithinAt ℝ ∞ (I ∘ (A.blowupChart.symm.trans B.blowupChart) ∘ I.symm)
-      (I.symm ⁻¹' (A.blowupChart.symm.trans B.blowupChart).source ∩ range I) w ∧
-    0 < (fderivWithin ℝ (I ∘ (A.blowupChart.symm.trans B.blowupChart) ∘ I.symm) (range I) w).toLinearMap.det := by
+    ∃ r : Bool, w ∈ normalizationCylinderActionTransitionDomain A.base B.base A.upper B.upper r ∧
+      (I ∘ (A.blowupChart.symm.trans B.blowupChart) ∘ I.symm) =ᶠ[𝓝[range I] w]
+        normalizationCylinderActionTransition A.base B.base A.upper B.upper r := by
   let c := A.blowupChart
   let d := B.blowupChart
   let ca := normalizationComplexCylinderHalfChart A.base A.upper
@@ -58,7 +57,6 @@ theorem normalizationRealBlowupFreeChart_transition_point (A B : NormalizationCy
   let F := normalizationCylinderActionTransition A.base B.base A.upper B.upper r
   have hDom : w ∈ normalizationCylinderActionTransitionDomain A.base B.base A.upper B.upper r :=
     ⟨hw.2, hxT, hAct.symm ▸ B.subset_chart hz⟩
-  have hSmooth := normalizationCylinderActionTransition_smooth_positive A.base B.base A.upper B.upper r w hDom
   have hNearT : ∀ᶠ v in 𝓝 w, I.symm v ∈ c.target :=
     I.continuous_symm.continuousAt.eventually (c.open_target.eventually_mem hw.1.1)
   have hActMem : normalizationComplexCylinderAction r x ∈ B.domain := hAct.symm ▸ hz
@@ -83,14 +81,25 @@ theorem normalizationRealBlowupFreeChart_transition_point (A B : NormalizationCy
     filter_upwards [hNearT.filter_mono nhdsWithin_le_nhds, hNearSheet.filter_mono nhdsWithin_le_nhds,
       self_mem_nhdsWithin] with v hvT hvS hvR
     exact hEqAt v hvR hvT hvS
-  have hEqW : G w = F w := hEqAt w hw.2 hw.1.1 (hAct.symm ▸ hz)
+  exact ⟨r, hDom, hNear⟩
+
+/-- Two actual ordinary blow-up free-sheet charts have smooth
+transitions of positive Jacobian determinant. -/
+theorem normalizationRealBlowupFreeChart_transition_point (A B : NormalizationCylinderFreeSheet)
+    (w : E)
+    (hw : w ∈ I.symm ⁻¹' (A.blowupChart.symm.trans B.blowupChart).source ∩ range I) :
+    ContDiffWithinAt ℝ ∞ (I ∘ (A.blowupChart.symm.trans B.blowupChart) ∘ I.symm)
+      (I.symm ⁻¹' (A.blowupChart.symm.trans B.blowupChart).source ∩ range I) w ∧
+    0 < (fderivWithin ℝ (I ∘ (A.blowupChart.symm.trans B.blowupChart) ∘ I.symm) (range I) w).toLinearMap.det := by
+  obtain ⟨r, hDom, hNear⟩ := normalizationRealBlowupFreeChart_transition_localFormula A B w hw
+  have hSmooth := normalizationCylinderActionTransition_smooth_positive A.base B.base A.upper B.upper r w hDom
+  have hEqW := hNear.self_of_nhdsWithin hw.2
   refine ⟨?_, ?_⟩
   · apply (hSmooth.1.contDiffWithinAt (s := range I)).mono inter_subset_right |>.congr_of_eventuallyEq
     · exact hNear.filter_mono (nhdsWithin_mono _ inter_subset_right)
     · exact hEqW
-  · change 0 < (fderivWithin ℝ G (range I) w).toLinearMap.det
-    rw [hNear.fderivWithin_eq hEqW]
-    rw [(hSmooth.1.differentiableAt (by simp)).hasFDerivAt.hasFDerivWithinAt.fderivWithin (I.uniqueDiffOn w hw.2)]
+  · rw [hNear.fderivWithin_eq hEqW,
+      (hSmooth.1.differentiableAt (by simp)).hasFDerivAt.hasFDerivWithinAt.fderivWithin (I.uniqueDiffOn w hw.2)]
     exact hSmooth.2
 
 theorem normalizationRealBlowupFreeChart_transition_contDiffOn (A B : NormalizationCylinderFreeSheet) :
