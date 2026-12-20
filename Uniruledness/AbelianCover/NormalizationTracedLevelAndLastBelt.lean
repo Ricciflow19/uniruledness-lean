@@ -62,7 +62,10 @@ theorem exists_normalization_core_with_traced_level_relations_and_last_belt
             morseCriticalIndex («I» := Fin 7) f x = 2}.ncard ∧
           Subgroup.normalClosure W = ⊤ ∧
           ∀ w : FundamentalGroup {x // f x = t} o, Relation.ReflTransGen (RelatorSlide W) 1 w) ∧
-      (∀ s ∈ Ioo a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
+      (∀ x, f x = c → mfderiv J R f x ≠ 0) ∧
+      (∀ x, f x ∈ Icc t c → mfderiv J R f x = 0 → morseCriticalIndex («I» := Fin 7) f x = 2) ∧
+      SimplyConnectedSpace {x : puncturedManifoldOpen p // f x = c} ∧
+      (∀ s ∈ Ioc a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
         PathConnectedSpace {x : puncturedManifoldOpen p // f x = s}) ∧
       ((∀ x, f x ∈ Ioo a t → mfderiv J R f x ≠ 0) ∨
         ∃ x, f x ∈ Ioo a t ∧ mfderiv J R f x = 0 ∧
@@ -81,10 +84,10 @@ theorem exists_normalization_core_with_traced_level_relations_and_last_belt
   let : SigmaCompactSpace X := inferInstance
   let : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace (Fin (6 + 1) → ℝ) X
   obtain ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, hLast⟩ :=
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hRc, hIdxTwo, hSCLevel, hPathLevel, hLast⟩ :=
     exists_normalization_morse_core_with_last_belt_crossing_loop C h₂ hCover p
   refine ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, hLast, fun o => ?_⟩
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hRc, hIdxTwo, hSCLevel, hPathLevel, hLast, fun o => ?_⟩
   obtain ⟨U'⟩ := U
   have hRb (x : X) (hx : f x = b) : mfderiv J R f x ≠ 0 :=
     regularLevel_mfderiv_ne_zero_of_productCollar hf U'.region U'.interval U'.identify U'.height_eq

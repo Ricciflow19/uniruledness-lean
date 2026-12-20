@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.NormalizationMorseCoreWithoutMinima
 import Uniruledness.AbelianCover.MorseBandNormalGenerators
 import Uniruledness.AbelianCover.RelatorSlidesInTrivialPresentation
 import Uniruledness.AbelianCover.OneHandleCollaredLevelPathConnected
+import Uniruledness.AbelianCover.SimplyConnectedMorseBandBoundaryLevels
 import Uniruledness.AbelianCover.IsolatedIndexOneBeltCrossingLoop
 
 /-! In the actual minimum-free normalization core, the
@@ -74,7 +75,10 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
             morseCriticalIndex («I» := Fin 7) f x = 2}.ncard ∧
           Subgroup.normalClosure W = ⊤ ∧
           ∀ w : FundamentalGroup {x // f x = t} o, Relation.ReflTransGen (RelatorSlide W) 1 w) ∧
-      (∀ s ∈ Ioo a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
+      (∀ x, f x = c → mfderiv J R f x ≠ 0) ∧
+      (∀ x, f x ∈ Icc t c → mfderiv J R f x = 0 → morseCriticalIndex («I» := Fin 7) f x = 2) ∧
+      SimplyConnectedSpace {x : puncturedManifoldOpen p // f x = c} ∧
+      (∀ s ∈ Ioc a t, (∀ x, f x = s → mfderiv J R f x ≠ 0) →
         PathConnectedSpace {x : puncturedManifoldOpen p // f x = s}) ∧
       ∀ x, f x ∈ Ioo a t → mfderiv J R f x = 0 → HasIsolatedIndexOneBeltCrossingLoop (ι := Fin 7) f x a t := by
   let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
@@ -89,7 +93,7 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
   let : SigmaCompactSpace X := inferInstance
   let : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace (Fin (6 + 1) → ℝ) X
   obtain ⟨f, a, b, c, _, hc, hf, hCompact, hFin, hInj, hMorse, hOrder, hRc, hLow, hHigh,
-    hSCa, hSCb, L, U, D, hFull, hPSC, _, _, _⟩ :=
+    hSCa, hSCb, L, U, D, hFull, hPSC, hSCLow, _, _⟩ :=
     exists_normalization_punctured_morse_core_with_ordered_minimum_free_psc_cut C h₂ hCover p
   have hRa (x : X) (hx : f x = a) : mfderiv J R f x ≠ 0 :=
     regularLevel_mfderiv_ne_zero_of_productCollar hf L.region L.interval L.identify L.height_eq
@@ -150,12 +154,19 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
     obtain ⟨q, _, hq⟩ :=
       isPreconnected_univ.intermediate_value (mem_univ a') (mem_univ b') hh.continuousOn hMid
     exact ⟨⟨q.val, hq⟩⟩
-  have hPathLevel (s : ℝ) (hs : s ∈ Ioo a t)
+  have hPathLevel (s : ℝ) (hs : s ∈ Ioc a t)
       (hReg : ∀ x, f x = s → mfderiv J R f x ≠ 0) : PathConnectedSpace {x : X // f x = s} :=
     pathConnectedSpace_regular_level_of_collared_index_one_band f hf hCompact hFin hInj hMorse
-      hs.1 (by decide) hRa hReg (fun y hy hCrit => h₀₁ y hCrit ⟨hy.1, hy.2.trans hs.2.le⟩)
-      L hFull inferInstance (hLevelNonempty s ⟨hs.1.le, (hs.2.trans (ht.2.trans hc.2)).le⟩)
-  refine ⟨hRelations, hLevelNonempty t ⟨ht.1.le, (ht.2.trans hc.2).le⟩, ?_, hPathLevel, ?_⟩
+      hs.1 (by decide) hRa hReg (fun y hy hCrit => h₀₁ y hCrit ⟨hy.1, hy.2.trans hs.2⟩)
+      L hFull inferInstance (hLevelNonempty s ⟨hs.1.le, hs.2.trans (ht.2.trans hc.2).le⟩)
+  have hIdxTwo (x : X) (hx : f x ∈ Icc t c) (hCrit : mfderiv J R f x = 0) :
+      morseCriticalIndex («I» := Fin 7) f x = 2 :=
+    ((hLow x hCrit ⟨ht.1.le.trans hx.1, hx.2⟩).2).antisymm (hAbove x hCrit ⟨hx.1, hx.2.trans hc.2.le⟩)
+  have hSCLevel : SimplyConnectedSpace {x : X // f x = c} :=
+    simplyConnectedSpace_heightBandUpperLevel_of_high_coindices f hf hCompact hFin hInj hMorse hc.1 hRa hRc
+      (fun x hx hCrit => by have h := (hLow x hCrit hx).2; simp only [Fintype.card_fin]; omega)
+      (hLevelNonempty c ⟨hc.1.le, hc.2.le⟩) hSCLow
+  refine ⟨hRelations, hLevelNonempty t ⟨ht.1.le, (ht.2.trans hc.2).le⟩, ?_, hRc, hIdxTwo, hSCLevel, hPathLevel, ?_⟩
   · intro o
     let i := heightBandUpperLevelInclusion f ht.1.le
     obtain ⟨H, hH⟩ := L.exists_retract_to_band hFull hf.continuous ht.1.le
@@ -189,7 +200,7 @@ theorem exists_normalization_morse_core_with_belt_crossing_loops
       (hMorse x hCrit) (h₀₁ x hCrit ⟨hx.1.le, hx.2.le⟩) (Fintype.card_fin 7)
       (by decide : 1 < 6) hx.1 hx.2
     intro s hs hReg
-    exact hPathLevel s ⟨hs.1, hs.2.trans hx.2⟩ hReg
+    exact hPathLevel s ⟨hs.1, (hs.2.trans hx.2).le⟩ hReg
 
 set_option maxHeartbeats 16000000 in
 set_option maxRecDepth 1800 in

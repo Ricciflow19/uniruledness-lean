@@ -2,6 +2,8 @@ import Uniruledness.AbelianCover.FiniteIndexTwoCommonLevelSurgery
 import Uniruledness.AbelianCover.IndexTwoMorseFamilyFramedCover
 import Uniruledness.AbelianCover.FramedCircleFamilyCoverTransport
 import Uniruledness.AbelianCover.MarkedRegularLevelDiffeomorphisms
+import Uniruledness.AbelianCover.FramedCircleFamilyCoreNormalGenerators
+import Uniruledness.AbelianCover.RelatorSlidesInTrivialPresentation
 
 /-! Identify the actual family surgery of a consecutive index-two band
 with its two original marked regular levels. -/
@@ -25,7 +27,9 @@ variable {I M ι : Type} [Fintype I] [DecidableEq I] [Finite ι] [Nonempty ι]
   [T2Space M] [NormalSpace M] [SigmaCompactSpace M]
 
 /-- A finite family of mutually disjoint framed circle attachments
-presents the actual marked upper level, with all cap overlaps exact. -/
+presents the actual marked upper level, with all cap overlaps exact. If the lower level is connected and the upper
+level simply connected, the same actual frames normally generate and
+admit the algebraic relator slides. -/
 def HasFramedCircleFamilySurgeryBetweenMarkedLevels
     (f : M → ℝ) (l u : ℝ) (A₀ : RegularLevelAtlas (I := I) f l 6)
     (A₁ : RegularLevelAtlas (I := I) f u 6) : Prop :=
@@ -42,7 +46,11 @@ def HasFramedCircleFamilySurgeryBetweenMarkedLevels
       (∀ i p v, ‖v‖ ≤ b → ρ i ((T i).tube (p, v)) = ‖v‖) ∧
       (∀ i t, t ≤ b → ρ i ⁻¹' Iio t = (T i).tube '' (univ ×ˢ ball (0 : Euc 5) t)) ∧
       (∀ i, EqOn (ρ i) (fun _ => b) (T i).tube.targetᶜ) ∧
-      Nonempty (FramedCircleFamilySurgeryCover T a b (circleFamilySurgeryExterior a hρ) Y)
+      Nonempty (FramedCircleFamilySurgeryCover T a b (circleFamilySurgeryExterior a hρ) Y) ∧
+      (PathConnectedSpace X → SimplyConnectedSpace Y → ∀ (o : X) (r : ∀ i, Path o ((T i).core 1)),
+        let W := range (fun i => transportedLoop (r i) (fundamentalCircleLoop.map (T i).core.continuous))
+        Subgroup.normalClosure W = ⊤ ∧
+          ∀ w : FundamentalGroup X o, Relation.ReflTransGen (RelatorSlide W) 1 w)
 
 set_option maxHeartbeats 18000000 in
 set_option synthInstance.maxHeartbeats 750000 in
@@ -166,7 +174,18 @@ theorem exists_framed_circle_family_surgery_between_marked_index_two_levels
     exact (hCut i).2.2 hx
   obtain ⟨S', _, _⟩ := exists_mapped_framed_circle_family_surgery_cover T T' F E hCoord
     (circleFamilySurgeryExterior r hρ) (circleFamilySurgeryExterior r hσ) (fun _ => Iff.rfl) S
-  exact ⟨T', r, s, hr, hrs, hRad, hDisj', σ, hσ, hRadius, hBelow, hOff, ⟨S'⟩⟩
+  refine ⟨T', r, s, hr, hrs, hRad, hDisj', σ, hσ, hRadius, hBelow, hOff, ⟨S'⟩, ?_⟩
+  intro hPath hSC o k
+  let : PathConnectedSpace X := hPath
+  let : SimplyConnectedSpace Y := hSC
+  let : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace (Euc 6) X
+  obtain ⟨q, hq⟩ := (NormedSpace.sphere_nonempty (E := Euc 5) (x := 0) (r := 1)).mpr zero_le_one
+  have hNormal := S'.normalClosure_cores_eq_top (by decide : 2 ≤ 4) ⟨q, hq⟩ hr hrs
+    hRad hDisj' hRadius (fun i => hBelow i s le_rfl) hOff o k
+  refine ⟨hNormal, fun w => ?_⟩
+  have hw : w ∈ Subgroup.normalClosure (range (fun i => transportedLoop (k i)
+      (fundamentalCircleLoop.map (T' i).core.continuous))) := hNormal.symm ▸ Subgroup.mem_top w
+  simpa only [one_mul] using exists_relator_slide_sequence_of_mem_normalClosure hw 1
 
 end
 

@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.NormalizationTracedLevelAndLastBelt
 import Uniruledness.AbelianCover.FramedMorseBeltAtRegularLevel
 import Uniruledness.AbelianCover.PositiveJacobianInterior
 import Uniruledness.AbelianCover.ProperMorseFramedIndexOneCancellation
+import Uniruledness.AbelianCover.MarkedIndexTwoBandDescription
 
 /-! Frame the last belt-crossing circle on the oriented
 normalization level carrying the traced index-two relations. -/
@@ -66,6 +67,11 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
             morseCriticalIndex («I» := Fin 7) f x = 2}.ncard ∧
           Subgroup.normalClosure W = ⊤ ∧
           ∀ w : FundamentalGroup {x // f x = t} o, Relation.ReflTransGen (RelatorSlide W) 1 w) ∧
+      (∀ x, f x = c → mfderiv J R f x ≠ 0) ∧
+      (∀ x, f x ∈ Icc t c → mfderiv J R f x = 0 → morseCriticalIndex («I» := Fin 7) f x = 2) ∧
+      PathConnectedSpace {x : puncturedManifoldOpen p // f x = t} ∧
+      SimplyConnectedSpace {x : puncturedManifoldOpen p // f x = c} ∧
+      HasMarkedIndexTwoBandDescription («I» := Fin 7) f t c ∧
       ((∀ x, f x ∈ Ioo a t → mfderiv J R f x ≠ 0) ∨
         ∃ x, f x ∈ Ioo a t ∧ mfderiv J R f x = 0 ∧
           (∀ y, f y ∈ Ioc (f x) t → mfderiv J R f y ≠ 0) ∧
@@ -94,10 +100,12 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
     (EuclideanHalfSpace 7) C.carrier
   let : SigmaCompactSpace X := inferInstance
   obtain ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hPathLevel, hLast, hTrace⟩ :=
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hRc, hIdxTwo, hSCLevel, hPathLevel, hLast, hTrace⟩ :=
     exists_normalization_core_with_traced_level_relations_and_last_belt C h₂ hCover p
+  have hMarkedBand := exists_marked_index_two_band_description f hf hComp hFin hInj hMorse
+    (Fintype.card_fin 7) htc hReg hRc hIdxTwo
   refine ⟨f, a, b, t, c, hat, htc, hcb, hf, hComp, hFin, hInj, hMorse, hReg, hLow, hHigh,
-    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, ?_, hTrace⟩
+    hSCa, hSCb, hPath, L, U, D, hRelations, hNonempty, hLevel, hRc, hIdxTwo, hPathLevel t ⟨hat, le_rfl⟩ hReg, hSCLevel, hMarkedBand, ?_, hTrace⟩
   rcases hLast with hNo | ⟨x, hx, hxCrit, hxLast, hBelt⟩
   · exact Or.inl hNo
   · refine Or.inr ⟨x, hx, hxCrit, hxLast, hBelt, ?_, ?_⟩
@@ -108,7 +116,7 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
         hf hReg hLevelComp hBelt
     · exact exists_canceling_framed_surgery_for_last_index_one (n := 4) (by decide) hOpen f hf hComp hFin hInj
         hMorse x hxCrit (hLow x hxCrit ⟨hx.1.le, hx.2.le⟩) hx hxLast
-        (fun s hs hRegS => hPathLevel s ⟨hs.1, hs.2.trans hx.2⟩ hRegS)
+        (fun s hs hRegS => hPathLevel s ⟨hs.1, (hs.2.trans hx.2).le⟩ hRegS)
 
 end
 
