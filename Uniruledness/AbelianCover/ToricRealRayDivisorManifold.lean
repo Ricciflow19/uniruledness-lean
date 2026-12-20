@@ -153,6 +153,17 @@ theorem toricRealRayDivisor_isManifold (r : Fin 6) :
   have hS := (divisorCoordinateProjection_contDiff b.val.2).contDiffAt.comp z hT
   exact hS.contDiffWithinAt
 
+/-- Ordinary Euclidean coordinate changes of the real divisor charts are smooth on their open overlaps. -/
+theorem toricRealRayDivisorChart_transition_contDiffAt (r : Fin 6) (a b : RayChart r) (z : W)
+    (hz : (toricRealRayDivisorChart r a).symm z ∈ (toricRealRayDivisorChart r b).source) :
+    ContDiffAt ℝ ∞ (fun w => toricRealRayDivisorChart r b ((toricRealRayDivisorChart r a).symm w)) z := by
+  let I := realRayDivisorCoordinateInclusion a.val.2
+  have hIn : toricRealVertexMap a.val.1 (I z) ∈ (toricRealVertexChart b.val.1).source := hz
+  have hC := toricRealVertexChart_transition_contDiffAt a.val.1 b.val.1 (I z) hIn
+  have hT := hC.comp z (divisorCoordinateInclusion_contDiff a.val.2).contDiffAt
+  have hS := (divisorCoordinateProjection_contDiff b.val.2).contDiffAt.comp z hT
+  exact hS
+
 end
 
 end Uniruledness.AbelianCover
