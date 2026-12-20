@@ -4710,4 +4710,27 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalization_exists_realModelPSC_of_twoConnected_filling
           #print axioms Uniruledness.AbelianCover.normalization_exists_nativePSC_of_realModelPSC
           #print axioms Uniruledness.AbelianCover.normalization_exists_nativePSC_of_oriented_filling
+          #print axioms Uniruledness.AbelianCover.complexCoordinateConjugation_involutive
+          #print axioms Uniruledness.AbelianCover.complexProjectiveConjugation_mk
+          #print axioms Uniruledness.AbelianCover.complexProjectiveConjugation_involutive
+          #print axioms Uniruledness.AbelianCover.complexProjectiveConjugation_coordinate
+          #print axioms Uniruledness.AbelianCover.complexProjectiveConjugation_branchChart
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_conjugation_compatible
+          #print axioms Uniruledness.AbelianCover.toricComplexConjugation_vertexMap
+          #print axioms Uniruledness.AbelianCover.toricComplexConjugationHomeomorph
+          #print axioms Uniruledness.AbelianCover.hBranchPolynomialSection_conjugation
+          #print axioms Uniruledness.AbelianCover.normalizationComplexRadicalRep_cube
+          #print axioms Uniruledness.AbelianCover.normalizationComplexConjugation_projection
+          #print axioms Uniruledness.AbelianCover.normalizationComplexConjugationHomeomorph
+          #print axioms Uniruledness.AbelianCover.toricComplexVertexMap_mem_realPoints_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRealPoint_existsUnique_over
+          #print axioms Uniruledness.AbelianCover.normalizationRealProjectionHomeomorph
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_local_factorization
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_real_analyticAt
+          #print axioms Uniruledness.AbelianCover.normalizationComplexConjugation_contMDiff
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_fderiv_smul
+          #print axioms Uniruledness.AbelianCover.complexCoordinateConjugationL_det
+          #print axioms Uniruledness.AbelianCover.conjugateLinear_real_det_neg
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_fderiv_inverse
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_real_det_neg
           LEAN
