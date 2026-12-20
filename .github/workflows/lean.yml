@@ -4558,4 +4558,6 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_transferred_extra_tube_with_cutoff
           #print axioms Uniruledness.AbelianCover.framedCircleFamilySurgeryCover_iff_distinguished_surgery
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_of_same_framed_disks
+          #print axioms Uniruledness.AbelianCover.exists_replaced_distinguished_framedCircle_surgery
+          #print axioms Uniruledness.AbelianCover.exists_geometric_distinguished_relator_replacement
           LEAN

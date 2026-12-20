@@ -46,7 +46,9 @@ theorem exists_transferred_extra_tube_with_cutoff
       (∀ z ∈ C.tube.source, ∃ x : U, x.val = C.tube z ∧ C'.tube z = S.exterior x) ∧
       (∀ p v, ‖v‖ ≤ d → σ (C'.tube (p, v)) = ‖v‖) ∧
       (∀ s ≤ d, σ ⁻¹' Iio s = C'.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) s)) ∧
-      EqOn σ (fun _ => d) C'.tube.targetᶜ := by
+      EqOn σ (fun _ => d) C'.tube.targetᶜ ∧
+      C'.tube.target = S.exterior '' (Subtype.val ⁻¹' C.tube.target) ∧
+      (∀ p, ∃ x : U, x.val = C.core p ∧ C'.core p = S.exterior x) := by
   classical
   intro U
   have hKeep : C.tube.target ⊆ U := by
@@ -58,7 +60,7 @@ theorem exists_transferred_extra_tube_with_cutoff
     ⟨S.exterior_local.contMDiff.continuous, S.exterior_injective, S.exterior_local.isOpenMap⟩
   let := circleSurgeryCapEuclideanChartedSpace n b
   have hCapOpen (i : ι) : IsOpen (range (S.cap i)) := (S.cap_local i).image.isOpen
-  obtain ⟨C', hTarget, _, hR, hCoord⟩ :=
+  obtain ⟨C', hTarget, hCore, hR, hCoord⟩ :=
     exists_transferred_framed_interior_circle_tube_with_coordinates C U hKeep S.exterior S.exterior_local hEmb
   let O := range S.exterior
   let D : U ≃ₜ O := hEmb.isEmbedding.toHomeomorph
@@ -99,7 +101,7 @@ theorem exists_transferred_extra_tube_with_cutoff
       σ (C'.tube z) = τ (C.tube z) := by
     obtain ⟨x, hx, he⟩ := hCoord z hz
     rw [he, hLeft, hx]
-  refine ⟨C', σ, hR, hσ, hLeft, hRight, hCoord, ?_, ?_, ?_⟩
+  refine ⟨C', σ, hR, hσ, hLeft, hRight, hCoord, ?_, ?_, ?_, hTarget, hCore⟩
   · intro p v hv
     have hs : (p, v) ∈ C.tube.source := C.tube_source.symm ▸
       ⟨mem_univ _, mem_ball_zero_iff.mpr (hv.trans_lt hd)⟩
