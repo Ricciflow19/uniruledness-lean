@@ -4733,4 +4733,36 @@ jobs:
           #print axioms Uniruledness.AbelianCover.conjugateLinear_real_det_neg
           #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_fderiv_inverse
           #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.conjugation_real_det_neg
+          #print axioms Uniruledness.AbelianCover.conjugateLinearFixedSpaceComplexification
+          #print axioms Uniruledness.AbelianCover.conjugateLinearFixedSpace_finrank
+          #print axioms Uniruledness.AbelianCover.conjugateLinearInvolution_exists_split_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationRealPoint_exists_involutionChart
+          #print axioms Uniruledness.AbelianCover.NormalizationRealInvolutionChart.ambientChart_reflection
+          #print axioms Uniruledness.AbelianCover.NormalizationRealInvolutionChart.ambientChart_real_iff
+          #print axioms Uniruledness.AbelianCover.NormalizationRealInvolutionChart.ambientChart_transition_smoothAt
+          #print axioms Uniruledness.AbelianCover.NormalizationRealInvolutionChart.fixedChart
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedChartedSpace
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedPoints_isManifold
+          #print axioms Uniruledness.AbelianCover.toricRealVertexMap
+          #print axioms Uniruledness.AbelianCover.toricRealVertexChart
+          #print axioms Uniruledness.AbelianCover.toricFixedRealPoints_isManifold
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformation_smul
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformation_ne_zero
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformation_contDiff
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformation_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformationDerivative_radial
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformationDerivative_positive
+          #print axioms Uniruledness.AbelianCover.realHomogeneousCubicDeformationDerivative_injective
+          #print axioms Uniruledness.AbelianCover.realProjectivePoint_eq_iff
+          #print axioms Uniruledness.AbelianCover.realProjectiveCoordinateMap_exists
+          #print axioms Uniruledness.AbelianCover.realProjectivePoint_exists_rep
+          #print axioms Uniruledness.AbelianCover.realProjectiveCoordinateChart
+          #print axioms Uniruledness.AbelianCover.realProjectiveCubicMap_rep
+          #print axioms Uniruledness.AbelianCover.realProjectiveCubicMap_continuous
+          #print axioms Uniruledness.AbelianCover.realProjectiveCubicMap_one
+          #print axioms Uniruledness.AbelianCover.realProjectiveCubicMap_zero_rep
+          #print axioms Uniruledness.AbelianCover.realProjectiveCubicMap_coordinateMap
+          #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubic_contDiffAt
+          #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubic_hasFDerivAt
+          #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubicDerivative_injective
           LEAN
