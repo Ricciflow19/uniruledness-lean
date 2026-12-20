@@ -4659,4 +4659,31 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.glued_dual_sphere_homotopic
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_dual_sphere_of_glued_mark
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_framed_dual_sphere
+          #print axioms Uniruledness.AbelianCover.normalization_marked_level_has_unframed_tangent_sphere
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_framed_round_dual_sphere_tube
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryCap_isManifold
+          #print axioms Uniruledness.AbelianCover.exists_framedTwoSphereSurgery_of_prescribed_cutoff
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_ambient_overlap
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_open_overlap
+          #print axioms Uniruledness.AbelianCover.isCompact_twoSphereSurgeryTrace_heightBand
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgery_morseTrace_height
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryTraceLowerHandleLevel
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryTraceUpperHandleLevel
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_lowerLevel_homeomorph
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_upperLevel_homeomorph
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryTraceLowerHandleLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryTraceUpperHandleLevel_contMDiff
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTraceLowerHandleLevel_retraction
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTraceUpperHandleLevel_retraction
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.twoSphereSurgeryTraceLowerDisk_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.RegularLevelAtlas.twoSphereSurgeryTraceUpperCap_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_smooth_marked_levels
+          #print axioms Uniruledness.AbelianCover.exists_twoSphereSurgeryTrace_center_MorseChart
+          #print axioms Uniruledness.AbelianCover.twoSphereSurgeryTrace_center_hasPSCMorseChart
+          #print axioms Uniruledness.AbelianCover.exists_framedTwoSphereSurgery_marked_morseTrace
+          #print axioms Uniruledness.AbelianCover.exists_full_twoSphereSurgeryTrace_negativeDisk_chart
+          #print axioms Uniruledness.AbelianCover.exists_framedTwoSphereTrace_attachingSphere_flow
+          #print axioms Uniruledness.AbelianCover.HasFramedTwoSphereSurgeryNativeTraceFlow
+          #print axioms Uniruledness.AbelianCover.exists_framedTwoSphereSurgery_native_trace_flow
+          #print axioms Uniruledness.AbelianCover.exists_framedTwoSphereSurgery_unique_connection_of_native_trace
           LEAN
