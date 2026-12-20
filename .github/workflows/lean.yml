@@ -4597,4 +4597,17 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasExactFramedCircleFamilyBetweenMarks.reindex
           #print axioms Uniruledness.AbelianCover.exists_eliminated_indexOne_band_before_psc_cut
           #print axioms Uniruledness.AbelianCover.exists_normalization_marked_family_without_indexOne_handles
+          #print axioms Uniruledness.AbelianCover.framedCircleFamilyExterior_homotopyGroup_bijective
+          #print axioms Uniruledness.AbelianCover.framedCircleFamilyExterior_simplyConnected
+          #print axioms Uniruledness.AbelianCover.wallSphereDiskChart_cover
+          #print axioms Uniruledness.AbelianCover.exists_twoDiskSphere_map
+          #print axioms Uniruledness.AbelianCover.exists_circle_disk_extension
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.beltSphere
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.beltCrossingDisk
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.beltSphere_not_mem_exterior
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_dual_sphere_of_simplyConnected_exterior
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_dual_sphere_of_simplyConnected_source
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.pullback
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.pullback_spinSign_eq_one_iff
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.exists_odd_pullback_class_of_surjective
           LEAN
