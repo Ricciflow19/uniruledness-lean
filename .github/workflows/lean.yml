@@ -4551,4 +4551,11 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_shrunk_framedCircleFamilySurgeryCover
           #print axioms Uniruledness.AbelianCover.exists_composed_framedCircleFamilySurgeryCover
           #print axioms Uniruledness.AbelianCover.exists_transferred_framedCircleFamily_after_first_surgery
+          #print axioms Uniruledness.AbelianCover.exists_compact_oriented_framedCircleFamily_surgery
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_core_killing_fundamentalGroup_map
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.circle_homotopic_after_normal_relation
+          #print axioms Uniruledness.AbelianCover.exists_framedCircleTube_lift_through_open_exterior
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_transferred_extra_tube_with_cutoff
+          #print axioms Uniruledness.AbelianCover.framedCircleFamilySurgeryCover_iff_distinguished_surgery
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_of_same_framed_disks
           LEAN

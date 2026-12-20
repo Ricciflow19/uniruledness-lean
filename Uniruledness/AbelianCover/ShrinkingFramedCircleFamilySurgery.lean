@@ -37,7 +37,11 @@ theorem exists_shrunk_framedCircleFamilySurgeryCover
       (∀ i p v, ‖v‖ ≤ κ * b → σ i ((B i).tube (p, v)) = ‖v‖) ∧
       (∀ i u, u ≤ κ * b → σ i ⁻¹' Iio u = (B i).tube '' (univ ×ˢ ball (0 : Euc (n + 1)) u)) ∧
       (∀ i, EqOn (σ i) (fun _ => κ * b) (B i).tube.targetᶜ) ∧
-      ∃ T : FramedCircleFamilySurgeryCover B (κ * a) (κ * b) (circleFamilySurgeryExterior (κ * a) hσ) Y,
+      ∃ (T : FramedCircleFamilySurgeryCover B (κ * a) (κ * b) (circleFamilySurgeryExterior (κ * a) hσ) Y)
+        (D : M ≃ₘ^∞⟮J n, J n⟯ M),
+        EqOn D id (⋃ i, (A i).tube.target)ᶜ ∧
+        (∀ (x : circleFamilySurgeryExterior a hρ) (z : circleFamilySurgeryExterior (κ * a) hσ),
+          z.val = D x.val → T.exterior z = S.exterior x) ∧
         (∀ i (y : circleSurgeryCap n b), T.cap i ⟨(κ • y.val.1, y.val.2), by
           change ‖κ • y.val.1‖ < κ * b
           rw [norm_smul, Real.norm_eq_abs, abs_of_pos hκ]
@@ -50,7 +54,7 @@ theorem exists_shrunk_framedCircleFamilySurgeryCover
   choose σ hσ hR hB hOff using fun i =>
     exists_framedTube_radial_cutoff_constant_outside (B i).tube (B i).tube_source (hRad' i)
   let U' := circleFamilySurgeryExterior (κ * a) hσ
-  obtain ⟨D, hD, _, _⟩ := exists_framedCircleFamily_contraction A hDisj hb hκ hκ₁ hRad
+  obtain ⟨D, hD, _, hDfix⟩ := exists_framedCircleFamily_contraction A hDisj hb hκ hκ₁ hRad
   have hNorm (v : Euc (n + 1)) : ‖κ • v‖ = κ * ‖v‖ := by
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos hκ]
   have hCoord (i : ι) (p : Circle) (v : Euc (n + 1)) (hv : ‖v‖ ≤ b) :
@@ -150,10 +154,14 @@ theorem exists_shrunk_framedCircleFamilySurgeryCover
         · exact Or.inl ⟨D₀ x, congrArg S.exterior (D₀.symm_apply_apply x)⟩
         · obtain ⟨i, y, rfl⟩ := mem_iUnion.mp hz
           exact Or.inr (mem_iUnion.mpr ⟨i, E y, congrArg (S.cap i) (E.symm_apply_apply y)⟩) }
-  refine ⟨σ, hσ, hR, hB, hOff, T, fun i y => ?_⟩
-  change S.cap i (E.symm _) = S.cap i y
-  rw [show (⟨(κ • y.val.1, y.val.2), _⟩ : circleSurgeryCap n (κ * b)) = E y from Subtype.ext (hE y).symm,
-    E.symm_apply_apply]
+  refine ⟨σ, hσ, hR, hB, hOff, T, D, hDfix, ?_, fun i y => ?_⟩
+  · intro x z hz
+    have he : z = D₀ x := Subtype.ext hz
+    change S.exterior (D₀.symm z) = S.exterior x
+    rw [he, D₀.symm_apply_apply]
+  · change S.cap i (E.symm _) = S.cap i y
+    rw [show (⟨(κ • y.val.1, y.val.2), _⟩ : circleSurgeryCap n (κ * b)) = E y from Subtype.ext (hE y).symm,
+      E.symm_apply_apply]
 
 end
 
