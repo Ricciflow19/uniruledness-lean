@@ -254,6 +254,82 @@ theorem toricRealCylinderPuncturedFreeChart_inverse (A : ToricRealCylinderFreeSh
     toricRealCylinderSign_continuous z h.1
   exact ⟨hT, hS, h.2.trans he⟩
 
+
+/-- In a smooth four-dimensional half-space atlas, an interior point is
+characterized by strict positivity of its first chart coordinate. -/
+theorem fourHalfSpace_isInteriorPoint_iff_of_mem_atlas {M : Type*}
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (e : OpenPartialHomeomorph M H) (x : M) (he : e ∈ atlas H M) (hx : x ∈ e.source) :
+    I.IsInteriorPoint x ↔ 0 < (e x).val 0 := by
+  rw [I.isInteriorPoint_iff_of_mem_atlas (n := ∞) (by simp) he hx]
+  have h : e.extend I x ∈ interior (e.extend I).target ↔ e.extend I x ∈ interior (range I) :=
+    ⟨fun hz => e.interior_extend_target_subset_interior_range (I := I) hz,
+      e.mem_interior_extend_target (e.map_source hx)⟩
+  rw [h, interior_range_modelWithCornersEuclideanHalfSpace]
+  rfl
+
+local instance toricRealCylinderPuncturedOrbitChartedLocal : ChartedSpace H P :=
+  toricRealCylinderPuncturedOrbitChartedSpace
+local instance toricRealCylinderPuncturedOrbitManifoldLocal : IsManifold I ∞ P :=
+  toricRealCylinderPuncturedOrbit_isManifold
+
+set_option maxHeartbeats 10000000 in
+/-- The punctured orbit has boundary precisely over the two outer
+time faces of the cylinder, which the sign action identifies. The
+fixed-divisor square charts are entirely interior. -/
+theorem toricRealCylinderPuncturedOrbit_isBoundaryPoint_iff (p : P) (x : X)
+    (hx : p.val = toricRealCylinderOrbitProjection x) :
+    I.IsBoundaryPoint p ↔ x.2.val = -1 ∨ x.2.val = 1 := by
+  by_cases hFree : toricRealCylinderSign x ≠ x
+  · obtain ⟨U, hU, hX, hD⟩ := involution_exists_disjoint_open toricRealCylinderSign
+      toricRealCylinderSign_continuous x hFree
+    let e := chartAt H x
+    let S : Opens X := ⟨U ∩ e.source, hU.inter e.open_source⟩
+    let A : ToricRealCylinderFreeSheet :=
+      ⟨S, e, inter_subset_right, hD.mono inter_subset_left (preimage_mono inter_subset_left),
+        IsManifold.chart_mem_maximalAtlas x, ⟨x, hX, mem_chart_source H x⟩⟩
+    have hS : x ∈ A.domain := A.center.property
+    let c := toricRealCylinderPuncturedFreeChart A
+    have hc : p ∈ c.source := (toricRealCylinderPuncturedFreeChart_source_iff A p).mpr ⟨x, hS, hx.symm⟩
+    have he : x ∈ e.source := mem_chart_source H x
+    have hEq : c p = e x := toricRealCylinderPuncturedFreeChart_apply A p x hS hx
+    have hP := fourHalfSpace_isInteriorPoint_iff_of_mem_atlas c p
+      (toricRealCylinderPuncturedFreeChart_mem_atlas A) hc
+    have hX' := fourHalfSpace_isInteriorPoint_iff_of_mem_atlas e x (chart_mem_atlas H x) he
+    rw [hEq, ← hX'] at hP
+    rw [I.isBoundaryPoint_iff_not_isInteriorPoint, hP, ← I.isBoundaryPoint_iff_not_isInteriorPoint,
+      toricRealCylinder_isBoundaryPoint_iff]
+  · have hFix : toricRealCylinderSign x = x := not_ne_iff.mp hFree
+    have ht := (toricRealCylinderSign_fixed_iff x).mp hFix |>.1
+    have hI : I.IsInteriorPoint p := by
+      obtain ⟨i, hi⟩ := toricRealCylinderPuncturedOrbitChart_cover p
+      cases i with
+      | inl A =>
+        obtain ⟨y, hy, he⟩ := (toricRealCylinderPuncturedFreeChart_source_iff A p).mp hi
+        have hOrbit : toricRealCylinderOrbitProjection x = toricRealCylinderOrbitProjection y := hx.symm.trans he.symm
+        have hYX : y = x := by
+          rcases (involutionOrbitMap_eq_iff toricRealCylinderSign toricRealCylinderSign_involutive _ _).mp hOrbit with h | h
+          · exact h
+          · exact h.trans hFix
+        have hXS : x ∈ A.domain := hYX ▸ hy
+        have hSig : x ∈ toricRealCylinderSign ⁻¹' (A.domain : Set X) := by
+          change toricRealCylinderSign x ∈ A.domain
+          rw [hFix]
+          exact hXS
+        exact (Set.disjoint_left.mp A.disjoint hXS hSig).elim
+      | inr A =>
+        let c := toricRealCylinderPuncturedOrbitChart (Sum.inr A)
+        have hAtlas : c ∈ atlas H P := mem_range_self _
+        apply (fourHalfSpace_isInteriorPoint_iff_of_mem_atlas c p hAtlas hi).mpr
+        have hT : c p ∈ c.target := c.map_source hi
+        have hRay : c p ∈ (rayHalfChart A).target :=
+          (restrictedQuotientChart_inverse toricRealCylinderPuncturedOrbit puncturedOrbit_nonempty
+            (rayHalfChart A) (fixedRayOpen A.tag) (c p) hT).1
+        exact toricRealCylinderRayHalfChart_target_pos (normData A.tag) (fixedRayIndex_mem A.tag)
+          A.chart A.center (c p) hRay
+    rw [I.isBoundaryPoint_iff_not_isInteriorPoint, ht]
+    simp [hI]
+
 end
 
 end Uniruledness.AbelianCover

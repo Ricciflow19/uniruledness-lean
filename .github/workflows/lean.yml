@@ -5042,4 +5042,26 @@ jobs:
           #print axioms Uniruledness.AbelianCover.quadraticPairResolutionLift_eq
           #print axioms Uniruledness.AbelianCover.quadraticPairResolutionCoordinates_exists_localInverse
           #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.fourHalfSpace_isInteriorPoint_iff_of_mem_atlas
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPuncturedOrbit_isBoundaryPoint_iff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_symm_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolved_isManifold
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolved_inclusions_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionOpen_isInteriorPoint
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolved_inr_isInteriorPoint
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolved_inl_isBoundaryPoint_iff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveOrbitMap_isOpenEmbedding
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveResolvedMap_isOpenEmbedding
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveOrbitMap_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveResolvedMap_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryMap_bijective
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderProjection_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveEndpoint_ambient_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPositiveEndpoint_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedCollarDiffeomorph
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryMap_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryInverse_contMDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryInverse_left_inv
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryInverse_right_inv
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolvedBoundaryDiffeomorph
           LEAN
