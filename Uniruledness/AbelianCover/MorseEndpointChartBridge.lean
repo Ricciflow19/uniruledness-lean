@@ -40,13 +40,15 @@ theorem exists_morse_endpoint_parameter_and_regular_charts
       ContMDiffOn (Model D) (J (V := V)) ∞ C.symm C.target ∧
       (∀ z, T z = c.symm (L (P z.1, z.2))) ∧
       (∀ z ∈ T.source, f (T z) = H z.1 + Q z.2) ∧ (∀ z ∈ C.source, f (C z) = z.1) ∧
-      ∀ z ∈ T.source, 0 < P z.1 →
-        (H z.1 + Q z.2, z.2) ∈ C.source ∧ C (H z.1 + Q z.2, z.2) = T z := by
+      (∀ z ∈ T.source, 0 < P z.1 →
+        (H z.1 + Q z.2, z.2) ∈ C.source ∧ C (H z.1 + Q z.2, z.2) = T z) ∧
+      ∀ z ∈ C.source, ∃ t > 0, L (t, z.2) ∈ c.target ∧
+        z.1 = a + k * t ^ 2 + Q z.2 ∧ C z = c.symm (L (t, z.2)) := by
   obtain ⟨T, hTS, hT, hTi, hTEq, hTHeight⟩ :=
     exists_morse_endpoint_parameter_coordinates f c hc hci L P hP hPi Q H a k hProfile hHeight
-  obtain ⟨C, hC, hCi, hCHeight, hCEq⟩ :=
+  obtain ⟨C, hC, hCi, hCHeight, hCEq, hCInverse⟩ :=
     exists_morse_axis_regular_height_coordinates f c hc hci L Q hQ a k hk hHeight
-  refine ⟨T, C, hTS, hT, hTi, hC, hCi, hTEq, hTHeight, hCHeight, ?_⟩
+  refine ⟨T, C, hTS, hT, hTi, hC, hCi, hTEq, hTHeight, hCHeight, ?_, hCInverse⟩
   intro z hz hPositive
   have hz' : z ∈ {w | w.1 ∈ P.source ∧ L (P w.1, w.2) ∈ c.target} := hTS ▸ hz
   rw [hProfile z.1 hz'.1, hTEq]

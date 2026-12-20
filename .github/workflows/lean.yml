@@ -4481,4 +4481,19 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_widened_morse_height_width_region
           #print axioms Uniruledness.AbelianCover.exists_glued_morse_chart_of_matching_height_width_cores
           #print axioms Uniruledness.AbelianCover.exists_ambient_alignment_of_regular_height_charts_preserving_horizontal_plane
+          #print axioms Uniruledness.AbelianCover.cubicMorseConnectingProfile
+          #print axioms Uniruledness.AbelianCover.contDiff_cubicMorseConnectingProfile
+          #print axioms Uniruledness.AbelianCover.cubicMorseConnectingProfile_zero
+          #print axioms Uniruledness.AbelianCover.cubicMorseConnectingProfile_one
+          #print axioms Uniruledness.AbelianCover.cubicMorseConnectingProfile_reflect
+          #print axioms Uniruledness.AbelianCover.deriv_cubicMorseConnectingProfile
+          #print axioms Uniruledness.AbelianCover.exists_cubic_morse_crossover_parameters
+          #print axioms Uniruledness.AbelianCover.exists_cubic_morse_radial_parameter_charts
+          #print axioms Uniruledness.AbelianCover.exists_reparametrized_morse_width_wing
+          #print axioms Uniruledness.AbelianCover.exists_separable_morse_width_chart_from_wings
+          #print axioms Uniruledness.AbelianCover.exists_wide_morse_tube_of_transported_disks
+          #print axioms Uniruledness.AbelianCover.cubicMorseConnectingProfile_range
+          #print axioms Uniruledness.AbelianCover.exists_cancel_morse_pair_of_cubic_width_chart
+          #print axioms Uniruledness.AbelianCover.exists_centered_transverse_morse_tube
+          #print axioms Uniruledness.AbelianCover.exists_cancel_separable_morse_tube_with_height_dependent_widths_in_band
           LEAN

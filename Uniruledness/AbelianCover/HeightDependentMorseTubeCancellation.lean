@@ -94,7 +94,7 @@ set_option maxHeartbeats 9400000 in
 /-- Pointwise transverse widths on either side of one intermediate height
 allow cancellation inside a prescribed height window. A long tube may
 have small width near the chosen height independently of its oscillation. -/
-theorem exists_cancel_separable_morse_tube_with_height_dependent_widths
+theorem exists_cancel_separable_morse_tube_with_height_dependent_widths_in_band
     (f : M → ℝ) (hf : ContMDiff (J D) R ∞ f) (p q : M)
     (T : OpenPartialHomeomorph (ℝ × (E × V)) M)
     (hT : ContMDiffOn (J (ℝ × (E × V))) (J D) ∞ T T.source)
@@ -111,7 +111,7 @@ theorem exists_cancel_separable_morse_tube_with_height_dependent_widths
         closedBall (0 : V) (Real.sqrt (max (m - h t) 0 + ε))) ⊆ T.source)
     (pAxis qAxis : ℝ) (hpAxis : pAxis ∈ Icc l u) (hqAxis : qAxis ∈ Icc l u)
     (hp : T (pAxis, 0) = p) (hq : T (qAxis, 0) = q)
-    (hCrit : {x ∈ T.target | mfderiv (J D) R f x = 0} = {p, q}) :
+    (hCrit : ∀ x ∈ T.target, f x ∈ Ioo a b → mfderiv (J D) R f x = 0 → x ∈ ({p, q} : Set M)) :
     ∃ g : M → ℝ, ContMDiff (J D) R ∞ g ∧
       (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧ MapsTo f K (Ioo a b) ∧ MapsTo g K (Ioo a b)) ∧
       {x | mfderiv (J D) R g x = 0} = {x | mfderiv (J D) R f x = 0} \ {p, q} := by
@@ -203,7 +203,34 @@ theorem exists_cancel_separable_morse_tube_with_height_dependent_widths
     exact ⟨hx, fun he => (mem_insert_iff.mp he).elim (fun h => hxK (h.symm ▸ hpK))
       (fun h => hxK ((mem_singleton_iff.mp h).symm ▸ hqK))⟩
   · rintro ⟨hx, hxPQ⟩
-    exact ⟨hx, fun hxK => hxPQ (hCrit ▸ (show x ∈ {y ∈ T.target | mfderiv (J D) R f y = 0} from ⟨hKT hxK, hx⟩))⟩
+    exact ⟨hx, fun hxK => hxPQ (hCrit x (hKT hxK) (hImage x hxK).1 hx)⟩
+
+/-- Version with the two critical points specified on the entire chart. -/
+theorem exists_cancel_separable_morse_tube_with_height_dependent_widths
+    (f : M → ℝ) (hf : ContMDiff (J D) R ∞ f) (p q : M)
+    (T : OpenPartialHomeomorph (ℝ × (E × V)) M)
+    (hT : ContMDiffOn (J (ℝ × (E × V))) (J D) ∞ T T.source)
+    (hTi : ContMDiffOn (J D) (J (ℝ × (E × V))) ∞ T.symm T.target)
+    {l u lo hi a b m ε : ℝ} (hlu : l < u) (hε : 0 < ε)
+    (hml : lo ≤ m) (hmu : m ≤ hi) (hLo : a < lo - ε) (hHi : hi + ε < b)
+    (h : ℝ → ℝ) (hh : ContDiff ℝ ∞ h)
+    (hOrder : h u < h l) (hL : deriv h l < 0) (hU : deriv h u < 0)
+    (hEndL : h l ≤ m + ε / 4) (hEndU : m - ε / 4 ≤ h u)
+    (hRange : ∀ t ∈ Icc l u, h t ∈ Icc lo hi)
+    (hProfile : ∀ z ∈ T.source, f (T z) = h z.1 + quadraticMorseFunction z.2)
+    (hDomain : ∀ t ∈ Icc l u, {t} ×ˢ
+      (closedBall (0 : E) (Real.sqrt (max (h t - m) 0 + ε)) ×ˢ
+        closedBall (0 : V) (Real.sqrt (max (m - h t) 0 + ε))) ⊆ T.source)
+    (pAxis qAxis : ℝ) (hpAxis : pAxis ∈ Icc l u) (hqAxis : qAxis ∈ Icc l u)
+    (hp : T (pAxis, 0) = p) (hq : T (qAxis, 0) = q)
+    (hCrit : {x ∈ T.target | mfderiv (J D) R f x = 0} = {p, q}) :
+    ∃ g : M → ℝ, ContMDiff (J D) R ∞ g ∧
+      (∃ K ⊆ T.target, IsCompact K ∧ EqOn g f Kᶜ ∧ MapsTo f K (Ioo a b) ∧ MapsTo g K (Ioo a b)) ∧
+      {x | mfderiv (J D) R g x = 0} = {x | mfderiv (J D) R f x = 0} \ {p, q} := by
+  exact exists_cancel_separable_morse_tube_with_height_dependent_widths_in_band
+    f hf p q T hT hTi hlu hε hml hmu hLo hHi h hh hOrder hL hU hEndL hEndU hRange hProfile
+    hDomain pAxis qAxis hpAxis hqAxis hp hq
+    (fun x hx _ hd => hCrit ▸ (show x ∈ {y ∈ T.target | mfderiv (J D) R f y = 0} from ⟨hx, hd⟩))
 
 end
 

@@ -80,10 +80,10 @@ theorem exists_separable_tube_along_compact_orbit
   have h₁ (t : ℝ) (_ : t ∈ P₁.source) : h t = f q + (-1 : ℝ) * (P₁ t) ^ 2 := by
     rw [hP₁Eq, neg_one_mul, ← sub_eq_add_neg]
     exact connectingOrbitCompactHeight_terminal hOrder.le t
-  obtain ⟨T₀, S₀, hT₀S, hT₀, hTi₀, hS₀, hSi₀, hT₀Eq, hT₀Height, hS₀Height, hBridge₀⟩ :=
+  obtain ⟨T₀, S₀, hT₀S, hT₀, hTi₀, hS₀, hSi₀, hT₀Eq, hT₀Height, hS₀Height, hBridge₀, _⟩ :=
     exists_morse_endpoint_parameter_and_regular_charts f c₀ hc₀ hci₀ L₀ P₀ hP₀ hPi₀
       Q hQ h (f p) 1 one_ne_zero h₀ (by simpa only [one_mul] using hHeight₀)
-  obtain ⟨T₁, S₁, hT₁S, hT₁, hTi₁, hS₁, hSi₁, hT₁Eq, hT₁Height, hS₁Height, hBridge₁⟩ :=
+  obtain ⟨T₁, S₁, hT₁S, hT₁, hTi₁, hS₁, hSi₁, hT₁Eq, hT₁Height, hS₁Height, hBridge₁, _⟩ :=
     exists_morse_endpoint_parameter_and_regular_charts f c₁ hc₁ hci₁ L₁ P₁ hP₁ hPi₁
       Q hQ h (f q) (-1) (by norm_num) h₁ (by simpa only [neg_one_mul, ← sub_eq_add_neg] using hHeight₁)
   have hAt₀ : ((0 : ℝ), (0 : E × V)) ∈ T₀.source := by

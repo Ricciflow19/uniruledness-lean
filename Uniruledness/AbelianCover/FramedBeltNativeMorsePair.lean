@@ -5,6 +5,10 @@ import Uniruledness.AbelianCover.PartialDiffeomorphismOfRegularLevels
 import Uniruledness.AbelianCover.ProperMorseExtendedConnectingTubes
 import Uniruledness.AbelianCover.WideTerminalDiskForUniqueMorseConnection
 import Uniruledness.AbelianCover.TransportedMorseDisksOfUniqueConnection
+import Uniruledness.AbelianCover.WideMorseTubeFromTransportedDisks
+import Uniruledness.AbelianCover.CubicWidthMorseCancellation
+import Uniruledness.AbelianCover.CenteredTransverseMorseTube
+import Uniruledness.AbelianCover.RelativeMorsePairCancellation
 
 /-! An index-two trace on the actual framed belt-crossing circle
 gives an adjacent Morse pair with exactly one connecting orbit. -/
@@ -32,7 +36,7 @@ variable {M D E : Type} {n : ℕ}
   [NormedAddCommGroup D] [InnerProductSpace ℝ D] [FiniteDimensional ℝ D]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-set_option maxHeartbeats 36500000 in
+set_option maxHeartbeats 55000000 in
 set_option synthInstance.maxHeartbeats 1200000 in
 /-- Add an index-two trace on the framed circle crossing the original
 index-one belt. In the resulting compact height band, the two critical
@@ -125,7 +129,9 @@ theorem exists_native_morse_pair_from_framed_belt
                       letI := C₀.chartedSpace
                       letI := C₁.chartedSpace
                       Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, L n⟯ {z // F z = t₀}) ∧
-                      Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) := by
+                      Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) ∧
+                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                        Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e)) := by
   let := A₀.chartedSpace
   obtain ⟨_, belt, hBelt, B, _, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
     exists_framed_morse_belt_for_specified_flow hOrient f hf A hCompact p hp.2 hu hδ
@@ -354,10 +360,71 @@ theorem exists_native_morse_pair_from_framed_belt
       (hSAxis 1 (hSub ⟨zero_le_one, le_rfl⟩)).2.trans hqK,
       fun t ht => (hOrbit t ht).imp fun _ h => (hSAxis t (hSub (Ioo_subset_Icc_self ht))).2.trans h,
       hL, hU, hDL, hDU, hSCrit, ε, hε, δ, hδ, hThin, hTerminal⟩
+  have hCancellation (hA : ∀ x, f x ∈ Icc t₀ a → x ≠ p →
+      (0 : ℝ) < mfderiv (S n) R f x (A.field x)) :
+      Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e) := by
+    let := C₀.chartedSpace
+    let := C₁.chartedSpace
+    have hpA : F p₁ < a := hpF.symm ▸ hp.2
+    have haQ : a < F q := by rw [hqF]; linarith
+    have hT₀ : t₀ < F p₁ := hpF.symm ▸ hp.1
+    have hUpperQ : F q < a - (-τ) + τ := by rw [hqF]; linarith
+    obtain ⟨ξ, hξ, hWpos⟩ := hWide hA
+    have hPos' (y : W) (hy : F y ∈ Ioo (F p₁) (F q)) : (0 : ℝ) < mfderiv (S n) R F y (G.field y) :=
+      hWpos y ⟨hT₀.le.trans hy.1.le, hy.2.le.trans (le_add_of_nonneg_right hξ.le)⟩
+        (fun he => hy.1.ne (congrArg F he).symm) (fun he => hy.2.ne (congrArg F he))
+    have hUnique' (y : W) (hy : F y = a)
+        (hP : Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁))
+        (hQ : Tendsto (fun t => G.flow (y, t)) atTop (𝓝 q)) : y = z := by
+      obtain ⟨t, ht⟩ := hUnique y hP hQ
+      have htZero := eq_orbit_times_of_same_regular_height F hF G.field G.flow G.integral_curve
+        G.nonnegative_height (fun w hw => hPos' w (hw.symm ▸ ⟨hpA, haQ⟩)) y ((congrArg F ht).trans hz)
+        ((congrArg F (G.flow_zero y)).trans hy)
+      exact (G.flow_zero y).symm.trans (htZero ▸ ht)
+    obtain ⟨_, _, _, Kp, Kq', hDisks⟩ := hExtended hA
+    let lo := (F p₁ + a) / 2
+    let hi := (a + F q) / 2
+    have hlo : lo ∈ Ioo (F p₁) a := by dsimp [lo]; constructor <;> linarith
+    have hhi : hi ∈ Ioo a (F q) := by dsimp [hi]; constructor <;> linarith
+    have hDiskData := hDisks lo hi ⟨hlo.1, hlo.2.trans haQ⟩ ⟨hpA.trans hhi.1, hhi.2⟩
+    let : Nontrivial D := nontrivial_of_finrank_pos (by omega : 0 < finrank ℝ D)
+    let L₁ : D ≃ₗᵢ[ℝ] Euc 1 :=
+      (stdOrthonormalBasis ℝ D).equiv (stdOrthonormalBasis ℝ (Euc 1)) (finCongr (by simpa using hD))
+    have hCenterK : ((b₁, b₂), a) ∈ K₀.source := hK₀S.symm ▸ ⟨hbV, haₘ⟩
+    obtain ⟨hCenterF, hCenterP, hCenterQ⟩ := hK₀L _ hCenterK
+    have hCenterEq : K₀ ((b₁, b₂), a) = z := hUnique' _ hCenterF (hCenterP.mpr rfl) (hCenterQ.mpr rfl)
+    obtain ⟨C, hCs, hCi, hCAt, hCEq, hCT, hCL⟩ :=
+      exists_centered_transverse_morse_tube F
+        (fun y => Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁))
+        (fun y => Tendsto (fun t => G.flow (y, t)) atTop (𝓝 q)) K₀ hK₀s hK₀i b₁ b₂
+        ⟨hpA, haQ⟩ hCenterK hK₀L L₁.toContinuousLinearEquiv
+    have hCAt' : (F z, (0 : D × Euc (n + 1))) ∈ C.source := hz.symm ▸ hCAt
+    have hCEq' : C (F z, 0) = z := by rw [hz, hCEq, hCenterEq]
+    have hpOut : p₁ ∉ C.target := fun he => (hCT he).1.false
+    have hqOut : q ∉ C.target := fun he => (hCT he).2.false
+    have hIndex : finrank ℝ ℂ = finrank ℝ D + 1 := by rw [Complex.finrank_real_complex, hD]
+    have hCoindex : finrank ℝ E = finrank ℝ (Euc (n + 1)) + 1 := by simp [hE]
+    obtain ⟨l, hl, u', hu', hlH, huH, SWidth, hSs, hSi, hSH, hSp, hSq, hWidths⟩ :=
+      exists_wide_morse_tube_of_transported_disks F hF G.field G.flow G.flow_zero
+        G.integral_curve G.flow_add G.nonnegative_height (hz.symm ▸ ⟨hpA, haQ⟩)
+        hPos' hUnique hlo.1 (hz.symm ▸ hlo.2) (hz.symm ▸ hhi.1) hhi.2 Kp Kq'
+        hDiskData hIndex hCoindex C hCs hCi hCAt' hCEq' (fun y hy => (hCL y hy).1)
+        (fun y hy => (hCL y hy).2.1) (fun y hy => (hCL y hy).2.2) hpOut hqOut
+    obtain ⟨g, hg, ⟨J₀, _, _, hEq, hFJ, hGJ⟩, hRemoved⟩ :=
+      exists_cancel_morse_pair_of_cubic_width_chart F hF p₁ q hT₀ (hz.symm ▸ hpA) (hz.symm ▸ haQ)
+        hUpperQ SWidth hSs hSi hl hu' hSp hSq
+        (fun y hy hd => hCritBand ▸ (show y ∈ {x | F x ∈ Icc t₀ (a - -τ + τ) ∧ mfderiv (S n) R F x = 0}
+          from ⟨Ioo_subset_Icc_self hy, hd⟩)) hlH huH hSH hWidths
+    obtain ⟨d⟩ := exists_originalLevelDiffeomorph_of_supported_morse_pair_removal hg
+      (hT₀.trans (hpA.trans (haQ.trans hUpperQ))) (by simp : Fintype.card (Fin (n + 3)) = (n + 2) + 1)
+      C₀ C₁ hC hCritBand hEq hFJ hGJ hRemoved
+    obtain ⟨d₀⟩ := hD₀
+    obtain ⟨d₁⟩ := hD₁
+    exact ⟨(d₀.trans d).trans d₁.symm⟩
   exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, e, hGraph, W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
     hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, ⟨z, hz, hzP, hzQ, hUnique, hExtended⟩,
     ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,
-    C₀, C₁, hD₀, hD₁⟩
+    C₀, C₁, hD₀, hD₁, hCancellation⟩
 
 end
 
