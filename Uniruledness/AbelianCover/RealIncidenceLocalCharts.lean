@@ -673,7 +673,7 @@ theorem normalizationRealIncidenceZeroInclusion_contMDiff :
   let A := chosenIncidenceData p
   let a := chosenIncidenceUpper p
   let c := A.halfChart a
-  let C := Classical.choice (normalizationRealPoint_exists_involutionChart q.val q.property)
+  let C := normalizationRealReflectionChart q
   let d := C.fixedChart
   have hD : chartAt U q = d := rfl
   let z := d q
