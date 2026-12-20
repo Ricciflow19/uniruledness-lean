@@ -1,7 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationTracedLevelAndLastBelt
 import Uniruledness.AbelianCover.FramedMorseBeltAtRegularLevel
 import Uniruledness.AbelianCover.PositiveJacobianInterior
-import Uniruledness.AbelianCover.ProperMorseFramedIndexOneCancellation
+import Uniruledness.AbelianCover.HomotopicMorseBeltCancellation
 import Uniruledness.AbelianCover.MarkedIndexTwoBandDescription
 
 /-! Frame the last belt-crossing circle on the oriented
@@ -80,7 +80,7 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
           ∃ s ∈ Ioo a (f x),
             (∀ y, f y ∈ Icc s t → mfderiv J R f y = 0 → y = x) ∧
             ∃ A₀ : RegularLevelAtlas («I» := Fin 7) f s 6,
-              HasCancelingFramedIndexOneSurgery (n := 4) f s t A₀) ∧
+              HasHomotopicallyCancelingFramedCoreAtMarkedLevel (n := 4) f s t A₀) ∧
       ∀ o : {x // f x = t}, HasTracedNormalRelationsAtRegularLevel (ι := Fin 7) f t b o := by
   let : ChartedSpace (EuclideanHalfSpace (6 + 1)) C.carrier := C.charted
   let : IsManifold (𝓡∂ (6 + 1)) ∞ C.carrier := C.smooth
@@ -114,7 +114,8 @@ theorem exists_normalization_core_with_traced_relations_and_framed_last_belt
         exact he ▸ hComp t t
       exact exists_framed_morse_belt_at_oriented_regular_level hOpen f (by norm_num) (by simp)
         hf hReg hLevelComp hBelt
-    · exact exists_canceling_framed_surgery_for_last_index_one (n := 4) (by decide) hOpen f hf hComp hFin hInj
+    · exact exists_homotopically_canceling_last_index_one (n := 4) (by decide)
+        ⟨EuclideanSpace.single (0 : Fin 5) 1, mem_sphere_zero_iff_norm.mpr (by simp)⟩ hOpen f hf hComp hFin hInj
         hMorse x hxCrit (hLow x hxCrit ⟨hx.1.le, hx.2.le⟩) hx hxLast
         (fun s hs hRegS => hPathLevel s ⟨hs.1, (hs.2.trans hx.2).le⟩ hRegS)
 

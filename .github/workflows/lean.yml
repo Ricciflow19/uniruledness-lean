@@ -4560,4 +4560,15 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_of_same_framed_disks
           #print axioms Uniruledness.AbelianCover.exists_replaced_distinguished_framedCircle_surgery
           #print axioms Uniruledness.AbelianCover.exists_geometric_distinguished_relator_replacement
+          #print axioms Uniruledness.AbelianCover.HasSpecifiedMorseBeltCrossingData
+          #print axioms Uniruledness.AbelianCover.exists_native_morse_pair_of_specified_framed_belt
+          #print axioms Uniruledness.AbelianCover.exists_single_framedCircleSurgeryCover_of_gluing
+          #print axioms Uniruledness.AbelianCover.HasUniversallyCancelingFramedCoreAtMarkedLevel
+          #print axioms Uniruledness.AbelianCover.exists_all_framings_canceling_proper_index_one_crossing
+          #print axioms Uniruledness.AbelianCover.exists_all_framings_canceling_last_index_one
+          #print axioms Uniruledness.AbelianCover.exists_ambientDiffeomorph_of_arbitrary_homotopic_framed_cores
+          #print axioms Uniruledness.AbelianCover.HasHomotopicallyCancelingFramedCoreAtMarkedLevel
+          #print axioms Uniruledness.AbelianCover.HasUniversallyCancelingFramedCoreAtMarkedLevel.to_homotopically_canceling
+          #print axioms Uniruledness.AbelianCover.exists_homotopically_canceling_last_index_one
+          #print axioms Uniruledness.AbelianCover.exists_family_surgery_after_canceling_distinguished_circle
           LEAN

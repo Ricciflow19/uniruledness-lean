@@ -36,14 +36,31 @@ variable {M D E : Type} {n : ℕ}
   [NormedAddCommGroup D] [InnerProductSpace ℝ D] [FiniteDimensional ℝ D]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
+/-- The crossing condition only concerns the parametrized core
+and the actual unstable belt sphere. No normal framing of the
+attaching circle enters this condition. -/
+def HasSpecifiedMorseBeltCrossingData
+    (f : M → ℝ) (A : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) f)
+    (p : M) (a : ℝ) (B : RegularLevelAtlas (I := Fin (n + 3)) f a (n + 2))
+    (hE : finrank ℝ E = n + 2) (g : C(Circle, {x // f x = a})) : Prop :=
+  letI := B.chartedSpace
+  letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+  ∃ belt : Set {x // f x = a},
+    (∀ z : {x // f x = a}, z ∈ belt ↔ Tendsto (fun t => A.flow (z.val, t)) atBot (𝓝 p)) ∧
+    PositiveJacobianAtlas (H n) {x // f x = a} ∧
+    (∃ z : Circle, ∀ w : Circle, g w ∈ belt ↔ w = z) ∧
+    letI : Fact (finrank ℝ E = (n + 1) + 1) := ⟨hE⟩
+    ∃ (e : sphere (0 : E) 1 → {x // f x = a}) (z : Circle) (w : sphere (0 : E) 1),
+      ContMDiff (𝓡 (n + 1)) (L n) ∞ e ∧ IsClosedEmbedding e ∧
+      range e = belt ∧ g z = e w ∧
+      IsTransverseIntersectionAt (D := Euc 1) (D' := Euc (n + 1)) (F := Fin (n + 2) → ℝ) g e z w
+
 set_option maxHeartbeats 55000000 in
 set_option synthInstance.maxHeartbeats 1200000 in
-/-- Add an index-two trace on the framed circle crossing the original
-index-one belt. In the resulting compact height band, the two critical
-points have exact Morse charts and a unique connecting orbit with
-a regular tube exhibiting its transverse limiting slices. -/
-theorem exists_native_morse_pair_from_framed_belt
-    (hn : 2 ≤ n) (hOrient : PositiveJacobianAtlas (S n) M)
+/-- The native index-one/index-two pair cancellation works for any
+framing of the specified transverse belt-crossing core. -/
+theorem exists_native_morse_pair_of_specified_framed_belt
+    (hn : 2 ≤ n)
     (f : M → ℝ) (hf : ContMDiff (S n) R ∞ f)
     (A : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) f)
     (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
@@ -52,7 +69,6 @@ theorem exists_native_morse_pair_from_framed_belt
     (hδ : 0 < δ) (hτ : 0 < τ) (hδL : t₀ ≤ f p - δ) (hδU : f p + δ ≤ u)
     (hOnly : ∀ x, f x ∈ Icc t₀ u → mfderiv (S n) R f x = 0 → x = p)
     (hPos : ∀ x, f x ∈ Ioc (f p) u → (0 : ℝ) < mfderiv (S n) R f x (A.field x))
-    (hPath : ∀ s ∈ Ioo (f p - δ) (f p), PathConnectedSpace {x : M // f x = s})
     (c : OpenPartialHomeomorph M (D × E)) (hpC : p ∈ c.source) (h₀ : c p = 0)
     (hc : ContMDiffOn (S n) (J (D × E)) ∞ c c.source)
     (hci : ContMDiffOn (J (D × E)) (S n) ∞ c.symm c.target)
@@ -63,86 +79,104 @@ theorem exists_native_morse_pair_from_framed_belt
         c.symm (quadraticMorseGradientFlow t z) ∈ U) →
       ∀ t ∈ Ioo b d, A.flow (c.symm z, t) = c.symm (quadraticMorseGradientFlow t z))
     (hD : finrank ℝ D = 1) (hE : finrank ℝ E = n + 2)
-    (A₀ : RegularLevelAtlas (I := Fin (n + 3)) f t₀ (n + 2)) :
+    (A₀ : RegularLevelAtlas (I := Fin (n + 3)) f t₀ (n + 2))
+    (B : RegularLevelAtlas (I := Fin (n + 3)) f a (n + 2))
+    (T : letI := B.chartedSpace
+      letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      FramedInteriorCircleTube (H n) {x // f x = a} (n + 1))
+    (hData : letI := B.chartedSpace
+      letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      HasSpecifiedMorseBeltCrossingData f A p a B hE T.core)
+    {r s : ℝ} (hr : 0 < r) (hrs : r < s)
+    (hs : letI := B.chartedSpace
+      letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      s < T.radius)
+    (ρ : {x // f x = a} → ℝ) (hρ : Continuous ρ)
+    (hRadius : letI := B.chartedSpace
+      letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      ∀ z v, ‖v‖ ≤ s → ρ (T.tube (z, v)) = ‖v‖)
+    (hBelow : letI := B.chartedSpace
+      letI := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      ρ ⁻¹' Iio s = T.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) s)) :
     letI := A₀.chartedSpace
-    ∃ B : RegularLevelAtlas (I := Fin (n + 3)) f a (n + 2),
-      letI := B.chartedSpace
-      let Mₐ := {x // f x = a}
-      letI := realLinearChartedSpace (M := Mₐ) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
-      ∃ (T : FramedInteriorCircleTube (H n) Mₐ (n + 1)) (r s : ℝ),
-        0 < r ∧ r < s ∧ s < T.radius ∧
-        ∃ (ρ : Mₐ → ℝ) (hρ : Continuous ρ),
-          let U₀ : Opens Mₐ := ⟨{x | r < ρ x}, isOpen_lt continuous_const hρ⟩
-          letI := circleSurgeryCapEuclideanChartedSpace n s
-          PositiveJacobianAtlas (H n) Mₐ ∧
-          (∀ z v, ‖v‖ ≤ s → ρ (T.tube (z, v)) = ‖v‖) ∧
-          ρ ⁻¹' Iio s = T.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) s) ∧
-          ∃ (e : OpenPartialHomeomorph U₀ (circleSurgeryCap n s)),
-            e.source = {x | ρ x.val < s} ∧ e.target = {y | r < ‖y.val.1‖} ∧
-            ContMDiffOn (H n) (H n) ∞ e e.source ∧ ContMDiffOn (H n) (H n) ∞ e.symm e.target ∧
-            (∀ x y, x ∈ e.source ∧ e x = y ↔ FramedCircleAnnulusRel T r s x.val y.val) ∧
-            letI := openOverlapChartedSpace (E := Euc (n + 2)) e
-            ∃ (W : Type) (tW : TopologicalSpace W),
-              letI := tW
-              ∃ cW : ChartedSpace (Fin (n + 3) → ℝ) W,
-                letI := cW
-                ∃ mW : IsManifold (S n) ∞ W,
-                  letI := mW
-                  T2Space W ∧ SigmaCompactSpace W ∧
-                  ∃ (F : W → ℝ) (p₁ p₂ : W)
-                    (G : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) F),
-                    ContMDiff (S n) R ∞ F ∧ F p₁ = f p ∧ F p₂ = a - (-τ) ∧
-                    IsCompact (F ⁻¹' Icc t₀ (a - (-τ) + τ)) ∧
-                    {z | F z ∈ Icc t₀ (a - (-τ) + τ) ∧ mfderiv (S n) R F z = 0} = {p₁, p₂} ∧
-                    (∃ K : OpenPartialHomeomorph W (D × E),
-                      p₁ ∈ K.source ∧ K p₁ = 0 ∧
-                      ContMDiffOn (S n) (J (D × E)) ∞ K K.source ∧
-                      ContMDiffOn (J (D × E)) (S n) ∞ K.symm K.target ∧
-                      ∀ z ∈ K.source, F z = F p₁ + quadraticMorseFunction (K z)) ∧
-                    (∃ K : OpenPartialHomeomorph W (Euc 2 × Euc (n + 1)),
-                      p₂ ∈ K.source ∧ K p₂ = 0 ∧
-                      ContMDiffOn (S n) (J (Euc 2 × Euc (n + 1))) ∞ K K.source ∧
-                      ContMDiffOn (J (Euc 2 × Euc (n + 1))) (S n) ∞ K.symm K.target ∧
-                      ∀ z ∈ K.source, F z = F p₂ + quadraticMorseFunction (K z)) ∧
-                    (∃ z : W, F z = a ∧
-                      Tendsto (fun t => G.flow (z, t)) atBot (𝓝 p₁) ∧
-                      Tendsto (fun t => G.flow (z, t)) atTop (𝓝 p₂) ∧
-                      (∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
-                        Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
-                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
-                        HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ p₂ ∧
-                        (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
-                          HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ p₂ t₀ K) ∧
-                        (∃ w : ℂ, ‖w‖ = 1 ∧ ∀ k ∈ Ioo t₀ (F p₁),
-                          HasWideTerminalMorseTube (D := Fin (n + 3) → ℝ) F G.flow z p₁ p₂ k w (Euc (n + 1))) ∧
-                        ∃ (Kp : OpenPartialHomeomorph W (D × E)) (Kq : OpenPartialHomeomorph W (ℂ × Euc (n + 1))),
-                          ∀ a b, a ∈ Ioo (F p₁) (F p₂) → b ∈ Ioo (F p₁) (F p₂) →
-                            HasTransportedMorseDisksOfUniqueConnection (D := Fin (n + 3) → ℝ)
-                              F G.flow z p₁ p₂ a b Kp Kq)) ∧
-                    (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
-                        (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
-                      a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
-                      ContMDiffOn ((J (V n)).prod R) (S n) ∞ K K.source ∧
-                      ContMDiffOn (S n) ((J (V n)).prod R) ∞ K.symm K.target ∧
-                      (∀ z ∈ K.source, F (K z) = z.2 ∧
-                        (Tendsto (fun t => G.flow (K z, t)) atBot (𝓝 p₁) ↔ z.1.2 = c) ∧
-                        (Tendsto (fun t => G.flow (K z, t)) atTop (𝓝 p₂) ↔ z.1.1 = b)) ∧
-                      ∀ z ∈ U, ∀ s t, s ∈ Ioo l u → t ∈ Ioo l u →
-                        G.flow (K (z, s), σ (z, t) - σ (z, s)) = K (z, t)) ∧
-                    ∃ (C₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
-                      (C₁ : RegularLevelAtlas (I := Fin (n + 3)) F (a - (-τ) + τ) (n + 2)),
-                      letI := C₀.chartedSpace
-                      letI := C₁.chartedSpace
-                      Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, L n⟯ {z // F z = t₀}) ∧
-                      Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) ∧
-                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
-                        Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e)) := by
+    letI := B.chartedSpace
+    let Mₐ := {x // f x = a}
+    letI := realLinearChartedSpace (M := Mₐ) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+    let U₀ : Opens Mₐ := ⟨{x | r < ρ x}, isOpen_lt continuous_const hρ⟩
+    letI := circleSurgeryCapEuclideanChartedSpace n s
+    ∃ (e : OpenPartialHomeomorph U₀ (circleSurgeryCap n s)),
+      e.source = {x | ρ x.val < s} ∧ e.target = {y | r < ‖y.val.1‖} ∧
+      ContMDiffOn (H n) (H n) ∞ e e.source ∧ ContMDiffOn (H n) (H n) ∞ e.symm e.target ∧
+      (∀ x y, x ∈ e.source ∧ e x = y ↔ FramedCircleAnnulusRel T r s x.val y.val) ∧
+      letI := openOverlapChartedSpace (E := Euc (n + 2)) e
+      ∃ (W : Type) (tW : TopologicalSpace W),
+        letI := tW
+        ∃ cW : ChartedSpace (Fin (n + 3) → ℝ) W,
+          letI := cW
+          ∃ mW : IsManifold (S n) ∞ W,
+            letI := mW
+            T2Space W ∧ SigmaCompactSpace W ∧
+            ∃ (F : W → ℝ) (p₁ p₂ : W)
+              (G : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) F),
+              ContMDiff (S n) R ∞ F ∧ F p₁ = f p ∧ F p₂ = a - (-τ) ∧
+              IsCompact (F ⁻¹' Icc t₀ (a - (-τ) + τ)) ∧
+              {z | F z ∈ Icc t₀ (a - (-τ) + τ) ∧ mfderiv (S n) R F z = 0} = {p₁, p₂} ∧
+              (∃ K : OpenPartialHomeomorph W (D × E),
+                p₁ ∈ K.source ∧ K p₁ = 0 ∧
+                ContMDiffOn (S n) (J (D × E)) ∞ K K.source ∧
+                ContMDiffOn (J (D × E)) (S n) ∞ K.symm K.target ∧
+                ∀ z ∈ K.source, F z = F p₁ + quadraticMorseFunction (K z)) ∧
+              (∃ K : OpenPartialHomeomorph W (Euc 2 × Euc (n + 1)),
+                p₂ ∈ K.source ∧ K p₂ = 0 ∧
+                ContMDiffOn (S n) (J (Euc 2 × Euc (n + 1))) ∞ K K.source ∧
+                ContMDiffOn (J (Euc 2 × Euc (n + 1))) (S n) ∞ K.symm K.target ∧
+                ∀ z ∈ K.source, F z = F p₂ + quadraticMorseFunction (K z)) ∧
+              (∃ z : W, F z = a ∧
+                Tendsto (fun t => G.flow (z, t)) atBot (𝓝 p₁) ∧
+                Tendsto (fun t => G.flow (z, t)) atTop (𝓝 p₂) ∧
+                (∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
+                  Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
+                ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                  HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ p₂ ∧
+                  (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
+                    HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ p₂ t₀ K) ∧
+                  (∃ w : ℂ, ‖w‖ = 1 ∧ ∀ k ∈ Ioo t₀ (F p₁),
+                    HasWideTerminalMorseTube (D := Fin (n + 3) → ℝ) F G.flow z p₁ p₂ k w (Euc (n + 1))) ∧
+                  ∃ (Kp : OpenPartialHomeomorph W (D × E)) (Kq : OpenPartialHomeomorph W (ℂ × Euc (n + 1))),
+                    ∀ a b, a ∈ Ioo (F p₁) (F p₂) → b ∈ Ioo (F p₁) (F p₂) →
+                      HasTransportedMorseDisksOfUniqueConnection (D := Fin (n + 3) → ℝ)
+                        F G.flow z p₁ p₂ a b Kp Kq)) ∧
+              (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
+                  (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
+                a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
+                ContMDiffOn ((J (V n)).prod R) (S n) ∞ K K.source ∧
+                ContMDiffOn (S n) ((J (V n)).prod R) ∞ K.symm K.target ∧
+                (∀ z ∈ K.source, F (K z) = z.2 ∧
+                  (Tendsto (fun t => G.flow (K z, t)) atBot (𝓝 p₁) ↔ z.1.2 = c) ∧
+                  (Tendsto (fun t => G.flow (K z, t)) atTop (𝓝 p₂) ↔ z.1.1 = b)) ∧
+                ∀ z ∈ U, ∀ s t, s ∈ Ioo l u → t ∈ Ioo l u →
+                  G.flow (K (z, s), σ (z, t) - σ (z, s)) = K (z, t)) ∧
+              ∃ (C₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
+                (C₁ : RegularLevelAtlas (I := Fin (n + 3)) F (a - (-τ) + τ) (n + 2)),
+                letI := C₀.chartedSpace
+                letI := C₁.chartedSpace
+                Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, L n⟯ {z // F z = t₀}) ∧
+                Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) ∧
+                ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                  Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e)) := by
   let := A₀.chartedSpace
-  obtain ⟨_, belt, hBelt, B, hOrientB, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
-    exists_framed_morse_belt_for_specified_flow hOrient f hf A hCompact p hp.2 hu hδ
-      (fun x hx hDx => hOnly x ⟨hδL.trans hx.1, hx.2.trans hδU⟩ hDx)
-      hPos hPath c hpC h₀ hc hci hQ hU hpU hUS hModel (by omega : 1 < n + 1)
-      (by simp : Fintype.card (Fin (n + 3)) = (n + 1 + 1) + 1) hD hE
+  let := B.chartedSpace
+  let := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+  let : Fact (finrank ℝ E = (n + 1) + 1) := ⟨hE⟩
+  obtain ⟨belt, hBelt, hOrientB, hCrossCore, eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetCore, hTransCore⟩ := hData
+  have hCross : ∃ z : Circle, ∀ w : Circle, T.tube (w, 0) ∈ belt ↔ w = z := by
+    simpa only [T.tube_core] using hCrossCore
+  have hMeetB : T.tube (zB, 0) = eBelt wB := by
+    simpa only [T.tube_core] using hMeetCore
+  have hTransB : IsTransverseIntersectionAt (D := Euc 1) (D' := Euc (n + 1)) (F := Fin (n + 2) → ℝ)
+      (fun x => T.tube (x, 0)) eBelt zB wB := by
+    rw [funext T.tube_core]
+    exact hTransCore
   let : Fact (finrank ℝ E = (n + 1) + 1) := ⟨hE⟩
   let Mₐ := {x // f x = a}
   let := B.chartedSpace
@@ -154,23 +188,17 @@ theorem exists_native_morse_pair_from_framed_belt
   have hCompₐ : IsCompact {x | f x = a} :=
     (hCompact a a).of_isClosed_subset (isClosed_singleton.preimage hf.continuous) fun _ hx => ⟨hx.ge, hx.le⟩
   let : CompactSpace Mₐ := isCompact_iff_compactSpace.mp hCompₐ
-  let r := T.radius / 4
-  let s := T.radius / 2
-  have hr : 0 < r := by dsimp [r]; linarith [T.radius_pos]
-  have hrs : r < s := by dsimp [r, s]; linarith [T.radius_pos]
-  have hs : s < T.radius := by dsimp [s]; linarith [T.radius_pos]
-  obtain ⟨ρ, hρ, hRadius, hBelow⟩ := exists_framedTube_radial_cutoff T.tube T.tube_source hs
   obtain ⟨e, hES, hET, hSwap, _, hPolar, he, hei, _, _, _⟩ :=
     exists_framedCircleSurgery_of_prescribed_cutoff T
       (⟨EuclideanSpace.single (0 : Fin (n + 1)) 1, by simp⟩)
-      hr hrs hs ρ hρ hRadius (hBelow s le_rfl)
+      hr hrs hs ρ hρ hRadius hBelow
   let := circleSurgeryCapEuclideanChartedSpace n s
   let := openOverlapChartedSpace (E := Euc (n + 2)) e
   let q₀ : sphere (0 : Euc (n + 1)) 1 :=
     ⟨EuclideanSpace.single (0 : Fin (n + 1)) 1, by simp⟩
   have hGraph := framedCircleSurgery_overlap_iff_annulusRel T hr hs ρ hρ hRadius e hES hSwap hPolar
   have hTrace := exists_framedCircleSurgery_native_trace_flow hn T q₀ hτ hr hrs hs ρ hρ hRadius
-    (hBelow s le_rfl) e hES hET hGraph he hei
+    hBelow e hES hET hGraph he hei
   let η := min ((a - f p) / 2) ((u - a) / 2)
   have hη : 0 < η := lt_min (half_pos (sub_pos.mpr hp.2)) (half_pos (sub_pos.mpr hu))
   have hLower : f p < a - η := by dsimp [η]; linarith [min_le_left ((a - f p) / 2) ((u - a) / 2), hp.2]
@@ -426,11 +454,136 @@ theorem exists_native_morse_pair_from_framed_belt
     obtain ⟨d₀⟩ := hD₀
     obtain ⟨d₁⟩ := hD₁
     exact ⟨(d₀.trans d).trans d₁.symm⟩
-  exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, hOrientB, hRadius, hBelow s le_rfl, e, hES, hET, he, hei, hGraph,
+  exact ⟨e, hES, hET, he, hei, hGraph,
     W, tW, cW, mW, hHaus, hSigma, F, p₁, q, G,
     hF, hpF, hqF, hC, hCritBand, ⟨K, hpK, hK₀, hKs, hKi, hKQ⟩, hQ₂, ⟨z, hz, hzP, hzQ, hUnique, hExtended⟩,
     ⟨lₘ, uₘ, b₁, b₂, V₀, K₀, σ, haₘ, hV₀, hbV, hK₀S, hK₀s, hK₀i, hK₀L, hK₀Track⟩,
     C₀, C₁, hD₀, hD₁, hCancellation⟩
+
+set_option maxHeartbeats 55000000 in
+set_option synthInstance.maxHeartbeats 1200000 in
+/-- Add an index-two trace on the framed circle crossing the original
+index-one belt. In the resulting compact height band, the two critical
+points have exact Morse charts and a unique connecting orbit with
+a regular tube exhibiting its transverse limiting slices. -/
+theorem exists_native_morse_pair_from_framed_belt
+    (hn : 2 ≤ n) (hOrient : PositiveJacobianAtlas (S n) M)
+    (f : M → ℝ) (hf : ContMDiff (S n) R ∞ f)
+    (A : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) f)
+    (hCompact : ∀ l u, IsCompact (f ⁻¹' Icc l u))
+    (p : M) (hpCrit : mfderiv (S n) R f p = 0)
+    {t₀ a u δ τ : ℝ} (hp : f p ∈ Ioo t₀ a) (hu : a < u)
+    (hδ : 0 < δ) (hτ : 0 < τ) (hδL : t₀ ≤ f p - δ) (hδU : f p + δ ≤ u)
+    (hOnly : ∀ x, f x ∈ Icc t₀ u → mfderiv (S n) R f x = 0 → x = p)
+    (hPos : ∀ x, f x ∈ Ioc (f p) u → (0 : ℝ) < mfderiv (S n) R f x (A.field x))
+    (hPath : ∀ s ∈ Ioo (f p - δ) (f p), PathConnectedSpace {x : M // f x = s})
+    (c : OpenPartialHomeomorph M (D × E)) (hpC : p ∈ c.source) (h₀ : c p = 0)
+    (hc : ContMDiffOn (S n) (J (D × E)) ∞ c c.source)
+    (hci : ContMDiffOn (J (D × E)) (S n) ∞ c.symm c.target)
+    (hQ : ∀ x ∈ c.source, f x = f p + quadraticMorseFunction (c x))
+    {U : Set M} (hU : IsOpen U) (hpU : p ∈ U) (hUS : U ⊆ c.source)
+    (hModel : ∀ z : D × E, ∀ {b d : ℝ}, (0 : ℝ) ∈ Ioo b d →
+      (∀ t ∈ Ioo b d, quadraticMorseGradientFlow t z ∈ c.target ∧
+        c.symm (quadraticMorseGradientFlow t z) ∈ U) →
+      ∀ t ∈ Ioo b d, A.flow (c.symm z, t) = c.symm (quadraticMorseGradientFlow t z))
+    (hD : finrank ℝ D = 1) (hE : finrank ℝ E = n + 2)
+    (A₀ : RegularLevelAtlas (I := Fin (n + 3)) f t₀ (n + 2)) :
+    letI := A₀.chartedSpace
+    ∃ B : RegularLevelAtlas (I := Fin (n + 3)) f a (n + 2),
+      letI := B.chartedSpace
+      let Mₐ := {x // f x = a}
+      letI := realLinearChartedSpace (M := Mₐ) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+      ∃ (T : FramedInteriorCircleTube (H n) Mₐ (n + 1)) (r s : ℝ),
+        0 < r ∧ r < s ∧ s < T.radius ∧
+        ∃ (ρ : Mₐ → ℝ) (hρ : Continuous ρ),
+          let U₀ : Opens Mₐ := ⟨{x | r < ρ x}, isOpen_lt continuous_const hρ⟩
+          letI := circleSurgeryCapEuclideanChartedSpace n s
+          PositiveJacobianAtlas (H n) Mₐ ∧
+          (∀ z v, ‖v‖ ≤ s → ρ (T.tube (z, v)) = ‖v‖) ∧
+          ρ ⁻¹' Iio s = T.tube '' (univ ×ˢ ball (0 : Euc (n + 1)) s) ∧
+          ∃ (e : OpenPartialHomeomorph U₀ (circleSurgeryCap n s)),
+            e.source = {x | ρ x.val < s} ∧ e.target = {y | r < ‖y.val.1‖} ∧
+            ContMDiffOn (H n) (H n) ∞ e e.source ∧ ContMDiffOn (H n) (H n) ∞ e.symm e.target ∧
+            (∀ x y, x ∈ e.source ∧ e x = y ↔ FramedCircleAnnulusRel T r s x.val y.val) ∧
+            letI := openOverlapChartedSpace (E := Euc (n + 2)) e
+            ∃ (W : Type) (tW : TopologicalSpace W),
+              letI := tW
+              ∃ cW : ChartedSpace (Fin (n + 3) → ℝ) W,
+                letI := cW
+                ∃ mW : IsManifold (S n) ∞ W,
+                  letI := mW
+                  T2Space W ∧ SigmaCompactSpace W ∧
+                  ∃ (F : W → ℝ) (p₁ p₂ : W)
+                    (G : CompactGradientLikeFlow (D := Fin (n + 3) → ℝ) F),
+                    ContMDiff (S n) R ∞ F ∧ F p₁ = f p ∧ F p₂ = a - (-τ) ∧
+                    IsCompact (F ⁻¹' Icc t₀ (a - (-τ) + τ)) ∧
+                    {z | F z ∈ Icc t₀ (a - (-τ) + τ) ∧ mfderiv (S n) R F z = 0} = {p₁, p₂} ∧
+                    (∃ K : OpenPartialHomeomorph W (D × E),
+                      p₁ ∈ K.source ∧ K p₁ = 0 ∧
+                      ContMDiffOn (S n) (J (D × E)) ∞ K K.source ∧
+                      ContMDiffOn (J (D × E)) (S n) ∞ K.symm K.target ∧
+                      ∀ z ∈ K.source, F z = F p₁ + quadraticMorseFunction (K z)) ∧
+                    (∃ K : OpenPartialHomeomorph W (Euc 2 × Euc (n + 1)),
+                      p₂ ∈ K.source ∧ K p₂ = 0 ∧
+                      ContMDiffOn (S n) (J (Euc 2 × Euc (n + 1))) ∞ K K.source ∧
+                      ContMDiffOn (J (Euc 2 × Euc (n + 1))) (S n) ∞ K.symm K.target ∧
+                      ∀ z ∈ K.source, F z = F p₂ + quadraticMorseFunction (K z)) ∧
+                    (∃ z : W, F z = a ∧
+                      Tendsto (fun t => G.flow (z, t)) atBot (𝓝 p₁) ∧
+                      Tendsto (fun t => G.flow (z, t)) atTop (𝓝 p₂) ∧
+                      (∀ y, Tendsto (fun t => G.flow (y, t)) atBot (𝓝 p₁) →
+                        Tendsto (fun t => G.flow (y, t)) atTop (𝓝 p₂) → ∃ s : ℝ, G.flow (y, s) = z) ∧
+                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                        HasExtendedSeparableMorseOrbitTube (I := Fin (n + 3)) D E F G.flow z p₁ p₂ ∧
+                        (∃ K : OpenPartialHomeomorph W (ℂ × Euc (n + 1)),
+                          HasTransportedOrthogonalNegativeMorseDisk F G.field G.flow z p₁ p₂ t₀ K) ∧
+                        (∃ w : ℂ, ‖w‖ = 1 ∧ ∀ k ∈ Ioo t₀ (F p₁),
+                          HasWideTerminalMorseTube (D := Fin (n + 3) → ℝ) F G.flow z p₁ p₂ k w (Euc (n + 1))) ∧
+                        ∃ (Kp : OpenPartialHomeomorph W (D × E)) (Kq : OpenPartialHomeomorph W (ℂ × Euc (n + 1))),
+                          ∀ a b, a ∈ Ioo (F p₁) (F p₂) → b ∈ Ioo (F p₁) (F p₂) →
+                            HasTransportedMorseDisksOfUniqueConnection (D := Fin (n + 3) → ℝ)
+                              F G.flow z p₁ p₂ a b Kp Kq)) ∧
+                    (∃ (l u : ℝ) (b : Euc (n + 1)) (c : Euc 1) (U : Set (V n))
+                        (K : OpenPartialHomeomorph (V n × ℝ) W) (σ : V n × ℝ → ℝ),
+                      a ∈ Ioo l u ∧ IsOpen U ∧ (b, c) ∈ U ∧ K.source = U ×ˢ Ioo l u ∧
+                      ContMDiffOn ((J (V n)).prod R) (S n) ∞ K K.source ∧
+                      ContMDiffOn (S n) ((J (V n)).prod R) ∞ K.symm K.target ∧
+                      (∀ z ∈ K.source, F (K z) = z.2 ∧
+                        (Tendsto (fun t => G.flow (K z, t)) atBot (𝓝 p₁) ↔ z.1.2 = c) ∧
+                        (Tendsto (fun t => G.flow (K z, t)) atTop (𝓝 p₂) ↔ z.1.1 = b)) ∧
+                      ∀ z ∈ U, ∀ s t, s ∈ Ioo l u → t ∈ Ioo l u →
+                        G.flow (K (z, s), σ (z, t) - σ (z, s)) = K (z, t)) ∧
+                    ∃ (C₀ : RegularLevelAtlas (I := Fin (n + 3)) F t₀ (n + 2))
+                      (C₁ : RegularLevelAtlas (I := Fin (n + 3)) F (a - (-τ) + τ) (n + 2)),
+                      letI := C₀.chartedSpace
+                      letI := C₁.chartedSpace
+                      Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, L n⟯ {z // F z = t₀}) ∧
+                      Nonempty (OpenOverlapGlue e ≃ₘ^∞⟮H n, L n⟯ {z // F z = a - (-τ) + τ}) ∧
+                      ((∀ x, f x ∈ Icc t₀ a → x ≠ p → (0 : ℝ) < mfderiv (S n) R f x (A.field x)) →
+                        Nonempty ({x // f x = t₀} ≃ₘ^∞⟮L n, H n⟯ OpenOverlapGlue e)) := by
+  let := A₀.chartedSpace
+  obtain ⟨_, belt, hBelt, B, hOrientB, T, hCross, _, ⟨eBelt, zB, wB, heBelt, hEB, hRangeBelt, hMeetB, hTransB⟩⟩ :=
+    exists_framed_morse_belt_for_specified_flow hOrient f hf A hCompact p hp.2 hu hδ
+      (fun x hx hDx => hOnly x ⟨hδL.trans hx.1, hx.2.trans hδU⟩ hDx)
+      hPos hPath c hpC h₀ hc hci hQ hU hpU hUS hModel (by omega : 1 < n + 1)
+      (by simp : Fintype.card (Fin (n + 3)) = (n + 1 + 1) + 1) hD hE
+  let := B.chartedSpace
+  let := realLinearChartedSpace (M := {x // f x = a}) (EuclideanSpace.equiv (Fin (n + 2)) ℝ).symm
+  have hData : HasSpecifiedMorseBeltCrossingData f A p a B hE T.core := by
+    refine ⟨belt, hBelt, hOrientB, ?_, eBelt, zB, wB, heBelt, hEB, hRangeBelt, ?_, ?_⟩
+    · simpa only [T.tube_core] using hCross
+    · simpa only [T.tube_core] using hMeetB
+    · simpa only [T.tube_core] using hTransB
+  let r := T.radius / 4
+  let s := T.radius / 2
+  have hr : 0 < r := by dsimp [r]; linarith [T.radius_pos]
+  have hrs : r < s := by dsimp [r, s]; linarith [T.radius_pos]
+  have hs : s < T.radius := by dsimp [s]; linarith [T.radius_pos]
+  obtain ⟨ρ, hρ, hRadius, hBelow⟩ := exists_framedTube_radial_cutoff T.tube T.tube_source hs
+  exact ⟨B, T, r, s, hr, hrs, hs, ρ, hρ, hOrientB, hRadius, hBelow s le_rfl,
+    exists_native_morse_pair_of_specified_framed_belt hn f hf A hCompact p hpCrit hp hu
+      hδ hτ hδL hδU hOnly hPos c hpC h₀ hc hci hQ hU hpU hUS hModel hD hE A₀ B T hData
+      hr hrs hs ρ hρ hRadius (hBelow s le_rfl)⟩
 
 end
 
