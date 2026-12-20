@@ -158,6 +158,28 @@ theorem InvolutionOrbitCoordinateData.chart_apply (x y : A.domain) :
   rw [h]
   exact A.descend_projection σ hσ hCont y
 
+/-- The quotient chart has exactly the image of the invariant coordinates as target. -/
+theorem InvolutionOrbitCoordinateData.chart_target (x : A.domain) :
+    (A.chart σ hσ hCont x).target = range A.coordinates := by
+  let c := A.chart σ hσ hCont x
+  ext v
+  constructor
+  · intro hv
+    have h := c.map_target hv
+    rw [A.chart_source σ hσ hCont x] at h
+    obtain ⟨y, hy, he⟩ := h
+    let y' : A.domain := ⟨y, hy⟩
+    refine ⟨y', ?_⟩
+    rw [← A.chart_apply σ hσ hCont x y']
+    change c (q σ hσ y) = v
+    rw [he, c.right_inv hv]
+  · rintro ⟨y, rfl⟩
+    have h : q σ hσ y.val ∈ c.source := by
+      rw [A.chart_source σ hσ hCont x]
+      exact mem_image_of_mem _ y.property
+    rw [← A.chart_apply σ hσ hCont x y]
+    exact c.map_source h
+
 end
 
 end Uniruledness.AbelianCover

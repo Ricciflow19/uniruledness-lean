@@ -164,6 +164,16 @@ theorem toricRealRayDivisorChart_transition_contDiffAt (r : Fin 6) (a b : RayCha
   have hS := (divisorCoordinateProjection_contDiff b.val.2).contDiffAt.comp z hT
   exact hS
 
+/-- The divisor chart is the projection to the two base coordinates
+after splitting the normal coordinate. -/
+theorem toricRealRayDivisorChart_apply (r : Fin 6) (a : RayChart r) (p : D r) :
+    toricRealRayDivisorChart r a p =
+      (realRayCoordinateSplit a.val.2 (toricRealVertexChart a.val.1 p.val)).2 := rfl
+
+theorem toricRealRayDivisorChart_inverse_coe (r : Fin 6) (a : RayChart r) (z : W) :
+    ((toricRealRayDivisorChart r a).symm z).val =
+      toricRealVertexMap a.val.1 (realRayDivisorCoordinateInclusion a.val.2 z) := rfl
+
 end
 
 end Uniruledness.AbelianCover

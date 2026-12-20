@@ -2,6 +2,8 @@ import Uniruledness.AbelianCover.ToricRealCylinderInvolution
 import Uniruledness.AbelianCover.ToricRealRayNormalizedTransitions
 import Uniruledness.AbelianCover.ComplexSquareInvolutionQuotient
 import Uniruledness.AbelianCover.InvolutionOrbitCoordinateChart
+import Uniruledness.AbelianCover.ToricRealCylinderManifold
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Square quotient coordinates near the real fixed divisors in the toric cylinder
@@ -41,7 +43,7 @@ private theorem rayDomainPoint_mem_normalizedChart {r : Fin 6} (A : ToricRealRay
   rw [A.normalizedChart_source]
   exact x.property.1
 
-private def rawTarget : Opens (W × ℂ) :=
+def toricRealCylinderRayRawTarget : Opens (W × ℂ) :=
   ⟨{p | p.2.re ∈ Ioo (-1 : ℝ) 1}, isOpen_Ioo.preimage (Complex.continuous_re.comp continuous_snd)⟩
 
 /-- The base coordinates and complex combination of the time and unit-normal
@@ -52,11 +54,11 @@ def toricRealCylinderRayRawCoordinates {r : Fin 6} (A : ToricRealRayNormData r) 
   ((toricRealRayDivisorChart r a) p.1, Complex.equivRealProdCLM.symm (x.val.2.val, p.2))
 
 private theorem rawCoordinates_mem_target {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
-    (x : toricRealCylinderRayDomain a) : toricRealCylinderRayRawCoordinates A a x ∈ rawTarget :=
+    (x : toricRealCylinderRayDomain a) : toricRealCylinderRayRawCoordinates A a x ∈ toricRealCylinderRayRawTarget :=
   x.property.2
 
 private def rawInverse {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
-    (u : rawTarget) : toricRealCylinderRayDomain a := by
+    (u : toricRealCylinderRayRawTarget) : toricRealCylinderRayDomain a := by
   let p := (toricRealRayDivisorChart r a).symm u.val.1
   let c := A.normalizedChart a
   have hP : p ∈ (toricRealRayDivisorChart r a).source :=
@@ -91,22 +93,22 @@ private theorem rawInverse_continuous {r : Fin 6} (A : ToricRealRayNormData r) (
     Continuous (rawInverse A a) := by
   let c := A.normalizedChart a
   let d := toricRealRayDivisorChart r a
-  let p (u : rawTarget) := d.symm u.val.1
+  let p (u : toricRealCylinderRayRawTarget) := d.symm u.val.1
   have hD : Continuous d.symm := continuousOn_univ.mp (by
     have h := d.symm.continuousOn
     change ContinuousOn d.symm d.target at h
     rw [show d.target = univ from rfl] at h
     exact h)
   have hp : Continuous p := hD.comp (continuous_fst.comp continuous_subtype_val)
-  let f (u : rawTarget) : D r × ℝ := (p u, u.val.2.im)
+  let f (u : toricRealCylinderRayRawTarget) : D r × ℝ := (p u, u.val.2.im)
   have hf : Continuous f := hp.prodMk (Complex.continuous_im.comp (continuous_snd.comp continuous_subtype_val))
-  have hT (u : rawTarget) : f u ∈ c.target := by
+  have hT (u : toricRealCylinderRayRawTarget) : f u ∈ c.target := by
     rw [A.normalizedChart_target]
     exact d.map_target (by simp [d])
-  have hQ : Continuous (fun u : rawTarget => c.symm (f u)) :=
+  have hQ : Continuous (fun u : toricRealCylinderRayRawTarget => c.symm (f u)) :=
     continuousOn_univ.mp (c.symm.continuousOn.comp hf.continuousOn (fun u _ => hT u))
-  have hBase : Continuous (fun u : rawTarget => (c.symm (f u)).val) := continuous_subtype_val.comp hQ
-  have hTime : Continuous (fun u : rawTarget => (rawInverse A a u).val.2) :=
+  have hBase : Continuous (fun u : toricRealCylinderRayRawTarget => (c.symm (f u)).val) := continuous_subtype_val.comp hQ
+  have hTime : Continuous (fun u : toricRealCylinderRayRawTarget => (rawInverse A a u).val.2) :=
     (Complex.continuous_re.comp (continuous_snd.comp continuous_subtype_val)).subtype_mk _
   exact (hBase.prodMk hTime).subtype_mk _
 
@@ -114,8 +116,8 @@ set_option maxHeartbeats 7500000 in
 /-- The cylinder patch before quotienting is homeomorphic to the product of
 an ordinary divisor chart with the open complex strip. -/
 def toricRealCylinderRayRawHomeomorph {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r) :
-    toricRealCylinderRayDomain a ≃ₜ rawTarget := by
-  let f (x : toricRealCylinderRayDomain a) : rawTarget :=
+    toricRealCylinderRayDomain a ≃ₜ toricRealCylinderRayRawTarget := by
+  let f (x : toricRealCylinderRayDomain a) : toricRealCylinderRayRawTarget :=
     ⟨toricRealCylinderRayRawCoordinates A a x, rawCoordinates_mem_target A a x⟩
   let g := rawInverse A a
   let c := A.normalizedChart a
@@ -161,7 +163,7 @@ def toricRealCylinderRayRawHomeomorph {r : Fin 6} (A : ToricRealRayNormData r) (
 divisor coordinates times one complex normal coordinate. -/
 theorem toricRealCylinderRayRawCoordinates_openEmbedding {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r) :
     IsOpenEmbedding (toricRealCylinderRayRawCoordinates A a) :=
-  rawTarget.isOpen.isOpenEmbedding_subtypeVal.comp (toricRealCylinderRayRawHomeomorph A a).isOpenEmbedding
+  toricRealCylinderRayRawTarget.isOpen.isOpenEmbedding_subtypeVal.comp (toricRealCylinderRayRawHomeomorph A a).isOpenEmbedding
 
 /-- The reflection of a point in a fixed-ray cylinder patch remains in that same patch. -/
 theorem toricRealCylinderRayDomain_sign {r : Fin 6} (a : RayChart r)
@@ -424,6 +426,149 @@ theorem toricRealCylinderRayOrbitChart_transition_contDiffOn {r : Fin 6} (A : To
     have hSign : A.normalizedTransition a b (da.symm w.1) = A.normalizedTransition a b p := hW.2.2
     rw [h, hSign]
   exact hF.contDiffWithinAt.congr_of_eventuallyEq hEq hFormula
+
+private abbrev U := Fin 3 → ℝ
+
+private def rayRawBaseCoordinates {r : Fin 6} (a : RayChart r) (z : U) : W :=
+  (realRayCoordinateSplit a.val.2 (realRayScaleCoordinates a.val.2 0 z)).2
+
+private theorem rayRawBaseCoordinates_contDiff {r : Fin 6} (a : RayChart r) :
+    ContDiff ℝ ∞ (rayRawBaseCoordinates a) := by
+  have hScale : ContDiff ℝ ∞ (realRayScaleCoordinates a.val.2 0) := by
+    apply contDiff_pi.mpr
+    intro j
+    by_cases h : j = a.val.2
+    · simp only [realRayScaleCoordinates, h, ite_true, zero_mul]
+      exact contDiff_const
+    · simp only [realRayScaleCoordinates, h, ite_false]
+      exact (ContinuousLinearMap.proj j : U →L[ℝ] ℝ).contDiff
+  exact contDiff_snd.comp ((realRayCoordinateSplit a.val.2).contDiff.comp hScale)
+
+private theorem rayFactor_chart_contDiff {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r) :
+    ContDiff ℝ ∞ (fun z => A.factor a ((toricRealRayDivisorChart r a).symm z)) := by
+  apply contDiff_iff_contDiffAt.mpr
+  intro z
+  have hp : (toricRealRayDivisorChart r a).symm z ∈ (toricRealRayDivisorChart r a).source :=
+    (toricRealRayDivisorChart r a).map_target (by simp)
+  have hPos := A.coefficient_pos a _ hp
+  have hSmooth := (A.coefficient_contDiff a).contDiffAt (x := z)
+  exact (Real.contDiffAt_sqrt (ne_of_gt hPos)).comp z hSmooth
+
+/-- The raw ray coordinates are given by a smooth expression in the
+ordinary real vertex coordinates and the real cylinder time. -/
+def toricRealCylinderRayAffineCoordinates {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
+    (v : ℝ × U) : W × ℂ :=
+  let b := rayRawBaseCoordinates a v.2
+  let p := (toricRealRayDivisorChart r a).symm b
+  (b, Complex.equivRealProdCLM.symm (v.1, A.factor a p * v.2 a.val.2))
+
+theorem toricRealCylinderRayAffineCoordinates_contDiff {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r) :
+    ContDiff ℝ ∞ (toricRealCylinderRayAffineCoordinates A a) := by
+  have hb : ContDiff ℝ ∞ (fun v : ℝ × U => rayRawBaseCoordinates a v.2) :=
+    (rayRawBaseCoordinates_contDiff a).comp contDiff_snd
+  have hF : ContDiff ℝ ∞ (fun v : ℝ × U =>
+      A.factor a ((toricRealRayDivisorChart r a).symm (rayRawBaseCoordinates a v.2))) :=
+    (rayFactor_chart_contDiff A a).comp hb
+  have hNormal : ContDiff ℝ ∞ (fun v : ℝ × U => v.2 a.val.2) :=
+    (ContinuousLinearMap.proj a.val.2 : U →L[ℝ] ℝ).contDiff.comp contDiff_snd
+  exact hb.prodMk (Complex.equivRealProdCLM.symm.contDiff.comp (contDiff_fst.prodMk (hF.mul hNormal)))
+
+/-- The explicit smooth affine formula agrees with the raw cylinder coordinates on their actual open domain. -/
+theorem toricRealCylinderRayAffineCoordinates_eq {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
+    (x : toricRealCylinderRayDomain a) :
+    toricRealCylinderRayRawCoordinates A a x =
+      toricRealCylinderRayAffineCoordinates A a (x.val.2.val, toricRealVertexChart a.val.1 x.val.1) := by
+  let q := rayDomainPoint a x
+  let p := toricRealRayProjection r q
+  let z := toricRealVertexChart a.val.1 x.val.1
+  let d := toricRealRayDivisorChart r a
+  have hp : p ∈ d.source :=
+    (toricRealRayProjection_mem_chart_iff r a.val.1 a.val.2 a.property q).mpr x.property.1
+  have hP : p.val = toricRealVertexMap a.val.1 (realRayScaleCoordinates a.val.2 0 z) :=
+    toricRealRayProjection_chart r a.val.1 a.val.2 a.property q x.property.1
+  have hCoords : d p = rayRawBaseCoordinates a z := by
+    rw [toricRealRayDivisorChart_apply]
+    change (realRayCoordinateSplit a.val.2 (toricRealVertexChart a.val.1 p.val)).2 = _
+    rw [hP]
+    have hC : toricRealVertexChart a.val.1 (toricRealVertexMap a.val.1
+        (realRayScaleCoordinates a.val.2 0 z)) = realRayScaleCoordinates a.val.2 0 z :=
+      (toricRealVertexChart a.val.1).right_inv (by simp)
+    rw [hC]
+    rfl
+  have hBack : d.symm (rayRawBaseCoordinates a z) = p := by rw [← hCoords, d.left_inv hp]
+  change (d (A.normalizedChart a q).1, Complex.equivRealProdCLM.symm (x.val.2.val, (A.normalizedChart a q).2)) = _
+  rw [A.normalizedChart_apply]
+  change (d p, Complex.equivRealProdCLM.symm (x.val.2.val, A.factor a p * z a.val.2)) =
+    (rayRawBaseCoordinates a z, Complex.equivRealProdCLM.symm (x.val.2.val,
+      A.factor a (d.symm (rayRawBaseCoordinates a z)) * z a.val.2))
+  rw [hCoords, hBack]
+
+private def rayInsertNormal (k : Fin 3) (z : U) (t : ℝ) : U := fun j => if j = k then t else z j
+
+private theorem rayInsertNormal_contDiff (k : Fin 3) :
+    ContDiff ℝ ∞ (fun p : U × ℝ => rayInsertNormal k p.1 p.2) := by
+  apply contDiff_pi.mpr
+  intro j
+  by_cases h : j = k
+  · simp only [rayInsertNormal, h, ite_true]
+    exact contDiff_snd
+  · simp only [rayInsertNormal, h, ite_false]
+    exact (ContinuousLinearMap.proj j : U →L[ℝ] ℝ).contDiff.comp contDiff_fst
+
+/-- The inverse raw chart, written in ordinary time and toric affine coordinates.
+It extends smoothly to all pairs of real base coordinates and complex normals. -/
+def toricRealCylinderRayAffineInverse {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
+    (u : W × ℂ) : ℝ × U :=
+  (u.2.re, rayInsertNormal a.val.2 (realRayDivisorCoordinateInclusion a.val.2 u.1)
+    (u.2.im / A.factor a ((toricRealRayDivisorChart r a).symm u.1)))
+
+theorem toricRealCylinderRayAffineInverse_contDiff {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r) :
+    ContDiff ℝ ∞ (toricRealCylinderRayAffineInverse A a) := by
+  have hBase : ContDiff ℝ ∞ (fun u : W × ℂ => realRayDivisorCoordinateInclusion a.val.2 u.1) :=
+    ((realRayCoordinateSplit a.val.2).symm.contDiff.comp (contDiff_const.prodMk contDiff_id)).comp contDiff_fst
+  have hFactor : ContDiff ℝ ∞ (fun u : W × ℂ => A.factor a ((toricRealRayDivisorChart r a).symm u.1)) :=
+    (rayFactor_chart_contDiff A a).comp contDiff_fst
+  have hNZ (u : W × ℂ) : A.factor a ((toricRealRayDivisorChart r a).symm u.1) ≠ 0 :=
+    ne_of_gt (A.factor_pos a _ ((toricRealRayDivisorChart r a).map_target (by simp)))
+  have hNormal := (Complex.imCLM.contDiff.comp (contDiff_snd : ContDiff ℝ ∞ (Prod.snd : W × ℂ → ℂ))).div hFactor hNZ
+  exact (Complex.reCLM.contDiff.comp contDiff_snd).prodMk
+    ((rayInsertNormal_contDiff a.val.2).comp (hBase.prodMk hNormal))
+
+/-- The actual inverse of the raw cylinder chart has exactly the advertised
+ordinary real time and affine toric coordinates. -/
+theorem toricRealCylinderRayRawInverse_affineCoordinates {r : Fin 6} (A : ToricRealRayNormData r) (a : RayChart r)
+    (u : toricRealCylinderRayRawTarget) :
+    let p := (toricRealCylinderRayRawHomeomorph A a).symm u
+    (p.val.2.val, toricRealVertexChart a.val.1 p.val.1) = toricRealCylinderRayAffineInverse A a u.val := by
+  let p := (toricRealRayDivisorChart r a).symm u.val.1
+  let z := realRayDivisorCoordinateInclusion a.val.2 u.val.1
+  have h : p.val = toricRealVertexMap a.val.1 z := toricRealRayDivisorChart_inverse_coe r a u.val.1
+  have hC : toricRealVertexChart a.val.1 p.val = z := by
+    rw [h]
+    exact (toricRealVertexChart a.val.1).right_inv (by simp)
+  let t := u.val.2.im / A.factor a p
+  change (u.val.2.re, toricRealVertexChart a.val.1 (toricRealVertexMap a.val.1
+    (rayInsertNormal a.val.2 (toricRealVertexChart a.val.1 p.val) t))) =
+      (u.val.2.re, rayInsertNormal a.val.2 z t)
+  rw [hC]
+  exact Prod.ext rfl ((toricRealVertexChart a.val.1).right_inv (by simp))
+
+/-- Zero complex normal coordinate in a fixed-ray patch means the
+point is actually fixed by the full cylinder involution. -/
+theorem toricRealCylinderRayRawCoordinates_zero_normal_fixed {r : Fin 6} (A : ToricRealRayNormData r)
+    (hr : r = 0 ∨ r = 5) (a : RayChart r) (x : toricRealCylinderRayDomain a)
+    (h : (toricRealCylinderRayRawCoordinates A a x).2 = 0) : toricRealCylinderSign x.val = x.val := by
+  let q := rayDomainPoint a x
+  have hT : x.val.2.val = 0 := congrArg Complex.re h
+  have hN : (A.normalizedChart a q).2 = 0 := congrArg Complex.im h
+  have hSq := A.normalizedChart_squared a q (rayDomainPoint_mem_normalizedChart A a x)
+  rw [hN, zero_pow (by decide : (2 : ℕ) ≠ 0)] at hSq
+  have hD := (A.squared_eq_zero_iff q).mp hSq
+  apply Prod.ext
+  · exact toricRealSignInvolution_fixedRay r hr ⟨q.val, hD⟩
+  · apply Subtype.ext
+    change -x.val.2.val = x.val.2.val
+    rw [hT, neg_zero]
 
 end
 
