@@ -126,6 +126,130 @@ theorem exists_surgeryRadialDiffeomorph {ε : ℝ} (hε : 0 < ε) (d : ℝ) :
     change (r (Real.log (Real.exp s) + d) / Real.exp s) • (Real.exp s • v) = _
     rw [Real.log_exp, smul_smul, div_mul_cancel₀ _ (Real.exp_pos _).ne']
 
+set_option maxHeartbeats 7500000 in
+/-- A radial ambient diffeomorphism contracts the entire inner disk
+by a specified positive factor and is the identity outside a larger
+disk. The same profile works in every normal dimension. -/
+theorem exists_supported_radial_contraction {b R κ : ℝ}
+    (hb : 0 < b) (hbR : b < R) (hκ : 0 < κ) (hκ₁ : κ ≤ 1) :
+    ∃ (φ : ℝ → ℝ) (F : V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V),
+      StrictMono φ ∧ φ 0 = 0 ∧
+      (∀ s ≤ b, φ s = κ * s) ∧ (∀ s ≥ R, φ s = s) ∧
+      F 0 = 0 ∧
+      (∀ (s : ℝ) (v : V), 0 < s → ‖v‖ = 1 → F (s • v) = φ s • v) ∧
+      (∀ v : V, ‖v‖ ≤ b → F v = κ • v) ∧
+      ∀ v : V, R ≤ ‖v‖ → F v = v := by
+  classical
+  let τ (s : ℝ) := Real.smoothTransition ((s - b) / (R - b))
+  let m (s : ℝ) := κ + (1 - κ) * τ s
+  let φ (s : ℝ) := m s * s
+  have hδ := sub_pos.mpr hbR
+  have hτ : ContDiff ℝ ∞ τ := Real.smoothTransition.contDiff.comp
+    ((contDiff_id.sub contDiff_const).div_const _)
+  have hτM : Monotone τ := Real.smoothTransition.monotone.comp fun x y hxy =>
+    div_le_div_of_nonneg_right (sub_le_sub_right hxy _) hδ.le
+  have hm : ContDiff ℝ ∞ m := contDiff_const.add (contDiff_const.mul hτ)
+  have hmM : Monotone m := fun x y hxy =>
+    add_le_add (le_refl κ) (mul_le_mul_of_nonneg_left (hτM hxy) (sub_nonneg.mpr hκ₁))
+  have hmPos (x : ℝ) : 0 < m x := add_pos_of_pos_of_nonneg hκ
+    (mul_nonneg (sub_nonneg.mpr hκ₁) (Real.smoothTransition.nonneg _))
+  have hφ : ContDiff ℝ ∞ φ := hm.mul contDiff_id
+  have hInner (s : ℝ) (hs : s ≤ b) : φ s = κ * s := by
+    have ht : τ s = 0 := Real.smoothTransition.zero_of_nonpos
+      (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hs) hδ.le)
+    simp [φ, m, ht]
+  have hOuter (s : ℝ) (hs : R ≤ s) : φ s = s := by
+    have ht : τ s = 1 := Real.smoothTransition.one_of_one_le
+      ((le_div_iff₀ hδ).mpr (by linarith))
+    dsimp [φ, m]
+    rw [ht]
+    ring
+  have hPos (s : ℝ) : 0 < deriv φ s := by
+    by_cases hs : s < b
+    · have he : φ =ᶠ[𝓝 s] fun x => κ * x :=
+        (isOpen_Iio.eventually_mem hs).mono fun x hx => hInner x hx.le
+      have hd : HasDerivAt (fun x : ℝ => κ * x) κ s := by
+        simpa using (hasDerivAt_id s).const_mul κ
+      rw [he.deriv_eq, hd.deriv]
+      exact hκ
+    · have hd := (hm.differentiable (by simp) s).hasDerivAt.mul (hasDerivAt_id s)
+      change HasDerivAt φ _ s at hd
+      rw [hd.deriv]
+      exact add_pos_of_nonneg_of_pos
+        (mul_nonneg hmM.deriv_nonneg (hb.le.trans (le_of_not_gt hs))) (by simpa using hmPos s)
+  have hStrict : StrictMono φ := strictMono_of_deriv_pos hPos
+  have hSurj : Function.Surjective φ := by
+    intro y
+    let l := min b (y / κ)
+    let u := max R y
+    have hlu : l ≤ u := (min_le_left _ _).trans (hbR.le.trans (le_max_left _ _))
+    have hL : φ l ≤ y := by
+      rw [hInner _ (min_le_left _ _)]
+      calc
+        κ * l ≤ κ * (y / κ) := mul_le_mul_of_nonneg_left (min_le_right _ _) hκ.le
+        _ = y := by field_simp
+    have hU : y ≤ φ u := by rw [hOuter _ (le_max_left _ _)]; exact le_max_right _ _
+    obtain ⟨s, _, hs⟩ := intermediate_value_Icc hlu hφ.continuous.continuousOn ⟨hL, hU⟩
+    exact ⟨s, hs⟩
+  let ψ : ℝ → ℝ := fun t => Classical.choose (hSurj t)
+  have hφψ (s : ℝ) : φ (ψ s) = s := Classical.choose_spec (hSurj s)
+  have hψφ (s : ℝ) : ψ (φ s) = s := hStrict.injective (hφψ (φ s))
+  have hZero : φ 0 = 0 := by simp [φ]
+  have hφPos (s : ℝ) (hs : 0 < s) : 0 < φ s := hZero ▸ hStrict hs
+  have hψPos (s : ℝ) (hs : 0 < s) : 0 < ψ s := by
+    apply hStrict.lt_iff_lt.mp
+    rw [hZero, hφψ]
+    exact hs
+  have hψSmooth (t : ℝ) : ContDiffAt ℝ ∞ ψ t := by
+    let x := ψ t
+    let c := deriv φ x
+    have hc : c ≠ 0 := (hPos x).ne'
+    let L : ℝ ≃L[ℝ] ℝ :=
+      { toLinearEquiv := LinearEquiv.smulOfNeZero ℝ ℝ c hc
+        continuous_toFun := continuous_id.const_smul c
+        continuous_invFun := continuous_id.const_smul c⁻¹ }
+    have hd : HasFDerivAt φ (L : ℝ →L[ℝ] ℝ) x := by
+      convert ((hφ.differentiable (by simp) x).hasDerivAt.hasFDerivAt) using 1
+      apply ContinuousLinearMap.ext
+      intro z
+      change c * z = z * c
+      exact mul_comm c z
+    have hs := (hφ.contDiffAt (x := x)).to_localInverse hd (by simp : ∞ ≠ 0)
+    let U := (hφ.contDiffAt (x := x)).toOpenPartialHomeomorph φ hd (by simp : ∞ ≠ 0)
+    have hAt : φ x = t := hφψ t
+    have htU : t ∈ U.target := hAt ▸ U.map_source
+      ((hφ.contDiffAt (x := x)).mem_toOpenPartialHomeomorph_source hd (by simp : ∞ ≠ 0))
+    have hs' : ContDiffAt ℝ ∞ U.symm t := hAt ▸ hs
+    apply hs'.congr_of_eventuallyEq
+    filter_upwards [U.open_target.eventually_mem htU] with y hy
+    exact hStrict.injective ((hφψ y).trans (U.right_inv hy).symm)
+  have hψLin (s : ℝ) (hs : s ∈ Ioo 0 (κ * b)) : ψ s = κ⁻¹ * s := by
+    apply hStrict.injective
+    rw [hφψ, hInner _ ((inv_mul_le_iff₀ hκ).mpr hs.2.le)]
+    rw [← mul_assoc, mul_inv_cancel₀ hκ.ne', one_mul]
+  let F : V ≃ₘ^∞⟮𝓘(ℝ, V), 𝓘(ℝ, V)⟯ V :=
+    { toFun := radialNormMap φ
+      invFun := radialNormMap ψ
+      left_inv := radialNormMap_comp_cancel φ ψ hφPos (fun s _ => hψφ s)
+      right_inv := radialNormMap_comp_cancel ψ φ hψPos (fun s _ => hφψ s)
+      contMDiff_toFun := (radialNormMap_contDiff φ κ (fun _ _ => hφ.contDiffAt)
+        hb (fun s hs => hInner s hs.2.le)).contMDiff
+      contMDiff_invFun := (radialNormMap_contDiff ψ κ⁻¹ (fun s _ => hψSmooth s)
+        (mul_pos hκ hb) hψLin).contMDiff }
+  have hF (v : V) (hv : v ≠ 0) : F v = (φ ‖v‖ / ‖v‖) • v := ite_eq_right hv
+  have hF₀ : F 0 = 0 := by change radialNormMap φ _ = _; simp [radialNormMap]
+  refine ⟨φ, F, hStrict, hZero, hInner, hOuter, hF₀, ?_, ?_, ?_⟩
+  · intro s v hs hv
+    have hn : ‖s • v‖ = s := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs, hv, mul_one]
+    rw [hF _ (norm_pos_iff.mp (hn.symm ▸ hs)), hn, smul_smul, div_mul_cancel₀ _ hs.ne']
+  · intro v hv
+    by_cases hz : v = 0
+    · simp [hz, hF₀]
+    · rw [hF _ hz, hInner _ hv, mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hz)]
+  · intro v hv
+    have hn := (hb.trans hbR).trans_le hv
+    rw [hF _ (norm_pos_iff.mp hn), hOuter _ hv, div_self hn.ne', one_smul]
+
 /-- A positive radial map has the specified norm in every nonzero direction. -/
 theorem radialMap_norm_of_ray (F : V → V) (φ : ℝ → ℝ)
     (hφ : ∀ s > 0, 0 < φ s)

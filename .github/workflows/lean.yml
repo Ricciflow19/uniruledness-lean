@@ -4543,4 +4543,12 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.normalClosure_cores_eq_top
           #print axioms Uniruledness.AbelianCover.HasMarkedIndexTwoBandDescription
           #print axioms Uniruledness.AbelianCover.exists_marked_index_two_band_description
+          #print axioms Uniruledness.AbelianCover.exists_supported_radial_contraction
+          #print axioms Uniruledness.AbelianCover.exists_supported_framedCircleTube_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_diffeomorph_of_disjoint_supported_family
+          #print axioms Uniruledness.AbelianCover.exists_framedCircleFamily_contraction
+          #print axioms Uniruledness.AbelianCover.exists_circleSurgeryCap_scaling_diffeomorph
+          #print axioms Uniruledness.AbelianCover.exists_shrunk_framedCircleFamilySurgeryCover
+          #print axioms Uniruledness.AbelianCover.exists_composed_framedCircleFamilySurgeryCover
+          #print axioms Uniruledness.AbelianCover.exists_transferred_framedCircleFamily_after_first_surgery
           LEAN
