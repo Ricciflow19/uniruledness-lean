@@ -19,8 +19,8 @@ private abbrev E := EuclideanSpace ℝ (Fin 4)
 private abbrev I := 𝓡∂ 4
 private abbrev J := 𝓘(ℝ, V)
 
-local instance : ChartedSpace H X := toricRealCylinderChartedSpace
-local instance : IsManifold I ∞ X := toricRealCylinder_isManifold
+local instance toricRealCylinderAffineSmoothCoordinatesLocalInstance1 : ChartedSpace H X := toricRealCylinderChartedSpace
+local instance toricRealCylinderAffineSmoothCoordinatesLocalInstance2 : IsManifold I ∞ X := toricRealCylinder_isManifold
 
 /-- Ordinary real time and affine vertex coordinates of the actual cylinder. -/
 def toricRealCylinderAffineCoordinates (i : MaximalChart) (p : X) : V :=

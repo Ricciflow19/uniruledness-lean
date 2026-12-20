@@ -16,9 +16,9 @@ private abbrev X := ToricRealCylinder
 private abbrev Q := ToricRealCylinderOrbit
 private abbrev E := ↥complexQuadraticResolution
 
-local instance : T2Space Q := toricRealCylinderOrbit_t2Space
-local instance : CompactSpace Q := toricRealCylinderOrbit_compactSpace
-local instance : T2Space (ℙ ℂ (Fin 2 → ℂ)) := complexProjectivization_t2Space (Fin 2)
+local instance toricRealCylinderResolvedTopologyLocalInstance1 : T2Space Q := toricRealCylinderOrbit_t2Space
+local instance toricRealCylinderResolvedTopologyLocalInstance2 : CompactSpace Q := toricRealCylinderOrbit_compactSpace
+local instance toricRealCylinderResolvedTopologyLocalInstance3 : T2Space (ℙ ℂ (Fin 2 → ℂ)) := complexProjectivization_t2Space (Fin 2)
 
 /-- The orbit space with its single isolated singular orbit removed. -/
 def toricRealCylinderPuncturedOrbit : Opens Q := ⟨{toricRealCylinderIsolatedOrbit}ᶜ, isOpen_compl_singleton⟩
@@ -224,6 +224,49 @@ theorem toricRealCylinderResolved_compactHausdorff :
     0 ((1 / 8 : ℝ) ^ 4) ((1 / 4 : ℝ) ^ 4) (by norm_num) (by norm_num) (fun p => p.property)
     toricRealCylinderResolutionOverlap_source toricRealCylinderResolutionOverlap_target
     toricRealCylinderResolutionOverlap_radial leftCore_compact rightCore_compact
+
+/-- Each point of the isolated-resolution overlap has a representative in the
+actual punctured cylinder normal ball. -/
+theorem toricRealCylinderResolutionOverlap_exists_representative (p : L) (hp : p ∈ toricRealCylinderResolutionOverlap.source) :
+    ∃ x : toricRealCylinderIsolatedPuncturedBall (1 / 4), p.val = toricRealCylinderOrbitProjection x.val := by
+  have h := (overlap_source_iff p).mp hp
+  change p.val ∈ (toricRealCylinderIsolatedResolutionOrbitChart (1 / 4) isolatedReference).source at h
+  rw [toricRealCylinderIsolatedResolutionOrbitChart_source] at h
+  obtain ⟨x, hx, he⟩ := h
+  exact ⟨⟨x, hx⟩, he.symm⟩
+
+/-- The actual gluing map on a representative of the punctured normal
+ball is exactly the ordinary quadratic resolution lift. -/
+theorem toricRealCylinderResolutionOverlap_apply (p : L) (x : toricRealCylinderIsolatedPuncturedBall (1 / 4))
+    (hx : p.val = toricRealCylinderOrbitProjection x.val) :
+    (toricRealCylinderResolutionOverlap p).val = toricRealCylinderIsolatedResolutionCoordinates (1 / 4) x := by
+  have hp : p.val ∈ isolatedChart.source := by
+    change p.val ∈ (toricRealCylinderIsolatedResolutionOrbitChart (1 / 4) isolatedReference).source
+    rw [toricRealCylinderIsolatedResolutionOrbitChart_source, hx]
+    exact mem_image_of_mem _ x.property
+  have ht := isolatedChart.map_source hp
+  have hT : isolatedChart p.val ∈ toricRealCylinderResolutionOpen (1 / 4) := by
+    change isolatedChart p.val ∈ (toricRealCylinderIsolatedResolutionOrbitChart (1 / 4) isolatedReference).target at ht
+    rw [toricRealCylinderIsolatedResolutionOrbitChart_target (1 / 4) (by norm_num) (by norm_num)] at ht
+    exact ht.1
+  let b := (toricRealCylinderResolutionOpen (1 / 4)).openPartialHomeomorphSubtypeCoe ⟨rightReference⟩
+  have hEq : (toricRealCylinderResolutionOverlap p).val = isolatedChart p.val := by
+    change (b.symm (isolatedChart p.val)).val = isolatedChart p.val
+    have ht' : isolatedChart p.val ∈ b.target := by rw [Opens.openPartialHomeomorphSubtypeCoe_target]; exact hT
+    exact b.right_inv ht'
+  rw [hEq, hx]
+  exact (toricRealCylinderIsolatedResolutionOrbitData (1 / 4)).chart_apply toricRealCylinderSign
+    toricRealCylinderSign_involutive toricRealCylinderSign_continuous isolatedReference x
+
+/-- Every representative in the chosen isolated punctured ball gives a
+point in the source of the resolution overlap. -/
+theorem toricRealCylinderResolutionOverlap_mem_source_of_representative (p : L)
+    (x : toricRealCylinderIsolatedPuncturedBall (1 / 4)) (hx : p.val = toricRealCylinderOrbitProjection x.val) :
+    p ∈ toricRealCylinderResolutionOverlap.source := by
+  apply (overlap_source_iff p).mpr
+  change p.val ∈ (toricRealCylinderIsolatedResolutionOrbitChart (1 / 4) isolatedReference).source
+  rw [toricRealCylinderIsolatedResolutionOrbitChart_source, hx]
+  exact mem_image_of_mem _ x.property
 
 end
 

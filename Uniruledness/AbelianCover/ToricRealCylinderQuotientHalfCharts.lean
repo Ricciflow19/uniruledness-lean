@@ -27,9 +27,9 @@ private abbrev J := 𝓘(ℝ, ℝ × U)
 private abbrev J' := 𝓘(ℝ, V)
 private abbrev RayChart (r : Fin 6) := {p : MaximalChart × Fin 3 // chartFacet p.1 p.2 = r}
 
-local instance : T2Space (ℙ ℂ (ToricHomogeneousIndex → ℂ)) := complexProjectivization_t2Space ToricHomogeneousIndex
-local instance : ChartedSpace H X := toricRealCylinderChartedSpace
-local instance : IsManifold I ∞ X := toricRealCylinder_isManifold
+local instance toricRealCylinderQuotientHalfChartsLocalInstance1 : T2Space (ℙ ℂ (ToricHomogeneousIndex → ℂ)) := complexProjectivization_t2Space ToricHomogeneousIndex
+local instance toricRealCylinderQuotientHalfChartsLocalInstance2 : ChartedSpace H X := toricRealCylinderChartedSpace
+local instance toricRealCylinderQuotientHalfChartsLocalInstance3 : IsManifold I ∞ X := toricRealCylinder_isManifold
 
 /-- An ordinary free local sheet of the smooth toric cylinder. -/
 abbrev ToricRealCylinderFreeSheet := InvolutionLocalFreeSheet I toricRealCylinderSign

@@ -25,7 +25,7 @@ theorem restrictedQuotientChart_source (c : OpenPartialHomeomorph Q H) (U : Open
     (restrictedQuotientChart P hP c U).source = Subtype.val ⁻¹' (c.source ∩ U) := by
   rw [restrictedQuotientChart, OpenPartialHomeomorph.subtypeRestr_source, OpenPartialHomeomorph.restrOpen_source]
 
-private theorem restrictedQuotientChart_inverse (c : OpenPartialHomeomorph Q H) (U : Opens Q)
+theorem restrictedQuotientChart_inverse (c : OpenPartialHomeomorph Q H) (U : Opens Q)
     (z : H) (hz : z ∈ (restrictedQuotientChart P hP c U).target) :
     z ∈ c.target ∧ ((restrictedQuotientChart P hP c U).symm z).val = c.symm z := by
   let e := c.restrOpen U U.isOpen

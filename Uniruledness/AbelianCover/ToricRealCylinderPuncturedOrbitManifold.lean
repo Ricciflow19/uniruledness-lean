@@ -21,11 +21,11 @@ private abbrev I := 𝓡∂ 4
 private abbrev D (r : Fin 6) := ↥(toricRealRayDivisor r)
 private abbrev RayChart (r : Fin 6) := {p : MaximalChart × Fin 3 // chartFacet p.1 p.2 = r}
 
-local instance : T2Space (ℙ ℂ (ToricHomogeneousIndex → ℂ)) := complexProjectivization_t2Space ToricHomogeneousIndex
-local instance : T2Space Q := toricRealCylinderOrbit_t2Space
-local instance : CompactSpace Q := toricRealCylinderOrbit_compactSpace
-local instance : ChartedSpace H X := toricRealCylinderChartedSpace
-local instance : IsManifold I ∞ X := toricRealCylinder_isManifold
+local instance toricRealCylinderPuncturedOrbitManifoldLocalInstance1 : T2Space (ℙ ℂ (ToricHomogeneousIndex → ℂ)) := complexProjectivization_t2Space ToricHomogeneousIndex
+local instance toricRealCylinderPuncturedOrbitManifoldLocalInstance2 : T2Space Q := toricRealCylinderOrbit_t2Space
+local instance toricRealCylinderPuncturedOrbitManifoldLocalInstance3 : CompactSpace Q := toricRealCylinderOrbit_compactSpace
+local instance toricRealCylinderPuncturedOrbitManifoldLocalInstance4 : ChartedSpace H X := toricRealCylinderChartedSpace
+local instance toricRealCylinderPuncturedOrbitManifoldLocalInstance5 : IsManifold I ∞ X := toricRealCylinder_isManifold
 
 private def fixedRayIndex (b : Bool) : Fin 6 := if b then 5 else 0
 
@@ -212,6 +212,47 @@ theorem toricRealCylinderPuncturedOrbit_isManifold :
     · exact restrictedQuotientChart_transition_disjoint I toricRealCylinderPuncturedOrbit puncturedOrbit_nonempty
         (rayHalfChart ⟨b, a, x⟩) (rayHalfChart ⟨c, d, y⟩) (fixedRayOpen b) (fixedRayOpen c)
         (fixedRayOpen_disjoint_of_ne b c h)
+
+/-- The free local quotient chart regarded as a chart on the punctured orbit space. -/
+def toricRealCylinderPuncturedFreeChart (A : ToricRealCylinderFreeSheet) : OpenPartialHomeomorph P H :=
+  toricRealCylinderPuncturedOrbitChart (Sum.inl A)
+
+theorem toricRealCylinderPuncturedFreeChart_mem_atlas (A : ToricRealCylinderFreeSheet) :
+    letI := toricRealCylinderPuncturedOrbitChartedSpace
+    toricRealCylinderPuncturedFreeChart A ∈ atlas H P := by
+  letI := toricRealCylinderPuncturedOrbitChartedSpace
+  exact mem_range_self (Sum.inl A)
+
+theorem toricRealCylinderPuncturedFreeChart_source_iff (A : ToricRealCylinderFreeSheet) (p : P) :
+    p ∈ (toricRealCylinderPuncturedFreeChart A).source ↔ p.val ∈ toricRealCylinderOrbitProjection '' A.domain := by
+  change p ∈ (restrictedQuotientChart toricRealCylinderPuncturedOrbit puncturedOrbit_nonempty
+    (toricRealCylinderFreeOrbitChart A) ⊤).source ↔ _
+  rw [restrictedQuotientChart_source]
+  change (p.val ∈ (toricRealCylinderFreeOrbitChart A).source ∧ p.val ∈ (⊤ : Opens Q)) ↔ _
+  rw [show (toricRealCylinderFreeOrbitChart A).source = _ from A.chart_source I toricRealCylinderSign
+    toricRealCylinderSign_involutive toricRealCylinderSign_continuous]
+  change (p.val ∈ toricRealCylinderOrbitProjection '' A.domain ∧ True) ↔ _
+  exact ⟨And.left, fun h => ⟨h, trivial⟩⟩
+
+theorem toricRealCylinderPuncturedFreeChart_apply (A : ToricRealCylinderFreeSheet) (p : P)
+    (x : X) (hx : x ∈ A.domain) (he : p.val = toricRealCylinderOrbitProjection x) :
+    toricRealCylinderPuncturedFreeChart A p = A.ambientChart x := by
+  change toricRealCylinderFreeOrbitChart A p.val = _
+  rw [he]
+  exact A.chart_apply I toricRealCylinderSign toricRealCylinderSign_involutive toricRealCylinderSign_continuous x hx
+
+/-- The inverse free chart on the punctured orbit has the explicit
+representative supplied by the original ambient cylinder chart. -/
+theorem toricRealCylinderPuncturedFreeChart_inverse (A : ToricRealCylinderFreeSheet) (z : H)
+    (hz : z ∈ (toricRealCylinderPuncturedFreeChart A).target) :
+    z ∈ A.ambientChart.target ∧ A.ambientChart.symm z ∈ A.domain ∧
+      ((toricRealCylinderPuncturedFreeChart A).symm z).val =
+        toricRealCylinderOrbitProjection (A.ambientChart.symm z) := by
+  have h := restrictedQuotientChart_inverse toricRealCylinderPuncturedOrbit puncturedOrbit_nonempty
+    (toricRealCylinderFreeOrbitChart A) ⊤ z hz
+  obtain ⟨hT, hS, he⟩ := A.chart_inverse I toricRealCylinderSign toricRealCylinderSign_involutive
+    toricRealCylinderSign_continuous z h.1
+  exact ⟨hT, hS, h.2.trans he⟩
 
 end
 

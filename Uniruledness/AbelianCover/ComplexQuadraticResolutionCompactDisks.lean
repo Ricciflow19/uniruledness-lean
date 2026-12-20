@@ -16,8 +16,8 @@ private abbrev P := ComplexProjectiveLine
 private abbrev V := Fin 3 → ℂ
 private abbrev E := ↥complexQuadraticResolution
 
-local instance : T2Space P := complexProjectivization_t2Space (Fin 2)
-local instance : CompactSpace P := complexProjectivization_compactSpace (Fin 2)
+local instance complexQuadraticResolutionCompactDisksLocalInstance1 : T2Space P := complexProjectivization_t2Space (Fin 2)
+local instance complexQuadraticResolutionCompactDisksLocalInstance2 : CompactSpace P := complexProjectivization_compactSpace (Fin 2)
 
 private def fiberIndex (d : Fin 2) : Fin 3 := if d = 0 then 0 else 2
 

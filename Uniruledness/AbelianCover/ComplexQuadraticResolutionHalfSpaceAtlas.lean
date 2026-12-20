@@ -185,6 +185,35 @@ theorem complexQuadraticResolutionOpen_isManifold :
     (complexQuadraticResolutionHalfChart i) (complexQuadraticResolutionHalfChart j) ⊤ ⊤
     (complexQuadraticResolutionHalfChart_transition_contDiffOn i j)
 
+theorem complexQuadraticResolutionOpenHalfChart_mem_atlas (d : Fin 2) :
+    letI := complexQuadraticResolutionOpenChartedSpace
+    complexQuadraticResolutionOpenHalfChart d ∈ atlas H N := by
+  letI := complexQuadraticResolutionOpenChartedSpace
+  exact mem_range_self d
+
+theorem complexQuadraticResolutionOpenHalfChart_source_iff (d : Fin 2) (p : N) :
+    p ∈ (complexQuadraticResolutionOpenHalfChart d).source ↔ p.val ∈ (complexQuadraticResolutionChart d).source := by
+  rw [complexQuadraticResolutionOpenHalfChart, restrictedQuotientChart_source, complexQuadraticResolutionHalfChart_source]
+  simp
+
+theorem complexQuadraticResolutionOpenHalfChart_model_apply (d : Fin 2) (p : N) :
+    I (complexQuadraticResolutionOpenHalfChart d p) =
+      fourInteriorAmbient (complexQuadraticHalfModelLinearEquiv (complexQuadraticResolutionChart d p.val)) := rfl
+
+theorem complexQuadraticResolutionOpenHalfChart_inverse (d : Fin 2) (w : E) (hw : w ∈ range I)
+    (hz : I.symm w ∈ (complexQuadraticResolutionOpenHalfChart d).target) :
+    let u := complexQuadraticHalfModelLinearEquiv.symm (fourInteriorAmbientInverse w)
+    u ∈ (complexQuadraticResolutionChart d).target ∧
+      ((complexQuadraticResolutionOpenHalfChart d).symm (I.symm w)).val = complexQuadraticResolutionMap d u := by
+  have h := restrictedQuotientChart_inverse (toricRealCylinderResolutionOpen (1 / 4)) resolutionOpen_nonempty
+    (complexQuadraticResolutionHalfChart d) ⊤ (I.symm w) hz
+  refine ⟨mem_univ _, ?_⟩
+  have he : ((complexQuadraticResolutionOpenHalfChart d).symm (I.symm w)).val =
+      (complexQuadraticResolutionHalfChart d).symm (I.symm w) := h.2
+  rw [he]
+  change (complexQuadraticResolutionChart d).symm (complexQuadraticHalfModelChart.symm (I.symm w)) = _
+  rw [complexQuadraticHalfModelChart_inverse_ambient w hw, complexQuadraticResolutionChart_symm]
+
 end
 
 end Uniruledness.AbelianCover

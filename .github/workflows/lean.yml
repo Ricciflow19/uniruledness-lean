@@ -5022,4 +5022,24 @@ jobs:
           #print axioms Uniruledness.AbelianCover.complexQuadraticHalfModelLinearEquiv
           #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionHalfChart_transition_contDiffOn
           #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionOpen_isManifold
+          #print axioms Uniruledness.AbelianCover.restrictedQuotientChart_inverse
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPuncturedFreeChart_mem_atlas
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPuncturedFreeChart_source_iff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPuncturedFreeChart_apply
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderPuncturedFreeChart_inverse
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_exists_representative
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_apply
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_mem_source_of_representative
+          #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionOpenHalfChart_mem_atlas
+          #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionOpenHalfChart_source_iff
+          #print axioms Uniruledness.AbelianCover.complexQuadraticResolutionOpenHalfChart_inverse
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderIsolatedAffinePair_contDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderIsolatedAffinePairInverse_contDiff
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderIsolatedPointOfPair_contMDiffAt
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderIsolatedPointOfPair_left_inv
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderIsolatedPointOfPair_right_inv
+          #print axioms Uniruledness.AbelianCover.quadraticPairResolutionCoordinates_contDiffAt
+          #print axioms Uniruledness.AbelianCover.quadraticPairResolutionLift_eq
+          #print axioms Uniruledness.AbelianCover.quadraticPairResolutionCoordinates_exists_localInverse
+          #print axioms Uniruledness.AbelianCover.toricRealCylinderResolutionOverlap_contMDiffOn
           LEAN
