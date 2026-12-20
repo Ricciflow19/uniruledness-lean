@@ -5238,4 +5238,48 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationRealBlowupParam_chartChange
           #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPartialChart_change
           #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPartialChart_change_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationComplexCylinderFreeOrbit_nonempty
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFreePartialChart
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveSheet_free
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveSheetOrbit_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveSheetOrbit_isOpenMap
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveSheetOrbit_range
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveCoordinates_contDiffAt
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveSheet_coordinates
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFreeToPartialChart_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFreeToPartialChart_overlap_isOpen
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPartialToFree_overlap
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPartialToFree_overlap_isOpen
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPartialToFree_continuousOn
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompatibleAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFreeChart
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupChart
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFreeInclusion_openEmbedding
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDown_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDirection_inl
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDirection_param
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDirection_continuousOn_chart
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDirectionOpen_isOpen
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDirectionOpen_mem_exceptional
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowup_t2Space
+          #print axioms Uniruledness.AbelianCover.realProjective_exists_maximum_pivot
+          #print axioms Uniruledness.AbelianCover.realProjectivePivotCoordinates_norm_le_one
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeChart_apply_rep
+          #print axioms Uniruledness.AbelianCover.realNormalBlowupCompactDomain_isCompact
+          #print axioms Uniruledness.AbelianCover.realNormalBlowupCompactDomain_halfSpace_isCompact
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupOrbitPatch_isOpen
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupOrbitPatch_preimage
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupOrbitPatch_mem_fixed
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupPositiveMaximalRepresentative
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupFixedInclusion_chart
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompactAmbient_isCompact
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompactAmbient_subset_target
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompactChartImage_isCompact
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompactChartImage_subset
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupCompactChartImages_cover
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDown_localCompactPreimage
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDown_freeCompactPreimage
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupDown_exists_compactPreimage_neighborhood
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowup_compactSpace
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowup_compactHausdorff
           LEAN

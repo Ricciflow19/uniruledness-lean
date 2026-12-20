@@ -292,7 +292,7 @@ theorem normalizationRealIncidenceZeroBoundaryInverse_contMDiff :
     have hEq : realProjectiveCoordinateMap d (realProjectiveCoordinateChart d (m w).val.2.2) = (m w).val.2.2 :=
       (realProjectiveCoordinateChart d).left_inv hw
     exact (congrArg Subtype.val hEq).symm
-  let C := Classical.choice (normalizationRealPoint_exists_involutionChart q.val q.property)
+  let C := normalizationRealReflectionChart q
   let t := chartAt U q
   have hChart : t = C.fixedChart := rfl
   have hSource : (g z).val ∈ C.base.chart.source := hGz.symm ▸ C.base_mem
