@@ -5103,4 +5103,46 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedFillingBoundaryDiffeomorph
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedFilling_secondCountable
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedFillingBoundary_isManifold
+          #print axioms Uniruledness.AbelianCover.normalizedRealProjectiveMap_contDiffAt
+          #print axioms Uniruledness.AbelianCover.normalizedRealProjectiveMap_jacobian
+          #print axioms Uniruledness.AbelianCover.normalizedRealProjectiveMap_jacobian_pos_iff
+          #print axioms Uniruledness.AbelianCover.realProjectivePoint_mem_coordinateChart_iff
+          #print axioms Uniruledness.AbelianCover.realProjectivePoint_coordinateChart_apply
+          #print axioms Uniruledness.AbelianCover.realProjectiveLinearAction_rep
+          #print axioms Uniruledness.AbelianCover.realProjectiveLinearAction_comp
+          #print axioms Uniruledness.AbelianCover.realProjectiveLinearAction_family_continuous
+          #print axioms Uniruledness.AbelianCover.realProjectiveLinearActionCoordinates_contDiffAt
+          #print axioms Uniruledness.AbelianCover.realProjectiveLinearAction_chart_apply
+          #print axioms Uniruledness.AbelianCover.projectiveBundleLinearTransition_injective
+          #print axioms Uniruledness.AbelianCover.projectiveBundleTransition_self
+          #print axioms Uniruledness.AbelianCover.projectiveBundleTransition_comp
+          #print axioms Uniruledness.AbelianCover.projectiveBundleTransition_continuousOn
+          #print axioms Uniruledness.AbelianCover.realProjectiveBundleCore
+          #print axioms Uniruledness.AbelianCover.fiberBundleCore_compactTotalSpace
+          #print axioms Uniruledness.AbelianCover.fiberBundleCore_t2TotalSpace
+          #print axioms Uniruledness.AbelianCover.realProjectivePivotPermutation_sign
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeChart_cover
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeActionCoordinates_contDiffAt
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeAction_chart_apply
+          #print axioms Uniruledness.AbelianCover.projectiveTangentHalfModelLinearEquiv
+          #print axioms Uniruledness.AbelianCover.projectiveTangentHalfModelHomeomorph
+          #print axioms Uniruledness.AbelianCover.realProjectivePivotSplit_lift
+          #print axioms Uniruledness.AbelianCover.realHomogeneousPermutation_det
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeSplitLinearMap_det
+          #print axioms Uniruledness.AbelianCover.realProjectiveThreeActionCoordinates_jacobian
+          #print axioms Uniruledness.AbelianCover.projectiveBundleBlockLinear_det
+          #print axioms Uniruledness.AbelianCover.projectiveBundleBlockJacobian
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangentBundle_compactHausdorff
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangentLinearTransition_contMDiffOn
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangent_trivialization_change
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangentChart_cover
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangentChart_transition_point
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangentChart_transition_contDiffOn
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangent_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangent_isManifold
+          #print axioms Uniruledness.AbelianCover.projectivizedFourTangent_isBoundaryPoint_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveTangent_compactHausdorff
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveTangent_isManifold
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveTangent_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveTangent_isBoundaryPoint_iff
           LEAN
