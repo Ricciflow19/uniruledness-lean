@@ -4843,4 +4843,51 @@ jobs:
           #print axioms Uniruledness.AbelianCover.toricRealRayProjection_scale
           #print axioms Uniruledness.AbelianCover.toricRealRayProjection_zeroSection
           #print axioms Uniruledness.AbelianCover.toricRealRayProjection_mem_chart_iff
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.baseChart_eq_vertexMap
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.contDiffAt_of_radicalRepresentative
+          #print axioms Uniruledness.AbelianCover.normalizationRealBase_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealRadical_continuous
+          #print axioms Uniruledness.AbelianCover.realProjectiveCoordinateChart_branchFormula
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.realAffineDecode_eq
+          #print axioms Uniruledness.AbelianCover.NormalizationComplexAnalyticChart.realAffineDecode_contDiffAt
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceToricProjection_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneInclusion_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneInclusion_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroInclusion_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroInclusion_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidence_exists_smooth_affineCoordinates
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceBoundaryChartedSpace
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceBoundary_zero_or_one
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundary_mem_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundary_mem_iff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceBoundary_cover
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceBoundary_disjoint
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundaryMap_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundaryMap_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundaryInverse_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundary_left_inv
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundary_right_inv
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundary_left_inv
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundary_right_inv
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundaryInverse_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceOneBoundaryDiffeomorph
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundaryAmbient_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundaryInverse_contMDiff
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidenceZeroBoundaryDiffeomorph
+          #print axioms Uniruledness.AbelianCover.toricRealRayProjection_chart
+          #print axioms Uniruledness.AbelianCover.toricRealRayProductChart
+          #print axioms Uniruledness.AbelianCover.toricRealRayTransition_formula
+          #print axioms Uniruledness.AbelianCover.toricRealRayTransition_ne_zero
+          #print axioms Uniruledness.AbelianCover.realRayCoordinateSplit
+          #print axioms Uniruledness.AbelianCover.realRayDivisorCoordinateInclusion_zero
+          #print axioms Uniruledness.AbelianCover.toricRealRayDivisorChart
+          #print axioms Uniruledness.AbelianCover.toricRealRayDivisor_isManifold
+          #print axioms Uniruledness.AbelianCover.toricRealRayDivisor_compactSpace
+          #print axioms Uniruledness.AbelianCover.toricRealRayNormData_exists
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.coefficient_pos
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.squared_eq
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.squared_nonneg
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.squared_eq_zero_iff
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.squared_scale
+          #print axioms Uniruledness.AbelianCover.ToricRealRayNormData.coefficient_contDiff
           LEAN
