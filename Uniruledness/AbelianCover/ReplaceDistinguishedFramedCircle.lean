@@ -26,7 +26,7 @@ variable {M W Y ι : Type} [Finite ι] [DecidableEq ι] [TopologicalSpace M] [T2
 
 /-- Reassemble the distinguished surgery when the retained family is
 given under an equivalent indexing expression. -/
-private theorem reassemble_family_of_equal_data
+theorem exists_composed_distinguished_surgery_of_equal_retained_data
     (A : ι → FramedInteriorCircleTube (J n) M (n + 1)) (i : ι)
     [Nonempty {j : ι // j ≠ i}]
     {a b : ℝ} (ha : 0 < a) (hab : a < b)
@@ -289,7 +289,7 @@ theorem exists_replaced_distinguished_framedCircle_surgery
   let : Nonempty (circleSurgeryCap n (κ * b)) := ⟨⟨(0, q₀), by simpa using mul_pos hκ hb⟩⟩
   have hEqA : (fun l : I => A' l.val) = Ar := funext hA'
   have hEqτ : (fun l : I => τ l.val) = ρs := funext hτr
-  have hFinal := reassemble_family_of_equal_data A' i (mul_pos hκ ha) (mul_lt_mul_of_pos_left hab hκ)
+  have hFinal := exists_composed_distinguished_surgery_of_equal_retained_data A' i (mul_pos hκ ha) (mul_lt_mul_of_pos_left hab hκ)
     τ hτ Ar ρs hρs hEqA.symm hEqτ.symm B τB hAi.symm hτi.symm hκb RR B' τ' hτ'
     hL' hR' hRB' hCoords' T'
   exact ⟨B, κ, ContinuousMap.ext hBCore, hBTarget, hκ, hκ₁,

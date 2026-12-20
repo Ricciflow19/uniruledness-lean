@@ -4571,4 +4571,16 @@ jobs:
           #print axioms Uniruledness.AbelianCover.HasUniversallyCancelingFramedCoreAtMarkedLevel.to_homotopically_canceling
           #print axioms Uniruledness.AbelianCover.exists_homotopically_canceling_last_index_one
           #print axioms Uniruledness.AbelianCover.exists_family_surgery_after_canceling_distinguished_circle
+          #print axioms Uniruledness.AbelianCover.exists_marked_auxiliary_birth_surgery_at_psc_cut
+          #print axioms Uniruledness.AbelianCover.circleSurgeryCap_inclusion_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_restricted_caps
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_reindex
+          #print axioms Uniruledness.AbelianCover.retainedSomeEquiv
+          #print axioms Uniruledness.AbelianCover.exists_composed_distinguished_surgery_of_equal_retained_data
+          #print axioms Uniruledness.AbelianCover.exists_common_positive_bound_of_finite
+          #print axioms Uniruledness.AbelianCover.normally_generating_circle_maps_of_eq
+          #print axioms Uniruledness.AbelianCover.exists_composed_additional_framedCircle_surgery
+          #print axioms Uniruledness.AbelianCover.exists_lifted_auxiliary_framedCircle_family_surgery
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.simplyConnected_of_single_circle_surgery
+          #print axioms Uniruledness.AbelianCover.exists_indexOne_elimination_by_lifted_auxiliary_surgery
           LEAN

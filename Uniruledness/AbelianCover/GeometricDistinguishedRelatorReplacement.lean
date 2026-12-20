@@ -18,7 +18,7 @@ variable {M Y ι : Type} [Finite ι] [DecidableEq ι] [TopologicalSpace M] [T2Sp
   [PathConnectedSpace M] [LocallyPathConnectedSpace M] [TopologicalSpace Y] {n : ℕ}
   [ChartedSpace (Euc (n + 2)) M] [IsManifold (J n) ∞ M] [ChartedSpace (Euc (n + 2)) Y]
 
-private theorem exists_common_positive_bound {I : Type} [Finite I] (r : I → ℝ) (hr : ∀ i, 0 < r i) :
+theorem exists_common_positive_bound_of_finite {I : Type} [Finite I] (r : I → ℝ) (hr : ∀ i, 0 < r i) :
     ∃ t > 0, ∀ i, t < r i := by
   classical
   let := Fintype.ofFinite I
@@ -37,7 +37,7 @@ private theorem exists_common_positive_bound {I : Type} [Finite I] (r : I → �
 
 /-- Normal generation is unchanged when the retained parametrized
 core maps are equal. -/
-private theorem normally_generating_of_eq {I : Type} (f g : I → C(Circle, M))
+theorem normally_generating_circle_maps_of_eq {I : Type} (f g : I → C(Circle, M))
     (he : f = g)
     (h : ∀ (x : M) (s : ∀ i, Path x (f i 1)),
       Subgroup.normalClosure (range (fun i => transportedLoop (s i)
@@ -89,7 +89,7 @@ theorem exists_geometric_distinguished_relator_replacement
   let I := {j : ι // j ≠ i}
   obtain ⟨C, s, hs, A', hGerm, hDisj', hAvoid⟩ :=
     exists_framed_circle_representing_class_avoiding_finite_link (by omega : 4 < n + 1 + 1) hOrient o w A hDisj
-  obtain ⟨t, ht, htA⟩ := exists_common_positive_bound (fun j => (A' j).radius) (fun j => (A' j).radius_pos)
+  obtain ⟨t, ht, htA⟩ := exists_common_positive_bound_of_finite (fun j => (A' j).radius) (fun j => (A' j).radius_pos)
   have hb := ha.trans hab
   let κ := min 1 (t / b)
   have hκ : 0 < κ := lt_min zero_lt_one (div_pos ht hb)
@@ -103,7 +103,7 @@ theorem exists_geometric_distinguished_relator_replacement
     exists_shrunk_framedCircleFamilySurgeryCover A A' ha hab hκ hκ₁ hDisj hRad hκb
       (fun j p v _ => congrFun (hGerm j).2.2.2 (p, v)) ρ hρ hRadius
       (fun j => hBelow j b le_rfl) S
-  have hNormal' := normally_generating_of_eq (fun j : I => (A j.val).core)
+  have hNormal' := normally_generating_circle_maps_of_eq (fun j : I => (A j.val).core)
     (fun j : I => (A' j.val).core) (funext fun j => (hGerm j.val).1.symm) hNormal
   let Ar (j : I) := A' j.val
   have hDisjAr : Pairwise (fun j l => Disjoint (Ar j).tube.target (Ar l).tube.target) :=
