@@ -77,6 +77,42 @@ theorem exists_smooth_positive_determinant_path [Nontrivial ι]
     rw [show P t = diagonalScaleAt i (s t) * Q t from rfl, hQ₁ t ht, hs₁]
     simp [B, ← Matrix.mul_assoc, diagonalScaleAt_mul, mul_inv_cancel₀ hA.ne', diagonalScaleAt_one]
 
+/-- The positive-determinant path also exists in dimensions zero and one. -/
+theorem exists_smooth_positive_determinant_path_any_dimension
+    (A : Matrix ι ι ℝ) (hA : 0 < A.det) :
+    ∃ P : ℝ → Matrix ι ι ℝ, ContDiff ℝ ∞ P ∧
+      (∀ t, 0 < (P t).det) ∧ (∀ t ≤ 0, P t = 1) ∧ ∀ t ≥ 1, P t = A := by
+  by_cases h : Nontrivial ι
+  · let := h
+    exact exists_smooth_positive_determinant_path A hA
+  let := not_nontrivial_iff_subsingleton.mp h
+  let σ := Real.smoothTransition
+  let P (t : ℝ) := (1 - σ t) • (1 : Matrix ι ι ℝ) + σ t • A
+  have hP : ContDiff ℝ ∞ P := ((contDiff_const.sub Real.smoothTransition.contDiff).smul contDiff_const).add
+    (Real.smoothTransition.contDiff.smul contDiff_const)
+  refine ⟨P, hP, ?_, ?_, ?_⟩
+  · intro t
+    cases isEmpty_or_nonempty ι with
+    | inl hEmpty =>
+      let := hEmpty
+      simp
+    | inr hNonempty =>
+      let i := Classical.choice hNonempty
+      rw [Matrix.det_eq_elem_of_subsingleton _ i]
+      have hA' : 0 < A i i := Matrix.det_eq_elem_of_subsingleton A i ▸ hA
+      have hLower : min 1 (A i i) ≤ (1 - σ t) * 1 + σ t * A i i := by
+        have hσ₀ := Real.smoothTransition.nonneg t
+        have hσ₁ := Real.smoothTransition.le_one t
+        linarith [mul_le_mul_of_nonneg_left (min_le_left 1 (A i i)) (sub_nonneg.mpr hσ₁),
+          mul_le_mul_of_nonneg_left (min_le_right 1 (A i i)) hσ₀]
+      have hPos := (lt_min zero_lt_one hA').trans_le hLower
+      simpa [P, Matrix.add_apply, Matrix.smul_apply] using hPos
+  · intro t ht
+    simp [P, σ, Real.smoothTransition.zero_of_nonpos ht]
+  · intro t ht
+    simp [P, σ, Real.smoothTransition.one_of_one_le ht]
+
+
 end
 
 end Uniruledness.AbelianCover

@@ -4463,4 +4463,22 @@ jobs:
           #print axioms Uniruledness.AbelianCover.exists_transported_quadratic_positive_morse_disk_in_compact_band
           #print axioms Uniruledness.AbelianCover.HasTransportedMorseDisksOfUniqueConnection
           #print axioms Uniruledness.AbelianCover.exists_transported_morse_disks_of_unique_connection
+          #print axioms Uniruledness.AbelianCover.add_mem_submodule_iff_of_small_displacement
+          #print axioms Uniruledness.AbelianCover.exists_small_vertical_diffeomorphism
+          #print axioms Uniruledness.AbelianCover.HasSupportedHeightGermExtension
+          #print axioms Uniruledness.AbelianCover.exists_supported_height_germ_extension_threshold
+          #print axioms Uniruledness.AbelianCover.exists_supported_nearIdentity_height_diffeomorphism
+          #print axioms Uniruledness.AbelianCover.HasSupportedHeightGermExtension.comp
+          #print axioms Uniruledness.AbelianCover.exists_supported_linear_height_germ_of_path
+          #print axioms Uniruledness.AbelianCover.exists_supported_height_germ_extension_of_linear_path
+          #print axioms Uniruledness.AbelianCover.exists_smooth_positive_determinant_path_any_dimension
+          #print axioms Uniruledness.AbelianCover.exists_smooth_positive_transverse_frame_path_any_dimension
+          #print axioms Uniruledness.AbelianCover.exists_subspace_preserving_corrected_frame_path
+          #print axioms Uniruledness.AbelianCover.exists_height_preserving_ambient_extension_of_supported_chart_map
+          #print axioms Uniruledness.AbelianCover.exists_ambient_alignment_of_regular_height_charts_preserving_vertical_plane
+          #print axioms Uniruledness.AbelianCover.morseHeightWidthRegion
+          #print axioms Uniruledness.AbelianCover.isCompact_morseHeightWidthRegion
+          #print axioms Uniruledness.AbelianCover.exists_widened_morse_height_width_region
+          #print axioms Uniruledness.AbelianCover.exists_glued_morse_chart_of_matching_height_width_cores
+          #print axioms Uniruledness.AbelianCover.exists_ambient_alignment_of_regular_height_charts_preserving_horizontal_plane
           LEAN

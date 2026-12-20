@@ -20,8 +20,8 @@ set_option maxHeartbeats 4100000 in
 /-- The identity and a positive-determinant transverse
 linear map are joined by a smooth stationary path of
 invertible continuous linear maps. -/
-theorem exists_smooth_positive_transverse_frame_path
-    (hDim : 1 < finrank ℝ V) (A : V →L[ℝ] V) (hA : 0 < A.toLinearMap.det) :
+theorem exists_smooth_positive_transverse_frame_path_any_dimension
+    (A : V →L[ℝ] V) (hA : 0 < A.toLinearMap.det) :
     ∃ L : ℝ → V →L[ℝ] V, ContDiff ℝ ∞ L ∧
       (∀ t, (L t).IsInvertible) ∧
       (∀ t ≤ 0, L t = ContinuousLinearMap.id ℝ V) ∧ ∀ t ≥ 1, L t = A := by
@@ -30,9 +30,7 @@ theorem exists_smooth_positive_transverse_frame_path
     ((Matrix.toLin b b).trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
   let M := LinearMap.toMatrix b b A.toLinearMap
   have hM : 0 < M.det := by simpa [M] using hA
-  let : Nontrivial (Fin (finrank ℝ V)) :=
-    Fin.nontrivial_iff_two_le.mpr hDim
-  obtain ⟨P, hP, hPdet, hP₀, hP₁⟩ := exists_smooth_positive_determinant_path M hM
+  obtain ⟨P, hP, hPdet, hP₀, hP₁⟩ := exists_smooth_positive_determinant_path_any_dimension M hM
   let L (t : ℝ) := e (P t)
   refine ⟨L, (e.toContinuousLinearMap.contDiff.comp hP), ?_, ?_, ?_⟩
   · intro t
@@ -51,6 +49,15 @@ theorem exists_smooth_positive_transverse_frame_path
     change Matrix.toLin b b (LinearMap.toMatrix b b A.toLinearMap) v = A v
     rw [Matrix.toLin_toMatrix]
     rfl
+
+/-- The positive-determinant path in a transverse space of dimension at least two. -/
+theorem exists_smooth_positive_transverse_frame_path
+    (_hDim : 1 < finrank ℝ V) (A : V →L[ℝ] V) (hA : 0 < A.toLinearMap.det) :
+    ∃ L : ℝ → V →L[ℝ] V, ContDiff ℝ ∞ L ∧
+      (∀ t, (L t).IsInvertible) ∧
+      (∀ t ≤ 0, L t = ContinuousLinearMap.id ℝ V) ∧ ∀ t ≥ 1, L t = A :=
+  exists_smooth_positive_transverse_frame_path_any_dimension A hA
+
 
 end
 
