@@ -4765,4 +4765,34 @@ jobs:
           #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubic_contDiffAt
           #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubic_hasFDerivAt
           #print axioms Uniruledness.AbelianCover.realProjectiveAffineCubicDerivative_injective
+          #print axioms Uniruledness.AbelianCover.toricRealVertexMap_sign_compatible
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_vertexMap
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_involutive
+          #print axioms Uniruledness.AbelianCover.toricVertexSignExponent_table
+          #print axioms Uniruledness.AbelianCover.toricRealVertexSignMap_table
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_fixed_vertex_iff
+          #print axioms Uniruledness.AbelianCover.toricRealSignIsolatedPoint_fixed
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_fixed_last_chart
+          #print axioms Uniruledness.AbelianCover.toricRealSignIsolatedPoint_not_mem_other_chart
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_continuous
+          #print axioms Uniruledness.AbelianCover.toricRealSignInvolution_contMDiff
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_complexify
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_ne_zero
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_contDiff
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_projective_compatible
+          #print axioms Uniruledness.AbelianCover.toricRealBranchProjectiveMap_vertexMap
+          #print axioms Uniruledness.AbelianCover.toricRealBranchProjectiveMap_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationRealIncidence_zero_iff
+          #print axioms Uniruledness.AbelianCover.realToricBranchComplexDerivative_conj
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_fderiv_projection
+          #print axioms Uniruledness.AbelianCover.realToricBranchVector_active_differentials_surjective
+          #print axioms Uniruledness.AbelianCover.realToricBranchRatios_active_differentials_surjective
+          #print axioms Uniruledness.AbelianCover.realIncidenceLocalEquation_contDiffAt
+          #print axioms Uniruledness.AbelianCover.realIncidenceLocalEquation_spatial_fderiv_surjective
+          #print axioms Uniruledness.AbelianCover.involutionOrbitMap_isQuotientMap
+          #print axioms Uniruledness.AbelianCover.involutionOrbitMap_preimage_image
+          #print axioms Uniruledness.AbelianCover.involutionOrbitMap_isOpenMap
+          #print axioms Uniruledness.AbelianCover.involutionOrbitSpace_compactSpace
+          #print axioms Uniruledness.AbelianCover.involutionOrbitSpace_t2Space
+          #print axioms Uniruledness.AbelianCover.involution_exists_open_sheet
           LEAN
