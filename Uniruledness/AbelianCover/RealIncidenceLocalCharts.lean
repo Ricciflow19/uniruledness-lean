@@ -782,6 +782,76 @@ theorem normalizationRealIncidence_exists_smooth_affineCoordinates (p : M) :
   rw [contMDiffAt_iff]
   exact ⟨hCont, hV.contDiffWithinAt.congr_of_eventuallyEq hGerm (hEq z hz hT)⟩
 
+
+set_option maxHeartbeats 10000000 in
+/-- At parameter one, there exists an actual regular-fiber chart whose
+free coordinates are precisely the original toric affine coordinates. -/
+theorem realIncidenceChartData_exists_one_baseChart (p : M) (ht : p.val.1.val = 1) :
+    ∃ A : RealIncidenceChartData p, ∀ v ∈ A.ambient.source, (A.ambient v).2 = v.2.1 := by
+  have hExists : ∃ i : MaximalChart, p.val.2.1 ∈ (toricRealVertexChart i).source := by
+    letI := toricFixedRealChartedSpace
+    obtain ⟨i, hi⟩ := chart_mem_atlas U p.val.2.1
+    exact ⟨i, show p.val.2.1 ∈ (toricRealVertexChart i).source from hi.symm ▸ mem_chart_source U p.val.2.1⟩
+  obtain ⟨i, hI⟩ := hExists
+  obtain ⟨d, hD⟩ := realProjectiveCoordinateChart_cover p.val.2.2
+  let t := p.val.1
+  let z := toricRealVertexChart i p.val.2.1
+  let u := realProjectiveCoordinateChart d p.val.2.2
+  have hY : toricRealVertexMap i z = p.val.2.1 := (toricRealVertexChart i).left_inv hI
+  have hR : realProjectiveCoordinateMap d u = p.val.2.2 := (realProjectiveCoordinateChart d).left_inv hD
+  have hEq : realProjectiveCubicMap t (realProjectiveCoordinateMap d u) =
+      toricRealBranchProjectiveMap (toricRealVertexMap i z) := by rw [hR, hY]; exact p.property
+  have hd := realIncidenceLocalEquation_pivot_nonzero i d t z u hEq
+  obtain ⟨e, he, hS, hInv, hLevel, hBase, hPivot⟩ := realIncidenceLevelMap_exists_one_baseChart i d z u hd
+  have hCenter : incidenceCoords i d p ∈ e.source := by
+    change (p.val.1.val, z, u) ∈ e.source
+    rw [ht]
+    exact he
+  exact ⟨⟨i, d, e, ⟨hI, hD⟩, hCenter, hS, hInv, hLevel, hPivot⟩, hBase⟩
+
+private theorem RealIncidenceChartData.halfChart_transition_mem_groupoid {p q : M}
+    (A : RealIncidenceChartData p) (B : RealIncidenceChartData q) (a b : Bool) :
+    (A.halfChart a).symm.trans (B.halfChart b) ∈ contDiffGroupoid ∞ (𝓡∂ 4) := by
+  rw [contDiffGroupoid, mem_groupoid_of_pregroupoid, contDiffPregroupoid]
+  exact ⟨A.halfChart_transition_contDiffOn B a b, B.halfChart_transition_contDiffOn A b a⟩
+
+/-- Every explicit incidence half-space chart is in the maximal atlas,
+including the charts adapted to the toric projection at parameter one. -/
+theorem RealIncidenceChartData.halfChart_mem_maximalAtlas {p : M}
+    (A : RealIncidenceChartData p) (a : Bool) :
+    letI := normalizationRealIncidenceChartedSpace
+    A.halfChart a ∈ IsManifold.maximalAtlas (𝓡∂ 4) ∞ M := by
+  letI := normalizationRealIncidenceChartedSpace
+  rw [IsManifold.mem_maximalAtlas_iff, mem_maximalAtlas_iff]
+  rintro c ⟨q, rfl⟩
+  exact ⟨A.halfChart_transition_mem_groupoid (chosenIncidenceData q) a (chosenIncidenceUpper q),
+    (chosenIncidenceData q).halfChart_transition_mem_groupoid A (chosenIncidenceUpper q) a⟩
+
+/-- In a chart adapted to the toric projection, its actual half-space
+coordinates are the ordinary parameter coordinate and toric vertex coordinates. -/
+theorem RealIncidenceChartData.halfChart_base_model_apply {p q : M}
+    (A : RealIncidenceChartData p) (a : Bool)
+    (hBase : ∀ v ∈ A.ambient.source, (A.ambient v).2 = v.2.1)
+    (hq : q ∈ (A.halfChart a).source) :
+    (𝓡∂ 4) (A.halfChart a q) = incidenceHalfSpaceAmbient a
+      (q.val.1.val, toricRealVertexChart A.vertex q.val.2.1) := by
+  rw [A.halfChart_model_apply]
+  change incidenceHalfSpaceAmbient a (q.val.1.val, (A.ambient (incidenceCoords A.vertex A.pivot q)).2) = _
+  rw [hBase _ hq.1.2]
+  rfl
+
+theorem RealIncidenceChartData.halfChart_base_source {p q : M}
+    (A : RealIncidenceChartData p) (a : Bool) (hq : q ∈ (A.halfChart a).source) :
+    q.val.2.1 ∈ (toricRealVertexChart A.vertex).source ∧
+      incidenceParameterFlip a q.val.1.val < 1 := ⟨hq.1.1.1, hq.2⟩
+
+theorem RealIncidenceChartData.one_center_mem_halfChart {p : M} (A : RealIncidenceChartData p)
+    (ht : p.val.1.val = 1) : p ∈ (A.halfChart true).source := by
+  refine ⟨A.center_mem_chart_source, ?_⟩
+  change 1 - p.val.1.val < 1
+  rw [ht]
+  norm_num
+
 end
 
 end Uniruledness.AbelianCover
