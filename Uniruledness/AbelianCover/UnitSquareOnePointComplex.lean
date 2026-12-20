@@ -210,6 +210,28 @@ theorem unitSquareOnePointComplex_surjective : Surjective unitSquareOnePointComp
     have hRec : 1 - R / (1 + R) = (1 + R)⁻¹ := by field_simp; ring
     rw [hRec, inv_inv, smul_smul, mul_inv_cancel₀ hDen.ne', one_smul]
 
+/-- The closed unit complex disc is contained in the central
+three quarters of the second coordinate of the compactifying square. -/
+theorem unitSquareOnePointComplex_second_le_threeQuarters
+    (p : I × I) (z : ℂ) (h : unitSquareOnePointComplex p = (z : OnePoint ℂ))
+    (hz : ‖z‖ ≤ 1) : p.2.val ≤ 3 / 4 := by
+  have hr : squareRadius p < 1 := by
+    by_contra hh
+    exact (OnePoint.coe_ne_infty z) (h.symm.trans (ite_eq_right hh))
+  have hEq : squarePlane p = z := OnePoint.coe_injective (by
+    change squareCollapse p = (z : OnePoint ℂ) at h
+    simpa only [squareCollapse, ite_eq_left hr] using h)
+  have hMax : maxCoord (squarePlane p) ≤ 1 := hEq.symm ▸ ((maxCoord_le_norm z).trans hz)
+  change maxCoord ((1 - squareRadius p)⁻¹ • squareComplex p) ≤ 1 at hMax
+  have hDen : 0 < 1 - squareRadius p := sub_pos.mpr hr
+  rw [maxCoord_smul _ (inv_nonneg.mpr hDen.le)] at hMax
+  change (1 - squareRadius p)⁻¹ * squareRadius p ≤ 1 at hMax
+  rw [← div_eq_inv_mul, div_le_one hDen] at hMax
+  have hR : squareRadius p ≤ 1 / 2 := by linarith
+  have ht : |2 * p.2.val - 1| ≤ squareRadius p := le_max_right _ _
+  have h' := (abs_le.mp (ht.trans hR)).2
+  linarith
+
 /-- The continuous square collapse is a quotient map. -/
 theorem unitSquareOnePointComplex_isQuotientMap : IsQuotientMap unitSquareOnePointComplex :=
   unitSquareOnePointComplex.continuous.isClosedMap.isQuotientMap unitSquareOnePointComplex.continuous

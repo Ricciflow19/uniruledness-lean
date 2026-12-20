@@ -110,6 +110,54 @@ theorem exists_twoDiskSphere_map {M : Type*} [TopologicalSpace M]
   exact ⟨f, fun z => ContinuousMap.congr_fun hf (Sum.inl z),
     fun z => ContinuousMap.congr_fun hf (Sum.inr z)⟩
 
+set_option maxHeartbeats 6500000 in
+/-- A continuous family of two pairs of disk maps descends
+simultaneously through their equator identifications. -/
+theorem exists_twoDiskSphere_map_family {T M : Type*} [TopologicalSpace T] [CompactSpace T]
+    [T2Space T] [TopologicalSpace M] (F G : C(T × D, M))
+    (h : ∀ t (z : S), F (t, exceptionalWallLeftBoundary z) = G (t, exceptionalWallRightBoundary z)) :
+    ∃ f : C(T × OnePoint ℂ, M),
+      (∀ t z, f (t, wallSphereDiskChart 0 z) = F (t, z)) ∧
+      ∀ t z, f (t, wallSphereDiskChart 1 z) = G (t, z) := by
+  let P : C((T × D) ⊕ (T × D), T × OnePoint ℂ) :=
+    ⟨Sum.elim (fun z => (z.1, wallSphereDiskChart 0 z.2))
+      (fun z => (z.1, wallSphereDiskChart 1 z.2)),
+      continuous_sum_dom.mpr ⟨continuous_fst.prodMk ((wallSphereDiskChart 0).continuous.comp continuous_snd),
+        continuous_fst.prodMk ((wallSphereDiskChart 1).continuous.comp continuous_snd)⟩⟩
+  have hSurj : Surjective P := by
+    rintro ⟨t, z⟩
+    rcases wallSphereDiskChart_cover z with ⟨x, rfl⟩ | ⟨x, rfl⟩
+    · exact ⟨Sum.inl (t, x), rfl⟩
+    · exact ⟨Sum.inr (t, x), rfl⟩
+  have hQuot : IsQuotientMap P :=
+    P.continuous.isClosedMap.isQuotientMap P.continuous hSurj
+  let map : C((T × D) ⊕ (T × D), M) :=
+    ⟨Sum.elim F G, continuous_sum_dom.mpr ⟨F.continuous, G.continuous⟩⟩
+  have hFactors : FactorsThrough map P := by
+    intro x y he
+    rcases x with ⟨t, x⟩ | ⟨t, x⟩ <;> rcases y with ⟨s, y⟩ | ⟨s, y⟩
+    · have ht : t = s := congrArg Prod.fst he
+      subst s
+      have hx : x = y := Subtype.ext (OnePoint.coe_injective (congrArg Prod.snd he))
+      exact congrArg (fun z => F (t, z)) hx
+    · have ht : t = s := congrArg Prod.fst he
+      subst s
+      obtain ⟨z, hx, hy⟩ := same_diskChart_equator (congrArg Prod.snd he)
+      exact (congrArg (fun w => F (t, w)) hx).trans ((h t z).trans
+        (congrArg (fun w => G (t, w)) hy).symm)
+    · have ht : t = s := congrArg Prod.fst he
+      subst s
+      obtain ⟨z, hy, hx⟩ := same_diskChart_equator (congrArg Prod.snd he).symm
+      exact (congrArg (fun w => G (t, w)) hx).trans ((h t z).symm.trans
+        (congrArg (fun w => F (t, w)) hy).symm)
+    · have ht : t = s := congrArg Prod.fst he
+      subst s
+      exact congrArg (fun z => G (t, z)) (right_diskChart_injective (congrArg Prod.snd he))
+  let f := hQuot.lift map hFactors
+  have hf := hQuot.lift_comp map hFactors
+  exact ⟨f, fun t z => ContinuousMap.congr_fun hf (Sum.inl (t, z)),
+    fun t z => ContinuousMap.congr_fun hf (Sum.inr (t, z))⟩
+
 end
 
 end Uniruledness.AbelianCover

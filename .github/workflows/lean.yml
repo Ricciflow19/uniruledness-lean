@@ -4637,4 +4637,26 @@ jobs:
           #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_dual_sphere
           #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.sphereSpinSign_eq_one_iff_unbased_frame
           #print axioms Uniruledness.AbelianCover.sphereSpinSign_eq_one_of_projection_range_injection
+          #print axioms Uniruledness.AbelianCover.exists_tangentRange_transfer_through_openDiffeomorph
+          #print axioms Uniruledness.AbelianCover.projectionSphereFrame_of_homotopic
+          #print axioms Uniruledness.AbelianCover.squareRebase_freeHomotopy_constant_boundary
+          #print axioms Uniruledness.AbelianCover.onePointComplexSphereOfGenLoop_homotopic_of_boundarySweep
+          #print axioms Uniruledness.AbelianCover.exists_homotopic_sphere_with_prescribed_basepoint
+          #print axioms Uniruledness.AbelianCover.exists_sphere_lift_homotopic_of_secondHomotopy_surjective
+          #print axioms Uniruledness.AbelianCover.exists_based_tangent_projection_of_immersion
+          #print axioms Uniruledness.AbelianCover.HasUnframedTangentSphere
+          #print axioms Uniruledness.AbelianCover.exists_unframed_tangent_sphere_through_openEmbedding
+          #print axioms Uniruledness.AbelianCover.HasUnframedTangentSphere.of_openEmbedding_surjective_secondHomotopy
+          #print axioms Uniruledness.AbelianCover.unitSquareOnePointComplex_second_le_threeQuarters
+          #print axioms Uniruledness.AbelianCover.exists_sphere_sum_preserving_marked_disc
+          #print axioms Uniruledness.AbelianCover.normalization_diffeomorphic_mark_has_unframed_tangent_sphere
+          #print axioms Uniruledness.AbelianCover.HeightProductCollar.centralLevelDiffeomorph
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_framed_continuous_dual_sphere
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_outer_disk_of_marked_dual_sphere
+          #print axioms Uniruledness.AbelianCover.exists_twoDiskSphere_map_family
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_embedded_dual_sphere_of_outer_disk_with_full_right_mark
+          #print axioms Uniruledness.AbelianCover.exists_complexSphere_scale_homotopy
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.glued_dual_sphere_homotopic
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_dual_sphere_of_glued_mark
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_framed_dual_sphere
           LEAN

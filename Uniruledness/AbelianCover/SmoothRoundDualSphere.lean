@@ -38,36 +38,37 @@ namespace FramedCircleFamilySurgeryCover
 
 set_option maxHeartbeats 16000000 in
 set_option synthInstance.maxHeartbeats 750000 in
-/-- For a simply connected common exterior, the marked belt has a
-smooth embedded dual two-sphere. This sphere has a unique intersection
-with the family of belts, and in an ordinary affine coordinate
-near that point its embedding is exactly the complex cap plane. -/
-theorem exists_smooth_round_dual_sphere
-    [T2Space Y] [CompactSpace Y] [Nonempty Y] [IsManifold (H n) ∞ Y]
+/-- Interpret the two compatible affine formulas of a glued
+marked sphere in the native round-sphere manifold. -/
+theorem exists_smooth_round_dual_sphere_of_glued_mark
+    [T2Space Y] [IsManifold (H n) ∞ Y]
     (S : FramedCircleFamilySurgeryCover A a b (circleFamilySurgeryExterior a hρ) Y)
-    (hn : 3 ≤ n) (ha : 0 < a) (hab : a < b) (hRad : ∀ i, b < (A i).radius)
-    (hDisj : Pairwise (fun i j => Disjoint (A i).tube.target (A j).tube.target))
-    (hRadius : ∀ i p v, ‖v‖ ≤ b → ρ i ((A i).tube (p, v)) = ‖v‖)
-    (hOff : ∀ i, EqOn (ρ i) (fun _ => b) (A i).tube.targetᶜ)
-    (hSC : SimplyConnectedSpace (circleFamilySurgeryExterior a hρ))
-    (i : ι) (q : Sphere n) {r : ℝ} (har : a < r) (hrb : r < b) :
+    (hb : 0 < b) (i : ι) (q : Sphere n) {r : ℝ} (hr : 0 < r) (hrb : r < b)
+    (G : C(OnePoint ℂ, Y)) (hGEmb : IsClosedEmbedding G)
+    (g : ℂ → Y) (hg : ContMDiffOn (J ℂ) (H n) ∞ g (closedBall 0 3))
+    (hImm : ∀ z ∈ closedBall 0 3, Injective (mfderiv (J ℂ) (H n) g z))
+    (hLeft : ∀ z : ℂ, ∀ h : ‖z‖ < 5 / 4,
+      G (z : OnePoint ℂ) = S.capNormalDisk i q
+          ⟨(r / (5 / 2) : ℝ) • z, mem_ball_zero_iff.mpr (by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hr (by norm_num : 0 < (5 / 2 : ℝ)))]
+            exact (show r / (5 / 2 : ℝ) * ‖z‖ < r by nlinarith [hr]).trans hrb)⟩)
+    (hRight : ∀ z : ℂ, ‖z‖ < 1 → G (complexSphereInverseAffineChart z) = g ((5 / 2 : ℝ) • z))
+    (hZero : G ((0 : ℂ) : OnePoint ℂ) = S.beltSphere hb i q)
+    (hUnique : ∀ j z v, G z = S.beltSphere hb j v →
+      j = i ∧ z = ((0 : ℂ) : OnePoint ℂ) ∧ v = q) :
     ∃ (F : C(S₂, Y)) (p : S₂),
       ContMDiff (𝓡 2) (H n) ∞ F ∧ IsClosedEmbedding F ∧
       (∀ z, Injective (mfderiv (𝓡 2) (H n) F z)) ∧
       (let E := complexRoundSphereHomeomorph p (complexSphereHyperplaneCoordinates p)
-       F (E ((0 : ℂ) : OnePoint ℂ)) = S.beltSphere (ha.trans hab) i q ∧
+       F (E ((0 : ℂ) : OnePoint ℂ)) = S.beltSphere hb i q ∧
        (∀ z : ℂ, ∀ h : ‖z‖ < 5 / 4,
         F (E (z : OnePoint ℂ)) = S.capNormalDisk i q
           ⟨(r / (5 / 2) : ℝ) • z, mem_ball_zero_iff.mpr (by
-            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos (ha.trans har) (by norm_num : 0 < (5 / 2 : ℝ)))]
-            exact (show r / (5 / 2 : ℝ) * ‖z‖ < r by nlinarith [ha.trans har]).trans hrb)⟩) ∧
-       ∀ j z v, F z = S.beltSphere (ha.trans hab) j v →
-        j = i ∧ z = E ((0 : ℂ) : OnePoint ℂ) ∧ v = q) := by
-  obtain ⟨F₀, g, hF₀, hg, hEmb, hImm, hEq, hAvoid, hBelt⟩ :=
-    S.exists_smooth_embedded_dual_outer_disk hn ha hab hRad hDisj hRadius hOff hSC i q har hrb
-  obtain ⟨G, hGEmb, hLeft, hRight, hZero, hUnique⟩ :=
-    S.exists_embedded_dual_sphere_of_outer_disk (ha.trans hab) i q (ha.trans har) hrb F₀ hF₀
-      g hg hEmb hEq hAvoid hBelt
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos hr (by norm_num : 0 < (5 / 2 : ℝ)))]
+            exact (show r / (5 / 2 : ℝ) * ‖z‖ < r by nlinarith [hr]).trans hrb)⟩) ∧
+       (∀ j z v, F z = S.beltSphere hb j v →
+        j = i ∧ z = E ((0 : ℂ) : OnePoint ℂ) ∧ v = q) ∧
+       ∀ z : OnePoint ℂ, F (E z) = G z) := by
   let p : S₂ := ⟨EuclideanSpace.single (0 : Fin 3) 1, mem_sphere_zero_iff_norm.mpr (by simp)⟩
   let L := complexSphereHyperplaneCoordinates p
   let E := complexRoundSphereHomeomorph p L
@@ -82,10 +83,10 @@ theorem exists_smooth_round_dual_sphere
   have hFA₁ (z : ℂ) : F (A₁ z) = G (complexSphereInverseAffineChart z) := by
     change G (E.symm (E _)) = _; rw [E.symm_apply_apply]
   let c : ℝ := r / (5 / 2)
-  have hc : 0 < c := div_pos (ha.trans har) (by norm_num)
+  have hc : 0 < c := div_pos hr (by norm_num)
   have hcBound (z : ℂ) (hz : ‖z‖ < 5 / 4) : ‖c • z‖ < b := by
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos hc]
-    exact (show c * ‖z‖ < r by dsimp [c]; nlinarith [ha.trans har]).trans hrb
+    exact (show c * ‖z‖ < r by dsimp [c]; nlinarith [hr]).trans hrb
   let D₀ := scaleComplexDiffeomorph c hc.ne'
   let X := circleSurgeryComplexDisk b
   let O : Opens ℂ := ⟨D₀ ⁻¹' X, X.isOpen.preimage D₀.continuous⟩
@@ -164,10 +165,50 @@ theorem exists_smooth_round_dual_sphere
       exact hOuter z⁻¹ hInv
   refine ⟨F, p, (fun x => (hEvery x).1), F.continuous.isClosedEmbedding
     (hGEmb.injective.comp E.symm.injective), (fun x => (hEvery x).2), ?_⟩
-  refine ⟨hFA₀ 0 |>.trans hZero, fun z hz => (hFA₀ z).trans (hLeft z hz), ?_⟩
-  intro j z v hz
-  obtain ⟨hj, hZ, hv⟩ := hUnique j (E.symm z) v hz
-  exact ⟨hj, E.symm.injective (hZ.trans (E.symm_apply_apply _).symm), hv⟩
+  refine ⟨hFA₀ 0 |>.trans hZero, fun z hz => (hFA₀ z).trans (hLeft z hz), ?_, ?_⟩
+  · intro j z v hz
+    obtain ⟨hj, hZ, hv⟩ := hUnique j (E.symm z) v hz
+    exact ⟨hj, E.symm.injective (hZ.trans (E.symm_apply_apply _).symm), hv⟩
+  · intro z
+    change G (E.symm (E z)) = G z
+    rw [E.symm_apply_apply]
+
+set_option maxHeartbeats 16000000 in
+set_option synthInstance.maxHeartbeats 750000 in
+/-- For a simply connected common exterior, the marked belt has a
+smooth embedded dual two-sphere. This sphere has a unique intersection
+with the family of belts, and in an ordinary affine coordinate
+near that point its embedding is exactly the complex cap plane. -/
+theorem exists_smooth_round_dual_sphere
+    [T2Space Y] [CompactSpace Y] [Nonempty Y] [IsManifold (H n) ∞ Y]
+    (S : FramedCircleFamilySurgeryCover A a b (circleFamilySurgeryExterior a hρ) Y)
+    (hn : 3 ≤ n) (ha : 0 < a) (hab : a < b) (hRad : ∀ i, b < (A i).radius)
+    (hDisj : Pairwise (fun i j => Disjoint (A i).tube.target (A j).tube.target))
+    (hRadius : ∀ i p v, ‖v‖ ≤ b → ρ i ((A i).tube (p, v)) = ‖v‖)
+    (hOff : ∀ i, EqOn (ρ i) (fun _ => b) (A i).tube.targetᶜ)
+    (hSC : SimplyConnectedSpace (circleFamilySurgeryExterior a hρ))
+    (i : ι) (q : Sphere n) {r : ℝ} (har : a < r) (hrb : r < b) :
+    ∃ (F : C(S₂, Y)) (p : S₂),
+      ContMDiff (𝓡 2) (H n) ∞ F ∧ IsClosedEmbedding F ∧
+      (∀ z, Injective (mfderiv (𝓡 2) (H n) F z)) ∧
+      (let E := complexRoundSphereHomeomorph p (complexSphereHyperplaneCoordinates p)
+       F (E ((0 : ℂ) : OnePoint ℂ)) = S.beltSphere (ha.trans hab) i q ∧
+       (∀ z : ℂ, ∀ h : ‖z‖ < 5 / 4,
+        F (E (z : OnePoint ℂ)) = S.capNormalDisk i q
+          ⟨(r / (5 / 2) : ℝ) • z, mem_ball_zero_iff.mpr (by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos (ha.trans har) (by norm_num : 0 < (5 / 2 : ℝ)))]
+            exact (show r / (5 / 2 : ℝ) * ‖z‖ < r by nlinarith [ha.trans har]).trans hrb)⟩) ∧
+       ∀ j z v, F z = S.beltSphere (ha.trans hab) j v →
+        j = i ∧ z = E ((0 : ℂ) : OnePoint ℂ) ∧ v = q) := by
+  obtain ⟨F₀, g, hF₀, hg, hEmb, hImm, hEq, hAvoid, hBelt⟩ :=
+    S.exists_smooth_embedded_dual_outer_disk hn ha hab hRad hDisj hRadius hOff hSC i q har hrb
+  obtain ⟨G, hGEmb, hLeft, hRight, hZero, hUnique⟩ :=
+    S.exists_embedded_dual_sphere_of_outer_disk (ha.trans hab) i q (ha.trans har) hrb F₀ hF₀
+      g hg hEmb hEq hAvoid hBelt
+  obtain ⟨F, p, hSm, hEmbF, hImmF, hZeroF, hLocalF, hUniqueF, _⟩ :=
+    S.exists_smooth_round_dual_sphere_of_glued_mark (ha.trans hab) i q (ha.trans har) hrb
+      G hGEmb g hg hImm hLeft hRight hZero hUnique
+  exact ⟨F, p, hSm, hEmbF, hImmF, hZeroF, hLocalF, hUniqueF⟩
 
 end FramedCircleFamilySurgeryCover
 

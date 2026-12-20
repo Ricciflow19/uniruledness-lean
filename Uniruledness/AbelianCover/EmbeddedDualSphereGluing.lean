@@ -33,7 +33,7 @@ set_option synthInstance.maxHeartbeats 600000 in
 closed embedded sphere. Its first affine expression agrees with the
 smaller cap plane beyond the equator, and its other affine expression
 agrees with the scaled outer disk inside the equator. -/
-theorem exists_embedded_dual_sphere_of_outer_disk [IsManifold (H n) ∞ Y]
+theorem exists_embedded_dual_sphere_of_outer_disk_with_full_right_mark [IsManifold (H n) ∞ Y]
     (S : FramedCircleFamilySurgeryCover A a b (circleFamilySurgeryExterior a hρ) Y)
     (hb : 0 < b) (i : ι) (q : Sphere n) {r : ℝ} (hr : 0 < r) (hrb : r < b)
     (F : C(OnePoint ℂ, Y))
@@ -53,6 +53,7 @@ theorem exists_embedded_dual_sphere_of_outer_disk [IsManifold (H n) ∞ Y]
             exact (show smallCapRadius r * ‖z‖ < r by dsimp [smallCapRadius, R₀]; nlinarith).trans hrb)⟩) ∧
       (∀ z : ℂ, ‖z‖ < 1 → G (complexSphereInverseAffineChart z) = g (R₀ • z)) ∧
       G ((0 : ℂ) : OnePoint ℂ) = S.beltSphere hb i q ∧
+      (∀ z : D, G (wallSphereDiskChart 1 z) = g (R₀ • z.val)) ∧
       ∀ j z v, G z = S.beltSphere hb j v →
         j = i ∧ z = ((0 : ℂ) : OnePoint ℂ) ∧ v = q := by
   let c := smallCapRadius r
@@ -188,7 +189,7 @@ theorem exists_embedded_dual_sphere_of_outer_disk [IsManifold (H n) ∞ Y]
     change S.cap i ⟨(c • (0 : ℂ), q), _⟩ = S.cap i ⟨(0, q), _⟩
     congr 1
     exact Subtype.ext (by simp)
-  refine ⟨G, G.continuous.isClosedEmbedding hInj, hLeft, hRight, hZero, ?_⟩
+  refine ⟨G, G.continuous.isClosedEmbedding hInj, hLeft, hRight, hZero, hG', ?_⟩
   intro j z v hz
   rcases wallSphereDiskChart_cover z with ⟨w, rfl⟩ | ⟨w, rfl⟩
   · have he : In w = S.beltSphere hb j v := (hG w).symm.trans hz
@@ -204,6 +205,39 @@ theorem exists_embedded_dual_sphere_of_outer_disk [IsManifold (H n) ∞ Y]
     exact ⟨rfl, congrArg ((↑) : ℂ → OnePoint ℂ) hw, hv.symm⟩
   · have he := hBelt (hScaled w)
     exact (he (mem_iUnion.mpr ⟨j, v, (hG' w).symm.trans hz |>.symm⟩)).elim
+
+set_option maxHeartbeats 12500000 in
+set_option synthInstance.maxHeartbeats 600000 in
+/-- The embedded outer disk and its fixed cap collar determine a
+closed embedded sphere. Its first affine expression agrees with the
+smaller cap plane beyond the equator, and its other affine expression
+agrees with the scaled outer disk inside the equator. -/
+theorem exists_embedded_dual_sphere_of_outer_disk [IsManifold (H n) ∞ Y]
+    (S : FramedCircleFamilySurgeryCover A a b (circleFamilySurgeryExterior a hρ) Y)
+    (hb : 0 < b) (i : ι) (q : Sphere n) {r : ℝ} (hr : 0 < r) (hrb : r < b)
+    (F : C(OnePoint ℂ, Y))
+    (hF : ∀ z : D, F (wallSphereDiskChart 0 z) = S.beltCrossingDisk q hr hrb i z)
+    (g : ℂ → Y)
+    (hg : ContMDiffOn (J ℂ) (H n) ∞ g (closedBall 0 3))
+    (hEmb : IsClosedEmbedding (fun z : closedBall (0 : ℂ) 3 => g z.val))
+    (hEq : EqOn g (F.comp complexSphereInverseAffineChart) (closedBall 0 3 \ ball 0 2))
+    (hAvoid : Disjoint (g '' ball 0 2) (range (S.capNormalDisk i q)))
+    (hBelt : MapsTo g (closedBall 0 3) (⋃ j, range (S.beltSphere hb j))ᶜ) :
+    ∃ G : C(OnePoint ℂ, Y),
+      IsClosedEmbedding G ∧
+      (∀ z : ℂ, ∀ h : ‖z‖ < 5 / 4,
+        G (z : OnePoint ℂ) = S.capNormalDisk i q
+          ⟨smallCapRadius r • z, mem_ball_zero_iff.mpr (by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < smallCapRadius r)]
+            exact (show smallCapRadius r * ‖z‖ < r by dsimp [smallCapRadius, R₀]; nlinarith).trans hrb)⟩) ∧
+      (∀ z : ℂ, ‖z‖ < 1 → G (complexSphereInverseAffineChart z) = g (R₀ • z)) ∧
+      G ((0 : ℂ) : OnePoint ℂ) = S.beltSphere hb i q ∧
+      ∀ j z v, G z = S.beltSphere hb j v →
+        j = i ∧ z = ((0 : ℂ) : OnePoint ℂ) ∧ v = q := by
+  obtain ⟨G, hEmbG, hLeft, hRight, hZero, _, hUnique⟩ :=
+    S.exists_embedded_dual_sphere_of_outer_disk_with_full_right_mark hb i q hr hrb F hF
+      g hg hEmb hEq hAvoid hBelt
+  exact ⟨G, hEmbG, hLeft, hRight, hZero, hUnique⟩
 
 end FramedCircleFamilySurgeryCover
 
