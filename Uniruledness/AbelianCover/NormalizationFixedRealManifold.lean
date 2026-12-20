@@ -102,15 +102,24 @@ theorem NormalizationRealInvolutionChart.fixedChart_symm_coe {p : F} (C : Normal
 theorem NormalizationRealInvolutionChart.fixedChart_center_mem {p : F} (C : NormalizationRealInvolutionChart p.val) :
     p ∈ C.fixedChart.source := C.ambientChart_center_mem
 
-private def chosenReflection (p : F) : NormalizationRealInvolutionChart p.val :=
-  Classical.choice (normalizationRealPoint_exists_involutionChart p.val p.property)
+/-- Use reflection charts whose differentials also intertwine the
+original complex structure. -/
+def normalizationRealReflectionChart (p : F) : NormalizationRealInvolutionChart p.val :=
+  (normalizationRealPoint_exists_complex_involutionChart p.val p.property).choose
+
+theorem normalizationRealReflectionChart_complex (p : F) (v : V)
+    (hv : v ∈ (normalizationRealReflectionChart p).coordinates.source) (u : V) :
+    fderiv ℝ (normalizationRealReflectionChart p).coordinates v (Complex.I • u) =
+      (-(fderiv ℝ (normalizationRealReflectionChart p).coordinates v u).2,
+        (fderiv ℝ (normalizationRealReflectionChart p).coordinates v u).1) :=
+  (normalizationRealPoint_exists_complex_involutionChart p.val p.property).choose_spec v hv u
 
 /-- The fixed set of the actual conjugation has a three-dimensional real atlas. -/
 @[instance_reducible]
 def normalizationRealFixedChartedSpace : ChartedSpace U F where
-  atlas := range fun p => (chosenReflection p).fixedChart
-  chartAt p := (chosenReflection p).fixedChart
-  mem_chart_source p := (chosenReflection p).fixedChart_center_mem
+  atlas := range fun p => (normalizationRealReflectionChart p).fixedChart
+  chartAt p := (normalizationRealReflectionChart p).fixedChart
+  mem_chart_source p := (normalizationRealReflectionChart p).fixedChart_center_mem
   chart_mem_atlas p := mem_range_self p
 
 set_option maxRecDepth 3072 in
@@ -125,8 +134,8 @@ theorem normalizationRealFixedPoints_isManifold :
   intro c d hc hd
   obtain ⟨p, rfl⟩ := hc
   obtain ⟨q, rfl⟩ := hd
-  let C := chosenReflection p
-  let D := chosenReflection q
+  let C := normalizationRealReflectionChart p
+  let D := normalizationRealReflectionChart q
   let E := C.fixedChart
   let H := D.fixedChart
   intro v hv
@@ -149,6 +158,41 @@ theorem normalizationRealFixedPoints_isManifold :
     change (D.ambientChart (C.ambientChart.symm (realSlice w))).1 = (D.ambientChart (E.symm w).val).1
     rw [hBack w hw]
   exact (hSmooth.congr_of_eventuallyEq hNear.symm).contDiffWithinAt
+
+
+theorem normalizationRealReflectionChart_fixed_mem_atlas (p : F) :
+    letI := normalizationRealFixedChartedSpace
+    (normalizationRealReflectionChart p).fixedChart ∈ atlas U F :=
+  mem_range_self p
+
+/-- The original fixed chart transition is the tangential block of
+the actual complex-compatible reflection-chart transition. The
+transverse block is its complex-unit image. -/
+theorem normalizationRealReflectionChart_normalDerivative (p q : F) (x : U)
+    (hx : x ∈ ((normalizationRealReflectionChart p).fixedChart.symm.trans
+      (normalizationRealReflectionChart q).fixedChart).source) (u : U) :
+    let C := normalizationRealReflectionChart p
+    let D := normalizationRealReflectionChart q
+    fderiv ℝ (fun z => D.ambientChart (C.ambientChart.symm z)) (x, 0) (0, u) =
+      (0, fderiv ℝ (fun y => D.fixedChart (C.fixedChart.symm y)) x u) := by
+  let C := normalizationRealReflectionChart p
+  let D := normalizationRealReflectionChart q
+  have hAmbient : (x, (0 : U)) ∈ (C.ambientChart.symm.trans D.ambientChart).source := by
+    refine ⟨hx.1, ?_⟩
+    change C.ambientChart.symm (realSlice x) ∈ D.ambientChart.source
+    rw [← C.fixedChart_symm_coe x hx.1]
+    exact hx.2
+  have hNormal := C.ambientTransition_normalDerivative D
+    (normalizationRealReflectionChart_complex p) (normalizationRealReflectionChart_complex q) x hAmbient u
+  have hGerm : (fun y : U => D.fixedChart (C.fixedChart.symm y)) =ᶠ[𝓝 x]
+      (fun y : U => (D.ambientChart (C.ambientChart.symm (y, 0))).1) := by
+    filter_upwards [C.fixedChart.open_target.eventually_mem hx.1] with y hy
+    rw [D.fixedChart_apply, C.fixedChart_symm_coe y hy]
+    rfl
+  change fderiv ℝ (fun z => D.ambientChart (C.ambientChart.symm z)) (x, 0) (0, u) =
+    (0, fderiv ℝ (fun y => D.fixedChart (C.fixedChart.symm y)) x u)
+  rw [hGerm.fderiv_eq]
+  exact hNormal
 
 end
 

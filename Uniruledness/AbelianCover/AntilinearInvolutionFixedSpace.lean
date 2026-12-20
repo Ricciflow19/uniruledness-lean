@@ -124,6 +124,46 @@ theorem conjugateLinearInvolution_exists_split_coordinates (D : V →L[ℝ] V)
   rw [hD]
   exact Prod.ext rfl (L.map_neg _)
 
+
+/-- The same fixed-space splitting intertwines multiplication by the
+complex unit with the usual quarter-turn in the two real factors. -/
+theorem conjugateLinearInvolution_exists_complex_split_coordinates (D : V →L[ℝ] V)
+    (hInv : ∀ v, D (D v) = v)
+    (hAnti : ∀ (r : ℂ) (v : V), D (r • v) = starRingEnd ℂ r • D v) :
+    ∃ E : V ≃L[ℝ] ((Fin 3 → ℝ) × (Fin 3 → ℝ)),
+      (∀ v, E (D v) = ((E v).1, -(E v).2)) ∧
+      ∀ v, E (Complex.I • v) = (-(E v).2, (E v).1) := by
+  let K := conjugateLinearFixedSpaceComplexification D hInv hAnti
+  let L : conjugateLinearFixedSpace D ≃L[ℝ] (Fin 3 → ℝ) :=
+    ContinuousLinearEquiv.ofFinrankEq (by rw [conjugateLinearFixedSpace_finrank D hInv hAnti]; simp)
+  let E := K.symm.trans (L.prodCongr L)
+  refine ⟨E, ?_, ?_⟩
+  · intro v
+    have hD : K.symm (D v) = ((K.symm v).1, -(K.symm v).2) := by
+      apply K.injective
+      rw [K.apply_symm_apply]
+      have h := fixedComplexification_involute D hAnti (K.symm v)
+      change D (K (K.symm v)) = K ((K.symm v).1, -(K.symm v).2) at h
+      rwa [K.apply_symm_apply] at h
+    change (L.prodCongr L) (K.symm (D v)) = ((L.prodCongr L (K.symm v)).1, -(L.prodCongr L (K.symm v)).2)
+    rw [hD]
+    exact Prod.ext rfl (L.map_neg _)
+  · intro v
+    have hI : K.symm (Complex.I • v) = (-(K.symm v).2, (K.symm v).1) := by
+      apply K.injective
+      rw [K.apply_symm_apply]
+      let x := K.symm v
+      have h : Complex.I • K x = K (-x.2, x.1) := by
+        change Complex.I • (x.1.val + Complex.I • x.2.val) =
+          -x.2.val + Complex.I • x.1.val
+        rw [smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, add_comm]
+      rw [show K x = v from K.apply_symm_apply v] at h
+      exact h
+    change (L.prodCongr L) (K.symm (Complex.I • v)) =
+      (-(L.prodCongr L (K.symm v)).2, (L.prodCongr L (K.symm v)).1)
+    rw [hI]
+    exact Prod.ext (L.map_neg _) rfl
+
 end
 
 end Uniruledness.AbelianCover
