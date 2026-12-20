@@ -4610,4 +4610,31 @@ jobs:
           #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.pullback
           #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.pullback_spinSign_eq_one_iff
           #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.exists_odd_pullback_class_of_surjective
+          #print axioms Uniruledness.AbelianCover.complexSphereInverseAffineChart
+          #print axioms Uniruledness.AbelianCover.complexSphereInverseAffineChart_apply
+          #print axioms Uniruledness.AbelianCover.complexSphereInverseAffineChart_ne_origin
+          #print axioms Uniruledness.AbelianCover.circleSurgeryComplexDisk
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.capNormalDisk
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.capNormalDisk_injective
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.capNormalDisk_smooth_immersion
+          #print axioms Uniruledness.AbelianCover.dualSphereOuterAnnulus
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.dualSphere_outerAffine_smooth_immersion
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.isClosed_beltSphere_union
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_embedded_dual_outer_disk
+          #print axioms Uniruledness.AbelianCover.complexSphereHyperplaneCoordinates
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_infty
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_coe
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_coe_val
+          #print axioms Uniruledness.AbelianCover.complexSphereOppositeCoordinates
+          #print axioms Uniruledness.AbelianCover.complexSphereOppositeCoordinates_val
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_inverseAffine
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_affine_localDiffeomorph
+          #print axioms Uniruledness.AbelianCover.complexRoundSphereHomeomorph_inverseAffine_localDiffeomorph
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_embedded_dual_sphere_of_outer_disk
+          #print axioms Uniruledness.AbelianCover.contMDiffAt_of_comp_localDiffeomorph
+          #print axioms Uniruledness.AbelianCover.smooth_immersionAt_of_comp_localDiffeomorph
+          #print axioms Uniruledness.AbelianCover.FramedCircleFamilySurgeryCover.exists_smooth_round_dual_sphere
+          #print axioms Uniruledness.AbelianCover.BasedEuclideanProjectionFamily.sphereSpinSign_eq_one_iff_unbased_frame
+          #print axioms Uniruledness.AbelianCover.sphereSpinSign_eq_one_of_projection_range_injection
           LEAN

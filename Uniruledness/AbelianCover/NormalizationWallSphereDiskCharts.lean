@@ -51,6 +51,23 @@ private theorem complexInverseChart_continuous : Continuous complexInverseChart 
     filter_upwards [isOpen_compl_singleton.mem_nhds (show z ∈ ({0}ᶜ : Set ℂ) from hz)] with w hw
     exact ite_eq_right hw
 
+/-- The full inverse affine chart of the compactified complex plane. -/
+def complexSphereInverseAffineChart : C(ℂ, OnePoint ℂ) :=
+  ⟨complexInverseChart, complexInverseChart_continuous⟩
+
+@[simp] theorem complexSphereInverseAffineChart_apply (z : ℂ) :
+    complexSphereInverseAffineChart z = if z = 0 then ∞ else (z⁻¹ : ℂ) := rfl
+
+/-- The affine chart at infinity never takes the value of the origin
+of the other affine chart. -/
+theorem complexSphereInverseAffineChart_ne_origin (z : ℂ) :
+    complexSphereInverseAffineChart z ≠ ((0 : ℂ) : OnePoint ℂ) := by
+  rw [complexSphereInverseAffineChart_apply]
+  split_ifs with hz
+  · exact (OnePoint.coe_ne_infty _).symm
+  · intro h
+    exact inv_ne_zero hz (OnePoint.coe_injective h)
+
 /-- The two compactified affine charts restricted to their unit discs. -/
 def wallSphereDiskChart (e : Fin 2) : C(D, OnePoint ℂ) :=
   if e = 0 then ⟨fun z => (z.val : OnePoint ℂ), OnePoint.continuous_coe.comp continuous_subtype_val⟩
