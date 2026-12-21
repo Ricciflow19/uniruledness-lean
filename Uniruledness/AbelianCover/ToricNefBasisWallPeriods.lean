@@ -93,7 +93,7 @@ private theorem wallChernForm_area (k : Fin 3) (w : WallIndex) (e : Fin 2) (z : 
   have hLog : ContDiffAt ℝ 2 (fun y => Real.log (m y)) (L w e z) :=
     (density_smooth k i).contDiffAt.log hPos.ne'
   have h := extDeriv_complexPotentialOneForm_comp_of_holomorphic hLog ((L w e).analyticAt z)
-  rw [((L w e).restrictScalars ℝ).hasFDerivAt.fderiv] at h
+  rw [((L w e).hasFDerivAt.restrictScalars ℝ).fderiv] at h
   change hermitianLineCurvature (wallDensity k w e) z =
     (hermitianLineCurvature m (L w e z)).compContinuousLinearMap ((L w e).restrictScalars ℝ) at h
   change (1 / (4 * Real.pi)) * (-(hermitianLineCurvature m (L w e z)).compContinuousLinearMap

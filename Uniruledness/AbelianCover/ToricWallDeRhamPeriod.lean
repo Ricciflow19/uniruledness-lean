@@ -161,11 +161,11 @@ private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
     have hFunc : (fun y => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (ψ e y)) =
         fun y => (F (L w e y)).compContinuousLinearMap (fderiv ℝ (L w e) y) := by
       funext y
-      rw [(Lr w e).hasFDerivAt.fderiv]
+      rw [((L w e).hasFDerivAt.restrictScalars ℝ).fderiv]
       rfl
     have hL : ContDiffAt ℝ 2 (L w e : ℂ → V) z := (Lr w e).contDiff.contDiffAt
     rw [hFunc,extDeriv_pullback hF hL (by simp)]
-    rw [(Lr w e).hasFDerivAt.fderiv]
+    rw [((L w e).hasFDerivAt.restrictScalars ℝ).fderiv]
     change ((η.val i (L w e z)).compContinuousLinearMap (Lr w e)) ![1,Complex.I] = _
     rw [hAt]
   change (∑ e : Fin 2, ∫ z in ball (0 : ℂ) 1, wallAreaDensity w η e z) = 0
@@ -196,7 +196,7 @@ theorem toricWallDeRhamPeriod_pos_of_kahler (w : WallIndex) (a : Cohomology) (ha
   have h (e : Fin 2) : 0 < ∫ z in ball (0 : ℂ) 1, wallAreaDensity w η e z := by
     have hPos (z : ℂ) : 0 < wallAreaDensity w η e z := by
       have hp := wallComplexAffineAxis_positive_area w e (hP (wallChart w e) (L w e z) (mem_vertexTarget (wallChart w e) (L w e z))) z
-      rw [(Lr w e).hasFDerivAt.fderiv] at hp
+      rw [((L w e).hasFDerivAt.restrictScalars ℝ).fderiv] at hp
       exact hp
     have hAE : 0 ≤ᵐ[volume.restrict (ball (0 : ℂ) 1)] wallAreaDensity w η e :=
       Filter.Eventually.of_forall fun z => (hPos z).le
