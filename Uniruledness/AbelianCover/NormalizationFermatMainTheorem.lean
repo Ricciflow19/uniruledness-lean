@@ -39,6 +39,8 @@ local instance mainPowerCharts (m : ℕ) : ChartedSpace (W m) (T m) := fermatPow
 local instance mainPowerSmooth (m : ℕ) : IsManifold 𝓘(ℝ,W m) ω (T m) := fermatPower_isManifold m ℝ
 local instance mainProductCharts (m : ℕ) : ChartedSpace (E m) (X m) := productSelfChartedSpace
 local instance mainProductSmooth (m : ℕ) : IsManifold 𝓘(ℝ,E m) ω (X m) := productSelf_isManifold
+local instance mainBasePath : PathConnectedSpace Z := normalizationComplexPoints_pathConnected
+local instance mainFermatPath : PathConnectedSpace fermatProjectiveComplexCurve := fermatProjectiveComplexCurve_pathConnectedSpace
 
 private abbrev c (p : Z) := chartAt V p
 private abbrev A {M Y L : Type*} [TopologicalSpace M] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
