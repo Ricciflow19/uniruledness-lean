@@ -260,6 +260,27 @@ def normalizationRealFixedFillingBoundaryDiffeomorph :
   exact (normalizationRealIncidenceZeroBoundaryDiffeomorph.trans retainedIncidenceBoundaryDiffeomorph.symm).trans D
 
 
+/-- The fixed-locus boundary identification is the original incidence
+zero inclusion followed by the inclusion of the retained left piece. -/
+theorem normalizationRealFixedFillingBoundaryDiffeomorph_apply (p : F) :
+    (normalizationRealFixedFillingBoundaryDiffeomorph p).val =
+      openOverlapGlueInl normalizationRealFixedFillingOverlap
+        (zeroIncidenceBoundaryToRetained (normalizationRealIncidenceZeroBoundaryDiffeomorph p)).val := by
+  have hB (y : B) : I.IsInteriorPoint y :=
+    I.isInteriorPoint_iff_isInteriorPoint_val.mpr y.property
+  let h := exists_openOverlapGlue_boundaryDiffeomorph_of_interiorRight I
+    (halfSpaceLinearBoundaryCoordinates 3) normalizationRealFixedFillingOverlap
+      fillingOverlap_spec.2.2.1 fillingOverlap_spec.2.2.2 hB
+  exact Classical.choose_spec h _
+
+/-- Inclusion of the retained real incidence piece into the actual
+four-dimensional filling is an injective local diffeomorphism. -/
+theorem normalizationRealFixedFilling_left_isLocalDiffeomorph :
+    IsLocalDiffeomorph I I ∞ (openOverlapGlueInl normalizationRealFixedFillingOverlap) :=
+  isLocalDiffeomorph_of_lifted_charts_withCorners I
+    (openOverlapGlueInl_isOpenEmbedding normalizationRealFixedFillingOverlap)
+    (fun c hc => Or.inl ⟨c,hc,rfl⟩)
+
 /-- The compact smooth filling is second countable, as required for
 smooth partitions of unity and the tangent bundle constructions. -/
 theorem normalizationRealFixedFilling_secondCountable :

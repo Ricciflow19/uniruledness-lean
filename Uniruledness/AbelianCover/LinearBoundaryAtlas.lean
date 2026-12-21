@@ -138,6 +138,20 @@ def linearBoundaryChartedSpace : ChartedSpace F (I.boundary M) where
   mem_chart_source p := mem_chart_source H p.1
   chart_mem_atlas p := mem_range_self p
 
+/-- The boundary chart is the projection of the corresponding ambient
+extended chart. -/
+theorem linearBoundary_chartAt_apply (p q : I.boundary M) :
+    letI := linearBoundaryChartedSpace I B (M := M)
+    chartAt F p q = B.project (extChartAt I p.val q.val) := rfl
+
+/-- The inverse boundary chart has the ambient inverse chart as its
+underlying point, at the zero normal coordinate. -/
+theorem linearBoundary_chartAt_symm_coe (p : I.boundary M) (z : F) :
+    letI := linearBoundaryChartedSpace I B (M := M)
+    z ∈ (chartAt F p).target →
+      ((chartAt F p).symm z).val = (extChartAt I p.val).symm (B.inclusion z) :=
+  linearBoundaryChart_symm_coe I B p z
+
 set_option maxHeartbeats 6200000 in
 /-- The boundary atlas is smooth on the full linear boundary model. -/
 theorem linearBoundary_isManifold :

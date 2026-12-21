@@ -335,11 +335,15 @@ private theorem RealIncidenceChartData.halfChart_model_apply {p q : M} (A : Real
 
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 10000000 in
-/-- The changes of actual incidence half-space charts are smooth in the
-ordinary Euclidean extensions of those charts. -/
-theorem RealIncidenceChartData.halfChart_transition_contDiffOn {p q : M} (A : RealIncidenceChartData p) (B : RealIncidenceChartData q)
-    (a b : Bool) : ContDiffOn ℝ ∞ ((𝓡∂ 4) ∘ (A.halfChart a).symm.trans (B.halfChart b) ∘ (𝓡∂ 4).symm)
-      ((𝓡∂ 4).symm ⁻¹' ((A.halfChart a).symm.trans (B.halfChart b)).source ∩ range (𝓡∂ 4)) := by
+/-- Every incidence chart overlap has a single ordinary extension that
+is smooth on a full neighborhood of each point of the actual overlap. -/
+theorem RealIncidenceChartData.halfChart_transition_extension {p q : M} (A : RealIncidenceChartData p) (B : RealIncidenceChartData q)
+    (a b : Bool) :
+    let I := 𝓡∂ 4
+    let S := I.symm ⁻¹' ((A.halfChart a).symm.trans (B.halfChart b)).source ∩ range I
+    ∃ F : E4 → E4,
+      EqOn (I ∘ (A.halfChart a).symm.trans (B.halfChart b) ∘ I.symm) F S ∧
+      ∀ w ∈ S, ∀ᶠ w' in 𝓝 w, ContDiffAt ℝ ∞ F w' := by
   let I := 𝓡∂ 4
   let c := A.halfChart a
   let d := B.halfChart b
@@ -356,6 +360,7 @@ theorem RealIncidenceChartData.halfChart_transition_contDiffOn {p q : M} (A : Re
     have hChange := A.coords_transition B hrA hrB
     change I (d r) = _
     rw [B.halfChart_model_apply, hChange, hC]
+  refine ⟨F,hEquation,?_⟩
   intro w hw
   have hwS : w ∈ S := hw
   let y := I.symm w
@@ -398,17 +403,62 @@ theorem RealIncidenceChartData.halfChart_transition_contDiffOn {p q : M} (A : Re
     have hy := (toricRealVertexChart_transition_contDiffAt A.vertex B.vertex v.2.1 hBase).comp v h1
     have hr := (realProjectiveCoordinateChart_transition_contDiffAt A.pivot B.pivot v.2.2 hRad).comp v h2
     exact contDiff_fst.contDiffAt.prodMk (hy.prodMk hr)
-  have hOut : ContDiffAt ℝ ∞ (ambientOutput B b) u := by
-    have hSmooth := B.smooth.contDiffAt (B.ambient.open_source.mem_nhds hB)
-    exact (incidenceHalfSpaceAmbient_contDiff b).contDiffAt.comp u
-      (contDiff_fst.contDiffAt.prodMk (contDiff_snd.contDiffAt.comp u hSmooth))
-  have hLocal : ContDiffAt ℝ ∞ F w := by
-    rw [hU] at hOut
-    rw [hC] at hChange hOut
-    have hMiddle := hChange.comp w hInv
-    have hCombined := hOut.comp w hMiddle
-    exact hCombined
-  exact hLocal.contDiffWithinAt.congr (fun w' hw' => hEquation w' hw') (hEquation w hwS)
+  let g (x : E4) := A.ambient.symm (ambientInputEmbedding A.pivot a x)
+  let h := ambientIncidenceTransition A B
+  have hgNear : ∀ᶠ x in 𝓝 w, ContDiffAt ℝ ∞ g x := by
+    have hN := (ambientInputEmbedding_contDiff A.pivot a).continuous.continuousAt.eventually
+      (A.ambient.open_target.eventually_mem hTarget)
+    filter_upwards [hN] with x hx
+    exact (A.smooth_inverse.contDiffAt (A.ambient.open_target.mem_nhds hx)).comp x
+      (ambientInputEmbedding_contDiff A.pivot a).contDiffAt
+  have hY : Continuous (toricRealVertexMap A.vertex) :=
+    ((toricComplexVertexMap_openEmbedding A.vertex).continuous.comp realToricCoordinateInclusion.continuous).subtype_mk _
+  have hR : Continuous (realProjectiveCoordinateMap A.pivot) := continuousOn_univ.mp (by
+    have h := (realProjectiveCoordinateChart A.pivot).symm.continuousOn
+    change ContinuousOn (realProjectiveCoordinateMap A.pivot) (realProjectiveCoordinateChart A.pivot).target at h
+    rw [realProjectiveCoordinateChart_target] at h
+    exact h)
+  have hBaseNear : ∀ᶠ x : E A.pivot in 𝓝 v, toricRealVertexMap A.vertex x.2.1 ∈ (toricRealVertexChart B.vertex).source :=
+    (hY.comp (continuous_fst.comp continuous_snd)).continuousAt.eventually
+      ((toricRealVertexChart B.vertex).open_source.eventually_mem hBase)
+  have hRadNear : ∀ᶠ x : E A.pivot in 𝓝 v, realProjectiveCoordinateMap A.pivot x.2.2 ∈ (realProjectiveCoordinateChart B.pivot).source :=
+    (hR.comp (continuous_snd.comp continuous_snd)).continuousAt.eventually
+      ((realProjectiveCoordinateChart B.pivot).open_source.eventually_mem hRad)
+  have hhNear : ∀ᶠ x in 𝓝 v, ContDiffAt ℝ ∞ h x := by
+    filter_upwards [hBaseNear,hRadNear] with x hxY hxR
+    have h1 : ContDiffAt ℝ ∞ (fun v : E A.pivot => v.2.1) x := (contDiff_fst.comp contDiff_snd).contDiffAt
+    have h2 : ContDiffAt ℝ ∞ (fun v : E A.pivot => v.2.2) x := (contDiff_snd.comp contDiff_snd).contDiffAt
+    have hy := (toricRealVertexChart_transition_contDiffAt A.vertex B.vertex x.2.1 hxY).comp x h1
+    have hr := (realProjectiveCoordinateChart_transition_contDiffAt A.pivot B.pivot x.2.2 hxR).comp x h2
+    exact contDiff_fst.contDiffAt.prodMk (hy.prodMk hr)
+  have hgT : Tendsto g (𝓝 w) (𝓝 v) := by
+    have hG : ContinuousAt g w := hInv.continuousAt
+    change Tendsto g (𝓝 w) (𝓝 (g w)) at hG
+    have he : g w = v := hC.symm
+    rw [he] at hG
+    exact hG
+  have hhT : Tendsto h (𝓝 v) (𝓝 u) := by
+    have hH : ContinuousAt h v := hChange.continuousAt
+    change Tendsto h (𝓝 v) (𝓝 (h v)) at hH
+    have he : h v = u := hU.symm
+    rw [he] at hH
+    exact hH
+  have hOutNear : ∀ᶠ x in 𝓝 u, ContDiffAt ℝ ∞ (ambientOutput B b) x := by
+    filter_upwards [B.ambient.open_source.eventually_mem hB] with x hx
+    have hSmooth := B.smooth.contDiffAt (B.ambient.open_source.mem_nhds hx)
+    exact (incidenceHalfSpaceAmbient_contDiff b).contDiffAt.comp x
+      (contDiff_fst.contDiffAt.prodMk (contDiff_snd.contDiffAt.comp x hSmooth))
+  filter_upwards [hgNear,hgT.eventually hhNear,(hhT.comp hgT).eventually hOutNear] with x hg hh hout
+  exact hout.comp x (hh.comp x hg)
+
+/-- The changes of actual incidence half-space charts are smooth in the
+ordinary Euclidean extensions of those charts. -/
+theorem RealIncidenceChartData.halfChart_transition_contDiffOn {p q : M} (A : RealIncidenceChartData p) (B : RealIncidenceChartData q)
+    (a b : Bool) : ContDiffOn ℝ ∞ ((𝓡∂ 4) ∘ (A.halfChart a).symm.trans (B.halfChart b) ∘ (𝓡∂ 4).symm)
+      ((𝓡∂ 4).symm ⁻¹' ((A.halfChart a).symm.trans (B.halfChart b)).source ∩ range (𝓡∂ 4)) := by
+  obtain ⟨F,hEq,hF⟩ := A.halfChart_transition_extension B a b
+  intro w hw
+  exact ((hF w hw).self_of_nhds).contDiffWithinAt.congr (fun _ hx => hEq hx) (hEq hw)
 
 private def chosenIncidenceData (p : M) := Classical.choice (realIncidenceChartData_exists p)
 private def chosenIncidenceUpper (p : M) : Bool := if p.val.1.val < 1 then false else true
@@ -429,6 +479,22 @@ def normalizationRealIncidenceChartedSpace : ChartedSpace H4 M where
   chartAt p := (chosenIncidenceData p).halfChart (chosenIncidenceUpper p)
   mem_chart_source := chosenIncidenceHalfChart_center
   chart_mem_atlas p := mem_range_self p
+
+/-- In the chosen actual incidence atlas, extensions can be chosen smooth
+on ordinary open neighborhoods of every overlap point. -/
+theorem normalizationRealIncidence_chartTransition_extensions :
+    letI := normalizationRealIncidenceChartedSpace
+    ∀ (c e : OpenPartialHomeomorph M H4), c ∈ atlas H4 M → e ∈ atlas H4 M →
+      let I := 𝓡∂ 4
+      let S := I.symm ⁻¹' (c.symm.trans e).source ∩ range I
+      ∃ F : E4 → E4, EqOn (I ∘ c.symm.trans e ∘ I.symm) F S ∧
+        ∀ w ∈ S, ∀ᶠ w' in 𝓝 w, ContDiffAt ℝ ∞ F w' := by
+  letI := normalizationRealIncidenceChartedSpace
+  intro c e hc he
+  obtain ⟨p,rfl⟩ := hc
+  obtain ⟨q,rfl⟩ := he
+  exact (chosenIncidenceData p).halfChart_transition_extension (chosenIncidenceData q)
+    (chosenIncidenceUpper p) (chosenIncidenceUpper q)
 
 /-- The compact real incidence deformation is a genuine smooth four-manifold with boundary. -/
 theorem normalizationRealIncidence_isManifold :
