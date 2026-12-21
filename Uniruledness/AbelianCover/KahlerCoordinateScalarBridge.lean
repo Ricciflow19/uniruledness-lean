@@ -196,6 +196,70 @@ private theorem frame_double_trace_eq (H : Mat (I := I)) (hH : H.PosDef) (R : V 
   rw [hermitianRealPair_eq_inner H hH]
   rfl
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem adapted_frame_scalar_of_basis
+    (H : V (I := I) → Mat (I := I)) (z : V (I := I)) (hP : (H z).PosDef)
+    (R : V (I := I) → V (I := I) → Mat (I := I))
+    (hAll : ∀ (B : Module.Basis (I × Fin 2) ℝ (V (I := I))),
+      (∀ i j, hermitianRealPair (H z) (B i) (B j) = (1 : Matrix (I × Fin 2) (I × Fin 2) ℝ) i j) →
+      let C := kahlerBasisCoordinateEquiv B
+      let g := kahlerRealCoordinateMetric C H
+      coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
+        ∑ i : I × Fin 2, ∑ j : I × Fin 2, hermitianRealPair (H z) (R (B j) (B i) *ᵥ B i) (B j)) :
+    letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hP
+    letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hP.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hP.posSemidef
+    letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+    ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+      let C := kahlerBasisCoordinateEquiv (kahlerRealOrthonormalFrame b).toBasis
+      let g := kahlerRealCoordinateMetric C H
+      coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
+        ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+          (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
+  letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hP
+  letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hP.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hP.posSemidef
+  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  intro b
+  let B := (kahlerRealOrthonormalFrame b).toBasis
+  exact (hAll B (frame_pair_is_unit (H z) hP b)).trans (frame_double_trace_eq (H z) hP R b)
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem arbitrary_frame_scalar_of_basis
+    (C : E (J := J) ≃L[ℝ] V (I := I)) (H : V (I := I) → Mat (I := I))
+    (z : V (I := I)) (hP : (H z).PosDef) (R : V (I := I) → V (I := I) → Mat (I := I))
+    (hAll : ∀ (B : Module.Basis (I × Fin 2) ℝ (V (I := I))),
+      (∀ i j, hermitianRealPair (H z) (B i) (B j) = (1 : Matrix (I × Fin 2) (I × Fin 2) ℝ) i j) →
+      let D := kahlerBasisCoordinateEquiv B
+      let g := kahlerRealCoordinateMetric D H
+      coordinateScalarCurvature g (coordinateChristoffel g) (D.symm z) =
+        ∑ i : I × Fin 2, ∑ j : I × Fin 2, hermitianRealPair (H z) (R (B j) (B i) *ᵥ B i) (B j))
+    (hInv : ∀ (B : Module.Basis (I × Fin 2) ℝ (V (I := I))),
+        let D := kahlerBasisCoordinateEquiv B
+        let g := kahlerRealCoordinateMetric C H
+        let g' := kahlerRealCoordinateMetric D H
+        coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
+          coordinateScalarCurvature g' (coordinateChristoffel g') (D.symm z)) :
+    letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hP
+    letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hP.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hP.posSemidef
+    ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+      let g := kahlerRealCoordinateMetric C H
+      coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
+        ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+          (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
+  have hAdapt := adapted_frame_scalar_of_basis H z hP R hAll
+  letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hP
+  letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hP.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hP.posSemidef
+  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  intro b
+  exact (hInv (kahlerRealOrthonormalFrame b).toBasis).trans (hAdapt b)
+
+set_option maxRecDepth 4096 in
 set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In any unitary frame of a Kähler metric, the scalar Ricci trace is
@@ -218,19 +282,9 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
       coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
         ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
           (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
-  have hAll (B : Module.Basis (I × Fin 2) ℝ (V (I := I)))
-      (hB : ∀ i j, hermitianRealPair (H z) (B i) (B j) = (1 : Matrix (I × Fin 2) (I × Fin 2) ℝ) i j) :=
-    kahlerCoordinateScalar_eq_adaptedRicciTrace H form z hH hPos hClosed hForm B hB
-  letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
-  letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
-  letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
-  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
-  dsimp only
-  intro b
-  let B := (kahlerRealOrthonormalFrame b).toBasis
-  exact (hAll B (frame_pair_is_unit (H z) hPos.self_of_nhds b)).trans
-    (frame_double_trace_eq (H z) hPos.self_of_nhds
-      (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z) b)
+  exact adapted_frame_scalar_of_basis H z hPos.self_of_nhds
+    (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z)
+    (fun B hB => kahlerCoordinateScalar_eq_adaptedRicciTrace H form z hH hPos hClosed hForm B hB)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 3000000 in
@@ -256,16 +310,10 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace
           (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
   have hEntries (i j : I) : ContDiffAt ℝ 2 (fun p => H p i j) z :=
     matrixEntry_contDiffAt i j hH.self_of_nhds
-  have hInv (B : Module.Basis (I × Fin 2) ℝ (V (I := I))) :=
-    kahlerRealCoordinateScalar_invariant C (kahlerBasisCoordinateEquiv B) H z hEntries hPos
-  have hAdapt := kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates H form z hH hPos hClosed hForm
-  letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
-  letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
-  letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
-  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
-  dsimp only
-  intro b
-  exact (hInv (kahlerRealOrthonormalFrame b).toBasis).trans (hAdapt b)
+  exact arbitrary_frame_scalar_of_basis C H z hPos.self_of_nhds
+    (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z)
+    (fun B hB => kahlerCoordinateScalar_eq_adaptedRicciTrace H form z hH hPos hClosed hForm B hB)
+    (fun B => kahlerRealCoordinateScalar_invariant C (kahlerBasisCoordinateEquiv B) H z hEntries hPos)
 
 end
 
