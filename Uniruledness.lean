@@ -2312,3 +2312,15 @@ import Uniruledness.AbelianCover.ToricWallProjectiveLineMap
 import Uniruledness.AbelianCover.FramedGlobalSectionCartier
 
 import Uniruledness.AbelianCover.ToricNefPullbackCartier
+
+import Uniruledness.AbelianCover.LocalAlgebraLengthFinrank
+
+import Uniruledness.AbelianCover.ArtinianAlgebraLocalLength
+
+import Uniruledness.AbelianCover.FiniteFreeAlgebraFiberLength
+
+import Uniruledness.AbelianCover.PrimeLocalizationQuotientLength
+
+import Uniruledness.AbelianCover.FiniteFreeAlgebraQuotientRank
+
+import Uniruledness.AbelianCover.FinitePolynomialFiberOrders

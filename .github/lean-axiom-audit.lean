@@ -5735,3 +5735,25 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricNefBasisAlgebraicLine_nonnegative
 
 #print axioms Uniruledness.AbelianCover.toricNefBasisAlgebraicLine_pullback_effective
+
+#print axioms Uniruledness.AbelianCover.localAlgebra_finrank_eq_length_mul_residueDegree
+
+#print axioms Uniruledness.AbelianCover.artinianAlgebra_finrank_eq_sum_localLength_mul_residueDegree
+
+#print axioms Uniruledness.AbelianCover.finiteFreeAlgebra_fiber_localLength_sum
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationQuotientEquiv
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationQuotient_length
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationQuotient_residueFieldEquiv
+
+#print axioms Uniruledness.AbelianCover.finiteFreeAlgebra_quotient_finrank_eq
+
+#print axioms Uniruledness.AbelianCover.finiteFreePolynomialAlgebra_quotient_finrank_eq
+
+#print axioms Uniruledness.AbelianCover.finiteFreePolynomialAlgebra_fiber_order_sum
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_fiber_order_sum
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_fiber_finite
