@@ -108,7 +108,7 @@ theorem normalizationFermatExample_kahlerNativeScalar_exists_negative_point {m :
   have hDim : Fintype.card (P m) = 2 + m + 1 := by simp; omega
   have hEq := atlasKahlerScalarWedge_eq_coordinateScalarCurvature (2 + m) hDim (model m) D
     form hJ hPos i x hx (S i x) (hS i x hx)
-  exact ⟨i,x,hx,hEq ▸ hs⟩
+  exact ⟨i,x,hx,lt_of_eq_of_lt hEq.symm hs⟩
 
 end
 

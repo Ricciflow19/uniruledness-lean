@@ -315,6 +315,31 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace
     (fun B hB => kahlerCoordinateScalar_eq_adaptedRicciTrace H form z hH hPos hClosed hForm B hB)
     (fun B => kahlerRealCoordinateScalar_invariant C (kahlerBasisCoordinateEquiv B) H z hEntries hPos)
 
+set_option maxHeartbeats 1500000 in
+/-- A scalar coefficient equal to every real Ricci trace is negative if
+those traces are negative in every unitary frame. -/
+theorem kahlerScalar_neg_of_frameTrace (H : Mat (I := I)) (hP : H.PosDef)
+    (R : V (I := I) → V (I := I) → Mat (I := I)) (s : ℝ)
+    (hEq : letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hP
+           letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hP.posSemidef
+           letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hP.posSemidef
+           ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+             s = ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+               (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i))
+    (hNeg : letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hP
+            letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hP.posSemidef
+            letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hP.posSemidef
+            ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+              (∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+                (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i)) < 0) : s < 0 := by
+  letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hP
+  letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hP.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hP.posSemidef
+  let b : OrthonormalBasis I ℂ (V (I := I)) :=
+    (stdOrthonormalBasis ℂ (V (I := I))).reindex (Fintype.equivFinOfCardEq
+      (show Fintype.card I = Module.finrank ℂ (V (I := I)) by simp)).symm
+  exact lt_of_eq_of_lt (hEq b) (hNeg b)
+
 end
 
 end Uniruledness.AbelianCover

@@ -20,7 +20,7 @@ private abbrev c (p : Z) := chartAt V p
 private abbrev A := holomorphicAtlasDerivative c
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 12000000 in
+set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In any real linear coordinates, the Levi–Civita scalar curvature of
 every Kähler metric on the original threefold is negative somewhere. -/
@@ -45,17 +45,10 @@ theorem normalizationKahlerNativeScalar_exists_negative_point
     (hNear.mono fun y hy => ⟨(hSmooth.contDiffAt ((c q).open_target.mem_nhds hy)).differentiableAt (by simp),
       closedChartTwoForms_closed η q y hy⟩)
     (hNear.mono (hAssoc q))
-  letI : NormedAddCommGroup V := (H q x).toNormedAddCommGroup (hPos q x hq)
-  letI : SeminormedAddCommGroup V := (H q x).toSeminormedAddCommGroup (hPos q x hq).posSemidef
-  letI : InnerProductSpace ℂ V := (H q x).toInnerProductSpace (hPos q x hq).posSemidef
-  letI : InnerProductSpace ℝ V := InnerProductSpace.complexToReal
-  let b : OrthonormalBasis (Fin 3) ℂ V :=
-    (stdOrthonormalBasis ℂ V).reindex (Fintype.equivFinOfCardEq (show Fintype.card (Fin 3) = Module.finrank ℂ V by simp)).symm
-  refine ⟨q,hq,?_⟩
-  change coordinateScalarCurvature (kahlerRealCoordinateMetric D (H q))
-    (coordinateChristoffel (kahlerRealCoordinateMetric D (H q))) (D.symm x) < 0
-  rw [hEq b]
-  exact hTrace b
+  exact ⟨q,hq,kahlerScalar_neg_of_frameTrace (H q x) (hPos q x hq)
+    (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection (H q)) x)
+    (coordinateScalarCurvature (kahlerRealCoordinateMetric D (H q))
+      (coordinateChristoffel (kahlerRealCoordinateMetric D (H q))) (D.symm x)) hEq hTrace⟩
 
 end
 
