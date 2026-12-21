@@ -6593,3 +6593,221 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricGeometricCurveChowEquiv
 
 #print axioms Uniruledness.AbelianCover.toricGeometricCurveChowEquiv_apply
+
+#print axioms Uniruledness.AbelianCover.fanCurveMonomials
+
+#print axioms Uniruledness.AbelianCover.fanChowCurves
+
+#print axioms Uniruledness.AbelianCover.fanCurveDegreeVector
+
+#print axioms Uniruledness.AbelianCover.chowDegree_generator_mul_basis
+
+#print axioms Uniruledness.AbelianCover.fanCurveDegreeVector_monomials
+
+#print axioms Uniruledness.AbelianCover.fanCurveClassOfDegrees
+
+#print axioms Uniruledness.AbelianCover.fanCurveClassOfDegrees_mem
+
+#print axioms Uniruledness.AbelianCover.fanCurveDegreeVector_classOfDegrees
+
+#print axioms Uniruledness.AbelianCover.fanCurveClassOfDegrees_monomials
+
+#print axioms Uniruledness.AbelianCover.fanCurveClassOfDegrees_degreeVector
+
+#print axioms Uniruledness.AbelianCover.fanChowCurveDegreeEquiv
+
+#print axioms Uniruledness.AbelianCover.toricGeometricFanCurveEquiv
+
+#print axioms Uniruledness.AbelianCover.toricGeometricFanCurveEquiv_pairing
+
+#print axioms Uniruledness.AbelianCover.chowClass_mul_eq_curveMonomials
+
+#print axioms Uniruledness.AbelianCover.chowClass_mul_mem_fanChowCurves
+
+#print axioms Uniruledness.AbelianCover.chowClass_basisRay
+
+#print axioms Uniruledness.AbelianCover.fanCurveDegreeVector_chowClass_mul
+
+#print axioms Uniruledness.AbelianCover.chowGenerator_mul_curve_basis
+
+#print axioms Uniruledness.AbelianCover.chowGenerator_mul_curveMonomials
+
+#print axioms Uniruledness.AbelianCover.chowGenerator_mul_fanChowCurves
+
+#print axioms Uniruledness.AbelianCover.toricGeometricFanCurveEquiv_wall
+
+#print axioms Uniruledness.AbelianCover.distinctBoundaryPair_commonChart_iff
+
+#print axioms Uniruledness.AbelianCover.chowClass_boundaryPair_zero_of_no_wall
+
+#print axioms Uniruledness.AbelianCover.toricBoundaryPairChowClass
+
+#print axioms Uniruledness.AbelianCover.toricBoundaryPair_wall_geometry
+
+#print axioms Uniruledness.AbelianCover.toricBoundaryPair_empty_geometry
+
+#print axioms Uniruledness.AbelianCover.toricBoundaryPairChowClass_fan
+
+#print axioms Uniruledness.AbelianCover.toricNefCurveChowIntersection
+
+#print axioms Uniruledness.AbelianCover.toricClosedCurveSectionZeroCycle
+
+#print axioms Uniruledness.AbelianCover.toricNefCurveChowIntersection_class
+
+#print axioms Uniruledness.AbelianCover.toricGeometricFanTopClass
+
+#print axioms Uniruledness.AbelianCover.toricNefCurveChowIntersection_fan
+
+#print axioms Uniruledness.AbelianCover.toricWeilFanProduct_mem_curves
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_fan
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_add_left
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_comm
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_add_right
+
+#print axioms Uniruledness.AbelianCover.toricBoundaryCombinationIntersection
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_disjoint_boundaries
+
+#print axioms Uniruledness.AbelianCover.basisPairLeftDivisor
+
+#print axioms Uniruledness.AbelianCover.basisPairRightDivisor
+
+#print axioms Uniruledness.AbelianCover.divisorBasisRay
+
+#print axioms Uniruledness.AbelianCover.basisPairLeftDivisor_coordinates
+
+#print axioms Uniruledness.AbelianCover.basisPairRightDivisor_coordinates
+
+#print axioms Uniruledness.AbelianCover.basisPairDivisors_disjoint
+
+#print axioms Uniruledness.AbelianCover.basisPairDivisors_effective
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorBasis
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorBasis_fan
+
+#print axioms Uniruledness.AbelianCover.basisPairLeftDivisor_class
+
+#print axioms Uniruledness.AbelianCover.basisPairRightDivisor_class
+
+#print axioms Uniruledness.AbelianCover.toricGeometricDivisorProduct_basis_geometry
+
+#print axioms Uniruledness.AbelianCover.finiteTypeDomain_exists_nat_trdeg
+
+#print axioms Uniruledness.AbelianCover.finiteTypeDomain_ringKrullDim_eq_nat
+
+#print axioms Uniruledness.AbelianCover.finiteTypeFactorialDomain_heightOne_quotient_trdeg_two
+
+#print axioms Uniruledness.AbelianCover.toricPolynomialCylinderChart_jointlySurjective
+
+#print axioms Uniruledness.AbelianCover.toricPoint_coheight_le_three
+
+#print axioms Uniruledness.AbelianCover.toricPoint_closed_coheight_three
+
+#print axioms Uniruledness.AbelianCover.exists_toricPrimeDivisorSurface
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorSurface
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorSurface_generic
+
+#print axioms Uniruledness.AbelianCover.schemePoint_closed_of_coheight_max
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorSurface_codimOne_iff
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceWeilCycle_mem_curveCycles
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceWeilCycleMap
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceWeilChowMap
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceWeilChowMap_class
+
+#print axioms Uniruledness.AbelianCover.toricNefSurfaceChowIntersection
+
+#print axioms Uniruledness.AbelianCover.toricNefSurfaceChowIntersection_section
+
+#print axioms Uniruledness.AbelianCover.exists_toricAmbientSection_avoiding_nonunits
+
+#print axioms Uniruledness.AbelianCover.ToricAmbientPrincipalSupport
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSupport_fintype
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSupport_codimOne
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSupport_nonunit
+
+#print axioms Uniruledness.AbelianCover.ToricAmbientSectionSupport
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionSupport_fintype
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionSupport_codimOne
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionSupport_unit
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent_section_ne_zero
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent_sectionWeil
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent_rationalFunction
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent_rationalFunction_ne_zero
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSection_cycle_generalization
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSection_localProper
+
+#print axioms Uniruledness.AbelianCover.exists_toricAmbientSection_localIntersection
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorSurface_mem_range_iff
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent_cycle
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent_cycle
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent_localTerm
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent_localTerm
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSectionIntersection
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionPrincipalIntersection
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSectionIntersection_apply_localSum
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionPrincipalIntersection_apply_localSum
+
+#print axioms Uniruledness.AbelianCover.closedImmersion_cycle_zero_of_not_codimTwo
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalComponent_cycle_zero_of_not_codimTwo
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionComponent_cycle_zero_of_not_codimTwo
+
+#print axioms Uniruledness.AbelianCover.toricAmbientIntersection_reciprocity
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSectionIntersection_mem_curveCycles
+
+#print axioms Uniruledness.AbelianCover.toricAmbientSectionPrincipalIntersection_mem_curveCycles
+
+#print axioms Uniruledness.AbelianCover.toricAmbientPrincipalSectionIntersection_chow_zero
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorNefIntersection
+
+#print axioms Uniruledness.AbelianCover.toricPrimeDivisorNefIntersection_eq
+
+#print axioms Uniruledness.AbelianCover.toricWeilCycleNefIntersection
+
+#print axioms Uniruledness.AbelianCover.toricWeilCycleNefIntersection_principal
+
+#print axioms Uniruledness.AbelianCover.toricNefWeilChowIntersection
+
+#print axioms Uniruledness.AbelianCover.toricWeilCycleNefIntersection_prime
