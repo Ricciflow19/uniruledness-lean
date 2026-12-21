@@ -5849,3 +5849,77 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_principalQuotient_finite
 
 #print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_weighted_order_sum
+
+#print axioms Uniruledness.AbelianCover.dominantFunctionFieldMap_fromSpec
+
+#print axioms Uniruledness.AbelianCover.separatedMorphism_eq_of_dominant_comp
+
+#print axioms Uniruledness.AbelianCover.ReciprocalRationalAffineNeighborhood
+
+#print axioms Uniruledness.AbelianCover.reciprocalRationalAffineNeighborhood_nonempty
+
+#print axioms Uniruledness.AbelianCover.genericPointGroundMap
+
+#print axioms Uniruledness.AbelianCover.rationalWallGenericMap
+
+#print axioms Uniruledness.AbelianCover.rationalWallNeighborhoodMap
+
+#print axioms Uniruledness.AbelianCover.rationalWallNeighborhoodMap_over
+
+#print axioms Uniruledness.AbelianCover.rationalWallNeighborhoodMap_generic
+
+#print axioms Uniruledness.AbelianCover.genericPoint_map_dominant
+
+#print axioms Uniruledness.AbelianCover.rationalWallNeighborhoodCover
+
+#print axioms Uniruledness.AbelianCover.rationalWallNeighborhoodMap_gluing
+
+#print axioms Uniruledness.AbelianCover.rationalWallMapOfNeighborhoods
+
+#print axioms Uniruledness.AbelianCover.rationalWallMapOfNeighborhoods_restrict
+
+#print axioms Uniruledness.AbelianCover.rationalWallMapOfNeighborhoods_generic
+
+#print axioms Uniruledness.AbelianCover.rationalWallMapOfNeighborhoods_over
+
+#print axioms Uniruledness.AbelianCover.rationalWallMap_exists_of_valuation_stalks
+
+#print axioms Uniruledness.AbelianCover.rationalWallGenericMap_dominant
+
+#print axioms Uniruledness.AbelianCover.rationalWallMap_dominant
+
+#print axioms Uniruledness.AbelianCover.rationalWallMap_functionFieldParameter
+
+#print axioms Uniruledness.AbelianCover.rationalWallMap_exists_dominant_of_valuation_stalks
+
+#print axioms Uniruledness.AbelianCover.integralScheme_le_genericPoint
+
+#print axioms Uniruledness.AbelianCover.integralCurve_nonGeneric_coheight_one
+
+#print axioms Uniruledness.AbelianCover.integralCurve_nonGeneric_isClosed
+
+#print axioms Uniruledness.AbelianCover.properDominantIntegralCurve_finite_fibers
+
+#print axioms Uniruledness.AbelianCover.properDominantIntegralCurveMap_isFinite
+
+#print axioms Uniruledness.AbelianCover.wallCurve_coheight_le_one
+
+#print axioms Uniruledness.AbelianCover.wallCurve_exists_nonGeneric
+
+#print axioms Uniruledness.AbelianCover.properValuationCurve_finiteRationalWallMap
+
+#print axioms Uniruledness.AbelianCover.properValuationCurve_principal_degree_zero_transcendental
+
+#print axioms Uniruledness.AbelianCover.normalLocalDomain_valuationRing
+
+#print axioms Uniruledness.AbelianCover.normalIntegralCurve_stalk_valuationRing
+
+#print axioms Uniruledness.AbelianCover.stalkGroundMap
+
+#print axioms Uniruledness.AbelianCover.stalkGroundMap_functionField
+
+#print axioms Uniruledness.AbelianCover.constantRationalFunction_order_zero
+
+#print axioms Uniruledness.AbelianCover.properValuationCurve_principal_degree_zero
+
+#print axioms Uniruledness.AbelianCover.properNormalCurve_principal_degree_zero

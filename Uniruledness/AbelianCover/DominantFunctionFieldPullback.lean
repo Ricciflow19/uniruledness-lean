@@ -1,4 +1,5 @@
 import Mathlib.AlgebraicGeometry.FunctionField
+import Mathlib.AlgebraicGeometry.Stalk
 import Mathlib.AlgebraicGeometry.Morphisms.Finite
 
 /-!
@@ -77,6 +78,22 @@ theorem dominant_app_injective (U : Y.Opens) [Nonempty U] :
     (Y.germToFunctionField U ≫ dominantFunctionFieldMap f) b
   rw [h]
   exact congrArg (X.germToFunctionField (f ⁻¹ᵁ U)) hab
+
+
+private theorem fromSpecStalk_eqToHom {x y : Y} (h : x = y) :
+    Spec.map (eqToHom (congrArg (fun z : Y => Y.presheaf.stalk z) h)) ≫ Y.fromSpecStalk x =
+      Y.fromSpecStalk y := by
+  subst y
+  simp
+
+/-- The actual generic-point morphism of the source factors through
+the generic-point morphism of the target by the function-field map. -/
+theorem dominantFunctionFieldMap_fromSpec :
+    Spec.map (dominantFunctionFieldMap f) ≫ Y.fromSpecStalk (genericPoint Y) =
+      X.fromSpecStalk (genericPoint X) ≫ f := by
+  unfold dominantFunctionFieldMap
+  rw [Spec.map_comp, Category.assoc, fromSpecStalk_eqToHom (dominant_genericPoint_eq f).symm,
+    Scheme.SpecMap_stalkMap_fromSpecStalk]
 
 end
 
