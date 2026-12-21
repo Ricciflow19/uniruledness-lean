@@ -2324,3 +2324,17 @@ import Uniruledness.AbelianCover.PrimeLocalizationQuotientLength
 import Uniruledness.AbelianCover.FiniteFreeAlgebraQuotientRank
 
 import Uniruledness.AbelianCover.FinitePolynomialFiberOrders
+
+import Uniruledness.AbelianCover.LocalOrderLengthComparison
+
+import Uniruledness.AbelianCover.AffineChartLocalOrder
+
+import Uniruledness.AbelianCover.PolynomialReciprocalGenericRanks
+
+import Uniruledness.AbelianCover.PolynomialFiberPrimeSums
+
+import Uniruledness.AbelianCover.AffineChartFieldDegree
+
+import Uniruledness.AbelianCover.AffinePolynomialGeometricFiberDegree
+
+import Uniruledness.AbelianCover.ReciprocalAffineCurvePrincipalDegree

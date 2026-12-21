@@ -5757,3 +5757,31 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_fiber_order_sum
 
 #print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_fiber_finite
+
+#print axioms Uniruledness.AbelianCover.ringOrder_ringEquiv
+
+#print axioms Uniruledness.AbelianCover.schemeOrder_algebraMap_eq_localLength
+
+#print axioms Uniruledness.AbelianCover.affineChartFunctionFieldMap_order_eq_localLength
+
+#print axioms Uniruledness.AbelianCover.polynomialAlgebra_rank_eq_adjoin_finrank
+
+#print axioms Uniruledness.AbelianCover.reciprocalPolynomialAlgebra_rank_eq
+
+#print axioms Uniruledness.AbelianCover.principalQuotientPrimeEquiv
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_actual_fiber_finite
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_actual_fiber_order_sum
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_actual_fiber_order_sum_nat
+
+#print axioms Uniruledness.AbelianCover.finiteDomainPolynomialAlgebra_actual_fiber_height_one
+
+#print axioms Uniruledness.AbelianCover.affineChart_residueDegree_eq_finrank
+
+#print axioms Uniruledness.AbelianCover.affinePolynomial_fiber_coheight_one
+
+#print axioms Uniruledness.AbelianCover.affinePolynomial_positiveOrder_sum_eq_rank
+
+#print axioms Uniruledness.AbelianCover.reciprocalAffineCurve_principal_degree_zero
