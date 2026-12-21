@@ -2338,3 +2338,11 @@ import Uniruledness.AbelianCover.AffineChartFieldDegree
 import Uniruledness.AbelianCover.AffinePolynomialGeometricFiberDegree
 
 import Uniruledness.AbelianCover.ReciprocalAffineCurvePrincipalDegree
+
+import Uniruledness.AbelianCover.DominantFunctionFieldPullback
+
+import Uniruledness.AbelianCover.FiniteDominantAffineCharts
+
+import Uniruledness.AbelianCover.FiniteReciprocalCurveMapDegree
+
+import Uniruledness.AbelianCover.FiniteWallCurvePrincipalDegree

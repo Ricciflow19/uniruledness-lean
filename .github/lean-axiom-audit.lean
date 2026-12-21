@@ -5785,3 +5785,47 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.affinePolynomial_positiveOrder_sum_eq_rank
 
 #print axioms Uniruledness.AbelianCover.reciprocalAffineCurve_principal_degree_zero
+
+#print axioms Uniruledness.AbelianCover.dominant_genericPoint_eq
+
+#print axioms Uniruledness.AbelianCover.dominantFunctionFieldMap
+
+#print axioms Uniruledness.AbelianCover.dominant_preimage_nonempty
+
+#print axioms Uniruledness.AbelianCover.dominantFunctionFieldMap_germ
+
+#print axioms Uniruledness.AbelianCover.dominant_app_injective
+
+#print axioms Uniruledness.AbelianCover.finiteChartTargetOpen_nonempty
+
+#print axioms Uniruledness.AbelianCover.finiteChartTargetOpen_isAffine
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceOpen_isAffine
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceOpen_nonempty
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceInclusion
+
+#print axioms Uniruledness.AbelianCover.finiteChartRingMap
+
+#print axioms Uniruledness.AbelianCover.finiteChartRingMap_injective
+
+#print axioms Uniruledness.AbelianCover.finiteChartRingMap_finite
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceInclusion_comp
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceInclusion_range
+
+#print axioms Uniruledness.AbelianCover.finiteChartSourceRing_isDomain
+
+#print axioms Uniruledness.AbelianCover.affineOpen_fromSpec_functionFieldMap
+
+#print axioms Uniruledness.AbelianCover.finiteChartFunctionFieldMap
+
+#print axioms Uniruledness.AbelianCover.finiteReciprocalCurveMap_principal_degree_zero
+
+#print axioms Uniruledness.AbelianCover.wallAffineChart_coordinate_inv
+
+#print axioms Uniruledness.AbelianCover.finiteWallCurveMap_principal_degree_zero
+
+#print axioms Uniruledness.AppendixA.wallChartCoordinates_mul

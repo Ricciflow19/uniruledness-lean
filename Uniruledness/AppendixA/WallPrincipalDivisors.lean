@@ -55,7 +55,8 @@ noncomputable def wallRationalParameter (w : WallIndex) : (wallCurve K w).functi
     (wallChartCoordinate_nonzero K w 0)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem wallChartCoordinates_mul (w : WallIndex) :
+/-- The two affine-chart parameters are reciprocal in the actual function field. -/
+theorem wallChartCoordinates_mul (w : WallIndex) :
     affineChartFunctionFieldMap (wallAffineChart K w 0) Polynomial.X *
       affineChartFunctionFieldMap (wallAffineChart K w 1) Polynomial.X = 1 := by
   let f (e : Fin 2) := wallAffineChart K w e
