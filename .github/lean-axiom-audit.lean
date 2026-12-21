@@ -5549,3 +5549,8 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.NormalizationCoreTopologicalCounterexample
 #print axioms Uniruledness.AbelianCover.normalizationCoreTopologicalCounterexample
 #print axioms Uniruledness.AbelianCover.normalization_core_counterexample
+#print axioms Uniruledness.AbelianCover.projectiveComplexPointEvaluation
+#print axioms Uniruledness.AbelianCover.projectiveComplexPointEvaluation_range
+#print axioms Uniruledness.AbelianCover.projectiveComplexPointEvaluation_continuous
+#print axioms Uniruledness.AbelianCover.projectiveScheme_connectedSpace_of_complexPoints
+#print axioms Uniruledness.AbelianCover.normalizationFermatExample_connectedSpace

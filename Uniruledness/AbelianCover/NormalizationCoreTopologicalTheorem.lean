@@ -49,37 +49,30 @@ structure NormalizationCoreTopologicalCounterexample : Prop where
           (cliffordSpinLinearAction Q exceptionalWallCliffordVector_injective ⟨d s, hSpin s⟩ v) =
             normalizationRealOrientedFrameLinear (p s.val.1) v
   kahlerNegativePoint :
-    ∀ (H : Z → V → Matrix (Fin 3) (Fin 3) ℂ) (η : closedChartTwoForms c A),
-      (∀ i : Z, ContDiffOn ℝ 2 (H i) (c i).target) →
-      (∀ i : Z, ∀ y ∈ (c i).target, (H i y).PosDef) →
-      (∀ i : Z, ∀ x ∈ (c i).target, ∀ j l : Fin 3, ∀ a v : ℂ,
-        η.val i x ![Pi.single j a, Pi.single l v] = (star a * H i x j l * v).im) →
+    ∀ (H : Z → V → Matrix (Fin 3) (Fin 3) ℂ) (η : closedChartTwoForms c A)
+      (hH : ∀ i : Z, ContDiffOn ℝ 2 (H i) (c i).target)
+      (hHPos : ∀ i : Z, ∀ y ∈ (c i).target, (H i y).PosDef)
+      (hAssoc : ∀ i : Z, ∀ x : V, x ∈ (c i).target → ∀ j l : Fin 3, ∀ a v : ℂ,
+        η.val i x ![Pi.single j a, Pi.single l v] = (star a * H i x j l * v).im),
       ∃ q : Z, ∃ hq : c q q ∈ (c q).target,
         let x := c q q
         let R := localComplexConnectionCurvature (kahlerCoordinateMatrixConnection (H q)) x
-        -- The positive Hermitian matrix at q supplies the pointwise inner product.
-        ∃ hp : (H q x).PosDef,
-          letI : NormedAddCommGroup V := (H q x).toNormedAddCommGroup hp
-          letI : SeminormedAddCommGroup V := (H q x).toSeminormedAddCommGroup hp.posSemidef
-          letI : InnerProductSpace ℂ V := (H q x).toInnerProductSpace hp.posSemidef
-          letI : InnerProductSpace ℝ V := InnerProductSpace.complexToReal
-          ∀ b : OrthonormalBasis (Fin 3) ℂ V,
-            (∑ a : Fin 3 × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
-              (kahlerRealOrthonormalFrame b a) (kahlerRealOrthonormalFrame b a)) < 0
+        letI : NormedAddCommGroup V := (H q x).toNormedAddCommGroup (hHPos q x hq)
+        letI : SeminormedAddCommGroup V := (H q x).toSeminormedAddCommGroup (hHPos q x hq).posSemidef
+        letI : InnerProductSpace ℂ V := (H q x).toInnerProductSpace (hHPos q x hq).posSemidef
+        letI : InnerProductSpace ℝ V := InnerProductSpace.complexToReal
+        ∀ b : OrthonormalBasis (Fin 3) ℂ V,
+          (∑ a : Fin 3 × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+            (kahlerRealOrthonormalFrame b a) (kahlerRealOrthonormalFrame b a)) < 0
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 6000000 in
+set_option maxHeartbeats 12000000 in
 /-- The sharper topological conclusion on the same threefold. -/
 theorem normalizationCoreTopologicalCounterexample : NormalizationCoreTopologicalCounterexample where
   simplyConnected := normalizationComplexPoints_simplyConnected
   nativePSC := normalization_exists_nativePSC
-  nonspin := by
-    intro g Lift _ p hCover hSurj
-    exact normalizationRealPoints_nonspin g p hCover hSurj
-  kahlerNegativePoint := by
-    intro H η hH hPos hAssoc
-    obtain ⟨q,hq,hRic⟩ := normalizationKahlerScalar_exists_negative_point H η hH hPos hAssoc
-    exact ⟨q,hq,hPos q _ hq,hRic⟩
+  nonspin := normalizationRealPoints_nonspin
+  kahlerNegativePoint := normalizationKahlerScalar_exists_negative_point
 
 /-- The threefold is the zero-power case of the higher-dimensional theorem
 and simultaneously has the stronger topological properties. -/

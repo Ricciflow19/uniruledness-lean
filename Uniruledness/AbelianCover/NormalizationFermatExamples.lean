@@ -2,6 +2,7 @@ import Uniruledness.AbelianCover.NormalizationFermatProductTopology
 import Uniruledness.AbelianCover.ExplicitProjectiveExamples
 import Uniruledness.AbelianCover.FermatComplexPathConnected
 import Uniruledness.AbelianCover.NormalizationComplexPathConnected
+import Uniruledness.AbelianCover.ProjectiveComplexPointsConnectedScheme
 
 /-!
 # The concrete projective examples of every complex dimension at least three
@@ -86,6 +87,22 @@ theorem normalizationFermatExample_projectiveConnectedModel (m : ℕ) :
     letI := d
     letI := hNE
     exact ⟨I,f,d,hNE,e,hE,hMap,⟨H⟩,H.symm.pathConnectedSpace⟩
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 6000000 in
+/-- The concrete example is connected as a scheme, as well as in its
+ordinary complex point topology. -/
+theorem normalizationFermatExample_connectedSpace (m : ℕ) :
+    ConnectedSpace (normalizationFermatExample m) := by
+  letI : IsProper (normalizationFermatExampleMap m) := (normalizationFermatExample_smoothProper m).1
+  letI : LocallyOfFiniteType (normalizationFermatExampleMap m) := inferInstance
+  obtain ⟨I,f,d,hNE,e,hE,hMap,_,hPath⟩ := normalizationFermatExample_projectiveConnectedModel m
+  letI := f
+  letI := d
+  letI := hNE
+  letI : IsClosedImmersion e := hE
+  letI : PathConnectedSpace (projectiveComplexPointImage I e) := hPath
+  exact projectiveScheme_connectedSpace_of_complexPoints I (normalizationFermatExampleMap m) e hMap
 
 /-- The scheme of projective lines over the two-dimensional parameter
 algebra, with the same spectator Fermat factors as the target. -/

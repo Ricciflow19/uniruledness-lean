@@ -52,6 +52,7 @@ complex product atlas. -/
 structure NormalizationFermatCounterexample (m : ℕ) : Prop where
   smoothProper : IsProper (normalizationFermatExampleMap m) ∧
     SmoothOfRelativeDimension (3 + m) (normalizationFermatExampleMap m)
+  schemeConnected : ConnectedSpace (normalizationFermatExample m)
   projectiveConnected :
     ∃ (K : Type) (f : Fintype K) (d : DecidableEq K) (_ : Nonempty K),
       letI := f
@@ -95,6 +96,8 @@ set_option maxHeartbeats 6000000 in
 /-- All the required properties hold on each individual constructed example. -/
 theorem normalizationFermatCounterexample (m : ℕ) : NormalizationFermatCounterexample m where
   smoothProper := normalizationFermatExample_smoothProper m
+  schemeConnected : ConnectedSpace (normalizationFermatExample m)
+  schemeConnected := normalizationFermatExample_connectedSpace m
   projectiveConnected := normalizationFermatExample_projectiveConnectedModel m
   dominantLine := normalizationFermatExample_dominantLine m
   nativePSC := normalizationFermatPower_exists_nativePSC m
