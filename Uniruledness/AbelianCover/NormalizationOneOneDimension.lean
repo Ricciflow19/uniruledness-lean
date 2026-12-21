@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.NormalizationProjectiveKahlerExistence
 import Uniruledness.AbelianCover.NormalizationKahlerScalarObstruction
+import Uniruledness.AbelianCover.HermitianMatrixFromKahlerForm
 
 /-!
 # The full real bidegree-one dimension of the actual normalization
