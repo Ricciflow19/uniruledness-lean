@@ -45,6 +45,26 @@ structure FermatPowerConvexAtlas (m : ℕ) where
   derivative_transition : ∀ j k x, x ∈ ((chart j).symm.trans (chart k)).source →
     fderiv ℂ ((chart j).symm.trans (chart k)) x = ContinuousLinearMap.id ℂ (W m)
   partition : FiniteConvexChartPartition chart
+  nativeBall : ∀ j : points, ∃ r : ℝ,
+    chart j = ballTargetChart (chartAt (W m) (j : T m)) (chartAt (W m) (j : T m) (j : T m)) r
+
+/-- The finite atlas charts are restrictions of the actual preferred charts. -/
+theorem FermatPowerConvexAtlas.nativeToRefined {m : ℕ} (F : FermatPowerConvexAtlas m)
+    (p : T m) (j : F.points) (x : W m)
+    (hx : x ∈ ((chartAt (W m) p).symm.trans (F.chart j)).source) :
+    AnalyticAt ℂ ((chartAt (W m) p).symm.trans (F.chart j)) x := by
+  obtain ⟨r,hr⟩ := F.nativeBall j
+  rw [hr] at hx ⊢
+  exact fermatPowerChartAt_transition_analyticAt m p j x ⟨hx.1,hx.2.1⟩
+
+/-- The reverse transitions to the actual preferred charts are holomorphic. -/
+theorem FermatPowerConvexAtlas.refinedToNative {m : ℕ} (F : FermatPowerConvexAtlas m)
+    (j : F.points) (p : T m) (x : W m)
+    (hx : x ∈ ((F.chart j).symm.trans (chartAt (W m) p)).source) :
+    AnalyticAt ℂ ((F.chart j).symm.trans (chartAt (W m) p)) x := by
+  obtain ⟨r,hr⟩ := F.nativeBall j
+  rw [hr] at hx ⊢
+  exact fermatPowerChartAt_transition_analyticAt m j p x ⟨hx.1.2,hx.2⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual finite Fermat powers admit finite convex chart covers
@@ -56,10 +76,10 @@ theorem exists_fermatPowerConvexAtlas (m : ℕ) : Nonempty (FermatPowerConvexAtl
     d id (mem_chart_source (W m)) (fermatPowerChartAt_transition_analyticAt m)
     (fun j => IsManifold.subset_maximalAtlas (I := 𝓘(ℝ, W m)) (n := ∞) (chart_mem_atlas (W m) j))
   let e (q : K) := ballTargetChart (d q) (d q q) (r q)
-  refine ⟨⟨K, e, fun p => (hCover p).choose, fun p => (hCover p).choose_spec, hAnalytic, ?_, partition⟩⟩
-  intro j k x hx
-  have hOld : x ∈ ((d j).symm.trans (d k)).source := ⟨hx.1.2, hx.2.1⟩
-  exact fermatPowerChartAt_transition_fderiv m j k x hOld
+  refine ⟨⟨K, e, fun p => (hCover p).choose, fun p => (hCover p).choose_spec, hAnalytic, ?_, partition, fun j => ⟨r j,rfl⟩⟩⟩
+  · intro j k x hx
+    have hOld : x ∈ ((d j).symm.trans (d k)).source := ⟨hx.1.2, hx.2.1⟩
+    exact fermatPowerChartAt_transition_fderiv m j k x hOld
 
 private abbrev A {X Y I : Type*} [TopologicalSpace X]
     [NormedAddCommGroup Y] [NormedSpace ℂ Y] (k : I → OpenPartialHomeomorph X Y) :=

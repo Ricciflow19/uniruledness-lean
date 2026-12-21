@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationEffectivePushforwardCoordinates
 import Uniruledness.AbelianCover.ExplicitComplexKummerCanonical
 import Uniruledness.AbelianCover.ExplicitComplexKummerGeometry
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # The effective-cone separation of the actual complex canonical cube
@@ -58,6 +59,22 @@ theorem normalizationComplexCanonicalCube_effectiveSeparation
     normalizationCanonicalCorrection_notMem_realEffectiveWeilCone ℂ L U hU,
     normalizationCanonicalCorrection_pushforward_notMem_closure ℂ L U hU⟩
   rw [normalizationEffectiveWeilFunctional_canonicalCorrection, hBranchComplexKummer_degree27] <;> rfl
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In the canonical module topology on the real Weil class group, the
+actual canonical cube is outside the closure of the effective cone. -/
+theorem normalizationComplexCanonicalCube_notMem_closure_effectiveCone
+    (U : X.Opens) [Nonempty U] (hU : IsAffineOpen U) :
+    letI : TopologicalSpace (RealWeilClassGroup Z) := moduleTopology ℝ (RealWeilClassGroup Z)
+    let D := toricCocycleCartierEquations ℂ (divisorUnitCocycle ℂ canonicalCubeBaseDivisor)
+    let c := (normalizationCartierPullback X L U hU D).toWeilClass
+    realWeilClass Z c ∉ closure (realEffectiveWeilCone Z : Set (RealWeilClassGroup Z)) := by
+  letI : TopologicalSpace (RealWeilClassGroup Z) := moduleTopology ℝ (RealWeilClassGroup Z)
+  letI : IsModuleTopology ℝ (RealWeilClassGroup Z) := ⟨rfl⟩
+  exact normalizationCanonicalCorrection_notMem_closure_realEffectiveWeilCone ℂ L U hU
+    (IsModuleTopology.continuous_of_linearMap (realWeilFunctional Z (normalizationEffectiveWeilFunctional ℂ L U hU)))
 
 end
 

@@ -2,6 +2,8 @@ import Uniruledness.AbelianCover.NormalizationFermatMainTheorem
 import Uniruledness.AbelianCover.NormalizationComplexSimplyConnectedConclusion
 import Uniruledness.AbelianCover.NormalizationRealRiemannianNonspin
 import Uniruledness.AbelianCover.NormalizationKahlerScalarObstruction
+import Uniruledness.AbelianCover.NormalizationKahlerNativeScalar
+import Uniruledness.AbelianCover.NormalizationNativeKahlerMetricObstruction
 
 /-!
 # The sharper topological theorem for the threefold
@@ -30,7 +32,7 @@ private abbrev c (p : Z) := chartAt V p
 private abbrev A := holomorphicAtlasDerivative c
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5000000 in
+set_option maxHeartbeats 8000000 in
 /-- The actual complex threefold is simply connected, has no compatible
 Spin covering for any native real metric, admits a native PSC metric,
 and every Kähler metric has negative real Ricci trace at some point. -/
@@ -64,6 +66,27 @@ structure NormalizationCoreTopologicalCounterexample : Prop where
         ∀ b : OrthonormalBasis (Fin 3) ℂ V,
           (∑ a : Fin 3 × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
             (kahlerRealOrthonormalFrame b a) (kahlerRealOrthonormalFrame b a)) < 0
+  kahlerNativeNegativePoint :
+    ∀ (H : Z → V → Matrix (Fin 3) (Fin 3) ℂ) (η : closedChartTwoForms c A)
+      (hH : ∀ i : Z, ContDiffOn ℝ 2 (H i) (c i).target)
+      (hHPos : ∀ i : Z, ∀ y ∈ (c i).target, (H i y).PosDef)
+      (hAssoc : ∀ i : Z, ∀ x : V, x ∈ (c i).target → ∀ j l : Fin 3, ∀ a v : ℂ,
+        η.val i x ![Pi.single j a, Pi.single l v] = (star a * H i x j l * v).im)
+      (D : E ≃L[ℝ] V),
+      ∃ q : Z, ∃ hq : c q q ∈ (c q).target,
+        let x := c q q
+        let g := kahlerRealCoordinateMetric D (H q)
+        coordinateScalarCurvature g (coordinateChristoffel g) (D.symm x) < 0
+  kahlerNativeMetricObstruction :
+    ∀ (η : closedChartTwoForms c A), η ∈ realOneOneChartForms c A →
+      (∀ i x, x ∈ (c i).target → PositiveOnComplexLines (η.val i x)) →
+      ∀ D : E ≃L[ℝ] V,
+        let H (p : Z) (x : V) := hermitianMatrixFromKahlerForm (η.val p x)
+        ∃ G : NormalizationSmoothRiemannianMetric,
+          (∀ p y, D y ∈ (c p).target → riemannianMetricCoordinateMatrix G p D y = kahlerRealCoordinateMetric D (H p) y) ∧
+          ∃ q : Z, ∃ y : E, D y ∈ (c q).target ∧
+            let g := riemannianMetricCoordinateMatrix G q D
+            coordinateScalarCurvature g (coordinateChristoffel g) y < 0
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 12000000 in
@@ -73,6 +96,8 @@ theorem normalizationCoreTopologicalCounterexample : NormalizationCoreTopologica
   nativePSC := normalization_exists_nativePSC
   nonspin := normalizationRealPoints_nonspin
   kahlerNegativePoint := normalizationKahlerScalar_exists_negative_point
+  kahlerNativeNegativePoint := normalizationKahlerNativeScalar_exists_negative_point
+  kahlerNativeMetricObstruction := normalization_nativeKahlerMetric_negativeScalarPoint
 
 /-- The threefold is the zero-power case of the higher-dimensional theorem
 and simultaneously has the stronger topological properties. -/
