@@ -2,7 +2,43 @@
 
 A Lean 4 project for the formalization of Zehao Sha and Jian Wang's
 [*Uniruledness and the sign of total scalar curvature*](https://arxiv.org/html/2609.26640v1).
-The long-term target is Theorem 1.2.
+The two main counterexample theorems are checked on the
+[`verified-formalization` branch](https://github.com/Ricciflow19/uniruledness-lean/tree/verified-formalization).
+
+## Checked main results
+
+- [`NormalizationFermatMainTheorem.lean`](Uniruledness/AbelianCover/NormalizationFermatMainTheorem.lean)
+  contains `exists_normalizationFermat_counterexample`. In every complex
+  dimension $n \geq 3$, the concrete example is a smooth, connected,
+  projective scheme with the native complex product manifold, a dominant
+  rational projective-line family, and a genuine smooth Riemannian metric
+  of everywhere positive scalar curvature. Its Kähler cone is nonempty.
+  The normalized canonical intersection is positive on every Kähler
+  class, and the total Kähler scalar curvature is strictly negative.
+- [`NormalizationCoreTopologicalTheorem.lean`](Uniruledness/AbelianCover/NormalizationCoreTopologicalTheorem.lean)
+  contains `normalization_core_counterexample`. The original threefold
+  is simply connected, has no compatible Spin covering for any native
+  continuous Riemannian metric, and admits a smooth PSC metric. Every
+  Kähler metric has negative real Ricci trace somewhere.
+- [`NormalizationOneOneDimension.lean`](Uniruledness/AbelianCover/NormalizationOneOneDimension.lean)
+  proves the unconditional dimension $29$ of the real degree-two
+  de Rham space of type $(1,1)$.
+- [`NormalizationFermatKahlerTotalScalarIdentity.lean`](Uniruledness/AbelianCover/NormalizationFermatKahlerTotalScalarIdentity.lean)
+  proves the total scalar curvature identity with the canonical
+  intersection, including its factor $-4\pi/(n-1)!$.
+  [`NormalizationFermatKahlerRicciTrace.lean`](Uniruledness/AbelianCover/NormalizationFermatKahlerRicciTrace.lean)
+  identifies the negative scalar coefficient with the real Ricci trace.
+
+The uniruledness clause uses the explicit dominant rational projective-line
+family. The original canonical cube has the pulled-back Cartier correction,
+and its finite pushforward is separated from the closure of the effective
+pushforward cone. The paper cites the general BDPP equivalence.
+
+[Actions run 50713803206](https://github.com/Ricciflow19/uniruledness-lean/actions/runs/50713803206)
+at commit `74b0dad5267d39b91b3ec94e3aa91e6889680b81` completed the full
+Lean build and checked the axioms of 5,180 distinct AbelianCover declarations.
+The checked declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
+Run `lake build` and `lake env lean .github/lean-axiom-audit.lean` to reproduce the checks.
 
 ## First milestone
 
@@ -232,16 +268,15 @@ The [v0.2 guide](https://frenzymath.github.io/Archon-Horizon/pipeline-setup/)
 describes the alternative shared control plane for collaborators who want a
 common dashboard and centrally scheduled runs.
 
-## Later milestones
+## Proof organization
 
-1. Compare the tensor product of geometric line bundles with addition of
-   Cartier coordinates. Identify the full geometric curve cone and compare the integral
-   fan quotient with algebraic cycles modulo rational equivalence.
-   Use those identifications to prove admissibility.
-2. Build the abelian cover and the cohomological splitting of Sections 2.2–2.4.
-   Use them in Proposition 2.8 to transfer the intersection positivity and
-   non-pseudoeffectivity to the cover.
-3. Treat the Riemannian positive scalar curvature conclusion in Proposition 3.1
-   and the product argument in Section 3. Assemble all three clauses of
-   Theorem 1.2, including the bridge from canonical intersections to total
-   scalar curvature described in the introduction.
+The Appendix A modules establish the actual toric scheme, its Cartier and
+Weil divisor coordinates, intersection theory, and the required cone
+inequalities. The AbelianCover modules construct the degree-27 normalization,
+its canonical cube and analytic cohomology comparison, its topology, and the
+product examples. The main theorem modules above collect the verified results
+into the two statements from the article.
+
+The PSC result uses a compact oriented smooth filling of the threefold,
+together with the verified surgery construction, and the higher-dimensional
+examples use the flat translation metrics of the Fermat powers.
