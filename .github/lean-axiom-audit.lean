@@ -6953,3 +6953,43 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricFundamentalCycleEquiv
 
 #print axioms Uniruledness.AbelianCover.toricCodimensionCycles_eq_bot_of_gt_three
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree
+
+#print axioms Uniruledness.AbelianCover.toricGeometricFanTopClass_degree
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_fan
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_coordinates
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_invariant
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_normalization
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_hSquared_boundaries
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_threeLSquare
+
+#print axioms Uniruledness.AbelianCover.toricGeometricTripleDegree_threeL_boundaryZeroSquared
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowDivisor
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowBoundary
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowGenerator
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowRingComparison_divisor
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowRingComparison_boundary
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowRingComparison_generator
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowGenerator_relations
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowPresentationLift_eq
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowFixedPoint
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChowRingComparison_fixedPoint
+
+#print axioms Uniruledness.AbelianCover.toricGeometricChow_boundary_normalization

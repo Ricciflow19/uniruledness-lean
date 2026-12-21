@@ -49,12 +49,13 @@ family. The original canonical cube has the pulled-back Cartier correction,
 and its finite pushforward is separated from the closure of the effective
 pushforward cone. It also lies outside the closed real effective Weil
 cone in the canonical module topology on the Weil class group. The paper
-cites the general BDPP equivalence. The full geometric Chow-ring and
-all-curve cone comparisons remain separate roadmap objectives.
+cites the general BDPP equivalence. The full numerical curve cone and
+integral geometric Chow-ring comparison are also formalized.
 
-[Actions run 50753872589](https://github.com/Ricciflow19/uniruledness-lean/actions/runs/50753872589)
-at commit `e4a1e52a89fa13fb40201bff1cb92907fbd154f8` completed the full
-Lean build and checked the axioms of 5,272 distinct AbelianCover declarations.
+[Actions run 50875988031](https://github.com/Ricciflow19/uniruledness-lean/actions/runs/50875988031)
+at commit `f645d380bd6146761f7c14be2cb6845f84bb0468` completed the full
+Lean build (15,312 build jobs) and checked the axioms of 6,032 distinct
+AbelianCover declarations.
 The checked declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 Run `lake build` and `lake env lean .github/lean-axiom-audit.lean` to reproduce the checks.
 
@@ -155,6 +156,37 @@ of a generating section on every chart.
 applies the Cartier frames to `H` and `D₀`, computes the real inequalities
 for the boundary and wall generators, and identifies the geometric wall
 degrees in (S3).
+
+
+## The full geometric Chow ring
+
+For a characteristic-zero algebraically closed field, the actual numerical
+curve cone is the nonnegative orthant by
+[`ToricIntegralClosedCurveCone.lean`](Uniruledness/AbelianCover/ToricIntegralClosedCurveCone.lean).
+It includes every integral closed curve, including singular and
+non-invariant curves. The numerical nef cone is its dual.
+
+[`ToricChowCodimensionGroups.lean`](Uniruledness/AbelianCover/ToricChowCodimensionGroups.lean)
+identifies the geometric cycle groups with all cycles in their respective
+codimensions. All principal relations on actual integral curves and surfaces
+are included in the zero-cycle and curve Chow quotients. Degree identifies
+$CH_0$ with $\mathbb{Z}$, and the three intrinsic nef degrees identify $CH_1$
+with $\mathbb{Z}^3$. The actual Weil divisor class group has integral basis
+$P,Q,H$.
+
+[`ToricGeometricChowRing.lean`](Uniruledness/AbelianCover/ToricGeometricChowRing.lean)
+contains `toricGeometricChowRingComparison`, the integral ring isomorphism
+between the full geometric Chow ring and `FanChowRing`. Its multiplication
+is the actual graded Cartier product. The intrinsic action of each nef line
+on divisor classes descends through every principal divisor relation and
+agrees with the fan multiplication by that line.
+
+[`ToricGeometricChowPresentation.lean`](Uniruledness/AbelianCover/ToricGeometricChowPresentation.lean)
+proves the five relations in (42) on actual divisor classes and the
+normalization by a genuine fixed-point class.
+[`ToricGeometricChowCubic.lean`](Uniruledness/AbelianCover/ToricGeometricChowCubic.lean)
+derives (43) and the denominator-cleared form of (44) from the actual
+triple intersection on the full geometric Chow groups.
 
 ## Cartier classes on the maximal-chart cover
 
