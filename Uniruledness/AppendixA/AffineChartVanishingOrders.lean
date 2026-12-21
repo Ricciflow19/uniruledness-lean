@@ -35,12 +35,9 @@ theorem affineChartFunctionFieldMap_order_eq_zero (p : Spec A) (z : A) (h : z �
       (Scheme.ord_algebraMap_eq_zero_of_isUnit hUnit)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A nonzero local generator of the maximal ideal at an affine
-point is a uniformizer at that point. -/
-theorem affineChartFunctionFieldMap_order_eq_one_of_stalk_generator [IsDomain A]
-    (p : Spec A) (z : A) (hz : z ≠ 0)
-    (hMax : IsLocalRing.maximalIdeal ((Spec A).presheaf.stalk p) =
-      Ideal.span {StructureSheaf.toStalk A p z}) :
+/-- A nonzero generator of an affine prime ideal is a uniformizer at that point. -/
+theorem affineChartFunctionFieldMap_order_eq_one [IsDomain A] (p : Spec A) (z : A)
+    (hz : z ≠ 0) (hp : p.asIdeal = Ideal.span {z}) :
     Scheme.ord (affineChartFunctionFieldMap f z) (f p) = 1 := by
   let x := f p
   let S := (Spec A).presheaf.stalk p
@@ -68,6 +65,12 @@ theorem affineChartFunctionFieldMap_order_eq_one_of_stalk_generator [IsDomain A]
     apply hg
     apply e.injective
     rw [he, h, map_zero]
+  have hMax : IsLocalRing.maximalIdeal S = Ideal.span {v} := by
+    have h := (IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal S).symm
+    rw [hp] at h
+    exact h.trans (by
+      rw [Ideal.map_span, Set.image_singleton]
+      exact congrArg (fun a : S => Ideal.span {a}) (StructureSheaf.stalkAlgebra_map (R := A) p z))
   have hNotField : ¬ IsField S := by
     intro h
     have H := (IsLocalRing.isField_iff_maximalIdeal_eq (R := S)).mp h
@@ -84,23 +87,6 @@ theorem affineChartFunctionFieldMap_order_eq_one_of_stalk_generator [IsDomain A]
   have hF := affineChartStalkMap_functionField f hx z
   exact (congrArg (fun w : X.functionField => Scheme.ord w x) hF).symm.trans
     (Scheme.ord_algebraMap_irreducible hI)
-
-
-set_option backward.isDefEq.respectTransparency false in
-/-- A nonzero generator of an affine prime ideal is a uniformizer at that point. -/
-theorem affineChartFunctionFieldMap_order_eq_one [IsDomain A] (p : Spec A) (z : A)
-    (hz : z ≠ 0) (hp : p.asIdeal = Ideal.span {z}) :
-    Scheme.ord (affineChartFunctionFieldMap f z) (f p) = 1 := by
-  let S := (Spec A).presheaf.stalk p
-  letI : Algebra A S := StructureSheaf.stalkAlgebra A p
-  letI : IsLocalization.AtPrime S p.asIdeal := StructureSheaf.IsLocalization.to_stalk A p
-  letI : IsLocalRing S := IsLocalization.AtPrime.isLocalRing S p.asIdeal
-  apply affineChartFunctionFieldMap_order_eq_one_of_stalk_generator f p z hz
-  have h := (IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal S).symm
-  rw [hp] at h
-  exact h.trans (by
-    rw [Ideal.map_span, Set.image_singleton]
-    exact congrArg (fun a : S => Ideal.span {a}) (StructureSheaf.stalkAlgebra_map (R := A) p z))
 
 
 set_option backward.isDefEq.respectTransparency false in

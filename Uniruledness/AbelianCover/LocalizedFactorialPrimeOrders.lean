@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.ToricSurfaceOpenChartCompletion
 import Uniruledness.AppendixA.AffineChartVanishingOrders
+import Uniruledness.AbelianCover.LocalOrderLengthComparison
 
 /-!
 # Isolating height-one primes over a factorial localization
@@ -72,7 +73,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Generation of a point prime after localizing at denominators
 outside that prime also generates the maximal ideal of the actual stalk. -/
 theorem affineChartFunctionFieldMap_order_eq_one_of_localized_generator
-    (p : Spec A) (z : A) (hz : z ≠ 0)
+    (p : Spec A) (hp : coheight p = 1) (z : A) (hz : z ≠ 0)
     (N : Submonoid A) (T : Type u) [CommRing T] [Algebra A T] [IsLocalization N T]
     (hd : Disjoint (N : Set A) (p.asIdeal : Set A))
     (hGen : p.asIdeal.map (algebraMap A T) = Ideal.span {algebraMap A T z}) :
@@ -89,7 +90,28 @@ theorem affineChartFunctionFieldMap_order_eq_one_of_localized_generator
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal p.asIdeal B,← hj,← Ideal.map_map,hGen,
       Ideal.map_span,Set.image_singleton,IsLocalization.lift_eq hUnit]
     exact congrArg (fun b : B => Ideal.span {b}) (StructureSheaf.stalkAlgebra_map (R := A) p z)
-  exact affineChartFunctionFieldMap_order_eq_one_of_stalk_generator f p z hz hMax
+  have hx : f p ∈ f ''ᵁ ⊤ := ⟨p,trivial,rfl⟩
+  let g := affineChartStalkMap f hx
+  let e := (asIso (f.stalkMap p)).commRingCatIsoToRingEquiv
+  have he : e (g z) = StructureSheaf.toStalk A p z :=
+    congrArg (fun k : A ⟶ B => k z) (affineChartStalkMap_comp_stalkMap f p hx)
+  have hNonzero : g z ≠ 0 := by
+    intro h
+    apply hz
+    apply affineChartFunctionFieldMap_injective f
+    rw [← affineChartStalkMap_functionField f hx z,h,map_zero]
+    exact (affineChartFunctionFieldMap f).hom.map_zero.symm
+  have hOrd : Ring.ord B (StructureSheaf.toStalk A p z) = 1 := by
+    change Module.length B (B ⧸ Ideal.span {StructureSheaf.toStalk A p z}) = 1
+    rw [← hMax]
+    letI := Ideal.Quotient.field (IsLocalRing.maximalIdeal B)
+    rw [Module.length_eq_of_surjective (R := B ⧸ IsLocalRing.maximalIdeal B)
+      (S := B) Ideal.Quotient.mk_surjective]
+    exact Module.length_eq_one _ _
+  rw [← affineChartStalkMap_functionField f hx z,
+    schemeOrder_algebraMap_eq_localLength (f p) ((coheight_eq_of_isOpenImmersion f).trans hp) (g z) hNonzero,
+    ringOrder_ringEquiv e,he,hOrd]
+  rfl
 
 open Classical in
 /-- One rational function on an integral scheme isolates any selected
@@ -109,7 +131,7 @@ theorem exists_principalOrder_on_factorialLocalization
   by_cases he : q = p
   · subst q
     rw [if_pos rfl]
-    exact affineChartFunctionFieldMap_order_eq_one_of_localized_generator f p z hz0 N T hd hGen
+    exact affineChartFunctionFieldMap_order_eq_one_of_localized_generator f p hp z hz0 N T hd hGen
   · rw [if_neg he]
     by_cases hHeight : coheight q = 1
     · apply affineChartFunctionFieldMap_order_eq_zero f q z
