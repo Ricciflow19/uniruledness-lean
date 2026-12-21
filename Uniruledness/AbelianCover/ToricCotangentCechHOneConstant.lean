@@ -28,7 +28,8 @@ private theorem edge_add (a b : ModulePresheafCechOne P U) (i j : MaximalChart) 
     EqOn (toricCotangentEdgeCoordinates (a+b) i j)
       (toricCotangentEdgeCoordinates a i j + toricCotangentEdgeCoordinates b i j) (overlap i {i,j}) := by
   intro x hx
-  have hD := (toricCotangentChartDomain_eq i {i,j}).symm ▸ hx
+  have hD : x ∈ cotangentChartDomain C (({i,j} : Finset MaximalChart).inf U) i :=
+    (Set.ext_iff.mp (toricCotangentChartDomain_eq i {i,j}) x).mpr hx
   unfold toricCotangentEdgeCoordinates toricCotangentCechCoordinates
   change holomorphicCotangentCoordinates C _ (a i j + b i j) i x =
     (holomorphicCotangentCoordinates C _ (a i j) i + holomorphicCotangentCoordinates C _ (b i j) i) x
@@ -40,7 +41,8 @@ private theorem edge_smul (a : ModulePresheafCechOne P U) (r : ℂ) (i j : Maxim
     EqOn (toricCotangentEdgeCoordinates (r • a) i j)
       (r • toricCotangentEdgeCoordinates a i j) (overlap i {i,j}) := by
   intro x hx
-  have hD := (toricCotangentChartDomain_eq i {i,j}).symm ▸ hx
+  have hD : x ∈ cotangentChartDomain C (({i,j} : Finset MaximalChart).inf U) i :=
+    (Set.ext_iff.mp (toricCotangentChartDomain_eq i {i,j}) x).mpr hx
   unfold toricCotangentEdgeCoordinates toricCotangentCechCoordinates
   change holomorphicCotangentCoordinates C _ (r • a i j) i x =
     (r • holomorphicCotangentCoordinates C _ (a i j) i) x
@@ -79,6 +81,7 @@ private theorem vertexCoordinates_entire (a : ModulePresheafCechZero P U) (i : M
     Differentiable ℂ (vertexCoordinates a i) := by
   apply differentiableOn_univ.mp
   have h := toricCotangentCechCoordinates_differentiableOn {i} (a i) i
+  change DifferentiableOn ℂ (vertexCoordinates a i) (puncturedCoordinates (toricCechPuncturedCoordinates i {i})) at h
   rwa [toricCechPuncturedCoordinates_singleton,show puncturedCoordinates (∅ : Finset (Fin 3)) = univ by
     ext x; simp [puncturedCoordinates]] at h
 
@@ -89,7 +92,8 @@ private theorem differentialZero_coordinates (a : ModulePresheafCechZero P U) (i
       (toricAnalyticCovectorCechDZero d (vertexCoordinates a) i j) (overlap i {i,j}) := by
   intro x hx
   let J : Finset MaximalChart := {i,j}
-  have hD := (toricCotangentChartDomain_eq i J).symm ▸ hx
+  have hD : x ∈ cotangentChartDomain C (J.inf U) i :=
+    (Set.ext_iff.mp (toricCotangentChartDomain_eq i J) x).mpr hx
   let r (k : MaximalChart) (hk : k ∈ J) := modulePresheafCechRes P U
     (show ({k} : Finset MaximalChart) ⊆ J by simpa using hk) (a k)
   have hR (k : MaximalChart) (hk : k ∈ J) :

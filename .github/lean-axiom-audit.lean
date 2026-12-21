@@ -5685,3 +5685,27 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricCotangentCechConstantMap_injective
 
 #print axioms Uniruledness.AbelianCover.toricCotangentCechHOneCoordinates_injective
+
+#print axioms Uniruledness.AbelianCover.toricOneOneCotangentCoordinates
+
+#print axioms Uniruledness.AbelianCover.toricOneOneCotangentCoordinates_kernel
+
+#print axioms Uniruledness.AbelianCover.toricRealOneOne_finrank_le_three
+
+#print axioms Uniruledness.AbelianCover.toricRealOneOne_finrank_eq_three
+
+#print axioms Uniruledness.AbelianCover.toricRealOneOneCoordinates
+
+#print axioms Uniruledness.AbelianCover.toricRealKahlerCone_eq_positiveOctant
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernForm_complexLine_nonneg
+
+#print axioms Uniruledness.AbelianCover.toricHolomorphicCurvePeriod
+
+#print axioms Uniruledness.AbelianCover.toricHolomorphicCurvePeriod_nef_nonneg
+
+#print axioms Uniruledness.AbelianCover.toricWallProjectiveLineMap_affine
+
+#print axioms Uniruledness.AbelianCover.toricWallProjectiveLineMap_holomorphic
+
+#print axioms Uniruledness.AbelianCover.complexProjectiveLineChart_transition_analyticAt
