@@ -23,7 +23,7 @@ variable (K R S F : Type*) [Field K] [CommRing R] [IsDomain R] [IsLocalRing R]
 private abbrev I := Ideal.span {algebraMap R S a}
 private abbrev Q := S ⧸ I R S a
 private abbrev p (q : PrimeSpectrum (Q R S a)) := q.asIdeal.comap (Ideal.Quotient.mk (I R S a))
-local instance preimagePrime (q : PrimeSpectrum (Q R S a)) : (p R S a q).IsPrime :=
+local instance birationalPreimagePrime (q : PrimeSpectrum (Q R S a)) : (p R S a q).IsPrime :=
   Ideal.IsPrime.comap (Ideal.Quotient.mk (I R S a))
 private abbrev L (q : PrimeSpectrum (Q R S a)) := Localization.AtPrime (p R S a q)
 
