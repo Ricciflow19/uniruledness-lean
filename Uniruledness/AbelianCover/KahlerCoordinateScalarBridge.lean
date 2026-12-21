@@ -225,6 +225,7 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
   letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  dsimp only
   intro b
   let B := (kahlerRealOrthonormalFrame b).toBasis
   exact (hAll B (frame_pair_is_unit (H z) hPos.self_of_nhds b)).trans
@@ -262,6 +263,7 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace
   letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  dsimp only
   intro b
   exact (hInv (kahlerRealOrthonormalFrame b).toBasis).trans (hAdapt b)
 
