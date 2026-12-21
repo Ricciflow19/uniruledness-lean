@@ -6481,3 +6481,115 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricSurfaceSection_localProper
 
 #print axioms Uniruledness.AbelianCover.exists_toricSurfaceSection_localIntersection
+
+#print axioms Uniruledness.AbelianCover.ToricSurfaceCurvePoint
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponentScheme
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponentInclusion
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponentInclusion_comp
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponentInclusion_generic
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponentInclusion_range
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent_coheight_le_one
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent_closed_coheight_one
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent_localPrime_generic
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent_localPrime_height
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceComponent_mem_range_iff
+
+#print axioms Uniruledness.AbelianCover.ToricSurfacePrincipalSupport
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalPoint
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalPoint_nonunit
+
+#print axioms Uniruledness.AbelianCover.ToricSurfaceSectionSupport
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionPoint
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionSupport_unit
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalComponent_section_ne_zero
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalComponent_sectionCycle
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionComponent_rationalFunction
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionComponent_rationalFunction_ne_zero
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalSectionIntersection
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionPrincipalIntersection
+
+#print axioms Uniruledness.AbelianCover.finiteSupport_sum_eq_local_sum
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSection_cycle_generalization
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalComponent_localTerm
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionComponent_localTerm
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalSectionIntersection_apply_localSum
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionPrincipalIntersection_apply_localSum
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackSectionCartier_mem_zeroCycles
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalSectionIntersection_mem_zeroCycles
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionPrincipalIntersection_mem_zeroCycles
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceIntersection_reciprocity
+
+#print axioms Uniruledness.AbelianCover.closedImmersion_zeroCycle_degree
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSectionPrincipalIntersection_degree_zero
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalSectionIntersection_degree_zero
+
+#print axioms Uniruledness.AbelianCover.toricClosedCurveNefDegree
+
+#print axioms Uniruledness.AbelianCover.toricSurfacePrincipalCurveDegrees_sum_zero
+
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree_iso
+
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree_congr
+
+#print axioms Uniruledness.AbelianCover.toricClosedCurveNefDegree_eq_of_genericImage
+
+#print axioms Uniruledness.AbelianCover.toricCurvePointNefDegree
+
+#print axioms Uniruledness.AbelianCover.toricCurvePointNefDegree_eq
+
+#print axioms Uniruledness.AbelianCover.toricCurveCycleNefDegree
+
+#print axioms Uniruledness.AbelianCover.toricCurveCycleNefDegree_curve
+
+#print axioms Uniruledness.AbelianCover.toricCurveCycleNefDegree_surface_principal
+
+#print axioms Uniruledness.AbelianCover.toricCurveRationalRelations_le_nefDegree_kernel
+
+#print axioms Uniruledness.AbelianCover.toricCurveChowNefDegree
+
+#print axioms Uniruledness.AbelianCover.toricCurveChowNefDegree_class
+
+#print axioms Uniruledness.AbelianCover.toricCurveChowDegreeVector
+
+#print axioms Uniruledness.AbelianCover.toricCurveChowDegreeVector_wall_basis
+
+#print axioms Uniruledness.AbelianCover.toricCurveChowDegreeVector_basisMap
+
+#print axioms Uniruledness.AbelianCover.toricWallBasisChowMap_injective
+
+#print axioms Uniruledness.AbelianCover.toricGeometricCurveChowEquiv
+
+#print axioms Uniruledness.AbelianCover.toricGeometricCurveChowEquiv_apply

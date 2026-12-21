@@ -2498,3 +2498,25 @@ import Uniruledness.AbelianCover.ToricSectionLocalEquation
 import Uniruledness.AbelianCover.RationalFunctionClosedRestriction
 
 import Uniruledness.AbelianCover.ToricSurfaceLocalIntersection
+
+import Uniruledness.AbelianCover.ToricSurfaceCurveComponents
+
+import Uniruledness.AbelianCover.ToricSurfaceIntersectionCycles
+
+import Uniruledness.AbelianCover.FiniteSupportIntersectionSum
+
+import Uniruledness.AbelianCover.ToricSurfaceIntersectionLocalTerms
+
+import Uniruledness.AbelianCover.ToricSurfaceIntersectionLocalSums
+
+import Uniruledness.AbelianCover.ToricSurfaceGlobalIntersection
+
+import Uniruledness.AbelianCover.ToricSurfaceIntersectionDegree
+
+import Uniruledness.AbelianCover.ToricSurfaceCurveDegreeRelations
+
+import Uniruledness.AbelianCover.ToricCurveDegreeInvariance
+
+import Uniruledness.AbelianCover.ToricCurveChowNefDegree
+
+import Uniruledness.AbelianCover.ToricGeometricCurveChowEquiv
