@@ -5657,3 +5657,31 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_combination_mem_kahler_iff
 
 #print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_combination_injective
+
+#print axioms Uniruledness.AbelianCover.exists_realOneOneCurvaturePotential_entire
+
+#print axioms Uniruledness.AbelianCover.toricConstantCovectorCycles
+
+#print axioms Uniruledness.AbelianCover.toricConstantCovectorCoordinates
+
+#print axioms Uniruledness.AbelianCover.toricConstantCovectorCoordinates_injective
+
+#print axioms Uniruledness.AbelianCover.toricRayEvaluation_injective
+
+#print axioms Uniruledness.AbelianCover.toricCotangentChartDomain_eq
+
+#print axioms Uniruledness.AbelianCover.toricCotangentEdgeCoordinates_closed
+
+#print axioms Uniruledness.AbelianCover.exists_toricVertexCurvaturePotentials
+
+#print axioms Uniruledness.AbelianCover.toricCotangentCech_exists_boundary_of_covectors
+
+#print axioms Uniruledness.AbelianCover.toricUntwistedCovectorConstant_cycles
+
+#print axioms Uniruledness.AbelianCover.toricUntwistedCovectorConstant_boundary
+
+#print axioms Uniruledness.AbelianCover.toricUntwistedCovectorConstant_exists_boundary
+
+#print axioms Uniruledness.AbelianCover.toricCotangentCechConstantMap_injective
+
+#print axioms Uniruledness.AbelianCover.toricCotangentCechHOneCoordinates_injective
