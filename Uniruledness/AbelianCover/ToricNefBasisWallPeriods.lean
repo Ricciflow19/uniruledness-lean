@@ -132,8 +132,7 @@ theorem toricNefBasisChernClass_combination_coordinatePeriod (a : Fin 3 → ℝ)
     toricWallDeRhamPeriod (toricNefCoordinateWall j) (∑ k : Fin 3, a k • toricNefBasisChernClass k) = a j := by
   rw [_root_.map_sum]
   simp only [map_smul,toricNefBasisChernClass_coordinatePeriod,smul_eq_mul,mul_ite,mul_one,mul_zero]
-  rw [Finset.sum_ite_eq']
-  simp
+  fin_cases j <;> simp [Fin.sum_univ_three]
 
 /-- On the span of P, Q and H the actual Kähler cone is precisely the
 strict positive coordinate octant. -/
