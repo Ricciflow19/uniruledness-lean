@@ -6215,3 +6215,123 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricWallChowClass_eq_basisCombination
 #print axioms Uniruledness.AbelianCover.toricWallBasisChowMap
 #print axioms Uniruledness.AbelianCover.toricWallBasisChowMap_surjective
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength
+
+#print axioms Uniruledness.AbelianCover.quotientComapEquivOfSurjective
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_map
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_sup_right
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_inf_right
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_add
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_bot
+
+#print axioms Uniruledness.AbelianCover.submoduleIntervalLength_top
+
+#print axioms Uniruledness.AbelianCover.scalarEnd
+
+#print axioms Uniruledness.AbelianCover.scalarEnd_apply
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength
+
+#print axioms Uniruledness.AbelianCover.scalarLengthBalance
+
+#print axioms Uniruledness.AbelianCover.scalarLengthsFinite
+
+#print axioms Uniruledness.AbelianCover.scalarLengths_linearEquiv
+
+#print axioms Uniruledness.AbelianCover.scalarLengthsFinite_linearEquiv
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_linearEquiv
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_add_submodule
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_add_of_exact
+
+#print axioms Uniruledness.AbelianCover.finiteModule_length_ne_top_of_annihilator_quotient
+
+#print axioms Uniruledness.AbelianCover.scalarLengthsFinite_of_annihilated
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_eq_add_of_exact
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_linearEquiv
+
+#print axioms Uniruledness.AbelianCover.localizedQuotientEquiv
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_primeQuotient_same
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_primeQuotient_of_not_le
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_ne_top_of_annihilated
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_eq_zero_of_finiteLength
+
+#print axioms Uniruledness.AbelianCover.maximalIdeal_quotient_length_one
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_primeQuotient
+
+#print axioms Uniruledness.AbelianCover.heightOnePrimes_containing_finite
+
+#print axioms Uniruledness.AbelianCover.heightOnePrimesContaining
+
+#print axioms Uniruledness.AbelianCover.mem_heightOnePrimesContaining
+
+#print axioms Uniruledness.AbelianCover.prime_height_one_or_isMaximal_of_dim_le_two
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_nonzeroPrimeQuotient
+
+#print axioms Uniruledness.AbelianCover.scalarEulerPrimeContribution
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_associativity_primeQuotient
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_associativity
+
+#print axioms Uniruledness.AbelianCover.scalarQuotientCokernel_length
+
+#print axioms Uniruledness.AbelianCover.scalarQuotientKernel_length_of_injective
+
+#print axioms Uniruledness.AbelianCover.scalarEnd_range_ring
+
+#print axioms Uniruledness.AbelianCover.scalarEnd_map_span_singleton
+
+#print axioms Uniruledness.AbelianCover.scalarEulerLength_comm_principalQuotients
+
+#print axioms Uniruledness.AbelianCover.localizedModuleLength_principalQuotient
+
+#print axioms Uniruledness.AbelianCover.localPrincipalIntersection
+
+#print axioms Uniruledness.AbelianCover.localPrincipalIntersection_eq_scalarEulerLength
+
+#print axioms Uniruledness.AbelianCover.localPrincipalIntersection_comm
+
+#print axioms Uniruledness.AbelianCover.properPrincipalIntersection_length_ne_top
+
+#print axioms Uniruledness.AbelianCover.localPrincipalIntersection_comm_of_proper
+
+#print axioms Uniruledness.AbelianCover.primeComplement_fractionMap_isUnit
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationToFractionField
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationToFractionField_algebraMap
+
+#print axioms Uniruledness.AbelianCover.primeLocalizationToFractionField_injective
+
+#print axioms Uniruledness.AbelianCover.fractionDenominatorIdeal
+
+#print axioms Uniruledness.AbelianCover.fractionDenominatorIdeal_not_le_of_unit
+
+#print axioms Uniruledness.AbelianCover.fraction_eq_div_avoiding_primes
+
+#print axioms Uniruledness.AbelianCover.heightOneLocalElementOrder
+
+#print axioms Uniruledness.AbelianCover.primeQuotientElementOrder
+
+#print axioms Uniruledness.AbelianCover.heightOneLocalElementOrder_eq_zero_of_notMem
+
+#print axioms Uniruledness.AbelianCover.localRationalIntersection_comm_of_proper
