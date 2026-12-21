@@ -53,9 +53,9 @@ theorem normalizationFermatExample_kahlerRicciTrace_exists_negative_point {m : �
   obtain ⟨hp,hTrace⟩ := atlasKahlerScalarWedge_eq_realRicciTrace (2 + m) hDim (model m)
     form hJ hPos i x hx (S i x) (hS i x hx)
   refine ⟨i,x,hx,hp,?_⟩
+  dsimp only
   intro b
-  rw [← hTrace b]
-  exact hs
+  exact (hTrace b) ▸ hs
 
 end
 
