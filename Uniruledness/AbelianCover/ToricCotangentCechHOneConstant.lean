@@ -30,12 +30,14 @@ private theorem edge_add (a b : ModulePresheafCechOne P U) (i j : MaximalChart) 
   intro x hx
   have hD : x ∈ cotangentChartDomain C (({i,j} : Finset MaximalChart).inf U) i :=
     (Set.ext_iff.mp (toricCotangentChartDomain_eq i {i,j}) x).mpr hx
-  unfold toricCotangentEdgeCoordinates toricCotangentCechCoordinates
-  change holomorphicCotangentCoordinates C _ (a i j + b i j) i x =
-    (holomorphicCotangentCoordinates C _ (a i j) i + holomorphicCotangentCoordinates C _ (b i j) i) x
-  rw [Pi.add_apply,holomorphicCotangentCoordinates_apply C _ _ i x hD,
-    holomorphicCotangentCoordinates_apply C _ _ i x hD,holomorphicCotangentCoordinates_apply C _ _ i x hD]
-  rfl
+  have h (z : ModulePresheafCechOne P U) :
+      toricCotangentEdgeCoordinates z i j x = (z i j).val i ⟨x,hD⟩ :=
+    holomorphicCotangentCoordinates_apply C _ _ i x hD
+  calc
+    toricCotangentEdgeCoordinates (a+b) i j x = ((a+b) i j).val i ⟨x,hD⟩ := h _
+    _ = (a i j).val i ⟨x,hD⟩ + (b i j).val i ⟨x,hD⟩ := rfl
+    _ = (toricCotangentEdgeCoordinates a i j + toricCotangentEdgeCoordinates b i j) x :=
+      (congrArg₂ (· + ·) (h a) (h b)).symm
 
 private theorem edge_smul (a : ModulePresheafCechOne P U) (r : ℂ) (i j : MaximalChart) :
     EqOn (toricCotangentEdgeCoordinates (r • a) i j)
@@ -43,12 +45,13 @@ private theorem edge_smul (a : ModulePresheafCechOne P U) (r : ℂ) (i j : Maxim
   intro x hx
   have hD : x ∈ cotangentChartDomain C (({i,j} : Finset MaximalChart).inf U) i :=
     (Set.ext_iff.mp (toricCotangentChartDomain_eq i {i,j}) x).mpr hx
-  unfold toricCotangentEdgeCoordinates toricCotangentCechCoordinates
-  change holomorphicCotangentCoordinates C _ (r • a i j) i x =
-    (r • holomorphicCotangentCoordinates C _ (a i j) i) x
-  rw [Pi.smul_apply,holomorphicCotangentCoordinates_apply C _ _ i x hD,
-    holomorphicCotangentCoordinates_apply C _ _ i x hD]
-  rfl
+  have h (z : ModulePresheafCechOne P U) :
+      toricCotangentEdgeCoordinates z i j x = (z i j).val i ⟨x,hD⟩ :=
+    holomorphicCotangentCoordinates_apply C _ _ i x hD
+  calc
+    toricCotangentEdgeCoordinates (r • a) i j x = ((r • a) i j).val i ⟨x,hD⟩ := h _
+    _ = r • (a i j).val i ⟨x,hD⟩ := rfl
+    _ = (r • toricCotangentEdgeCoordinates a i j) x := (congrArg (r • ·) (h a)).symm
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 10000000 in

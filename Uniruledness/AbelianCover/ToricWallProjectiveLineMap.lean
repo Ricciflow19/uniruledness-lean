@@ -31,9 +31,11 @@ set_option backward.isDefEq.respectTransparency false in
 theorem toricWallProjectiveLineMap_affine (w : WallIndex) (e : Fin 2) (z : ℂ) :
     toricWallProjectiveLineMap w (complexProjectiveLineMap e z) = L w e z := by
   fin_cases e
-  · have h : complexProjectiveLineMap 0 z ∈ (c 0).source := by rw [complexProjectiveLineChart_source]; exact mem_range_self z
+  · change toricWallProjectiveLineMap w (complexProjectiveLineMap 0 z) = L w 0 z
+    have h : complexProjectiveLineMap 0 z ∈ (c 0).source := by rw [complexProjectiveLineChart_source]; exact mem_range_self z
     rw [toricWallProjectiveLineMap,if_pos h,complexProjectiveLineChart_apply_map]
-  · by_cases h : complexProjectiveLineMap 1 z ∈ (c 0).source
+  · change toricWallProjectiveLineMap w (complexProjectiveLineMap 1 z) = L w 1 z
+    by_cases h : complexProjectiveLineMap 1 z ∈ (c 0).source
     · have hz : z ≠ 0 := (complexProjectiveLineMap_mem_other_chart_iff 1 0 (by decide) z).mp h
       rw [toricWallProjectiveLineMap,if_pos h,complexProjectiveLineChart_transition_formula 1 0 (by decide) z hz,
         toricWallAffineParametrization_inv w z⁻¹ (inv_ne_zero hz),inv_inv]
@@ -72,7 +74,8 @@ theorem toricWallProjectiveLineMap_holomorphic (w : WallIndex) :
     toricWallProjectiveLineMap_affine w e y
   have hSource : A z ∈ ((C i).symm.trans (C j)).source := by
     refine ⟨?_,?_⟩
-    · rw [toricComplexVertexChart_target_univ]
+    · change A z ∈ (C i).target
+      rw [toricComplexVertexChart_target_univ]
       trivial
     · change toricComplexVertexMap i (A z) ∈ (C j).source
       rwa [hMap z] at hj
