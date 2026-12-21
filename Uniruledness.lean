@@ -2396,3 +2396,8 @@ import Uniruledness.AbelianCover.WallLaurentFunctionField
 import Uniruledness.AbelianCover.WallCartierSectionDegree
 import Uniruledness.AbelianCover.ToricIntegralCurveWallDegrees
 import Uniruledness.AbelianCover.ToricIntegralClosedCurveCone
+
+import Uniruledness.AbelianCover.GeometricZeroCycles
+import Uniruledness.AbelianCover.ToricZeroChowDegree
+import Uniruledness.AbelianCover.FiniteTypeCurveTranscendenceDimension
+import Uniruledness.AbelianCover.AffineLineClosedCurveCompletion

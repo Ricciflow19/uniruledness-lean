@@ -73,7 +73,7 @@ theorem wallEndpoint_eq_fixedPoint (w : WallIndex) (e : Fin 2) :
   · exact Ideal.subset_span (Set.mem_singleton _)
   · exact zero_mem _
 
-private theorem residueDegree_one_closedImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
+theorem residueDegree_one_closedImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsClosedImmersion f] (x : X) : f.residueDegree x = 1 := by
   letI := (f.residueFieldMap x).hom.toAlgebra
   have hSurj : Function.Surjective (f.residueFieldMap x) := by
