@@ -2308,3 +2308,7 @@ import Uniruledness.AbelianCover.ToricOneOneDimension
 import Uniruledness.AbelianCover.ToricNefCurvePullbackPeriods
 
 import Uniruledness.AbelianCover.ToricWallProjectiveLineMap
+
+import Uniruledness.AbelianCover.FramedGlobalSectionCartier
+
+import Uniruledness.AbelianCover.ToricNefPullbackCartier

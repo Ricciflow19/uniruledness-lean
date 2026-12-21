@@ -5709,3 +5709,29 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricWallProjectiveLineMap_holomorphic
 
 #print axioms Uniruledness.AbelianCover.complexProjectiveLineChart_transition_analyticAt
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_effective
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_degree_nonneg
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_toWeilClass_eq
+
+#print axioms Uniruledness.AbelianCover.toricNonemptyPullbackOpen_cover
+
+#print axioms Uniruledness.AbelianCover.toricPullbackLineFrame
+
+#print axioms Uniruledness.AbelianCover.toricPullbackSectionCartier
+
+#print axioms Uniruledness.AbelianCover.toricPullbackSectionCartier_effective
+
+#print axioms Uniruledness.AbelianCover.toricPullbackSectionCartier_toWeilClass_eq
+
+#print axioms Uniruledness.AbelianCover.toricNefPullback_exists_effectiveCartier
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisAlgebraicLine_coordinates
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisAlgebraicLine_nonnegative
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisAlgebraicLine_pullback_effective
