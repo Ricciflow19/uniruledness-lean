@@ -5639,3 +5639,11 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricNefBasisForm_mem_realOneOne
 #print axioms Uniruledness.AbelianCover.toricNefBasisChernClass
 #print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_positiveCombination_mem_kahler
+
+#print axioms Uniruledness.AbelianCover.toricComplexVertexChart_target_univ
+
+#print axioms Uniruledness.AbelianCover.toricWallDeRhamPeriod
+
+#print axioms Uniruledness.AbelianCover.toricWallDeRhamPeriod_mk
+
+#print axioms Uniruledness.AbelianCover.toricWallDeRhamPeriod_pos_of_kahler
