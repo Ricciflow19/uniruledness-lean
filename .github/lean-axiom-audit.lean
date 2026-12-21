@@ -5588,3 +5588,7 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.kahlerBasisCoordinateEquiv
 #print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_eq_adaptedRicciTrace
 #print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
+#print axioms Uniruledness.AbelianCover.kahlerRealCoordinateMetric_pair
+#print axioms Uniruledness.AbelianCover.kahlerRealCoordinateMetric_linear_pullback
+#print axioms Uniruledness.AbelianCover.kahlerRealCoordinateScalar_invariant
+#print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_eq_realRicciTrace

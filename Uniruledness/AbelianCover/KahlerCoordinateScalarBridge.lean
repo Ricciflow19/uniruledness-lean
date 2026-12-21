@@ -1,5 +1,6 @@
 import Uniruledness.AbelianCover.CoordinateScalarOrthonormalTrace
 import Uniruledness.AbelianCover.CoordinateModelCurvatureEndomorphism
+import Uniruledness.AbelianCover.KahlerRealCoordinateMetricInvariance
 import Uniruledness.AbelianCover.KahlerCoordinateCurvature
 import Uniruledness.AbelianCover.KahlerMetricCoordinateRicci
 
@@ -103,8 +104,19 @@ theorem kahlerCoordinateScalar_eq_adaptedRicciTrace
       have h := hEntry.comp y hC
       exact h
     change ContDiffAt ℝ 2 (fun p => hermitianRealPair (H (C p)) u v) y
-    unfold hermitianRealPair dotProduct Matrix.mulVec
-    fun_prop
+    have hSum : ContDiffAt ℝ 2 (fun p : E (J := J) =>
+        ∑ a : I, ∑ b : I, star u a * (H (C p) a b * v b)) y := by
+      apply ContDiffAt.sum
+      intro a _
+      apply ContDiffAt.sum
+      intro b _
+      exact contDiffAt_const.mul ((hSmooth a b).mul contDiffAt_const)
+    have hEq : (fun p : E (J := J) => hermitianRealPair (H (C p)) u v) =
+        Complex.reCLM ∘ (fun p => ∑ a : I, ∑ b : I, star u a * (H (C p) a b * v b)) := by
+      funext p
+      simp only [hermitianRealPair,Matrix.mulVec,dotProduct,Finset.mul_sum,Function.comp_apply,Complex.reCLM_apply]
+    rw [hEq]
+    exact Complex.reCLM.contDiff.contDiffAt.comp y hSum
   have hΓ : ∀ i j k, ContDiffAt ℝ 1 (fun p => coordinateChristoffel g p i j k) y :=
     coordinateChristoffel_contDiffAt hMetric (by rw [hIdentity]; simp)
   have hSymm : ∀ᶠ p in 𝓝 y, ∀ i j, g p i j = g p j i := by
@@ -169,6 +181,40 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
     change ⟪kahlerRealOrthonormalFrame b i,kahlerRealOrthonormalFrame b j⟫_ℝ = _
     rw [orthonormal_iff_ite.mp (kahlerRealOrthonormalFrame b).orthonormal, Matrix.one_apply]
   exact (hAll B hB).trans rfl
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 16000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- In arbitrary real coordinates, the Kähler real Ricci trace equals
+the scalar curvature of the underlying real Levi–Civita metric. -/
+theorem kahlerCoordinateScalar_eq_realRicciTrace
+    (C : E (J := J) ≃L[ℝ] V (I := I))
+    (H : V (I := I) → Mat (I := I)) (form : V (I := I) → V (I := I) [⋀^Fin 2]→L[ℝ] ℝ) (z : V (I := I))
+    (hH : ∀ᶠ x in 𝓝 z, ContDiffAt ℝ 2 H x)
+    (hPos : ∀ᶠ x in 𝓝 z, (H x).PosDef)
+    (hClosed : ∀ᶠ x in 𝓝 z, DifferentiableAt ℝ form x ∧ extDeriv form x = 0)
+    (hForm : ∀ᶠ x in 𝓝 z, ∀ i j : I, ∀ a b : ℂ,
+      form x ![Pi.single i a,Pi.single j b] = (star a * H x i j * b).im) :
+    let R := localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z
+    letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
+    letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
+    ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+      let g := kahlerRealCoordinateMetric C H
+      coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) =
+        ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+          (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
+  have hEntries (i j : I) : ContDiffAt ℝ 2 (fun p => H p i j) z :=
+    matrixEntry_contDiffAt i j hH.self_of_nhds
+  have hInv (B : Module.Basis (I × Fin 2) ℝ (V (I := I))) :=
+    kahlerRealCoordinateScalar_invariant C (kahlerBasisCoordinateEquiv B) H z hEntries hPos
+  have hAdapt := kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates H form z hH hPos hClosed hForm
+  letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
+  letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
+  dsimp only
+  intro b
+  exact (hInv (kahlerRealOrthonormalFrame b).toBasis).trans (hAdapt b)
 
 end
 

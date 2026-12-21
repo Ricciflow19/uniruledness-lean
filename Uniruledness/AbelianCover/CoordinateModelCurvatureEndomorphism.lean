@@ -42,8 +42,11 @@ private theorem matrixDirectionalDerivative_mulVec_const
   ext i
   simp [D,ContinuousLinearMap.pi_apply,Matrix.mulVec,dotProduct,matrixDirectionalDerivative,mul_comm]
 
+private def constantModelCoordinateField (u : V (I := I)) (x : V (I := I)) :
+    TangentSpace (𝓘(ℝ,V (I := I))) x := u
+
 private theorem constantModelFields_bracket (x u v : V (I := I)) :
-    VectorField.mlieBracket (𝓘(ℝ,V (I := I))) (fun _ => u) (fun _ => v) x = 0 := by
+    VectorField.mlieBracket (𝓘(ℝ,V (I := I))) (constantModelCoordinateField u) (constantModelCoordinateField v) x = 0 := by
   rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin]
   change VectorField.lieBracketWithin ℝ (fun _ : V (I := I) => u) (fun _ => v) Set.univ x = 0
   simp [VectorField.lieBracketWithin, fderivWithin_univ]
@@ -65,14 +68,22 @@ theorem coordinateCurvatureEndomorphism_eq_modelCovariantCurvature
     (coordinateConnectionMatrix_family_contDiffAt Γ id (fun _ => a) x
       hΓ contDiffAt_id contDiffAt_const i j).differentiableAt one_ne_zero
   have hDir (a b : V (I := I)) : covariantInDirection (𝓘(ℝ,V (I := I)))
-      (modelCovariantDerivative Γ) (fun _ => a) (fun _ => b) = fun y => C a y *ᵥ b := by
+      (modelCovariantDerivative Γ) (constantModelCoordinateField a) (constantModelCoordinateField b) =
+      fun y => C a y *ᵥ b := by
     funext y
-    change modelCovariantDerivative Γ (fun _ => b) y a = _
-    rw [modelCovariantDerivative_apply, fderiv_fun_const, zero_apply, zero_add,
-      modelConnectionBilinear_eq_connectionMatrix] <;> rfl
+    change modelCovariantDerivative Γ (fun _ : V (I := I) => b) y a = _
+    rw [modelCovariantDerivative_apply,fderiv_fun_const]
+    change ((0 : V (I := I) →L[ℝ] V (I := I)) a + modelConnectionBilinear Γ y a b : V (I := I)) = _
+    rw [zero_apply,zero_add]
+    exact modelConnectionBilinear_eq_connectionMatrix Γ y a b
   change covariantCurvature (𝓘(ℝ,V (I := I))) (modelCovariantDerivative Γ)
-    (fun _ => u) (fun _ => v) (fun _ => w) x = _
-  simp only [covariantCurvature, hDir, constantModelFields_bracket, map_zero, sub_zero, modelCovariantDerivative_apply]
+    (constantModelCoordinateField u) (constantModelCoordinateField v) (constantModelCoordinateField w) x = _
+  simp only [covariantCurvature,hDir,constantModelFields_bracket,map_zero,sub_zero]
+  change modelCovariantDerivative Γ (fun y => C v y *ᵥ w) x u -
+    modelCovariantDerivative Γ (fun y => C u y *ᵥ w) x v = _
+  rw [modelCovariantDerivative_apply,modelCovariantDerivative_apply]
+  change (fderiv ℝ (fun y => C v y *ᵥ w) x u + modelConnectionBilinear Γ x u (C v x *ᵥ w)) -
+    (fderiv ℝ (fun y => C u y *ᵥ w) x v + modelConnectionBilinear Γ x v (C u x *ᵥ w)) = _
   rw [matrixDirectionalDerivative_mulVec_const (C v) x u w (hD v),
     matrixDirectionalDerivative_mulVec_const (C u) x v w (hD u),
     modelConnectionBilinear_eq_connectionMatrix, modelConnectionBilinear_eq_connectionMatrix]
