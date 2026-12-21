@@ -14,12 +14,14 @@ The two main counterexample theorems are checked on the
   rational projective-line family, and a genuine smooth Riemannian metric
   of everywhere positive scalar curvature. Its Kähler cone is nonempty.
   The normalized canonical intersection is positive on every Kähler
-  class, and the total Kähler scalar curvature is strictly negative.
+  class. Every Kähler form determines a native smooth Riemannian metric
+  with strictly negative total scalar curvature and a negative scalar point.
 - [`NormalizationCoreTopologicalTheorem.lean`](Uniruledness/AbelianCover/NormalizationCoreTopologicalTheorem.lean)
   contains `normalization_core_counterexample`. The original threefold
   is simply connected, has no compatible Spin covering for any native
   continuous Riemannian metric, and admits a smooth PSC metric. Every
-  Kähler metric has negative real Ricci trace somewhere.
+  Kähler form determines a native metric with negative Levi–Civita scalar
+  curvature somewhere.
 - [`NormalizationOneOneDimension.lean`](Uniruledness/AbelianCover/NormalizationOneOneDimension.lean)
   proves the unconditional dimension $29$ of the real degree-two
   de Rham space of type $(1,1)$.
@@ -28,15 +30,22 @@ The two main counterexample theorems are checked on the
   intersection, including its factor $-4\pi/(n-1)!$.
   [`NormalizationFermatKahlerRicciTrace.lean`](Uniruledness/AbelianCover/NormalizationFermatKahlerRicciTrace.lean)
   identifies the negative scalar coefficient with the real Ricci trace.
+  [`NormalizationFermatNativeKahlerObstruction.lean`](Uniruledness/AbelianCover/NormalizationFermatNativeKahlerObstruction.lean)
+  and [`NormalizationNativeKahlerMetricObstruction.lean`](Uniruledness/AbelianCover/NormalizationNativeKahlerMetricObstruction.lean)
+  realize the Kähler forms as metrics on the actual tangent bundle and
+  use the same native scalar curvature convention as the PSC construction.
 
 The uniruledness clause uses the explicit dominant rational projective-line
 family. The original canonical cube has the pulled-back Cartier correction,
 and its finite pushforward is separated from the closure of the effective
-pushforward cone. The paper cites the general BDPP equivalence.
+pushforward cone. It also lies outside the closed real effective Weil
+cone in the canonical module topology on the Weil class group. The paper
+cites the general BDPP equivalence. The full geometric Chow-ring and
+all-curve cone comparisons remain separate roadmap objectives.
 
-[Actions run 50713803206](https://github.com/Ricciflow19/uniruledness-lean/actions/runs/50713803206)
-at commit `74b0dad5267d39b91b3ec94e3aa91e6889680b81` completed the full
-Lean build and checked the axioms of 5,180 distinct AbelianCover declarations.
+[Actions run 50737918404](https://github.com/Ricciflow19/uniruledness-lean/actions/runs/50737918404)
+at commit `e996ea80d33894606bf5a0e336a48e084f229732` completed the full
+Lean build and checked the axioms of 5,220 distinct AbelianCover declarations.
 The checked declarations use only `propext`, `Classical.choice`, and `Quot.sound`.
 Run `lake build` and `lake env lean .github/lean-axiom-audit.lean` to reproduce the checks.
 
