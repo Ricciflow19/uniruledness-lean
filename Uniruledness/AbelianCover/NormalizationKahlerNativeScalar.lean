@@ -1,5 +1,5 @@
 import Uniruledness.AbelianCover.NormalizationKahlerScalarObstruction
-import Uniruledness.AbelianCover.KahlerCoordinateScalarBridge
+import Uniruledness.AbelianCover.KahlerAtlasScalarNegativePoint
 
 /-!
 # The native scalar curvature obstruction on the original threefold
@@ -21,7 +21,6 @@ private abbrev A := holomorphicAtlasDerivative c
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 3000000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- In any real linear coordinates, the Levi–Civita scalar curvature of
 every Kähler metric on the original threefold is negative somewhere. -/
 theorem normalizationKahlerNativeScalar_exists_negative_point
@@ -34,18 +33,9 @@ theorem normalizationKahlerNativeScalar_exists_negative_point
     ∃ q : Z, ∃ hq : c q q ∈ (c q).target,
       let x := c q q
       let g := kahlerRealCoordinateMetric D (H q)
-      coordinateScalarCurvature g (coordinateChristoffel g) (D.symm x) < 0 := by
-  obtain ⟨q,hq,hTrace⟩ := normalizationKahlerScalar_exists_negative_point H η hH hPos hAssoc
-  let x := c q q
-  have hNear : ∀ᶠ y in 𝓝 x, y ∈ (c q).target := (c q).open_target.eventually_mem hq
-  have hSmooth := smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) q
-  refine ⟨q,hq,?_⟩
-  exact kahlerCoordinateScalar_neg_of_realRicciTrace D (H q) (η.val q) x
-    (hNear.mono fun y hy => (hH q).contDiffAt ((c q).open_target.mem_nhds hy))
-    (hNear.mono fun y hy => hPos q y hy)
-    (hNear.mono fun y hy => ⟨(hSmooth.contDiffAt ((c q).open_target.mem_nhds hy)).differentiableAt (by simp),
-      closedChartTwoForms_closed η q y hy⟩)
-    (hNear.mono (hAssoc q)) (hPos q x hq) hTrace
+      coordinateScalarCurvature g (coordinateChristoffel g) (D.symm x) < 0 :=
+  kahlerAtlasScalar_exists_negative_of_trace c A H η hH hPos hAssoc D
+    (normalizationKahlerScalar_exists_negative_point H η hH hPos hAssoc)
 
 end
 
