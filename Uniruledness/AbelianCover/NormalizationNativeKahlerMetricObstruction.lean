@@ -20,9 +20,9 @@ private abbrev V := Fin 3 → ℂ
 private abbrev R := Fin 3 × Fin 2 → ℝ
 private abbrev Mat := Matrix (Fin 3) (Fin 3) ℂ
 
-local instance nativeKahlerObstructionCharts : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
-local instance nativeKahlerObstructionAnalytic : IsManifold 𝓘(ℝ,V) ω Z := normalizationComplexPoints_isRealManifold
-local instance nativeKahlerObstructionSmooth : IsManifold 𝓘(ℝ,V) ∞ Z := IsManifold.of_le (n := ω) le_top
+local instance coreNativeKahlerObstructionCharts : ChartedSpace V Z := normalizationComplexAnalyticChartedSpace
+local instance coreNativeKahlerObstructionAnalytic : IsManifold 𝓘(ℝ,V) ω Z := normalizationComplexPoints_isRealManifold
+local instance coreNativeKahlerObstructionSmooth : IsManifold 𝓘(ℝ,V) ∞ Z := IsManifold.of_le (n := ω) le_top
 private abbrev c (p : Z) := chartAt V p
 private abbrev A := holomorphicAtlasDerivative c
 
