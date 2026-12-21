@@ -5945,3 +5945,18 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.finsum_over_fibers_of_finite_support
 #print axioms Uniruledness.AbelianCover.integralCurve_principal_degree_eq_finsum
 #print axioms Uniruledness.AbelianCover.properIntegralCurve_principal_degree_zero
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_toWeilDivisor_eq_of_cover
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_equation_ratio_of_transition
+#print axioms Uniruledness.AbelianCover.curveWeilClassDegree
+#print axioms Uniruledness.AbelianCover.curveWeilClassDegree_mk
+#print axioms Uniruledness.AbelianCover.curveWeilClassDegree_cartier
+#print axioms Uniruledness.AbelianCover.curveWeilClassDegree_cartier_nonneg
+#print axioms Uniruledness.AbelianCover.curveCartier_degree_eq_of_class_eq
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackClass
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackClass_eq
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree_eq
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree_nonneg
+#print axioms Uniruledness.AbelianCover.toricIntegralCurveDegreeVector
+#print axioms Uniruledness.AbelianCover.toricIntegralCurveDegreeVector_nonneg

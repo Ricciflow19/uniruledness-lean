@@ -2386,3 +2386,6 @@ import Uniruledness.AbelianCover.BirationalOrdersOverClosedPoint
 import Uniruledness.AbelianCover.NormalizationCurveSectionOrders
 import Uniruledness.AbelianCover.NormalizationCurveRationalOrders
 import Uniruledness.AbelianCover.ProperIntegralCurvePrincipalDegree
+
+import Uniruledness.AbelianCover.CurveWeilClassDegree
+import Uniruledness.AbelianCover.ToricIntegralCurveDegrees

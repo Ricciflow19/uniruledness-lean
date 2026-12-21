@@ -12,7 +12,7 @@ open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace Uniruledness.App
 
 noncomputable section
 
-universe u v
+universe u v w
 
 variable {X : Scheme.{u}} [IsIntegral X] {I : Type v}
   {M : X.Modules} (U : I → X.Opens) (E : ∀ i, SchemeLineFrame M (U i))
@@ -81,15 +81,16 @@ private theorem sectionCoefficient_ne_zero (s : Γ(M,⊤)) (hs : s ≠ 0) (i : I
 
 set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem sectionCoefficient_ratio (i j : I) :
-    let W := U i ⊓ U j
+private theorem sectionCoefficient_ratio {J : Type w} (V : J → X.Opens)
+    (F : ∀ j, SchemeLineFrame M (V j)) (i : I) (j : J) :
+    let W := U i ⊓ V j
     ∃ u : Γ(X,W)ˣ, ∀ s : Γ(M,⊤), X.presheaf.map (homOfLE (show W ≤ U i from inf_le_left)).op (sectionCoefficient U E s i) =
-      u.val * X.presheaf.map (homOfLE (show W ≤ U j from inf_le_right)).op (sectionCoefficient U E s j) := by
-  let W := U i ⊓ U j
+      u.val * X.presheaf.map (homOfLE (show W ≤ V j from inf_le_right)).op (sectionCoefficient V F s j) := by
+  let W := U i ⊓ V j
   let f := moduleSectionRestriction M (show W ≤ U i from inf_le_left) (E i).sectionValue
-  let g := moduleSectionRestriction M (show W ≤ U j from inf_le_right) (E j).sectionValue
+  let g := moduleSectionRestriction M (show W ≤ V j from inf_le_right) (F j).sectionValue
   obtain ⟨a,ha⟩ := ((E i).isGenerator W inf_le_left).surjective g
-  obtain ⟨b,hb⟩ := ((E j).isGenerator W inf_le_right).surjective f
+  obtain ⟨b,hb⟩ := ((F j).isGenerator W inf_le_right).surjective f
   change a • f = g at ha
   change b • g = f at hb
   have hba : b * a = 1 := ((E i).isGenerator W inf_le_left).injective (by
@@ -101,7 +102,7 @@ private theorem sectionCoefficient_ratio (i j : I) :
   change _ • f = (a * _) • f
   rw [mul_comm a,mul_smul,ha]
   exact (sectionCoefficient_restrict U E s i (show W ≤ U i from inf_le_left)).trans
-    (sectionCoefficient_restrict U E s j (show W ≤ U j from inf_le_right)).symm
+    (sectionCoefficient_restrict V F s j (show W ≤ V j from inf_le_right)).symm
 
 include hU in
 set_option maxRecDepth 4096 in
@@ -120,7 +121,7 @@ def framedGlobalSectionCartier (s : Γ(M,⊤)) (hs : s ≠ 0) : RationalCartierE
     let W := U i ⊓ U j
     letI : Nonempty W := ⟨⟨x,hi,hj⟩⟩
     have hx : x ∈ W := ⟨hi,hj⟩
-    obtain ⟨u,hUcoeff⟩ := sectionCoefficient_ratio U E i j
+    obtain ⟨u,hUcoeff⟩ := sectionCoefficient_ratio U E U E i j
     have hu := hUcoeff s
     let a := X.germToFunctionField (U i) (sectionCoefficient U E s i)
     let b := X.germToFunctionField (U j) (sectionCoefficient U E s j)
@@ -133,6 +134,68 @@ def framedGlobalSectionCartier (s : Γ(M,⊤)) (hs : s ≠ 0) : RationalCartierE
     have h := congrArg (X.germToFunctionField W) hu
     rw [map_mul,germ_restrict (show W ≤ U i from inf_le_left),germ_restrict (show W ≤ U j from inf_le_right)] at h
     exact (eq_div_iff hb).mpr h.symm
+
+include hU in
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 9000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The same global section gives the same actual Weil divisor on
+any two framed open covers of its integral scheme. -/
+theorem framedGlobalSectionCartier_toWeilDivisor_eq_of_cover
+    [IsNoetherian X] [Finite I] {J : Type w} [Finite J]
+    (V : J → X.Opens) (F : ∀ j, SchemeLineFrame M (V j))
+    (hV : iSup V = ⊤) [∀ j, Nonempty (V j)] (s : Γ(M,⊤)) (hs : s ≠ 0) :
+    (framedGlobalSectionCartier U E hU s hs).toWeilDivisor =
+      (framedGlobalSectionCartier V F hV s hs).toWeilDivisor := by
+  apply RationalCartierEquations.toWeilDivisor_eq
+  intro i j x hi hj
+  let W := U i ⊓ V j
+  letI : Nonempty W := ⟨⟨x,hi,hj⟩⟩
+  have hx : x ∈ W := ⟨hi,hj⟩
+  obtain ⟨u,hu⟩ := sectionCoefficient_ratio U E V F i j
+  let a := X.germToFunctionField (U i) (sectionCoefficient U E s i)
+  let b := X.germToFunctionField (V j) (sectionCoefficient V F s j)
+  have hb : b ≠ 0 := fun hz => sectionCoefficient_ne_zero V F hV s hs j
+    (X.germToFunctionField_injective (V j) (hz.trans (map_zero _).symm))
+  let t := Units.map (X.presheaf.germ W x hx).hom.toMonoidHom u
+  refine ⟨t,?_⟩
+  change algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ W x hx u.val) = a / b
+  rw [X.algebraMap_germ_eq_germToFunctionField hx]
+  have H := congrArg (X.germToFunctionField W) (hu s)
+  rw [map_mul,germ_restrict (show W ≤ U i from inf_le_left),germ_restrict (show W ≤ V j from inf_le_right)] at H
+  exact (eq_div_iff hb).mpr H.symm
+
+include hU in
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 8500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The ratio of the generic equations for a common section is
+the generic value of the transition of the corresponding frames. -/
+theorem framedGlobalSectionCartier_equation_ratio_of_transition
+    (s : Γ(M,⊤)) (hs : s ≠ 0) (i j : I)
+    (W : X.Opens) [Nonempty W] (hi : W ≤ U i) (hj : W ≤ U j)
+    (a : Γ(X,W))
+    (ha : a • moduleSectionRestriction M hi (E i).sectionValue =
+      moduleSectionRestriction M hj (E j).sectionValue) :
+    ((framedGlobalSectionCartier U E hU s hs).equation i : X.functionField) /
+      ((framedGlobalSectionCartier U E hU s hs).equation j : X.functionField) =
+      X.germToFunctionField W a := by
+  let D := framedGlobalSectionCartier U E hU s hs
+  let p := sectionCoefficient U E s i
+  let q := sectionCoefficient U E s j
+  have h : X.presheaf.map (homOfLE hi).op p =
+      a * X.presheaf.map (homOfLE hj).op q := by
+    apply ((E i).isGenerator W hi).injective
+    change X.presheaf.map (homOfLE hi).op p • moduleSectionRestriction M hi (E i).sectionValue =
+      (a * X.presheaf.map (homOfLE hj).op q) • moduleSectionRestriction M hi (E i).sectionValue
+    rw [mul_comm a,mul_smul,ha]
+    exact (sectionCoefficient_restrict U E s i hi).trans (sectionCoefficient_restrict U E s j hj).symm
+  have hF := congrArg (X.germToFunctionField W) h
+  rw [map_mul,germ_restrict hi,germ_restrict hj] at hF
+  change X.germToFunctionField (U i) p = X.germToFunctionField W a *
+    X.germToFunctionField (U j) q at hF
+  change X.germToFunctionField (U i) p / X.germToFunctionField (U j) q = _
+  exact (div_eq_iff (D.equation j).ne_zero).mpr hF
 
 include hU in
 theorem framedGlobalSectionCartier_effective [IsNoetherian X] (s : Γ(M,⊤)) (hs : s ≠ 0) :
@@ -159,7 +222,7 @@ private theorem framedSection_equation_ratios (s t : Γ(M,⊤)) (hs : s ≠ 0) (
       (framedGlobalSectionCartier U E hU t ht).equation j := by
   let W := U i ⊓ U j
   letI : Nonempty W := ⟨⟨genericPoint X,generic_mem (U i),generic_mem (U j)⟩⟩
-  obtain ⟨u,hu⟩ := sectionCoefficient_ratio U E i j
+  obtain ⟨u,hu⟩ := sectionCoefficient_ratio U E U E i j
   let μ := X.germToFunctionField W u.val
   have hμ : μ ≠ 0 := (u.isUnit.map (X.germToFunctionField W).hom).ne_zero
   have h (r : Γ(M,⊤)) :
