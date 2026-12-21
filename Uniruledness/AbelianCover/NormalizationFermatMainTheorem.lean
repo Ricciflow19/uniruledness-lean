@@ -1,6 +1,7 @@
 import Uniruledness.AbelianCover.NormalizationFermatExamples
 import Uniruledness.AbelianCover.NormalizationFermatNativePSC
 import Uniruledness.AbelianCover.NormalizationFermatKahlerObstruction
+import Uniruledness.AbelianCover.NormalizationFermatKahlerExistence
 
 /-!
 # The higher-dimensional counterexamples in the article
@@ -75,6 +76,7 @@ structure NormalizationFermatCounterexample (m : ℕ) : Prop where
           (riemannianMetricCoordinateMatrix g p (normalizationFermatNativeCoordinateBasis m)) x
   kahlerObstruction :
     ∃ F : FermatPowerConvexAtlas m,
+      (kahlerChartClasses (C F) (A (C F))).Nonempty ∧
       ∀ (form : closedChartTwoForms (C F) (A (C F))),
         form ∈ realOneOneChartForms (C F) (A (C F)) →
         (∀ i x, x ∈ (C F i).target → PositiveOnComplexLines (form.val i x)) →
@@ -101,6 +103,7 @@ theorem normalizationFermatCounterexample (m : ℕ) : NormalizationFermatCounter
   dominantLine := normalizationFermatExample_dominantLine m
   nativePSC := normalizationFermatPower_exists_nativePSC m
   kahlerObstruction := ⟨normalizationFermatExampleKahlerAtlas m,
+    normalizationFermatExample_kahlerCone_nonempty (normalizationFermatExampleKahlerAtlas m),
     normalizationFermatExample_kahlerObstruction (normalizationFermatExampleKahlerAtlas m)⟩
 
 /-- For every complex dimension n at least three, the article's concrete
