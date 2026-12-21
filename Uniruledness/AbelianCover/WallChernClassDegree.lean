@@ -35,20 +35,22 @@ private abbrev f := wallStructureMap K w
 private abbrev pair := ({0, 1} : Finset (Fin 2))
 private abbrev W := pair.inf (U K (w := w))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Evaluating the transition coefficient of the two section frames
 on the Laurent overlap gives their geometric change-of-frame unit. -/
 theorem wallAffineCechLineFrames_transition (E : WallAffineFrames K M) :
     Units.map (wallLaurentCechEvaluation K w).toMonoidHom
       ((schemeLineFrameTransitions M (U K (w := w)) (wallAffineCechLineFrames K E) K (f K (w := w))).unit 0 1) =
       specStructureModuleIsoUnit ((wallFrameOnLaurent K 1 (E 1)).symm ≪≫ wallFrameOnLaurent K 0 (E 0)) := by
+  let a : Γ(wallCurve K w,W K (w := w)) :=
+    ((schemeLineFrameTransitions M (U K (w := w)) (wallAffineCechLineFrames K E) K (f K (w := w))).unit 0 1).val
   apply Units.ext
   have h := congrArg (fun d : (LaurentPolynomial K)ˣ => (d : LaurentPolynomial K))
     (wallAffineCechLineFrames_transition_value K E)
-  change wallLaurentSectionValue K w _ = _ at h
-  rw [wallLaurentSectionValue_apply] at h
-  change wallLaurentCechEvaluation K w _ = _
-  rw [wallLaurentCechEvaluation_apply]
-  exact h
+  change wallLaurentSectionValue K w a = _ at h
+  change wallLaurentCechEvaluation K w a = _
+  exact (wallLaurentCechEvaluation_apply K w a).trans
+    ((wallLaurentSectionValue_apply K w a).symm.trans h)
 
 /-- The actual geometric wall Chern class has trace equal to the wall degree. -/
 theorem wallAffineCotangentChernClass_degree (E : WallAffineFrames K M) :
