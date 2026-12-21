@@ -145,8 +145,58 @@ theorem kahlerCoordinateScalar_eq_adaptedRicciTrace
   rw [← hCurv i j]
   exact (hermitianRealPair_in_basis (H z) hPos.self_of_nhds.isHermitian B hB _ j).symm
 
+private theorem hermitianRealPair_eq_inner (H : Mat (I := I)) (hH : H.PosDef) (u v : V (I := I)) :
+    letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hH
+    letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hH.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hH.posSemidef
+    letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+    hermitianRealPair H u v = ⟪u,v⟫_ℝ := by
+  change (star u ⬝ᵥ (H *ᵥ v)).re = ((H *ᵥ v) ⬝ᵥ star u).re
+  rw [dotProduct_comm]
+
+set_option maxHeartbeats 1000000 in
+private theorem frame_pair_is_unit (H : Mat (I := I)) (hH : H.PosDef) :
+    letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hH
+    letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hH.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hH.posSemidef
+    letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+    ∀ b : OrthonormalBasis I ℂ (V (I := I)), ∀ i j : I × Fin 2,
+      hermitianRealPair H ((kahlerRealOrthonormalFrame b).toBasis i) ((kahlerRealOrthonormalFrame b).toBasis j) =
+        (1 : Matrix (I × Fin 2) (I × Fin 2) ℝ) i j := by
+  letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hH
+  letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hH.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hH.posSemidef
+  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  intro b i j
+  rw [hermitianRealPair_eq_inner H hH]
+  change ⟪kahlerRealOrthonormalFrame b i,kahlerRealOrthonormalFrame b j⟫_ℝ = _
+  rw [orthonormal_iff_ite.mp (kahlerRealOrthonormalFrame b).orthonormal, Matrix.one_apply]
+
+set_option maxHeartbeats 1000000 in
+private theorem frame_double_trace_eq (H : Mat (I := I)) (hH : H.PosDef) (R : V (I := I) → V (I := I) → Mat (I := I)) :
+    letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hH
+    letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hH.posSemidef
+    letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hH.posSemidef
+    letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+    ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+      let B := (kahlerRealOrthonormalFrame b).toBasis
+      (∑ i : I × Fin 2, ∑ j : I × Fin 2, hermitianRealPair H (R (B j) (B i) *ᵥ B i) (B j)) =
+      ∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+        (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i) := by
+  letI : NormedAddCommGroup (V (I := I)) := H.toNormedAddCommGroup hH
+  letI : SeminormedAddCommGroup (V (I := I)) := H.toSeminormedAddCommGroup hH.posSemidef
+  letI : InnerProductSpace ℂ (V (I := I)) := H.toInnerProductSpace hH.posSemidef
+  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
+  intro b
+  dsimp only [kahlerRealRicciContraction, kahlerCovariantCurvature]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [hermitianRealPair_eq_inner H hH]
+  rfl
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In any unitary frame of a Kähler metric, the scalar Ricci trace is
 exactly the real coordinate scalar curvature in its adapted coordinates. -/
@@ -161,6 +211,7 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
     letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
     letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
     letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
+    letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
     ∀ b : OrthonormalBasis I ℂ (V (I := I)),
       let C := kahlerBasisCoordinateEquiv (kahlerRealOrthonormalFrame b).toBasis
       let g := kahlerRealCoordinateMetric C H
@@ -174,16 +225,14 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace_in_adapted_coordinates
   letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
-  dsimp only
   intro b
   let B := (kahlerRealOrthonormalFrame b).toBasis
-  have hB (i j : I × Fin 2) : hermitianRealPair (H z) (B i) (B j) = (1 : Matrix (I × Fin 2) (I × Fin 2) ℝ) i j := by
-    change ⟪kahlerRealOrthonormalFrame b i,kahlerRealOrthonormalFrame b j⟫_ℝ = _
-    rw [orthonormal_iff_ite.mp (kahlerRealOrthonormalFrame b).orthonormal, Matrix.one_apply]
-  exact (hAll B hB).trans rfl
+  exact (hAll B (frame_pair_is_unit (H z) hPos.self_of_nhds b)).trans
+    (frame_double_trace_eq (H z) hPos.self_of_nhds
+      (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z) b)
 
 set_option maxRecDepth 4096 in
-set_option maxHeartbeats 16000000 in
+set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In arbitrary real coordinates, the Kähler real Ricci trace equals
 the scalar curvature of the underlying real Levi–Civita metric. -/
@@ -212,7 +261,7 @@ theorem kahlerCoordinateScalar_eq_realRicciTrace
   letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hPos.self_of_nhds
   letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hPos.self_of_nhds.posSemidef
   letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hPos.self_of_nhds.posSemidef
-  dsimp only
+  letI : InnerProductSpace ℝ (V (I := I)) := InnerProductSpace.complexToReal
   intro b
   exact (hInv (kahlerRealOrthonormalFrame b).toBasis).trans (hAdapt b)
 
