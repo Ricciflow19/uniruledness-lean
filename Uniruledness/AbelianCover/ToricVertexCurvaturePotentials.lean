@@ -44,8 +44,7 @@ theorem exists_toricVertexCurvaturePotentials (η : closedChartTwoForms C A)
     have ht : AnalyticAt ℂ ((C i).symm.trans (C j)) x :=
       toricComplexVertexChart_transition_analyticAt i j x (hIn j i x hx)
     exact (hp j).contDiffAt.comp x (ht.contDiffAt.restrict_scalars ℝ)
-  refine ⟨{ potential := f, smooth := fun j i x hx => (hSmooth j i x hx).of_le (by simp),
-    curvature := ?_ }, hSmooth⟩
+  refine ⟨⟨f, (fun j i x hx => (hSmooth j i x hx).of_le (by simp)), ?_⟩, hSmooth⟩
   intro j i x hx
   let T := (C i).symm.trans (C j)
   have ht : AnalyticAt ℂ T x := toricComplexVertexChart_transition_analyticAt i j x (hIn j i x hx)

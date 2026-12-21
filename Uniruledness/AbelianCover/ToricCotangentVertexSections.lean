@@ -30,9 +30,8 @@ theorem toricCotangentCechCoordinates_injective_on (J : Finset MaximalChart) (i 
     a = b := by
   apply Subtype.ext
   funext k x
-  have hx : x.val ∈ overlap k J := by
-    rw [← toricCotangentChartDomain_eq]
-    exact x.property
+  have hx : x.val ∈ overlap k J :=
+    (Set.ext_iff.mp (toricCotangentChartDomain_eq k J) x.val).mp x.property
   have hK := (toricAnalyticVertexCoordinates_spec k i J hi hx).2.2
   have hEq : toricCotangentCechCoordinates J a k x.val = toricCotangentCechCoordinates J b k x.val := by
     rw [toricCotangentCechCoordinates_transport J a k i hi _ hx,
