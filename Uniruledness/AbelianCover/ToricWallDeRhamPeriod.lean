@@ -63,13 +63,19 @@ private theorem wallTransition_derivative (w : WallIndex) (z : ℂ) (hz : z ≠ 
   have hNear : (F : V → V) ∘ L w 0 =ᶠ[𝓝 z] fun y => L w 1 y⁻¹ := by
     filter_upwards [(isOpen_ne : IsOpen {y : ℂ | y ≠ 0}).eventually_mem hz] with y hy
     exact wallTransition_apply w y hy
-  have hF := (toricComplexVertexChart_transition_analyticAt (wallChart w 0) (wallChart w 1) (L w 0 z)
-    (wallTransition_source w z hz)).differentiableAt.hasFDerivAt.restrictScalars ℝ
-  have hLeft := (hF.comp z (Lr w 0).hasFDerivAt).fderiv
-  have hRight := ((Lr w 1).hasFDerivAt.comp z ((hasFDerivAt_inv hz).restrictScalars ℝ)).fderiv
+  have hF : HasFDerivAt (F : V → V) ((fderiv ℂ F (L w 0 z)).restrictScalars ℝ) (L w 0 z) :=
+    (toricComplexVertexChart_transition_analyticAt (wallChart w 0) (wallChart w 1) (L w 0 z)
+      (wallTransition_source w z hz)).differentiableAt.hasFDerivAt.restrictScalars ℝ
+  have hLeft : fderiv ℝ ((F : V → V) ∘ L w 0) z =
+      ((fderiv ℂ F (L w 0 z)).restrictScalars ℝ).comp (Lr w 0) :=
+    (hF.comp z (Lr w 0).hasFDerivAt).fderiv
+  have hInv := (hasFDerivAt_inv hz).restrictScalars ℝ
+  have hRight : fderiv ℝ (fun y : ℂ => L w 1 y⁻¹) z =
+      (Lr w 1).comp (fderiv ℝ (fun y : ℂ => y⁻¹) z) := by
+    rw [hInv.fderiv]
+    exact ((Lr w 1).hasFDerivAt.comp z hInv).fderiv
   change ((fderiv ℂ F (L w 0 z)).restrictScalars ℝ).comp (Lr w 0) = _
-  rw [← hLeft, hNear.fderiv_eq, hRight]
-  rw [((hasFDerivAt_inv hz).restrictScalars ℝ).fderiv]
+  exact hLeft.symm.trans (hNear.fderiv_eq.trans hRight)
 
 private def wallAreaDensity (w : WallIndex) (η : Forms) (e : Fin 2) (z : ℂ) : ℝ :=
   ((η.val (wallChart w e) (L w e z)).compContinuousLinearMap (Lr w e)) ![1,Complex.I]
@@ -110,7 +116,9 @@ set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
     (hη : η ∈ exactChartTwoForms C A) : closedWallPeriod w η = 0 := by
-  have hExact : η - (0 : Forms) ∈ exactChartTwoForms C A := by simpa using hη
+  have hExact : η - (0 : Forms) ∈ exactChartTwoForms C A := by
+    rw [sub_zero]
+    exact hη
   obtain ⟨θ,hθ,hθForm,hD⟩ := exactChartTwoForms_exists_covectorPrimitive hExact
   let ψ (e : Fin 2) (z : ℂ) := (θ (wallChart w e) (L w e z)).comp (Lr w e)
   have hSmooth (e : Fin 2) : ContDiff ℝ 1 (ψ e) := by
@@ -150,16 +158,22 @@ private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
   simp_rw [hDensity]
   rwa [Fin.sum_univ_two]
 
+set_option maxHeartbeats 7000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Integration on each actual invariant wall is a well-defined real
 linear functional on the toric complex de Rham classes. -/
 def toricWallDeRhamPeriod (w : WallIndex) : Cohomology →ₗ[ℝ] ℝ :=
   Submodule.liftQ (R := ℝ) (M := Forms) (exactChartTwoForms C A) (τ₁₂ := RingHom.id ℝ) (closedWallPeriod w)
     (fun _ hη => LinearMap.mem_ker.mpr (closedWallPeriod_eq_zero_of_exact w _ hη))
 
+set_option maxHeartbeats 5000000 in
+set_option backward.isDefEq.respectTransparency false in
 theorem toricWallDeRhamPeriod_mk (w : WallIndex) (η : Forms) :
     toricWallDeRhamPeriod w (Submodule.Quotient.mk η) = ∑ e : Fin 2, ∫ z in ball (0 : ℂ) 1,
       ((η.val (wallChart w e) (L w e z)).compContinuousLinearMap (Lr w e)) ![1,Complex.I] := rfl
 
+set_option maxHeartbeats 6000000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- Every Kähler class has positive period on each invariant wall. -/
 theorem toricWallDeRhamPeriod_pos_of_kahler (w : WallIndex) (a : Cohomology) (ha : a ∈ kahlerChartClasses C A) :
     0 < toricWallDeRhamPeriod w a := by
