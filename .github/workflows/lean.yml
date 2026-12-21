@@ -5491,4 +5491,56 @@ jobs:
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveCollarMap_zero_range
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveMarkedCollar
           #print axioms Uniruledness.AbelianCover.normalizationRealFixedProjectiveMarkedCollar_zero_range
+          #print axioms Uniruledness.AbelianCover.toricRealPoints_pathConnected
+          #print axioms Uniruledness.AbelianCover.normalizationRealPoints_pathConnected
+          #print axioms Uniruledness.AbelianCover.realProjectiveThree_pathConnected
+          #print axioms Uniruledness.AbelianCover.connectedSpace_of_open_connected_fibers
+          #print axioms Uniruledness.AbelianCover.normalizationRealNormalProjectiveBundle_connected
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartCoordinateOverlap_point
+          #print axioms Uniruledness.AbelianCover.halfSpaceCoordinateChange_contDiffOn_of_maximalAtlas
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_ne_zero
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_continuousOn
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_comp
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_pos_of_atlas
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartFamilyOverlap
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartFamily_cross_uniform_sign
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartPostcompose
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartPostcompose_source
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartPostcompose_mem_maximalAtlas
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_postcompose_self
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartJacobian_reverse_pos
+          #print axioms Uniruledness.AbelianCover.halfSpaceChartFamily_exists_alignment
+          #print axioms Uniruledness.AbelianCover.alignedHalfSpaceGlueChartedSpace
+          #print axioms Uniruledness.AbelianCover.exists_oriented_connected_halfSpace_gluing
+          #print axioms Uniruledness.AbelianCover.exists_compact_productCollar_gluing_with_parametrization
+          #print axioms Uniruledness.AbelianCover.normalizationRealBlowupMinusExceptional
+          #print axioms Uniruledness.AbelianCover.normalizationRealCollaredProjectiveInterior
+          #print axioms Uniruledness.AbelianCover.smoothMarkedBoundaryCollar_zero_strip_eq_range
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismOverlap_exists
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismOverlap_spec
+          #print axioms Uniruledness.AbelianCover.NormalizationResolvedNullBordism
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_orientedAtlas_exists
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismChartedSpace
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_isManifold
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_left_isLocalDiffeomorph
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_right_isInteriorPoint
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismOuterInclusion
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismOuterInclusion_continuous
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_boundary_eq
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordism_exists_markedBoundaryCollar
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedNullBordismConnectedRegion
+          #print axioms Uniruledness.AbelianCover.NormalizationResolvedConnectedFilling
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_compactHausdorff
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_pathConnected
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_isManifold
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_positiveJacobianAtlas
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_boundary_eq
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedConnectedFilling_exists_markedBoundaryCollar
+          #print axioms Uniruledness.AbelianCover.halfSpaceInitialCollarInterval
+          #print axioms Uniruledness.AbelianCover.halfSpaceInitialCollarTimeHomeomorph
+          #print axioms Uniruledness.AbelianCover.halfSpaceInitialCollarTimeHomeomorph_zero
+          #print axioms Uniruledness.AbelianCover.normalizationResolvedFilling_exists_orientedCircleState
+          #print axioms Uniruledness.AbelianCover.normalization_exists_nativePSC
           LEAN

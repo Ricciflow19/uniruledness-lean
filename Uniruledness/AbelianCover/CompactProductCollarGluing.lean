@@ -66,7 +66,7 @@ set_option maxHeartbeats 35000000 in
 /-- Gluing two compact pieces along reflected smooth positive product
 collars produces a compact Hausdorff space with a smooth open overlap.
 The source pieces omit precisely their chosen zero collar sections. -/
-theorem exists_compact_productCollar_gluing
+theorem exists_compact_productCollar_gluing_with_parametrization
     [CompactSpace P] [Nonempty P] [CompactSpace M] [CompactSpace N] [T2Space M] [T2Space N]
     (D₀ : (P × V₀) ≃ₘ^∞⟮J.prod H1, I⟯ U₀) (D₁ : (P × V₁) ≃ₘ^∞⟮J.prod H1, I⟯ U₁)
     (r : ℝ) (hr : 0 < r)
@@ -77,7 +77,8 @@ theorem exists_compact_productCollar_gluing
     (hB : ∀ y : N, y ∈ B ↔ y ∉ smoothHalfSpaceCollarStrip D₁ {0}) :
     ∃ e : OpenPartialHomeomorph A B,
       CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
-      ContMDiffOn I I ∞ e e.source ∧ ContMDiffOn I I ∞ e.symm e.target := by
+      ContMDiffOn I I ∞ e e.source ∧ ContMDiffOn I I ∞ e.symm e.target ∧
+      ∃ f : P × positiveHalfCollarInterval r → A, Continuous f ∧ range f = e.source := by
   let S := positiveHalfCollarInterval r
   have hS₀ : S ≤ V₀ := fun x hx => hV₀ x (show 0 < x.val 0 ∧ x.val 0 < r from hx).2.le
   have hS₁ : S ≤ V₁ := fun x hx => hV₁ x (show 0 < x.val 0 ∧ x.val 0 < r from hx).2.le
@@ -276,7 +277,25 @@ theorem exists_compact_productCollar_gluing
     have hv : v.val.val 0 < r / 2 := hp
     linarith
   exact ⟨e, openOverlapGlue_compactSpace e hC₀ hC₁ hLeft hRight,
-    openOverlapGlue_t2Space hGraphClosed, he, hei⟩
+    openOverlapGlue_t2Space hGraphClosed, he, hei, f, continuous_iff_continuousAt.mpr (fun x => (hf x).contMDiffAt.continuousAt), hSource.symm⟩
+
+/-- Compact smooth product-collar gluing with the original public
+conclusion, obtained from the parametrized overlap construction. -/
+theorem exists_compact_productCollar_gluing
+    [CompactSpace P] [Nonempty P] [CompactSpace M] [CompactSpace N] [T2Space M] [T2Space N]
+    (D₀ : (P × V₀) ≃ₘ^∞⟮J.prod H1, I⟯ U₀) (D₁ : (P × V₁) ≃ₘ^∞⟮J.prod H1, I⟯ U₁)
+    (r : ℝ) (hr : 0 < r)
+    (hV₀ : ∀ x : HalfLine, x.val 0 ≤ r → x ∈ V₀)
+    (hV₁ : ∀ x : HalfLine, x.val 0 ≤ r → x ∈ V₁)
+    (A : Opens M) (B : Opens N)
+    (hA : ∀ x : M, x ∈ A ↔ x ∉ smoothHalfSpaceCollarStrip D₀ {0})
+    (hB : ∀ y : N, y ∈ B ↔ y ∉ smoothHalfSpaceCollarStrip D₁ {0}) :
+    ∃ e : OpenPartialHomeomorph A B,
+      CompactSpace (OpenOverlapGlue e) ∧ T2Space (OpenOverlapGlue e) ∧
+      ContMDiffOn I I ∞ e e.source ∧ ContMDiffOn I I ∞ e.symm e.target := by
+  obtain ⟨e,hC,hT,hE,hEi,_⟩ := exists_compact_productCollar_gluing_with_parametrization
+    D₀ D₁ r hr hV₀ hV₁ A B hA hB
+  exact ⟨e,hC,hT,hE,hEi⟩
 
 end
 
