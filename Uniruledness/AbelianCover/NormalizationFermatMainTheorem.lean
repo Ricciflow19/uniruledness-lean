@@ -96,7 +96,6 @@ set_option maxHeartbeats 6000000 in
 /-- All the required properties hold on each individual constructed example. -/
 theorem normalizationFermatCounterexample (m : ℕ) : NormalizationFermatCounterexample m where
   smoothProper := normalizationFermatExample_smoothProper m
-  schemeConnected : ConnectedSpace (normalizationFermatExample m)
   schemeConnected := normalizationFermatExample_connectedSpace m
   projectiveConnected := normalizationFermatExample_projectiveConnectedModel m
   dominantLine := normalizationFermatExample_dominantLine m
