@@ -48,7 +48,11 @@ theorem toricUntwistedCovectorFrame_smul (i : MaximalChart) (s : ℂ) (p : V →
     toricUntwistedCovectorFrame i (s • p) = s • toricUntwistedCovectorFrame i p := by
   funext z
   unfold toricUntwistedCovectorFrame toricAnalyticNormalizeFrame
-  simp only [Pi.smul_apply,toricAnalyticCovectorLogVector_smul,smul_comm]
+  let x := toricMonomialMap (toricVertexChangeExponents 0 i) z
+  let μ := toricLaurentMonomial x (toricLaurentExponentEquiv.symm (-chartCoordinates i (divisorLocalCharacter d i)))
+  change μ • toricAnalyticCovectorLogVector i x (s • p x) = s • (μ • toricAnalyticCovectorLogVector i x (p x))
+  rw [toricAnalyticCovectorLogVector_smul]
+  exact smul_comm μ s _
 
 private theorem frame_sub (i : MaximalChart) (p q : V → Ω) :
     toricUntwistedCovectorFrame i (p - q) =
@@ -69,6 +73,8 @@ private theorem vertexConstant_zero (i : MaximalChart) (p : V → V)
     toricLaurentCoefficient (toricAnalyticNormalizeFrame d i p) (O zeroWeight) = 0 := by
   apply toricRayEvaluation_injective i
   funext t
+  change toricAnalyticLogRay (chartFacet i t) (toricLaurentCoefficient (toricAnalyticNormalizeFrame d i p) (O zeroWeight)) =
+    toricAnalyticLogRay (chartFacet i t) 0
   rw [map_zero]
   exact toricAnalyticRegularLogCoefficients_zero_residue toricAnalyticLogRay d {i} i (by simp) hp zeroWeight
     (chartFacet i t) (by
@@ -116,6 +122,7 @@ private theorem coefficient_const (u : V) :
     have ht : (fun m : Ray => toricLaurentMonomial z m • a m) = fun m => if m = zeroWeight then u else 0 := by
       funext m
       by_cases hm : m = zeroWeight <;> simp [a,hm,zeroWeight,toricLaurentMonomial]
+    change u = ∑' m : Ray, toricLaurentMonomial z m • a m
     rw [ht,(hasSum_ite_eq zeroWeight u).tsum_eq]
   rw [toricLaurentCoefficient_congr_torus hEq,toricLaurentCoefficient_tsum_monomial a ha]
   simp [a]
@@ -164,11 +171,13 @@ theorem toricUntwistedCovectorConstant_cycles (p : MaximalChart → MaximalChart
           _ = (p i j x + toricAnalyticTransportCovector d i j (p j l) x) -
             (toricAnalyticTransportCovector d i j (p j l) x - p i l x + p i j x) := by abel
           _ = _ := by rw [he,sub_zero]
+      change toricUntwistedCovectorFrame i (p i l) z =
+        toricUntwistedCovectorFrame i (p i j) z + toricUntwistedCovectorFrame j (p j l) z
       rw [← frame_transport i j (p j l) z hz]
-      unfold toricUntwistedCovectorFrame toricAnalyticNormalizeFrame
-      change _ • toricAnalyticCovectorLogVector i x (p i l x) =
-        _ • toricAnalyticCovectorLogVector i x (p i j x) +
-        _ • toricAnalyticCovectorLogVector i x (toricAnalyticTransportCovector d i j (p j l) x)
+      let μ := toricLaurentMonomial x (toricLaurentExponentEquiv.symm (-chartCoordinates i (divisorLocalCharacter d i)))
+      change μ • toricAnalyticCovectorLogVector i x (p i l x) =
+        μ • toricAnalyticCovectorLogVector i x (p i j x) +
+        μ • toricAnalyticCovectorLogVector i x (toricAnalyticTransportCovector d i j (p j l) x)
       rw [hVal,toricAnalyticCovectorLogVector_add,smul_add]
     exact (toricLaurentCoefficient_congr_torus hF _).trans (toricLaurentCoefficient_add (hDiff i j) (hDiff j l) _)
   · intro i j a ha

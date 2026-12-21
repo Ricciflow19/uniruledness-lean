@@ -30,7 +30,9 @@ theorem toricCotangentCechCoordinates_injective_on (J : Finset MaximalChart) (i 
     a = b := by
   apply Subtype.ext
   funext k x
-  have hx : x.val ∈ overlap k J := (toricCotangentChartDomain_eq k J) ▸ x.property
+  have hx : x.val ∈ overlap k J := by
+    rw [← toricCotangentChartDomain_eq]
+    exact x.property
   have hK := (toricAnalyticVertexCoordinates_spec k i J hi hx).2.2
   have hEq : toricCotangentCechCoordinates J a k x.val = toricCotangentCechCoordinates J b k x.val := by
     rw [toricCotangentCechCoordinates_transport J a k i hi _ hx,
@@ -55,7 +57,9 @@ def toricCotangentVertexSection (j : MaximalChart) (p : V → Ω) (hp : Differen
     have hxJ : x ∈ overlap i J := by
       apply (toricComplexVertexMap_mem_analyticCech_intersection i J x).mp
       have hJ : toricComplexVertexMap i x ∈ U j := by
-        simpa only [Finset.inf_singleton] using hx.2
+        have h := hx.2
+        change toricComplexVertexMap i x ∈ (({j} : Finset MaximalChart).inf U) at h
+        rwa [Finset.inf_singleton] at h
       have hI : toricComplexVertexMap i x ∈ U i := by
         change toricComplexVertexMap i x ∈ (C i).source
         rw [toricComplexVertexChart_source]
@@ -81,6 +85,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem transport_self (i : MaximalChart) (p : V → Ω) (x : V) :
     T i i p x = p x := by
   have hx : x ∈ overlap i {i} := by simp [toricCechPuncturedCoordinates_singleton,puncturedCoordinates]
+  change toricAnalyticTransportCovector toricTrivialCotangentDivisor i i p x = p x
   rw [toricTrivialCotangent_transport_eq i i {i} (by simp) p x hx]
   have hF : (((C i).symm.trans (C i)) : V → V) = id := by
     funext z

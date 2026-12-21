@@ -40,7 +40,7 @@ theorem exists_realOneOneCurvaturePotential_entire {n : ℕ}
         ofRealCLM.contDiff.comp (hθ.clm_apply contDiff_const)
       exact ((h v).add ((h (I • v)).const_smul I)).contDiffOn
     closed x _ := by
-      apply dolbeaultOneClosedAt_of_realPrimitive (hθ.differentiableAt (by simp))
+      apply dolbeaultOneClosedAt_of_realPrimitive ((hθ.contDiffAt (x := x)).differentiableAt (by simp))
       intro u v
       rw [hD,hType] }
   obtain ⟨g,hg,hgEq⟩ := exists_dolbeaultPotential_entire a
