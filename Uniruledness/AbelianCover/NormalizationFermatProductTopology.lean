@@ -24,7 +24,9 @@ private abbrev J := Fin 4
 set_option maxRecDepth 3072 in
 set_option maxHeartbeats 16000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem normalization_has_analyticProjectiveModel :
+/-- The original complex normalization has a projective model whose
+complex point topology is exactly its native manifold topology. -/
+theorem normalization_has_analyticProjectiveModel :
     ∃ j : Z ⟶ polynomialProjectiveSpace (I × J) ℂ, IsClosedImmersion j ∧
       j ≫ polynomialProjectiveStructureMap (I × J) ℂ = z ∧
       Nonempty (projectiveComplexPointImage (I × J) j ≃ₜ normalizationComplexPoints) := by
