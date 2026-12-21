@@ -155,7 +155,7 @@ private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
     let F (x : V) := ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ i x)
     have hAt : η.val i (L w e z) = extDeriv F (L w e z) := by
       exact hD i (L w e z) (mem_vertexTarget i _)
-    have hθAt := (hθ i).contDiffAt ((C i).open_target.mem_nhds (mem_vertexTarget i _))
+    have hθAt := (hθ i).contDiffAt ((C i).open_target.mem_nhds (mem_vertexTarget i (L w e z)))
     let P := (ofSubsingletonLIE (𝕜 := ℝ) (E := V) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv
     have hF : DifferentiableAt ℝ F (L w e z) := P.differentiableAt.comp _ (hθAt.differentiableAt (by norm_num))
     have hFunc : (fun y => ofSubsingleton ℝ ℂ ℝ (0 : Fin 1) (ψ e y)) =
@@ -195,7 +195,7 @@ theorem toricWallDeRhamPeriod_pos_of_kahler (w : WallIndex) (a : Cohomology) (ha
   rw [← hEq,toricWallDeRhamPeriod_mk,Fin.sum_univ_two]
   have h (e : Fin 2) : 0 < ∫ z in ball (0 : ℂ) 1, wallAreaDensity w η e z := by
     have hPos (z : ℂ) : 0 < wallAreaDensity w η e z := by
-      have hp := wallComplexAffineAxis_positive_area w e (hP _ _ (mem_vertexTarget _ _)) z
+      have hp := wallComplexAffineAxis_positive_area w e (hP (wallChart w e) (L w e z) (mem_vertexTarget (wallChart w e) (L w e z))) z
       rw [(Lr w e).hasFDerivAt.fderiv] at hp
       exact hp
     have hAE : 0 ≤ᵐ[volume.restrict (ball (0 : ℂ) 1)] wallAreaDensity w η e :=
