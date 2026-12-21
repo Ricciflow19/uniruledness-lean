@@ -116,10 +116,24 @@ set_option maxHeartbeats 6000000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
     (hη : η ∈ exactChartTwoForms C A) : closedWallPeriod w η = 0 := by
-  have hExact : η - (0 : Forms) ∈ exactChartTwoForms C A := by
-    rw [sub_zero]
-    exact hη
-  obtain ⟨θ,hθ,hθForm,hD⟩ := exactChartTwoForms_exists_covectorPrimitive hExact
+  obtain ⟨α,hα⟩ := hη
+  let E := ofSubsingletonLIE (𝕜 := ℝ) (E := V) (F := ℝ) (0 : Fin 1)
+  let θ (i : MaximalChart) (x : V) := E.symm (α.val i x)
+  have hθ (i : MaximalChart) : ContDiffOn ℝ 1 (θ i) (C i).target :=
+    E.symm.toContinuousLinearEquiv.contDiff.comp_contDiffOn
+      ((smoothCompatibleChartForms_smooth α.property i).of_le (by simp))
+  have hθForm (i j : MaximalChart) (x : V) (hx : x ∈ ((C i).symm.trans (C j)).source) :
+      θ i x = (θ j (((C i).symm.trans (C j)) x)).comp ((A i j x).restrictScalars ℝ) := by
+    ext v
+    have hPull := smoothCompatibleChartForms_pullback α.property i j x hx
+    exact congrArg (fun a : V [⋀^Fin 1]→L[ℝ] ℝ => a (fun _ => v)) hPull
+  have hD (i : MaximalChart) (x : V) (hx : x ∈ (C i).target) :
+      η.val i x = extDeriv (fun y => ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ i y)) x := by
+    have hOne : (fun y => ofSubsingleton ℝ V ℝ 0 (θ i y)) = α.val i := by
+      funext y
+      exact E.apply_symm_apply (α.val i y)
+    rw [hOne]
+    exact hα i x hx
   let ψ (e : Fin 2) (z : ℂ) := (θ (wallChart w e) (L w e z)).comp (Lr w e)
   have hSmooth (e : Fin 2) : ContDiff ℝ 1 (ψ e) := by
     have h := hθ (wallChart w e)
@@ -140,7 +154,7 @@ private theorem closedWallPeriod_eq_zero_of_exact (w : WallIndex) (η : Forms)
     let i := wallChart w e
     let F (x : V) := ofSubsingleton ℝ V ℝ (0 : Fin 1) (θ i x)
     have hAt : η.val i (L w e z) = extDeriv F (L w e z) := by
-      simpa only [Submodule.coe_zero,Pi.zero_apply,sub_zero] using hD i (L w e z) (mem_vertexTarget i _)
+      exact hD i (L w e z) (mem_vertexTarget i _)
     have hθAt := (hθ i).contDiffAt ((C i).open_target.mem_nhds (mem_vertexTarget i _))
     let P := (ofSubsingletonLIE (𝕜 := ℝ) (E := V) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv
     have hF : DifferentiableAt ℝ F (L w e z) := P.differentiableAt.comp _ (hθAt.differentiableAt (by norm_num))
@@ -180,10 +194,17 @@ theorem toricWallDeRhamPeriod_pos_of_kahler (w : WallIndex) (a : Cohomology) (ha
   obtain ⟨η, _, hP, hEq⟩ := ha
   rw [← hEq,toricWallDeRhamPeriod_mk,Fin.sum_univ_two]
   have h (e : Fin 2) : 0 < ∫ z in ball (0 : ℂ) 1, wallAreaDensity w η e z := by
-    have hc := (smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) (wallChart w e)).continuousOn
-    rw [toricComplexVertexChart_target_univ,continuousOn_univ] at hc
-    exact wallComplexAffineAxis_diskArea_pos w e (η.val (wallChart w e)) hc
-      (fun z => hP _ _ (mem_vertexTarget _ _))
+    have hPos (z : ℂ) : 0 < wallAreaDensity w η e z := by
+      have hp := wallComplexAffineAxis_positive_area w e (hP _ _ (mem_vertexTarget _ _)) z
+      rw [(Lr w e).hasFDerivAt.fderiv] at hp
+      exact hp
+    have hAE : 0 ≤ᵐ[volume.restrict (ball (0 : ℂ) 1)] wallAreaDensity w η e :=
+      Filter.Eventually.of_forall fun z => (hPos z).le
+    apply (setIntegral_pos_iff_support_of_nonneg_ae hAE (wallAreaDensity_integrable w η e)).mpr
+    have hInc : ball (0 : ℂ) 1 ⊆ Function.support (wallAreaDensity w η e) ∩ ball (0 : ℂ) 1 :=
+      fun z hz => ⟨(hPos z).ne',hz⟩
+    have hBall : (ball (0 : ℂ) 1).Nonempty := ⟨0,by simp⟩
+    exact (isOpen_ball.measure_pos (μ := volume) hBall).trans_le (measure_mono hInc)
   exact add_pos (h 0) (h 1)
 
 end

@@ -5647,3 +5647,13 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.toricWallDeRhamPeriod_mk
 
 #print axioms Uniruledness.AbelianCover.toricWallDeRhamPeriod_pos_of_kahler
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_wallPeriod
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_coordinatePeriod
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_combination_coordinatePeriod
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_combination_mem_kahler_iff
+
+#print axioms Uniruledness.AbelianCover.toricNefBasisChernClass_combination_injective
