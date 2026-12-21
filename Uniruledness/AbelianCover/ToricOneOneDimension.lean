@@ -22,6 +22,11 @@ private abbrev A := holomorphicAtlasDerivative C
 private abbrev Forms := realOneOneChartForms C A
 private abbrev Classes := realOneOneChartClasses C A
 
+local instance toricOneOneClosedAddCommGroup :
+    AddCommGroup ↥(closedChartTwoForms C A) := Submodule.addCommGroup _
+local instance toricOneOneFormsAddCommGroup : AddCommGroup ↥Forms := Submodule.addCommGroup _
+local instance toricOneOneClassesAddCommGroup : AddCommGroup ↥Classes := Submodule.addCommGroup _
+
 private def classMap : Forms →ₗ[ℝ] Classes where
   toFun u := ⟨Submodule.Quotient.mk u.val,⟨u.val,u.property,rfl⟩⟩
   map_add' _ _ := rfl
@@ -42,6 +47,7 @@ private theorem complexification_mk_injective {W : Type*} [AddCommGroup W] [Modu
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 14000000 in
+set_option synthInstance.maxHeartbeats 700000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual real (1,1) classes have dimension at most three. The
 complexified comparison factors through the three Laurent coordinates. -/
@@ -77,10 +83,14 @@ private def basisMap : R →ₗ[ℝ] Classes where
     (fun k _ => Classes.smul_mem _ (basisClass_mem k))⟩
   map_add' a b := by
     apply Subtype.ext
-    simp only [Pi.add_apply,add_smul,Finset.sum_add_distrib]
+    change (∑ k : Fin 3, (a k + b k) • toricNefBasisChernClass k) =
+      (∑ k : Fin 3, a k • toricNefBasisChernClass k) + ∑ k : Fin 3, b k • toricNefBasisChernClass k
+    simp only [add_smul,Finset.sum_add_distrib]
   map_smul' r a := by
     apply Subtype.ext
-    simp only [Pi.smul_apply,smul_eq_mul,mul_smul,Finset.smul_sum]
+    change (∑ k : Fin 3, (r * a k) • toricNefBasisChernClass k) =
+      r • (∑ k : Fin 3, a k • toricNefBasisChernClass k)
+    simp only [mul_smul,Finset.smul_sum]
 
 private theorem basisMap_injective : Function.Injective basisMap :=
   fun a b h => toricNefBasisChernClass_combination_injective (congrArg Subtype.val h)
