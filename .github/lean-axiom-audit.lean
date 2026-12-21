@@ -5599,3 +5599,4 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.normalizationFermatExample_kahlerNativeScalar_exists_negative_point
 #print axioms Uniruledness.AbelianCover.normalizationKahlerNativeScalar_exists_negative_point
 #print axioms Uniruledness.AbelianCover.kahlerScalar_neg_of_frameTrace
+#print axioms Uniruledness.AbelianCover.kahlerCoordinateScalar_neg_of_realRicciTrace

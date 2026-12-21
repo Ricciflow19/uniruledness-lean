@@ -340,6 +340,33 @@ theorem kahlerScalar_neg_of_frameTrace (H : Mat (I := I)) (hP : H.PosDef)
       (show Fintype.card I = Module.finrank ℂ (V (I := I)) by simp)).symm
   exact lt_of_eq_of_lt (hEq b) (hNeg b)
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Negativity of the trace in every unitary frame gives negativity of
+the coordinate scalar curvature, for any choice of real coordinates. -/
+theorem kahlerCoordinateScalar_neg_of_realRicciTrace
+    (C : E (J := J) ≃L[ℝ] V (I := I))
+    (H : V (I := I) → Mat (I := I)) (form : V (I := I) → V (I := I) [⋀^Fin 2]→L[ℝ] ℝ) (z : V (I := I))
+    (hH : ∀ᶠ x in 𝓝 z, ContDiffAt ℝ 2 H x)
+    (hPos : ∀ᶠ x in 𝓝 z, (H x).PosDef)
+    (hClosed : ∀ᶠ x in 𝓝 z, DifferentiableAt ℝ form x ∧ extDeriv form x = 0)
+    (hForm : ∀ᶠ x in 𝓝 z, ∀ i j : I, ∀ a b : ℂ,
+      form x ![Pi.single i a,Pi.single j b] = (star a * H x i j * b).im)
+    (hAt : (H z).PosDef)
+    (hNeg : let R := localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z
+            letI : NormedAddCommGroup (V (I := I)) := (H z).toNormedAddCommGroup hAt
+            letI : SeminormedAddCommGroup (V (I := I)) := (H z).toSeminormedAddCommGroup hAt.posSemidef
+            letI : InnerProductSpace ℂ (V (I := I)) := (H z).toInnerProductSpace hAt.posSemidef
+            ∀ b : OrthonormalBasis I ℂ (V (I := I)),
+              (∑ i : I × Fin 2, kahlerRealRicciContraction b (fun u v => (R u v).mulVecLin)
+                (kahlerRealOrthonormalFrame b i) (kahlerRealOrthonormalFrame b i)) < 0) :
+    let g := kahlerRealCoordinateMetric C H
+    coordinateScalarCurvature g (coordinateChristoffel g) (C.symm z) < 0 := by
+  exact kahlerScalar_neg_of_frameTrace (H z) hAt
+    (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection H) z) _
+    (kahlerCoordinateScalar_eq_realRicciTrace C H form z hH hPos hClosed hForm) hNeg
+
 end
 
 end Uniruledness.AbelianCover

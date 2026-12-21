@@ -19,7 +19,7 @@ local instance nativeScalarThreefoldCharts : ChartedSpace V Z := normalizationCo
 private abbrev c (p : Z) := chartAt V p
 private abbrev A := holomorphicAtlasDerivative c
 
-set_option maxRecDepth 4096 in
+set_option maxRecDepth 12000 in
 set_option maxHeartbeats 3000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- In any real linear coordinates, the Levi–Civita scalar curvature of
@@ -39,16 +39,13 @@ theorem normalizationKahlerNativeScalar_exists_negative_point
   let x := c q q
   have hNear : ∀ᶠ y in 𝓝 x, y ∈ (c q).target := (c q).open_target.eventually_mem hq
   have hSmooth := smoothCompatibleChartForms_smooth (closedChartTwoForms_compatible η) q
-  have hEq := kahlerCoordinateScalar_eq_realRicciTrace D (H q) (η.val q) x
+  refine ⟨q,hq,?_⟩
+  exact kahlerCoordinateScalar_neg_of_realRicciTrace D (H q) (η.val q) x
     (hNear.mono fun y hy => (hH q).contDiffAt ((c q).open_target.mem_nhds hy))
     (hNear.mono fun y hy => hPos q y hy)
     (hNear.mono fun y hy => ⟨(hSmooth.contDiffAt ((c q).open_target.mem_nhds hy)).differentiableAt (by simp),
       closedChartTwoForms_closed η q y hy⟩)
-    (hNear.mono (hAssoc q))
-  exact ⟨q,hq,kahlerScalar_neg_of_frameTrace (H q x) (hPos q x hq)
-    (localComplexConnectionCurvature (kahlerCoordinateMatrixConnection (H q)) x)
-    (coordinateScalarCurvature (kahlerRealCoordinateMetric D (H q))
-      (coordinateChristoffel (kahlerRealCoordinateMetric D (H q))) (D.symm x)) hEq hTrace⟩
+    (hNear.mono (hAssoc q)) (hPos q x hq) hTrace
 
 end
 
