@@ -2346,3 +2346,15 @@ import Uniruledness.AbelianCover.FiniteDominantAffineCharts
 import Uniruledness.AbelianCover.FiniteReciprocalCurveMapDegree
 
 import Uniruledness.AbelianCover.FiniteWallCurvePrincipalDegree
+
+import Uniruledness.AbelianCover.NestedSubmoduleQuotientLength
+
+import Uniruledness.AbelianCover.ScalarQuotientLengthStable
+
+import Uniruledness.AbelianCover.TorsionModuleFiniteLength
+
+import Uniruledness.AbelianCover.FiniteBirationalAlgebraLength
+
+import Uniruledness.AbelianCover.LocalAlgebraFiniteLengthDimension
+
+import Uniruledness.AbelianCover.FiniteBirationalWeightedOrders

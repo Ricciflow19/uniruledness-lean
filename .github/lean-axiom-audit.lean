@@ -5829,3 +5829,23 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.finiteWallCurveMap_principal_degree_zero
 
 #print axioms Uniruledness.AppendixA.wallChartCoordinates_mul
+
+#print axioms Uniruledness.AbelianCover.nestedSubmodule_quotient_length
+
+#print axioms Uniruledness.AbelianCover.scalarQuotient_length_eq_of_finiteCokernel
+
+#print axioms Uniruledness.AbelianCover.finiteModule_length_ne_top_of_annihilated
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_exists_commonDenominator
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_cokernel_length_ne_top
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_principal_quotient_length
+
+#print axioms Uniruledness.AbelianCover.localAlgebra_finiteDimensional_of_finiteLength
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_principalQuotient_finiteDimensional
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_principalQuotient_finite
+
+#print axioms Uniruledness.AbelianCover.finiteBirationalAlgebra_weighted_order_sum
