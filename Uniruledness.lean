@@ -2472,3 +2472,29 @@ import Uniruledness.AbelianCover.SchemeLocalSpectrumStalks
 import Uniruledness.AbelianCover.SchemeLocalSpectrumOrders
 
 import Uniruledness.AbelianCover.ClosedImmersionLocalSpectrum
+
+import Uniruledness.AbelianCover.RationalFunctionUnitLocus
+
+import Uniruledness.AbelianCover.FiniteLinearNonvanishing
+
+import Uniruledness.AbelianCover.GlobalSectionFrameCoefficients
+
+import Uniruledness.AbelianCover.GlobalSectionFramePullbackCoefficients
+
+import Uniruledness.AbelianCover.GlobalSectionFrameNonvanishing
+
+import Uniruledness.AbelianCover.ToricGlobalSectionNonvanishing
+
+import Uniruledness.AbelianCover.SchemeOrderUnitCriterion
+
+import Uniruledness.AbelianCover.ToricPulledBackSectionCartier
+
+import Uniruledness.AbelianCover.ToricSurfaceSectionAvoidance
+
+import Uniruledness.AbelianCover.SchemeLocalRationalIntersection
+
+import Uniruledness.AbelianCover.ToricSectionLocalEquation
+
+import Uniruledness.AbelianCover.RationalFunctionClosedRestriction
+
+import Uniruledness.AbelianCover.ToricSurfaceLocalIntersection

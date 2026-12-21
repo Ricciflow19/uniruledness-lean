@@ -6369,3 +6369,115 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.closedImmersionStalkQuotientEquiv_apply
 
 #print axioms Uniruledness.AbelianCover.closedImmersionStalkQuotient_element_order
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionUnitAt
+
+#print axioms Uniruledness.AbelianCover.affineChart_fraction_unitAt
+
+#print axioms Uniruledness.AbelianCover.affineOpen_rationalFunction_nonunit_finite
+
+#print axioms Uniruledness.AbelianCover.rationalFunction_nonunit_codimOne_finite
+
+#print axioms Uniruledness.AbelianCover.exists_finite_linear_nonvanishing
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_spec
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_eq
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_add
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_zero
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_smul
+
+#print axioms Uniruledness.AbelianCover.framedGlobalSectionCartier_equation_eq_coefficient
+
+#print axioms Uniruledness.AbelianCover.schemeGlobalSectionPullback
+
+#print axioms Uniruledness.AbelianCover.schemeGlobalSectionPullback_restrict
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_pullback
+
+#print axioms Uniruledness.AbelianCover.exists_globalSection_nonvanishing
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_isUnit_germ
+
+#print axioms Uniruledness.AbelianCover.lineFrameGlobalCoefficient_isUnit_of_surjective
+
+#print axioms Uniruledness.AbelianCover.globalSectionHom_app_surjective_of_restrict_isIso
+
+#print axioms Uniruledness.AbelianCover.toricMaximalChartOpen
+
+#print axioms Uniruledness.AbelianCover.toricMaximalChartTrivialization
+
+#print axioms Uniruledness.AbelianCover.toricMaximalChartLineFrame
+
+#print axioms Uniruledness.AbelianCover.exists_toricMaximalChartSection_unit
+
+#print axioms Uniruledness.AbelianCover.toricPointChartIndex
+
+#print axioms Uniruledness.AbelianCover.toricPointChartIndex_mem
+
+#print axioms Uniruledness.AbelianCover.exists_toricNefSection_nonvanishing
+
+#print axioms Uniruledness.AbelianCover.ringOrder_eq_zero_iff_isUnit
+
+#print axioms Uniruledness.AbelianCover.schemeOrder_regular_eq_zero_iff_isUnit
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_element_order_ne_zero_iff_mem
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackChartFrame
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackChartFrame_coefficient
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackChartFrame_germ_unit
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackPointChart
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackPointChart_mem
+
+#print axioms Uniruledness.AbelianCover.toricGlobalSectionPullback_ne_zero_of_nonvanishing
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackSectionCartier
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackSectionCartier_equation
+
+#print axioms Uniruledness.AbelianCover.toricPulledBackSectionCartier_zero_of_nonvanishing
+
+#print axioms Uniruledness.AbelianCover.toricNefCurvePullbackDegree_common_section
+
+#print axioms Uniruledness.AbelianCover.toricSectionNonvanishesAt
+
+#print axioms Uniruledness.AbelianCover.exists_toricSurfaceSection_avoiding_nonunits
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionUnitAt_primeLocalization
+
+#print axioms Uniruledness.AbelianCover.exists_schemeLocalRationalIntersection
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_fraction_order_eq_zero_of_notMem
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation_functionField
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation_ne_zero
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation_stalkMap
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation_cycle
+
+#print axioms Uniruledness.AbelianCover.toricSectionLocalEquation_closedCurve_order
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionClosedRestriction
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionClosedRestriction_ne_zero
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionClosedRestriction_eq_local_ratio
+
+#print axioms Uniruledness.AbelianCover.rationalFunctionClosedRestriction_order
+
+#print axioms Uniruledness.AbelianCover.toricSurfaceSection_localProper
+
+#print axioms Uniruledness.AbelianCover.exists_toricSurfaceSection_localIntersection
