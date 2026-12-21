@@ -2552,3 +2552,29 @@ import Uniruledness.AbelianCover.ToricAmbientIntersectionLocalSums
 import Uniruledness.AbelianCover.ToricAmbientGlobalIntersection
 
 import Uniruledness.AbelianCover.ToricNefWeilChowIntersection
+
+import Uniruledness.AbelianCover.AffineLineFrameSectionCoefficients
+
+import Uniruledness.AbelianCover.ToricMonomialGlobalSections
+
+import Uniruledness.AbelianCover.AffinePullbackSectionGerms
+
+import Uniruledness.AbelianCover.ToricDivisorPullbackFrames
+
+import Uniruledness.AbelianCover.ToricRayMonomialCartier
+
+import Uniruledness.AbelianCover.ToricRayMonomialCutCycle
+
+import Uniruledness.AbelianCover.ToricNefWeilFanComparison
+
+import Uniruledness.AbelianCover.ToricGeometricDivisorActions
+
+import Uniruledness.AbelianCover.ToricGeometricChowAdditive
+
+import Uniruledness.AbelianCover.FanChowHigherDegreeVanishing
+
+import Uniruledness.AbelianCover.ToricGeometricChowRing
+
+import Uniruledness.AbelianCover.ToricCurveCodimensionCompleteness
+
+import Uniruledness.AbelianCover.ToricChowCodimensionGroups
