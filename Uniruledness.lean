@@ -2466,3 +2466,9 @@ import Uniruledness.AbelianCover.ProperPrincipalIntersectionLength
 import Uniruledness.AbelianCover.FractionAvoidingPrimes
 
 import Uniruledness.AbelianCover.LocalRationalIntersection
+
+import Uniruledness.AbelianCover.SchemeLocalSpectrumStalks
+
+import Uniruledness.AbelianCover.SchemeLocalSpectrumOrders
+
+import Uniruledness.AbelianCover.ClosedImmersionLocalSpectrum

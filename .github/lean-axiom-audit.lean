@@ -6335,3 +6335,37 @@ import Uniruledness
 #print axioms Uniruledness.AbelianCover.heightOneLocalElementOrder_eq_zero_of_notMem
 
 #print axioms Uniruledness.AbelianCover.localRationalIntersection_comm_of_proper
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_isPreimmersion
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_stalkMap_isIso
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_specializes
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_height
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_stalkEquiv
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_stalkEquiv_specializes
+
+#print axioms Uniruledness.AbelianCover.schemeStalkSpecializes_functionField
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_stalkEquiv_functionField
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_element_order
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_fraction_order
+
+#print axioms Uniruledness.AbelianCover.schemeLocalSpectrum_genericPoint
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkPrime
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkPrime_genericImage
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkPrime_eq_of_genericImage
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkQuotientEquiv
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkQuotientEquiv_apply
+
+#print axioms Uniruledness.AbelianCover.closedImmersionStalkQuotient_element_order
